@@ -953,11 +953,6 @@ function SimplePage({ path, navigate, theme = 'light', mobileMenu, setMobileMenu
                 )}
               </section>
             ))}
-            <div>
-              <button className="primary-button" onClick={() => { if (page === 'privacy' || page === 'terms') action('Policy acknowledged'); else navigate('/'); }}>
-                {page === 'privacy' || page === 'terms' ? 'I understand' : 'Start comparing'} <ArrowRight size={15} />
-              </button>
-            </div>
           </div>
         ) : (
           <div className="info-panel">
