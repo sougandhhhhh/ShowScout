@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
 import { Armchair, ArrowRight, Bell, CalendarDays, Check, ChevronDown, Film, Heart, Info, LayoutGrid, List, Map, MapPin, Menu, Moon, Search, SlidersHorizontal, Sparkles, Star, Sun, X, Zap } from 'lucide-react';
 import './styles.css';
 import './logo.css';
@@ -514,7 +516,7 @@ function App() {
           )}
 
           {view === 'map' ? (
-            <MapView theatres={filtered} city={cityDisplay} onSelect={(theatre) => setSelected({ theatre, show: theatre.shows[0] ?? { time: 'Directory only', price: null, source: theatre.source, availability: 'Plenty' } })} />
+            <MapView theatres={filtered} city={cityDisplay} theme={resolved} onSelect={(theatre) => setSelected({ theatre, show: theatre.shows[0] ?? { time: 'Directory only', price: null, source: theatre.source, availability: 'Plenty' } })} />
           ) : (
             <div className={`theatre-list ${view === 'list' ? 'list-view' : 'cards-view'}`}>
               {filtered.map((theatre) => (
@@ -616,39 +618,124 @@ function TheatreCard({ theatre, liked, onLike, onSelect }) {
   );
 }
 
-function MapView({ theatres, city, onSelect }) {
-  const positioned = useMemo(() => {
-    if (!theatres.length) return [];
-    const lats = theatres.map((t) => t.lat ?? 9.93);
-    const lngs = theatres.map((t) => t.lng ?? 76.27);
-    const minLat = Math.min(...lats);
-    const maxLat = Math.max(...lats);
-    const minLng = Math.min(...lngs);
-    const maxLng = Math.max(...lngs);
-    const latSpan = Math.max(0.01, maxLat - minLat);
-    const lngSpan = Math.max(0.01, maxLng - minLng);
-    return theatres.map((t, idx) => {
-      const top = theatres.length === 1 ? 45 : 18 + (1 - ((t.lat ?? minLat) - minLat) / latSpan) * 60;
-      const left = theatres.length === 1 ? 50 : 15 + (((t.lng ?? minLng) - minLng) / lngSpan) * 70;
-      return { theatre: t, top: `${Math.round(top)}%`, left: `${Math.round(left)}%`, key: t.id ?? idx };
-    });
+function MapView({ theatres, city, theme, onSelect }) {
+  const hostRef = useRef(null);
+  const mapRef = useRef(null);
+  const tileRef = useRef(null);
+  const layerRef = useRef(null);
+  const [activeId, setActiveId] = useState(theatres[0]?.id ?? null);
+
+  useEffect(() => {
+    setActiveId((prev) => (theatres.some((t) => t.id === prev) ? prev : theatres[0]?.id ?? null));
   }, [theatres]);
+
+  useEffect(() => {
+    if (!hostRef.current || mapRef.current) return;
+    const map = L.map(hostRef.current, { zoomControl: true, scrollWheelZoom: true, attributionControl: true }).setView([9.9312, 76.2673], 12);
+    mapRef.current = map;
+    layerRef.current = L.layerGroup().addTo(map);
+    return () => {
+      map.remove();
+      mapRef.current = null;
+      tileRef.current = null;
+      layerRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    if (tileRef.current) map.removeLayer(tileRef.current);
+    const tileUrl = theme === 'dark'
+      ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+      : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
+    tileRef.current = L.tileLayer(tileUrl, {
+      attribution: '&copy; OpenStreetMap &copy; CARTO',
+      subdomains: 'abcd',
+      maxZoom: 19,
+    }).addTo(map);
+  }, [theme]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    const layer = layerRef.current;
+    if (!map || !layer) return;
+    layer.clearLayers();
+    const valid = theatres.filter((t) => Number.isFinite(t.lat) && Number.isFinite(t.lng));
+    valid.forEach((theatre) => {
+      const label = theatre.price != null ? `₹${theatre.price}` : theatre.name.split(' ')[0];
+      const safeLabel = label.replace(/[<>&"]/g, '');
+      const isSelected = theatre.id === activeId;
+      const icon = L.divIcon({
+        className: 'leaflet-price-pin',
+        html: `<span class="leaflet-pin-pill ${isSelected ? 'active' : ''}">${safeLabel}</span>`,
+        iconSize: [72, 28],
+        iconAnchor: [36, 14],
+      });
+      const marker = L.marker([theatre.lat, theatre.lng], { icon });
+      marker.on('click', () => {
+        setActiveId(theatre.id);
+        map.flyTo([theatre.lat, theatre.lng], Math.max(map.getZoom(), 14), { duration: 0.45 });
+      });
+      marker.addTo(layer);
+    });
+  }, [theatres, activeId]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const valid = theatres.filter((t) => Number.isFinite(t.lat) && Number.isFinite(t.lng));
+    if (valid.length > 1) {
+      map.fitBounds(valid.map((t) => [t.lat, t.lng]), { padding: [48, 48], maxZoom: 14 });
+    } else if (valid.length === 1) {
+      map.setView([valid[0].lat, valid[0].lng], 14);
+    }
+  }, [theatres, city]);
+
+  function resetBounds() {
+    const map = mapRef.current;
+    if (!map) return;
+    const valid = theatres.filter((t) => Number.isFinite(t.lat) && Number.isFinite(t.lng));
+    if (valid.length > 1) map.fitBounds(valid.map((t) => [t.lat, t.lng]), { padding: [48, 48], maxZoom: 14 });
+    else if (valid.length === 1) map.flyTo([valid[0].lat, valid[0].lng], 14, { duration: 0.4 });
+  }
+
+  function focusTheatre(theatre) {
+    setActiveId(theatre.id);
+    if (mapRef.current && Number.isFinite(theatre.lat) && Number.isFinite(theatre.lng)) {
+      mapRef.current.flyTo([theatre.lat, theatre.lng], 15, { duration: 0.45 });
+    }
+  }
+
+  const activeTheatre = theatres.find((t) => t.id === activeId) ?? theatres[0] ?? null;
 
   return (
     <div className="map-layout">
-      <div className="map-canvas">
-        <span className="map-label label-1">{city.toUpperCase()}</span>
-        {positioned.map(({ theatre, top, left, key }) => (
-          <button className="map-pin" style={{ top, left }} key={key} onClick={() => onSelect(theatre)}>
-            <span>{theatre.price != null ? `₹${theatre.price}` : theatre.name.split(' ')[0]}</span>
-            <MapPin size={24} fill="currentColor" />
-          </button>
-        ))}
-        <div className="you-are-here"><i /> District centre</div>
+      <div className="map-canvas-wrap">
+        <div ref={hostRef} className="map-leaflet-host" aria-label={`Interactive map of theatres in ${city}`} />
+        <div className="map-overlay-top">
+          <button type="button" className="map-reset-btn" onClick={resetBounds}>Reset view · {city}</button>
+        </div>
+        {activeTheatre && (
+          <div className="map-selected-card">
+            <div className="map-selected-info">
+              <b>{activeTheatre.name}</b>
+              <small>{activeTheatre.area} · {activeTheatre.distance} · {activeTheatre.price != null ? `From ₹${activeTheatre.price}` : 'Directory'}</small>
+            </div>
+            <div className="map-selected-actions">
+              <a className="map-gmaps-link" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(activeTheatre.area ? `${activeTheatre.name}, ${activeTheatre.area}` : `${activeTheatre.lat},${activeTheatre.lng}`)}`} target="_blank" rel="noreferrer">
+                <MapPin size={13} /> Google Maps
+              </a>
+              <button type="button" className="primary-button" onClick={() => onSelect(activeTheatre)}>
+                Showtimes <ArrowRight size={14} />
+              </button>
+            </div>
+          </div>
+        )}
       </div>
       <div className="map-results">
         {theatres.map((theatre) => (
-          <button key={theatre.id} onClick={() => onSelect(theatre)}>
+          <button type="button" className={theatre.id === activeId ? 'active' : ''} key={theatre.id} onClick={() => focusTheatre(theatre)}>
             <span className="mini-mark" style={{ background: theatre.accent }}><Film size={14} /></span>
             <span><b>{theatre.name}</b><small>{theatre.distance} · {theatre.price != null ? `From ₹${theatre.price}` : 'Directory listing'}</small></span>
             <ArrowRight size={15} />

@@ -186,6 +186,23 @@ footer{padding:24px clamp(16px,5vw,72px)}
 }
 .map-canvas{background:var(--surface-2);background-image:linear-gradient(38deg,transparent 47%,var(--teal-soft) 48%,var(--teal-soft) 51%,transparent 52%),linear-gradient(125deg,transparent 47%,var(--accent-soft) 48%,var(--accent-soft) 51%,transparent 52%);background-size:160px 120px,230px 180px}
 .mini-mark{color:var(--text-on-accent);flex:none}
+.map-canvas-wrap{position:relative;height:480px;border-radius:14px;overflow:hidden;border:1px solid var(--border);background:var(--surface-2);box-shadow:var(--shadow-sm)}
+.map-leaflet-host{width:100%;height:100%;z-index:1}
+.leaflet-container{font-family:Manrope,system-ui,sans-serif;background:var(--surface-2)}
+.leaflet-price-pin{background:transparent;border:0}
+.leaflet-pin-pill{display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:9999px;background:var(--surface);color:var(--text);border:1.5px solid var(--accent);font:700 11px/1 'DM Mono';box-shadow:var(--shadow-md);white-space:nowrap;cursor:pointer;transition:transform .15s,background-color .15s,color .15s}
+.leaflet-pin-pill:hover,.leaflet-pin-pill.active{background:var(--accent);color:var(--text-on-accent);transform:scale(1.08);box-shadow:var(--shadow-lg),var(--glow-accent)}
+.map-overlay-top{position:absolute;top:12px;right:12px;z-index:400;display:flex;gap:8px}
+.map-reset-btn{padding:8px 12px;border-radius:9999px;background:color-mix(in srgb,var(--surface) 90%,transparent);backdrop-filter:blur(10px);color:var(--text);border:1px solid var(--border-strong);font-size:11px;font-weight:600;box-shadow:var(--shadow-sm)}
+.map-reset-btn:hover{border-color:var(--accent);color:var(--accent-text)}
+.map-selected-card{position:absolute;left:12px;right:12px;bottom:12px;z-index:400;background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(14px);border:1px solid var(--border-strong);border-radius:12px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;box-shadow:var(--shadow-lg)}
+.map-selected-info b{display:block;font:600 15px 'Space Grotesk';color:var(--text)}
+.map-selected-info small{display:block;font-size:11px;color:var(--text-muted);margin-top:3px}
+.map-selected-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.map-selected-actions .primary-button{padding:0 14px;height:36px;min-height:36px;border-radius:9999px;font-size:12px;font-weight:600}
+.map-gmaps-link{height:36px;padding:0 12px;border-radius:9999px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--teal-text);font-size:11px;font-weight:600;display:inline-flex;align-items:center;gap:5px}
+.map-results button.active{background:var(--accent-soft);border-radius:8px}
+@media(max-width:650px){.map-canvas-wrap{height:380px}}
 
 @media(max-width:650px){
   .hero{min-height:0}
