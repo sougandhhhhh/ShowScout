@@ -204,6 +204,14 @@ footer{padding:24px clamp(16px,5vw,72px)}
 .map-gmaps-link{height:36px;padding:0 12px;border-radius:9999px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--teal-text);font-size:11px;font-weight:600;display:inline-flex;align-items:center;gap:5px}
 .map-results button.active{background:var(--accent-soft);border-radius:8px}
 @media(max-width:650px){.map-canvas-wrap{height:380px}}
+.legal-stack{display:grid;gap:16px;margin-top:36px;max-width:880px}
+.legal-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:24px 26px;box-shadow:var(--shadow-sm)}
+.legal-card h2{font:600 18px/1.3 'Space Grotesk';margin:0 0 10px;color:var(--text)}
+.legal-card p{font-size:13px;line-height:1.75;color:var(--text-muted);margin:0 0 10px}
+.legal-card p:last-child{margin-bottom:0}
+.legal-card ul{margin:8px 0 0;padding-left:18px;display:grid;gap:6px;color:var(--text-muted);font-size:13px;line-height:1.65}
+.legal-meta{font:500 11px 'DM Mono';color:var(--teal-text);margin-top:10px;display:block}
+@media(max-width:650px){.legal-card{padding:18px}}
 
 @media(max-width:650px){
   .hero{min-height:0}
