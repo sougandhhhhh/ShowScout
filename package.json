@@ -3,7 +3,10 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "workspaces": ["apps/*", "packages/*"],
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
     "dev": "vite",
     "dev:api": "tsx apps/api/src/dev.ts",
@@ -17,12 +20,20 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
+    "@hono/node-server": "2.1.9",
+    "hono": "4.13.19",
+    "lucide-react": "1.75.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "lucide-react": "1.75.0",
-    "hono": "4.13.19",
-    "@hono/node-server": "2.1.9",
     "zod": "4.6.7"
   },
-  "devDependencies": { "@vitejs/plugin-react": "6.3.0", "vite": "8.3.8", "typescript": "7.0.2", "tsx": "4.23.15", "vitest": "5.1.1", "@types/node": "26.6.6" }
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261129.1",
+    "@types/node": "26.6.6",
+    "@vitejs/plugin-react": "6.3.0",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2",
+    "vite": "8.3.8",
+    "vitest": "5.1.1"
+  }
 }

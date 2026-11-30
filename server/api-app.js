@@ -1,5 +1,5 @@
 // apps/api/src/index.ts
-import { Hono } from "hono";
+import { Hono as Hono3 } from "hono";
 import { cors } from "hono/cors";
 import { bodyLimit } from "hono/body-limit";
 import { streamSSE } from "hono/streaming";
@@ -21,6 +21,141 @@ var TheatreClaimSchema = z.object({ theatreId: z.string(), operatorName: z.strin
 var OperatorSignupSchema = z.object({ email: z.string().email(), password: z.string().min(8).max(128), theatreId: z.string() });
 var OperatorLoginSchema = z.object({ email: z.string().email(), password: z.string().min(8).max(128) });
 var CsvImportSchema = z.object({ csv: z.string().min(10).max(2e6) });
+
+// apps/api/src/routes/ingest.ts
+import { Hono } from "hono";
+import { z as z2 } from "zod";
+var FeedItemSchema = z2.object({
+  city: z2.string().min(1).max(100),
+  theatre: z2.string().min(1).max(200),
+  movie: z2.string().min(1).max(200),
+  starts_at: z2.string().regex(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/),
+  language: z2.string().min(1).max(50),
+  format: z2.string().min(1).max(50),
+  screen: z2.string().min(1).max(50),
+  category: z2.string().min(1).max(50),
+  price: z2.number().nonnegative().finite(),
+  booking_url: z2.string().url().optional().nullable(),
+  // Stable provider-supplied IDs for duplicate handling (remakes, re-releases).
+  movie_id: z2.string().min(1).max(100).optional(),
+  theatre_id: z2.string().min(1).max(100).optional(),
+  show_id: z2.string().min(1).max(100).optional()
+});
+var FeedSchema = z2.object({
+  city: z2.string().min(1).max(100),
+  items: FeedItemSchema.array().min(1).max(200),
+  source: z2.string().min(1).max(100)
+});
+var ingest = new Hono();
+ingest.use("*", async (c, next) => {
+  const expected = c.env.INGESTION_API_KEY;
+  if (!expected) {
+    return c.json({ error: { code: "CONFIG_ERROR", message: "Ingestion key is not configured" } }, 500);
+  }
+  const auth = c.req.header("authorization") ?? "";
+  const token = auth.replace(/^Bearer\s+/i, "");
+  if (!token || token !== expected) {
+    return c.json({ error: { code: "UNAUTHORIZED", message: "Invalid or missing ingestion API key" } }, 401);
+  }
+  await next();
+});
+ingest.post("/", async (c) => {
+  const db = c.env.DB;
+  if (!db) {
+    return c.json({ error: { code: "CONFIG_ERROR", message: "Database binding is not configured" } }, 500);
+  }
+  const body = await c.req.json();
+  const parsed = FeedSchema.safeParse(body);
+  if (!parsed.success) {
+    return c.json({ error: { code: "VALIDATION_ERROR", message: "Feed did not match the ingestion schema", details: parsed.error.flatten() } }, 400);
+  }
+  const feed = parsed.data;
+  const now = (/* @__PURE__ */ new Date()).toISOString();
+  let citiesInserted = 0;
+  let moviesInserted = 0;
+  let theatresInserted = 0;
+  let showsInserted = 0;
+  let pricesInserted = 0;
+  let skipped = 0;
+  try {
+    const citySlug = feed.city.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    await db.prepare(
+      `INSERT INTO cities (id, name, slug, state, district, lat, lng, is_active, source, last_updated_at, created_at)
+       VALUES (?, ?, ?, 'Kerala', ?, 9.9312, 76.2673, 1, ?, ?, ?)
+       ON CONFLICT(slug) DO UPDATE SET name = excluded.name, last_updated_at = excluded.last_updated_at`
+    ).bind(`city-${citySlug}`, feed.city, citySlug, feed.city, feed.source, now, now).run();
+    citiesInserted = 1;
+    for (const item of feed.items) {
+      try {
+        const movieId = item.movie_id ?? `mov-${item.movie.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+        await db.prepare(
+          `INSERT INTO movies (id, title, slug, synopsis, runtime_minutes, certification, languages_json, genres_json, poster_url, status, source, data_quality, last_updated_at, created_at, updated_at)
+           VALUES (?, ?, ?, '', NULL, NULL, '[]', '[]', NULL, 'now_showing', ?, 'live', ?, ?, ?)
+           ON CONFLICT(id) DO UPDATE SET title = excluded.title, last_updated_at = excluded.last_updated_at, updated_at = excluded.updated_at`
+        ).bind(movieId, item.movie, item.movie.toLowerCase().replace(/[^a-z0-9]+/g, "-"), feed.source, now, now, now).run();
+        moviesInserted += 1;
+        const theatreId = item.theatre_id ?? `thr-${citySlug}-${item.theatre.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+        await db.prepare(
+          `INSERT INTO theatres (id, name, slug, address, region_id, lat, lng, rating, facilities_json, formats_json, verified, source, data_quality, last_updated_at, created_at, updated_at)
+           VALUES (?, ?, ?, '', 'reg-${citySlug}', 9.9312, 76.2673, NULL, '[]', '[]', 0, ?, 'live', ?, ?, ?)
+           ON CONFLICT(id) DO UPDATE SET name = excluded.name, last_updated_at = excluded.last_updated_at, updated_at = excluded.updated_at`
+        ).bind(theatreId, item.theatre, item.theatre.toLowerCase().replace(/[^a-z0-9]+/g, "-"), feed.source, now, now, now).run();
+        theatresInserted += 1;
+        const showId = item.show_id ?? `show-${theatreId}-${item.screen}-${item.starts_at.replace(/[^0-9]/g, "")}`;
+        const startsAtIso = new Date(item.starts_at).toISOString();
+        await db.prepare(
+          `INSERT INTO shows (id, movie_id, theatre_id, starts_at, ends_at, language, format, status, source, data_quality, last_updated_at, created_at, updated_at, screen)
+           VALUES (?, ?, ?, ?, NULL, ?, ?, 'selling', ?, 'live', ?, ?, ?, ?)
+           ON CONFLICT(theatre_id, screen, starts_at) DO UPDATE SET
+             movie_id = excluded.movie_id,
+             language = excluded.language,
+             format = excluded.format,
+             status = excluded.status,
+             last_updated_at = excluded.last_updated_at,
+             updated_at = excluded.updated_at,
+             screen = excluded.screen`
+        ).bind(showId, movieId, theatreId, startsAtIso, item.language, item.format, feed.source, now, now, now, item.screen).run();
+        showsInserted += 1;
+        const priceId = `price-${showId}-${item.category.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+        const pricePaise = Math.round(item.price * 100);
+        await db.prepare(
+          `INSERT INTO show_prices (id, show_id, category, price_paise, convenience_fee_paise, tax_paise, total_paise, source, data_quality, fetched_at)
+           VALUES (?, ?, ?, ?, 0, 0, ?, ?, 'live', ?)
+           ON CONFLICT(id) DO UPDATE SET
+             category = excluded.category,
+             price_paise = excluded.price_paise,
+             total_paise = excluded.total_paise,
+             source = excluded.source,
+             fetched_at = excluded.fetched_at`
+        ).bind(priceId, showId, item.category, pricePaise, pricePaise, feed.source, now).run();
+        pricesInserted += 1;
+      } catch (err) {
+        skipped += 1;
+        console.error(`Skipped feed item: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    }
+    return c.json({
+      data: {
+        accepted: feed.items.length,
+        skipped,
+        citiesInserted,
+        moviesInserted,
+        theatresInserted,
+        showsInserted,
+        pricesInserted,
+        source: feed.source,
+        receivedAt: now
+      }
+    });
+  } catch (err) {
+    console.error(`Ingestion failed: ${err instanceof Error ? err.message : String(err)}`);
+    return c.json({ error: { code: "INGESTION_ERROR", message: "Feed ingestion failed; no existing data was modified" } }, 500);
+  }
+});
+var ingest_default = ingest;
+
+// apps/api/src/routes/catalog.ts
+import { Hono as Hono2 } from "hono";
 
 // packages/providers/src/demo.ts
 var demoRegion = { id: "reg-kochi", state: "Kerala", district: "Ernakulam", city: "Kochi", slug: "kochi", lat: 9.9312, lng: 76.2673, isActive: true };
@@ -199,10 +334,217 @@ function createDemoTheatres() {
   }));
 }
 
+// apps/api/src/routes/catalog.ts
+var catalog = new Hono2();
+function isoIndia(date) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).format(date);
+}
+catalog.get("/cities", async (c) => {
+  const db = c.env.DB;
+  if (db) {
+    try {
+      const { results } = await db.prepare("SELECT * FROM cities WHERE is_active = 1 ORDER BY name").all();
+      return c.json({ data: results ?? [], source: db ? "d1" : "demo", lastUpdatedAt: (/* @__PURE__ */ new Date()).toISOString() });
+    } catch {
+    }
+  }
+  return c.json({ data: [{ id: "reg-kochi", name: "Kochi", slug: "kochi", state: "Kerala", district: "Ernakulam", lat: 9.9312, lng: 76.2673, isActive: true }], source: "demo", lastUpdatedAt: (/* @__PURE__ */ new Date()).toISOString() });
+});
+catalog.get("/cities/:slug/movies", async (c) => {
+  const slug = c.req.param("slug");
+  const db = c.env.DB;
+  const now = /* @__PURE__ */ new Date();
+  if (db) {
+    try {
+      const { results } = await db.prepare(
+        `SELECT DISTINCT m.id, m.title, m.slug, m.languages_json, m.status, m.source, m.data_quality, m.last_updated_at
+         FROM movies m
+         JOIN shows s ON s.movie_id = m.id
+         JOIN theatres t ON t.id = s.theatre_id
+         JOIN cities ci ON ci.slug = ?
+         WHERE s.status != 'cancelled'
+           AND datetime(s.starts_at) > datetime(?)
+           AND t.region_id = (SELECT id FROM regions WHERE city = ci.name LIMIT 1)
+         ORDER BY m.title`
+      ).bind(slug, isoIndia(now)).all();
+      const movies = (results ?? []).map((row) => ({
+        id: row.id,
+        title: row.title,
+        slug: row.slug,
+        language: JSON.parse(row.languages_json ?? "[]")[0] ?? "Not provided",
+        status: row.status,
+        source: row.source,
+        dataQuality: row.data_quality,
+        lastUpdatedAt: row.last_updated_at
+      }));
+      return c.json({ data: movies, source: "d1", lastUpdatedAt: (/* @__PURE__ */ new Date()).toISOString() });
+    } catch {
+    }
+  }
+  const demoCitySlug = slug === "kochi" || slug === "ernakulam" ? "kochi" : slug;
+  const isKochi = demoCitySlug === "kochi";
+  return c.json({
+    data: isKochi ? demoMovies : [],
+    source: "demo",
+    lastUpdatedAt: (/* @__PURE__ */ new Date()).toISOString(),
+    note: isKochi ? void 0 : "Live data appears after a feed is ingested for this city."
+  });
+});
+catalog.get("/cities/:slug/movies/:movieSlug/theatres", async (c) => {
+  const { slug, movieSlug } = c.req.param();
+  const date = c.req.query("date") ?? new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(/* @__PURE__ */ new Date());
+  const db = c.env.DB;
+  const now = /* @__PURE__ */ new Date();
+  if (db) {
+    try {
+      const { results } = await db.prepare(
+        `SELECT t.id, t.name, t.slug, t.address, t.lat, t.lng, t.rating, t.formats_json, t.sound_systems, t.source, t.data_quality, t.last_updated_at,
+                 s.id AS show_id, s.starts_at, s.language, s.format, s.screen, s.status, s.price_from_paise, s.available_seats, s.last_updated_at AS show_updated_at,
+                 p.id AS price_id, p.category, p.price_paise, p.total_paise, p.fetched_at
+         FROM theatres t
+         JOIN shows s ON s.theatre_id = t.id
+         JOIN movies m ON m.id = s.movie_id
+         LEFT JOIN show_prices p ON p.show_id = s.id
+         JOIN cities ci ON ci.slug = ?
+         WHERE m.slug = ?
+           AND s.status != 'cancelled'
+           AND datetime(s.starts_at) >= datetime(?, 'start of day')
+           AND datetime(s.starts_at) < datetime(?, 'start of day', '+1 day')
+         ORDER BY t.name, s.starts_at, p.category`
+      ).bind(slug, movieSlug, `${date} 00:00:00`, `${date} 00:00:00`).all();
+      const rows = results ?? [];
+      const theatresMap = /* @__PURE__ */ new Map();
+      for (const row of rows) {
+        if (!theatresMap.has(row.id)) {
+          theatresMap.set(row.id, {
+            id: row.id,
+            name: row.name,
+            slug: row.slug,
+            address: row.address,
+            lat: row.lat,
+            lng: row.lng,
+            rating: row.rating,
+            formats: JSON.parse(row.formats_json ?? "[]"),
+            source: row.source,
+            dataQuality: row.data_quality,
+            lastUpdatedAt: row.last_updated_at,
+            shows: []
+          });
+        }
+        const theatre = theatresMap.get(row.id);
+        const existingShow = theatre.shows.find((s) => s.id === row.show_id);
+        if (!existingShow) {
+          theatre.shows.push({
+            id: row.show_id,
+            startsAt: row.starts_at,
+            language: row.language,
+            format: row.format,
+            screen: row.screen,
+            status: row.status,
+            priceFromPaise: row.price_from_paise,
+            availableSeats: row.available_seats,
+            lastUpdatedAt: row.show_updated_at,
+            prices: []
+          });
+        }
+        const show = theatre.shows.find((s) => s.id === row.show_id);
+        if (row.price_id && !show.prices.some((p) => p.category === row.category)) {
+          show.prices.push({
+            id: row.price_id,
+            category: row.category,
+            price: row.price_paise / 100,
+            total: row.total_paise / 100,
+            fetchedAt: row.fetched_at
+          });
+        }
+      }
+      return c.json({
+        data: Array.from(theatresMap.values()),
+        source: "d1",
+        lastUpdatedAt: (/* @__PURE__ */ new Date()).toISOString(),
+        date
+      });
+    } catch {
+    }
+  }
+  const isKochi = slug === "kochi" || slug === "ernakulam";
+  const theatres = createDemoTheatres().filter((t) => isKochi || t.regionId === `reg-${slug}`);
+  const movie = demoMovies.find((m) => m.slug === movieSlug);
+  if (!movie) {
+    return c.json({ error: { code: "NOT_FOUND", message: "Movie not found" } }, 404);
+  }
+  const result = theatres.map((theatre) => ({
+    ...theatre,
+    shows: theatre.shows.filter((s) => s.movieId === movie.id && s.startsAt.startsWith(date)).map((s) => ({
+      id: s.id,
+      startsAt: s.startsAt,
+      language: s.language,
+      format: s.format,
+      screen: s.screen || "Screen 1",
+      status: s.status,
+      priceFromPaise: s.priceFromPaise,
+      availableSeats: s.availableSeats,
+      prices: [{ category: "Standard", price: s.priceFromPaise / 100, total: s.priceFromPaise / 100, fetchedAt: s.lastUpdatedAt }]
+    }))
+  }));
+  return c.json({ data: result, source: "demo", lastUpdatedAt: (/* @__PURE__ */ new Date()).toISOString(), date });
+});
+catalog.get("/shows/:id", async (c) => {
+  const showId = c.req.param("id");
+  const db = c.env.DB;
+  if (db) {
+    try {
+      const show = await db.prepare(
+        `SELECT s.id, s.movie_id, s.theatre_id, s.starts_at, s.language, s.format, s.screen, s.status, s.source, s.data_quality, s.last_updated_at,
+                 m.title AS movie_title, m.slug AS movie_slug,
+                 t.name AS theatre_name, t.slug AS theatre_slug, t.address AS theatre_address
+         FROM shows s
+         JOIN movies m ON m.id = s.movie_id
+         JOIN theatres t ON t.id = s.theatre_id
+         WHERE s.id = ?`
+      ).bind(showId).first();
+      if (!show) {
+        return c.json({ error: { code: "NOT_FOUND", message: "Show not found" } }, 404);
+      }
+      const prices = await db.prepare(
+        `SELECT id, category, price_paise, total_paise, fetched_at FROM show_prices WHERE show_id = ? ORDER BY category`
+      ).bind(showId).all();
+      return c.json({
+        data: {
+          id: show.id,
+          movie: { title: show.movie_title, slug: show.movie_slug },
+          theatre: { name: show.theatre_name, slug: show.theatre_slug, address: show.theatre_address },
+          startsAt: show.starts_at,
+          language: show.language,
+          format: show.format,
+          screen: show.screen,
+          status: show.status,
+          source: show.source,
+          dataQuality: show.data_quality,
+          lastUpdatedAt: show.last_updated_at,
+          prices: (prices.results ?? []).map((p) => ({
+            id: p.id,
+            category: p.category,
+            price: p.price_paise / 100,
+            total: p.total_paise / 100,
+            fetchedAt: p.fetched_at
+          }))
+        },
+        source: "d1",
+        lastUpdatedAt: (/* @__PURE__ */ new Date()).toISOString()
+      });
+    } catch {
+    }
+  }
+  return c.json({ error: { code: "NOT_FOUND", message: "Show not found" } }, 404);
+});
+var catalog_default = catalog;
+
 // packages/providers/src/osm.ts
 async function fetchOsmCinemas(region, fetcher = fetch) {
-  const query = `[out:json][timeout:20];nwr[amenity=cinema](${region.lat - 0.35},${region.lng - 0.35},${region.lat + 0.35},${region.lng + 0.35});out center tags;`;
-  const response = await fetcher("https://overpass-api.de/api/interpreter", { method: "POST", body: query, headers: { "content-type": "text/plain", "user-agent": "ShowScout/0.1 (cinema directory; contact via repository)" } });
+  const query = `[out:json][timeout:3];nwr[amenity=cinema](${region.lat - 0.35},${region.lng - 0.35},${region.lat + 0.35},${region.lng + 0.35});out center tags;`;
+  const signal = typeof AbortSignal !== "undefined" && "timeout" in AbortSignal ? AbortSignal.timeout(2500) : void 0;
+  const response = await fetcher("https://overpass-api.de/api/interpreter", { method: "POST", body: query, signal, headers: { "content-type": "text/plain", "user-agent": "ShowScout/0.1 (cinema directory; contact via repository)" } });
   if (!response.ok) throw new Error(`OSM Overpass failed: ${response.status}`);
   const payload = await response.json();
   return (payload.elements ?? []).flatMap((element) => {
@@ -252,7 +594,9 @@ function sortTheatres(theatres, sort, origin) {
 }
 
 // apps/api/src/index.ts
-var app = new Hono().basePath("/api/v1");
+var app = new Hono3().basePath("/api/v1");
+app.route("/ingest", ingest_default);
+app.route("/catalog", catalog_default);
 var configuredOrigins = (typeof process !== "undefined" ? process.env.ALLOWED_ORIGINS : "")?.split(",").map((value) => value.trim()).filter(Boolean) ?? [];
 app.use("*", cors({ origin: (origin) => {
   if (!origin) return "*";
@@ -377,18 +721,21 @@ app.notFound((c) => jsonError(c, "NOT_FOUND", "Route not found", 404));
 app.get("/health", (c) => c.json({ ok: true, service: "showscout-api", timestamp: (/* @__PURE__ */ new Date()).toISOString() }));
 app.get("/regions", (c) => c.json({ data: keralaRegions, attribution: "\xA9 OpenStreetMap contributors" }));
 app.get("/movies", async (c) => {
-  const catalog = await catalogMovies();
-  return c.json({ data: catalog.movies, meta: { dataQuality: catalog.dataQuality, source: catalog.source, lastUpdatedAt: (/* @__PURE__ */ new Date()).toISOString() } });
+  const catalog2 = await catalogMovies();
+  return c.json({ data: catalog2.movies, meta: { dataQuality: catalog2.dataQuality, source: catalog2.source, lastUpdatedAt: (/* @__PURE__ */ new Date()).toISOString() } });
 });
 app.get("/movies/:slug", async (c) => {
-  const catalog = await catalogMovies();
-  const movie = catalog.movies.find((item) => item.slug === c.req.param("slug") || item.id === c.req.param("slug"));
+  const catalog2 = await catalogMovies();
+  const movie = catalog2.movies.find((item) => item.slug === c.req.param("slug") || item.id === c.req.param("slug"));
   return movie ? c.json({ data: movie }) : jsonError(c, "NOT_FOUND", "Movie not found", 404);
 });
 app.get("/theatres", async (c) => {
   const region = regionFor(c.req.query("region") ?? c.req.query("district"));
   const curated = createDistrictTheatres(region);
-  const osmTheatres = await directoryTheatres(region);
+  const osmTheatres = await Promise.race([
+    directoryTheatres(region),
+    new Promise((resolve) => setTimeout(() => resolve([]), 2500))
+  ]);
   const seen = new Set(curated.map((t) => t.name.toLowerCase().replace(/[^a-z0-9]/g, "")));
   const extraOsm = osmTheatres.filter((t) => !seen.has(t.name.toLowerCase().replace(/[^a-z0-9]/g, "")));
   const theatres = [...curated, ...extraOsm];
@@ -406,8 +753,8 @@ app.get("/theatres/:slug", (c) => {
 app.get("/compare", async (c) => {
   const query = CompareQuerySchema.parse(c.req.query());
   const region = regionFor(query.region);
-  const catalog = await catalogMovies();
-  const movie = catalog.movies.find((item) => item.slug === query.movie || item.id === query.movie) ?? demoMovies.find((item) => item.slug === query.movie || item.id === query.movie);
+  const catalog2 = await catalogMovies();
+  const movie = catalog2.movies.find((item) => item.slug === query.movie || item.id === query.movie) ?? demoMovies.find((item) => item.slug === query.movie || item.id === query.movie);
   if (!movie) return jsonError(c, "NOT_FOUND", "Movie not found", 404);
   const baseTheatres = createDistrictTheatres(region);
   const theatres = sortTheatres(baseTheatres.map((theatre) => {
@@ -429,8 +776,8 @@ app.get("/compare", async (c) => {
 });
 app.get("/search/suggest", async (c) => {
   const q = (c.req.query("q") ?? "").trim().toLowerCase();
-  const catalog = await catalogMovies();
-  const movies = catalog.movies.filter((movie) => movie.title.toLowerCase().includes(q)).map((movie) => ({ type: "movie", title: movie.title, slug: movie.slug }));
+  const catalog2 = await catalogMovies();
+  const movies = catalog2.movies.filter((movie) => movie.title.toLowerCase().includes(q)).map((movie) => ({ type: "movie", title: movie.title, slug: movie.slug }));
   const theatres = createDemoTheatres().filter((theatre) => theatre.name.toLowerCase().includes(q)).map((theatre) => ({ type: "theatre", title: theatre.name, slug: theatre.slug }));
   return c.json({ data: [...movies, ...theatres].slice(0, 8) });
 });

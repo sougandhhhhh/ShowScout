@@ -6,7 +6,7 @@ describe('public API', () => {
     const health = await app.request('http://localhost/api/v1/health');
     const compare = await app.request('http://localhost/api/v1/compare?movie=rekhachithram');
     expect(health.status).toBe(200);
-    expect((await compare.json()).data.theatres.length).toBeGreaterThan(0);
+    expect((await compare.json() as { data: { theatres: unknown[] } }).data.theatres.length).toBeGreaterThan(0);
   });
   it('requires operator authentication before validating feeds', async () => {
     const response = await app.request('http://localhost/api/v1/feeds/thr-1/shows', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ shows: [] }) });

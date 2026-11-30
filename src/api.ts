@@ -10,7 +10,8 @@ export type CompareResponse = {
 export type FormatInfo = { key: string; kind?: 'picture' | 'sound'; name: string; verified: boolean; imageUrl?: string; bestFor: string };
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${baseUrl}${path}`, { ...init, headers: { accept: 'application/json', ...init?.headers } });
+  const signal = init?.signal ?? (typeof AbortSignal !== 'undefined' && 'timeout' in AbortSignal ? AbortSignal.timeout(6000) : undefined);
+  const response = await fetch(`${baseUrl}${path}`, { ...init, signal, headers: { accept: 'application/json', ...init?.headers } });
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
     const message = (payload as { error?: { message?: string } })?.error?.message ?? `API request failed: ${response.status}`;
@@ -27,6 +28,13 @@ export const getMovies = () => request<{ data: Movie[]; meta?: { dataQuality: st
 export const getTheatres = (region = 'Ernakulam') => request<{ data: Theatre[]; meta?: { dataQuality: string; source: string; lastUpdatedAt: string }; attribution?: string }>(`/theatres?region=${encodeURIComponent(region)}`);
 export const getSuggestions = (query: string) => request<{ data: Array<{ type: string; title: string; slug: string }> }>(`/search/suggest?q=${encodeURIComponent(query)}`);
 export const getFormats = () => request<{ data: FormatInfo[] }>('/formats');
+export const getCities = () => request<{ data: any[]; meta?: { dataQuality: string; source: string; lastUpdatedAt: string } }>('/catalog/cities');
+export const getCityMovies = (slug: string) => request<{ data: any[]; meta?: { dataQuality: string; source: string; lastUpdatedAt: string } }>(`/catalog/cities/${encodeURIComponent(slug)}/movies`);
+export const getCityMovieTheatres = (slug: string, movieSlug: string, date?: string) => {
+  const query = date ? `?date=${encodeURIComponent(date)}` : '';
+  return request<{ data: any[]; meta?: { dataQuality: string; source: string; lastUpdatedAt: string; date: string } }>(`/catalog/cities/${encodeURIComponent(slug)}/movies/${encodeURIComponent(movieSlug)}/theatres${query}`);
+};
+export const getShow = (id: string) => request<{ data: any; meta?: { dataQuality: string; source: string; lastUpdatedAt: string } }>(`/catalog/shows/${encodeURIComponent(id)}`);
 export const createAlert = (body: { email: string; showId: string; kind?: 'price_drop' | 'availability' | 'reminder' }) =>
   request<{ data: { id: string }; message: string }>('/alerts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
 export const submitClaim = (body: { theatreId: string; operatorName: string; email: string }) =>

@@ -4,11 +4,16 @@ import { bodyLimit } from 'hono/body-limit';
 import { streamSSE } from 'hono/streaming';
 import { AlertSchema, CompareQuerySchema, CommunityReportSchema, CsvImportSchema, OperatorFeedSchema, OperatorLoginSchema, OperatorSignupSchema, TheatreClaimSchema } from '../../../packages/shared/src/index';
 import type { Region } from '../../../packages/shared/src/index';
+import type { Env } from '../../../packages/db/types';
+import ingestRoute from './routes/ingest';
+import catalogRoute from './routes/catalog';
 import { createDemoTheatres, createDistrictTheatres, demoMovies, demoRegion } from '../../../packages/providers/src/demo';
 import { fetchOsmCinemas, fetchTmdbNowPlaying } from '../../../packages/providers/src/index';
 import { sortTheatres, valueScore } from '../../../packages/scoring/src/index';
 
-const app = new Hono().basePath('/api/v1');
+const app = new Hono<{ Bindings: Env }>().basePath('/api/v1');
+app.route('/ingest', ingestRoute);
+app.route('/catalog', catalogRoute);
 const configuredOrigins = (typeof process !== 'undefined' ? process.env.ALLOWED_ORIGINS : '')?.split(',').map((value: string) => value.trim()).filter(Boolean) ?? [];
 app.use('*', cors({ origin: (origin) => {
   if (!origin) return '*';
@@ -86,7 +91,10 @@ app.get('/movies/:slug', async (c) => {
 app.get('/theatres', async (c) => {
   const region = regionFor(c.req.query('region') ?? c.req.query('district'));
   const curated = createDistrictTheatres(region);
-  const osmTheatres = await directoryTheatres(region);
+  const osmTheatres = await Promise.race([
+    directoryTheatres(region),
+    new Promise<Awaited<ReturnType<typeof directoryTheatres>>>((resolve) => setTimeout(() => resolve([]), 2500)),
+  ]);
   const seen = new Set(curated.map((t) => t.name.toLowerCase().replace(/[^a-z0-9]/g, '')));
   const extraOsm = osmTheatres.filter((t) => !seen.has(t.name.toLowerCase().replace(/[^a-z0-9]/g, '')));
   const theatres = [...curated, ...extraOsm];

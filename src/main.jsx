@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ArrowRight, Bell, CalendarDays, Check, ChevronDown, Film, Heart, Info, LayoutGrid, List, Map, MapPin, Menu, Moon, Search, SlidersHorizontal, Sparkles, Star, Sun, X, Zap } from 'lucide-react';
+import { Armchair, ArrowRight, Bell, CalendarDays, Check, ChevronDown, Film, Heart, Info, LayoutGrid, List, Map, MapPin, Menu, Moon, Search, SlidersHorizontal, Sparkles, Star, Sun, X, Zap } from 'lucide-react';
 import './styles.css';
 import './logo.css';
 import './pwa.js';
@@ -8,6 +8,7 @@ import { Logo } from './Logo.jsx';
 import { toggleTheme, useTheme } from './theme.js';
 import { createAlert, getCompare, getFormats, getMovies, getTheatres, importOperatorCsv, operatorLogin, operatorSignup, submitClaim } from './api.ts';
 import { minutesAgo, rupees } from '@showscout/shared';
+import { createDistrictTheatres } from '@showscout/providers/demo';
 
 const PALETTE = { cyan: 'var(--teal)', pink: 'var(--accent)', magenta: 'var(--accent-text)', plum: 'var(--plum)', gray: 'var(--text-subtle)' };
 const districts = ['Alappuzha', 'Ernakulam', 'Idukki', 'Kannur', 'Kasaragod', 'Kollam', 'Kottayam', 'Kozhikode', 'Malappuram', 'Palakkad', 'Pathanamthitta', 'Thiruvananthapuram', 'Thrissur', 'Wayanad'];
@@ -314,7 +315,10 @@ function App() {
       })
       .catch(() => {
         if (!active) return;
-        setApiTheatres(city === 'Ernakulam' ? fallbackTheatres : []);
+        const slug = city.toLowerCase().replaceAll(' ', '-');
+        const districtRegion = { id: `reg-${slug}`, state: 'Kerala', district: city, city, slug, lat: 9.98, lng: 76.29, isActive: true };
+        const fallbackList = createDistrictTheatres(districtRegion).map((theatre, index) => adaptApiTheatre(theatre, index, districtRegion));
+        setApiTheatres(fallbackList.length ? fallbackList : fallbackTheatres);
         setDataState({ status: 'offline', quality: 'demo', source: 'offline' });
       });
     return () => { active = false; };
@@ -331,6 +335,22 @@ function App() {
     setPath(url);
     setMobileMenu(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function routePage(path) {
+    if (path === '/cities') return <CitiesPage navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />;
+    const cityMatch = path.match(/^\/cities\/([^/]+)$/);
+    if (cityMatch) return <CityMoviesPage navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} citySlug={cityMatch[1]} />;
+    const theatreMatch = path.match(/^\/cities\/([^/]+)\/movies\/([^/]+)$/);
+    if (theatreMatch) return <CityMovieTheatresPage navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} citySlug={theatreMatch[1]} movieSlug={theatreMatch[2]} />;
+    const showMatch = path.match(/^\/shows\/([^/]+)$/);
+    if (showMatch) return <ShowDetailPage navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} showId={showMatch[1]} />;
+    if (path === '/movies') return <MoviesPage navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} onSelectMovie={(movie) => { setActiveMovie(movie); navigate('/'); notify(`${movie.title} selected`); }} />;
+    if (path === '/theatres') return <TheatresPage navigate={navigate} theme={resolved} city={city} onCityChange={(next) => { setCity(next); }} onCompareTheatre={(theatre, district) => { setCity(district); setQuery(theatre.name); setSubmittedQuery(theatre.name); navigate('/'); notify(`Comparing shows at ${theatre.name}`); }} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />;
+    if (path === '/alerts') return <AlertsPage navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} theatres={apiTheatres} notify={notify} toast={toast} />;
+    if (path === '/formats') return <FormatsPage navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />;
+    if (path === '/for-theatres' || path === '/portal') return <PortalPage navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} notify={notify} toast={toast} />;
+    if (path !== '/') return <SimplePage path={path} navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />;
+    return null;
   }
   function notify(message) {
     setToast(message);
@@ -363,13 +383,9 @@ function App() {
       });
   }, [apiTheatres, submittedQuery, format, sound, verifiedOnly, availableOnly, sort]);
 
-  if (!knownPaths.includes(path)) return <NotFoundPage navigate={navigate} />;
-  if (path === '/movies') return <MoviesPage navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} onSelectMovie={(movie) => { setActiveMovie(movie); navigate('/'); notify(`${movie.title} selected`); }} />;
-  if (path === '/theatres') return <TheatresPage navigate={navigate} theme={resolved} city={city} onCityChange={(next) => { setCity(next); }} onCompareTheatre={(theatre, district) => { setCity(district); setQuery(theatre.name); setSubmittedQuery(theatre.name); navigate('/'); notify(`Comparing shows at ${theatre.name}`); }} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />;
-  if (path === '/alerts') return <AlertsPage navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} theatres={apiTheatres} notify={notify} toast={toast} />;
-  if (path === '/formats') return <FormatsPage navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />;
-  if (path === '/for-theatres' || path === '/portal') return <PortalPage navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} notify={notify} toast={toast} />;
-  if (path !== '/') return <SimplePage path={path} navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />;
+  const page = routePage(path);
+  if (!page) return <NotFoundPage navigate={navigate} />;
+  return page;
 
   const cityDisplay = city === 'Ernakulam' ? 'Ernakulam (Kochi)' : city;
   const qualityBadge = dataState.status === 'offline' ? 'DEMO DATA · OFFLINE FALLBACK' : dataState.quality === 'operator_reported' ? 'OPERATOR REPORTED + DEMO' : dataState.quality === 'directory' ? 'OPENSTREETMAP DIRECTORY' : 'DEMO DATA';
@@ -929,16 +945,16 @@ function TheatresPage({ navigate, theme = 'light', city = 'Ernakulam', onCityCha
 
   useEffect(() => {
     let active = true;
-    setStatus('loading');
+    const slug = selectedCity.toLowerCase().replaceAll(' ', '-');
+    const localCurated = createDistrictTheatres({ id: `reg-${slug}`, state: 'Kerala', district: selectedCity, city: selectedCity, slug, lat: 9.98, lng: 76.29, isActive: true });
+    setItems(localCurated);
+    setStatus('ready');
     getTheatres(selectedCity)
       .then((response) => {
-        if (active) { setItems(response.data); setStatus('ready'); }
+        if (active && response.data?.length) { setItems(response.data); setStatus('ready'); }
       })
       .catch(() => {
-        if (active) {
-          setItems(selectedCity === 'Ernakulam' ? fallbackTheatres : []);
-          setStatus(selectedCity === 'Ernakulam' ? 'ready' : 'error');
-        }
+        if (active) { setItems(localCurated); setStatus('ready'); }
       });
     return () => { active = false; };
   }, [selectedCity]);
@@ -1007,6 +1023,245 @@ function TheatresPage({ navigate, theme = 'light', city = 'Ernakulam', onCityCha
           })}
         </div>
         <p className="directory-attribution">© OpenStreetMap contributors · Curated + directory listings</p>
+      </main>
+      <footer><Logo /><span>Better movie nights in Kerala.</span></footer>
+    </div>
+  );
+}
+
+function CitiesPage({ navigate, theme = 'light', mobileMenu, setMobileMenu }) {
+  const [items, setItems] = useState([]);
+  const [status, setStatus] = useState('loading');
+  useEffect(() => {
+    let active = true;
+    setStatus('loading');
+    getCities().then((response) => {
+      if (active) { setItems(response.data); setStatus('ready'); }
+    }).catch(() => {
+      if (active) { setItems([{ id: 'reg-kochi', name: 'Kochi', slug: 'kochi', state: 'Kerala', district: 'Ernakulam', lat: 9.9312, lng: 76.2673, isActive: true }]); setStatus('ready'); };
+    });
+    return () => { active = false; };
+  }, []);
+  return (
+    <div className={`app ${theme}`}>
+      <SiteHeader path="/cities" navigate={navigate} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
+      <main className="simple-page">
+        <span className="eyebrow">SHOWSCOUT / CITIES</span>
+        <h1>Choose your city.</h1>
+        <p className="simple-lede">Pick a Kerala city to browse movies, theatres, showtimes and prices.</p>
+        {status === 'loading' && <p className="directory-note">Loading cities…</p>}
+        <div className="directory-grid">
+          {items.map((item, index) => (
+            <button className="directory-card movie-directory-card" key={item.id} onClick={() => navigate(`/cities/${item.slug}`)}>
+              <div className="directory-art" style={{ '--tile': [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum][index % 4] }}>
+                <MapPin size={26} />
+              </div>
+              <b>{item.name}</b>
+              <small>{item.district}, {item.state}</small>
+              <span>Browse movies <ArrowRight size={14} /></span>
+            </button>
+          ))}
+        </div>
+        {status === 'ready' && !items.length && <p className="directory-note">No cities available yet.</p>}
+      </main>
+      <footer><Logo /><span>Better movie nights in Kerala.</span></footer>
+    </div>
+  );
+}
+
+function CityMoviesPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, citySlug }) {
+  const [items, setItems] = useState([]);
+  const [status, setStatus] = useState('loading');
+  const [cityName, setCityName] = useState(citySlug);
+  useEffect(() => {
+    let active = true;
+    setStatus('loading');
+    getCityMovies(citySlug).then((response) => {
+      if (active) { setItems(response.data); setStatus('ready'); }
+    }).catch(() => {
+      if (active) { setItems([]); setStatus('ready'); };
+    });
+    return () => { active = false; };
+  }, [citySlug]);
+  const displayName = cityName.charAt(0).toUpperCase() + cityName.slice(1);
+  return (
+    <div className={`app ${theme}`}>
+      <SiteHeader path="/cities" navigate={navigate} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
+      <main className="simple-page">
+        <span className="eyebrow">SHOWSCOUT / CITIES / {displayName.toUpperCase()}</span>
+        <h1>Movies in {displayName}</h1>
+        <p className="simple-lede">Select a movie to see theatres, showtimes and prices.</p>
+        {status === 'loading' && <p className="directory-note">Loading movies in {displayName}…</p>}
+        <div className="directory-grid">
+          {items.map((item, index) => (
+            <button className="directory-card movie-directory-card" key={item.id} onClick={() => navigate(`/cities/${citySlug}/movies/${item.slug}`)}>
+              <div className="directory-art" style={{ '--tile': [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum][index % 4] }}>
+                {item.posterUrl ? <img className="directory-poster" src={item.posterUrl} alt={`${item.title} poster`} loading="lazy" /> : <Film size={26} />}
+              </div>
+              <b>{item.title}</b>
+              <small>{item.language ?? 'Not provided'} · {item.status ?? 'Now showing'}</small>
+              <span>Theatres & prices <ArrowRight size={14} /></span>
+            </button>
+          ))}
+        </div>
+        {status === 'ready' && !items.length && <p className="directory-note">No movies found in {displayName}. Check back after a feed is ingested.</p>}
+      </main>
+      <footer><Logo /><span>Better movie nights in Kerala.</span></footer>
+    </div>
+  );
+}
+
+function formatTimeHM(iso) {
+  try {
+    return new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(iso)).toUpperCase();
+  } catch { return iso; }
+}
+
+function CityMovieTheatresPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, citySlug, movieSlug }) {
+  const [items, setItems] = useState([]);
+  const [status, setStatus] = useState('loading');
+  const [date, setDate] = useState(new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()));
+  const [movieTitle, setMovieTitle] = useState(movieSlug);
+  const dateOptions = useMemo(() => {
+    const now = new Date();
+    const isoFmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' });
+    const labelFmt = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'short', day: 'numeric', month: 'short' });
+    return Array.from({ length: 5 }, (_, offset) => {
+      const d = new Date(now.getTime() + offset * 86_400_000);
+      return { iso: isoFmt.format(d), label: offset === 0 ? 'Today' : offset === 1 ? 'Tomorrow' : labelFmt.format(d) };
+    });
+  }, []);
+  useEffect(() => {
+    let active = true;
+    setStatus('loading');
+    getCityMovieTheatres(citySlug, movieSlug, date).then((response) => {
+      if (active) { setItems(response.data); setStatus('ready'); }
+    }).catch(() => {
+      if (active) { setItems([]); setStatus('ready'); };
+    });
+    return () => { active = false; };
+  }, [citySlug, movieSlug, date]);
+  const displayName = movieTitle.charAt(0).toUpperCase() + movieTitle.slice(1).replace(/-/g, ' ');
+  const cityDisplay = citySlug.charAt(0).toUpperCase() + citySlug.slice(1).replace(/-/g, ' ');
+  return (
+    <div className={`app ${theme}`}>
+      <SiteHeader path="/cities" navigate={navigate} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
+      <main className="simple-page">
+        <span className="eyebrow">SHOWSCOUT / CITIES / {cityDisplay.toUpperCase()} / {displayName.toUpperCase()}</span>
+        <h1>{displayName} · {cityDisplay}</h1>
+        <p className="simple-lede">Theatres and showtimes for {displayName} in {cityDisplay}. Pick a show to see seat categories and prices.</p>
+        <div className="date-strip">
+          {dateOptions.map((item) => (
+            <button className={date === item.iso ? 'active' : ''} key={item.iso} onClick={() => setDate(item.iso)}>
+              <b>{new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit' }).format(new Date(item.iso))}</b><span>{item.label}</span>
+            </button>
+          ))}
+        </div>
+        {status === 'loading' && <p className="directory-note">Loading theatres for {displayName}…</p>}
+        <div className="directory-grid">
+          {items.map((theatre, index) => (
+            <article className="directory-card theatre-card" key={theatre.id}>
+              <div className="directory-art" style={{ '--tile': [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum][index % 4] }}>
+                <span className="theatre-monogram">{theatreInitials(theatre.name)}</span>
+              </div>
+              <b>{theatre.name}</b>
+              <small>{theatre.address ?? theatre.area}</small>
+              <div className="theatre-dir-tags">
+                {(theatre.formats ?? []).slice(0, 3).map((fmt) => <span key={fmt}>{fmt}</span>)}
+              </div>
+              <div className="shows">
+                <div className="show-header"><Freshness theatre={{ updated: theatre.lastUpdatedAt, source: theatre.source }} /></div>
+                <div className="show-chips">
+                  {(theatre.shows ?? []).filter((s) => s.status !== 'cancelled').map((show) => {
+                    const minPrice = show.prices?.length ? Math.min(...show.prices.map((p) => p.price)) : (show.priceFromPaise != null ? show.priceFromPaise / 100 : null);
+                    return (
+                      <button className="show-chip" key={show.id} onClick={() => navigate(`/shows/${show.id}`)}>
+                        <b>{formatTimeHM(show.startsAt)}</b>
+                        {show.screen && <span> · {show.screen}</span>}
+                        <strong>{minPrice != null ? `₹${minPrice}` : '—'}</strong>
+                        <Availability value={show.status === 'selling' ? 'Plenty' : show.status === 'fast_filling' ? 'Filling fast' : 'Almost full'} />
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+              <div className="transparency-bar" style={{ marginTop: 10 }}>
+                <Info size={14} />
+                <span style={{ fontSize: 9 }}>{theatre.source} · {minutesAgo(theatre.lastUpdatedAt)}</span>
+              </div>
+            </article>
+          ))}
+        </div>
+        {status === 'ready' && !items.length && <p className="directory-note">No theatres showing {displayName} in {cityDisplay} on {date}.</p>}
+      </main>
+      <footer><Logo /><span>Better movie nights in Kerala.</span></footer>
+    </div>
+  );
+}
+
+function ShowDetailPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, showId }) {
+  const [item, setItem] = useState(null);
+  const [status, setStatus] = useState('loading');
+  useEffect(() => {
+    let active = true;
+    setStatus('loading');
+    getShow(showId).then((response) => {
+      if (active) { setItem(response.data); setStatus('ready'); }
+    }).catch(() => {
+      if (active) { setItem(null); setStatus('error'); };
+    });
+    return () => { active = false; };
+  }, [showId]);
+  if (status === 'loading') return (
+    <div className={`app ${theme}`}>
+      <SiteHeader path="/shows" navigate={navigate} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
+      <main className="simple-page"><span className="eyebrow">SHOWSCOUT / SHOW</span><h1>Loading show details…</h1></main>
+      <footer><Logo /><span>Better movie nights in Kerala.</span></footer>
+    </div>
+  );
+  if (status === 'error' || !item) return (
+    <div className={`app ${theme}`}>
+      <SiteHeader path="/shows" navigate={navigate} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
+      <main className="simple-page"><span className="eyebrow">SHOWSCOUT / SHOW</span><h1>Show not found.</h1><p className="simple-lede">The showtime you requested is not available.</p><button className="primary-button" onClick={() => navigate('/cities')}>Choose a city <ArrowRight size={15} /></button></main>
+      <footer><Logo /><span>Better movie nights in Kerala.</span></footer>
+    </div>
+  );
+  const data = item.data ?? item;
+  const bestPrice = data.prices?.length ? Math.min(...data.prices.map((p) => p.price ?? p.total)) : null;
+  return (
+    <div className={`app ${theme}`}>
+      <SiteHeader path="/shows" navigate={navigate} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
+      <main className="simple-page">
+        <span className="eyebrow">SHOWSCOUT / SHOW</span>
+        <h1>{data.movie?.title ?? 'Show Details'}</h1>
+        <p className="simple-lede">{data.theatre?.name ?? 'Theatre'} · {formatTimeHM(data.startsAt ?? '')} · {data.screen ?? 'Screen 1'}</p>
+        <div className="info-panel portal-form">
+          <h2>Seat Categories & Prices</h2>
+          <div className="directory-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))' }}>
+            {(data.prices ?? []).map((price, index) => (
+              <article className="directory-card" key={price.id}>
+                <div className="directory-art" style={{ '--tile': [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum][index % 4] }}>
+                  <Armchair size={26} />
+                </div>
+                <b>{price.category}</b>
+                <strong>₹{price.price}</strong>
+                {price.total != null && price.total !== price.price && <small>incl. taxes & fees</small>}
+                {price.fetchedAt && <span style={{ fontSize: 9, color: 'var(--text-subtle)' }}>{minutesAgo(price.fetchedAt)}</span>}
+                {data.booking_url && (
+                  <button type="button" className="primary-button" style={{ marginTop: 10 }} onClick={() => { navigate(data.booking_url); }}>
+                    Book <ArrowRight size={14} />
+                  </button>
+                )}
+              </article>
+            ))}
+            {!data.prices?.length && <p className="directory-note">No seat categories published for this show yet.</p>}
+          </div>
+          <div className="transparency-bar" style={{ marginTop: 16 }}>
+            <Info size={14} />
+            <span style={{ fontSize: 9 }}>Source: {data.source ?? 'Not provided'} · Updated {minutesAgo(data.lastUpdatedAt ?? '')} · Status: {data.status ?? '—'}</span>
+          </div>
+        </div>
+        <button className="primary-button" onClick={() => navigate('/cities')}>Choose another city <ArrowRight size={15} /></button>
       </main>
       <footer><Logo /><span>Better movie nights in Kerala.</span></footer>
     </div>

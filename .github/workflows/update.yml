@@ -1,0 +1,31 @@
+name: Daily feed ingestion
+
+on:
+  schedule:
+    # Run every day at 02:00 UTC (07:30 IST)
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run ingestion fetcher
+        env:
+          FEED_URL: ${{ secrets.FEED_URL }}
+          INGESTION_API_KEY: ${{ secrets.INGESTION_API_KEY }}
+          API_BASE_URL: ${{ secrets.API_BASE_URL || 'http://localhost:8787' }}
+          FEED_SOURCE: ${{ secrets.FEED_SOURCE || 'scheduled-feed' }}
+        run: npx tsx scripts/ingest.ts
