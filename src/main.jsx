@@ -228,7 +228,7 @@ function SiteHeader({ path, navigate, city, onCityChange, resolved, mobileMenu, 
   return (
     <>
       <header className="topbar stitch-topbar">
-        <a href="/" className="brand stitch-brand" onClick={(e) => { e.preventDefault(); navigate('/'); }}><Logo /><span className="brand-subtitle">KERALA RADAR</span></a>
+        <a href="/" className="brand stitch-brand" onClick={(e) => { e.preventDefault(); navigate('/'); }}><Logo /></a>
         <nav aria-label="Primary" className={`stitch-nav ${mobileMenu ? 'open' : ''}`}>
           <button className={path === '/' ? 'nav-active' : ''} onClick={() => navigate('/')}>Discover</button>
           <button className={path === '/movies' ? 'nav-active' : ''} onClick={() => navigate('/movies')}>Movies</button>

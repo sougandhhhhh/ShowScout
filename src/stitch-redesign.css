@@ -94,7 +94,6 @@ body { background: var(--bg); }
 .topbar nav button { font-size: 13px; }
 .stitch-topbar { gap: clamp(18px, 3vw, 40px); }
 .stitch-brand { flex-direction: column; align-items: flex-start; gap: 2px; }
-.brand-subtitle { padding-left: 39px; color: var(--teal-text); font: 700 8px 'DM Mono', monospace; letter-spacing: .19em; }
 .stitch-nav { flex: 0 1 auto; }
 .header-alert-button { position: relative; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: var(--surface); color: var(--text-muted); }
 .header-alert-button i { position: absolute; top: 9px; right: 10px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
@@ -238,7 +237,6 @@ footer { max-width: 1360px; padding-inline: 72px; }
   .topbar { height: 60px; padding-inline: 16px; }
   .topbar nav { top: 60px; }
   .stitch-brand { gap: 0; }
-  .brand-subtitle { padding-left: 0; font-size: 7px; }
   .hero { padding: 44px 20px 34px; }
   .hero-copy h1 { font-size: clamp(48px, 15vw, 68px); }
   .hero-copy p { font-size: 13px; }
