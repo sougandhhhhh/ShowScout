@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import type { Env } from '../../../../packages/db/types';
-import { demoMovies, createDistrictTheatres } from '../../../../packages/providers/src/demo';
+import { demoMovies, createDistrictTheatres, getDistrictMapCenter } from '../../../../packages/providers/src/demo';
 import { memoryIngestStore } from './ingest';
 
 const catalog = new Hono<{ Bindings: Env }>();
@@ -161,7 +161,8 @@ catalog.get('/cities/:slug/movies/:movieSlug/theatres', async (c) => {
 
   // Demo fallback for all 14 Kerala districts.
   const districtSlug = slug === 'kochi' ? 'ernakulam' : slug;
-  const theatres = createDistrictTheatres({ id: `reg-${districtSlug}`, state: 'Kerala', district: slug, city: slug, slug: districtSlug, lat: 9.9312, lng: 76.2673, isActive: true });
+  const [lat, lng] = getDistrictMapCenter(districtSlug);
+  const theatres = createDistrictTheatres({ id: `reg-${districtSlug}`, state: 'Kerala', district: slug, city: slug, slug: districtSlug, lat, lng, isActive: true });
   const movie = demoMovies.find((m) => m.slug === movieSlug);
   if (!movie) {
     return c.json({ error: { code: 'NOT_FOUND', message: 'Movie not found' } }, 404);

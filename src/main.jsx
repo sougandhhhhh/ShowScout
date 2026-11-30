@@ -10,7 +10,7 @@ import { Logo } from './Logo.jsx';
 import { toggleTheme, useTheme } from './theme.js';
 import { createAlert, getCompare, getFormats, getMovies, getTheatres, importOperatorCsv, operatorLogin, operatorSignup, submitClaim } from './api.ts';
 import { minutesAgo, rupees } from '@showscout/shared';
-import { createDistrictTheatres } from '@showscout/providers/demo';
+import { createDistrictTheatres, getDistrictMapCenter } from '@showscout/providers/demo';
 
 const PALETTE = { cyan: 'var(--teal)', pink: 'var(--accent)', magenta: 'var(--accent-text)', plum: 'var(--plum)', gray: 'var(--text-subtle)' };
 const districts = ['Alappuzha', 'Ernakulam', 'Idukki', 'Kannur', 'Kasaragod', 'Kollam', 'Kottayam', 'Kozhikode', 'Malappuram', 'Palakkad', 'Pathanamthitta', 'Thiruvananthapuram', 'Thrissur', 'Wayanad'];
@@ -93,6 +93,7 @@ function approxDistanceKm(lat1, lng1, lat2, lng2) {
 function adaptApiTheatre(theatre, index, region) {
   const accentList = [PALETTE.cyan, PALETTE.magenta, PALETTE.pink, PALETTE.plum];
   const distKm = region ? approxDistanceKm(region.lat, region.lng, theatre.lat, theatre.lng) : 2.5 + index * 0.9;
+  const mapLocationVerified = theatre.mapLocationVerified ?? true;
   const shows = (theatre.shows ?? []).map((show) => ({
     id: show.id,
     time: formatShowTime(show.startsAt),
@@ -114,9 +115,10 @@ function adaptApiTheatre(theatre, index, region) {
     imageUrl: theatre.imageUrl,
     lat: theatre.lat,
     lng: theatre.lng,
-    distance: `${distKm.toFixed(1)} km`,
-    distanceKm: distKm,
-    eta: `${Math.max(5, Math.round(distKm * 3.5))} min`,
+    mapLocationVerified,
+    distance: mapLocationVerified ? `${distKm.toFixed(1)} km` : 'Exact location unavailable',
+    distanceKm: mapLocationVerified ? distKm : Number.POSITIVE_INFINITY,
+    eta: mapLocationVerified ? `${Math.max(5, Math.round(distKm * 3.5))} min` : '—',
     rating: theatre.rating ? theatre.rating.toFixed(1) : '—',
     formats: theatre.formats?.length ? theatre.formats : ['2K Digital'],
     soundSystems: theatre.soundSystems ?? [],
@@ -326,7 +328,8 @@ function App() {
       .catch(() => {
         if (!active) return;
         const slug = city.toLowerCase().replaceAll(' ', '-');
-        const districtRegion = { id: `reg-${slug}`, state: 'Kerala', district: city, city, slug, lat: 9.98, lng: 76.29, isActive: true };
+        const [lat, lng] = getDistrictMapCenter(city);
+        const districtRegion = { id: `reg-${slug}`, state: 'Kerala', district: city, city, slug, lat, lng, isActive: true };
         const fallbackList = createDistrictTheatres(districtRegion).map((theatre, index) => adaptApiTheatre(theatre, index, districtRegion));
         setApiTheatres(fallbackList.length ? fallbackList : fallbackTheatres);
         setDataState({ status: 'offline', quality: 'demo', source: 'offline' });
@@ -584,7 +587,7 @@ function TheatreCard({ theatre, liked, onLike, onSelect }) {
         </div>
         <div className="theatre-info">
           <div className="name-row"><h3>{theatre.name}</h3>{theatre.verified && <span className="verified"><Check size={11} /> Verified</span>}</div>
-          <p><MapPin size={13} /> {theatre.area} <span>·</span> {theatre.distance} <span>·</span> {theatre.eta}</p>
+          <p><MapPin size={13} /> {theatre.area}{theatre.mapLocationVerified !== false && <> <span>·</span> {theatre.distance} <span>·</span> {theatre.eta}</>}</p>
           <div className="format-tags">
             {theatre.formats.map((fmt) => <span key={fmt}>{fmt}</span>)}
             {(theatre.soundSystems ?? []).map((snd) => <span className="sound-tag" key={snd}>{snd}</span>)}
@@ -624,6 +627,7 @@ function MapView({ theatres, city, theme, onSelect }) {
   const tileRef = useRef(null);
   const layerRef = useRef(null);
   const [activeId, setActiveId] = useState(theatres[0]?.id ?? null);
+  const hasExactLocation = (theatre) => theatre.mapLocationVerified !== false && Number.isFinite(Number(theatre.lat)) && Number(theatre.lat) >= -90 && Number(theatre.lat) <= 90 && Number.isFinite(Number(theatre.lng)) && Number(theatre.lng) >= -180 && Number(theatre.lng) <= 180;
 
   useEffect(() => {
     setActiveId((prev) => (theatres.some((t) => t.id === prev) ? prev : theatres[0]?.id ?? null));
@@ -631,7 +635,7 @@ function MapView({ theatres, city, theme, onSelect }) {
 
   useEffect(() => {
     if (!hostRef.current || mapRef.current) return;
-    const map = L.map(hostRef.current, { zoomControl: true, scrollWheelZoom: true, attributionControl: true }).setView([9.9312, 76.2673], 12);
+    const map = L.map(hostRef.current, { zoomControl: true, scrollWheelZoom: true, attributionControl: true }).setView(getDistrictMapCenter(city), 12);
     mapRef.current = map;
     layerRef.current = L.layerGroup().addTo(map);
     return () => {
@@ -660,7 +664,7 @@ function MapView({ theatres, city, theme, onSelect }) {
     const layer = layerRef.current;
     if (!map || !layer) return;
     layer.clearLayers();
-    const valid = theatres.filter((t) => Number.isFinite(t.lat) && Number.isFinite(t.lng));
+    const valid = theatres.filter(hasExactLocation);
     valid.forEach((theatre) => {
       const label = theatre.price != null ? `₹${theatre.price}` : theatre.name.split(' ')[0];
       const safeLabel = label.replace(/[<>&"]/g, '');
@@ -668,13 +672,14 @@ function MapView({ theatres, city, theme, onSelect }) {
       const icon = L.divIcon({
         className: 'leaflet-price-pin',
         html: `<span class="leaflet-pin-pill ${isSelected ? 'active' : ''}">${safeLabel}</span>`,
-        iconSize: [0, 0],
-        iconAnchor: [0, 0],
+        iconSize: [86, 34],
+        iconAnchor: [43, 34],
       });
-      const marker = L.marker([theatre.lat, theatre.lng], { icon });
+      const marker = L.marker([Number(theatre.lat), Number(theatre.lng)], { icon, title: theatre.name, alt: theatre.name });
+      marker.bindTooltip(theatre.name, { direction: 'top', offset: [0, -34], opacity: 0.95 });
       marker.on('click', () => {
         setActiveId(theatre.id);
-        map.flyTo([theatre.lat, theatre.lng], Math.max(map.getZoom(), 14), { duration: 0.45 });
+        map.flyTo([Number(theatre.lat), Number(theatre.lng)], Math.max(map.getZoom(), 14), { duration: 0.45 });
       });
       marker.addTo(layer);
     });
@@ -683,26 +688,29 @@ function MapView({ theatres, city, theme, onSelect }) {
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
-    const valid = theatres.filter((t) => Number.isFinite(t.lat) && Number.isFinite(t.lng));
+    const valid = theatres.filter(hasExactLocation);
     if (valid.length > 1) {
-      map.fitBounds(valid.map((t) => [t.lat, t.lng]), { padding: [48, 48], maxZoom: 14 });
+      map.fitBounds(valid.map((t) => [Number(t.lat), Number(t.lng)]), { padding: [48, 48], maxZoom: 14 });
     } else if (valid.length === 1) {
-      map.setView([valid[0].lat, valid[0].lng], 14);
+      map.setView([Number(valid[0].lat), Number(valid[0].lng)], 14);
+    } else {
+      map.setView(getDistrictMapCenter(city), 12);
     }
   }, [theatres, city]);
 
   function resetBounds() {
     const map = mapRef.current;
     if (!map) return;
-    const valid = theatres.filter((t) => Number.isFinite(t.lat) && Number.isFinite(t.lng));
-    if (valid.length > 1) map.fitBounds(valid.map((t) => [t.lat, t.lng]), { padding: [48, 48], maxZoom: 14 });
-    else if (valid.length === 1) map.flyTo([valid[0].lat, valid[0].lng], 14, { duration: 0.4 });
+    const valid = theatres.filter(hasExactLocation);
+    if (valid.length > 1) map.fitBounds(valid.map((t) => [Number(t.lat), Number(t.lng)]), { padding: [48, 48], maxZoom: 14 });
+    else if (valid.length === 1) map.flyTo([Number(valid[0].lat), Number(valid[0].lng)], 14, { duration: 0.4 });
+    else map.flyTo(getDistrictMapCenter(city), 12, { duration: 0.4 });
   }
 
   function focusTheatre(theatre) {
     setActiveId(theatre.id);
-    if (mapRef.current && Number.isFinite(theatre.lat) && Number.isFinite(theatre.lng)) {
-      mapRef.current.flyTo([theatre.lat, theatre.lng], 15, { duration: 0.45 });
+    if (mapRef.current && hasExactLocation(theatre)) {
+      mapRef.current.flyTo([Number(theatre.lat), Number(theatre.lng)], 15, { duration: 0.45 });
     }
   }
 
@@ -731,12 +739,15 @@ function MapView({ theatres, city, theme, onSelect }) {
             </div>
           </div>
         )}
+        {theatres.some((theatre) => !hasExactLocation(theatre)) && (
+          <div className="map-location-note" role="status">Venues without exact coordinates are left unpinned.</div>
+        )}
       </div>
       <div className="map-results">
         {theatres.map((theatre) => (
           <button type="button" className={theatre.id === activeId ? 'active' : ''} key={theatre.id} onClick={() => focusTheatre(theatre)}>
             <span className="mini-mark" style={{ background: theatre.accent }}><Film size={14} /></span>
-            <span><b>{theatre.name}</b><small>{theatre.distance} · {theatre.price != null ? `From ₹${theatre.price}` : 'Directory listing'}</small></span>
+            <span><b>{theatre.name}</b><small>{theatre.distance} · {theatre.price != null ? `From ₹${theatre.price}` : 'Directory listing'}{!hasExactLocation(theatre) ? ' · Exact pin unavailable' : ''}</small></span>
             <ArrowRight size={15} />
           </button>
         ))}
@@ -1186,7 +1197,8 @@ function TheatresPage({ navigate, theme = 'light', city = 'Ernakulam', onCityCha
   useEffect(() => {
     let active = true;
     const slug = selectedCity.toLowerCase().replaceAll(' ', '-');
-    const localCurated = createDistrictTheatres({ id: `reg-${slug}`, state: 'Kerala', district: selectedCity, city: selectedCity, slug, lat: 9.98, lng: 76.29, isActive: true });
+    const [lat, lng] = getDistrictMapCenter(selectedCity);
+    const localCurated = createDistrictTheatres({ id: `reg-${slug}`, state: 'Kerala', district: selectedCity, city: selectedCity, slug, lat, lng, isActive: true });
     setItems(localCurated);
     setStatus('ready');
     getTheatres(selectedCity)
