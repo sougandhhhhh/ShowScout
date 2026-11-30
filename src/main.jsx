@@ -542,7 +542,7 @@ function App() {
         </section>
       </main>
       <footer>
-        <Logo /><span>Better movie nights in Kerala.</span>
+        <Logo /><span>Kerala's showtimes, in one place.</span>
         <div>
           <button onClick={() => navigate('/about')}>About</button>
           <button onClick={() => navigate('/terms')}>Terms of Service</button>
@@ -964,7 +964,7 @@ function SimplePage({ path, navigate, theme = 'light', mobileMenu, setMobileMenu
         {toast && <div className="toast"><Check size={15} /> {toast}</div>}
       </main>
       <footer>
-        <Logo /><span>Better movie nights in Kerala.</span>
+        <Logo /><span>Kerala's showtimes, in one place.</span>
         <div>
           <button onClick={() => navigate('/about')}>About</button>
           <button onClick={() => navigate('/terms')}>Terms of Service</button>
@@ -1028,7 +1028,7 @@ function FormatsPage({ navigate, theme = 'light', mobileMenu, setMobileMenu }) {
           {soundSystems.map((fmt, idx) => renderFormatCard(fmt, idx, [PALETTE.magenta, PALETTE.cyan, PALETTE.plum, PALETTE.pink]))}
         </div>
       </main>
-      <footer><Logo /><span>Better movie nights in Kerala.</span></footer>
+      <footer><Logo /><span>Kerala's showtimes, in one place.</span></footer>
     </div>
   );
 }
@@ -1066,7 +1066,7 @@ function AlertsPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, thea
         </form>
         {toast && <div className="toast"><Check size={15} /> {toast}</div>}
       </main>
-      <footer><Logo /><span>Better movie nights in Kerala.</span></footer>
+      <footer><Logo /><span>Kerala's showtimes, in one place.</span></footer>
     </div>
   );
 }
@@ -1139,7 +1139,7 @@ function PortalPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, noti
         </div>
         {toast && <div className="toast"><Check size={15} /> {toast}</div>}
       </main>
-      <footer><Logo /><span>Better movie nights in Kerala.</span></footer>
+      <footer><Logo /><span>Kerala's showtimes, in one place.</span></footer>
     </div>
   );
 }
@@ -1168,7 +1168,7 @@ function MoviesPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, onSe
           ))}
         </div>
       </main>
-      <footer><Logo /><span>Better movie nights in Kerala.</span></footer>
+      <footer><Logo /><span>Kerala's showtimes, in one place.</span></footer>
     </div>
   );
 }
@@ -1264,7 +1264,7 @@ function TheatresPage({ navigate, theme = 'light', city = 'Ernakulam', onCityCha
         </div>
         <p className="directory-attribution">© OpenStreetMap contributors · Curated + directory listings</p>
       </main>
-      <footer><Logo /><span>Better movie nights in Kerala.</span></footer>
+      <footer><Logo /><span>Kerala's showtimes, in one place.</span></footer>
     </div>
   );
 }
@@ -1304,7 +1304,7 @@ function CitiesPage({ navigate, theme = 'light', mobileMenu, setMobileMenu }) {
         </div>
         {status === 'ready' && !items.length && <p className="directory-note">No cities available yet.</p>}
       </main>
-      <footer><Logo /><span>Better movie nights in Kerala.</span></footer>
+      <footer><Logo /><span>Kerala's showtimes, in one place.</span></footer>
     </div>
   );
 }
@@ -1346,7 +1346,7 @@ function CityMoviesPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, 
         </div>
         {status === 'ready' && !items.length && <p className="directory-note">No movies found in {displayName}. Check back after a feed is ingested.</p>}
       </main>
-      <footer><Logo /><span>Better movie nights in Kerala.</span></footer>
+      <footer><Logo /><span>Kerala's showtimes, in one place.</span></footer>
     </div>
   );
 }
@@ -1434,7 +1434,7 @@ function CityMovieTheatresPage({ navigate, theme = 'light', mobileMenu, setMobil
         </div>
         {status === 'ready' && !items.length && <p className="directory-note">No theatres showing {displayName} in {cityDisplay} on {date}.</p>}
       </main>
-      <footer><Logo /><span>Better movie nights in Kerala.</span></footer>
+      <footer><Logo /><span>Kerala's showtimes, in one place.</span></footer>
     </div>
   );
 }
@@ -1456,14 +1456,14 @@ function ShowDetailPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, 
     <div className={`app ${theme}`}>
       <SiteHeader path="/shows" navigate={navigate} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
       <main className="simple-page"><span className="eyebrow">SHOWSCOUT / SHOW</span><h1>Loading show details…</h1></main>
-      <footer><Logo /><span>Better movie nights in Kerala.</span></footer>
+      <footer><Logo /><span>Kerala's showtimes, in one place.</span></footer>
     </div>
   );
   if (status === 'error' || !item) return (
     <div className={`app ${theme}`}>
       <SiteHeader path="/shows" navigate={navigate} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
       <main className="simple-page"><span className="eyebrow">SHOWSCOUT / SHOW</span><h1>Show not found.</h1><p className="simple-lede">The showtime you requested is not available.</p><button className="primary-button" onClick={() => navigate('/cities')}>Choose a city <ArrowRight size={15} /></button></main>
-      <footer><Logo /><span>Better movie nights in Kerala.</span></footer>
+      <footer><Logo /><span>Kerala's showtimes, in one place.</span></footer>
     </div>
   );
   const data = item.data ?? item;
@@ -1503,7 +1503,7 @@ function ShowDetailPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, 
         </div>
         <button className="primary-button" onClick={() => navigate('/cities')}>Choose another city <ArrowRight size={15} /></button>
       </main>
-      <footer><Logo /><span>Better movie nights in Kerala.</span></footer>
+      <footer><Logo /><span>Kerala's showtimes, in one place.</span></footer>
     </div>
   );
 }
