@@ -227,9 +227,9 @@ function CitySelector({ city, onChange }) {
 function SiteHeader({ path, navigate, city, onCityChange, resolved, mobileMenu, setMobileMenu }) {
   return (
     <>
-      <header className="topbar">
-        <a href="/" className="brand" onClick={(e) => { e.preventDefault(); navigate('/'); }}><Logo /></a>
-        <nav aria-label="Primary" className={mobileMenu ? 'open' : ''}>
+      <header className="topbar stitch-topbar">
+        <a href="/" className="brand stitch-brand" onClick={(e) => { e.preventDefault(); navigate('/'); }}><Logo /><span className="brand-subtitle">KERALA RADAR</span></a>
+        <nav aria-label="Primary" className={`stitch-nav ${mobileMenu ? 'open' : ''}`}>
           <button className={path === '/' ? 'nav-active' : ''} onClick={() => navigate('/')}>Discover</button>
           <button className={path === '/movies' ? 'nav-active' : ''} onClick={() => navigate('/movies')}>Movies</button>
           <button className={path === '/theatres' ? 'nav-active' : ''} onClick={() => navigate('/theatres')}>Theatres</button>
@@ -238,7 +238,9 @@ function SiteHeader({ path, navigate, city, onCityChange, resolved, mobileMenu, 
         </nav>
         <div className="header-actions">
           {onCityChange && <CitySelector city={city} onChange={onCityChange} />}
+          <button className="header-alert-button" aria-label="Open alerts" onClick={() => navigate('/alerts')}><Bell size={18} /><i /></button>
           <ThemeControl resolved={resolved} />
+          <button className="scout-pass-button" onClick={() => navigate('/portal')}>Scout Pass <ArrowRight size={14} /></button>
           <button className="menu-button" onClick={() => setMobileMenu(!mobileMenu)} aria-label="Toggle navigation menu" aria-expanded={mobileMenu}>
             {mobileMenu ? <X size={20} /> : <Menu size={20} />}
           </button>
@@ -257,7 +259,7 @@ function SiteHeader({ path, navigate, city, onCityChange, resolved, mobileMenu, 
 
 function NotFoundPage({ navigate }) {
   return (
-    <div className="app">
+    <div className="app stitch-page not-found-screen">
       <main className="simple-page">
         <span className="eyebrow">SHOWSCOUT / 404</span>
         <h1>That screen is off the map.</h1>
@@ -406,10 +408,10 @@ function App() {
   const qualityBadge = dataState.status === 'offline' ? 'DEMO DATA · OFFLINE FALLBACK' : dataState.quality === 'operator_reported' ? 'OPERATOR REPORTED + DEMO' : dataState.quality === 'directory' ? 'OPENSTREETMAP DIRECTORY' : 'DEMO DATA';
 
   return (
-    <div className="app">
+    <div className="app stitch-page discover-screen">
       <SiteHeader path={path} navigate={navigate} city={city} onCityChange={(nextCity) => { setCity(nextCity); notify(`${nextCity} selected`); }} resolved={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
-      <main>
-        <div className="region-status" role="status">
+      <main className="stitch-main discover-main">
+        <div className="region-status stitch-status-bar" role="status">
           <div className="region-status-row">
             <span>{city === 'Ernakulam' ? 'Showing comparison data for Ernakulam (Kochi).' : `Showing OpenStreetMap cinema directory for ${city}. Live showtimes appear when operators publish feeds.`}</span>
             <span className="mobile-city-inline"><CitySelector city={city} onChange={(nextCity) => { setCity(nextCity); notify(`${nextCity} selected`); }} /></span>
@@ -417,10 +419,10 @@ function App() {
         </div>
         <section className="hero">
           <div className="hero-copy">
-            <div className="eyebrow"><span className="eyebrow-dot" /> {qualityBadge}</div>
+            <div className="stitch-kicker">{qualityBadge}</div>
             <h1>Find the<br /><em>right screen.</em></h1>
             <p>One movie. Every theatre. Every price. Compare your options and make movie night count.</p>
-            <form className="search-form" onSubmit={(event) => {
+            <form className="search-form stitch-search" onSubmit={(event) => {
               event.preventDefault();
               const matchedDistrict = resolveDistrictQuery(query);
               if (matchedDistrict) {
@@ -436,7 +438,7 @@ function App() {
               <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search a movie, theatre or area..." aria-label="Search a movie, theatre or area" />
               <button type="submit" aria-label="Search"><ArrowRight size={18} /></button>
             </form>
-            <div className="hero-actions">
+            <div className="hero-actions stitch-home-actions">
               <button onClick={() => { setSort('Lowest price'); setAvailableOnly(true); document.querySelector('.compare-section')?.scrollIntoView({ behavior: 'smooth' }); notify('Sorted by cheapest seats available'); }}><Zap size={14} /> Cheapest tonight</button>
               <button onClick={() => navigate('/alerts')}><Bell size={14} /> Get an alert</button>
             </div>
@@ -945,15 +947,17 @@ function SimplePage({ path, navigate, theme = 'light', mobileMenu, setMobileMenu
   function action(message) { setToast(message); setTimeout(() => setToast(''), 2000); }
 
   return (
-    <div className={`app ${theme}`}>
+    <div className={`app stitch-page legal-screen ${theme}`}>
       <SiteHeader path={path} navigate={navigate} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
-      <main className="simple-page">
-        <span className="eyebrow">{doc ? doc.eyebrow : `SHOWSCOUT / ${page.toUpperCase()}`}</span>
-        <h1>{doc ? doc.title : 'Know what you’re looking at.'}</h1>
-        <p className="simple-lede">{doc ? doc.lede : 'Every price, showtime and seat figure on ShowScout includes its source, last-updated time and data-quality label.'}</p>
+      <main className="stitch-main">
+        <section className="stitch-shell"><div className="stitch-hero legal-hero"><div className="stitch-hero-content">
+          <span className="stitch-kicker">{doc ? doc.eyebrow.replace('SHOWSCOUT / ', '') : `ShowScout / ${page}`}</span>
+          <h1>{doc ? doc.title : 'Know what you’re looking at.'}</h1>
+          <p>{doc ? doc.lede : 'Every price, showtime and seat figure on ShowScout includes its source, last-updated time and data-quality label.'}</p>
+        </div></div></section>
 
         {doc ? (
-          <div className="legal-stack">
+          <div className="stitch-section stitch-legal-grid">
             {doc.sections.map((section) => (
               <section className="legal-card" key={section.heading}>
                 <h2>{section.heading}</h2>
@@ -967,11 +971,11 @@ function SimplePage({ path, navigate, theme = 'light', mobileMenu, setMobileMenu
             ))}
           </div>
         ) : (
-          <div className="info-panel">
+          <div className="stitch-section"><div className="stitch-panel info-panel">
             <h2>Clear by design.</h2>
             <p>Every price, showtime and seat figure includes its source, last-updated time and data-quality label. Demo data is never presented as live.</p>
             <button className="primary-button" onClick={() => navigate('/')}>Start comparing <ArrowRight size={15} /></button>
-          </div>
+          </div></div>
         )}
         {toast && <div className="toast"><Check size={15} /> {toast}</div>}
       </main>
@@ -1014,31 +1018,38 @@ function FormatsPage({ navigate, theme = 'light', mobileMenu, setMobileMenu }) {
   const renderFormatCard = (fmt, idx, palette) => {
     const isLogo = Boolean(fmt.imageUrl?.endsWith('.svg') || fmt.imageUrl?.startsWith('/formats/'));
     return (
-      <div className="directory-card" key={fmt.key}>
-        <div className={`directory-art ${isLogo ? 'is-logo' : ''} ${fmt.key === 'auro-11-1' ? 'is-auro-logo' : ''} ${fmt.key === 'dts-x' ? 'is-dts-logo' : ''} ${fmt.key === '3d' ? 'is-reald-logo' : ''}`} style={{ '--tile': palette[idx % 4] }}>
-          {fmt.imageUrl ? <img className={`directory-poster ${isLogo ? 'is-logo' : ''} ${isDarkInkAsset(fmt.imageUrl) ? 'is-dark-ink' : ''}`} src={fmt.imageUrl} alt={fmt.name} loading="lazy" /> : <Sparkles size={26} />}
+      <article className="stitch-format-card" key={fmt.key}>
+        <div className="stitch-format-logo" style={{ '--tile': palette[idx % 4] }}>
+          {fmt.imageUrl ? <img className={`${isDarkInkAsset(fmt.imageUrl) ? 'is-dark-ink' : ''}`} src={fmt.imageUrl} alt={`${fmt.name} logo`} loading="lazy" /> : <Sparkles size={26} />}
         </div>
-        <b>{fmt.name}</b>
-        <small>{fmt.bestFor}</small>
-        <span>{fmt.verified ? 'Verified specification' : 'Verify at theatre'}</span>
-      </div>
+        <h3>{fmt.name}</h3>
+        <p>{fmt.bestFor}</p>
+        <small>{fmt.verified ? 'Verified specification' : 'Verify at theatre'}</small>
+      </article>
     );
   };
   return (
-    <div className={`app ${theme}`}>
+    <div className={`app stitch-page formats-screen ${theme}`}>
       <SiteHeader path="/formats" navigate={navigate} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
-      <main className="simple-page">
-        <span className="eyebrow">SHOWSCOUT / FORMATS</span>
-        <h1>Choose how you want to feel it.</h1>
-        <p className="simple-lede">Picture projection and sound system specifications across Kerala theatres.</p>
-        <h2 className="formats-subheading">Picture & Projection Formats</h2>
-        <div className="directory-grid">
+      <main className="stitch-main">
+        <section className="stitch-shell">
+          <div className="stitch-hero formats-hero"><div className="stitch-hero-content formats-hero-content">
+            <span className="stitch-kicker">Kerala radar spec guide · 14 districts</span>
+            <h1>Find your perfect <em>screen.</em></h1>
+            <p>A curated technical guide to projection standards, acoustic systems, and premium large formats available across Kerala's multiplexes and heritage cinema halls.</p>
+            <div className="formats-hero-note"><Info size={15} /> Technical specifications and standards reference</div>
+          </div></div>
+        </section>
+        <section className="stitch-section formats-content">
+        <div className="formats-overview"><div><span className="stitch-kicker">Projection technology</span><h2>Picture formats</h2><p>Explore the screen technologies available across the state.</p></div><span>{pictureFormats.length} formats</span></div>
+        <div className="stitch-format-grid">
           {pictureFormats.map((fmt, idx) => renderFormatCard(fmt, idx, [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum]))}
         </div>
-        <h2 className="formats-subheading">Sound Systems</h2>
-        <div className="directory-grid">
+        <div className="formats-overview sound-overview"><div><span className="stitch-kicker">Immersive audio</span><h2>Sound systems</h2><p>Compare channel layouts and object-based theatre sound.</p></div><span>{soundSystems.length} systems</span></div>
+        <div className="stitch-format-grid">
           {soundSystems.map((fmt, idx) => renderFormatCard(fmt, idx, [PALETTE.magenta, PALETTE.cyan, PALETTE.plum, PALETTE.pink]))}
         </div>
+        </section>
       </main>
       <footer><Logo /><span>Kerala's showtimes, in one place.</span></footer>
     </div>
@@ -1062,13 +1073,22 @@ function AlertsPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, thea
     }
   }
   return (
-    <div className={`app ${theme}`}>
+    <div className={`app stitch-page alerts-screen ${theme}`}>
       <SiteHeader path="/alerts" navigate={navigate} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
-      <main className="simple-page">
-        <span className="eyebrow">SHOWSCOUT / ALERTS</span>
-        <h1>Never miss the good seat.</h1>
-        <p className="simple-lede">Alerts are opt-in and provider-backed. Get notified when seats open or prices drop.</p>
-        <form className="info-panel portal-form" onSubmit={handleSubmit}>
+      <main className="stitch-main">
+        <section className="stitch-shell"><div className="stitch-hero alerts-hero"><div className="stitch-hero-content">
+          <span className="stitch-kicker">Your seat, your timing</span>
+          <h1>Never miss the <em>good seat.</em></h1>
+          <p>Get a timely heads-up when seats open, prices change, or your show is about to start.</p>
+        </div></div></section>
+        <section className="stitch-section stitch-two-column alerts-layout">
+          <div className="alerts-explainer">
+            <span className="stitch-kicker">Stay in the loop</span>
+            <h2>Pick the moment that matters.</h2>
+            <p>Choose a show, an alert type, and the email where you want updates. You can create a separate alert for every movie night.</p>
+            <div className="alerts-feature-list"><article><Bell size={18} /><div><b>Availability updates</b><span>Know when seats open up.</span></div></article><article><Zap size={18} /><div><b>Price drops</b><span>Get notified when ticket prices move.</span></div></article><article><CalendarDays size={18} /><div><b>Show reminders</b><span>A gentle reminder before showtime.</span></div></article></div>
+          </div>
+        <form className="stitch-panel portal-form alert-form" onSubmit={handleSubmit}>
           <h2>Register a show alert</h2>
           <label>Email address<input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" /></label>
           <label>Showtime<select value={showId} onChange={(e) => setShowId(e.target.value)}>{theatres.flatMap((t) => t.shows.map((s) => <option key={s.id} value={s.id}>{t.name} · {s.time} (₹{s.price})</option>))}</select></label>
@@ -1076,6 +1096,7 @@ function AlertsPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, thea
           <button type="submit" className="primary-button">Subscribe to alert <ArrowRight size={15} /></button>
           {statusMsg && <p className="directory-note">{statusMsg}</p>}
         </form>
+        </section>
         {toast && <div className="toast"><Check size={15} /> {toast}</div>}
       </main>
       <footer><Logo /><span>Kerala's showtimes, in one place.</span></footer>
@@ -1123,13 +1144,20 @@ function PortalPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, noti
   }
 
   return (
-    <div className={`app ${theme}`}>
+    <div className={`app stitch-page portal-screen ${theme}`}>
       <SiteHeader path="/portal" navigate={navigate} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
-      <main className="simple-page">
-        <span className="eyebrow">SHOWSCOUT / OPERATOR PORTAL</span>
-        <h1>Make your theatre easy to find.</h1>
-        <p className="simple-lede">Verified cinema operators can publish schedules, prices and seat availability via CSV or JSON feed.</p>
-        <div className="info-panel portal-form">
+      <main className="stitch-main">
+        <section className="stitch-shell"><div className="stitch-two-column portal-layout">
+          <div className="portal-intro">
+            <span className="stitch-kicker">ShowScout for theatres</span>
+            <h1>Make your theatre <em>easy to find.</em></h1>
+            <p>Put your screens on the map. Publish schedules, ticket prices, and seat availability directly to moviegoers across Kerala.</p>
+            <div className="portal-benefits"><div><Check size={16} /><span>Publish with CSV or JSON feeds</span></div><div><Check size={16} /><span>Update showtimes and prices directly</span></div><div><Check size={16} /><span>Reach local audiences without commission</span></div></div>
+            <div className="stitch-kpi-strip"><div className="stitch-kpi"><strong>₹0</strong><span>Commission</span></div><div className="stitch-kpi"><strong>CSV</strong><span>Easy updates</span></div></div>
+          </div>
+        <div className="stitch-panel portal-panel">
+          <span className="stitch-kicker">Operator access</span>
+          <h2>Manage your listings</h2>
           <div className="portal-tabs">
             <button type="button" className={mode === 'login' ? 'active' : ''} onClick={() => setMode('login')}>Sign in</button>
             <button type="button" className={mode === 'signup' ? 'active' : ''} onClick={() => setMode('signup')}>Claim & sign up</button>
@@ -1149,6 +1177,7 @@ function PortalPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, noti
           )}
           {message && <p className="directory-note">{message}</p>}
         </div>
+        </div></section>
         {toast && <div className="toast"><Check size={15} /> {toast}</div>}
       </main>
       <footer><Logo /><span>Kerala's showtimes, in one place.</span></footer>
@@ -1158,27 +1187,47 @@ function PortalPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, noti
 
 function MoviesPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, onSelectMovie }) {
   const [items, setItems] = useState([]);
+  const [query, setQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
   useEffect(() => { let active = true; getMovies().then((response) => { if (active) setItems(response.data); }).catch(() => {}); return () => { active = false; }; }, []);
-  const visibleMovies = items.length ? items : fallbackMovies;
+  const visibleMovies = (items.length ? items : fallbackMovies).filter((item) => {
+    const matchesQuery = `${item.title} ${(item.languages ?? []).join(' ')} ${(item.genres ?? []).join(' ')}`.toLowerCase().includes(query.trim().toLowerCase());
+    const matchesStatus = statusFilter === 'all' || (item.status ?? 'now_showing') === statusFilter;
+    return matchesQuery && matchesStatus;
+  });
   return (
-    <div className={`app ${theme}`}>
+    <div className={`app stitch-page movies-screen ${theme}`}>
       <SiteHeader path="/movies" navigate={navigate} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
-      <main className="simple-page">
-        <span className="eyebrow">SHOWSCOUT / MOVIES</span>
-        <h1>Good stories, close to you.</h1>
-        <p className="simple-lede">Live movies from TMDB, refreshed for the current catalogue.</p>
-        <div className="directory-grid">
+      <main className="stitch-main">
+        <section className="stitch-shell">
+          <div className="stitch-hero movies-hero"><div className="stitch-hero-content movies-hero-content">
+            <span className="stitch-kicker">Kerala cinema directory · now showing</span>
+            <h1>Movies in <em>Kerala.</em></h1>
+            <p>Browse films now showing and coming soon across Kerala. Choose a title to compare theatres, showtimes, and ticket prices.</p>
+            <label className="stitch-search movies-search"><Search size={19} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search movies, languages, or formats..." aria-label="Search movies, languages, or formats" /><button type="button" aria-label="Clear movie search" onClick={() => setQuery('')}><X size={17} /></button></label>
+          </div></div>
+        </section>
+        <section className="stitch-section movies-results">
+          <div className="stitch-filter-row" role="group" aria-label="Filter movie release status">
+            <button className={statusFilter === 'all' ? 'active' : ''} onClick={() => setStatusFilter('all')}>All movies <span>{(items.length ? items : fallbackMovies).length}</span></button>
+            <button className={statusFilter === 'now_showing' ? 'active' : ''} onClick={() => setStatusFilter('now_showing')}>Now showing</button>
+            <button className={statusFilter === 'upcoming' ? 'active' : ''} onClick={() => setStatusFilter('upcoming')}>Coming soon</button>
+            <span className="movies-live-label"><span /> TMDB catalog</span>
+          </div>
+          <div className="stitch-section-heading"><div><h2>On screen across Kerala</h2><p>{visibleMovies.length} movies in the current catalogue</p></div></div>
+          <div className="stitch-movie-grid">
           {visibleMovies.map((item, index) => (
-            <button className="directory-card movie-directory-card" key={item.id ?? item.title} onClick={() => onSelectMovie({ ...item, language: item.languages?.[0] ?? item.language ?? 'English', rating: item.voteAverage ? item.voteAverage.toFixed(1) : '—', genre: item.genres?.join(' · ') || 'Now showing', accent: [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum][index % 4], icon: ['◉', '✦', '◇', '✺'][index % 4] })}>
-              <div className="directory-art" style={{ '--tile': [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum][index % 4] }}>
-                {item.posterUrl ? <img className="directory-poster" src={item.posterUrl} alt={`${item.title} poster`} loading="lazy" /> : <Film size={26} />}
+            <button className="stitch-movie-card" key={item.id ?? item.title} onClick={() => onSelectMovie({ ...item, language: item.languages?.[0] ?? item.language ?? 'English', rating: item.voteAverage ? item.voteAverage.toFixed(1) : '—', genre: item.genres?.join(' · ') || 'Now showing', accent: [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum][index % 4], icon: ['◉', '✦', '◇', '✺'][index % 4] })}>
+              <div className="stitch-movie-art" style={{ '--tile': [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum][index % 4] }}>
+                {item.posterUrl ? <img src={item.posterUrl} alt={`${item.title} poster`} loading="lazy" /> : <Film size={26} />}
+                <div className="stitch-art-copy"><b>{item.title}</b><span>{item.status === 'upcoming' ? 'Coming soon' : 'Now showing'}</span></div>
               </div>
-              <b>{item.title}</b>
-              <small>{item.languages?.[0] ?? item.language ?? 'English'} · {item.status === 'upcoming' ? `Releasing ${item.releaseDate ?? 'soon'}` : (item.genres?.join(' · ') || item.genre || 'Now showing')}</small>
-              <span>{item.status === 'upcoming' ? 'Notify / Preview' : 'Compare showtimes'} <ArrowRight size={14} /></span>
+              <div className="stitch-movie-meta"><strong>{item.languages?.[0] ?? item.language ?? 'English'} · {item.status === 'upcoming' ? `Releasing ${item.releaseDate ?? 'soon'}` : (item.genres?.join(' · ') || item.genre || 'In theatres')}</strong><span><span>★ {item.voteAverage ? Number(item.voteAverage).toFixed(1) : '—'}</span><span>{item.status === 'upcoming' ? 'Preview →' : 'Showtimes →'}</span></span></div>
             </button>
           ))}
-        </div>
+          </div>
+          {!visibleMovies.length && <p className="directory-note">No movies match your search. Try another title or language.</p>}
+        </section>
       </main>
       <footer><Logo /><span>Kerala's showtimes, in one place.</span></footer>
     </div>
@@ -1222,48 +1271,61 @@ function TheatresPage({ navigate, theme = 'light', city = 'Ernakulam', onCityCha
   }, [items, searchTerm]);
 
   return (
-    <div className={`app ${theme}`}>
+    <div className={`app stitch-page theatres-screen ${theme}`}>
       <SiteHeader path="/theatres" navigate={navigate} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
-      <main className="simple-page">
-        <span className="eyebrow">SHOWSCOUT / THEATRES</span>
-        <h1>Screens across Kerala.</h1>
-        <p className="simple-lede">Curated cinema listings and OpenStreetMap directory data for every Kerala district.</p>
-        <div className="theatre-dir-controls">
+      <main className="stitch-main">
+        <section className="stitch-shell">
+          <div className="stitch-hero theatres-hero"><div className="stitch-hero-content theatres-hero-content">
+            <span className="stitch-kicker">Kerala cinema directory · 14 districts</span>
+            <h1>Find a <em>theatre.</em></h1>
+            <p>Explore projection formats, premium sound, and venue details across cinema halls in Kerala. Select a district to find a screen near you.</p>
+            <div className="stitch-kpi-strip">
+              <div className="stitch-kpi"><strong>{visibleTheatres.length}</strong><span>Venues listed</span></div>
+              <div className="stitch-kpi"><strong>14</strong><span>Districts</span></div>
+              <div className="stitch-kpi"><strong>{visibleTheatres.filter((venue) => venue.verified).length}</strong><span>Verified venues</span></div>
+            </div>
+          </div></div>
+        </section>
+        <section className="stitch-section theatres-results">
+          <div className="theatre-dir-controls stitch-theatre-controls">
           <label className="directory-select">District
             <select value={selectedCity} onChange={(event) => { const next = event.target.value; setSelectedCity(next); onCityChange?.(next); }}>
               {districts.map((district) => <option key={district} value={district}>{district === 'Ernakulam' ? 'Ernakulam (Kochi)' : district}</option>)}
             </select>
           </label>
-          <div className="theatre-dir-search">
+          <label className="theatre-dir-search stitch-search">
             <Search size={15} />
             <input value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="Filter by theatre, format or sound..." aria-label="Filter theatres" />
+          </label>
+          <span className="theatre-results-count">{visibleTheatres.length} screens in {selectedCity}</span>
           </div>
-        </div>
         {status === 'loading' && <p className="directory-note">Finding cinemas in {selectedCity}…</p>}
         {status === 'error' && <p className="directory-note">The directory is temporarily unavailable. Try again shortly.</p>}
         {status === 'ready' && !visibleTheatres.length && <p className="directory-note">No theatres match your filter in {selectedCity}.</p>}
-        <div className="directory-grid">
+        <div className="stitch-theatre-grid">
           {visibleTheatres.map((item, index) => {
             const matched = item.imageUrl ? { src: item.imageUrl, isLogo: item.imageUrl.endsWith('.svg') || item.imageUrl.includes('-logo.') } : resolveRealTheatreImage(item.name);
             const minPaise = item.shows?.length ? Math.min(...item.shows.map((s) => s.priceFromPaise ?? (s.price ?? 0) * 100)) : null;
             return (
-              <article className="directory-card" key={item.id}>
-                <div className={`directory-art ${matched?.isLogo ? 'is-logo' : ''}`} style={{ '--tile': [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum][index % 4] }}>
+              <article className="stitch-venue-card" key={item.id}>
+                <div className="stitch-venue-art" style={{ '--tile': [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum][index % 4] }}>
                   {matched ? (
-                    <img className={`directory-poster ${matched.isLogo ? 'is-logo' : ''} ${isDarkInkAsset(matched.src) ? 'is-dark-ink' : ''}`} src={matched.src} alt={item.name} loading="lazy" />
+                    <img className={matched.isLogo ? 'venue-logo' : ''} src={matched.src} alt={item.name} loading="lazy" />
                   ) : (
                     <span className="theatre-monogram">{theatreInitials(item.name)}</span>
                   )}
+                  <span className="stitch-venue-badge">{item.verified ? '✓ VERIFIED LISTING' : 'KERALA CINEMA'}</span>
                 </div>
-                <b>{item.name}</b>
-                <small>{item.address ?? item.area}</small>
+                <div className="stitch-venue-body">
+                <h3>{item.name}</h3>
+                <p>{item.address ?? item.area}</p>
                 {((item.formats?.length ?? 0) > 0 || (item.soundSystems?.length ?? 0) > 0) && (
-                  <div className="theatre-dir-tags">
+                  <div className="stitch-venue-stats">
                     {(item.formats ?? []).slice(0, 3).map((fmt) => <span key={fmt}>{fmt}</span>)}
                     {(item.soundSystems ?? []).slice(0, 2).map((snd) => <span className="sound-tag" key={snd}>{snd}</span>)}
                   </div>
                 )}
-                <div className="theatre-dir-actions">
+                <div className="stitch-venue-actions">
                   <button type="button" onClick={() => onCompareTheatre(item, selectedCity)}>
                     {minPaise ? `From ${rupees(minPaise)}` : 'Compare shows'} <ArrowRight size={14} />
                   </button>
@@ -1271,11 +1333,13 @@ function TheatresPage({ navigate, theme = 'light', city = 'Ernakulam', onCityCha
                     <MapPin size={13} /> Map
                   </a>
                 </div>
+                </div>
               </article>
             );
           })}
         </div>
         <p className="directory-attribution">© OpenStreetMap contributors · Curated + directory listings</p>
+        </section>
       </main>
       <footer><Logo /><span>Kerala's showtimes, in one place.</span></footer>
     </div>
@@ -1296,25 +1360,25 @@ function CitiesPage({ navigate, theme = 'light', mobileMenu, setMobileMenu }) {
     return () => { active = false; };
   }, []);
   return (
-    <div className={`app ${theme}`}>
+    <div className={`app stitch-page cities-screen ${theme}`}>
       <SiteHeader path="/cities" navigate={navigate} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
-      <main className="simple-page">
-        <span className="eyebrow">SHOWSCOUT / CITIES</span>
-        <h1>Choose your city.</h1>
-        <p className="simple-lede">Pick a Kerala city to browse movies, theatres, showtimes and prices.</p>
+      <main className="stitch-main">
+        <section className="stitch-shell"><div className="stitch-hero city-hero"><div className="stitch-hero-content">
+          <span className="stitch-kicker">Your cinema, your city</span>
+          <h1>Choose your <em>city.</em></h1>
+          <p>Start with a Kerala district to explore movies, nearby theatres, showtimes, and ticket prices.</p>
+        </div></div></section>
         {status === 'loading' && <p className="directory-note">Loading cities…</p>}
-        <div className="directory-grid">
+        <section className="stitch-section"><div className="stitch-section-heading"><div><h2>Browse Kerala</h2><p>Select a district to get started</p></div><span className="cities-count">{items.length} districts</span></div><div className="city-stitch-grid">
           {items.map((item, index) => (
-            <button className="directory-card movie-directory-card" key={item.id} onClick={() => navigate(`/cities/${item.slug}`)}>
-              <div className="directory-art" style={{ '--tile': [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum][index % 4] }}>
-                <MapPin size={26} />
+            <button className="city-stitch-card" key={item.id} onClick={() => navigate(`/cities/${item.slug}`)}>
+              <div className="city-card-index">{String(index + 1).padStart(2, '0')}</div>
+              <div className="city-card-mark" style={{ '--tile': [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum][index % 4] }}><MapPin size={21} />
               </div>
-              <b>{item.name}</b>
-              <small>{item.district}, {item.state}</small>
-              <span>Browse movies <ArrowRight size={14} /></span>
+              <div><b>{item.name}</b><small>{item.district}, {item.state}</small></div><ArrowRight size={17} />
             </button>
           ))}
-        </div>
+        </div></section>
         {status === 'ready' && !items.length && <p className="directory-note">No cities available yet.</p>}
       </main>
       <footer><Logo /><span>Kerala's showtimes, in one place.</span></footer>
@@ -1338,25 +1402,26 @@ function CityMoviesPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, 
   }, [citySlug]);
   const displayName = cityName.charAt(0).toUpperCase() + cityName.slice(1);
   return (
-    <div className={`app ${theme}`}>
+    <div className={`app stitch-page city-movies-screen ${theme}`}>
       <SiteHeader path="/cities" navigate={navigate} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
-      <main className="simple-page">
-        <span className="eyebrow">SHOWSCOUT / CITIES / {displayName.toUpperCase()}</span>
-        <h1>Movies in {displayName}</h1>
-        <p className="simple-lede">Select a movie to see theatres, showtimes and prices.</p>
+      <main className="stitch-main">
+        <section className="stitch-shell"><div className="stitch-hero city-movies-hero"><div className="stitch-hero-content">
+          <span className="stitch-kicker">Kerala cinema directory · {displayName}</span>
+          <h1>Movies in <em>{displayName}.</em></h1>
+          <p>Choose a film to see local theatres, showtimes, ticket prices, and available formats.</p>
+        </div></div></section>
         {status === 'loading' && <p className="directory-note">Loading movies in {displayName}…</p>}
-        <div className="directory-grid">
+        <section className="stitch-section"><div className="stitch-section-heading"><div><h2>Playing in {displayName}</h2><p>Select a movie to compare your screens</p></div></div><div className="stitch-movie-grid">
           {items.map((item, index) => (
-            <button className="directory-card movie-directory-card" key={item.id} onClick={() => navigate(`/cities/${citySlug}/movies/${item.slug}`)}>
-              <div className="directory-art" style={{ '--tile': [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum][index % 4] }}>
-                {item.posterUrl ? <img className="directory-poster" src={item.posterUrl} alt={`${item.title} poster`} loading="lazy" /> : <Film size={26} />}
+            <button className="stitch-movie-card" key={item.id} onClick={() => navigate(`/cities/${citySlug}/movies/${item.slug}`)}>
+              <div className="stitch-movie-art" style={{ '--tile': [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum][index % 4] }}>
+                {item.posterUrl ? <img src={item.posterUrl} alt={`${item.title} poster`} loading="lazy" /> : <Film size={26} />}
+                <div className="stitch-art-copy"><b>{item.title}</b><span>{item.status ?? 'Now showing'}</span></div>
               </div>
-              <b>{item.title}</b>
-              <small>{item.language ?? 'Not provided'} · {item.status ?? 'Now showing'}</small>
-              <span>Theatres & prices <ArrowRight size={14} /></span>
+              <div className="stitch-movie-meta"><strong>{item.language ?? 'Not provided'} · {item.releaseDate ?? 'In theatres'}</strong><span><span>{item.status ?? 'Now showing'}</span><span>See theatres →</span></span></div>
             </button>
           ))}
-        </div>
+        </div></section>
         {status === 'ready' && !items.length && <p className="directory-note">No movies found in {displayName}. Check back after a feed is ingested.</p>}
       </main>
       <footer><Logo /><span>Kerala's showtimes, in one place.</span></footer>
@@ -1397,13 +1462,15 @@ function CityMovieTheatresPage({ navigate, theme = 'light', mobileMenu, setMobil
   const displayName = movieTitle.charAt(0).toUpperCase() + movieTitle.slice(1).replace(/-/g, ' ');
   const cityDisplay = citySlug.charAt(0).toUpperCase() + citySlug.slice(1).replace(/-/g, ' ');
   return (
-    <div className={`app ${theme}`}>
+    <div className={`app stitch-page city-showtimes-screen ${theme}`}>
       <SiteHeader path="/cities" navigate={navigate} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
-      <main className="simple-page">
-        <span className="eyebrow">SHOWSCOUT / CITIES / {cityDisplay.toUpperCase()} / {displayName.toUpperCase()}</span>
-        <h1>{displayName} · {cityDisplay}</h1>
-        <p className="simple-lede">Theatres and showtimes for {displayName} in {cityDisplay}. Pick a show to see seat categories and prices.</p>
-        <div className="date-strip">
+      <main className="stitch-main">
+        <section className="stitch-shell"><div className="stitch-hero city-showtimes-hero"><div className="stitch-hero-content">
+          <span className="stitch-kicker">{cityDisplay} · Kerala showtimes</span>
+          <h1>{displayName} <em>showtimes.</em></h1>
+          <p>Choose a screen and showtime in {cityDisplay}. Every listing includes theatre details, formats, and price information.</p>
+        </div></div></section>
+        <section className="stitch-section city-showtimes-content"><div className="stitch-section-heading"><div><h2>Theatres showing {displayName}</h2><p>Pick a date, then select a show to view seat prices</p></div></div><div className="date-strip">
           {dateOptions.map((item) => (
             <button className={date === item.iso ? 'active' : ''} key={item.iso} onClick={() => setDate(item.iso)}>
               <b>{new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit' }).format(new Date(item.iso))}</b><span>{item.label}</span>
@@ -1411,14 +1478,16 @@ function CityMovieTheatresPage({ navigate, theme = 'light', mobileMenu, setMobil
           ))}
         </div>
         {status === 'loading' && <p className="directory-note">Loading theatres for {displayName}…</p>}
-        <div className="directory-grid">
+        <div className="stitch-theatre-grid">
           {items.map((theatre, index) => (
-            <article className="directory-card theatre-card" key={theatre.id}>
-              <div className="directory-art" style={{ '--tile': [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum][index % 4] }}>
+            <article className="stitch-venue-card city-show-card" key={theatre.id}>
+              <div className="stitch-venue-art" style={{ '--tile': [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum][index % 4] }}>
                 <span className="theatre-monogram">{theatreInitials(theatre.name)}</span>
+                <span className="stitch-venue-badge">{theatre.shows?.length ?? 0} SHOWTIMES</span>
               </div>
-              <b>{theatre.name}</b>
-              <small>{theatre.address ?? theatre.area}</small>
+              <div className="stitch-venue-body">
+              <h3>{theatre.name}</h3>
+              <p>{theatre.address ?? theatre.area}</p>
               <div className="theatre-dir-tags">
                 {(theatre.formats ?? []).slice(0, 3).map((fmt) => <span key={fmt}>{fmt}</span>)}
               </div>
@@ -1442,10 +1511,12 @@ function CityMovieTheatresPage({ navigate, theme = 'light', mobileMenu, setMobil
                 <Info size={14} />
                 <span style={{ fontSize: 9 }}>{theatre.source} · {minutesAgo(theatre.lastUpdatedAt)}</span>
               </div>
+              </div>
             </article>
           ))}
         </div>
         {status === 'ready' && !items.length && <p className="directory-note">No theatres showing {displayName} in {cityDisplay} on {date}.</p>}
+        </section>
       </main>
       <footer><Logo /><span>Kerala's showtimes, in one place.</span></footer>
     </div>
@@ -1466,30 +1537,33 @@ function ShowDetailPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, 
     return () => { active = false; };
   }, [showId]);
   if (status === 'loading') return (
-    <div className={`app ${theme}`}>
+    <div className={`app stitch-page show-detail-screen ${theme}`}>
       <SiteHeader path="/shows" navigate={navigate} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
-      <main className="simple-page"><span className="eyebrow">SHOWSCOUT / SHOW</span><h1>Loading show details…</h1></main>
+      <main className="stitch-main"><section className="stitch-shell"><div className="stitch-hero show-detail-hero"><div className="stitch-hero-content"><span className="stitch-kicker">ShowScout / show details</span><h1>Loading show details…</h1></div></div></section></main>
       <footer><Logo /><span>Kerala's showtimes, in one place.</span></footer>
     </div>
   );
   if (status === 'error' || !item) return (
-    <div className={`app ${theme}`}>
+    <div className={`app stitch-page show-detail-screen ${theme}`}>
       <SiteHeader path="/shows" navigate={navigate} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
-      <main className="simple-page"><span className="eyebrow">SHOWSCOUT / SHOW</span><h1>Show not found.</h1><p className="simple-lede">The showtime you requested is not available.</p><button className="primary-button" onClick={() => navigate('/cities')}>Choose a city <ArrowRight size={15} /></button></main>
+      <main className="stitch-main"><section className="stitch-shell"><div className="stitch-hero show-detail-hero"><div className="stitch-hero-content"><span className="stitch-kicker">ShowScout / show details</span><h1>Show not found.</h1><p>The showtime you requested is not available.</p><button className="primary-button" onClick={() => navigate('/cities')}>Choose a city <ArrowRight size={15} /></button></div></div></section></main>
       <footer><Logo /><span>Kerala's showtimes, in one place.</span></footer>
     </div>
   );
   const data = item.data ?? item;
   const bestPrice = data.prices?.length ? Math.min(...data.prices.map((p) => p.price ?? p.total)) : null;
   return (
-    <div className={`app ${theme}`}>
+    <div className={`app stitch-page show-detail-screen ${theme}`}>
       <SiteHeader path="/shows" navigate={navigate} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
-      <main className="simple-page">
-        <span className="eyebrow">SHOWSCOUT / SHOW</span>
-        <h1>{data.movie?.title ?? 'Show Details'}</h1>
-        <p className="simple-lede">{data.theatre?.name ?? 'Theatre'} · {formatTimeHM(data.startsAt ?? '')} · {data.screen ?? 'Screen 1'}</p>
-        <div className="info-panel portal-form">
-          <h2>Seat Categories & Prices</h2>
+      <main className="stitch-main">
+        <section className="stitch-shell"><div className="stitch-hero show-detail-hero"><div className="stitch-hero-content">
+          <span className="stitch-kicker">{data.theatre?.name ?? 'Theatre'} · {data.screen ?? 'Screen 1'}</span>
+          <h1>{data.movie?.title ?? 'Show Details'}</h1>
+          <p>{formatTimeHM(data.startsAt ?? '')} · {data.language ?? 'Language not provided'} · {data.format ?? 'Format not provided'}</p>
+        </div></div></section>
+        <section className="stitch-section show-detail-prices">
+          <div className="stitch-section-heading"><div><h2>Seat categories & prices</h2><p>Choose the ticket type that works for you</p></div>{bestPrice != null && <span className="show-detail-best-price">From ₹{bestPrice}</span>}</div>
+          <div className="stitch-panel portal-form">
           <div className="directory-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))' }}>
             {(data.prices ?? []).map((price, index) => (
               <article className="directory-card" key={price.id}>
@@ -1513,8 +1587,9 @@ function ShowDetailPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, 
             <Info size={14} />
             <span style={{ fontSize: 9 }}>Source: {data.source ?? 'Not provided'} · Updated {minutesAgo(data.lastUpdatedAt ?? '')} · Status: {data.status ?? '—'}</span>
           </div>
-        </div>
+          </div>
         <button className="primary-button" onClick={() => navigate('/cities')}>Choose another city <ArrowRight size={15} /></button>
+        </section>
       </main>
       <footer><Logo /><span>Kerala's showtimes, in one place.</span></footer>
     </div>
