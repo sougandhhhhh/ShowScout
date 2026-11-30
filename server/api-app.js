@@ -31,8 +31,8 @@ var demoMovies = [
   MovieSchema.parse({ id: "mov-last-voyage", title: "The Last Voyage", slug: "the-last-voyage", synopsis: "An impossible journey becomes a last chance to come home.", runtimeMinutes: null, certification: "UA", languages: ["English"], genres: ["Adventure", "Sci-fi"], posterUrl: "/posters/last-voyage.jpg", status: "now_showing", dataQuality: "demo", source: "demo", lastUpdatedAt: (/* @__PURE__ */ new Date()).toISOString() })
 ];
 var theatreSpecs = [
-  { name: "PVR Lulu Mall", area: "Edappally, Kochi, Kerala", imageUrl: "/theatres/pvr-inox-logo.svg", formats: ["4DX", "4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos", "Dolby 7.1"] },
-  { name: "Cinepolis Centre Square", area: "MG Road, Kochi, Kerala", imageUrl: "/theatres/cinepolis-logo.svg", formats: ["IMAX", "4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos", "Dolby 7.1"] },
+  { name: "PVR Lulu Mall", area: "Edappally, Kochi, Kerala", imageUrl: "/theatres/pvr-logo.jpg", formats: ["4DX", "4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos", "Dolby 7.1"] },
+  { name: "Cinepolis Centre Square", area: "MG Road, Kochi, Kerala", imageUrl: "/theatres/cinepolis-logo.jpg", formats: ["IMAX", "4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos", "Dolby 7.1"] },
   { name: "Shenoys Theatre", area: "MG Road, Kochi, Kerala", imageUrl: "/theatres/shenoys-real.jpg", formats: ["4K RGB Laser", "2K Digital"], soundSystems: ["Dolby Atmos", "Dolby 7.1"] },
   { name: "Vanitha Vineetha", area: "Edappally, Kochi, Kerala", imageUrl: "/theatres/vanitha-badge.svg", formats: ["4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos", "DTS:X"] },
   { name: "EVM Dolby Cinema", area: "Fort Kochi, Kochi, Kerala", imageUrl: "/theatres/evm-dolby-badge.svg", formats: ["Dolby Vision", "4K RGB Laser"], soundSystems: ["Dolby Atmos"] },
@@ -46,20 +46,20 @@ var districtTheatresMap = {
     { name: "GMAX Cinemas", area: "Kottarakkara, Kollam, Kerala", formats: ["4K RGB Laser", "2K Digital"], soundSystems: ["Dolby Atmos"], basePrice: 150 }
   ],
   thiruvananthapuram: [
-    { name: "PVR Lulu Mall Trivandrum", area: "Akkulam, Thiruvananthapuram, Kerala", imageUrl: "/theatres/pvr-inox-logo.svg", formats: ["IMAX", "4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos", "Dolby 7.1"], basePrice: 210 },
+    { name: "PVR Lulu Mall Trivandrum", area: "Akkulam, Thiruvananthapuram, Kerala", imageUrl: "/theatres/pvr-logo.jpg", formats: ["IMAX", "4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos", "Dolby 7.1"], basePrice: 210 },
     { name: "Ariesplex SL Cinemas", area: "Thampanoor, Thiruvananthapuram, Kerala", formats: ["4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos", "Dolby 7.1"], basePrice: 160 },
     { name: "New Theatre", area: "Thampanoor, Thiruvananthapuram, Kerala", formats: ["4K RGB Laser", "2K Digital"], soundSystems: ["Dolby Atmos"], basePrice: 140 },
     { name: "SP Cinemas", area: "Peyad, Thiruvananthapuram, Kerala", formats: ["4K RGB Laser", "2K Digital"], soundSystems: ["Auro 11.1", "Dolby 7.1"], basePrice: 130 }
   ],
   kozhikode: [
-    { name: "Palaxi Cinemas HiLITE", area: "HiLITE Mall, Kozhikode, Kerala", formats: ["EPIQ", "4K RGB Laser", "3D"], soundSystems: ["Dolby Atmos"], basePrice: 200 },
-    { name: "Cinepolis Gokulam Galleria", area: "Arayidathupalam, Kozhikode, Kerala", imageUrl: "/theatres/cinepolis-logo.svg", formats: ["4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos", "Dolby 7.1"], basePrice: 180 },
+    { name: "Palaxi Cinemas HiLITE", area: "HiLITE Mall, Kozhikode, Kerala", imageUrl: "/theatres/palaxi-logo.jpg", formats: ["EPIQ", "4K RGB Laser", "3D"], soundSystems: ["Dolby Atmos"], basePrice: 200 },
+    { name: "Cinepolis Gokulam Galleria", area: "Arayidathupalam, Kozhikode, Kerala", imageUrl: "/theatres/cinepolis-logo.jpg", formats: ["4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos", "Dolby 7.1"], basePrice: 180 },
     { name: "E Max Cinemas", area: "Mavoor Road, Kozhikode, Kerala", formats: ["4K RGB Laser", "2K Digital"], soundSystems: ["Dolby Atmos"], basePrice: 150 },
     { name: "Crown Theatre", area: "SM Street, Kozhikode, Kerala", formats: ["4K RGB Laser", "2K Digital"], soundSystems: ["Dolby 7.1"], basePrice: 130 }
   ],
   thrissur: [
-    { name: "Palaxi Cinemas HiLITE Thrissur", area: "Kuttanellur, Thrissur, Kerala", formats: ["EPIQ", "4K RGB Laser", "3D"], soundSystems: ["Dolby Atmos"], basePrice: 190 },
-    { name: "INOX Sobha City Mall", area: "Puzhakkal, Thrissur, Kerala", imageUrl: "/theatres/pvr-inox-logo.svg", formats: ["4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos", "Dolby 7.1"], basePrice: 180 },
+    { name: "Palaxi Cinemas HiLITE Thrissur", area: "Kuttanellur, Thrissur, Kerala", imageUrl: "/theatres/palaxi-logo.jpg", formats: ["EPIQ", "4K RGB Laser", "3D"], soundSystems: ["Dolby Atmos"], basePrice: 190 },
+    { name: "INOX Sobha City Mall", area: "Puzhakkal, Thrissur, Kerala", imageUrl: "/theatres/pvr-logo.jpg", formats: ["4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos", "Dolby 7.1"], basePrice: 180 },
     { name: "Jos Theatre", area: "Swaraj Round, Thrissur, Kerala", formats: ["4K RGB Laser", "2K Digital"], soundSystems: ["Dolby Atmos"], basePrice: 140 },
     { name: "Shivadam Cinemas", area: "Mala, Thrissur, Kerala", formats: ["4K RGB Laser", "2K Digital"], soundSystems: ["Dolby Atmos"], basePrice: 130 }
   ],
@@ -74,7 +74,7 @@ var districtTheatresMap = {
     { name: "Raiban Cine House", area: "Cherthala, Alappuzha, Kerala", formats: ["4K RGB Laser", "2K Digital"], soundSystems: ["Dolby Atmos"], basePrice: 140 }
   ],
   kannur: [
-    { name: "Cinepolis Secura Centre", area: "Thavakkara, Kannur, Kerala", imageUrl: "/theatres/cinepolis-logo.svg", formats: ["4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos"], basePrice: 170 },
+    { name: "Cinepolis Secura Centre", area: "Thavakkara, Kannur, Kerala", imageUrl: "/theatres/cinepolis-logo.jpg", formats: ["4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos"], basePrice: 170 },
     { name: "Savitha Film City", area: "Thana, Kannur, Kerala", formats: ["4K RGB Laser", "2K Digital"], soundSystems: ["Dolby Atmos", "Dolby 7.1"], basePrice: 150 },
     { name: "Sagara Cinemas", area: "Payyanur, Kannur, Kerala", formats: ["4K RGB Laser", "2K Digital"], soundSystems: ["Dolby Atmos"], basePrice: 130 }
   ],
