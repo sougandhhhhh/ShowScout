@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="EVM Dolby Cinema">
+  <rect width="120" height="120" rx="18" fill="#140A1C"/>
+  <rect x="26" y="34" width="30" height="32" rx="6" fill="#FFFFFF"/>
+  <path d="M34 42h6a8 8 0 0 1 0 16h-6z" fill="#140A1C"/>
+  <rect x="64" y="34" width="30" height="32" rx="6" fill="#FFFFFF"/>
+  <path d="M86 42h-6a8 8 0 0 0 0 16h6z" fill="#140A1C"/>
+  <text x="60" y="94" text-anchor="middle" fill="#FF4D97" font-family="system-ui,sans-serif" font-size="13" font-weight="700" letter-spacing="1.5">EVM DOLBY</text>
+</svg>

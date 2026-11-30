@@ -31,12 +31,12 @@ var demoMovies = [
   MovieSchema.parse({ id: "mov-last-voyage", title: "The Last Voyage", slug: "the-last-voyage", synopsis: "An impossible journey becomes a last chance to come home.", runtimeMinutes: null, certification: "UA", languages: ["English"], genres: ["Adventure", "Sci-fi"], posterUrl: "/posters/last-voyage.jpg", status: "now_showing", dataQuality: "demo", source: "demo", lastUpdatedAt: (/* @__PURE__ */ new Date()).toISOString() })
 ];
 var theatreSpecs = [
-  { name: "PVR Lulu Mall", area: "Edappally, Kochi, Kerala", imageUrl: "/theatres/lulu-imax.jpg", formats: ["4DX", "4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos", "Dolby 7.1"] },
-  { name: "Cinepolis Centre Square", area: "MG Road, Kochi, Kerala", imageUrl: "/theatres/centre-square.jpg", formats: ["IMAX", "4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos", "Dolby 7.1"] },
-  { name: "Shenoys Theatre", area: "MG Road, Kochi, Kerala", imageUrl: "/theatres/shenoys.jpg", formats: ["4K RGB Laser", "2K Digital"], soundSystems: ["Dolby Atmos", "Dolby 7.1"] },
-  { name: "Vanitha Vineetha", area: "Edappally, Kochi, Kerala", imageUrl: "/theatres/vanitha.jpg", formats: ["4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos", "DTS:X"] },
-  { name: "EVM Dolby Cinema", area: "Fort Kochi, Kochi, Kerala", imageUrl: "/theatres/lulu-imax.jpg", formats: ["Dolby Vision", "4K RGB Laser"], soundSystems: ["Dolby Atmos"] },
-  { name: "Padma & Sangeetha", area: "MG Road, Kochi, Kerala", imageUrl: "/theatres/shenoys.jpg", formats: ["4K RGB Laser", "EPIQ", "2K Digital"], soundSystems: ["DTS:X", "Auro 11.1", "Dolby 5.1"] }
+  { name: "PVR Lulu Mall", area: "Edappally, Kochi, Kerala", imageUrl: "/theatres/pvr-inox-logo.svg", formats: ["4DX", "4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos", "Dolby 7.1"] },
+  { name: "Cinepolis Centre Square", area: "MG Road, Kochi, Kerala", imageUrl: "/theatres/cinepolis-logo.svg", formats: ["IMAX", "4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos", "Dolby 7.1"] },
+  { name: "Shenoys Theatre", area: "MG Road, Kochi, Kerala", imageUrl: "/theatres/shenoys-real.jpg", formats: ["4K RGB Laser", "2K Digital"], soundSystems: ["Dolby Atmos", "Dolby 7.1"] },
+  { name: "Vanitha Vineetha", area: "Edappally, Kochi, Kerala", imageUrl: "/theatres/vanitha-badge.svg", formats: ["4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos", "DTS:X"] },
+  { name: "EVM Dolby Cinema", area: "Fort Kochi, Kochi, Kerala", imageUrl: "/theatres/evm-dolby-badge.svg", formats: ["Dolby Vision", "4K RGB Laser"], soundSystems: ["Dolby Atmos"] },
+  { name: "Padma & Sangeetha", area: "MG Road, Kochi, Kerala", imageUrl: "/theatres/padma-real.jpg", formats: ["4K RGB Laser", "EPIQ", "2K Digital"], soundSystems: ["DTS:X", "Auro 11.1", "Dolby 5.1"] }
 ];
 function createDemoTheatres() {
   const now = /* @__PURE__ */ new Date();
@@ -487,18 +487,18 @@ app.get("/out/:bookingLinkId", (c) => {
 });
 app.get("/formats", (c) => c.json({
   data: [
-    { key: "imax", kind: "picture", name: "IMAX with Laser", verified: true, bestFor: "Giant curved screen & laser contrast \xB7 Cinepolis Kochi, PVR Lulu Trivandrum" },
-    { key: "dolby-vision", kind: "picture", name: "Dolby Vision", verified: true, bestFor: "Dual-laser HDR cinema projection \xB7 EVM Dolby Cinema Fort Kochi" },
-    { key: "epiq", kind: "picture", name: "EPIQ", verified: true, bestFor: "Qube 4K RGB Laser Premium Large Format \xB7 Palaxi Kozhikode & Thrissur" },
-    { key: "4dx", kind: "picture", name: "4DX", verified: false, bestFor: "Motion seats & environmental effects \xB7 PVR Lulu Kochi" },
-    { key: "4k-rgb-laser", kind: "picture", name: "4K RGB Laser", verified: true, bestFor: "High-brightness 4K laser projection \xB7 Shenoys, Vanitha, Ariesplex" },
-    { key: "3d", kind: "picture", name: "Laser 3D", verified: true, bestFor: "High-lumen stereoscopic 3D projection across major multiplexes" },
-    { key: "2k-digital", kind: "picture", name: "2K Digital", verified: true, bestFor: "Standard digital projection across regional screens" },
-    { key: "dolby-atmos", kind: "sound", name: "Dolby Atmos", verified: true, bestFor: "Object-based 3D surround sound \xB7 PVR, Cinepolis, Ariesplex, EVM" },
-    { key: "dts-x", kind: "sound", name: "DTS:X", verified: true, bestFor: "Multi-dimensional object audio \xB7 Padma, Vanitha Screen 4, Seema" },
-    { key: "auro-11-1", kind: "sound", name: "Auro 11.1", verified: true, bestFor: "Barco 3-tier height surround \xB7 SP Cinemas, Dhanya, Ann Cinemas" },
-    { key: "dolby-7-1", kind: "sound", name: "Dolby 7.1", verified: true, bestFor: "8-channel directional surround \xB7 standard modern & regional halls" },
-    { key: "dolby-5-1", kind: "sound", name: "Dolby 5.1", verified: true, bestFor: "6-channel digital surround \xB7 classic single screens" }
+    { key: "imax", kind: "picture", name: "IMAX with Laser", verified: true, imageUrl: "/formats/large-format.jpg", bestFor: "Giant curved screen & laser contrast \xB7 Cinepolis Kochi, PVR Lulu Trivandrum" },
+    { key: "dolby-vision", kind: "picture", name: "Dolby Vision", verified: true, imageUrl: "/formats/large-format.jpg", bestFor: "Dual-laser HDR cinema projection \xB7 EVM Dolby Cinema Fort Kochi" },
+    { key: "epiq", kind: "picture", name: "EPIQ", verified: true, imageUrl: "/formats/large-format.jpg", bestFor: "Qube 4K RGB Laser Premium Large Format \xB7 Palaxi Kozhikode & Thrissur" },
+    { key: "4dx", kind: "picture", name: "4DX", verified: false, imageUrl: "/formats/4dx-motion.jpg", bestFor: "Motion seats & environmental effects \xB7 PVR Lulu Kochi" },
+    { key: "4k-rgb-laser", kind: "picture", name: "4K RGB Laser", verified: true, imageUrl: "/formats/rgb-laser.jpg", bestFor: "High-brightness 4K laser projection \xB7 Shenoys, Vanitha, Ariesplex" },
+    { key: "3d", kind: "picture", name: "Laser 3D", verified: true, imageUrl: "/formats/rgb-laser.jpg", bestFor: "High-lumen stereoscopic 3D projection across major multiplexes" },
+    { key: "2k-digital", kind: "picture", name: "2K Digital", verified: true, imageUrl: "/formats/rgb-laser.jpg", bestFor: "Standard digital projection across regional screens" },
+    { key: "dolby-atmos", kind: "sound", name: "Dolby Atmos", verified: true, imageUrl: "/formats/spatial-sound.jpg", bestFor: "Object-based 3D surround sound \xB7 PVR, Cinepolis, Ariesplex, EVM" },
+    { key: "dts-x", kind: "sound", name: "DTS:X", verified: true, imageUrl: "/formats/spatial-sound.jpg", bestFor: "Multi-dimensional object audio \xB7 Padma, Vanitha Screen 4, Seema" },
+    { key: "auro-11-1", kind: "sound", name: "Auro 11.1", verified: true, imageUrl: "/formats/spatial-sound.jpg", bestFor: "Barco 3-tier height surround \xB7 SP Cinemas, Dhanya, Ann Cinemas" },
+    { key: "dolby-7-1", kind: "sound", name: "Dolby 7.1", verified: true, imageUrl: "/formats/spatial-sound.jpg", bestFor: "8-channel directional surround \xB7 standard modern & regional halls" },
+    { key: "dolby-5-1", kind: "sound", name: "Dolby 5.1", verified: true, imageUrl: "/formats/spatial-sound.jpg", bestFor: "6-channel digital surround \xB7 classic single screens" }
   ]
 }));
 app.get("/openapi.json", (c) => c.json({ openapi: "3.0.3", info: { title: "ShowScout API", version: "0.1.0" }, paths: { "/api/v1/compare": { get: { summary: "Compare nearby showtimes and prices" } }, "/api/v1/movies": { get: { summary: "List movies" } }, "/api/v1/theatres": { get: { summary: "List theatres" } }, "/api/v1/feeds/{theatreId}/shows": { post: { summary: "Operator show feed" } }, "/api/v1/community/reports": { post: { summary: "Moderated community report" } } } }));

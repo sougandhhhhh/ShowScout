@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Vanitha Vineetha">
+  <rect width="120" height="120" rx="18" fill="#4A2153"/>
+  <circle cx="60" cy="46" r="22" fill="none" stroke="#3CD1DA" stroke-width="4"/>
+  <path d="M48 38l12 20 12-20" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="60" y="96" text-anchor="middle" fill="#FFFFFF" font-family="system-ui,sans-serif" font-size="14" font-weight="700" letter-spacing="1.5">VANITHA</text>
+</svg>

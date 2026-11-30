@@ -7,7 +7,7 @@ export type CompareResponse = {
   meta?: { dataQuality: string; source: string; lastUpdatedAt: string };
 };
 
-export type FormatInfo = { key: string; kind?: 'picture' | 'sound'; name: string; verified: boolean; bestFor: string };
+export type FormatInfo = { key: string; kind?: 'picture' | 'sound'; name: string; verified: boolean; imageUrl?: string; bestFor: string };
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${baseUrl}${path}`, { ...init, headers: { accept: 'application/json', ...init?.headers } });

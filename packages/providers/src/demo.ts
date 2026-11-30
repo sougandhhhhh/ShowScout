@@ -9,12 +9,12 @@ export const demoMovies = [
   MovieSchema.parse({ id: 'mov-last-voyage', title: 'The Last Voyage', slug: 'the-last-voyage', synopsis: 'An impossible journey becomes a last chance to come home.', runtimeMinutes: null, certification: 'UA', languages: ['English'], genres: ['Adventure', 'Sci-fi'], posterUrl: '/posters/last-voyage.jpg', status: 'now_showing', dataQuality: 'demo', source: 'demo', lastUpdatedAt: new Date().toISOString() }),
 ];
 const theatreSpecs = [
-  { name: 'PVR Lulu Mall', area: 'Edappally, Kochi, Kerala', imageUrl: '/theatres/lulu-imax.jpg', formats: ['4DX', '4K RGB Laser', '3D', '2K Digital'], soundSystems: ['Dolby Atmos', 'Dolby 7.1'] },
-  { name: 'Cinepolis Centre Square', area: 'MG Road, Kochi, Kerala', imageUrl: '/theatres/centre-square.jpg', formats: ['IMAX', '4K RGB Laser', '3D', '2K Digital'], soundSystems: ['Dolby Atmos', 'Dolby 7.1'] },
-  { name: 'Shenoys Theatre', area: 'MG Road, Kochi, Kerala', imageUrl: '/theatres/shenoys.jpg', formats: ['4K RGB Laser', '2K Digital'], soundSystems: ['Dolby Atmos', 'Dolby 7.1'] },
-  { name: 'Vanitha Vineetha', area: 'Edappally, Kochi, Kerala', imageUrl: '/theatres/vanitha.jpg', formats: ['4K RGB Laser', '3D', '2K Digital'], soundSystems: ['Dolby Atmos', 'DTS:X'] },
-  { name: 'EVM Dolby Cinema', area: 'Fort Kochi, Kochi, Kerala', imageUrl: '/theatres/lulu-imax.jpg', formats: ['Dolby Vision', '4K RGB Laser'], soundSystems: ['Dolby Atmos'] },
-  { name: 'Padma & Sangeetha', area: 'MG Road, Kochi, Kerala', imageUrl: '/theatres/shenoys.jpg', formats: ['4K RGB Laser', 'EPIQ', '2K Digital'], soundSystems: ['DTS:X', 'Auro 11.1', 'Dolby 5.1'] },
+  { name: 'PVR Lulu Mall', area: 'Edappally, Kochi, Kerala', imageUrl: '/theatres/pvr-inox-logo.svg', formats: ['4DX', '4K RGB Laser', '3D', '2K Digital'], soundSystems: ['Dolby Atmos', 'Dolby 7.1'] },
+  { name: 'Cinepolis Centre Square', area: 'MG Road, Kochi, Kerala', imageUrl: '/theatres/cinepolis-logo.svg', formats: ['IMAX', '4K RGB Laser', '3D', '2K Digital'], soundSystems: ['Dolby Atmos', 'Dolby 7.1'] },
+  { name: 'Shenoys Theatre', area: 'MG Road, Kochi, Kerala', imageUrl: '/theatres/shenoys-real.jpg', formats: ['4K RGB Laser', '2K Digital'], soundSystems: ['Dolby Atmos', 'Dolby 7.1'] },
+  { name: 'Vanitha Vineetha', area: 'Edappally, Kochi, Kerala', imageUrl: '/theatres/vanitha-badge.svg', formats: ['4K RGB Laser', '3D', '2K Digital'], soundSystems: ['Dolby Atmos', 'DTS:X'] },
+  { name: 'EVM Dolby Cinema', area: 'Fort Kochi, Kochi, Kerala', imageUrl: '/theatres/evm-dolby-badge.svg', formats: ['Dolby Vision', '4K RGB Laser'], soundSystems: ['Dolby Atmos'] },
+  { name: 'Padma & Sangeetha', area: 'MG Road, Kochi, Kerala', imageUrl: '/theatres/padma-real.jpg', formats: ['4K RGB Laser', 'EPIQ', '2K Digital'], soundSystems: ['DTS:X', 'Auro 11.1', 'Dolby 5.1'] },
 ];
 export function createDemoTheatres(): Theatre[] {
   const now = new Date();
