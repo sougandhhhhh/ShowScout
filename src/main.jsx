@@ -349,7 +349,7 @@ function App() {
     if (path === '/alerts') return <AlertsPage navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} theatres={apiTheatres} notify={notify} toast={toast} />;
     if (path === '/formats') return <FormatsPage navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />;
     if (path === '/for-theatres' || path === '/portal') return <PortalPage navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} notify={notify} toast={toast} />;
-    if (path !== '/') return <SimplePage path={path} navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />;
+    if (['/about', '/privacy', '/terms', '/data-transparency'].includes(path)) return <SimplePage path={path} navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />;
     return null;
   }
   function notify(message) {
@@ -383,9 +383,10 @@ function App() {
       });
   }, [apiTheatres, submittedQuery, format, sound, verifiedOnly, availableOnly, sort]);
 
-  const page = routePage(path);
-  if (!page) return <NotFoundPage navigate={navigate} />;
-  return page;
+  if (path !== '/') {
+    const page = routePage(path);
+    return page ?? <NotFoundPage navigate={navigate} />;
+  }
 
   const cityDisplay = city === 'Ernakulam' ? 'Ernakulam (Kochi)' : city;
   const qualityBadge = dataState.status === 'offline' ? 'DEMO DATA · OFFLINE FALLBACK' : dataState.quality === 'operator_reported' ? 'OPERATOR REPORTED + DEMO' : dataState.quality === 'directory' ? 'OPENSTREETMAP DIRECTORY' : 'DEMO DATA';
