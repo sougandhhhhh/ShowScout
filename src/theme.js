@@ -16,8 +16,8 @@ function applyTheme(nextResolved) {
   document.documentElement.dataset.theme = nextResolved;
   document.documentElement.style.colorScheme = nextResolved;
   const themeColor = document.querySelector('meta[name="theme-color"]');
-  if (themeColor) themeColor.setAttribute('content', nextResolved === 'dark' ? '#140A1C' : '#FAF7F8');
-  document.querySelectorAll('[data-theme-color]').forEach((element) => element.setAttribute('content', nextResolved === 'dark' ? '#140A1C' : '#FAF7F8'));
+  if (themeColor) themeColor.setAttribute('content', nextResolved === 'dark' ? '#0F0A14' : '#FAF7F9');
+  document.querySelectorAll('[data-theme-color]').forEach((element) => element.setAttribute('content', nextResolved === 'dark' ? '#0F0A14' : '#FAF7F9'));
 }
 function publish(nextMode, announce = true) {
   mode = validModes.has(nextMode) ? nextMode : 'light';

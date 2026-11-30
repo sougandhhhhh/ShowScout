@@ -221,24 +221,33 @@ function CitySelector({ city, onChange }) {
 
 function SiteHeader({ path, navigate, city, onCityChange, resolved, mobileMenu, setMobileMenu }) {
   return (
-    <header className="topbar">
-      <a href="/" className="brand" onClick={(e) => { e.preventDefault(); navigate('/'); }}><Logo /></a>
-      <nav aria-label="Primary" className={mobileMenu ? 'open' : ''}>
-        <button className={path === '/' ? 'nav-active' : ''} onClick={() => navigate('/')}>Discover</button>
-        <button className={path === '/movies' ? 'nav-active' : ''} onClick={() => navigate('/movies')}>Movies</button>
-        <button className={path === '/theatres' ? 'nav-active' : ''} onClick={() => navigate('/theatres')}>Theatres</button>
-        <button className={path === '/formats' ? 'nav-active' : ''} onClick={() => navigate('/formats')}>Formats</button>
-        <button className={path === '/portal' || path === '/for-theatres' ? 'nav-active' : ''} onClick={() => navigate('/portal')}>Portal</button>
+    <>
+      <header className="topbar">
+        <a href="/" className="brand" onClick={(e) => { e.preventDefault(); navigate('/'); }}><Logo /><span className="kl-badge">KL</span></a>
+        <nav aria-label="Primary" className={mobileMenu ? 'open' : ''}>
+          <button className={path === '/' ? 'nav-active' : ''} onClick={() => navigate('/')}>Discover</button>
+          <button className={path === '/movies' ? 'nav-active' : ''} onClick={() => navigate('/movies')}>Movies</button>
+          <button className={path === '/theatres' ? 'nav-active' : ''} onClick={() => navigate('/theatres')}>Theatres</button>
+          <button className={path === '/formats' ? 'nav-active' : ''} onClick={() => navigate('/formats')}>Formats</button>
+          <button className={path === '/portal' || path === '/for-theatres' ? 'nav-active' : ''} onClick={() => navigate('/portal')}>Portal</button>
+        </nav>
+        <div className="header-actions">
+          {onCityChange && <CitySelector city={city} onChange={onCityChange} />}
+          <ThemeControl resolved={resolved} />
+          <button className="avatar" onClick={() => navigate('/alerts')} aria-label="Alerts">KS</button>
+          <button className="menu-button" onClick={() => setMobileMenu(!mobileMenu)} aria-label="Toggle navigation menu" aria-expanded={mobileMenu}>
+            {mobileMenu ? <X size={20} /> : <Menu size={20} />}
+          </button>
+        </div>
+      </header>
+      <nav className="mobile-bottom-nav" aria-label="Mobile navigation">
+        <button className={path === '/' ? 'active' : ''} onClick={() => navigate('/')}><Search size={18} /><span>Explore</span></button>
+        <button className={path === '/movies' ? 'active' : ''} onClick={() => navigate('/movies')}><Film size={18} /><span>Movies</span></button>
+        <button className={path === '/theatres' ? 'active' : ''} onClick={() => navigate('/theatres')}><MapPin size={18} /><span>Theatres</span></button>
+        <button className={path === '/formats' ? 'active' : ''} onClick={() => navigate('/formats')}><Sparkles size={18} /><span>Formats</span></button>
+        <button className={path === '/alerts' ? 'active' : ''} onClick={() => navigate('/alerts')}><Bell size={18} /><span>Alerts</span></button>
       </nav>
-      <div className="header-actions">
-        {onCityChange && <CitySelector city={city} onChange={onCityChange} />}
-        <ThemeControl resolved={resolved} />
-        <button className="avatar" onClick={() => navigate('/alerts')} aria-label="Alerts">KS</button>
-        <button className="menu-button" onClick={() => setMobileMenu(!mobileMenu)} aria-label="Toggle navigation menu" aria-expanded={mobileMenu}>
-          {mobileMenu ? <X size={20} /> : <Menu size={20} />}
-        </button>
-      </div>
-    </header>
+    </>
   );
 }
 
