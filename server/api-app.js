@@ -624,6 +624,12 @@ async function fetchOsmCinemas(region, fetcher = fetch) {
 
 // packages/providers/src/tmdb.ts
 var LANG_NAMES = { ml: "Malayalam", ta: "Tamil", hi: "Hindi", te: "Telugu", kn: "Kannada", en: "English" };
+var KERALA_LANG_BOOST = { Malayalam: 150, Tamil: 40, English: 20, Hindi: 15, Telugu: 10, Kannada: 10 };
+function keralaPopularityScore(movie) {
+  const lang = movie.languages[0] ?? "";
+  const boost = KERALA_LANG_BOOST[lang] ?? 0;
+  return (movie.popularity ?? 0) + boost;
+}
 function mapTmdbMovies(results = [], todayIso) {
   const today = todayIso ?? new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(/* @__PURE__ */ new Date());
   return results.flatMap((movie) => {
@@ -664,19 +670,29 @@ async function fetchTmdbCatalog(region, apiKey, fetcher = fetch) {
   const next14 = fmt.format(new Date(now.getTime() + 14 * 864e5));
   const urls = [
     (() => {
-      const u = new URL("https://api.themoviedb.org/3/movie/now_playing");
+      const u = new URL("https://api.themoviedb.org/3/discover/movie");
       u.searchParams.set("region", "IN");
-      u.searchParams.set("language", "en-IN");
+      u.searchParams.set("with_original_language", "ml");
+      u.searchParams.set("primary_release_date.gte", past30);
+      u.searchParams.set("primary_release_date.lte", next14);
+      u.searchParams.set("sort_by", "popularity.desc");
       u.searchParams.set("api_key", apiKey);
       return u;
     })(),
     (() => {
       const u = new URL("https://api.themoviedb.org/3/discover/movie");
       u.searchParams.set("region", "IN");
-      u.searchParams.set("with_original_language", "ml|ta|hi|en");
+      u.searchParams.set("with_original_language", "ml|ta|en|hi");
       u.searchParams.set("primary_release_date.gte", past30);
       u.searchParams.set("primary_release_date.lte", next14);
       u.searchParams.set("sort_by", "popularity.desc");
+      u.searchParams.set("api_key", apiKey);
+      return u;
+    })(),
+    (() => {
+      const u = new URL("https://api.themoviedb.org/3/movie/now_playing");
+      u.searchParams.set("region", "IN");
+      u.searchParams.set("language", "en-IN");
       u.searchParams.set("api_key", apiKey);
       return u;
     })(),
@@ -702,7 +718,7 @@ async function fetchTmdbCatalog(region, apiKey, fetcher = fetch) {
     }
   }
   return Array.from(merged.values()).sort(
-    (a, b) => (a.status === "now_showing" ? 0 : 1) - (b.status === "now_showing" ? 0 : 1) || (b.popularity ?? 0) - (a.popularity ?? 0) || (b.voteAverage ?? 0) - (a.voteAverage ?? 0) || (b.releaseDate ?? "").localeCompare(a.releaseDate ?? "")
+    (a, b) => (a.status === "now_showing" ? 0 : 1) - (b.status === "now_showing" ? 0 : 1) || keralaPopularityScore(b) - keralaPopularityScore(a) || (b.voteAverage ?? 0) - (a.voteAverage ?? 0) || (b.releaseDate ?? "").localeCompare(a.releaseDate ?? "")
   );
 }
 
