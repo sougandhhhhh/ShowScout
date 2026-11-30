@@ -7,8 +7,8 @@ import type { Region } from '../../../packages/shared/src/index';
 import type { Env } from '../../../packages/db/types';
 import ingestRoute from './routes/ingest';
 import catalogRoute from './routes/catalog';
-import { createDemoTheatres, createDistrictTheatres, demoMovies, demoRegion } from '../../../packages/providers/src/demo';
-import { fetchOsmCinemas, fetchTmdbNowPlaying } from '../../../packages/providers/src/index';
+import { createDemoTheatres, createDistrictTheatres, dailyRankedDemoMovies, demoMovies, demoRegion } from '../../../packages/providers/src/demo';
+import { fetchOsmCinemas, fetchTmdbCatalog } from '../../../packages/providers/src/index';
 import { sortTheatres, valueScore } from '../../../packages/scoring/src/index';
 
 const app = new Hono<{ Bindings: Env }>().basePath('/api/v1');
@@ -41,7 +41,28 @@ function regionFor(value: string | undefined) {
   return keralaRegions.find((region) => region.slug === normalized || region.district.toLowerCase() === (value ?? '').trim().toLowerCase()) ?? demoRegion;
 }
 async function directoryTheatres(region: Region) { const cached = theatreCache.get(region.slug); if (cached && cached.expiresAt > Date.now()) return cached.theatres; try { const theatres = await fetchOsmCinemas(region); theatreCache.set(region.slug, { theatres, expiresAt: Date.now() + 15 * 60_000 }); return theatres; } catch { return []; } }
-async function catalogMovies() { if (!tmdbApiKey) return { movies: demoMovies, dataQuality: 'demo', source: 'demo' }; try { const movies = await fetchTmdbNowPlaying(demoRegion, tmdbApiKey); return { movies: movies.length ? movies : demoMovies, dataQuality: movies.length ? 'live' : 'demo', source: movies.length ? 'tmdb' : 'demo' }; } catch { return { movies: demoMovies, dataQuality: 'demo', source: 'demo' }; } }
+const movieCache = new Map<string, { movies: typeof demoMovies; dataQuality: string; source: string; expiresAt: number }>();
+async function catalogMovies() {
+  const dayKey = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const cached = movieCache.get(dayKey);
+  if (cached && cached.expiresAt > Date.now()) return cached;
+  const fallback = dailyRankedDemoMovies();
+  if (!tmdbApiKey) return { movies: fallback, dataQuality: 'demo', source: 'demo' };
+  try {
+    const movies = await fetchTmdbCatalog(demoRegion, tmdbApiKey);
+    const entry = {
+      movies: movies.length ? movies : fallback,
+      dataQuality: movies.length ? 'live' : 'demo',
+      source: movies.length ? 'tmdb' : 'demo',
+      expiresAt: Date.now() + 6 * 3_600_000,
+    };
+    movieCache.clear();
+    movieCache.set(dayKey, entry);
+    return entry;
+  } catch {
+    return { movies: fallback, dataQuality: 'demo', source: 'demo' };
+  }
+}
 const requestId = () => crypto.randomUUID();
 const base64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes));
 const fromBase64 = (value: string) => Uint8Array.from(atob(value), (character) => character.charCodeAt(0));

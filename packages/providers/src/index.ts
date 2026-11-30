@@ -9,5 +9,5 @@ export const tmdbMetadataProvider: CinemaProvider = { key: 'tmdb', name: 'TMDB m
 
 export const providerRegistry = [osmDirectoryProvider, tmdbMetadataProvider, bookingProviderStub];
 export { fetchOsmCinemas } from './osm';
-export { fetchTmdbNowPlaying } from './tmdb';
+export { fetchTmdbNowPlaying, fetchTmdbCatalog } from './tmdb';
 export { buildAuthorizedDeepLink } from './booking';

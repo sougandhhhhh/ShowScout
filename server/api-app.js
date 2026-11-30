@@ -218,11 +218,16 @@ import { Hono as Hono2 } from "hono";
 // packages/providers/src/demo.ts
 var demoRegion = { id: "reg-kochi", state: "Kerala", district: "Ernakulam", city: "Kochi", slug: "kochi", lat: 9.9312, lng: 76.2673, isActive: true };
 var demoMovies = [
-  MovieSchema.parse({ id: "mov-rekhachithram", title: "Rekhachithram", slug: "rekhachithram", synopsis: "A mystery unfolds through a forgotten reel and the stories hidden inside it.", runtimeMinutes: 138, certification: "UA", languages: ["Malayalam"], genres: ["Drama", "Mystery"], posterUrl: "/posters/rekhachithram.jpg", status: "now_showing", dataQuality: "demo", source: "demo", lastUpdatedAt: (/* @__PURE__ */ new Date()).toISOString() }),
-  MovieSchema.parse({ id: "mov-bhoothaddam", title: "Bhoothaddam Bhaskar Narayana", slug: "bhoothaddam-bhaskar-narayana", synopsis: "A sharp-eyed investigator follows a trail that no one else can see.", runtimeMinutes: 122, certification: "UA", languages: ["Malayalam"], genres: ["Mystery", "Thriller"], posterUrl: "/posters/bhoothaddam.jpg", status: "now_showing", dataQuality: "demo", source: "demo", lastUpdatedAt: (/* @__PURE__ */ new Date()).toISOString() }),
-  MovieSchema.parse({ id: "mov-vaazha", title: "Vaazha", slug: "vaazha", synopsis: "A warm comedy about friendship, family and finding your own pace.", runtimeMinutes: 125, certification: "UA", languages: ["Malayalam"], genres: ["Comedy", "Drama"], posterUrl: "/posters/vaazha.jpg", status: "now_showing", dataQuality: "demo", source: "demo", lastUpdatedAt: (/* @__PURE__ */ new Date()).toISOString() }),
-  MovieSchema.parse({ id: "mov-last-voyage", title: "The Last Voyage", slug: "the-last-voyage", synopsis: "An impossible journey becomes a last chance to come home.", runtimeMinutes: null, certification: "UA", languages: ["English"], genres: ["Adventure", "Sci-fi"], posterUrl: "/posters/last-voyage.jpg", status: "now_showing", dataQuality: "demo", source: "demo", lastUpdatedAt: (/* @__PURE__ */ new Date()).toISOString() })
+  MovieSchema.parse({ id: "mov-rekhachithram", title: "Rekhachithram", slug: "rekhachithram", synopsis: "A mystery unfolds through a forgotten reel and the stories hidden inside it.", runtimeMinutes: 138, certification: "UA", languages: ["Malayalam"], genres: ["Drama", "Mystery"], posterUrl: "/posters/rekhachithram.jpg", popularity: 94, voteAverage: 8.1, status: "now_showing", dataQuality: "demo", source: "demo", lastUpdatedAt: (/* @__PURE__ */ new Date()).toISOString() }),
+  MovieSchema.parse({ id: "mov-bhoothaddam", title: "Bhoothaddam Bhaskar Narayana", slug: "bhoothaddam-bhaskar-narayana", synopsis: "A sharp-eyed investigator follows a trail that no one else can see.", runtimeMinutes: 122, certification: "UA", languages: ["Malayalam"], genres: ["Mystery", "Thriller"], posterUrl: "/posters/bhoothaddam.jpg", popularity: 87, voteAverage: 7.8, status: "now_showing", dataQuality: "demo", source: "demo", lastUpdatedAt: (/* @__PURE__ */ new Date()).toISOString() }),
+  MovieSchema.parse({ id: "mov-vaazha", title: "Vaazha", slug: "vaazha", synopsis: "A warm comedy about friendship, family and finding your own pace.", runtimeMinutes: 125, certification: "UA", languages: ["Malayalam"], genres: ["Comedy", "Drama"], posterUrl: "/posters/vaazha.jpg", popularity: 82, voteAverage: 7.6, status: "now_showing", dataQuality: "demo", source: "demo", lastUpdatedAt: (/* @__PURE__ */ new Date()).toISOString() }),
+  MovieSchema.parse({ id: "mov-last-voyage", title: "The Last Voyage", slug: "the-last-voyage", synopsis: "An impossible journey becomes a last chance to come home.", runtimeMinutes: null, certification: "UA", languages: ["English"], genres: ["Adventure", "Sci-fi"], posterUrl: "/posters/last-voyage.jpg", popularity: 91, voteAverage: 8.4, status: "now_showing", dataQuality: "demo", source: "demo", lastUpdatedAt: (/* @__PURE__ */ new Date()).toISOString() })
 ];
+function dailyRankedDemoMovies(now = /* @__PURE__ */ new Date()) {
+  const dayStr = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+  const daySeed = dayStr.split("-").reduce((acc, part) => acc + Number(part), 0);
+  return demoMovies.map((movie, idx) => ({ movie, score: (movie.popularity ?? 80) + (daySeed + idx * 7) % 15 })).sort((a, b) => b.score - a.score).map((entry) => entry.movie);
+}
 var theatreSpecs = [
   { name: "PVR Lulu Mall", area: "Edappally, Kochi, Kerala", imageUrl: "/theatres/pvr-logo.jpg", formats: ["4DX", "4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos", "Dolby 7.1"] },
   { name: "Cinepolis Centre Square", area: "MG Road, Kochi, Kerala", imageUrl: "/theatres/cinepolis-logo.jpg", formats: ["IMAX", "4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos", "Dolby 7.1"] },
@@ -618,23 +623,87 @@ async function fetchOsmCinemas(region, fetcher = fetch) {
 }
 
 // packages/providers/src/tmdb.ts
-async function fetchTmdbNowPlaying(region, apiKey, fetcher = fetch) {
-  if (!apiKey) return [];
-  const url = new URL("https://api.themoviedb.org/3/movie/now_playing");
-  url.searchParams.set("region", "IN");
-  url.searchParams.set("language", "en-IN");
-  url.searchParams.set("api_key", apiKey);
-  const response = await fetcher(url, { headers: { Authorization: `Bearer ${apiKey}` } });
-  if (!response.ok) throw new Error(`TMDB request failed: ${response.status}`);
-  const payload = await response.json();
-  return (payload.results ?? []).flatMap((movie) => {
+var LANG_NAMES = { ml: "Malayalam", ta: "Tamil", hi: "Hindi", te: "Telugu", kn: "Kannada", en: "English" };
+function mapTmdbMovies(results = [], todayIso) {
+  const today = todayIso ?? new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(/* @__PURE__ */ new Date());
+  return results.flatMap((movie) => {
     try {
-      const parsed = MovieSchema.safeParse({ id: `tmdb-${movie.id}`, title: movie.title, slug: movie.title.toLowerCase().replace(/[^a-z0-9]+/g, "-"), synopsis: movie.overview || "Not available", runtimeMinutes: null, certification: "UA", languages: ["English"], genres: [], posterUrl: movie.poster_path ? `https://image.tmdb.org/t/p/w500${movie.poster_path}` : void 0, releaseDate: movie.release_date || void 0, popularity: movie.popularity ?? 0, voteAverage: movie.vote_average ?? 0, voteCount: movie.vote_count ?? 0, status: "now_showing", dataQuality: "live", source: "tmdb", lastUpdatedAt: (/* @__PURE__ */ new Date()).toISOString() });
+      const lang = movie.original_language ? LANG_NAMES[movie.original_language] ?? movie.original_language.toUpperCase() : "English";
+      const status = movie.release_date && movie.release_date > today ? "upcoming" : "now_showing";
+      const parsed = MovieSchema.safeParse({
+        id: `tmdb-${movie.id}`,
+        title: movie.title,
+        slug: movie.title.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+        synopsis: movie.overview || "Not available",
+        runtimeMinutes: null,
+        certification: "UA",
+        languages: [lang],
+        genres: [],
+        posterUrl: movie.poster_path ? `https://image.tmdb.org/t/p/w500${movie.poster_path}` : void 0,
+        releaseDate: movie.release_date || void 0,
+        popularity: movie.popularity ?? 0,
+        voteAverage: movie.vote_average ?? 0,
+        voteCount: movie.vote_count ?? 0,
+        status,
+        dataQuality: "live",
+        source: "tmdb",
+        lastUpdatedAt: (/* @__PURE__ */ new Date()).toISOString()
+      });
       return parsed.success ? [parsed.data] : [];
     } catch {
       return [];
     }
-  }).sort((a, b) => (b.popularity ?? 0) - (a.popularity ?? 0) || (b.voteAverage ?? 0) - (a.voteAverage ?? 0) || (b.releaseDate ?? "").localeCompare(a.releaseDate ?? ""));
+  });
+}
+async function fetchTmdbCatalog(region, apiKey, fetcher = fetch) {
+  if (!apiKey) return [];
+  const now = /* @__PURE__ */ new Date();
+  const fmt = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" });
+  const today = fmt.format(now);
+  const past30 = fmt.format(new Date(now.getTime() - 30 * 864e5));
+  const next14 = fmt.format(new Date(now.getTime() + 14 * 864e5));
+  const urls = [
+    (() => {
+      const u = new URL("https://api.themoviedb.org/3/movie/now_playing");
+      u.searchParams.set("region", "IN");
+      u.searchParams.set("language", "en-IN");
+      u.searchParams.set("api_key", apiKey);
+      return u;
+    })(),
+    (() => {
+      const u = new URL("https://api.themoviedb.org/3/discover/movie");
+      u.searchParams.set("region", "IN");
+      u.searchParams.set("with_original_language", "ml|ta|hi|en");
+      u.searchParams.set("primary_release_date.gte", past30);
+      u.searchParams.set("primary_release_date.lte", next14);
+      u.searchParams.set("sort_by", "popularity.desc");
+      u.searchParams.set("api_key", apiKey);
+      return u;
+    })(),
+    (() => {
+      const u = new URL("https://api.themoviedb.org/3/movie/upcoming");
+      u.searchParams.set("region", "IN");
+      u.searchParams.set("language", "en-IN");
+      u.searchParams.set("api_key", apiKey);
+      return u;
+    })()
+  ];
+  const settled = await Promise.allSettled(urls.map(async (u) => {
+    const res = await fetcher(u, { headers: { Authorization: `Bearer ${apiKey}` } });
+    if (!res.ok) throw new Error(`TMDB ${res.status}`);
+    const data = await res.json();
+    return mapTmdbMovies(data.results ?? [], today);
+  }));
+  const merged = /* @__PURE__ */ new Map();
+  for (const result of settled) {
+    if (result.status !== "fulfilled") continue;
+    for (const movie of result.value) {
+      if (!merged.has(movie.id)) merged.set(movie.id, movie);
+    }
+  }
+  return Array.from(merged.values()).sort(
+    (a, b) => (a.status === "now_showing" ? 0 : 1) - (b.status === "now_showing" ? 0 : 1) || (b.popularity ?? 0) - (a.popularity ?? 0) || (b.voteAverage ?? 0) - (a.voteAverage ?? 0) || (b.releaseDate ?? "").localeCompare(a.releaseDate ?? "")
+  );
 }
 
 // packages/scoring/src/index.ts
@@ -714,13 +783,26 @@ async function directoryTheatres(region) {
     return [];
   }
 }
+var movieCache = /* @__PURE__ */ new Map();
 async function catalogMovies() {
-  if (!tmdbApiKey) return { movies: demoMovies, dataQuality: "demo", source: "demo" };
+  const dayKey = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(/* @__PURE__ */ new Date());
+  const cached = movieCache.get(dayKey);
+  if (cached && cached.expiresAt > Date.now()) return cached;
+  const fallback = dailyRankedDemoMovies();
+  if (!tmdbApiKey) return { movies: fallback, dataQuality: "demo", source: "demo" };
   try {
-    const movies = await fetchTmdbNowPlaying(demoRegion, tmdbApiKey);
-    return { movies: movies.length ? movies : demoMovies, dataQuality: movies.length ? "live" : "demo", source: movies.length ? "tmdb" : "demo" };
+    const movies = await fetchTmdbCatalog(demoRegion, tmdbApiKey);
+    const entry = {
+      movies: movies.length ? movies : fallback,
+      dataQuality: movies.length ? "live" : "demo",
+      source: movies.length ? "tmdb" : "demo",
+      expiresAt: Date.now() + 6 * 36e5
+    };
+    movieCache.clear();
+    movieCache.set(dayKey, entry);
+    return entry;
   } catch {
-    return { movies: demoMovies, dataQuality: "demo", source: "demo" };
+    return { movies: fallback, dataQuality: "demo", source: "demo" };
   }
 }
 var requestId = () => crypto.randomUUID();
@@ -1023,15 +1105,15 @@ app.get("/formats", (c) => c.json({
   data: [
     { key: "imax", kind: "picture", name: "IMAX with Laser", verified: true, imageUrl: "/formats/imax.svg", bestFor: "Giant curved screen & laser contrast \xB7 Cinepolis Kochi, PVR Lulu Trivandrum" },
     { key: "dolby-vision", kind: "picture", name: "Dolby Vision", verified: true, imageUrl: "/formats/dolby-vision.svg", bestFor: "Dual-laser HDR cinema projection \xB7 EVM Dolby Cinema Fort Kochi" },
-    { key: "epiq", kind: "picture", name: "EPIQ", verified: true, imageUrl: "/formats/epiq.svg", bestFor: "Qube 4K RGB Laser Premium Large Format \xB7 Palaxi Kozhikode & Thrissur" },
+    { key: "epiq", kind: "picture", name: "EPIQ", verified: true, imageUrl: "/formats/epiq.png", bestFor: "Qube 4K RGB Laser Premium Large Format \xB7 Palaxi Kozhikode & Thrissur" },
     { key: "4dx", kind: "picture", name: "4DX", verified: false, imageUrl: "/formats/4dx.svg", bestFor: "Motion seats & environmental effects \xB7 PVR Lulu Kochi" },
-    { key: "4k-rgb-laser", kind: "picture", name: "4K RGB Laser", verified: true, imageUrl: "/formats/4k-laser.svg", bestFor: "High-brightness 4K laser projection \xB7 Shenoys, Vanitha, Ariesplex" },
+    { key: "4k-rgb-laser", kind: "picture", name: "4K RGB Laser", verified: true, imageUrl: "/formats/4k-laser.png", bestFor: "High-brightness 4K laser projection \xB7 Shenoys, Vanitha, Ariesplex" },
     { key: "3d", kind: "picture", name: "Laser 3D", verified: true, imageUrl: "/formats/reald-3d.svg", bestFor: "High-lumen stereoscopic 3D projection across major multiplexes" },
     { key: "2k-digital", kind: "picture", name: "2K Digital", verified: true, imageUrl: "/formats/2k-digital.svg", bestFor: "Standard digital projection across regional screens" },
     { key: "dolby-atmos", kind: "sound", name: "Dolby Atmos", verified: true, imageUrl: "/formats/dolby-atmos.svg", bestFor: "Object-based 3D surround sound \xB7 PVR, Cinepolis, Ariesplex, EVM" },
     { key: "dts-x", kind: "sound", name: "DTS:X", verified: true, imageUrl: "/formats/dts-x.png", bestFor: "Multi-dimensional object audio \xB7 Padma, Vanitha Screen 4, Seema" },
-    { key: "auro-11-1", kind: "sound", name: "Auro 11.1", verified: true, imageUrl: "/formats/auro-11-1.svg", bestFor: "Barco 3-tier height surround \xB7 SP Cinemas, Dhanya, Ann Cinemas" },
-    { key: "dolby-7-1", kind: "sound", name: "Dolby 7.1", verified: true, imageUrl: "/formats/dolby-surround.svg", bestFor: "8-channel directional surround \xB7 standard modern & regional halls" },
+    { key: "auro-11-1", kind: "sound", name: "Auro 11.1", verified: true, imageUrl: "/formats/auro-11-1.png", bestFor: "Barco 3-tier height surround \xB7 SP Cinemas, Dhanya, Ann Cinemas" },
+    { key: "dolby-7-1", kind: "sound", name: "Dolby 7.1", verified: true, imageUrl: "/formats/dolby-surround.png", bestFor: "8-channel directional surround \xB7 standard modern & regional halls" },
     { key: "dolby-5-1", kind: "sound", name: "Dolby 5.1", verified: true, imageUrl: "/formats/dolby-digital.svg", bestFor: "6-channel digital surround \xB7 classic single screens" }
   ]
 }));

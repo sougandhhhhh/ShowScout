@@ -1021,8 +1021,8 @@ function MoviesPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, onSe
                 {item.posterUrl ? <img className="directory-poster" src={item.posterUrl} alt={`${item.title} poster`} loading="lazy" /> : <Film size={26} />}
               </div>
               <b>{item.title}</b>
-              <small>{item.languages?.[0] ?? item.language ?? 'English'} · {item.genres?.join(' · ') || item.genre || 'Now showing'}</small>
-              <span>Compare showtimes <ArrowRight size={14} /></span>
+              <small>{item.languages?.[0] ?? item.language ?? 'English'} · {item.status === 'upcoming' ? `Releasing ${item.releaseDate ?? 'soon'}` : (item.genres?.join(' · ') || item.genre || 'Now showing')}</small>
+              <span>{item.status === 'upcoming' ? 'Notify / Preview' : 'Compare showtimes'} <ArrowRight size={14} /></span>
             </button>
           ))}
         </div>

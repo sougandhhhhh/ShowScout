@@ -3,11 +3,20 @@ import { MovieSchema, TheatreSchema } from '../../shared/src/index';
 
 export const demoRegion: Region = { id: 'reg-kochi', state: 'Kerala', district: 'Ernakulam', city: 'Kochi', slug: 'kochi', lat: 9.9312, lng: 76.2673, isActive: true };
 export const demoMovies = [
-  MovieSchema.parse({ id: 'mov-rekhachithram', title: 'Rekhachithram', slug: 'rekhachithram', synopsis: 'A mystery unfolds through a forgotten reel and the stories hidden inside it.', runtimeMinutes: 138, certification: 'UA', languages: ['Malayalam'], genres: ['Drama', 'Mystery'], posterUrl: '/posters/rekhachithram.jpg', status: 'now_showing', dataQuality: 'demo', source: 'demo', lastUpdatedAt: new Date().toISOString() }),
-  MovieSchema.parse({ id: 'mov-bhoothaddam', title: 'Bhoothaddam Bhaskar Narayana', slug: 'bhoothaddam-bhaskar-narayana', synopsis: 'A sharp-eyed investigator follows a trail that no one else can see.', runtimeMinutes: 122, certification: 'UA', languages: ['Malayalam'], genres: ['Mystery', 'Thriller'], posterUrl: '/posters/bhoothaddam.jpg', status: 'now_showing', dataQuality: 'demo', source: 'demo', lastUpdatedAt: new Date().toISOString() }),
-  MovieSchema.parse({ id: 'mov-vaazha', title: 'Vaazha', slug: 'vaazha', synopsis: 'A warm comedy about friendship, family and finding your own pace.', runtimeMinutes: 125, certification: 'UA', languages: ['Malayalam'], genres: ['Comedy', 'Drama'], posterUrl: '/posters/vaazha.jpg', status: 'now_showing', dataQuality: 'demo', source: 'demo', lastUpdatedAt: new Date().toISOString() }),
-  MovieSchema.parse({ id: 'mov-last-voyage', title: 'The Last Voyage', slug: 'the-last-voyage', synopsis: 'An impossible journey becomes a last chance to come home.', runtimeMinutes: null, certification: 'UA', languages: ['English'], genres: ['Adventure', 'Sci-fi'], posterUrl: '/posters/last-voyage.jpg', status: 'now_showing', dataQuality: 'demo', source: 'demo', lastUpdatedAt: new Date().toISOString() }),
+  MovieSchema.parse({ id: 'mov-rekhachithram', title: 'Rekhachithram', slug: 'rekhachithram', synopsis: 'A mystery unfolds through a forgotten reel and the stories hidden inside it.', runtimeMinutes: 138, certification: 'UA', languages: ['Malayalam'], genres: ['Drama', 'Mystery'], posterUrl: '/posters/rekhachithram.jpg', popularity: 94, voteAverage: 8.1, status: 'now_showing', dataQuality: 'demo', source: 'demo', lastUpdatedAt: new Date().toISOString() }),
+  MovieSchema.parse({ id: 'mov-bhoothaddam', title: 'Bhoothaddam Bhaskar Narayana', slug: 'bhoothaddam-bhaskar-narayana', synopsis: 'A sharp-eyed investigator follows a trail that no one else can see.', runtimeMinutes: 122, certification: 'UA', languages: ['Malayalam'], genres: ['Mystery', 'Thriller'], posterUrl: '/posters/bhoothaddam.jpg', popularity: 87, voteAverage: 7.8, status: 'now_showing', dataQuality: 'demo', source: 'demo', lastUpdatedAt: new Date().toISOString() }),
+  MovieSchema.parse({ id: 'mov-vaazha', title: 'Vaazha', slug: 'vaazha', synopsis: 'A warm comedy about friendship, family and finding your own pace.', runtimeMinutes: 125, certification: 'UA', languages: ['Malayalam'], genres: ['Comedy', 'Drama'], posterUrl: '/posters/vaazha.jpg', popularity: 82, voteAverage: 7.6, status: 'now_showing', dataQuality: 'demo', source: 'demo', lastUpdatedAt: new Date().toISOString() }),
+  MovieSchema.parse({ id: 'mov-last-voyage', title: 'The Last Voyage', slug: 'the-last-voyage', synopsis: 'An impossible journey becomes a last chance to come home.', runtimeMinutes: null, certification: 'UA', languages: ['English'], genres: ['Adventure', 'Sci-fi'], posterUrl: '/posters/last-voyage.jpg', popularity: 91, voteAverage: 8.4, status: 'now_showing', dataQuality: 'demo', source: 'demo', lastUpdatedAt: new Date().toISOString() }),
 ];
+
+export function dailyRankedDemoMovies(now = new Date()) {
+  const dayStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+  const daySeed = dayStr.split('-').reduce((acc, part) => acc + Number(part), 0);
+  return demoMovies
+    .map((movie, idx) => ({ movie, score: (movie.popularity ?? 80) + ((daySeed + idx * 7) % 15) }))
+    .sort((a, b) => b.score - a.score)
+    .map((entry) => entry.movie);
+}
 const theatreSpecs = [
   { name: 'PVR Lulu Mall', area: 'Edappally, Kochi, Kerala', imageUrl: '/theatres/pvr-logo.jpg', formats: ['4DX', '4K RGB Laser', '3D', '2K Digital'], soundSystems: ['Dolby Atmos', 'Dolby 7.1'] },
   { name: 'Cinepolis Centre Square', area: 'MG Road, Kochi, Kerala', imageUrl: '/theatres/cinepolis-logo.jpg', formats: ['IMAX', '4K RGB Laser', '3D', '2K Digital'], soundSystems: ['Dolby Atmos', 'Dolby 7.1'] },
