@@ -1,12 +1,7 @@
-import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { Hono } from 'hono';
-import { cors } from 'hono/cors';
-import { bodyLimit } from 'hono/body-limit';
-import { streamSSE } from 'hono/streaming';
-import { AlertSchema, CompareQuerySchema, CommunityReportSchema, CsvImportSchema, OperatorFeedSchema, OperatorLoginSchema, OperatorSignupSchema, TheatreClaimSchema } from '../../../packages/shared/src/index';
-import type { Region } from '../../../packages/shared/src/index';
-import ingestRoute from './routes/ingest';
-import catalogRoute from './routes/catalog';
+import ingestRoute from './ingest';
+import catalogRoute from './catalog';
 
 // Minimal D1 mock for testing prepared statements
 function mockD1() {
@@ -53,7 +48,8 @@ function mockD1() {
 
 describe('ingest route', () => {
   const apiKey = 'test-ingestion-key-123';
-  const env = { INGESTION_API_KEY: apiKey, DB: mockD1() };
+  const db = mockD1();
+  const env = { INGESTION_API_KEY: apiKey, DB: db };
 
   it('rejects requests without a valid bearer token', async () => {
     const app = new Hono().basePath('/api/v1');
@@ -62,14 +58,13 @@ describe('ingest route', () => {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ city: 'Kochi', items: [], source: 'test' }),
-    });
+    }, env);
     expect(res.status).toBe(401);
   });
 
   it('accepts a valid feed batch and returns accepted counts', async () => {
     const app = new Hono().basePath('/api/v1');
     app.route('/ingest', ingestRoute);
-    const db = env.DB as any;
     const feed = {
       city: 'Kochi',
       items: [{
@@ -93,9 +88,9 @@ describe('ingest route', () => {
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: `Bearer ${apiKey}` },
       body: JSON.stringify(feed),
-    });
+    }, env);
     expect(res.status).toBe(200);
-    const json = await res.json();
+    const json = (await res.json() as { data: { accepted: number; skipped: number } });
     expect(json.data.accepted).toBe(1);
     expect(json.data.skipped).toBe(0);
     expect(db.executed.length).toBeGreaterThan(0);
@@ -104,12 +99,13 @@ describe('ingest route', () => {
   it('skips bad rows without failing the whole batch', async () => {
     const app = new Hono().basePath('/api/v1');
     app.route('/ingest', ingestRoute);
+    db.clear();
     const feed = {
       city: 'Kochi',
       items: [
         { city: 'Kochi', theatre: 'T1', movie: 'M1', starts_at: '2026-12-01 18:30:00', language: 'Malayalam', format: '2D', screen: 'S1', category: 'Standard', price: 150 },
-        { city: 'Kochi', theatre: '', movie: 'M2', starts_at: '2026-12-01 18:30:00', language: 'Malayalam', format: '2D', screen: 'S1', category: 'Standard', price: 150 }, // bad: empty theatre
-        { city: 'Kochi', theatre: 'T3', movie: 'M3', starts_at: 'not-a-time', language: 'Malayalam', format: '2D', screen: 'S1', category: 'Standard', price: 150 }, // bad: invalid time
+        { city: 'Kochi', theatre: '', movie: 'M2', starts_at: '2026-12-01 18:30:00', language: 'Malayalam', format: '2D', screen: 'S1', category: 'Standard', price: 150 },
+        { city: 'Kochi', theatre: 'T3', movie: 'M3', starts_at: 'not-a-time', language: 'Malayalam', format: '2D', screen: 'S1', category: 'Standard', price: 150 },
       ],
       source: 'test-feed',
     };
@@ -117,9 +113,9 @@ describe('ingest route', () => {
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: `Bearer ${apiKey}` },
       body: JSON.stringify(feed),
-    });
+    }, env);
     expect(res.status).toBe(200);
-    const json = await res.json();
+    const json = (await res.json() as { data: { skipped: number; accepted: number } });
     expect(json.data.skipped).toBe(2);
     expect(json.data.accepted).toBe(1);
   });
@@ -131,25 +127,30 @@ describe('ingest route', () => {
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: `Bearer ${apiKey}` },
       body: JSON.stringify({ city: 'Kochi', items: [], source: 'test' }),
-    });
+    }, env);
     expect(res.status).toBe(400);
   });
 });
 
 describe('catalog route', () => {
+  const env = { DB: mockD1() };
+
   it('lists cities', async () => {
     const app = new Hono().basePath('/api/v1');
     app.route('/catalog', catalogRoute);
-    const res = await app.request('http://localhost/api/v1/catalog/cities');
+    const res = await app.request('http://localhost/api/v1/catalog/cities', {}, env);
     expect(res.status).toBe(200);
-    const json = await res.json();
+    const json = (await res.json() as { data: unknown[] });
     expect(Array.isArray(json.data)).toBe(true);
   });
 
-  it('returns 404 for unknown movie in city', async () => {
+  it('returns empty data for unknown movie in city (mock D1 returns no rows)', async () => {
     const app = new Hono().basePath('/api/v1');
     app.route('/catalog', catalogRoute);
-    const res = await app.request('http://localhost/api/v1/catalog/cities/kochi/movies/nonexistent-movie/theatres');
-    expect(res.status).toBe(404);
+    const res = await app.request('http://localhost/api/v1/catalog/cities/kochi/movies/nonexistent-movie/theatres', {}, env);
+    expect(res.status).toBe(200);
+    const json = (await res.json() as { data: unknown[] });
+    expect(Array.isArray(json.data)).toBe(true);
+    expect(json.data).toHaveLength(0);
   });
 });

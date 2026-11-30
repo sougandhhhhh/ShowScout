@@ -26,26 +26,37 @@ var CsvImportSchema = z.object({ csv: z.string().min(10).max(2e6) });
 import { Hono } from "hono";
 import { z as z2 } from "zod";
 var FeedItemSchema = z2.object({
-  city: z2.string().min(1).max(100),
-  theatre: z2.string().min(1).max(200),
-  movie: z2.string().min(1).max(200),
-  starts_at: z2.string().regex(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/),
-  language: z2.string().min(1).max(50),
-  format: z2.string().min(1).max(50),
-  screen: z2.string().min(1).max(50),
-  category: z2.string().min(1).max(50),
-  price: z2.number().nonnegative().finite(),
+  city: z2.string().min(1).max(100).optional(),
+  theatre: z2.string().max(200).optional(),
+  movie: z2.string().max(200).optional(),
+  starts_at: z2.string().optional(),
+  language: z2.string().max(50).optional(),
+  format: z2.string().max(50).optional(),
+  screen: z2.string().max(50).optional(),
+  category: z2.string().max(50).optional(),
+  price: z2.number().nonnegative().finite().optional(),
   booking_url: z2.string().url().optional().nullable(),
-  // Stable provider-supplied IDs for duplicate handling (remakes, re-releases).
-  movie_id: z2.string().min(1).max(100).optional(),
-  theatre_id: z2.string().min(1).max(100).optional(),
-  show_id: z2.string().min(1).max(100).optional()
+  movie_id: z2.string().max(100).optional(),
+  theatre_id: z2.string().max(100).optional(),
+  show_id: z2.string().max(100).optional()
 });
 var FeedSchema = z2.object({
   city: z2.string().min(1).max(100),
-  items: FeedItemSchema.array().min(1).max(200),
+  items: z2.array(FeedItemSchema).min(1).max(200),
   source: z2.string().min(1).max(100)
 });
+function validateFeedItem(item, feedCity) {
+  if (!item.city || item.city !== feedCity) return { ok: false, reason: "city mismatch or missing" };
+  if (!item.theatre || item.theatre.length === 0) return { ok: false, reason: "missing theatre" };
+  if (!item.movie || item.movie.length === 0) return { ok: false, reason: "missing movie" };
+  if (!item.starts_at || !/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(item.starts_at)) return { ok: false, reason: "starts_at must be YYYY-MM-DD HH:MM:SS" };
+  if (!item.language || item.language.length === 0) return { ok: false, reason: "missing language" };
+  if (!item.format || item.format.length === 0) return { ok: false, reason: "missing format" };
+  if (!item.screen || item.screen.length === 0) return { ok: false, reason: "missing screen" };
+  if (!item.category || item.category.length === 0) return { ok: false, reason: "missing category" };
+  if (typeof item.price !== "number" || !Number.isFinite(item.price) || item.price < 0) return { ok: false, reason: "price must be a non-negative number" };
+  return { ok: true, item };
+}
 var ingest = new Hono();
 ingest.use("*", async (c, next) => {
   const expected = c.env.INGESTION_API_KEY;
@@ -77,6 +88,7 @@ ingest.post("/", async (c) => {
   let showsInserted = 0;
   let pricesInserted = 0;
   let skipped = 0;
+  let accepted = 0;
   try {
     const citySlug = feed.city.toLowerCase().replace(/[^a-z0-9]+/g, "-");
     await db.prepare(
@@ -86,23 +98,30 @@ ingest.post("/", async (c) => {
     ).bind(`city-${citySlug}`, feed.city, citySlug, feed.city, feed.source, now, now).run();
     citiesInserted = 1;
     for (const item of feed.items) {
+      const checked = validateFeedItem(item, feed.city);
+      if (!checked.ok) {
+        skipped += 1;
+        console.error(`Skipped feed item: ${checked.reason}`);
+        continue;
+      }
+      const row = checked.item;
       try {
-        const movieId = item.movie_id ?? `mov-${item.movie.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+        const movieId = row.movie_id ?? `mov-${row.movie.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
         await db.prepare(
           `INSERT INTO movies (id, title, slug, synopsis, runtime_minutes, certification, languages_json, genres_json, poster_url, status, source, data_quality, last_updated_at, created_at, updated_at)
            VALUES (?, ?, ?, '', NULL, NULL, '[]', '[]', NULL, 'now_showing', ?, 'live', ?, ?, ?)
            ON CONFLICT(id) DO UPDATE SET title = excluded.title, last_updated_at = excluded.last_updated_at, updated_at = excluded.updated_at`
-        ).bind(movieId, item.movie, item.movie.toLowerCase().replace(/[^a-z0-9]+/g, "-"), feed.source, now, now, now).run();
+        ).bind(movieId, row.movie, row.movie.toLowerCase().replace(/[^a-z0-9]+/g, "-"), feed.source, now, now, now).run();
         moviesInserted += 1;
-        const theatreId = item.theatre_id ?? `thr-${citySlug}-${item.theatre.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+        const theatreId = row.theatre_id ?? `thr-${citySlug}-${row.theatre.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
         await db.prepare(
           `INSERT INTO theatres (id, name, slug, address, region_id, lat, lng, rating, facilities_json, formats_json, verified, source, data_quality, last_updated_at, created_at, updated_at)
            VALUES (?, ?, ?, '', 'reg-${citySlug}', 9.9312, 76.2673, NULL, '[]', '[]', 0, ?, 'live', ?, ?, ?)
            ON CONFLICT(id) DO UPDATE SET name = excluded.name, last_updated_at = excluded.last_updated_at, updated_at = excluded.updated_at`
-        ).bind(theatreId, item.theatre, item.theatre.toLowerCase().replace(/[^a-z0-9]+/g, "-"), feed.source, now, now, now).run();
+        ).bind(theatreId, row.theatre, row.theatre.toLowerCase().replace(/[^a-z0-9]+/g, "-"), feed.source, now, now, now).run();
         theatresInserted += 1;
-        const showId = item.show_id ?? `show-${theatreId}-${item.screen}-${item.starts_at.replace(/[^0-9]/g, "")}`;
-        const startsAtIso = new Date(item.starts_at).toISOString();
+        const showId = row.show_id ?? `show-${theatreId}-${row.screen}-${row.starts_at.replace(/[^0-9]/g, "")}`;
+        const startsAtIso = new Date(row.starts_at).toISOString();
         await db.prepare(
           `INSERT INTO shows (id, movie_id, theatre_id, starts_at, ends_at, language, format, status, source, data_quality, last_updated_at, created_at, updated_at, screen)
            VALUES (?, ?, ?, ?, NULL, ?, ?, 'selling', ?, 'live', ?, ?, ?, ?)
@@ -114,10 +133,10 @@ ingest.post("/", async (c) => {
              last_updated_at = excluded.last_updated_at,
              updated_at = excluded.updated_at,
              screen = excluded.screen`
-        ).bind(showId, movieId, theatreId, startsAtIso, item.language, item.format, feed.source, now, now, now, item.screen).run();
+        ).bind(showId, movieId, theatreId, startsAtIso, row.language, row.format, feed.source, now, now, now, row.screen).run();
         showsInserted += 1;
-        const priceId = `price-${showId}-${item.category.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
-        const pricePaise = Math.round(item.price * 100);
+        const priceId = `price-${showId}-${row.category.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+        const pricePaise = Math.round(row.price * 100);
         await db.prepare(
           `INSERT INTO show_prices (id, show_id, category, price_paise, convenience_fee_paise, tax_paise, total_paise, source, data_quality, fetched_at)
            VALUES (?, ?, ?, ?, 0, 0, ?, ?, 'live', ?)
@@ -127,8 +146,9 @@ ingest.post("/", async (c) => {
              total_paise = excluded.total_paise,
              source = excluded.source,
              fetched_at = excluded.fetched_at`
-        ).bind(priceId, showId, item.category, pricePaise, pricePaise, feed.source, now).run();
+        ).bind(priceId, showId, row.category, pricePaise, pricePaise, feed.source, now).run();
         pricesInserted += 1;
+        accepted += 1;
       } catch (err) {
         skipped += 1;
         console.error(`Skipped feed item: ${err instanceof Error ? err.message : String(err)}`);
@@ -136,7 +156,7 @@ ingest.post("/", async (c) => {
     }
     return c.json({
       data: {
-        accepted: feed.items.length,
+        accepted,
         skipped,
         citiesInserted,
         moviesInserted,
@@ -961,16 +981,16 @@ app.get("/formats", (c) => c.json({
   data: [
     { key: "imax", kind: "picture", name: "IMAX with Laser", verified: true, imageUrl: "/formats/imax.svg", bestFor: "Giant curved screen & laser contrast \xB7 Cinepolis Kochi, PVR Lulu Trivandrum" },
     { key: "dolby-vision", kind: "picture", name: "Dolby Vision", verified: true, imageUrl: "/formats/dolby-vision.svg", bestFor: "Dual-laser HDR cinema projection \xB7 EVM Dolby Cinema Fort Kochi" },
-    { key: "epiq", kind: "picture", name: "EPIQ", verified: true, imageUrl: "/formats/cinema-screen.jpg", bestFor: "Qube 4K RGB Laser Premium Large Format \xB7 Palaxi Kozhikode & Thrissur" },
+    { key: "epiq", kind: "picture", name: "EPIQ", verified: true, imageUrl: "/formats/epiq.svg", bestFor: "Qube 4K RGB Laser Premium Large Format \xB7 Palaxi Kozhikode & Thrissur" },
     { key: "4dx", kind: "picture", name: "4DX", verified: false, imageUrl: "/formats/4dx.svg", bestFor: "Motion seats & environmental effects \xB7 PVR Lulu Kochi" },
-    { key: "4k-rgb-laser", kind: "picture", name: "4K RGB Laser", verified: true, imageUrl: "/formats/projector.jpg", bestFor: "High-brightness 4K laser projection \xB7 Shenoys, Vanitha, Ariesplex" },
-    { key: "3d", kind: "picture", name: "Laser 3D", verified: true, imageUrl: "/formats/cinema-screen.jpg", bestFor: "High-lumen stereoscopic 3D projection across major multiplexes" },
-    { key: "2k-digital", kind: "picture", name: "2K Digital", verified: true, imageUrl: "/formats/projector.jpg", bestFor: "Standard digital projection across regional screens" },
+    { key: "4k-rgb-laser", kind: "picture", name: "4K RGB Laser", verified: true, imageUrl: "/formats/4k-laser.svg", bestFor: "High-brightness 4K laser projection \xB7 Shenoys, Vanitha, Ariesplex" },
+    { key: "3d", kind: "picture", name: "Laser 3D", verified: true, imageUrl: "/formats/reald-3d.svg", bestFor: "High-lumen stereoscopic 3D projection across major multiplexes" },
+    { key: "2k-digital", kind: "picture", name: "2K Digital", verified: true, imageUrl: "/formats/2k-digital.svg", bestFor: "Standard digital projection across regional screens" },
     { key: "dolby-atmos", kind: "sound", name: "Dolby Atmos", verified: true, imageUrl: "/formats/dolby-atmos.svg", bestFor: "Object-based 3D surround sound \xB7 PVR, Cinepolis, Ariesplex, EVM" },
-    { key: "dts-x", kind: "sound", name: "DTS:X", verified: true, imageUrl: "/formats/dts.svg", bestFor: "Multi-dimensional object audio \xB7 Padma, Vanitha Screen 4, Seema" },
-    { key: "auro-11-1", kind: "sound", name: "Auro 11.1", verified: true, imageUrl: "/formats/cinema-screen.jpg", bestFor: "Barco 3-tier height surround \xB7 SP Cinemas, Dhanya, Ann Cinemas" },
-    { key: "dolby-7-1", kind: "sound", name: "Dolby 7.1", verified: true, imageUrl: "/formats/dolby-atmos.svg", bestFor: "8-channel directional surround \xB7 standard modern & regional halls" },
-    { key: "dolby-5-1", kind: "sound", name: "Dolby 5.1", verified: true, imageUrl: "/formats/dolby-atmos.svg", bestFor: "6-channel digital surround \xB7 classic single screens" }
+    { key: "dts-x", kind: "sound", name: "DTS:X", verified: true, imageUrl: "/formats/dts-x.png", bestFor: "Multi-dimensional object audio \xB7 Padma, Vanitha Screen 4, Seema" },
+    { key: "auro-11-1", kind: "sound", name: "Auro 11.1", verified: true, imageUrl: "/formats/auro-11-1.svg", bestFor: "Barco 3-tier height surround \xB7 SP Cinemas, Dhanya, Ann Cinemas" },
+    { key: "dolby-7-1", kind: "sound", name: "Dolby 7.1", verified: true, imageUrl: "/formats/dolby-surround.svg", bestFor: "8-channel directional surround \xB7 standard modern & regional halls" },
+    { key: "dolby-5-1", kind: "sound", name: "Dolby 5.1", verified: true, imageUrl: "/formats/dolby-digital.svg", bestFor: "6-channel digital surround \xB7 classic single screens" }
   ]
 }));
 app.get("/openapi.json", (c) => c.json({ openapi: "3.0.3", info: { title: "ShowScout API", version: "0.1.0" }, paths: { "/api/v1/compare": { get: { summary: "Compare nearby showtimes and prices" } }, "/api/v1/movies": { get: { summary: "List movies" } }, "/api/v1/theatres": { get: { summary: "List theatres" } }, "/api/v1/feeds/{theatreId}/shows": { post: { summary: "Operator show feed" } }, "/api/v1/community/reports": { post: { summary: "Moderated community report" } } } }));

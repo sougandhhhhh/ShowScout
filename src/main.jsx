@@ -31,7 +31,7 @@ function resolveDistrictQuery(value) {
   return DISTRICT_ALIASES[clean] ?? districts.find((d) => d.toLowerCase() === clean) ?? null;
 }
 
-const DARK_INK_LOGOS = ['cinepolis-logo.svg', 'dolby-vision.svg', 'dolby-atmos.svg', 'dts.svg', '4dx.svg'];
+const DARK_INK_LOGOS = ['cinepolis-logo.svg', 'dolby-vision.svg', 'dolby-atmos.svg', 'dolby-digital.svg', 'dolby-surround.svg', 'dts.svg', 'dts-x.png', '4dx.svg', 'reald-3d.svg', 'epiq.svg', '4k-laser.svg', '2k-digital.svg', 'auro-11-1.svg'];
 function isDarkInkAsset(src) {
   return Boolean(src && DARK_INK_LOGOS.some((name) => src.includes(name)));
 }
@@ -749,19 +749,22 @@ function FormatsPage({ navigate, theme = 'light', mobileMenu, setMobileMenu }) {
   const fallback = [
     { key: 'imax', kind: 'picture', name: 'IMAX with Laser', verified: true, imageUrl: '/formats/imax.svg', bestFor: 'Giant curved screen & laser contrast · Cinepolis Kochi, PVR Lulu Trivandrum' },
     { key: 'dolby-vision', kind: 'picture', name: 'Dolby Vision', verified: true, imageUrl: '/formats/dolby-vision.svg', bestFor: 'Dual-laser HDR projection · EVM Dolby Cinema Fort Kochi' },
-    { key: 'epiq', kind: 'picture', name: 'EPIQ', verified: true, imageUrl: '/formats/cinema-screen.jpg', bestFor: 'Qube 4K RGB Laser PLF · Palaxi Kozhikode & Thrissur' },
+    { key: 'epiq', kind: 'picture', name: 'EPIQ', verified: true, imageUrl: '/formats/epiq.svg', bestFor: 'Qube 4K RGB Laser PLF · Palaxi Kozhikode & Thrissur' },
     { key: '4dx', kind: 'picture', name: '4DX', verified: false, imageUrl: '/formats/4dx.svg', bestFor: 'Motion seats & effects · PVR Lulu Kochi' },
-    { key: '4k-rgb-laser', kind: 'picture', name: '4K RGB Laser', verified: true, imageUrl: '/formats/projector.jpg', bestFor: 'High-brightness 4K laser · Shenoys, Vanitha, Ariesplex' },
+    { key: '4k-rgb-laser', kind: 'picture', name: '4K RGB Laser', verified: true, imageUrl: '/formats/4k-laser.svg', bestFor: 'High-brightness 4K laser · Shenoys, Vanitha, Ariesplex' },
+    { key: '3d', kind: 'picture', name: 'Laser 3D', verified: true, imageUrl: '/formats/reald-3d.svg', bestFor: 'High-lumen stereoscopic 3D projection across major multiplexes' },
+    { key: '2k-digital', kind: 'picture', name: '2K Digital', verified: true, imageUrl: '/formats/2k-digital.svg', bestFor: 'Standard digital projection across regional screens' },
     { key: 'dolby-atmos', kind: 'sound', name: 'Dolby Atmos', verified: true, imageUrl: '/formats/dolby-atmos.svg', bestFor: 'Object-based 3D surround · PVR, Cinepolis, Ariesplex, EVM' },
-    { key: 'dts-x', kind: 'sound', name: 'DTS:X', verified: true, imageUrl: '/formats/dts.svg', bestFor: 'Multi-dimensional object audio · Padma, Vanitha Screen 4' },
-    { key: 'auro-11-1', kind: 'sound', name: 'Auro 11.1', verified: true, imageUrl: '/formats/cinema-screen.jpg', bestFor: 'Barco 3-tier height surround · SP Cinemas, Dhanya' },
-    { key: 'dolby-7-1', kind: 'sound', name: 'Dolby 7.1', verified: true, imageUrl: '/formats/dolby-atmos.svg', bestFor: '8-channel surround · standard modern & regional halls' },
+    { key: 'dts-x', kind: 'sound', name: 'DTS:X', verified: true, imageUrl: '/formats/dts-x.png', bestFor: 'Multi-dimensional object audio · Padma, Vanitha Screen 4' },
+    { key: 'auro-11-1', kind: 'sound', name: 'Auro 11.1', verified: true, imageUrl: '/formats/auro-11-1.svg', bestFor: 'Barco 3-tier height surround · SP Cinemas, Dhanya' },
+    { key: 'dolby-7-1', kind: 'sound', name: 'Dolby 7.1', verified: true, imageUrl: '/formats/dolby-surround.svg', bestFor: '8-channel surround · standard modern & regional halls' },
+    { key: 'dolby-5-1', kind: 'sound', name: 'Dolby 5.1', verified: true, imageUrl: '/formats/dolby-digital.svg', bestFor: '6-channel digital surround · classic single screens' },
   ];
   const list = formats.length ? formats : fallback;
   const pictureFormats = list.filter((f) => f.kind !== 'sound');
   const soundSystems = list.filter((f) => f.kind === 'sound');
   const renderFormatCard = (fmt, idx, palette) => {
-    const isLogo = Boolean(fmt.imageUrl?.endsWith('.svg'));
+    const isLogo = Boolean(fmt.imageUrl?.endsWith('.svg') || fmt.imageUrl?.startsWith('/formats/'));
     return (
       <div className="directory-card" key={fmt.key}>
         <div className={`directory-art ${isLogo ? 'is-logo' : ''}`} style={{ '--tile': palette[idx % 4] }}>
