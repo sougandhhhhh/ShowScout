@@ -365,7 +365,7 @@ function App() {
 
   if (!knownPaths.includes(path)) return <NotFoundPage navigate={navigate} />;
   if (path === '/movies') return <MoviesPage navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} onSelectMovie={(movie) => { setActiveMovie(movie); navigate('/'); notify(`${movie.title} selected`); }} />;
-  if (path === '/theatres') return <TheatresPage navigate={navigate} theme={resolved} city={city} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />;
+  if (path === '/theatres') return <TheatresPage navigate={navigate} theme={resolved} city={city} onCityChange={(next) => { setCity(next); }} onCompareTheatre={(theatre, district) => { setCity(district); setQuery(theatre.name); setSubmittedQuery(theatre.name); navigate('/'); notify(`Comparing shows at ${theatre.name}`); }} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />;
   if (path === '/alerts') return <AlertsPage navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} theatres={apiTheatres} notify={notify} toast={toast} />;
   if (path === '/formats') return <FormatsPage navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />;
   if (path === '/for-theatres' || path === '/portal') return <PortalPage navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} notify={notify} toast={toast} />;
@@ -917,38 +917,96 @@ function MoviesPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, onSe
   );
 }
 
-function TheatresPage({ navigate, theme = 'light', city = 'Ernakulam', mobileMenu, setMobileMenu }) {
+function theatreInitials(name) {
+  return (name ?? 'SC').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? '').join('');
+}
+
+function TheatresPage({ navigate, theme = 'light', city = 'Ernakulam', onCityChange, onCompareTheatre, mobileMenu, setMobileMenu }) {
   const [selectedCity, setSelectedCity] = useState(city === 'Kochi' ? 'Ernakulam' : city);
+  const [searchTerm, setSearchTerm] = useState('');
   const [items, setItems] = useState([]);
   const [status, setStatus] = useState('loading');
-  useEffect(() => { let active = true; setStatus('loading'); getTheatres(selectedCity).then((response) => { if (active) { setItems(response.data); setStatus('ready'); } }).catch(() => { if (active) { setItems([]); setStatus('error'); } }); return () => { active = false; }; }, [selectedCity]);
+
+  useEffect(() => {
+    let active = true;
+    setStatus('loading');
+    getTheatres(selectedCity)
+      .then((response) => {
+        if (active) { setItems(response.data); setStatus('ready'); }
+      })
+      .catch(() => {
+        if (active) {
+          setItems(selectedCity === 'Ernakulam' ? fallbackTheatres : []);
+          setStatus(selectedCity === 'Ernakulam' ? 'ready' : 'error');
+        }
+      });
+    return () => { active = false; };
+  }, [selectedCity]);
+
+  const visibleTheatres = useMemo(() => {
+    const q = searchTerm.trim().toLowerCase();
+    if (!q) return items;
+    return items.filter((item) => {
+      const hay = `${item.name} ${item.address ?? item.area ?? ''} ${(item.formats ?? []).join(' ')} ${(item.soundSystems ?? []).join(' ')}`.toLowerCase();
+      return hay.includes(q);
+    });
+  }, [items, searchTerm]);
+
   return (
     <div className={`app ${theme}`}>
       <SiteHeader path="/theatres" navigate={navigate} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
       <main className="simple-page">
         <span className="eyebrow">SHOWSCOUT / THEATRES</span>
         <h1>Screens across Kerala.</h1>
-        <p className="simple-lede">Open cinema directory data for the district you choose. Live shows and prices appear when a theatre or ticketing partner provides them.</p>
-        <label className="directory-select">District <select value={selectedCity} onChange={(event) => setSelectedCity(event.target.value)}>{districts.map((district) => <option key={district}>{district}</option>)}</select></label>
-        {status === 'loading' && <p className="directory-note">Finding cinemas near {selectedCity}…</p>}
+        <p className="simple-lede">Curated cinema listings and OpenStreetMap directory data for every Kerala district.</p>
+        <div className="theatre-dir-controls">
+          <label className="directory-select">District
+            <select value={selectedCity} onChange={(event) => { const next = event.target.value; setSelectedCity(next); onCityChange?.(next); }}>
+              {districts.map((district) => <option key={district} value={district}>{district === 'Ernakulam' ? 'Ernakulam (Kochi)' : district}</option>)}
+            </select>
+          </label>
+          <div className="theatre-dir-search">
+            <Search size={15} />
+            <input value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="Filter by theatre, format or sound..." aria-label="Filter theatres" />
+          </div>
+        </div>
+        {status === 'loading' && <p className="directory-note">Finding cinemas in {selectedCity}…</p>}
         {status === 'error' && <p className="directory-note">The directory is temporarily unavailable. Try again shortly.</p>}
-        {status === 'ready' && !items.length && <p className="directory-note">No mapped cinemas found for {selectedCity} yet.</p>}
+        {status === 'ready' && !visibleTheatres.length && <p className="directory-note">No theatres match your filter in {selectedCity}.</p>}
         <div className="directory-grid">
-          {items.map((item, index) => {
+          {visibleTheatres.map((item, index) => {
             const matched = item.imageUrl ? { src: item.imageUrl, isLogo: item.imageUrl.endsWith('.svg') || item.imageUrl.includes('-logo.') } : resolveRealTheatreImage(item.name);
+            const minPaise = item.shows?.length ? Math.min(...item.shows.map((s) => s.priceFromPaise ?? (s.price ?? 0) * 100)) : null;
             return (
-              <a className="directory-card" key={item.id} href={`https://www.openstreetmap.org/?mlat=${item.lat}&mlon=${item.lng}#map=17/${item.lat}/${item.lng}`} target="_blank" rel="noreferrer">
+              <article className="directory-card" key={item.id}>
                 <div className={`directory-art ${matched?.isLogo ? 'is-logo' : ''}`} style={{ '--tile': [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum][index % 4] }}>
-                  {matched ? <img className={`directory-poster ${matched.isLogo ? 'is-logo' : ''} ${isDarkInkAsset(matched.src) ? 'is-dark-ink' : ''}`} src={matched.src} alt={item.name} loading="lazy" /> : <Film size={26} />}
+                  {matched ? (
+                    <img className={`directory-poster ${matched.isLogo ? 'is-logo' : ''} ${isDarkInkAsset(matched.src) ? 'is-dark-ink' : ''}`} src={matched.src} alt={item.name} loading="lazy" />
+                  ) : (
+                    <span className="theatre-monogram">{theatreInitials(item.name)}</span>
+                  )}
                 </div>
                 <b>{item.name}</b>
-                <small>{item.address}</small>
-                <span>View map <ArrowRight size={14} /></span>
-              </a>
+                <small>{item.address ?? item.area}</small>
+                {((item.formats?.length ?? 0) > 0 || (item.soundSystems?.length ?? 0) > 0) && (
+                  <div className="theatre-dir-tags">
+                    {(item.formats ?? []).slice(0, 3).map((fmt) => <span key={fmt}>{fmt}</span>)}
+                    {(item.soundSystems ?? []).slice(0, 2).map((snd) => <span className="sound-tag" key={snd}>{snd}</span>)}
+                  </div>
+                )}
+                <div className="theatre-dir-actions">
+                  <button type="button" onClick={() => onCompareTheatre(item, selectedCity)}>
+                    {minPaise ? `From ${rupees(minPaise)}` : 'Compare shows'} <ArrowRight size={14} />
+                  </button>
+                  <a href={`https://www.openstreetmap.org/?mlat=${item.lat}&mlon=${item.lng}#map=17/${item.lat}/${item.lng}`} target="_blank" rel="noreferrer">
+                    <MapPin size={13} /> Map
+                  </a>
+                </div>
+              </article>
             );
           })}
         </div>
-        <p className="directory-attribution">© OpenStreetMap contributors · Directory refreshed on request</p>
+        <p className="directory-attribution">© OpenStreetMap contributors · Curated + directory listings</p>
       </main>
       <footer><Logo /><span>Better movie nights in Kerala.</span></footer>
     </div>

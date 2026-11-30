@@ -387,9 +387,17 @@ app.get("/movies/:slug", async (c) => {
 });
 app.get("/theatres", async (c) => {
   const region = regionFor(c.req.query("region") ?? c.req.query("district"));
+  const curated = createDistrictTheatres(region);
   const osmTheatres = await directoryTheatres(region);
-  const theatres = osmTheatres.length ? osmTheatres : createDistrictTheatres(region);
-  return c.json({ data: theatres, region, meta: { dataQuality: osmTheatres.length ? "directory" : "demo", source: osmTheatres.length ? "openstreetmap" : "demo", lastUpdatedAt: (/* @__PURE__ */ new Date()).toISOString() }, attribution: "\xA9 OpenStreetMap contributors" });
+  const seen = new Set(curated.map((t) => t.name.toLowerCase().replace(/[^a-z0-9]/g, "")));
+  const extraOsm = osmTheatres.filter((t) => !seen.has(t.name.toLowerCase().replace(/[^a-z0-9]/g, "")));
+  const theatres = [...curated, ...extraOsm];
+  return c.json({
+    data: theatres,
+    region,
+    meta: { dataQuality: extraOsm.length ? "directory" : "demo", source: extraOsm.length ? "curated+openstreetmap" : "demo", lastUpdatedAt: (/* @__PURE__ */ new Date()).toISOString() },
+    attribution: "\xA9 OpenStreetMap contributors"
+  });
 });
 app.get("/theatres/:slug", (c) => {
   const theatre = createDemoTheatres().find((item) => item.slug === c.req.param("slug"));
