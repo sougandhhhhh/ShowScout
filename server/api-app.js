@@ -38,6 +38,123 @@ var theatreSpecs = [
   { name: "EVM Dolby Cinema", area: "Fort Kochi, Kochi, Kerala", imageUrl: "/theatres/evm-dolby-badge.svg", formats: ["Dolby Vision", "4K RGB Laser"], soundSystems: ["Dolby Atmos"] },
   { name: "Padma & Sangeetha", area: "MG Road, Kochi, Kerala", imageUrl: "/theatres/padma-real.jpg", formats: ["4K RGB Laser", "EPIQ", "2K Digital"], soundSystems: ["DTS:X", "Auro 11.1", "Dolby 5.1"] }
 ];
+var districtTheatresMap = {
+  kollam: [
+    { name: "RP Mall Carnival Cinemas", area: "Chinnakada, Kollam, Kerala", formats: ["4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos", "Dolby 7.1"], basePrice: 170 },
+    { name: "Dhanya & Remya Theatres", area: "Chinnakada, Kollam, Kerala", formats: ["4K RGB Laser", "2K Digital"], soundSystems: ["Auro 11.1", "Dolby Atmos"], basePrice: 140 },
+    { name: "Seema Cineplex", area: "Pathanapuram, Kollam, Kerala", formats: ["4K RGB Laser", "3D"], soundSystems: ["DTS:X", "Dolby 7.1"], basePrice: 130 },
+    { name: "GMAX Cinemas", area: "Kottarakkara, Kollam, Kerala", formats: ["4K RGB Laser", "2K Digital"], soundSystems: ["Dolby Atmos"], basePrice: 150 }
+  ],
+  thiruvananthapuram: [
+    { name: "PVR Lulu Mall Trivandrum", area: "Akkulam, Thiruvananthapuram, Kerala", imageUrl: "/theatres/pvr-inox-logo.svg", formats: ["IMAX", "4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos", "Dolby 7.1"], basePrice: 210 },
+    { name: "Ariesplex SL Cinemas", area: "Thampanoor, Thiruvananthapuram, Kerala", formats: ["4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos", "Dolby 7.1"], basePrice: 160 },
+    { name: "New Theatre", area: "Thampanoor, Thiruvananthapuram, Kerala", formats: ["4K RGB Laser", "2K Digital"], soundSystems: ["Dolby Atmos"], basePrice: 140 },
+    { name: "SP Cinemas", area: "Peyad, Thiruvananthapuram, Kerala", formats: ["4K RGB Laser", "2K Digital"], soundSystems: ["Auro 11.1", "Dolby 7.1"], basePrice: 130 }
+  ],
+  kozhikode: [
+    { name: "Palaxi Cinemas HiLITE", area: "HiLITE Mall, Kozhikode, Kerala", formats: ["EPIQ", "4K RGB Laser", "3D"], soundSystems: ["Dolby Atmos"], basePrice: 200 },
+    { name: "Cinepolis Gokulam Galleria", area: "Arayidathupalam, Kozhikode, Kerala", imageUrl: "/theatres/cinepolis-logo.svg", formats: ["4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos", "Dolby 7.1"], basePrice: 180 },
+    { name: "E Max Cinemas", area: "Mavoor Road, Kozhikode, Kerala", formats: ["4K RGB Laser", "2K Digital"], soundSystems: ["Dolby Atmos"], basePrice: 150 },
+    { name: "Crown Theatre", area: "SM Street, Kozhikode, Kerala", formats: ["4K RGB Laser", "2K Digital"], soundSystems: ["Dolby 7.1"], basePrice: 130 }
+  ],
+  thrissur: [
+    { name: "Palaxi Cinemas HiLITE Thrissur", area: "Kuttanellur, Thrissur, Kerala", formats: ["EPIQ", "4K RGB Laser", "3D"], soundSystems: ["Dolby Atmos"], basePrice: 190 },
+    { name: "INOX Sobha City Mall", area: "Puzhakkal, Thrissur, Kerala", imageUrl: "/theatres/pvr-inox-logo.svg", formats: ["4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos", "Dolby 7.1"], basePrice: 180 },
+    { name: "Jos Theatre", area: "Swaraj Round, Thrissur, Kerala", formats: ["4K RGB Laser", "2K Digital"], soundSystems: ["Dolby Atmos"], basePrice: 140 },
+    { name: "Shivadam Cinemas", area: "Mala, Thrissur, Kerala", formats: ["4K RGB Laser", "2K Digital"], soundSystems: ["Dolby Atmos"], basePrice: 130 }
+  ],
+  kottayam: [
+    { name: "Anaswara & Abhilash", area: "TB Road, Kottayam, Kerala", formats: ["4K RGB Laser", "2K Digital"], soundSystems: ["Dolby Atmos", "Dolby 7.1"], basePrice: 150 },
+    { name: "Dhanya & Remya Kottayam", area: "Shastri Road, Kottayam, Kerala", formats: ["4K RGB Laser", "2K Digital"], soundSystems: ["Auro 11.1", "Dolby Atmos"], basePrice: 140 },
+    { name: "Aasha Cinemas", area: "Kottayam, Kerala", formats: ["4K RGB Laser", "2K Digital"], soundSystems: ["Dolby Atmos"], basePrice: 130 }
+  ],
+  alappuzha: [
+    { name: "Pan Cinemas", area: "Mullakkal, Alappuzha, Kerala", formats: ["4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos"], basePrice: 160 },
+    { name: "Kairali Sree Theatre", area: "Cullen Road, Alappuzha, Kerala", formats: ["4K RGB Laser", "2K Digital"], soundSystems: ["Dolby 7.1"], basePrice: 130 },
+    { name: "Raiban Cine House", area: "Cherthala, Alappuzha, Kerala", formats: ["4K RGB Laser", "2K Digital"], soundSystems: ["Dolby Atmos"], basePrice: 140 }
+  ],
+  kannur: [
+    { name: "Cinepolis Secura Centre", area: "Thavakkara, Kannur, Kerala", imageUrl: "/theatres/cinepolis-logo.svg", formats: ["4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos"], basePrice: 170 },
+    { name: "Savitha Film City", area: "Thana, Kannur, Kerala", formats: ["4K RGB Laser", "2K Digital"], soundSystems: ["Dolby Atmos", "Dolby 7.1"], basePrice: 150 },
+    { name: "Sagara Cinemas", area: "Payyanur, Kannur, Kerala", formats: ["4K RGB Laser", "2K Digital"], soundSystems: ["Dolby Atmos"], basePrice: 130 }
+  ],
+  palakkad: [
+    { name: "Sathya Movie House", area: "Court Road, Palakkad, Kerala", formats: ["4K RGB Laser", "2K Digital"], soundSystems: ["Dolby Atmos"], basePrice: 140 },
+    { name: "Priya & Priyadarshini", area: "GB Road, Palakkad, Kerala", formats: ["4K RGB Laser", "2K Digital"], soundSystems: ["Dolby 7.1"], basePrice: 130 },
+    { name: "Aroma Cinemas", area: "Ottapalam, Palakkad, Kerala", formats: ["4K RGB Laser", "2K Digital"], soundSystems: ["Dolby Atmos"], basePrice: 135 }
+  ],
+  malappuram: [
+    { name: "Mall of Joy Cineplex", area: "Down Hill, Malappuram, Kerala", formats: ["4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos"], basePrice: 160 },
+    { name: "Naveen Cinemas", area: "Perinthalmanna, Malappuram, Kerala", formats: ["4K RGB Laser", "2K Digital"], soundSystems: ["Dolby Atmos"], basePrice: 140 },
+    { name: "Kairali Sree Manjeri", area: "Manjeri, Malappuram, Kerala", formats: ["4K RGB Laser", "2K Digital"], soundSystems: ["Dolby 7.1"], basePrice: 130 }
+  ],
+  kasaragod: [
+    { name: "Kaveri Cineplex", area: "Kanhangad, Kasaragod, Kerala", formats: ["4K RGB Laser", "2K Digital"], soundSystems: ["Dolby Atmos"], basePrice: 140 },
+    { name: "Mehboob Theatre", area: "Bank Road, Kasaragod, Kerala", formats: ["2K Digital"], soundSystems: ["Dolby 7.1"], basePrice: 120 }
+  ],
+  idukki: [
+    { name: "Aishwarya Cineplex", area: "Thodupuzha, Idukki, Kerala", formats: ["4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos"], basePrice: 150 },
+    { name: "Aashirvad Cineplexx", area: "Thodupuzha, Idukki, Kerala", formats: ["4K RGB Laser", "2K Digital"], soundSystems: ["Dolby Atmos"], basePrice: 140 }
+  ],
+  pathanamthitta: [
+    { name: "Trinity Movie Magic", area: "Central Junction, Pathanamthitta, Kerala", formats: ["4K RGB Laser", "2K Digital"], soundSystems: ["Dolby Atmos"], basePrice: 150 },
+    { name: "Jacobs Multiplex", area: "Thiruvalla, Pathanamthitta, Kerala", formats: ["4K RGB Laser", "3D"], soundSystems: ["Dolby Atmos", "Dolby 7.1"], basePrice: 160 }
+  ],
+  wayanad: [
+    { name: "Mint Mall Cineplex", area: "Kalpetta, Wayanad, Kerala", formats: ["4K RGB Laser", "2K Digital"], soundSystems: ["Dolby Atmos"], basePrice: 150 },
+    { name: "Jaithra Theatre", area: "Kalpetta, Wayanad, Kerala", formats: ["2K Digital"], soundSystems: ["Dolby 7.1"], basePrice: 120 }
+  ]
+};
+function buildTheatresForSpecs(specs, region) {
+  const now = /* @__PURE__ */ new Date();
+  const updated = new Date(Date.now() - 4 * 6e4).toISOString();
+  const dateFmt = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" });
+  const days = Array.from({ length: 5 }, (_, offset) => dateFmt.format(new Date(now.getTime() + offset * 864e5)));
+  return specs.map((spec, index) => TheatreSchema.parse({
+    id: `thr-${region.slug}-${index + 1}`,
+    name: spec.name,
+    slug: spec.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+    address: spec.area,
+    regionId: region.id,
+    lat: region.lat + (index - 1) * 6e-3,
+    lng: region.lng + (index - 1) * 5e-3,
+    rating: 4.1 + index % 5 / 10,
+    imageUrl: spec.imageUrl,
+    formats: spec.formats,
+    soundSystems: spec.soundSystems,
+    facilities: ["Parking", "F&B", index % 2 ? "Wheelchair access" : "Recliner"],
+    verified: index !== 2,
+    dataQuality: "demo",
+    source: "demo",
+    lastUpdatedAt: updated,
+    shows: days.flatMap(
+      (day, dayIndex) => [10, 13, 16, 19].flatMap(
+        (hour, showIndex) => demoMovies.map((movie, movieIndex) => ({
+          id: `show-${region.slug}-${index}-${dayIndex}-${showIndex}-${movieIndex}`,
+          movieId: movie.id,
+          theatreId: `thr-${region.slug}-${index + 1}`,
+          startsAt: `${day}T${String(hour).padStart(2, "0")}:15:00+05:30`,
+          format: spec.formats[showIndex % spec.formats.length],
+          soundSystem: spec.soundSystems[showIndex % spec.soundSystems.length],
+          language: movie.languages[0],
+          status: showIndex === 3 ? "fast_filling" : "selling",
+          priceFromPaise: ((spec.basePrice ?? 120) + index * 10 + showIndex * 10 + movieIndex * 20) * 100,
+          availableSeats: 24 + (index + dayIndex + 1) * 13 % 70,
+          source: "demo",
+          lastUpdatedAt: updated,
+          dataQuality: "demo"
+        }))
+      )
+    )
+  }));
+}
+function createDistrictTheatres(region) {
+  const key = region.slug.toLowerCase();
+  if (key === "ernakulam" || key === "kochi") return createDemoTheatres();
+  const specs = districtTheatresMap[key];
+  if (specs?.length) return buildTheatresForSpecs(specs, region);
+  return createDemoTheatres();
+}
 function createDemoTheatres() {
   const now = /* @__PURE__ */ new Date();
   const updated = new Date(Date.now() - 4 * 6e4).toISOString();
@@ -270,8 +387,9 @@ app.get("/movies/:slug", async (c) => {
 });
 app.get("/theatres", async (c) => {
   const region = regionFor(c.req.query("region") ?? c.req.query("district"));
-  const theatres = await directoryTheatres(region);
-  return c.json({ data: theatres, region, meta: { dataQuality: "directory", source: "openstreetmap", lastUpdatedAt: (/* @__PURE__ */ new Date()).toISOString() }, attribution: "\xA9 OpenStreetMap contributors" });
+  const osmTheatres = await directoryTheatres(region);
+  const theatres = osmTheatres.length ? osmTheatres : createDistrictTheatres(region);
+  return c.json({ data: theatres, region, meta: { dataQuality: osmTheatres.length ? "directory" : "demo", source: osmTheatres.length ? "openstreetmap" : "demo", lastUpdatedAt: (/* @__PURE__ */ new Date()).toISOString() }, attribution: "\xA9 OpenStreetMap contributors" });
 });
 app.get("/theatres/:slug", (c) => {
   const theatre = createDemoTheatres().find((item) => item.slug === c.req.param("slug"));
@@ -283,8 +401,7 @@ app.get("/compare", async (c) => {
   const catalog = await catalogMovies();
   const movie = catalog.movies.find((item) => item.slug === query.movie || item.id === query.movie) ?? demoMovies.find((item) => item.slug === query.movie || item.id === query.movie);
   if (!movie) return jsonError(c, "NOT_FOUND", "Movie not found", 404);
-  const isErnakulam = region.slug === "ernakulam" || region.slug === "kochi";
-  const baseTheatres = isErnakulam ? createDemoTheatres() : await directoryTheatres(region);
+  const baseTheatres = createDistrictTheatres(region);
   const theatres = sortTheatres(baseTheatres.map((theatre) => {
     const extraShows = operatorShows.get(theatre.id) ?? [];
     const combinedShows = [...theatre.shows, ...extraShows];
@@ -298,8 +415,8 @@ app.get("/compare", async (c) => {
     };
   }), query.sort, query.lat != null && query.lng != null ? { lat: query.lat, lng: query.lng } : void 0).map((theatre) => ({ ...theatre, valueScore: valueScore(theatre) }));
   const hasOperatorData = theatres.some((t) => t.shows.some((s) => s.dataQuality === "operator_reported"));
-  const dataQuality = hasOperatorData ? "operator_reported" : isErnakulam ? "demo" : "directory";
-  const source = hasOperatorData ? "operator" : isErnakulam ? "demo" : "openstreetmap";
+  const dataQuality = hasOperatorData ? "operator_reported" : "demo";
+  const source = hasOperatorData ? "operator" : "demo";
   return c.json({ data: { movie, region, theatres }, meta: { dataQuality, source, lastUpdatedAt: (/* @__PURE__ */ new Date()).toISOString() } });
 });
 app.get("/search/suggest", async (c) => {
@@ -487,18 +604,18 @@ app.get("/out/:bookingLinkId", (c) => {
 });
 app.get("/formats", (c) => c.json({
   data: [
-    { key: "imax", kind: "picture", name: "IMAX with Laser", verified: true, imageUrl: "/formats/large-format.jpg", bestFor: "Giant curved screen & laser contrast \xB7 Cinepolis Kochi, PVR Lulu Trivandrum" },
-    { key: "dolby-vision", kind: "picture", name: "Dolby Vision", verified: true, imageUrl: "/formats/large-format.jpg", bestFor: "Dual-laser HDR cinema projection \xB7 EVM Dolby Cinema Fort Kochi" },
-    { key: "epiq", kind: "picture", name: "EPIQ", verified: true, imageUrl: "/formats/large-format.jpg", bestFor: "Qube 4K RGB Laser Premium Large Format \xB7 Palaxi Kozhikode & Thrissur" },
-    { key: "4dx", kind: "picture", name: "4DX", verified: false, imageUrl: "/formats/4dx-motion.jpg", bestFor: "Motion seats & environmental effects \xB7 PVR Lulu Kochi" },
-    { key: "4k-rgb-laser", kind: "picture", name: "4K RGB Laser", verified: true, imageUrl: "/formats/rgb-laser.jpg", bestFor: "High-brightness 4K laser projection \xB7 Shenoys, Vanitha, Ariesplex" },
-    { key: "3d", kind: "picture", name: "Laser 3D", verified: true, imageUrl: "/formats/rgb-laser.jpg", bestFor: "High-lumen stereoscopic 3D projection across major multiplexes" },
-    { key: "2k-digital", kind: "picture", name: "2K Digital", verified: true, imageUrl: "/formats/rgb-laser.jpg", bestFor: "Standard digital projection across regional screens" },
-    { key: "dolby-atmos", kind: "sound", name: "Dolby Atmos", verified: true, imageUrl: "/formats/spatial-sound.jpg", bestFor: "Object-based 3D surround sound \xB7 PVR, Cinepolis, Ariesplex, EVM" },
-    { key: "dts-x", kind: "sound", name: "DTS:X", verified: true, imageUrl: "/formats/spatial-sound.jpg", bestFor: "Multi-dimensional object audio \xB7 Padma, Vanitha Screen 4, Seema" },
-    { key: "auro-11-1", kind: "sound", name: "Auro 11.1", verified: true, imageUrl: "/formats/spatial-sound.jpg", bestFor: "Barco 3-tier height surround \xB7 SP Cinemas, Dhanya, Ann Cinemas" },
-    { key: "dolby-7-1", kind: "sound", name: "Dolby 7.1", verified: true, imageUrl: "/formats/spatial-sound.jpg", bestFor: "8-channel directional surround \xB7 standard modern & regional halls" },
-    { key: "dolby-5-1", kind: "sound", name: "Dolby 5.1", verified: true, imageUrl: "/formats/spatial-sound.jpg", bestFor: "6-channel digital surround \xB7 classic single screens" }
+    { key: "imax", kind: "picture", name: "IMAX with Laser", verified: true, imageUrl: "/formats/imax.svg", bestFor: "Giant curved screen & laser contrast \xB7 Cinepolis Kochi, PVR Lulu Trivandrum" },
+    { key: "dolby-vision", kind: "picture", name: "Dolby Vision", verified: true, imageUrl: "/formats/dolby-vision.svg", bestFor: "Dual-laser HDR cinema projection \xB7 EVM Dolby Cinema Fort Kochi" },
+    { key: "epiq", kind: "picture", name: "EPIQ", verified: true, imageUrl: "/formats/cinema-screen.jpg", bestFor: "Qube 4K RGB Laser Premium Large Format \xB7 Palaxi Kozhikode & Thrissur" },
+    { key: "4dx", kind: "picture", name: "4DX", verified: false, imageUrl: "/formats/4dx.svg", bestFor: "Motion seats & environmental effects \xB7 PVR Lulu Kochi" },
+    { key: "4k-rgb-laser", kind: "picture", name: "4K RGB Laser", verified: true, imageUrl: "/formats/projector.jpg", bestFor: "High-brightness 4K laser projection \xB7 Shenoys, Vanitha, Ariesplex" },
+    { key: "3d", kind: "picture", name: "Laser 3D", verified: true, imageUrl: "/formats/cinema-screen.jpg", bestFor: "High-lumen stereoscopic 3D projection across major multiplexes" },
+    { key: "2k-digital", kind: "picture", name: "2K Digital", verified: true, imageUrl: "/formats/projector.jpg", bestFor: "Standard digital projection across regional screens" },
+    { key: "dolby-atmos", kind: "sound", name: "Dolby Atmos", verified: true, imageUrl: "/formats/dolby-atmos.svg", bestFor: "Object-based 3D surround sound \xB7 PVR, Cinepolis, Ariesplex, EVM" },
+    { key: "dts-x", kind: "sound", name: "DTS:X", verified: true, imageUrl: "/formats/dts.svg", bestFor: "Multi-dimensional object audio \xB7 Padma, Vanitha Screen 4, Seema" },
+    { key: "auro-11-1", kind: "sound", name: "Auro 11.1", verified: true, imageUrl: "/formats/cinema-screen.jpg", bestFor: "Barco 3-tier height surround \xB7 SP Cinemas, Dhanya, Ann Cinemas" },
+    { key: "dolby-7-1", kind: "sound", name: "Dolby 7.1", verified: true, imageUrl: "/formats/dolby-atmos.svg", bestFor: "8-channel directional surround \xB7 standard modern & regional halls" },
+    { key: "dolby-5-1", kind: "sound", name: "Dolby 5.1", verified: true, imageUrl: "/formats/dolby-atmos.svg", bestFor: "6-channel digital surround \xB7 classic single screens" }
   ]
 }));
 app.get("/openapi.json", (c) => c.json({ openapi: "3.0.3", info: { title: "ShowScout API", version: "0.1.0" }, paths: { "/api/v1/compare": { get: { summary: "Compare nearby showtimes and prices" } }, "/api/v1/movies": { get: { summary: "List movies" } }, "/api/v1/theatres": { get: { summary: "List theatres" } }, "/api/v1/feeds/{theatreId}/shows": { post: { summary: "Operator show feed" } }, "/api/v1/community/reports": { post: { summary: "Moderated community report" } } } }));

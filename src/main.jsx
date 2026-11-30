@@ -12,6 +12,28 @@ import { minutesAgo, rupees } from '@showscout/shared';
 const PALETTE = { cyan: 'var(--teal)', pink: 'var(--accent)', magenta: 'var(--accent-text)', plum: 'var(--plum)', gray: 'var(--text-subtle)' };
 const districts = ['Alappuzha', 'Ernakulam', 'Idukki', 'Kannur', 'Kasaragod', 'Kollam', 'Kottayam', 'Kozhikode', 'Malappuram', 'Palakkad', 'Pathanamthitta', 'Thiruvananthapuram', 'Thrissur', 'Wayanad'];
 
+const DISTRICT_ALIASES = {
+  kochi: 'Ernakulam', ernakulam: 'Ernakulam',
+  trivandrum: 'Thiruvananthapuram', thiruvananthapuram: 'Thiruvananthapuram',
+  calicut: 'Kozhikode', kozhikode: 'Kozhikode',
+  alleppey: 'Alappuzha', alappuzha: 'Alappuzha',
+  trichur: 'Thrissur', thrissur: 'Thrissur',
+  kollam: 'Kollam', quilon: 'Kollam',
+  kottayam: 'Kottayam', kannur: 'Kannur', cannanore: 'Kannur',
+  palakkad: 'Palakkad', palghat: 'Palakkad',
+  malappuram: 'Malappuram', kasaragod: 'Kasaragod',
+  idukki: 'Idukki', pathanamthitta: 'Pathanamthitta', wayanad: 'Wayanad',
+};
+
+function resolveDistrictQuery(value) {
+  const clean = (value ?? '').trim().toLowerCase();
+  return DISTRICT_ALIASES[clean] ?? districts.find((d) => d.toLowerCase() === clean) ?? null;
+}
+
+const DARK_INK_LOGOS = ['cinepolis-logo.svg', 'dolby-vision.svg', 'dolby-atmos.svg', 'dts.svg', '4dx.svg'];
+function isDarkInkAsset(src) {
+  return Boolean(src && DARK_INK_LOGOS.some((name) => src.includes(name)));
+}
 const PICTURE_FORMATS = ['IMAX', 'Dolby Vision', 'EPIQ', '4DX', '4K RGB Laser', '3D', '2K Digital'];
 const SOUND_SYSTEMS = ['Dolby Atmos', 'DTS:X', 'Auro 11.1', 'Dolby 7.1', 'Dolby 5.1'];
 
@@ -367,7 +389,18 @@ function App() {
             <div className="eyebrow"><span className="eyebrow-dot" /> {qualityBadge}</div>
             <h1>Find the<br /><em>right screen.</em></h1>
             <p>One movie. Every theatre. Every price. Compare your options and make movie night count.</p>
-            <form className="search-form" onSubmit={(event) => { event.preventDefault(); setSubmittedQuery(query); notify(query ? `Showing results for “${query}”` : `Showing every theatre near ${cityDisplay}`); }}>
+            <form className="search-form" onSubmit={(event) => {
+              event.preventDefault();
+              const matchedDistrict = resolveDistrictQuery(query);
+              if (matchedDistrict) {
+                setCity(matchedDistrict);
+                setSubmittedQuery('');
+                notify(`Showing theatres in ${matchedDistrict}`);
+              } else {
+                setSubmittedQuery(query);
+                notify(query ? `Showing results for “${query}”` : `Showing every theatre near ${cityDisplay}`);
+              }
+            }}>
               <Search size={19} />
               <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search a movie, theatre or area..." aria-label="Search a movie, theatre or area" />
               <button type="submit" aria-label="Search"><ArrowRight size={18} /></button>
@@ -516,7 +549,7 @@ function TheatreCard({ theatre, liked, onLike, onSelect }) {
       <div className="theatre-header">
         <div className={`theatre-mark ${resolvedImg?.isLogo && !imgFailed ? 'is-logo' : ''}`} style={{ '--mark': theatre.accent }}>
           {resolvedImg && !imgFailed ? (
-            <img className={`theatre-photo ${resolvedImg.isLogo ? 'is-logo' : ''}`} src={resolvedImg.src} alt={theatre.name} loading="lazy" onError={() => setImgFailed(true)} />
+            <img className={`theatre-photo ${resolvedImg.isLogo ? 'is-logo' : ''} ${isDarkInkAsset(resolvedImg.src) ? 'is-dark-ink' : ''}`} src={resolvedImg.src} alt={theatre.name} loading="lazy" onError={() => setImgFailed(true)} />
           ) : (
             <Film size={18} />
           )}
@@ -696,19 +729,32 @@ function FormatsPage({ navigate, theme = 'light', mobileMenu, setMobileMenu }) {
     return () => { active = false; };
   }, []);
   const fallback = [
-    { key: 'imax', kind: 'picture', name: 'IMAX with Laser', verified: true, imageUrl: '/formats/large-format.jpg', bestFor: 'Giant curved screen & laser contrast · Cinepolis Kochi, PVR Lulu Trivandrum' },
-    { key: 'dolby-vision', kind: 'picture', name: 'Dolby Vision', verified: true, imageUrl: '/formats/large-format.jpg', bestFor: 'Dual-laser HDR projection · EVM Dolby Cinema Fort Kochi' },
-    { key: 'epiq', kind: 'picture', name: 'EPIQ', verified: true, imageUrl: '/formats/large-format.jpg', bestFor: 'Qube 4K RGB Laser PLF · Palaxi Kozhikode & Thrissur' },
-    { key: '4dx', kind: 'picture', name: '4DX', verified: false, imageUrl: '/formats/4dx-motion.jpg', bestFor: 'Motion seats & effects · PVR Lulu Kochi' },
-    { key: '4k-rgb-laser', kind: 'picture', name: '4K RGB Laser', verified: true, imageUrl: '/formats/rgb-laser.jpg', bestFor: 'High-brightness 4K laser · Shenoys, Vanitha, Ariesplex' },
-    { key: 'dolby-atmos', kind: 'sound', name: 'Dolby Atmos', verified: true, imageUrl: '/formats/spatial-sound.jpg', bestFor: 'Object-based 3D surround · PVR, Cinepolis, Ariesplex, EVM' },
-    { key: 'dts-x', kind: 'sound', name: 'DTS:X', verified: true, imageUrl: '/formats/spatial-sound.jpg', bestFor: 'Multi-dimensional object audio · Padma, Vanitha Screen 4' },
-    { key: 'auro-11-1', kind: 'sound', name: 'Auro 11.1', verified: true, imageUrl: '/formats/spatial-sound.jpg', bestFor: 'Barco 3-tier height surround · SP Cinemas, Dhanya' },
-    { key: 'dolby-7-1', kind: 'sound', name: 'Dolby 7.1', verified: true, imageUrl: '/formats/spatial-sound.jpg', bestFor: '8-channel surround · standard modern & regional halls' },
+    { key: 'imax', kind: 'picture', name: 'IMAX with Laser', verified: true, imageUrl: '/formats/imax.svg', bestFor: 'Giant curved screen & laser contrast · Cinepolis Kochi, PVR Lulu Trivandrum' },
+    { key: 'dolby-vision', kind: 'picture', name: 'Dolby Vision', verified: true, imageUrl: '/formats/dolby-vision.svg', bestFor: 'Dual-laser HDR projection · EVM Dolby Cinema Fort Kochi' },
+    { key: 'epiq', kind: 'picture', name: 'EPIQ', verified: true, imageUrl: '/formats/cinema-screen.jpg', bestFor: 'Qube 4K RGB Laser PLF · Palaxi Kozhikode & Thrissur' },
+    { key: '4dx', kind: 'picture', name: '4DX', verified: false, imageUrl: '/formats/4dx.svg', bestFor: 'Motion seats & effects · PVR Lulu Kochi' },
+    { key: '4k-rgb-laser', kind: 'picture', name: '4K RGB Laser', verified: true, imageUrl: '/formats/projector.jpg', bestFor: 'High-brightness 4K laser · Shenoys, Vanitha, Ariesplex' },
+    { key: 'dolby-atmos', kind: 'sound', name: 'Dolby Atmos', verified: true, imageUrl: '/formats/dolby-atmos.svg', bestFor: 'Object-based 3D surround · PVR, Cinepolis, Ariesplex, EVM' },
+    { key: 'dts-x', kind: 'sound', name: 'DTS:X', verified: true, imageUrl: '/formats/dts.svg', bestFor: 'Multi-dimensional object audio · Padma, Vanitha Screen 4' },
+    { key: 'auro-11-1', kind: 'sound', name: 'Auro 11.1', verified: true, imageUrl: '/formats/cinema-screen.jpg', bestFor: 'Barco 3-tier height surround · SP Cinemas, Dhanya' },
+    { key: 'dolby-7-1', kind: 'sound', name: 'Dolby 7.1', verified: true, imageUrl: '/formats/dolby-atmos.svg', bestFor: '8-channel surround · standard modern & regional halls' },
   ];
   const list = formats.length ? formats : fallback;
   const pictureFormats = list.filter((f) => f.kind !== 'sound');
   const soundSystems = list.filter((f) => f.kind === 'sound');
+  const renderFormatCard = (fmt, idx, palette) => {
+    const isLogo = Boolean(fmt.imageUrl?.endsWith('.svg'));
+    return (
+      <div className="directory-card" key={fmt.key}>
+        <div className={`directory-art ${isLogo ? 'is-logo' : ''}`} style={{ '--tile': palette[idx % 4] }}>
+          {fmt.imageUrl ? <img className={`directory-poster ${isLogo ? 'is-logo' : ''} ${isDarkInkAsset(fmt.imageUrl) ? 'is-dark-ink' : ''}`} src={fmt.imageUrl} alt={fmt.name} loading="lazy" /> : <Sparkles size={26} />}
+        </div>
+        <b>{fmt.name}</b>
+        <small>{fmt.bestFor}</small>
+        <span>{fmt.verified ? 'Verified specification' : 'Verify at theatre'}</span>
+      </div>
+    );
+  };
   return (
     <div className={`app ${theme}`}>
       <SiteHeader path="/formats" navigate={navigate} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
@@ -718,29 +764,11 @@ function FormatsPage({ navigate, theme = 'light', mobileMenu, setMobileMenu }) {
         <p className="simple-lede">Picture projection and sound system specifications across Kerala theatres.</p>
         <h2 className="formats-subheading">Picture & Projection Formats</h2>
         <div className="directory-grid">
-          {pictureFormats.map((fmt, idx) => (
-            <div className="directory-card" key={fmt.key}>
-              <div className="directory-art" style={{ '--tile': [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum][idx % 4] }}>
-                {fmt.imageUrl ? <img className="directory-poster" src={fmt.imageUrl} alt={fmt.name} loading="lazy" /> : <Sparkles size={26} />}
-              </div>
-              <b>{fmt.name}</b>
-              <small>{fmt.bestFor}</small>
-              <span>{fmt.verified ? 'Verified specification' : 'Verify at theatre'}</span>
-            </div>
-          ))}
+          {pictureFormats.map((fmt, idx) => renderFormatCard(fmt, idx, [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum]))}
         </div>
         <h2 className="formats-subheading">Sound Systems</h2>
         <div className="directory-grid">
-          {soundSystems.map((fmt, idx) => (
-            <div className="directory-card" key={fmt.key}>
-              <div className="directory-art" style={{ '--tile': [PALETTE.magenta, PALETTE.cyan, PALETTE.plum, PALETTE.pink][idx % 4] }}>
-                {fmt.imageUrl ? <img className="directory-poster" src={fmt.imageUrl} alt={fmt.name} loading="lazy" /> : <Zap size={26} />}
-              </div>
-              <b>{fmt.name}</b>
-              <small>{fmt.bestFor}</small>
-              <span>{fmt.verified ? 'Verified specification' : 'Verify at theatre'}</span>
-            </div>
-          ))}
+          {soundSystems.map((fmt, idx) => renderFormatCard(fmt, idx, [PALETTE.magenta, PALETTE.cyan, PALETTE.plum, PALETTE.pink]))}
         </div>
       </main>
       <footer><Logo /><span>Better movie nights in Kerala.</span></footer>
@@ -910,7 +938,7 @@ function TheatresPage({ navigate, theme = 'light', city = 'Ernakulam', mobileMen
             return (
               <a className="directory-card" key={item.id} href={`https://www.openstreetmap.org/?mlat=${item.lat}&mlon=${item.lng}#map=17/${item.lat}/${item.lng}`} target="_blank" rel="noreferrer">
                 <div className={`directory-art ${matched?.isLogo ? 'is-logo' : ''}`} style={{ '--tile': [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum][index % 4] }}>
-                  {matched ? <img className={`directory-poster ${matched.isLogo ? 'is-logo' : ''}`} src={matched.src} alt={item.name} loading="lazy" /> : <Film size={26} />}
+                  {matched ? <img className={`directory-poster ${matched.isLogo ? 'is-logo' : ''} ${isDarkInkAsset(matched.src) ? 'is-dark-ink' : ''}`} src={matched.src} alt={item.name} loading="lazy" /> : <Film size={26} />}
                 </div>
                 <b>{item.name}</b>
                 <small>{item.address}</small>
