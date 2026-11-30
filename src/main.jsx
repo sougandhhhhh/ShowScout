@@ -1018,7 +1018,7 @@ function TheatresPage({ navigate, theme = 'light', city = 'Ernakulam', onCityCha
                   <button type="button" onClick={() => onCompareTheatre(item, selectedCity)}>
                     {minPaise ? `From ${rupees(minPaise)}` : 'Compare shows'} <ArrowRight size={14} />
                   </button>
-                  <a href={`https://www.openstreetmap.org/?mlat=${item.lat}&mlon=${item.lng}#map=17/${item.lat}/${item.lng}`} target="_blank" rel="noreferrer">
+                  <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.address && item.address !== 'Address not provided' ? `${item.name}, ${item.address}` : `${item.lat},${item.lng}`)}`} target="_blank" rel="noreferrer">
                     <MapPin size={13} /> Map
                   </a>
                 </div>
