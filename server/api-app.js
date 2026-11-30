@@ -229,12 +229,12 @@ function dailyRankedDemoMovies(now = /* @__PURE__ */ new Date()) {
   return demoMovies.map((movie, idx) => ({ movie, score: (movie.popularity ?? 80) + (daySeed + idx * 7) % 15 })).sort((a, b) => b.score - a.score).map((entry) => entry.movie);
 }
 var theatreSpecs = [
-  { name: "PVR Lulu Mall", area: "Edappally, Kochi, Kerala", imageUrl: "/theatres/pvr-logo.jpg", formats: ["4DX", "4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos", "Dolby 7.1"] },
-  { name: "Cinepolis Centre Square", area: "MG Road, Kochi, Kerala", imageUrl: "/theatres/cinepolis-logo.jpg", formats: ["IMAX", "4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos", "Dolby 7.1"] },
-  { name: "Shenoys Theatre", area: "MG Road, Kochi, Kerala", imageUrl: "/theatres/shenoys-real.jpg", formats: ["4K RGB Laser", "2K Digital"], soundSystems: ["Dolby Atmos", "Dolby 7.1"] },
-  { name: "Vanitha Vineetha", area: "Edappally, Kochi, Kerala", imageUrl: "/theatres/vanitha-badge.svg", formats: ["4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos", "DTS:X"] },
-  { name: "EVM Dolby Cinema", area: "Fort Kochi, Kochi, Kerala", imageUrl: "/theatres/evm-dolby-badge.svg", formats: ["Dolby Vision", "4K RGB Laser"], soundSystems: ["Dolby Atmos"] },
-  { name: "Padma & Sangeetha", area: "MG Road, Kochi, Kerala", imageUrl: "/theatres/padma-real.jpg", formats: ["4K RGB Laser", "EPIQ", "2K Digital"], soundSystems: ["DTS:X", "Auro 11.1", "Dolby 5.1"] }
+  { name: "PVR Lulu Mall", area: "Edappally, Kochi, Kerala", lat: 10.02556, lng: 76.30778, imageUrl: "/theatres/pvr-logo.jpg", formats: ["4DX", "4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos", "Dolby 7.1"] },
+  { name: "Cinepolis Centre Square", area: "MG Road, Kochi, Kerala", lat: 9.97798, lng: 76.28346, imageUrl: "/theatres/cinepolis-logo.jpg", formats: ["IMAX", "4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos", "Dolby 7.1"] },
+  { name: "Shenoys Theatre", area: "MG Road, Kochi, Kerala", lat: 9.97845, lng: 76.28467, imageUrl: "/theatres/shenoys-real.jpg", formats: ["4K RGB Laser", "2K Digital"], soundSystems: ["Dolby Atmos", "Dolby 7.1"] },
+  { name: "Vanitha Vineetha", area: "Edappally, Kochi, Kerala", lat: 10.0383, lng: 76.3064, imageUrl: "/theatres/vanitha-badge.svg", formats: ["4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos", "DTS:X"] },
+  { name: "EVM Dolby Cinema", area: "Fort Kochi, Kochi, Kerala", lat: 9.9658, lng: 76.2421, imageUrl: "/theatres/evm-dolby-badge.svg", formats: ["Dolby Vision", "4K RGB Laser"], soundSystems: ["Dolby Atmos"] },
+  { name: "Padma & Sangeetha", area: "MG Road, Kochi, Kerala", lat: 9.9817, lng: 76.2825, imageUrl: "/theatres/padma-real.jpg", formats: ["4K RGB Laser", "EPIQ", "2K Digital"], soundSystems: ["DTS:X", "Auro 11.1", "Dolby 5.1"] }
 ];
 var districtTheatresMap = {
   kollam: [
@@ -244,13 +244,13 @@ var districtTheatresMap = {
     { name: "GMAX Cinemas", area: "Kottarakkara, Kollam, Kerala", formats: ["4K RGB Laser", "2K Digital"], soundSystems: ["Dolby Atmos"], basePrice: 150 }
   ],
   thiruvananthapuram: [
-    { name: "PVR Lulu Mall Trivandrum", area: "Akkulam, Thiruvananthapuram, Kerala", imageUrl: "/theatres/pvr-logo.jpg", formats: ["IMAX", "4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos", "Dolby 7.1"], basePrice: 210 },
-    { name: "Ariesplex SL Cinemas", area: "Thampanoor, Thiruvananthapuram, Kerala", formats: ["4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos", "Dolby 7.1"], basePrice: 160 },
-    { name: "New Theatre", area: "Thampanoor, Thiruvananthapuram, Kerala", formats: ["4K RGB Laser", "2K Digital"], soundSystems: ["Dolby Atmos"], basePrice: 140 },
-    { name: "SP Cinemas", area: "Peyad, Thiruvananthapuram, Kerala", formats: ["4K RGB Laser", "2K Digital"], soundSystems: ["Auro 11.1", "Dolby 7.1"], basePrice: 130 }
+    { name: "PVR Lulu Mall Trivandrum", area: "Akkulam, Thiruvananthapuram, Kerala", lat: 8.5153, lng: 76.8986, imageUrl: "/theatres/pvr-logo.jpg", formats: ["IMAX", "4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos", "Dolby 7.1"], basePrice: 210 },
+    { name: "Ariesplex SL Cinemas", area: "Thampanoor, Thiruvananthapuram, Kerala", lat: 8.4875, lng: 76.9525, formats: ["4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos", "Dolby 7.1"], basePrice: 160 },
+    { name: "New Theatre", area: "Thampanoor, Thiruvananthapuram, Kerala", lat: 8.4864, lng: 76.9511, formats: ["4K RGB Laser", "2K Digital"], soundSystems: ["Dolby Atmos"], basePrice: 140 },
+    { name: "SP Cinemas", area: "Peyad, Thiruvananthapuram, Kerala", lat: 8.5082, lng: 77.0189, formats: ["4K RGB Laser", "2K Digital"], soundSystems: ["Auro 11.1", "Dolby 7.1"], basePrice: 130 }
   ],
   kozhikode: [
-    { name: "Palaxi Cinemas HiLITE", area: "HiLITE Mall, Kozhikode, Kerala", imageUrl: "/theatres/palaxi-logo.jpg", formats: ["EPIQ", "4K RGB Laser", "3D"], soundSystems: ["Dolby Atmos"], basePrice: 200 },
+    { name: "Palaxi Cinemas HiLITE", area: "HiLITE Mall, Kozhikode, Kerala", lat: 11.2546, lng: 75.8246, imageUrl: "/theatres/palaxi-logo.jpg", formats: ["EPIQ", "4K RGB Laser", "3D"], soundSystems: ["Dolby Atmos"], basePrice: 200 },
     { name: "Cinepolis Gokulam Galleria", area: "Arayidathupalam, Kozhikode, Kerala", imageUrl: "/theatres/cinepolis-logo.jpg", formats: ["4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos", "Dolby 7.1"], basePrice: 180 },
     { name: "E Max Cinemas", area: "Mavoor Road, Kozhikode, Kerala", formats: ["4K RGB Laser", "2K Digital"], soundSystems: ["Dolby Atmos"], basePrice: 150 },
     { name: "Crown Theatre", area: "SM Street, Kozhikode, Kerala", formats: ["4K RGB Laser", "2K Digital"], soundSystems: ["Dolby 7.1"], basePrice: 130 }
@@ -314,8 +314,8 @@ function buildTheatresForSpecs(specs, region) {
     slug: spec.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
     address: spec.area,
     regionId: region.id,
-    lat: region.lat + (index - 1) * 6e-3,
-    lng: region.lng + (index - 1) * 5e-3,
+    lat: spec.lat ?? region.lat + (index - 1) * 6e-3,
+    lng: spec.lng ?? region.lng + (index - 1) * 5e-3,
     rating: 4.1 + index % 5 / 10,
     imageUrl: spec.imageUrl,
     formats: spec.formats,
@@ -364,8 +364,8 @@ function createDemoTheatres() {
     slug: spec.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
     address: spec.area,
     regionId: demoRegion.id,
-    lat: demoRegion.lat + index * 6e-3,
-    lng: demoRegion.lng + index * 5e-3,
+    lat: spec.lat ?? demoRegion.lat + index * 6e-3,
+    lng: spec.lng ?? demoRegion.lng + index * 5e-3,
     rating: 4.1 + index % 5 / 10,
     imageUrl: spec.imageUrl,
     formats: spec.formats,

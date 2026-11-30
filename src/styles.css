@@ -191,8 +191,8 @@ footer{padding:24px clamp(16px,5vw,72px)}
 .leaflet-container{font-family:Manrope,system-ui,sans-serif;background:var(--surface-2)}
 .map-dark-tiles .leaflet-tile-pane{filter:invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%)}
 .leaflet-price-pin{background:transparent;border:0}
-.leaflet-pin-pill{display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:9999px;background:var(--surface);color:var(--text);border:1.5px solid var(--accent);font:700 11px/1 'DM Mono';box-shadow:var(--shadow-md);white-space:nowrap;cursor:pointer;transition:transform .15s,background-color .15s,color .15s}
-.leaflet-pin-pill:hover,.leaflet-pin-pill.active{background:var(--accent);color:var(--text-on-accent);transform:scale(1.08);box-shadow:var(--shadow-lg),var(--glow-accent)}
+.leaflet-pin-pill{display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:9999px;background:var(--surface);color:var(--text);border:1.5px solid var(--accent);font:700 11px/1 'DM Mono';box-shadow:var(--shadow-md);white-space:nowrap;cursor:pointer;transform:translate(-50%,-50%);transition:transform .15s,background-color .15s,color .15s}
+.leaflet-pin-pill:hover,.leaflet-pin-pill.active{background:var(--accent);color:var(--text-on-accent);transform:translate(-50%,-50%) scale(1.08);box-shadow:var(--shadow-lg),var(--glow-accent)}
 .map-overlay-top{position:absolute;top:12px;right:12px;z-index:400;display:flex;gap:8px}
 .map-reset-btn{padding:8px 12px;border-radius:9999px;background:color-mix(in srgb,var(--surface) 90%,transparent);backdrop-filter:blur(10px);color:var(--text);border:1px solid var(--border-strong);font-size:11px;font-weight:600;box-shadow:var(--shadow-sm)}
 .map-reset-btn:hover{border-color:var(--accent);color:var(--accent-text)}
