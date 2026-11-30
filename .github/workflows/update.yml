@@ -26,6 +26,6 @@ jobs:
         env:
           FEED_URL: ${{ secrets.FEED_URL }}
           INGESTION_API_KEY: ${{ secrets.INGESTION_API_KEY }}
-          API_BASE_URL: ${{ secrets.API_BASE_URL || 'http://localhost:8787' }}
+          API_BASE_URL: ${{ secrets.API_BASE_URL || vars.API_BASE_URL || 'https://showscout-pa1fqcxw1-jamesbond007.vercel.app' }}
           FEED_SOURCE: ${{ secrets.FEED_SOURCE || 'scheduled-feed' }}
         run: npx tsx scripts/ingest.ts

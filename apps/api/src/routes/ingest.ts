@@ -16,6 +16,8 @@ const FeedItemSchema = z.object({
   screen: z.string().max(50).optional(),
   category: z.string().max(50).optional(),
   price: z.number().nonnegative().finite().optional(),
+  status: z.enum(['selling', 'fast_filling', 'sold_out', 'cancelled']).optional(),
+  available_seats: z.number().int().nonnegative().nullable().optional(),
   booking_url: z.string().url().optional().nullable(),
   movie_id: z.string().max(100).optional(),
   theatre_id: z.string().max(100).optional(),
@@ -43,9 +45,18 @@ type ValidFeedItem = {
   category: string;
   price: number;
   booking_url?: string | null;
+  status?: 'selling' | 'fast_filling' | 'sold_out' | 'cancelled';
+  available_seats?: number | null;
   movie_id?: string;
   theatre_id?: string;
   show_id?: string;
+};
+
+export const memoryIngestStore = {
+  cities: new Map<string, { id: string; name: string; slug: string; state: string; district: string; lat: number; lng: number; isActive: boolean }>(),
+  movies: new Map<string, { id: string; title: string; slug: string; language: string; status: string; source: string; dataQuality: string; lastUpdatedAt: string }>(),
+  theatres: new Map<string, { id: string; name: string; slug: string; regionSlug: string; address: string; lat: number; lng: number; rating: number; formats: string[]; source: string; dataQuality: string; lastUpdatedAt: string }>(),
+  shows: new Map<string, { id: string; movieId: string; theatreId: string; startsAt: string; language: string; format: string; screen: string; status: string; priceFromPaise: number; availableSeats: number | null; lastUpdatedAt: string; prices: Array<{ id: string; category: string; price: number; total: number; fetchedAt: string }> }>(),
 };
 
 // Strict per-row validation. Returns the normalized item or a rejection reason.
@@ -67,23 +78,25 @@ const ingest = new Hono<{ Bindings: Env }>();
 // Require a bearer token on every ingestion request. The token is provided via
 // GitHub Secrets and never written into source code or logs.
 ingest.use('*', async (c, next) => {
-  const expected = c.env.INGESTION_API_KEY;
+  const expected = c.env?.INGESTION_API_KEY ?? (typeof process !== 'undefined' ? process.env.INGESTION_API_KEY : undefined);
   if (!expected) {
     return c.json({ error: { code: 'CONFIG_ERROR', message: 'Ingestion key is not configured' } }, 500);
   }
   const auth = c.req.header('authorization') ?? '';
   const token = auth.replace(/^Bearer\s+/i, '');
-  if (!token || token !== expected) {
+  if (token.length !== expected.length) {
+    return c.json({ error: { code: 'UNAUTHORIZED', message: 'Invalid or missing ingestion API key' } }, 401);
+  }
+  let diff = 0;
+  for (let i = 0; i < token.length; i += 1) diff |= token.charCodeAt(i) ^ expected.charCodeAt(i);
+  if (diff !== 0) {
     return c.json({ error: { code: 'UNAUTHORIZED', message: 'Invalid or missing ingestion API key' } }, 401);
   }
   await next();
 });
 
 ingest.post('/', async (c) => {
-  const db = c.env.DB;
-  if (!db) {
-    return c.json({ error: { code: 'CONFIG_ERROR', message: 'Database binding is not configured' } }, 500);
-  }
+  const db = c.env?.DB;
 
   const body = await c.req.json();
   const parsed = FeedSchema.safeParse(body);
@@ -102,15 +115,24 @@ ingest.post('/', async (c) => {
   let accepted = 0;
 
   try {
-    // Ensure the city exists (upsert by slug).
     const citySlug = feed.city.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-    await db.prepare(
-      `INSERT INTO cities (id, name, slug, state, district, lat, lng, is_active, source, last_updated_at, created_at)
-       VALUES (?, ?, ?, 'Kerala', ?, 9.9312, 76.2673, 1, ?, ?, ?)
-       ON CONFLICT(slug) DO UPDATE SET name = excluded.name, last_updated_at = excluded.last_updated_at`
-    )
-      .bind(`city-${citySlug}`, feed.city, citySlug, feed.city, feed.source, now, now)
-      .run();
+    const regionId = `reg-${citySlug}`;
+    if (db) {
+      await db.prepare(
+        `INSERT INTO regions (id, state, district, city, slug, lat, lng, is_active, created_at, updated_at)
+         VALUES (?, 'Kerala', ?, ?, ?, 9.9312, 76.2673, 1, ?, ?)
+         ON CONFLICT(slug) DO UPDATE SET city = excluded.city, updated_at = excluded.updated_at`
+      ).bind(regionId, feed.city, feed.city, citySlug, now, now).run().catch(() => {});
+      await db.prepare(
+        `INSERT INTO cities (id, name, slug, state, district, lat, lng, is_active, source, last_updated_at, created_at)
+         VALUES (?, ?, ?, 'Kerala', ?, 9.9312, 76.2673, 1, ?, ?, ?)
+         ON CONFLICT(slug) DO UPDATE SET name = excluded.name, last_updated_at = excluded.last_updated_at`
+      )
+        .bind(`city-${citySlug}`, feed.city, citySlug, feed.city, feed.source, now, now)
+        .run();
+    } else {
+      memoryIngestStore.cities.set(citySlug, { id: `city-${citySlug}`, name: feed.city, slug: citySlug, state: 'Kerala', district: feed.city, lat: 9.9312, lng: 76.2673, isActive: true });
+    }
     citiesInserted = 1;
 
     for (const item of feed.items) {
@@ -122,63 +144,77 @@ ingest.post('/', async (c) => {
       }
       const row = checked.item;
       try {
-        // Movie: use stable provider movie_id if available, otherwise derive from title.
-        const movieId = row.movie_id ?? `mov-${row.movie.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
-        await db.prepare(
-          `INSERT INTO movies (id, title, slug, synopsis, runtime_minutes, certification, languages_json, genres_json, poster_url, status, source, data_quality, last_updated_at, created_at, updated_at)
-           VALUES (?, ?, ?, '', NULL, NULL, '[]', '[]', NULL, 'now_showing', ?, 'live', ?, ?, ?)
-           ON CONFLICT(id) DO UPDATE SET title = excluded.title, last_updated_at = excluded.last_updated_at, updated_at = excluded.updated_at`
-        )
-          .bind(movieId, row.movie, row.movie.toLowerCase().replace(/[^a-z0-9]+/g, '-'), feed.source, now, now, now)
-          .run();
-        moviesInserted += 1;
-
-        // Theatre: use stable provider theatre_id if available, otherwise derive from name + city.
-        const theatreId = row.theatre_id ?? `thr-${citySlug}-${row.theatre.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
-        await db.prepare(
-          `INSERT INTO theatres (id, name, slug, address, region_id, lat, lng, rating, facilities_json, formats_json, verified, source, data_quality, last_updated_at, created_at, updated_at)
-           VALUES (?, ?, ?, '', 'reg-${citySlug}', 9.9312, 76.2673, NULL, '[]', '[]', 0, ?, 'live', ?, ?, ?)
-           ON CONFLICT(id) DO UPDATE SET name = excluded.name, last_updated_at = excluded.last_updated_at, updated_at = excluded.updated_at`
-        )
-          .bind(theatreId, row.theatre, row.theatre.toLowerCase().replace(/[^a-z0-9]+/g, '-'), feed.source, now, now, now)
-          .run();
-        theatresInserted += 1;
-
-        // Show: unique (theatre_id, screen, starts_at). Convert India time to ISO.
+        const movieSlug = row.movie.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        const movieId = row.movie_id ?? `mov-${movieSlug}`;
+        const theatreSlug = row.theatre.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        const theatreId = row.theatre_id ?? `thr-${citySlug}-${theatreSlug}`;
         const showId = row.show_id ?? `show-${theatreId}-${row.screen}-${row.starts_at.replace(/[^0-9]/g, '')}`;
-        const startsAtIso = new Date(row.starts_at).toISOString();
-        await db.prepare(
-          `INSERT INTO shows (id, movie_id, theatre_id, starts_at, ends_at, language, format, status, source, data_quality, last_updated_at, created_at, updated_at, screen)
-           VALUES (?, ?, ?, ?, NULL, ?, ?, 'selling', ?, 'live', ?, ?, ?, ?)
-           ON CONFLICT(theatre_id, screen, starts_at) DO UPDATE SET
-             movie_id = excluded.movie_id,
-             language = excluded.language,
-             format = excluded.format,
-             status = excluded.status,
-             last_updated_at = excluded.last_updated_at,
-             updated_at = excluded.updated_at,
-             screen = excluded.screen`
-        )
-          .bind(showId, movieId, theatreId, startsAtIso, row.language, row.format, feed.source, now, now, now, row.screen)
-          .run();
-        showsInserted += 1;
-
-        // Price: insert or replace per show + category.
+        const startsAtIso = new Date(`${row.starts_at.replace(' ', 'T')}+05:30`).toISOString();
+        const showStatus = row.status ?? 'selling';
         const priceId = `price-${showId}-${row.category.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
         const pricePaise = Math.round(row.price * 100);
-        await db.prepare(
-          `INSERT INTO show_prices (id, show_id, category, price_paise, convenience_fee_paise, tax_paise, total_paise, source, data_quality, fetched_at)
-           VALUES (?, ?, ?, ?, 0, 0, ?, ?, 'live', ?)
-           ON CONFLICT(id) DO UPDATE SET
-             category = excluded.category,
-             price_paise = excluded.price_paise,
-             total_paise = excluded.total_paise,
-             source = excluded.source,
-             fetched_at = excluded.fetched_at`
-        )
-          .bind(priceId, showId, row.category, pricePaise, pricePaise, feed.source, now)
-          .run();
-        pricesInserted += 1;
+
+        if (db) {
+          await db.prepare(
+            `INSERT INTO movies (id, title, slug, synopsis, runtime_minutes, certification, languages_json, genres_json, poster_url, status, source, data_quality, last_updated_at, created_at, updated_at)
+             VALUES (?, ?, ?, '', NULL, NULL, ?, '[]', NULL, 'now_showing', ?, 'live', ?, ?, ?)
+             ON CONFLICT(id) DO UPDATE SET title = excluded.title, last_updated_at = excluded.last_updated_at, updated_at = excluded.updated_at`
+          )
+            .bind(movieId, row.movie, movieSlug, JSON.stringify([row.language]), feed.source, now, now, now)
+            .run();
+          moviesInserted += 1;
+
+          await db.prepare(
+            `INSERT INTO theatres (id, name, slug, address, region_id, lat, lng, rating, facilities_json, formats_json, verified, source, data_quality, last_updated_at, created_at, updated_at)
+             VALUES (?, ?, ?, '', ?, 9.9312, 76.2673, NULL, '[]', ?, 0, ?, 'live', ?, ?, ?)
+             ON CONFLICT(id) DO UPDATE SET name = excluded.name, last_updated_at = excluded.last_updated_at, updated_at = excluded.updated_at`
+          )
+            .bind(theatreId, row.theatre, theatreSlug, regionId, JSON.stringify([row.format]), feed.source, now, now, now)
+            .run();
+          theatresInserted += 1;
+
+          await db.prepare(
+            `INSERT INTO shows (id, movie_id, theatre_id, starts_at, ends_at, language, format, status, source, data_quality, last_updated_at, created_at, updated_at, screen)
+             VALUES (?, ?, ?, ?, NULL, ?, ?, ?, ?, 'live', ?, ?, ?, ?)
+             ON CONFLICT(theatre_id, screen, starts_at) DO UPDATE SET
+               movie_id = excluded.movie_id,
+               language = excluded.language,
+               format = excluded.format,
+               status = excluded.status,
+               last_updated_at = excluded.last_updated_at,
+               updated_at = excluded.updated_at,
+               screen = excluded.screen`
+          )
+            .bind(showId, movieId, theatreId, startsAtIso, row.language, row.format, showStatus, feed.source, now, now, now, row.screen)
+            .run();
+          showsInserted += 1;
+
+          await db.prepare(
+            `INSERT INTO show_prices (id, show_id, category, price_paise, convenience_fee_paise, tax_paise, total_paise, source, data_quality, fetched_at)
+             VALUES (?, ?, ?, ?, 0, 0, ?, ?, 'live', ?)
+             ON CONFLICT(id) DO UPDATE SET
+               category = excluded.category,
+               price_paise = excluded.price_paise,
+               total_paise = excluded.total_paise,
+               source = excluded.source,
+               fetched_at = excluded.fetched_at`
+          )
+            .bind(priceId, showId, row.category, pricePaise, pricePaise, feed.source, now)
+            .run();
+          pricesInserted += 1;
+        } else {
+          memoryIngestStore.movies.set(movieId, { id: movieId, title: row.movie, slug: movieSlug, language: row.language, status: 'now_showing', source: feed.source, dataQuality: 'live', lastUpdatedAt: now });
+          memoryIngestStore.theatres.set(theatreId, { id: theatreId, name: row.theatre, slug: theatreSlug, regionSlug: citySlug, address: `${feed.city}, Kerala`, lat: 9.9312, lng: 76.2673, rating: 4.3, formats: [row.format], source: feed.source, dataQuality: 'live', lastUpdatedAt: now });
+          const existingShow = memoryIngestStore.shows.get(showId);
+          const prices = existingShow ? existingShow.prices.filter((p) => p.category !== row.category) : [];
+          prices.push({ id: priceId, category: row.category, price: row.price, total: row.price, fetchedAt: now });
+          const minPaise = Math.min(...prices.map((p) => Math.round(p.price * 100)));
+          memoryIngestStore.shows.set(showId, { id: showId, movieId, theatreId, startsAt: startsAtIso, language: row.language, format: row.format, screen: row.screen, status: showStatus, priceFromPaise: minPaise, availableSeats: row.available_seats ?? null, lastUpdatedAt: now, prices });
+          moviesInserted += 1;
+          theatresInserted += 1;
+          showsInserted += 1;
+          pricesInserted += 1;
+        }
         accepted += 1;
       } catch (err) {
         // A single bad row must not abort the whole batch.

@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import type { Env } from '../../../../packages/db/types';
-import { demoMovies, createDemoTheatres, demoRegion } from '../../../../packages/providers/src/demo';
-import { minutesAgo } from '../../../../packages/shared/src/index';
+import { demoMovies, createDistrictTheatres } from '../../../../packages/providers/src/demo';
+import { memoryIngestStore } from './ingest';
 
 const catalog = new Hono<{ Bindings: Env }>();
 
@@ -11,14 +11,17 @@ function isoIndia(date: Date): string {
 
 // GET /api/v1/cities — list active cities (movie-first entry point)
 catalog.get('/cities', async (c) => {
-  const db = c.env.DB;
+  const db = c.env?.DB;
   if (db) {
     try {
       const { results } = await db.prepare('SELECT * FROM cities WHERE is_active = 1 ORDER BY name').all();
-      return c.json({ data: results ?? [], source: db ? 'd1' : 'demo', lastUpdatedAt: new Date().toISOString() });
+      return c.json({ data: results ?? [], source: 'd1', lastUpdatedAt: new Date().toISOString() });
     } catch {
-      // Fall through to demo if D1 table doesn't exist yet (migrations not applied).
+      // Fall through to memory/demo if D1 table doesn't exist yet (migrations not applied).
     }
+  }
+  if (memoryIngestStore.cities.size > 0) {
+    return c.json({ data: Array.from(memoryIngestStore.cities.values()), source: 'live-memory', lastUpdatedAt: new Date().toISOString() });
   }
   return c.json({ data: [{ id: 'reg-kochi', name: 'Kochi', slug: 'kochi', state: 'Kerala', district: 'Ernakulam', lat: 9.9312, lng: 76.2673, isActive: true }], source: 'demo', lastUpdatedAt: new Date().toISOString() });
 });
@@ -80,8 +83,8 @@ catalog.get('/cities/:slug/movies/:movieSlug/theatres', async (c) => {
   if (db) {
     try {
       const { results } = await db.prepare(
-        `SELECT t.id, t.name, t.slug, t.address, t.lat, t.lng, t.rating, t.formats_json, t.sound_systems, t.source, t.data_quality, t.last_updated_at,
-                 s.id AS show_id, s.starts_at, s.language, s.format, s.screen, s.status, s.price_from_paise, s.available_seats, s.last_updated_at AS show_updated_at,
+        `SELECT t.id, t.name, t.slug, t.address, t.lat, t.lng, t.rating, t.formats_json, t.source, t.data_quality, t.last_updated_at,
+                 s.id AS show_id, s.starts_at, s.language, s.format, s.screen, s.status, s.last_updated_at AS show_updated_at,
                  p.id AS price_id, p.category, p.price_paise, p.total_paise, p.fetched_at
          FROM theatres t
          JOIN shows s ON s.theatre_id = t.id
@@ -89,6 +92,7 @@ catalog.get('/cities/:slug/movies/:movieSlug/theatres', async (c) => {
          LEFT JOIN show_prices p ON p.show_id = s.id
          JOIN cities ci ON ci.slug = ?
          WHERE m.slug = ?
+           AND t.region_id = ('reg-' || ci.slug)
            AND s.status != 'cancelled'
            AND datetime(s.starts_at) >= datetime(?, 'start of day')
            AND datetime(s.starts_at) < datetime(?, 'start of day', '+1 day')
@@ -155,9 +159,9 @@ catalog.get('/cities/:slug/movies/:movieSlug/theatres', async (c) => {
     }
   }
 
-  // Demo fallback.
-  const isKochi = slug === 'kochi' || slug === 'ernakulam';
-  const theatres = createDemoTheatres().filter((t) => isKochi || t.regionId === `reg-${slug}`);
+  // Demo fallback for all 14 Kerala districts.
+  const districtSlug = slug === 'kochi' ? 'ernakulam' : slug;
+  const theatres = createDistrictTheatres({ id: `reg-${districtSlug}`, state: 'Kerala', district: slug, city: slug, slug: districtSlug, lat: 9.9312, lng: 76.2673, isActive: true });
   const movie = demoMovies.find((m) => m.slug === movieSlug);
   if (!movie) {
     return c.json({ error: { code: 'NOT_FOUND', message: 'Movie not found' } }, 404);
