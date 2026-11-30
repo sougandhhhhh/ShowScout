@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ArrowRight, Bell, CalendarDays, Check, ChevronDown, Film, Heart, Info, LayoutGrid, List, Map, MapPin, Menu, Moon, Search, SlidersHorizontal, Sparkles, Star, Sun, X, Zap } from 'lucide-react';
 import './styles.css';
@@ -6,109 +6,852 @@ import './logo.css';
 import './pwa.js';
 import { Logo } from './Logo.jsx';
 import { toggleTheme, useTheme } from './theme.js';
-import { getCompare, getMovies, getTheatres } from './api.ts';
-import { rupees } from '@showscout/shared';
+import { createAlert, getCompare, getFormats, getMovies, getTheatres, importOperatorCsv, operatorLogin, operatorSignup, submitClaim } from './api.ts';
+import { minutesAgo, rupees } from '@showscout/shared';
 
 const PALETTE = { cyan: 'var(--teal)', pink: 'var(--accent)', magenta: 'var(--accent-text)', plum: 'var(--plum)', gray: 'var(--text-subtle)' };
 const districts = ['Alappuzha', 'Ernakulam', 'Idukki', 'Kannur', 'Kasaragod', 'Kollam', 'Kottayam', 'Kozhikode', 'Malappuram', 'Palakkad', 'Pathanamthitta', 'Thiruvananthapuram', 'Thrissur', 'Wayanad'];
-const movies = [
-  { id: 'rekhachithram', title: 'Rekhachithram', language: 'Malayalam', rating: '8.1', genre: 'Drama · Mystery', accent: PALETTE.cyan, icon: '◉' },
-  { id: 'bhoothaddam', title: 'Bhoothaddam Bhaskar Narayana', language: 'Malayalam', rating: '7.8', genre: 'Mystery · Thriller', accent: PALETTE.pink, icon: '✦' },
-  { id: 'last-voyage', title: 'The Last Voyage', language: 'English', rating: '8.4', genre: 'Adventure · Sci-fi', accent: PALETTE.magenta, icon: '◇' },
-  { id: 'vaazha', title: 'Vaazha', language: 'Malayalam', rating: '7.6', genre: 'Comedy · Drama', accent: PALETTE.plum, icon: '✺' },
-];
-const theatres = [
-  { id: 1, name: 'PVR Lulu Mall', area: 'Edappally · Kochi', distance: '4.2 km', eta: '18 min', rating: '4.5', formats: ['IMAX', 'Dolby Atmos'], price: 180, source: 'Operator', updated: '2 min ago', accent: PALETTE.cyan, shows: [{ time: '10:15 AM', price: 180, availability: 'Plenty' }, { time: '1:30 PM', price: 220, availability: 'Plenty' }, { time: '4:45 PM', price: 240, availability: 'Filling fast' }, { time: '8:00 PM', price: 280, availability: 'Almost full' }] },
-  { id: 2, name: 'Cinepolis Centre Square', area: 'MG Road · Kochi', distance: '2.8 km', eta: '12 min', rating: '4.3', formats: ['4DX', '2D'], price: 150, source: 'Operator', updated: '5 min ago', accent: PALETTE.magenta, shows: [{ time: '11:00 AM', price: 150, availability: 'Plenty' }, { time: '2:15 PM', price: 180, availability: 'Plenty' }, { time: '6:10 PM', price: 210, availability: 'Filling fast' }, { time: '9:30 PM', price: 240, availability: 'Almost full' }] },
-  { id: 3, name: 'Shenoys Theatre', area: 'M G Road · Kochi', distance: '3.1 km', eta: '14 min', rating: '4.2', formats: ['Laser projection', '2D'], price: 120, source: 'Community', updated: '11 min ago', accent: PALETTE.pink, shows: [{ time: '10:30 AM', price: 120, availability: 'Plenty' }, { time: '1:45 PM', price: 140, availability: 'Plenty' }, { time: '5:00 PM', price: 160, availability: 'Plenty' }, { time: '8:15 PM', price: 160, availability: 'Filling fast' }] },
-  { id: 4, name: 'Vanitha Vineetha', area: 'Palarivattom · Kochi', distance: '5.6 km', eta: '22 min', rating: '4.4', formats: ['Dolby Atmos', 'Recliner'], price: 200, source: 'Operator', updated: '8 min ago', accent: PALETTE.plum, shows: [{ time: '12:00 PM', price: 200, availability: 'Plenty' }, { time: '3:15 PM', price: 220, availability: 'Plenty' }, { time: '6:30 PM', price: 250, availability: 'Filling fast' }, { time: '9:45 PM', price: 250, availability: 'Filling fast' }] },
+
+const fallbackMovies = [
+  { id: 'mov-rekhachithram', slug: 'rekhachithram', title: 'Rekhachithram', language: 'Malayalam', rating: '8.1', genre: 'Drama · Mystery', accent: PALETTE.cyan, icon: '◉' },
+  { id: 'mov-bhoothaddam', slug: 'bhoothaddam-bhaskar-narayana', title: 'Bhoothaddam Bhaskar Narayana', language: 'Malayalam', rating: '7.8', genre: 'Mystery · Thriller', accent: PALETTE.pink, icon: '✦' },
+  { id: 'mov-last-voyage', slug: 'the-last-voyage', title: 'The Last Voyage', language: 'English', rating: '8.4', genre: 'Adventure · Sci-fi', accent: PALETTE.magenta, icon: '◇' },
+  { id: 'mov-vaazha', slug: 'vaazha', title: 'Vaazha', language: 'Malayalam', rating: '7.6', genre: 'Comedy · Drama', accent: PALETTE.plum, icon: '✺' },
 ];
 
-function Poster({ movie }) { return <div className="poster" style={{ '--poster': movie.accent }}>{movie.posterUrl && <img className="poster-image" src={movie.posterUrl} alt={`${movie.title} poster`} loading="lazy" onError={(event) => { event.currentTarget.style.display = 'none'; }} />}<span className="poster-icon">{movie.icon}</span><strong>{movie.title}</strong><small>{movie.genre}</small></div>; }
-function Freshness({ theatre }) { return <span className="freshness"><span className="live-dot"/> Data updated · {theatre.source}</span>; }
-function Availability({ value }) { const tone = value === 'Plenty' ? 'green' : value === 'Filling fast' ? 'cyan' : 'pink'; return <span className={`availability ${tone}`}><i/> {value}</span>; }
+const fallbackTheatres = [
+  { id: 'thr-1', name: 'PVR Lulu Mall', area: 'Edappally · Kochi', lat: 9.9312, lng: 76.2673, distance: '4.2 km', eta: '18 min', rating: '4.5', formats: ['Dolby Atmos', '2D'], price: 180, source: 'demo', updated: '4 min ago', verified: true, accent: PALETTE.cyan, shows: [{ id: 'show-0-0-0', time: '10:15 AM', price: 180, priceFromPaise: 18000, format: 'Dolby Atmos', language: 'Malayalam', availableSeats: 37, source: 'demo', availability: 'Plenty' }, { id: 'show-0-1-0', time: '1:15 PM', price: 190, priceFromPaise: 19000, format: 'Dolby Atmos', language: 'Malayalam', availableSeats: 37, source: 'demo', availability: 'Plenty' }, { id: 'show-0-2-0', time: '4:15 PM', price: 200, priceFromPaise: 20000, format: 'Dolby Atmos', language: 'Malayalam', availableSeats: 37, source: 'demo', availability: 'Plenty' }, { id: 'show-0-3-0', time: '7:15 PM', price: 210, priceFromPaise: 21000, format: 'Dolby Atmos', language: 'Malayalam', availableSeats: 37, source: 'demo', availability: 'Filling fast' }] },
+  { id: 'thr-2', name: 'Cinepolis Centre Square', area: 'MG Road · Kochi', lat: 9.9372, lng: 76.2723, distance: '2.8 km', eta: '12 min', rating: '4.3', formats: ['Laser projection', '2D'], price: 150, source: 'demo', updated: '4 min ago', verified: true, accent: PALETTE.magenta, shows: [{ id: 'show-1-0-0', time: '10:15 AM', price: 150, priceFromPaise: 15000, format: 'Laser projection', language: 'Malayalam', availableSeats: 50, source: 'demo', availability: 'Plenty' }, { id: 'show-1-1-0', time: '1:15 PM', price: 160, priceFromPaise: 16000, format: 'Laser projection', language: 'Malayalam', availableSeats: 50, source: 'demo', availability: 'Plenty' }, { id: 'show-1-2-0', time: '4:15 PM', price: 170, priceFromPaise: 17000, format: 'Laser projection', language: 'Malayalam', availableSeats: 50, source: 'demo', availability: 'Filling fast' }, { id: 'show-1-3-0', time: '7:15 PM', price: 180, priceFromPaise: 18000, format: 'Laser projection', language: 'Malayalam', availableSeats: 50, source: 'demo', availability: 'Almost full' }] },
+  { id: 'thr-3', name: 'Shenoys Theatre', area: 'MG Road · Kochi', lat: 9.9432, lng: 76.2773, distance: '3.1 km', eta: '14 min', rating: '4.2', formats: ['Laser projection', '2D'], price: 120, source: 'demo', updated: '4 min ago', verified: false, accent: PALETTE.pink, shows: [{ id: 'show-2-0-0', time: '10:15 AM', price: 120, priceFromPaise: 12000, format: 'Laser projection', language: 'Malayalam', availableSeats: 63, source: 'demo', availability: 'Plenty' }, { id: 'show-2-1-0', time: '1:15 PM', price: 130, priceFromPaise: 13000, format: 'Laser projection', language: 'Malayalam', availableSeats: 63, source: 'demo', availability: 'Plenty' }, { id: 'show-2-2-0', time: '4:15 PM', price: 140, priceFromPaise: 14000, format: 'Laser projection', language: 'Malayalam', availableSeats: 63, source: 'demo', availability: 'Plenty' }, { id: 'show-2-3-0', time: '7:15 PM', price: 150, priceFromPaise: 15000, format: 'Laser projection', language: 'Malayalam', availableSeats: 63, source: 'demo', availability: 'Filling fast' }] },
+  { id: 'thr-4', name: 'Vanitha Vineetha', area: 'Edappally · Kochi', lat: 9.9492, lng: 76.2823, distance: '5.6 km', eta: '22 min', rating: '4.4', formats: ['Dolby Atmos', '2D'], price: 200, source: 'demo', updated: '4 min ago', verified: true, accent: PALETTE.plum, shows: [{ id: 'show-3-0-0', time: '10:15 AM', price: 200, priceFromPaise: 20000, format: 'Dolby Atmos', language: 'Malayalam', availableSeats: 76, source: 'demo', availability: 'Plenty' }, { id: 'show-3-1-0', time: '1:15 PM', price: 210, priceFromPaise: 21000, format: 'Dolby Atmos', language: 'Malayalam', availableSeats: 76, source: 'demo', availability: 'Plenty' }, { id: 'show-3-2-0', time: '4:15 PM', price: 220, priceFromPaise: 22000, format: 'Dolby Atmos', language: 'Malayalam', availableSeats: 76, source: 'demo', availability: 'Filling fast' }, { id: 'show-3-3-0', time: '7:15 PM', price: 230, priceFromPaise: 23000, format: 'Dolby Atmos', language: 'Malayalam', availableSeats: 76, source: 'demo', availability: 'Filling fast' }] },
+];
+
+function buildDateOptions() {
+  const now = new Date();
+  const isoFmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' });
+  const dayNumFmt = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit' });
+  const labelFmt = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'short', day: 'numeric', month: 'short' });
+  return Array.from({ length: 5 }, (_, offset) => {
+    const d = new Date(now.getTime() + offset * 86_400_000);
+    return {
+      iso: isoFmt.format(d),
+      dayNum: dayNumFmt.format(d),
+      label: offset === 0 ? 'Today' : offset === 1 ? 'Tomorrow' : labelFmt.format(d),
+      fullLabel: labelFmt.format(d),
+    };
+  });
+}
+
+function formatShowTime(iso) {
+  try {
+    return new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(iso)).toUpperCase();
+  } catch {
+    return iso;
+  }
+}
+
+function mapStatusToAvailability(status) {
+  if (status === 'fast_filling') return 'Filling fast';
+  if (status === 'sold_out' || status === 'cancelled') return 'Almost full';
+  return 'Plenty';
+}
+
+function approxDistanceKm(lat1, lng1, lat2, lng2) {
+  const dLat = (lat2 - lat1) * 111;
+  const dLng = (lng2 - lng1) * 109;
+  return Math.max(0.4, Math.hypot(dLat, dLng));
+}
+
+function adaptApiTheatre(theatre, index, region) {
+  const accentList = [PALETTE.cyan, PALETTE.magenta, PALETTE.pink, PALETTE.plum];
+  const distKm = region ? approxDistanceKm(region.lat, region.lng, theatre.lat, theatre.lng) : 2.5 + index * 0.9;
+  const shows = (theatre.shows ?? []).map((show) => ({
+    id: show.id,
+    time: formatShowTime(show.startsAt),
+    price: Math.round((show.priceFromPaise ?? 0) / 100),
+    priceFromPaise: show.priceFromPaise,
+    format: show.format,
+    language: show.language,
+    availableSeats: show.availableSeats,
+    source: show.source,
+    dataQuality: show.dataQuality,
+    availability: mapStatusToAvailability(show.status),
+  }));
+  const minPrice = shows.length ? Math.min(...shows.map((s) => s.price)) : null;
+  return {
+    id: theatre.id,
+    name: theatre.name,
+    area: theatre.address,
+    lat: theatre.lat,
+    lng: theatre.lng,
+    distance: `${distKm.toFixed(1)} km`,
+    distanceKm: distKm,
+    eta: `${Math.max(5, Math.round(distKm * 3.5))} min`,
+    rating: theatre.rating ? theatre.rating.toFixed(1) : '—',
+    formats: theatre.formats?.length ? theatre.formats : ['2D'],
+    price: minPrice,
+    source: theatre.source === 'operator' || theatre.source === 'operator_csv' ? 'Operator' : theatre.source === 'openstreetmap' ? 'OpenStreetMap' : 'Demo',
+    updated: minutesAgo(theatre.lastUpdatedAt),
+    verified: Boolean(theatre.verified),
+    accent: accentList[index % accentList.length],
+    shows,
+  };
+}
+
+function Poster({ movie }) {
+  const [imgFailed, setImgFailed] = useState(false);
+  const showImage = Boolean(movie.posterUrl && !imgFailed);
+  return (
+    <div className="poster" style={{ '--poster': movie.accent }}>
+      {showImage ? (
+        <img className="poster-image" src={movie.posterUrl} alt={`${movie.title} poster`} loading="lazy" onError={() => setImgFailed(true)} />
+      ) : (
+        <>
+          <span className="poster-icon">{movie.icon}</span>
+          <strong>{movie.title}</strong>
+          <small>{movie.genre}</small>
+        </>
+      )}
+    </div>
+  );
+}
+
+function Freshness({ theatre }) {
+  return <span className="freshness"><span className="live-dot" /> {theatre.updated} · {theatre.source}</span>;
+}
+
+function Availability({ value }) {
+  const tone = value === 'Plenty' ? 'green' : value === 'Filling fast' ? 'cyan' : 'pink';
+  return <span className={`availability ${tone}`}><i /> {value}</span>;
+}
 
 function ThemeControl({ resolved }) {
-  useEffect(() => { const onKey = (event) => { const target = event.target; const typing = target instanceof HTMLElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName); if (!typing && event.shiftKey && event.key.toLowerCase() === 'd') { event.preventDefault(); toggleTheme(); } }; window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey); }, []);
+  useEffect(() => {
+    const onKey = (event) => {
+      const target = event.target;
+      const typing = target instanceof HTMLElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);
+      if (!typing && event.shiftKey && event.key.toLowerCase() === 'd') {
+        event.preventDefault();
+        toggleTheme();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
   const label = resolved === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
-  return <div className="theme-control"><button className="icon-button" onClick={toggleTheme} aria-label={label} aria-pressed={resolved === 'dark'} title={`${label} · Shift+D`}>{resolved === 'dark' ? <Sun size={17}/> : <Moon size={17}/>}</button><span className="theme-live" aria-live="polite">{resolved} theme active</span></div>;
+  return (
+    <div className="theme-control">
+      <button className="icon-button" onClick={toggleTheme} aria-label={label} aria-pressed={resolved === 'dark'} title={`${label} · Shift+D`}>
+        {resolved === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
+      </button>
+      <span className="theme-live" aria-live="polite">{resolved} theme active</span>
+    </div>
+  );
 }
 
 function CitySelector({ city, onChange }) {
   const [open, setOpen] = useState(false);
-  const selectorRef = React.useRef(null);
-  useEffect(() => { const close = (event) => { if (!selectorRef.current?.contains(event.target)) setOpen(false); }; document.addEventListener('click', close); return () => document.removeEventListener('click', close); }, []);
-  useEffect(() => { const onKey = (event) => { if (event.key === 'Escape') setOpen(false); }; window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey); }, []);
-  return <div className="city-selector" ref={selectorRef}><button className="text-control" onClick={() => setOpen((value) => !value)} aria-haspopup="listbox" aria-expanded={open}>{city} <ChevronDown size={14}/></button>{open && <div className="city-menu" role="listbox" aria-label="Choose a Kerala district">{districts.map((district) => <button key={district} role="option" aria-selected={city === district} onClick={() => { onChange(district); setOpen(false); }}>{district}{city === district && <Check size={14}/>}</button>)}</div>}</div>;
+  const selectorRef = useRef(null);
+  useEffect(() => {
+    const close = (event) => { if (!selectorRef.current?.contains(event.target)) setOpen(false); };
+    document.addEventListener('click', close);
+    return () => document.removeEventListener('click', close);
+  }, []);
+  useEffect(() => {
+    const onKey = (event) => {
+      if (!open) return;
+      if (event.key === 'Escape') { setOpen(false); return; }
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        const idx = districts.indexOf(city);
+        const nextIdx = event.key === 'ArrowDown' ? (idx + 1) % districts.length : (idx - 1 + districts.length) % districts.length;
+        onChange(districts[nextIdx]);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, city, onChange]);
+  return (
+    <div className="city-selector" ref={selectorRef}>
+      <button className="text-control" onClick={() => setOpen((value) => !value)} aria-haspopup="listbox" aria-expanded={open}>
+        {city === 'Ernakulam' ? 'Ernakulam (Kochi)' : city} <ChevronDown size={14} />
+      </button>
+      {open && (
+        <div className="city-menu" role="listbox" aria-label="Choose a Kerala district">
+          {districts.map((district) => (
+            <button key={district} role="option" aria-selected={city === district} onClick={() => { onChange(district); setOpen(false); }}>
+              {district === 'Ernakulam' ? 'Ernakulam (Kochi)' : district}
+              {city === district && <Check size={14} />}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
 }
 
-function NotFoundPage({ navigate }) { return <div className="app"><main className="simple-page"><span className="eyebrow">SHOWSCOUT / 404</span><h1>That screen is off the map.</h1><p className="simple-lede">The page you requested does not exist. Return to discovery and compare your next movie night.</p><button className="primary-button" onClick={() => navigate('/')}>Back to discovery <ArrowRight size={15}/></button></main></div>; }
+function SiteHeader({ path, navigate, city, onCityChange, resolved, mobileMenu, setMobileMenu }) {
+  return (
+    <header className="topbar">
+      <a href="/" className="brand" onClick={(e) => { e.preventDefault(); navigate('/'); }}><Logo /></a>
+      <nav aria-label="Primary" className={mobileMenu ? 'open' : ''}>
+        <button className={path === '/' ? 'nav-active' : ''} onClick={() => navigate('/')}>Discover</button>
+        <button className={path === '/movies' ? 'nav-active' : ''} onClick={() => navigate('/movies')}>Movies</button>
+        <button className={path === '/theatres' ? 'nav-active' : ''} onClick={() => navigate('/theatres')}>Theatres</button>
+        <button className={path === '/formats' ? 'nav-active' : ''} onClick={() => navigate('/formats')}>Formats</button>
+        <button className={path === '/portal' || path === '/for-theatres' ? 'nav-active' : ''} onClick={() => navigate('/portal')}>Portal</button>
+      </nav>
+      <div className="header-actions">
+        {onCityChange && <CitySelector city={city} onChange={onCityChange} />}
+        <ThemeControl resolved={resolved} />
+        <button className="avatar" onClick={() => navigate('/alerts')} aria-label="Alerts">KS</button>
+        <button className="menu-button" onClick={() => setMobileMenu(!mobileMenu)} aria-label="Toggle navigation menu" aria-expanded={mobileMenu}>
+          {mobileMenu ? <X size={20} /> : <Menu size={20} />}
+        </button>
+      </div>
+    </header>
+  );
+}
+
+function NotFoundPage({ navigate }) {
+  return (
+    <div className="app">
+      <main className="simple-page">
+        <span className="eyebrow">SHOWSCOUT / 404</span>
+        <h1>That screen is off the map.</h1>
+        <p className="simple-lede">The page you requested does not exist. Return to discovery and compare your next movie night.</p>
+        <button className="primary-button" onClick={() => navigate('/')}>Back to discovery <ArrowRight size={15} /></button>
+      </main>
+    </div>
+  );
+}
 
 function App() {
+  const dateOptions = useMemo(() => buildDateOptions(), []);
   const [path, setPath] = useState(window.location.pathname);
   const [query, setQuery] = useState('');
   const [submittedQuery, setSubmittedQuery] = useState('');
-  const [activeMovie, setActiveMovie] = useState(movies[0]);
+  const [activeMovie, setActiveMovie] = useState(fallbackMovies[0]);
   const [view, setView] = useState('cards');
   const [sort, setSort] = useState('Best value');
-  const [date, setDate] = useState('Today');
+  const [dateIso, setDateIso] = useState(dateOptions[0].iso);
   const [format, setFormat] = useState('Any format');
   const [verifiedOnly, setVerifiedOnly] = useState(false);
   const [availableOnly, setAvailableOnly] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
-  const [city, setCity] = useState('Kochi');
-  const { mode, resolved } = useTheme();
+  const [city, setCity] = useState('Ernakulam');
+  const { resolved } = useTheme();
   const [liked, setLiked] = useState(new Set());
   const [selected, setSelected] = useState(null);
   const [toast, setToast] = useState('');
-  const [dataState, setDataState] = useState({ status: 'loading', quality: 'demo' });
-  const [displayMovies, setDisplayMovies] = useState(movies);
+  const [dataState, setDataState] = useState({ status: 'loading', quality: 'demo', source: 'demo' });
+  const [displayMovies, setDisplayMovies] = useState(fallbackMovies);
+  const [apiTheatres, setApiTheatres] = useState(fallbackTheatres);
 
-  useEffect(() => { const handler = () => setPath(window.location.pathname); window.addEventListener('popstate', handler); return () => window.removeEventListener('popstate', handler); }, []);
-  useEffect(() => { let active = true; getMovies().then((response) => { if (!active || !response.data.length) return; const liveMovies = response.data.map((movie, index) => ({ ...movie, language: movie.languages[0] ?? 'Not provided', rating: '—', genre: movie.genres.join(' · ') || 'Now showing', accent: [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum][index % 4], icon: ['◉', '✦', '◇', '✺'][index % 4] })); setDisplayMovies(liveMovies); setActiveMovie(liveMovies[0]); setDataState({ status: 'ready', quality: response.meta?.dataQuality ?? 'unknown' }); }).catch(() => { if (active) setDataState({ status: 'offline', quality: 'demo' }); }); return () => { active = false; }; }, []);
-  useEffect(() => { let active = true; getCompare({ movie: activeMovie.id, region: city.toLowerCase(), sort: sort === 'Lowest price' ? 'lowest_price' : sort === 'Nearest' ? 'nearest' : 'best_value' }).then((response) => { if (active) setDataState({ status: 'ready', quality: response.meta?.dataQuality ?? 'unknown' }); }).catch(() => { if (active) setDataState({ status: 'offline', quality: 'demo' }); }); return () => { active = false; }; }, [activeMovie.id, city, sort]);
-  useEffect(() => { const match = displayMovies.find((movie) => movie.title.toLowerCase().includes(submittedQuery.toLowerCase())); if (submittedQuery && match) setActiveMovie(match); }, [submittedQuery, displayMovies]);
+  useEffect(() => {
+    const handler = () => setPath(window.location.pathname);
+    window.addEventListener('popstate', handler);
+    return () => window.removeEventListener('popstate', handler);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    getMovies().then((response) => {
+      if (!active || !response.data.length) return;
+      const liveMovies = response.data.map((movie, index) => ({
+        ...movie,
+        language: movie.languages[0] ?? 'Not provided',
+        rating: movie.voteAverage ? movie.voteAverage.toFixed(1) : '—',
+        genre: movie.genres.join(' · ') || 'Now showing',
+        accent: [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum][index % 4],
+        icon: ['◉', '✦', '◇', '✺'][index % 4],
+      }));
+      setDisplayMovies(liveMovies);
+      setActiveMovie((current) => liveMovies.find((m) => m.id === current.id || m.slug === current.slug) ?? liveMovies[0]);
+    }).catch(() => {});
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    const sortParam = sort === 'Lowest price' ? 'lowest_price' : sort === 'Nearest' ? 'nearest' : 'best_value';
+    getCompare({ movie: activeMovie.slug || activeMovie.id, region: city.toLowerCase(), date: dateIso, sort: sortParam })
+      .then((response) => {
+        if (!active) return;
+        const adapted = response.data.theatres.map((theatre, index) => adaptApiTheatre(theatre, index, response.data.region));
+        setApiTheatres(adapted);
+        setDataState({ status: 'ready', quality: response.meta?.dataQuality ?? 'demo', source: response.meta?.source ?? 'demo' });
+      })
+      .catch(() => {
+        if (!active) return;
+        setApiTheatres(city === 'Ernakulam' ? fallbackTheatres : []);
+        setDataState({ status: 'offline', quality: 'demo', source: 'offline' });
+      });
+    return () => { active = false; };
+  }, [activeMovie.id, activeMovie.slug, city, dateIso, sort]);
+
+  useEffect(() => {
+    const match = displayMovies.find((movie) => movie.title.toLowerCase().includes(submittedQuery.toLowerCase()));
+    if (submittedQuery && match) setActiveMovie(match);
+  }, [submittedQuery, displayMovies]);
+
   const knownPaths = ['/', '/movies', '/theatres', '/formats', '/about', '/privacy', '/terms', '/data-transparency', '/for-theatres', '/portal', '/alerts'];
-  function navigate(url) { window.history.pushState({}, '', url); setPath(url); setMobileMenu(false); window.scrollTo({ top: 0, behavior: 'smooth' }); }
-  function notify(message) { setToast(message); window.clearTimeout(window.__showScoutToast); window.__showScoutToast = window.setTimeout(() => setToast(''), 2200); }
-  function toggleLike(id) { setLiked((current) => { const next = new Set(current); next.has(id) ? next.delete(id) : next.add(id); return next; }); }
-  const filtered = useMemo(() => (city === 'Kochi' ? theatres : []).filter((theatre) => (!submittedQuery || `${theatre.name} ${theatre.area}`.toLowerCase().includes(submittedQuery.toLowerCase())) && (format === 'Any format' || theatre.formats.includes(format)) && (!verifiedOnly || theatre.source === 'Operator') && (!availableOnly || theatre.shows.some((show) => show.availability !== 'Almost full'))).sort((a, b) => sort === 'Lowest price' ? a.price - b.price : sort === 'Nearest' ? Number.parseFloat(a.distance) - Number.parseFloat(b.distance) : 0), [city, submittedQuery, format, verifiedOnly, availableOnly, sort]);
+  function navigate(url) {
+    window.history.pushState({}, '', url);
+    setPath(url);
+    setMobileMenu(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function notify(message) {
+    setToast(message);
+    window.clearTimeout(window.__showScoutToast);
+    window.__showScoutToast = window.setTimeout(() => setToast(''), 2600);
+  }
+  function toggleLike(id) {
+    setLiked((current) => {
+      const next = new Set(current);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
+  }
 
-  if (!knownPaths.includes(path)) return <NotFoundPage navigate={navigate}/>;
-  if (path === '/movies') return <MoviesPage navigate={navigate} theme={resolved}/>;
-  if (path === '/theatres') return <TheatresPage navigate={navigate} theme={resolved} city={city}/>;
-  if (path === '/formats' || path === '/about' || path === '/privacy' || path === '/terms' || path === '/data-transparency' || path === '/for-theatres' || path === '/portal' || path === '/alerts') return <SimplePage path={path} navigate={navigate} theme={resolved}/>;
+  const activeDateObj = dateOptions.find((d) => d.iso === dateIso) ?? dateOptions[0];
 
-  return <div className="app">
-    <header className="topbar"><Logo/><nav className={mobileMenu ? 'open' : ''}><button className="nav-active" onClick={() => navigate('/')}>Discover</button><button onClick={() => navigate('/movies')}>Movies</button><button onClick={() => navigate('/theatres')}>Theatres</button><button onClick={() => navigate('/formats')}>Formats</button></nav><div className="header-actions"><CitySelector city={city} onChange={(nextCity) => { setCity(nextCity); notify(`${nextCity} selected`); }}/><ThemeControl mode={mode} resolved={resolved}/><button className="avatar" onClick={() => navigate('/alerts')}>KS</button><button className="menu-button" onClick={() => setMobileMenu(!mobileMenu)} aria-label="Open menu"><Menu size={20}/></button></div></header>
-    <main><div className="region-status" role="status">{city === 'Kochi' ? 'Showing available comparison data for Kochi.' : `No live showtime feed is connected for ${city} yet. Demo theatre data is available for Kochi only.`}</div>
-      <section className="hero"><div className="hero-copy"><div className="eyebrow"><span className="eyebrow-dot"/> {dataState.status === 'offline' ? 'DEMO DATA · OFFLINE FALLBACK' : 'DEMO DATA'}</div><h1>Find the<br/><em>right screen.</em></h1><p>One movie. Every theatre. Every price. Compare your options and make movie night count.</p><form className="search-form" onSubmit={(event) => { event.preventDefault(); setSubmittedQuery(query); notify(query ? `Showing results for “${query}”` : `Showing every theatre near ${city}`); }}><Search size={19}/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search a movie, theatre or area..." aria-label="Search a movie, theatre or area"/><button type="submit" aria-label="Search"><ArrowRight size={18}/></button></form><div className="hero-actions"><button onClick={() => { setAvailableOnly(true); document.querySelector('.compare-section')?.scrollIntoView({ behavior: 'smooth' }); notify('Showing seats available tonight'); }}><Zap size={14}/> Cheapest tonight</button><button onClick={() => navigate('/alerts')}><Bell size={14}/> Get an alert</button></div></div><div className="hero-visual"><div className="visual-orbit orbit-a"/><div className="visual-orbit orbit-b"/><div className="visual-card"><span>SHOWSCOUT / 01</span><strong>YOUR<br/><em>MOVIE<br/>NIGHT</em></strong><div><small>{city.toUpperCase()} · 18 NOV</small><small>COMPARE / CHOOSE / GO</small></div></div><div className="visual-chip chip-a"><Check size={13}/> Best value found</div><div className="visual-chip chip-b"><Star size={13}/> 4.5 nearby</div></div></section>
-      <section className="section"><div className="section-head"><div><span className="eyebrow">CURATED FOR YOU</span><h2>What are you watching?</h2></div><button className="link-button" onClick={() => navigate('/movies')}>See all movies <ArrowRight size={15}/></button></div><div className="movie-rail">{displayMovies.map((movie) => <button className={`movie-card ${activeMovie.id === movie.id ? 'selected' : ''}`} key={movie.id} onClick={() => { setActiveMovie(movie); notify(`${movie.title} selected`); }}><Poster movie={movie}/><div className="movie-info"><b>{movie.title}</b><span>{movie.language}<span className="rating"><Star size={11} fill="currentColor"/> {movie.rating}</span></span></div></button>)}</div></section>
-      <section className="compare-section"><div className="section-head compare-head"><div><span className="eyebrow"><span className="eyebrow-dot"/> LIVE COMPARISON</span><h2>Showing near Kochi</h2><p>{activeMovie.title} <span>·</span> {date}, 18 Nov</p></div><div className="view-switcher"><button className={view === 'cards' ? 'active' : ''} onClick={() => setView('cards')}><LayoutGrid size={15}/> Cards</button><button className={view === 'list' ? 'active' : ''} onClick={() => setView('list')}><List size={15}/> List</button><button className={view === 'map' ? 'active' : ''} onClick={() => setView('map')}><Map size={15}/> Map</button></div></div><div className="date-strip">{['Today', 'Tomorrow', 'Thu, 20 Nov', 'Fri, 21 Nov', 'Sat, 22 Nov'].map((item) => <button className={date === item ? 'active' : ''} key={item} onClick={() => { setDate(item); notify(`Showing ${item.toLowerCase()}`); }}><b>{item === 'Today' ? '18' : item === 'Tomorrow' ? '19' : item.slice(-2)}</b><span>{item}</span></button>)}</div><div className="filter-bar"><div className="filter-scroll"><button className={filtersOpen ? 'active-filter' : ''} onClick={() => setFiltersOpen(!filtersOpen)}><SlidersHorizontal size={15}/> Filters</button><select value={format} onChange={(event) => setFormat(event.target.value)} aria-label="Filter by format"><option>Any format</option><option>IMAX</option><option>Dolby Atmos</option><option>4DX</option><option>2D</option></select><button className={availableOnly ? 'active-filter' : ''} onClick={() => setAvailableOnly(!availableOnly)}><Check size={14}/> Available seats</button><button className={verifiedOnly ? 'active-filter' : ''} onClick={() => setVerifiedOnly(!verifiedOnly)}><Sparkles size={14}/> Verified only</button></div><label className="sort-control">Sort by <select value={sort} onChange={(event) => setSort(event.target.value)}><option>Best value</option><option>Lowest price</option><option>Nearest</option></select></label></div>{filtersOpen && <div className="filter-panel"><div><b>Quick filters</b><p>Use the controls above to narrow this comparison.</p></div><button onClick={() => { setFormat('Any format'); setAvailableOnly(false); setVerifiedOnly(false); notify('Filters cleared'); }}>Clear filters</button><button className="primary-button" onClick={() => setFiltersOpen(false)}>Done</button></div>}{view === 'map' ? <MapView theatres={filtered} onSelect={(theatre) => setSelected({ theatre, show: theatre.shows[0] })}/> : <div className={`theatre-list ${view === 'list' ? 'list-view' : ''}`}>{filtered.map((theatre) => <TheatreCard key={theatre.id} theatre={theatre} liked={liked.has(theatre.id)} onLike={() => toggleLike(theatre.id)} onSelect={(show) => setSelected({ theatre, show })}/>)}</div>}{filtered.length === 0 && <div className="empty-state"><Search size={22}/><h3>No theatres match those filters</h3><p>Try clearing a filter or searching another area.</p><button className="primary-button" onClick={() => { setFormat('Any format'); setAvailableOnly(false); setVerifiedOnly(false); setSubmittedQuery(''); }}>Clear all filters</button></div>}<div className="transparency-bar"><Info size={16}/><span>Every result carries its source and freshness. Demo inventory is clearly marked.</span><button onClick={() => navigate('/data-transparency')}>How it works <ArrowRight size={14}/></button></div></section>
-    </main><footer><Logo/><span>Better movie nights in Kerala.</span><div><button onClick={() => navigate('/about')}>About</button><button onClick={() => navigate('/for-theatres')}>For theatres</button><button onClick={() => navigate('/privacy')}>Privacy</button></div></footer>{selected && <ShowDrawer selected={selected} onClose={() => setSelected(null)} onNotify={notify}/>} {toast && <div className="toast" role="status"><Check size={15}/> {toast}</div>}
-  </div>;
+  const filtered = useMemo(() => {
+    return apiTheatres
+      .filter((theatre) =>
+        (!submittedQuery || `${theatre.name} ${theatre.area}`.toLowerCase().includes(submittedQuery.toLowerCase())) &&
+        (format === 'Any format' || theatre.formats.includes(format) || theatre.shows.some((s) => s.format === format)) &&
+        (!verifiedOnly || theatre.verified) &&
+        (!availableOnly || theatre.shows.some((show) => show.availability !== 'Almost full'))
+      )
+      .sort((a, b) => {
+        if (sort === 'Lowest price') return (a.price ?? Number.POSITIVE_INFINITY) - (b.price ?? Number.POSITIVE_INFINITY);
+        if (sort === 'Nearest') return (a.distanceKm ?? Number.parseFloat(a.distance)) - (b.distanceKm ?? Number.parseFloat(b.distance));
+        return 0;
+      });
+  }, [apiTheatres, submittedQuery, format, verifiedOnly, availableOnly, sort]);
+
+  if (!knownPaths.includes(path)) return <NotFoundPage navigate={navigate} />;
+  if (path === '/movies') return <MoviesPage navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} onSelectMovie={(movie) => { setActiveMovie(movie); navigate('/'); notify(`${movie.title} selected`); }} />;
+  if (path === '/theatres') return <TheatresPage navigate={navigate} theme={resolved} city={city} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />;
+  if (path === '/alerts') return <AlertsPage navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} theatres={apiTheatres} notify={notify} toast={toast} />;
+  if (path === '/formats') return <FormatsPage navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />;
+  if (path === '/for-theatres' || path === '/portal') return <PortalPage navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} notify={notify} toast={toast} />;
+  if (path !== '/') return <SimplePage path={path} navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />;
+
+  const cityDisplay = city === 'Ernakulam' ? 'Ernakulam (Kochi)' : city;
+  const qualityBadge = dataState.status === 'offline' ? 'DEMO DATA · OFFLINE FALLBACK' : dataState.quality === 'operator_reported' ? 'OPERATOR REPORTED + DEMO' : dataState.quality === 'directory' ? 'OPENSTREETMAP DIRECTORY' : 'DEMO DATA';
+
+  return (
+    <div className="app">
+      <SiteHeader path={path} navigate={navigate} city={city} onCityChange={(nextCity) => { setCity(nextCity); notify(`${nextCity} selected`); }} resolved={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
+      <main>
+        <div className="region-status" role="status">
+          <div className="region-status-row">
+            <span>{city === 'Ernakulam' ? 'Showing comparison data for Ernakulam (Kochi).' : `Showing OpenStreetMap cinema directory for ${city}. Live showtimes appear when operators publish feeds.`}</span>
+            <span className="mobile-city-inline"><CitySelector city={city} onChange={(nextCity) => { setCity(nextCity); notify(`${nextCity} selected`); }} /></span>
+          </div>
+        </div>
+        <section className="hero">
+          <div className="hero-copy">
+            <div className="eyebrow"><span className="eyebrow-dot" /> {qualityBadge}</div>
+            <h1>Find the<br /><em>right screen.</em></h1>
+            <p>One movie. Every theatre. Every price. Compare your options and make movie night count.</p>
+            <form className="search-form" onSubmit={(event) => { event.preventDefault(); setSubmittedQuery(query); notify(query ? `Showing results for “${query}”` : `Showing every theatre near ${cityDisplay}`); }}>
+              <Search size={19} />
+              <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search a movie, theatre or area..." aria-label="Search a movie, theatre or area" />
+              <button type="submit" aria-label="Search"><ArrowRight size={18} /></button>
+            </form>
+            <div className="hero-actions">
+              <button onClick={() => { setSort('Lowest price'); setAvailableOnly(true); document.querySelector('.compare-section')?.scrollIntoView({ behavior: 'smooth' }); notify('Sorted by cheapest seats available'); }}><Zap size={14} /> Cheapest tonight</button>
+              <button onClick={() => navigate('/alerts')}><Bell size={14} /> Get an alert</button>
+            </div>
+          </div>
+          <div className="hero-visual">
+            <div className="visual-orbit orbit-a" />
+            <div className="visual-orbit orbit-b" />
+            <div className="visual-card">
+              <span>SHOWSCOUT / 01</span>
+              <strong>YOUR<br /><em>MOVIE<br />NIGHT</em></strong>
+              <div><small>{city.toUpperCase()} · {dateOptions[0].fullLabel.toUpperCase()}</small><small>COMPARE / CHOOSE / GO</small></div>
+            </div>
+            <div className="visual-chip chip-a"><Check size={13} /> Best value found</div>
+            <div className="visual-chip chip-b"><Star size={13} /> 4.5 nearby</div>
+          </div>
+        </section>
+
+        <section className="section">
+          <div className="section-head">
+            <div><span className="eyebrow">CURATED FOR YOU</span><h2>What are you watching?</h2></div>
+            <button className="link-button" onClick={() => navigate('/movies')}>See all movies <ArrowRight size={15} /></button>
+          </div>
+          <div className="movie-rail">
+            {displayMovies.slice(0, 4).map((movie) => (
+              <button className={`movie-card ${activeMovie.id === movie.id ? 'selected' : ''}`} key={movie.id} onClick={() => { setActiveMovie(movie); notify(`${movie.title} selected`); }}>
+                <Poster movie={movie} />
+                <div className="movie-info">
+                  <b>{movie.title}</b>
+                  <span>{movie.language}<span className="rating"><Star size={11} fill="currentColor" /> {movie.rating}</span></span>
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className="compare-section">
+          <div className="section-head compare-head">
+            <div>
+              <span className="eyebrow"><span className="eyebrow-dot" /> LIVE COMPARISON</span>
+              <h2>Showing near {cityDisplay}</h2>
+              <p>{activeMovie.title} <span>·</span> {activeDateObj.label}, {activeDateObj.fullLabel}</p>
+            </div>
+            <div className="view-switcher">
+              <button className={view === 'cards' ? 'active' : ''} onClick={() => setView('cards')}><LayoutGrid size={15} /> Cards</button>
+              <button className={view === 'list' ? 'active' : ''} onClick={() => setView('list')}><List size={15} /> List</button>
+              <button className={view === 'map' ? 'active' : ''} onClick={() => setView('map')}><Map size={15} /> Map</button>
+            </div>
+          </div>
+
+          <div className="date-strip">
+            {dateOptions.map((item) => (
+              <button className={dateIso === item.iso ? 'active' : ''} key={item.iso} onClick={() => { setDateIso(item.iso); notify(`Showing ${item.label.toLowerCase()}`); }}>
+                <b>{item.dayNum}</b><span>{item.label}</span>
+              </button>
+            ))}
+          </div>
+
+          <div className="filter-bar">
+            <div className="filter-scroll">
+              <button className={filtersOpen ? 'active-filter' : ''} onClick={() => setFiltersOpen(!filtersOpen)}><SlidersHorizontal size={15} /> Filters</button>
+              <select value={format} onChange={(event) => setFormat(event.target.value)} aria-label="Filter by format">
+                <option>Any format</option><option>IMAX</option><option>Dolby Atmos</option><option>Laser projection</option><option>4DX</option><option>2D</option>
+              </select>
+              <button className={availableOnly ? 'active-filter' : ''} onClick={() => setAvailableOnly(!availableOnly)}><Check size={14} /> Available seats</button>
+              <button className={verifiedOnly ? 'active-filter' : ''} onClick={() => setVerifiedOnly(!verifiedOnly)}><Sparkles size={14} /> Verified only</button>
+            </div>
+            <label className="sort-control">Sort by <select value={sort} onChange={(event) => setSort(event.target.value)}><option>Best value</option><option>Lowest price</option><option>Nearest</option></select></label>
+          </div>
+
+          {filtersOpen && (
+            <div className="filter-panel">
+              <div><b>Quick filters</b><p>Use the controls above to narrow this comparison.</p></div>
+              <button onClick={() => { setFormat('Any format'); setAvailableOnly(false); setVerifiedOnly(false); notify('Filters cleared'); }}>Clear filters</button>
+              <button className="primary-button" onClick={() => setFiltersOpen(false)}>Done</button>
+            </div>
+          )}
+
+          {view === 'map' ? (
+            <MapView theatres={filtered} city={cityDisplay} onSelect={(theatre) => setSelected({ theatre, show: theatre.shows[0] ?? { time: 'Directory only', price: null, source: theatre.source, availability: 'Plenty' } })} />
+          ) : (
+            <div className={`theatre-list ${view === 'list' ? 'list-view' : ''}`}>
+              {filtered.map((theatre) => (
+                <TheatreCard key={theatre.id} theatre={theatre} liked={liked.has(theatre.id)} onLike={() => toggleLike(theatre.id)} onSelect={(show) => setSelected({ theatre, show })} />
+              ))}
+            </div>
+          )}
+
+          {filtered.length === 0 && (
+            <div className="empty-state">
+              <Search size={22} />
+              <h3>No theatres match those filters</h3>
+              <p>Try clearing a filter or switching districts.</p>
+              <button className="primary-button" onClick={() => { setFormat('Any format'); setAvailableOnly(false); setVerifiedOnly(false); setSubmittedQuery(''); }}>Clear all filters</button>
+            </div>
+          )}
+
+          <div className="transparency-bar">
+            <Info size={16} />
+            <span>Every result carries its source and freshness. Demo inventory is clearly marked.</span>
+            <button onClick={() => navigate('/data-transparency')}>How it works <ArrowRight size={14} /></button>
+          </div>
+        </section>
+      </main>
+      <footer>
+        <Logo /><span>Better movie nights in Kerala.</span>
+        <div>
+          <button onClick={() => navigate('/about')}>About</button>
+          <button onClick={() => navigate('/for-theatres')}>For theatres</button>
+          <button onClick={() => navigate('/privacy')}>Privacy</button>
+        </div>
+      </footer>
+      {selected && <ShowDrawer selected={selected} onClose={() => setSelected(null)} onNotify={notify} />}
+      {toast && <div className="toast" role="status"><Check size={15} /> {toast}</div>}
+    </div>
+  );
 }
 
-function TheatreCard({ theatre, liked, onLike, onSelect }) { return <article className="theatre-card"><div className="theatre-header"><div className="theatre-mark" style={{ '--mark': theatre.accent }}><Film size={18}/></div><div className="theatre-info"><div className="name-row"><h3>{theatre.name}</h3>{theatre.source === 'Operator' && <span className="verified"><Check size={11}/> Verified</span>}</div><p><MapPin size={13}/> {theatre.area} <span>·</span> {theatre.distance} <span>·</span> {theatre.eta}</p><div className="format-tags">{theatre.formats.map((format) => <span key={format}>{format}</span>)}</div></div><button className={`heart ${liked ? 'liked' : ''}`} onClick={onLike} aria-label={liked ? 'Remove favourite' : 'Add favourite'}><Heart size={18} fill={liked ? 'currentColor' : 'none'}/></button></div><div className="theatre-show-row"><div className="price-block"><small>From</small><strong>₹{theatre.price}</strong><span>per seat</span></div><div className="shows"><div className="show-header"><span><Star size={12} fill="currentColor"/> {theatre.rating}</span><Freshness theatre={theatre}/></div><div className="show-chips">{theatre.shows.map((show) => <button className="show-chip" key={show.time} onClick={() => onSelect(show)}><b>{show.time}</b><strong>₹{show.price}</strong><Availability value={show.availability}/></button>)}</div></div><button className="open-show" onClick={() => onSelect(theatre.shows[0])} aria-label={`Open ${theatre.name}`}><ArrowRight size={18}/></button></div></article>; }
-function MapView({ theatres, onSelect }) { return <div className="map-layout"><div className="map-canvas"><span className="map-label label-1">EDAPPALLY</span><span className="map-label label-2">MG ROAD</span>{theatres.map((theatre, index) => <button className={`map-pin pin-${index}`} key={theatre.id} onClick={() => onSelect(theatre)}><span>₹{theatre.price}</span><MapPin size={24} fill="currentColor"/></button>)}<div className="you-are-here"><i/> You are here</div></div><div className="map-results">{theatres.map((theatre) => <button key={theatre.id} onClick={() => onSelect(theatre)}><span className="mini-mark" style={{ background: theatre.accent }}><Film size={14}/></span><span><b>{theatre.name}</b><small>{theatre.distance} · From ₹{theatre.price}</small></span><ArrowRight size={15}/></button>)}</div></div>; }
-function ShowDrawer({ selected, onClose, onNotify }) { const { theatre, show } = selected; const details = [['FORMAT', show.format], ['LANGUAGE', show.language], ['PRICE', show.price == null ? null : rupees(show.price * 100)], ['SEATS', show.availableSeats == null ? null : String(show.availableSeats)]]; return <div className="drawer-backdrop" onClick={onClose}><aside className="drawer" role="dialog" aria-modal="true" aria-label={`${theatre.name} show details`} onClick={(event) => event.stopPropagation()}><button className="drawer-close" onClick={onClose} aria-label="Close show details"><X size={18}/></button><span className="eyebrow">SHOW DETAILS</span><h2>{theatre.name}</h2><p className="drawer-sub"><MapPin size={14}/> {theatre.area} · {show.time}</p><div className="drawer-price"><div><small>Price from</small><strong>{show.price == null ? 'Not provided' : rupees(show.price * 100)}</strong><span>Source: {show.source ?? 'Not provided'}</span></div><Availability value={show.availability}/></div><div className="spec-grid">{details.map(([label, value]) => <div key={label}><small>{label}</small><b>{value || 'Not provided'}</b></div>)}</div><button className="reminder-button" onClick={() => onNotify('Reminder saved for this show')}><CalendarDays size={15}/> Add reminder</button><p className="outbound"><Info size={13}/> ShowScout never holds seats or adds hidden fees.</p></aside></div>; }
+function TheatreCard({ theatre, liked, onLike, onSelect }) {
+  const firstShow = theatre.shows[0] ?? { time: 'Directory only', price: null, source: theatre.source, availability: 'Plenty' };
+  return (
+    <article className="theatre-card">
+      <div className="theatre-header">
+        <div className="theatre-mark" style={{ '--mark': theatre.accent }}><Film size={18} /></div>
+        <div className="theatre-info">
+          <div className="name-row"><h3>{theatre.name}</h3>{theatre.verified && <span className="verified"><Check size={11} /> Verified</span>}</div>
+          <p><MapPin size={13} /> {theatre.area} <span>·</span> {theatre.distance} <span>·</span> {theatre.eta}</p>
+          <div className="format-tags">{theatre.formats.map((fmt) => <span key={fmt}>{fmt}</span>)}</div>
+        </div>
+        <button className={`heart ${liked ? 'liked' : ''}`} onClick={onLike} aria-label={liked ? 'Remove favourite' : 'Add favourite'}><Heart size={18} fill={liked ? 'currentColor' : 'none'} /></button>
+      </div>
+      <div className="theatre-show-row">
+        <div className="price-block">
+          <small>{theatre.price != null ? 'From' : 'Listing'}</small>
+          <strong>{theatre.price != null ? `₹${theatre.price}` : 'Directory'}</strong>
+          <span>{theatre.price != null ? 'per seat' : 'no live feed'}</span>
+        </div>
+        <div className="shows">
+          <div className="show-header"><span><Star size={12} fill="currentColor" /> {theatre.rating}</span><Freshness theatre={theatre} /></div>
+          {theatre.shows.length > 0 ? (
+            <div className="show-chips">
+              {theatre.shows.map((show) => (
+                <button className="show-chip" key={show.id ?? show.time} onClick={() => onSelect(show)}>
+                  <b>{show.time}</b><strong>₹{show.price}</strong><Availability value={show.availability} />
+                </button>
+              ))}
+            </div>
+          ) : (
+            <p className="directory-note">OpenStreetMap cinema listing. Live showtimes appear when the theatre publishes a feed.</p>
+          )}
+        </div>
+        <button className="open-show" onClick={() => onSelect(firstShow)} aria-label={`Open ${theatre.name}`}><ArrowRight size={18} /></button>
+      </div>
+    </article>
+  );
+}
 
-function SimplePage({ path, navigate, theme = 'light', mode = 'system' }) { const [toast, setToast] = useState(''); const page = path.slice(1) || 'home'; const title = page === 'movies' ? 'Good stories, close to you.' : page === 'theatres' ? 'Screens worth going out for.' : page === 'formats' ? 'Choose how you want to feel it.' : page === 'for-theatres' || page === 'portal' ? 'Make your theatre easy to find.' : page === 'alerts' ? 'Never miss the good seat.' : page === 'privacy' ? 'Privacy, without the mystery.' : page === 'terms' ? 'Terms that stay readable.' : page === 'data-transparency' ? 'Know what you’re looking at.' : 'Better movie nights start with clarity.'; const items = page === 'theatres' ? ['PVR Lulu Mall', 'Cinepolis Centre Square', 'Shenoys Theatre', 'Vanitha Vineetha'] : ['Rekhachithram', 'Bhoothaddam Bhaskar Narayana', 'The Last Voyage', 'Vaazha']; function action(message) { setToast(message); setTimeout(() => setToast(''), 2000); } return <div className={`app ${theme}`}><header className="topbar"><Logo/><nav><button onClick={() => navigate('/')}>Discover</button><button onClick={() => navigate('/movies')}>Movies</button><button onClick={() => navigate('/theatres')}>Theatres</button><button onClick={() => navigate('/formats')}>Formats</button></nav><div className="header-actions"><ThemeControl mode={mode} resolved={theme}/><button className="back-button" onClick={() => navigate('/')}>← Back home</button></div></header><main className="simple-page"><span className="eyebrow">SHOWSCOUT / {page.toUpperCase()}</span><h1>{title}</h1><p className="simple-lede">ShowScout helps moviegoers across Kerala compare screens, prices, formats and availability with honest source labels.</p>{page === 'movies' || page === 'theatres' ? <div className="directory-grid">{items.map((item, index) => <button className="directory-card" key={item} onClick={() => { navigate('/'); action(`${item} selected`); }}><div className="directory-art" style={{ '--tile': [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum][index] }}><Film size={26}/></div><b>{item}</b><small>{page === 'movies' ? 'Malayalam · Now showing' : 'Kochi · Compare prices'}</small><span>Explore <ArrowRight size={14}/></span></button>)}</div> : <div className="info-panel"><h2>{page === 'formats' ? 'A better way to choose a format' : page === 'alerts' ? 'Alerts are opt-in and provider-backed.' : 'Clear by design.'}</h2><p>{page === 'data-transparency' ? 'Every price, showtime and seat figure includes its source, last-updated time and data-quality label. Demo data is never presented as live.' : page === 'for-theatres' || page === 'portal' ? 'Operators can submit schedules, prices and availability through the validated portal feed. Claimed listings are clearly labelled.' : 'The comparison experience is designed to keep the useful information close: price, time, screen, distance, availability and freshness.'}</p><button className="primary-button" onClick={() => { if (page === 'privacy' || page === 'terms') action('Information saved for your review'); else navigate('/'); }}>{page === 'privacy' || page === 'terms' ? 'Got it' : 'Start comparing'} <ArrowRight size={15}/></button></div>}{toast && <div className="toast"><Check size={15}/> {toast}</div>}</main><footer><Logo/><span>Better movie nights in Kerala.</span></footer></div>; }
+function MapView({ theatres, city, onSelect }) {
+  const positioned = useMemo(() => {
+    if (!theatres.length) return [];
+    const lats = theatres.map((t) => t.lat ?? 9.93);
+    const lngs = theatres.map((t) => t.lng ?? 76.27);
+    const minLat = Math.min(...lats);
+    const maxLat = Math.max(...lats);
+    const minLng = Math.min(...lngs);
+    const maxLng = Math.max(...lngs);
+    const latSpan = Math.max(0.01, maxLat - minLat);
+    const lngSpan = Math.max(0.01, maxLng - minLng);
+    return theatres.map((t, idx) => {
+      const top = theatres.length === 1 ? 45 : 18 + (1 - ((t.lat ?? minLat) - minLat) / latSpan) * 60;
+      const left = theatres.length === 1 ? 50 : 15 + (((t.lng ?? minLng) - minLng) / lngSpan) * 70;
+      return { theatre: t, top: `${Math.round(top)}%`, left: `${Math.round(left)}%`, key: t.id ?? idx };
+    });
+  }, [theatres]);
 
-function MoviesPage({ navigate, theme = 'light' }) {
+  return (
+    <div className="map-layout">
+      <div className="map-canvas">
+        <span className="map-label label-1">{city.toUpperCase()}</span>
+        {positioned.map(({ theatre, top, left, key }) => (
+          <button className="map-pin" style={{ top, left }} key={key} onClick={() => onSelect(theatre)}>
+            <span>{theatre.price != null ? `₹${theatre.price}` : theatre.name.split(' ')[0]}</span>
+            <MapPin size={24} fill="currentColor" />
+          </button>
+        ))}
+        <div className="you-are-here"><i /> District centre</div>
+      </div>
+      <div className="map-results">
+        {theatres.map((theatre) => (
+          <button key={theatre.id} onClick={() => onSelect(theatre)}>
+            <span className="mini-mark" style={{ background: theatre.accent }}><Film size={14} /></span>
+            <span><b>{theatre.name}</b><small>{theatre.distance} · {theatre.price != null ? `From ₹${theatre.price}` : 'Directory listing'}</small></span>
+            <ArrowRight size={15} />
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ShowDrawer({ selected, onClose, onNotify }) {
+  const { theatre, show } = selected;
+  const [email, setEmail] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    const onKey = (event) => { if (event.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  const details = [
+    ['FORMAT', show.format],
+    ['LANGUAGE', show.language],
+    ['PRICE', show.priceFromPaise != null ? rupees(show.priceFromPaise) : show.price != null ? rupees(show.price * 100) : null],
+    ['SEATS', show.availableSeats != null ? String(show.availableSeats) : null],
+  ];
+
+  async function handleAlert(event) {
+    event.preventDefault();
+    if (!email.trim()) return;
+    setSaving(true);
+    try {
+      await createAlert({ email: email.trim(), showId: show.id ?? `${theatre.id}-${show.time}`, kind: 'reminder' });
+      onNotify('Reminder saved for this show');
+      setEmail('');
+    } catch (error) {
+      onNotify(error instanceof Error ? error.message : 'Could not save reminder');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div className="drawer-backdrop" onClick={onClose}>
+      <aside className="drawer" role="dialog" aria-modal="true" aria-label={`${theatre.name} show details`} onClick={(event) => event.stopPropagation()}>
+        <button className="drawer-close" onClick={onClose} aria-label="Close show details"><X size={18} /></button>
+        <span className="eyebrow">SHOW DETAILS</span>
+        <h2>{theatre.name}</h2>
+        <p className="drawer-sub"><MapPin size={14} /> {theatre.area} · {show.time}</p>
+        <div className="drawer-price">
+          <div>
+            <small>Price from</small>
+            <strong>{show.priceFromPaise != null ? rupees(show.priceFromPaise) : show.price != null ? rupees(show.price * 100) : 'Not provided'}</strong>
+            <span>Source: {show.source ?? theatre.source ?? 'Not provided'}</span>
+          </div>
+          <Availability value={show.availability ?? 'Plenty'} />
+        </div>
+        <div className="spec-grid">
+          {details.map(([label, value]) => <div key={label}><small>{label}</small><b>{value || 'Not provided'}</b></div>)}
+        </div>
+        <form className="drawer-alert-form" onSubmit={handleAlert}>
+          <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com for show reminder" aria-label="Email for show reminder" />
+          <button type="submit" className="reminder-button" disabled={saving}><CalendarDays size={15} /> {saving ? 'Saving…' : 'Add reminder'}</button>
+        </form>
+        <p className="outbound"><Info size={13} /> ShowScout never holds seats or adds hidden fees.</p>
+      </aside>
+    </div>
+  );
+}
+
+function SimplePage({ path, navigate, theme = 'light', mobileMenu, setMobileMenu }) {
+  const [toast, setToast] = useState('');
+  const page = path.slice(1) || 'home';
+  const title = page === 'privacy' ? 'Privacy, without the mystery.' : page === 'terms' ? 'Terms that stay readable.' : page === 'data-transparency' ? 'Know what you’re looking at.' : 'Better movie nights start with clarity.';
+  function action(message) { setToast(message); setTimeout(() => setToast(''), 2000); }
+  return (
+    <div className={`app ${theme}`}>
+      <SiteHeader path={path} navigate={navigate} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
+      <main className="simple-page">
+        <span className="eyebrow">SHOWSCOUT / {page.toUpperCase()}</span>
+        <h1>{title}</h1>
+        <p className="simple-lede">ShowScout helps moviegoers across Kerala compare screens, prices, formats and availability with honest source labels.</p>
+        <div className="info-panel">
+          <h2>{page === 'data-transparency' ? 'Clear by design.' : 'How ShowScout handles this.'}</h2>
+          <p>{page === 'data-transparency' ? 'Every price, showtime and seat figure includes its source, last-updated time and data-quality label. Demo data is never presented as live.' : page === 'privacy' ? 'We only collect an email address when you explicitly opt into a show alert or submit an operator claim. No ad trackers or hidden cookies.' : 'The comparison experience is designed to keep useful information close: price, time, screen, distance, availability and freshness.'}</p>
+          <button className="primary-button" onClick={() => { if (page === 'privacy' || page === 'terms') action('Information acknowledged'); else navigate('/'); }}>
+            {page === 'privacy' || page === 'terms' ? 'Got it' : 'Start comparing'} <ArrowRight size={15} />
+          </button>
+        </div>
+        {toast && <div className="toast"><Check size={15} /> {toast}</div>}
+      </main>
+      <footer><Logo /><span>Better movie nights in Kerala.</span></footer>
+    </div>
+  );
+}
+
+function FormatsPage({ navigate, theme = 'light', mobileMenu, setMobileMenu }) {
+  const [formats, setFormats] = useState([]);
+  useEffect(() => {
+    let active = true;
+    getFormats().then((res) => { if (active) setFormats(res.data); }).catch(() => {});
+    return () => { active = false; };
+  }, []);
+  return (
+    <div className={`app ${theme}`}>
+      <SiteHeader path="/formats" navigate={navigate} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
+      <main className="simple-page">
+        <span className="eyebrow">SHOWSCOUT / FORMATS</span>
+        <h1>Choose how you want to feel it.</h1>
+        <p className="simple-lede">Screen and audio format verification across Kerala theatres.</p>
+        <div className="directory-grid">
+          {(formats.length ? formats : [{ key: 'imax', name: 'IMAX', verified: true, bestFor: 'Large-format spectacle' }, { key: 'dolby-atmos', name: 'Dolby Atmos', verified: true, bestFor: 'Immersive sound' }, { key: '4dx', name: '4DX', verified: false, bestFor: 'Motion and effects; verify at theatre' }]).map((fmt, idx) => (
+            <div className="directory-card" key={fmt.key}>
+              <div className="directory-art" style={{ '--tile': [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum][idx % 4] }}><Sparkles size={26} /></div>
+              <b>{fmt.name}</b>
+              <small>{fmt.bestFor}</small>
+              <span>{fmt.verified ? 'Verified specification' : 'Verify at theatre'}</span>
+            </div>
+          ))}
+        </div>
+      </main>
+      <footer><Logo /><span>Better movie nights in Kerala.</span></footer>
+    </div>
+  );
+}
+
+function AlertsPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, theatres, notify, toast }) {
+  const [email, setEmail] = useState('');
+  const [showId, setShowId] = useState(theatres[0]?.shows[0]?.id ?? 'show-0-0-0');
+  const [kind, setKind] = useState('availability');
+  const [statusMsg, setStatusMsg] = useState('');
+  async function handleSubmit(e) {
+    e.preventDefault();
+    try {
+      const res = await createAlert({ email, showId, kind });
+      setStatusMsg(res.message);
+      notify('Alert registered');
+      setEmail('');
+    } catch (err) {
+      setStatusMsg(err instanceof Error ? err.message : 'Failed to register alert');
+    }
+  }
+  return (
+    <div className={`app ${theme}`}>
+      <SiteHeader path="/alerts" navigate={navigate} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
+      <main className="simple-page">
+        <span className="eyebrow">SHOWSCOUT / ALERTS</span>
+        <h1>Never miss the good seat.</h1>
+        <p className="simple-lede">Alerts are opt-in and provider-backed. Get notified when seats open or prices drop.</p>
+        <form className="info-panel portal-form" onSubmit={handleSubmit}>
+          <h2>Register a show alert</h2>
+          <label>Email address<input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" /></label>
+          <label>Showtime<select value={showId} onChange={(e) => setShowId(e.target.value)}>{theatres.flatMap((t) => t.shows.map((s) => <option key={s.id} value={s.id}>{t.name} · {s.time} (₹{s.price})</option>))}</select></label>
+          <label>Alert type<select value={kind} onChange={(e) => setKind(e.target.value)}><option value="availability">Availability update</option><option value="price_drop">Price drop</option><option value="reminder">Show reminder</option></select></label>
+          <button type="submit" className="primary-button">Subscribe to alert <ArrowRight size={15} /></button>
+          {statusMsg && <p className="directory-note">{statusMsg}</p>}
+        </form>
+        {toast && <div className="toast"><Check size={15} /> {toast}</div>}
+      </main>
+      <footer><Logo /><span>Better movie nights in Kerala.</span></footer>
+    </div>
+  );
+}
+
+function PortalPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, notify, toast }) {
+  const [mode, setMode] = useState('login');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [theatreId, setTheatreId] = useState('thr-1');
+  const [token, setToken] = useState('');
+  const [csv, setCsv] = useState('movie_id,starts_at,format,language,price_paise\nmov-rekhachithram,2026-11-30T18:30:00+05:30,Dolby Atmos,Malayalam,22000');
+  const [message, setMessage] = useState('');
+
+  async function handleAuth(e) {
+    e.preventDefault();
+    try {
+      if (mode === 'signup') {
+        const res = await operatorSignup({ email, password, theatreId });
+        setMessage(res.message);
+        await submitClaim({ theatreId, operatorName: email.split('@')[0], email }).catch(() => {});
+        setMode('login');
+      } else {
+        const res = await operatorLogin({ email, password });
+        setToken(res.data.token);
+        setMessage(`Signed in (${res.data.claimStatus} claim for ${res.data.theatreId}).`);
+      }
+      notify('Operator session updated');
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : 'Authentication failed');
+    }
+  }
+
+  async function handleCsv(e) {
+    e.preventDefault();
+    try {
+      const res = await importOperatorCsv(token, csv);
+      setMessage(`Imported ${res.data.accepted} shows (${res.data.rejected} rejected).`);
+      notify('CSV imported');
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : 'CSV import failed');
+    }
+  }
+
+  return (
+    <div className={`app ${theme}`}>
+      <SiteHeader path="/portal" navigate={navigate} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
+      <main className="simple-page">
+        <span className="eyebrow">SHOWSCOUT / OPERATOR PORTAL</span>
+        <h1>Make your theatre easy to find.</h1>
+        <p className="simple-lede">Verified cinema operators can publish schedules, prices and seat availability via CSV or JSON feed.</p>
+        <div className="info-panel portal-form">
+          <div className="portal-tabs">
+            <button type="button" className={mode === 'login' ? 'active' : ''} onClick={() => setMode('login')}>Sign in</button>
+            <button type="button" className={mode === 'signup' ? 'active' : ''} onClick={() => setMode('signup')}>Claim & sign up</button>
+          </div>
+          {!token ? (
+            <form onSubmit={handleAuth} className="portal-form">
+              <label>Operator email<input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="ops@theatre.in" /></label>
+              <label>Password<input type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Minimum 8 characters" /></label>
+              {mode === 'signup' && <label>Theatre ID<input value={theatreId} onChange={(e) => setTheatreId(e.target.value)} placeholder="thr-1" /></label>}
+              <button type="submit" className="primary-button">{mode === 'signup' ? 'Create operator account' : 'Sign in to portal'} <ArrowRight size={15} /></button>
+            </form>
+          ) : (
+            <form onSubmit={handleCsv} className="portal-form">
+              <label>CSV show schedule<textarea rows={4} value={csv} onChange={(e) => setCsv(e.target.value)} /></label>
+              <button type="submit" className="primary-button">Upload CSV feed <ArrowRight size={15} /></button>
+            </form>
+          )}
+          {message && <p className="directory-note">{message}</p>}
+        </div>
+        {toast && <div className="toast"><Check size={15} /> {toast}</div>}
+      </main>
+      <footer><Logo /><span>Better movie nights in Kerala.</span></footer>
+    </div>
+  );
+}
+
+function MoviesPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, onSelectMovie }) {
   const [items, setItems] = useState([]);
   useEffect(() => { let active = true; getMovies().then((response) => { if (active) setItems(response.data); }).catch(() => {}); return () => { active = false; }; }, []);
-  const visibleMovies = items.length ? items : movies;
-  return <div className={`app ${theme}`}><header className="topbar"><Logo/><nav><button onClick={() => navigate('/')}>Discover</button><button className="nav-active" onClick={() => navigate('/movies')}>Movies</button><button onClick={() => navigate('/theatres')}>Theatres</button><button onClick={() => navigate('/formats')}>Formats</button></nav><div className="header-actions"><ThemeControl resolved={theme}/><button className="back-button" onClick={() => navigate('/')}>← Back home</button></div></header><main className="simple-page"><span className="eyebrow">SHOWSCOUT / MOVIES</span><h1>Good stories, close to you.</h1><p className="simple-lede">Live movies from TMDB, refreshed for the current catalogue.</p><div className="directory-grid">{visibleMovies.map((item, index) => { const title = item.title; return <button className="directory-card" key={item.id ?? title} onClick={() => navigate('/')}><div className="directory-art" style={{ '--tile': [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum][index % 4] }}>{item.posterUrl ? <img className="directory-poster" src={item.posterUrl} alt={`${title} poster`} loading="lazy"/> : <Film size={26}/>}</div><b>{title}</b><small>{item.languages?.[0] ?? 'English'} · Now showing</small><span>Compare <ArrowRight size={14}/></span></button>; })}</div></main><footer><Logo/><span>Better movie nights in Kerala.</span></footer></div>;
+  const visibleMovies = items.length ? items : fallbackMovies;
+  return (
+    <div className={`app ${theme}`}>
+      <SiteHeader path="/movies" navigate={navigate} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
+      <main className="simple-page">
+        <span className="eyebrow">SHOWSCOUT / MOVIES</span>
+        <h1>Good stories, close to you.</h1>
+        <p className="simple-lede">Live movies from TMDB, refreshed for the current catalogue.</p>
+        <div className="directory-grid">
+          {visibleMovies.map((item, index) => (
+            <button className="directory-card" key={item.id ?? item.title} onClick={() => onSelectMovie({ ...item, language: item.languages?.[0] ?? item.language ?? 'English', rating: item.voteAverage ? item.voteAverage.toFixed(1) : '—', genre: item.genres?.join(' · ') || 'Now showing', accent: [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum][index % 4], icon: ['◉', '✦', '◇', '✺'][index % 4] })}>
+              <div className="directory-art" style={{ '--tile': [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum][index % 4] }}>
+                {item.posterUrl ? <img className="directory-poster" src={item.posterUrl} alt={`${item.title} poster`} loading="lazy" /> : <Film size={26} />}
+              </div>
+              <b>{item.title}</b>
+              <small>{item.languages?.[0] ?? item.language ?? 'English'} · Now showing</small>
+              <span>Compare <ArrowRight size={14} /></span>
+            </button>
+          ))}
+        </div>
+      </main>
+      <footer><Logo /><span>Better movie nights in Kerala.</span></footer>
+    </div>
+  );
 }
 
-function TheatresPage({ navigate, theme = 'light', city = 'Ernakulam' }) {
+function TheatresPage({ navigate, theme = 'light', city = 'Ernakulam', mobileMenu, setMobileMenu }) {
   const [selectedCity, setSelectedCity] = useState(city === 'Kochi' ? 'Ernakulam' : city);
   const [items, setItems] = useState([]);
   const [status, setStatus] = useState('loading');
   useEffect(() => { let active = true; setStatus('loading'); getTheatres(selectedCity).then((response) => { if (active) { setItems(response.data); setStatus('ready'); } }).catch(() => { if (active) { setItems([]); setStatus('error'); } }); return () => { active = false; }; }, [selectedCity]);
-  return <div className={`app ${theme}`}><header className="topbar"><Logo/><nav><button onClick={() => navigate('/')}>Discover</button><button onClick={() => navigate('/movies')}>Movies</button><button className="nav-active" onClick={() => navigate('/theatres')}>Theatres</button><button onClick={() => navigate('/formats')}>Formats</button></nav><div className="header-actions"><ThemeControl resolved={theme}/><button className="back-button" onClick={() => navigate('/')}>← Back home</button></div></header><main className="simple-page"><span className="eyebrow">SHOWSCOUT / THEATRES</span><h1>Screens across Kerala.</h1><p className="simple-lede">Open cinema directory data for the district you choose. Live shows and prices appear when a theatre or ticketing partner provides them.</p><label className="directory-select">District <select value={selectedCity} onChange={(event) => setSelectedCity(event.target.value)}>{districts.map((district) => <option key={district}>{district === 'Kochi' ? 'Ernakulam' : district}</option>)}</select></label>{status === 'loading' && <p className="directory-note">Finding cinemas near {selectedCity}…</p>}{status === 'error' && <p className="directory-note">The directory is temporarily unavailable. Try again shortly.</p>}{status === 'ready' && !items.length && <p className="directory-note">No mapped cinemas found for {selectedCity} yet.</p>}<div className="directory-grid">{items.map((item, index) => <a className="directory-card" key={item.id} href={`https://www.openstreetmap.org/?mlat=${item.lat}&mlon=${item.lng}#map=17/${item.lat}/${item.lng}`} target="_blank" rel="noreferrer"><div className="directory-art" style={{ '--tile': [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum][index % 4] }}><Film size={26}/></div><b>{item.name}</b><small>{item.address}</small><span>View map <ArrowRight size={14}/></span></a>)}</div><p className="directory-attribution">© OpenStreetMap contributors · Directory refreshed on request</p></main><footer><Logo/><span>Better movie nights in Kerala.</span></footer></div>;
+  return (
+    <div className={`app ${theme}`}>
+      <SiteHeader path="/theatres" navigate={navigate} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
+      <main className="simple-page">
+        <span className="eyebrow">SHOWSCOUT / THEATRES</span>
+        <h1>Screens across Kerala.</h1>
+        <p className="simple-lede">Open cinema directory data for the district you choose. Live shows and prices appear when a theatre or ticketing partner provides them.</p>
+        <label className="directory-select">District <select value={selectedCity} onChange={(event) => setSelectedCity(event.target.value)}>{districts.map((district) => <option key={district}>{district}</option>)}</select></label>
+        {status === 'loading' && <p className="directory-note">Finding cinemas near {selectedCity}…</p>}
+        {status === 'error' && <p className="directory-note">The directory is temporarily unavailable. Try again shortly.</p>}
+        {status === 'ready' && !items.length && <p className="directory-note">No mapped cinemas found for {selectedCity} yet.</p>}
+        <div className="directory-grid">
+          {items.map((item, index) => (
+            <a className="directory-card" key={item.id} href={`https://www.openstreetmap.org/?mlat=${item.lat}&mlon=${item.lng}#map=17/${item.lat}/${item.lng}`} target="_blank" rel="noreferrer">
+              <div className="directory-art" style={{ '--tile': [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum][index % 4] }}><Film size={26} /></div>
+              <b>{item.name}</b>
+              <small>{item.address}</small>
+              <span>View map <ArrowRight size={14} /></span>
+            </a>
+          ))}
+        </div>
+        <p className="directory-attribution">© OpenStreetMap contributors · Directory refreshed on request</p>
+      </main>
+      <footer><Logo /><span>Better movie nights in Kerala.</span></footer>
+    </div>
+  );
 }
 
-createRoot(document.getElementById('root')).render(<App/>);
+createRoot(document.getElementById('root')).render(<App />);

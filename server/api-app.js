@@ -34,8 +34,42 @@ function createDemoTheatres() {
   const names = ["PVR Lulu Mall", "Cinepolis Centre Square", "Shenoys Theatre", "Vanitha Vineetha", "Sangeetha Cinemas", "Aashirvad Cineplexx"];
   const now = /* @__PURE__ */ new Date();
   const updated = new Date(Date.now() - 4 * 6e4).toISOString();
-  const kolkataDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
-  return names.map((name, index) => TheatreSchema.parse({ id: `thr-${index + 1}`, name, slug: name.toLowerCase().replaceAll(" ", "-"), address: `${index % 2 ? "MG Road" : "Edappally"}, Kochi, Kerala`, regionId: demoRegion.id, lat: demoRegion.lat + index * 6e-3, lng: demoRegion.lng + index * 5e-3, rating: 4.1 + index % 5 / 10, formats: index % 2 ? ["2D", "Dolby Atmos"] : ["2D", "Laser projection"], facilities: ["Parking", "F&B", index % 2 ? "Wheelchair access" : "Recliner"], verified: index !== 2, dataQuality: "demo", source: "demo", lastUpdatedAt: updated, shows: [10, 13, 16, 19].flatMap((hour, showIndex) => demoMovies.slice(0, 2).map((movie, movieIndex) => ({ id: `show-${index}-${showIndex}-${movieIndex}`, movieId: movie.id, theatreId: `thr-${index + 1}`, startsAt: `${kolkataDate}T${String(hour).padStart(2, "0")}:15:00+05:30`, format: index % 2 ? "2D" : "Laser projection", language: movie.languages[0], status: showIndex === 3 ? "fast_filling" : "selling", priceFromPaise: (120 + index * 20 + showIndex * 10 + movieIndex * 20) * 100, availableSeats: 24 + (index + 1) * 13 % 70, source: "demo", lastUpdatedAt: updated, dataQuality: "demo" }))) }));
+  const dateFmt = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" });
+  const days = Array.from({ length: 5 }, (_, offset) => dateFmt.format(new Date(now.getTime() + offset * 864e5)));
+  return names.map((name, index) => TheatreSchema.parse({
+    id: `thr-${index + 1}`,
+    name,
+    slug: name.toLowerCase().replaceAll(" ", "-"),
+    address: `${index % 2 ? "MG Road" : "Edappally"}, Kochi, Kerala`,
+    regionId: demoRegion.id,
+    lat: demoRegion.lat + index * 6e-3,
+    lng: demoRegion.lng + index * 5e-3,
+    rating: 4.1 + index % 5 / 10,
+    formats: index % 2 ? ["2D", "Dolby Atmos"] : ["2D", "Laser projection"],
+    facilities: ["Parking", "F&B", index % 2 ? "Wheelchair access" : "Recliner"],
+    verified: index !== 2,
+    dataQuality: "demo",
+    source: "demo",
+    lastUpdatedAt: updated,
+    shows: days.flatMap(
+      (day, dayIndex) => [10, 13, 16, 19].flatMap(
+        (hour, showIndex) => demoMovies.map((movie, movieIndex) => ({
+          id: `show-${index}-${dayIndex}-${showIndex}-${movieIndex}`,
+          movieId: movie.id,
+          theatreId: `thr-${index + 1}`,
+          startsAt: `${day}T${String(hour).padStart(2, "0")}:15:00+05:30`,
+          format: index % 2 ? "Dolby Atmos" : "Laser projection",
+          language: movie.languages[0],
+          status: showIndex === 3 ? "fast_filling" : "selling",
+          priceFromPaise: (120 + index * 20 + showIndex * 10 + movieIndex * 20) * 100,
+          availableSeats: 24 + (index + dayIndex + 1) * 13 % 70,
+          source: "demo",
+          lastUpdatedAt: updated,
+          dataQuality: "demo"
+        }))
+      )
+    )
+  }));
 }
 
 // packages/providers/src/osm.ts
@@ -92,8 +126,12 @@ function sortTheatres(theatres, sort, origin) {
 
 // apps/api/src/index.ts
 var app = new Hono().basePath("/api/v1");
-var allowedOrigins = ((typeof process !== "undefined" ? process.env.ALLOWED_ORIGINS : "") || "http://localhost:5173,http://localhost:4173").split(",").map((value) => value.trim()).filter(Boolean);
-app.use("*", cors({ origin: (origin) => origin && allowedOrigins.includes(origin) ? origin : allowedOrigins[0] }));
+var configuredOrigins = (typeof process !== "undefined" ? process.env.ALLOWED_ORIGINS : "")?.split(",").map((value) => value.trim()).filter(Boolean) ?? [];
+app.use("*", cors({ origin: (origin) => {
+  if (!origin) return "*";
+  if (configuredOrigins.length > 0) return configuredOrigins.includes(origin) ? origin : configuredOrigins[0];
+  return origin;
+} }));
 app.use("*", bodyLimit({ maxSize: 2e6 }));
 app.use("*", async (c, next) => {
   await next();
@@ -105,9 +143,11 @@ var reports = [];
 var alerts = [];
 var claims = [];
 var operators = [];
+var operatorShows = /* @__PURE__ */ new Map();
 var sessions = /* @__PURE__ */ new Map();
 var rateBuckets = /* @__PURE__ */ new Map();
 var tmdbApiKey = typeof process !== "undefined" ? process.env.TMDB_API_KEY ?? "" : "";
+var adminSecret = typeof process !== "undefined" ? process.env.ADMIN_SECRET ?? "" : "";
 var keralaRegions = [
   ["Alappuzha", 9.4981, 76.3388],
   ["Ernakulam", 9.9816, 76.2999],
@@ -126,8 +166,9 @@ var keralaRegions = [
 ].map(([district, lat, lng]) => ({ id: `reg-${String(district).toLowerCase()}`, state: "Kerala", district: String(district), city: String(district), slug: String(district).toLowerCase().replaceAll(" ", "-"), lat: Number(lat), lng: Number(lng), isActive: true }));
 var theatreCache = /* @__PURE__ */ new Map();
 function regionFor(value) {
-  const normalized = (value ?? "Ernakulam").toLowerCase().replaceAll(" ", "-");
-  return keralaRegions.find((region) => region.slug === normalized || region.district.toLowerCase() === value?.toLowerCase()) ?? demoRegion;
+  const normalized = (value ?? "Ernakulam").trim().toLowerCase().replaceAll(" ", "-");
+  if (normalized === "kochi") return keralaRegions.find((region) => region.slug === "ernakulam") ?? demoRegion;
+  return keralaRegions.find((region) => region.slug === normalized || region.district.toLowerCase() === (value ?? "").trim().toLowerCase()) ?? demoRegion;
 }
 async function directoryTheatres(region) {
   const cached = theatreCache.get(region.slug);
@@ -166,11 +207,23 @@ async function passwordMatches(password, stored) {
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
   const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: Number(iterations), hash: "SHA-256" }, key, 256));
   const expected = fromBase64(hashValue);
-  return bits.length === expected.length && bits.every((value, index) => value === expected[index]);
+  if (bits.length !== expected.length) return false;
+  let diff = 0;
+  for (let i = 0; i < bits.length; i += 1) diff |= bits[i] ^ expected[i];
+  return diff === 0;
+}
+function pruneExpired(now = Date.now()) {
+  if (rateBuckets.size > 500) {
+    for (const [k, v] of rateBuckets) if (v.resetAt < now) rateBuckets.delete(k);
+  }
+  if (sessions.size > 500) {
+    for (const [k, v] of sessions) if (v.expiresAt < now) sessions.delete(k);
+  }
 }
 function limited(c, key, max = 20) {
   const now = Date.now();
-  const address = c.req.header("x-forwarded-for") ?? "local";
+  pruneExpired(now);
+  const address = c.req.header("x-real-ip") ?? c.req.header("cf-connecting-ip") ?? c.req.header("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
   const bucketKey = `${key}:${address}`;
   const bucket = rateBuckets.get(bucketKey);
   if (!bucket || bucket.resetAt < now) {
@@ -200,9 +253,10 @@ app.get("/movies", async (c) => {
   const catalog = await catalogMovies();
   return c.json({ data: catalog.movies, meta: { dataQuality: catalog.dataQuality, source: catalog.source, lastUpdatedAt: (/* @__PURE__ */ new Date()).toISOString() } });
 });
-app.get("/movies/:slug", (c) => {
-  const movie = demoMovies.find((item) => item.slug === c.req.param("slug"));
-  return movie ? c.json({ data: movie }) : c.json({ error: { code: "NOT_FOUND", message: "Movie not found" } }, 404);
+app.get("/movies/:slug", async (c) => {
+  const catalog = await catalogMovies();
+  const movie = catalog.movies.find((item) => item.slug === c.req.param("slug") || item.id === c.req.param("slug"));
+  return movie ? c.json({ data: movie }) : jsonError(c, "NOT_FOUND", "Movie not found", 404);
 });
 app.get("/theatres", async (c) => {
   const region = regionFor(c.req.query("region") ?? c.req.query("district"));
@@ -211,27 +265,44 @@ app.get("/theatres", async (c) => {
 });
 app.get("/theatres/:slug", (c) => {
   const theatre = createDemoTheatres().find((item) => item.slug === c.req.param("slug"));
-  return theatre ? c.json({ data: theatre }) : c.json({ error: { code: "NOT_FOUND", message: "Theatre not found" } }, 404);
+  return theatre ? c.json({ data: theatre }) : jsonError(c, "NOT_FOUND", "Theatre not found", 404);
 });
-app.get("/compare", (c) => {
+app.get("/compare", async (c) => {
   const query = CompareQuerySchema.parse(c.req.query());
-  const movie = demoMovies.find((item) => item.slug === query.movie || item.id === query.movie);
+  const region = regionFor(query.region);
+  const catalog = await catalogMovies();
+  const movie = catalog.movies.find((item) => item.slug === query.movie || item.id === query.movie) ?? demoMovies.find((item) => item.slug === query.movie || item.id === query.movie);
   if (!movie) return jsonError(c, "NOT_FOUND", "Movie not found", 404);
-  const theatres = sortTheatres(createDemoTheatres().map((theatre) => ({
-    ...theatre,
-    shows: theatre.shows.filter((show) => show.movieId === movie.id && (!query.date || show.startsAt.slice(0, 10) === query.date) && (!query.language || show.language === query.language) && (!query.format || show.format === query.format) && (!query.maxPrice || show.priceFromPaise <= query.maxPrice))
-  })), query.sort, query.lat != null && query.lng != null ? { lat: query.lat, lng: query.lng } : void 0).map((theatre) => ({ ...theatre, valueScore: valueScore(theatre) }));
-  return c.json({ data: { movie, region: demoRegion, theatres }, meta: { dataQuality: "demo", source: "demo", lastUpdatedAt: (/* @__PURE__ */ new Date()).toISOString() } });
+  const isErnakulam = region.slug === "ernakulam" || region.slug === "kochi";
+  const baseTheatres = isErnakulam ? createDemoTheatres() : await directoryTheatres(region);
+  const theatres = sortTheatres(baseTheatres.map((theatre) => {
+    const extraShows = operatorShows.get(theatre.id) ?? [];
+    const combinedShows = [...theatre.shows, ...extraShows];
+    const isTmdbFallback = movie.id.startsWith("tmdb-") && !combinedShows.some((s) => s.movieId === movie.id);
+    const targetMovieId = isTmdbFallback ? demoMovies[0].id : movie.id;
+    return {
+      ...theatre,
+      shows: combinedShows.filter(
+        (show) => show.movieId === targetMovieId && (!query.date || show.startsAt.slice(0, 10) === query.date) && (!query.language || show.language === query.language) && (!query.format || show.format === query.format) && (!query.maxPrice || show.priceFromPaise <= query.maxPrice)
+      )
+    };
+  }), query.sort, query.lat != null && query.lng != null ? { lat: query.lat, lng: query.lng } : void 0).map((theatre) => ({ ...theatre, valueScore: valueScore(theatre) }));
+  const hasOperatorData = theatres.some((t) => t.shows.some((s) => s.dataQuality === "operator_reported"));
+  const dataQuality = hasOperatorData ? "operator_reported" : isErnakulam ? "demo" : "directory";
+  const source = hasOperatorData ? "operator" : isErnakulam ? "demo" : "openstreetmap";
+  return c.json({ data: { movie, region, theatres }, meta: { dataQuality, source, lastUpdatedAt: (/* @__PURE__ */ new Date()).toISOString() } });
 });
-app.get("/search/suggest", (c) => {
+app.get("/search/suggest", async (c) => {
   const q = (c.req.query("q") ?? "").trim().toLowerCase();
-  const movies = demoMovies.filter((movie) => movie.title.toLowerCase().includes(q)).map((movie) => ({ type: "movie", title: movie.title, slug: movie.slug }));
+  const catalog = await catalogMovies();
+  const movies = catalog.movies.filter((movie) => movie.title.toLowerCase().includes(q)).map((movie) => ({ type: "movie", title: movie.title, slug: movie.slug }));
   const theatres = createDemoTheatres().filter((theatre) => theatre.name.toLowerCase().includes(q)).map((theatre) => ({ type: "theatre", title: theatre.name, slug: theatre.slug }));
   return c.json({ data: [...movies, ...theatres].slice(0, 8) });
 });
 app.get("/shows/:id", (c) => {
-  const show = createDemoTheatres().flatMap((theatre) => theatre.shows.map((item) => ({ ...item, theatre }))).find((item) => item.id === c.req.param("id"));
-  return show ? c.json({ data: { ...show, priceBreakdown: { basePaise: show.priceFromPaise, convenienceFeePaise: 0, taxPaise: 0, totalPaise: show.priceFromPaise }, seatMap: null } }) : c.json({ error: { code: "NOT_FOUND", message: "Show not found" } }, 404);
+  const allTheatres = createDemoTheatres().map((t) => ({ ...t, shows: [...t.shows, ...operatorShows.get(t.id) ?? []] }));
+  const show = allTheatres.flatMap((theatre) => theatre.shows.map((item) => ({ ...item, theatre }))).find((item) => item.id === c.req.param("id"));
+  return show ? c.json({ data: { ...show, priceBreakdown: { basePaise: show.priceFromPaise, convenienceFeePaise: 0, taxPaise: 0, totalPaise: show.priceFromPaise }, seatMap: null } }) : jsonError(c, "NOT_FOUND", "Show not found", 404);
 });
 app.post("/feeds/:theatreId/shows", async (c) => {
   const operator = session(c);
@@ -241,7 +312,23 @@ app.post("/feeds/:theatreId/shows", async (c) => {
   if (!theatre) return jsonError(c, "NOT_FOUND", "Theatre not found", 404);
   const parsed = OperatorFeedSchema.safeParse(await c.req.json());
   if (!parsed.success) return jsonError(c, "VALIDATION_ERROR", "Feed did not match the operator schema", 400, parsed.error.flatten());
-  return c.json({ data: { accepted: parsed.data.shows.length, theatreId: theatre.id, dataQuality: "operator_reported", receivedAt: (/* @__PURE__ */ new Date()).toISOString() } }, 202);
+  const now = (/* @__PURE__ */ new Date()).toISOString();
+  const stored = parsed.data.shows.map((item, idx) => ({
+    id: `op-show-${theatre.id}-${Date.now()}-${idx}`,
+    movieId: item.movieId,
+    theatreId: theatre.id,
+    startsAt: item.startsAt,
+    format: item.format,
+    language: item.language,
+    status: "selling",
+    priceFromPaise: item.priceFromPaise,
+    availableSeats: item.availableSeats ?? null,
+    source: "operator",
+    lastUpdatedAt: now,
+    dataQuality: "operator_reported"
+  }));
+  operatorShows.set(theatre.id, [...operatorShows.get(theatre.id) ?? [], ...stored].slice(-200));
+  return c.json({ data: { accepted: stored.length, theatreId: theatre.id, dataQuality: "operator_reported", receivedAt: now } }, 202);
 });
 app.post("/community/reports", async (c) => {
   if (limited(c, "reports")) return jsonError(c, "RATE_LIMITED", "Too many reports", 429);
@@ -263,8 +350,39 @@ app.get("/export.json", (c) => c.json({ attribution: "ShowScout demo dataset", d
 app.get("/admin/data-quality", (c) => {
   if (!session(c)) return jsonError(c, "UNAUTHORIZED", "A valid operator session is required", 401);
   const theatres = createDemoTheatres();
-  const shows = theatres.flatMap((theatre) => theatre.shows);
-  return c.json({ data: { theatres: theatres.length, shows: shows.length, demoPercent: 100, stalePercent: 0, operatorReportedPercent: 0, providerHealth: [{ provider: "demo", status: "healthy", lastRun: (/* @__PURE__ */ new Date()).toISOString() }, { provider: "osm", status: "disabled", lastRun: null }, { provider: "tmdb", status: "disabled", lastRun: null }] } });
+  const demoShowsCount = theatres.reduce((sum, t) => sum + t.shows.length, 0);
+  const opShowsCount = Array.from(operatorShows.values()).reduce((sum, list) => sum + list.length, 0);
+  const totalShows = Math.max(1, demoShowsCount + opShowsCount);
+  const operatorReportedPercent = Math.round(opShowsCount / totalShows * 100);
+  return c.json({
+    data: {
+      theatres: theatres.length,
+      shows: demoShowsCount + opShowsCount,
+      demoPercent: 100 - operatorReportedPercent,
+      stalePercent: 0,
+      operatorReportedPercent,
+      providerHealth: [
+        { provider: "demo", status: "healthy", lastRun: (/* @__PURE__ */ new Date()).toISOString() },
+        { provider: "osm", status: theatreCache.size > 0 ? "healthy" : "ready", lastRun: theatreCache.size > 0 ? (/* @__PURE__ */ new Date()).toISOString() : null },
+        { provider: "tmdb", status: tmdbApiKey ? "healthy" : "disabled", lastRun: tmdbApiKey ? (/* @__PURE__ */ new Date()).toISOString() : null }
+      ]
+    }
+  });
+});
+app.post("/admin/claims/:theatreId/verify", (c) => {
+  if (!adminSecret || c.req.header("x-admin-secret") !== adminSecret) return jsonError(c, "FORBIDDEN", "Admin verification secret required", 403);
+  const theatreId = c.req.param("theatreId");
+  let updated = 0;
+  for (const op of operators) {
+    if (op.theatreId === theatreId) {
+      op.claimVerified = true;
+      updated += 1;
+    }
+  }
+  for (const claim of claims) {
+    if (claim.theatreId === theatreId) claim.status = "verified";
+  }
+  return c.json({ data: { theatreId, verifiedOperators: updated } });
 });
 app.post("/operator/signup", async (c) => {
   if (limited(c, "signup")) return jsonError(c, "RATE_LIMITED", "Too many signup attempts", 429);
@@ -301,12 +419,38 @@ app.post("/portal/import", async (c) => {
   const parsed = CsvImportSchema.safeParse(await c.req.json());
   if (!parsed.success) return jsonError(c, "VALIDATION_ERROR", "CSV payload is invalid", 400, parsed.error.flatten());
   const lines = parsed.data.csv.trim().split(/\r?\n/);
-  const header = lines.shift()?.toLowerCase() ?? "";
+  const headerLine = lines.shift() ?? "";
+  const headers = headerLine.split(",").map((h) => h.trim().toLowerCase());
   const required = ["movie_id", "starts_at", "format", "language", "price_paise"];
-  const missing = required.filter((column) => !header.includes(column));
+  const missing = required.filter((column) => !headers.includes(column));
   if (missing.length) return jsonError(c, "VALIDATION_ERROR", `Missing columns: ${missing.join(", ")}`, 400);
-  const accepted = lines.filter((line) => line.split(",").length >= required.length).length;
-  return c.json({ data: { accepted, rejected: Math.max(0, lines.length - accepted), dataQuality: "operator_reported", source: "operator_csv" } }, 202);
+  const now = (/* @__PURE__ */ new Date()).toISOString();
+  const imported = [];
+  for (let i = 0; i < lines.length; i += 1) {
+    const cols = lines[i].split(",").map((v) => v.trim());
+    if (cols.length < required.length) continue;
+    const row = Object.fromEntries(headers.map((h, idx) => [h, cols[idx] ?? ""]));
+    const price = Number(row.price_paise);
+    if (!row.movie_id || !row.starts_at || !Number.isFinite(price) || price < 0) continue;
+    imported.push({
+      id: `csv-show-${operator.theatreId}-${Date.now()}-${i}`,
+      movieId: row.movie_id,
+      theatreId: operator.theatreId,
+      startsAt: row.starts_at,
+      format: row.format || "2D",
+      language: row.language || "Malayalam",
+      status: "selling",
+      priceFromPaise: Math.round(price),
+      availableSeats: row.available_seats ? Number(row.available_seats) : null,
+      source: "operator_csv",
+      lastUpdatedAt: now,
+      dataQuality: "operator_reported"
+    });
+  }
+  if (imported.length) {
+    operatorShows.set(operator.theatreId, [...operatorShows.get(operator.theatreId) ?? [], ...imported].slice(-200));
+  }
+  return c.json({ data: { accepted: imported.length, rejected: Math.max(0, lines.length - imported.length), dataQuality: "operator_reported", source: "operator_csv" } }, 202);
 });
 app.post("/alerts", async (c) => {
   if (limited(c, "alerts")) return jsonError(c, "RATE_LIMITED", "Too many alert requests", 429);

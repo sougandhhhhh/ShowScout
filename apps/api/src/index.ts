@@ -9,22 +9,32 @@ import { fetchOsmCinemas, fetchTmdbNowPlaying } from '../../../packages/provider
 import { sortTheatres, valueScore } from '../../../packages/scoring/src/index';
 
 const app = new Hono().basePath('/api/v1');
-const allowedOrigins = ((typeof process !== 'undefined' ? process.env.ALLOWED_ORIGINS : '') || 'http://localhost:5173,http://localhost:4173').split(',').map((value: string) => value.trim()).filter(Boolean);
-app.use('*', cors({ origin: (origin) => origin && allowedOrigins.includes(origin) ? origin : allowedOrigins[0] }));
+const configuredOrigins = (typeof process !== 'undefined' ? process.env.ALLOWED_ORIGINS : '')?.split(',').map((value: string) => value.trim()).filter(Boolean) ?? [];
+app.use('*', cors({ origin: (origin) => {
+  if (!origin) return '*';
+  if (configuredOrigins.length > 0) return configuredOrigins.includes(origin) ? origin : configuredOrigins[0];
+  return origin;
+} }));
 app.use('*', bodyLimit({ maxSize: 2_000_000 }));
 app.use('*', async (c, next) => { await next(); c.header('X-Content-Type-Options', 'nosniff'); c.header('Referrer-Policy', 'strict-origin-when-cross-origin'); c.header('Permissions-Policy', 'geolocation=(self), microphone=()'); });
 const reports: Array<{ id: string; theatreId: string; note: string; observedAt: string; status: 'pending' | 'published' }> = [];
 const alerts: Array<{ id: string; email: string; showId: string; kind: string; createdAt: string }> = [];
-const claims: Array<{ id: string; theatreId: string; operatorName: string; email: string; status: 'pending' }> = [];
+const claims: Array<{ id: string; theatreId: string; operatorName: string; email: string; status: 'pending' | 'verified' }> = [];
 const operators: Array<{ id: string; email: string; passwordHash: string; theatreId: string; claimVerified: boolean }> = [];
+const operatorShows = new Map<string, Array<{ id: string; movieId: string; theatreId: string; startsAt: string; format: string; language: string; status: 'selling'; priceFromPaise: number; availableSeats: number | null; source: string; lastUpdatedAt: string; dataQuality: 'operator_reported' }>>();
 const sessions = new Map<string, { operatorId: string; expiresAt: number }>();
 const rateBuckets = new Map<string, { count: number; resetAt: number }>();
 const tmdbApiKey = typeof process !== 'undefined' ? process.env.TMDB_API_KEY ?? '' : '';
+const adminSecret = typeof process !== 'undefined' ? process.env.ADMIN_SECRET ?? '' : '';
 const keralaRegions: Region[] = [
   ['Alappuzha', 9.4981, 76.3388], ['Ernakulam', 9.9816, 76.2999], ['Idukki', 9.9189, 77.1025], ['Kannur', 11.8745, 75.3704], ['Kasaragod', 12.4996, 74.9869], ['Kollam', 8.8932, 76.6141], ['Kottayam', 9.5916, 76.5222], ['Kozhikode', 11.2588, 75.7804], ['Malappuram', 11.051, 76.0711], ['Palakkad', 10.7867, 76.6548], ['Pathanamthitta', 9.2648, 76.787], ['Thiruvananthapuram', 8.5241, 76.9366], ['Thrissur', 10.5276, 76.2144], ['Wayanad', 11.6854, 76.132],
 ].map(([district, lat, lng]) => ({ id: `reg-${String(district).toLowerCase()}`, state: 'Kerala', district: String(district), city: String(district), slug: String(district).toLowerCase().replaceAll(' ', '-'), lat: Number(lat), lng: Number(lng), isActive: true }));
 const theatreCache = new Map<string, { theatres: Awaited<ReturnType<typeof fetchOsmCinemas>>; expiresAt: number }>();
-function regionFor(value: string | undefined) { const normalized = (value ?? 'Ernakulam').toLowerCase().replaceAll(' ', '-'); return keralaRegions.find((region) => region.slug === normalized || region.district.toLowerCase() === value?.toLowerCase()) ?? demoRegion; }
+function regionFor(value: string | undefined) {
+  const normalized = (value ?? 'Ernakulam').trim().toLowerCase().replaceAll(' ', '-');
+  if (normalized === 'kochi') return keralaRegions.find((region) => region.slug === 'ernakulam') ?? demoRegion;
+  return keralaRegions.find((region) => region.slug === normalized || region.district.toLowerCase() === (value ?? '').trim().toLowerCase()) ?? demoRegion;
+}
 async function directoryTheatres(region: Region) { const cached = theatreCache.get(region.slug); if (cached && cached.expiresAt > Date.now()) return cached.theatres; try { const theatres = await fetchOsmCinemas(region); theatreCache.set(region.slug, { theatres, expiresAt: Date.now() + 15 * 60_000 }); return theatres; } catch { return []; } }
 async function catalogMovies() { if (!tmdbApiKey) return { movies: demoMovies, dataQuality: 'demo', source: 'demo' }; try { const movies = await fetchTmdbNowPlaying(demoRegion, tmdbApiKey); return { movies: movies.length ? movies : demoMovies, dataQuality: movies.length ? 'live' : 'demo', source: movies.length ? 'tmdb' : 'demo' }; } catch { return { movies: demoMovies, dataQuality: 'demo', source: 'demo' }; } }
 const requestId = () => crypto.randomUUID();
@@ -32,40 +42,198 @@ const base64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes));
 const fromBase64 = (value: string) => Uint8Array.from(atob(value), (character) => character.charCodeAt(0));
 const jsonError = (c: any, code: string, message: string, status: 400 | 401 | 403 | 404 | 409 | 413 | 429 | 500, details?: unknown) => c.json({ error: { code, message, ...(details ? { details } : {}), requestId: requestId() } }, status);
 async function passwordHash(password: string) { const salt = crypto.getRandomValues(new Uint8Array(16)); const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']); const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 120_000, hash: 'SHA-256' }, key, 256)); return `pbkdf2$120000$${base64(salt)}$${base64(bits)}`; }
-async function passwordMatches(password: string, stored: string) { const [, iterations, saltValue, hashValue] = stored.split('$'); if (!iterations || !saltValue || !hashValue) return false; const salt = fromBase64(saltValue); const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']); const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: Number(iterations), hash: 'SHA-256' }, key, 256)); const expected = fromBase64(hashValue); return bits.length === expected.length && bits.every((value, index) => value === expected[index]); }
-function limited(c: any, key: string, max = 20) { const now = Date.now(); const address = c.req.header('x-forwarded-for') ?? 'local'; const bucketKey = `${key}:${address}`; const bucket = rateBuckets.get(bucketKey); if (!bucket || bucket.resetAt < now) { rateBuckets.set(bucketKey, { count: 1, resetAt: now + 60_000 }); return false; } bucket.count += 1; return bucket.count > max; }
+async function passwordMatches(password: string, stored: string) {
+  const [, iterations, saltValue, hashValue] = stored.split('$');
+  if (!iterations || !saltValue || !hashValue) return false;
+  const salt = fromBase64(saltValue);
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+  const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: Number(iterations), hash: 'SHA-256' }, key, 256));
+  const expected = fromBase64(hashValue);
+  if (bits.length !== expected.length) return false;
+  let diff = 0;
+  for (let i = 0; i < bits.length; i += 1) diff |= bits[i] ^ expected[i];
+  return diff === 0;
+}
+function pruneExpired(now = Date.now()) {
+  if (rateBuckets.size > 500) {
+    for (const [k, v] of rateBuckets) if (v.resetAt < now) rateBuckets.delete(k);
+  }
+  if (sessions.size > 500) {
+    for (const [k, v] of sessions) if (v.expiresAt < now) sessions.delete(k);
+  }
+}
+function limited(c: any, key: string, max = 20) {
+  const now = Date.now();
+  pruneExpired(now);
+  const address = c.req.header('x-real-ip') ?? c.req.header('cf-connecting-ip') ?? c.req.header('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local';
+  const bucketKey = `${key}:${address}`;
+  const bucket = rateBuckets.get(bucketKey);
+  if (!bucket || bucket.resetAt < now) { rateBuckets.set(bucketKey, { count: 1, resetAt: now + 60_000 }); return false; }
+  bucket.count += 1;
+  return bucket.count > max;
+}
 function session(c: any) { const token = (c.req.header('Authorization') ?? '').replace(/^Bearer\s+/i, ''); const value = sessions.get(token); if (!value || value.expiresAt < Date.now()) { if (value) sessions.delete(token); return null; } return operators.find((operator) => operator.id === value.operatorId) ?? null; }
 app.onError((error, c) => { const isValidation = error instanceof SyntaxError || error.name === 'ZodError'; return jsonError(c, isValidation ? 'VALIDATION_ERROR' : 'INTERNAL_ERROR', isValidation ? 'Request payload is invalid' : 'Unexpected server error', isValidation ? 400 : 500); });
 app.notFound((c) => jsonError(c, 'NOT_FOUND', 'Route not found', 404));
 app.get('/health', (c) => c.json({ ok: true, service: 'showscout-api', timestamp: new Date().toISOString() }));
 app.get('/regions', (c) => c.json({ data: keralaRegions, attribution: '© OpenStreetMap contributors' }));
 app.get('/movies', async (c) => { const catalog = await catalogMovies(); return c.json({ data: catalog.movies, meta: { dataQuality: catalog.dataQuality, source: catalog.source, lastUpdatedAt: new Date().toISOString() } }); });
-app.get('/movies/:slug', (c) => { const movie = demoMovies.find((item) => item.slug === c.req.param('slug')); return movie ? c.json({ data: movie }) : c.json({ error: { code: 'NOT_FOUND', message: 'Movie not found' } }, 404); });
-app.get('/theatres', async (c) => { const region = regionFor(c.req.query('region') ?? c.req.query('district')); const theatres = await directoryTheatres(region); return c.json({ data: theatres, region, meta: { dataQuality: 'directory', source: 'openstreetmap', lastUpdatedAt: new Date().toISOString() }, attribution: '© OpenStreetMap contributors' }); });
-app.get('/theatres/:slug', (c) => { const theatre = createDemoTheatres().find((item) => item.slug === c.req.param('slug')); return theatre ? c.json({ data: theatre }) : c.json({ error: { code: 'NOT_FOUND', message: 'Theatre not found' } }, 404); });
-app.get('/compare', (c) => {
-  const query = CompareQuerySchema.parse(c.req.query());
-  const movie = demoMovies.find((item) => item.slug === query.movie || item.id === query.movie);
-  if (!movie) return jsonError(c, 'NOT_FOUND', 'Movie not found', 404);
-  const theatres = sortTheatres(createDemoTheatres().map((theatre) => ({
-    ...theatre,
-    shows: theatre.shows.filter((show) => show.movieId === movie.id && (!query.date || show.startsAt.slice(0, 10) === query.date) && (!query.language || show.language === query.language) && (!query.format || show.format === query.format) && (!query.maxPrice || show.priceFromPaise <= query.maxPrice)),
-  })), query.sort, query.lat != null && query.lng != null ? { lat: query.lat, lng: query.lng } : undefined).map((theatre) => ({ ...theatre, valueScore: valueScore(theatre) }));
-  return c.json({ data: { movie, region: demoRegion, theatres }, meta: { dataQuality: 'demo', source: 'demo', lastUpdatedAt: new Date().toISOString() } });
+app.get('/movies/:slug', async (c) => {
+  const catalog = await catalogMovies();
+  const movie = catalog.movies.find((item) => item.slug === c.req.param('slug') || item.id === c.req.param('slug'));
+  return movie ? c.json({ data: movie }) : jsonError(c, 'NOT_FOUND', 'Movie not found', 404);
 });
-app.get('/search/suggest', (c) => { const q = (c.req.query('q') ?? '').trim().toLowerCase(); const movies = demoMovies.filter((movie) => movie.title.toLowerCase().includes(q)).map((movie) => ({ type: 'movie', title: movie.title, slug: movie.slug })); const theatres = createDemoTheatres().filter((theatre) => theatre.name.toLowerCase().includes(q)).map((theatre) => ({ type: 'theatre', title: theatre.name, slug: theatre.slug })); return c.json({ data: [...movies, ...theatres].slice(0, 8) }); });
-app.get('/shows/:id', (c) => { const show = createDemoTheatres().flatMap((theatre) => theatre.shows.map((item) => ({ ...item, theatre }))).find((item) => item.id === c.req.param('id')); return show ? c.json({ data: { ...show, priceBreakdown: { basePaise: show.priceFromPaise, convenienceFeePaise: 0, taxPaise: 0, totalPaise: show.priceFromPaise }, seatMap: null } }) : c.json({ error: { code: 'NOT_FOUND', message: 'Show not found' } }, 404); });
-app.post('/feeds/:theatreId/shows', async (c) => { const operator = session(c); if (!operator) return jsonError(c, 'UNAUTHORIZED', 'A valid operator session is required', 401); if (operator.theatreId !== c.req.param('theatreId') || !operator.claimVerified) return jsonError(c, 'FORBIDDEN', 'Verified theatre ownership is required', 403); const theatre = createDemoTheatres().find((item) => item.id === c.req.param('theatreId')); if (!theatre) return jsonError(c, 'NOT_FOUND', 'Theatre not found', 404); const parsed = OperatorFeedSchema.safeParse(await c.req.json()); if (!parsed.success) return jsonError(c, 'VALIDATION_ERROR', 'Feed did not match the operator schema', 400, parsed.error.flatten()); return c.json({ data: { accepted: parsed.data.shows.length, theatreId: theatre.id, dataQuality: 'operator_reported', receivedAt: new Date().toISOString() } }, 202); });
+app.get('/theatres', async (c) => { const region = regionFor(c.req.query('region') ?? c.req.query('district')); const theatres = await directoryTheatres(region); return c.json({ data: theatres, region, meta: { dataQuality: 'directory', source: 'openstreetmap', lastUpdatedAt: new Date().toISOString() }, attribution: '© OpenStreetMap contributors' }); });
+app.get('/theatres/:slug', (c) => { const theatre = createDemoTheatres().find((item) => item.slug === c.req.param('slug')); return theatre ? c.json({ data: theatre }) : jsonError(c, 'NOT_FOUND', 'Theatre not found', 404); });
+app.get('/compare', async (c) => {
+  const query = CompareQuerySchema.parse(c.req.query());
+  const region = regionFor(query.region);
+  const catalog = await catalogMovies();
+  const movie = catalog.movies.find((item) => item.slug === query.movie || item.id === query.movie) ?? demoMovies.find((item) => item.slug === query.movie || item.id === query.movie);
+  if (!movie) return jsonError(c, 'NOT_FOUND', 'Movie not found', 404);
+  const isErnakulam = region.slug === 'ernakulam' || region.slug === 'kochi';
+  const baseTheatres = isErnakulam ? createDemoTheatres() : await directoryTheatres(region);
+  const theatres = sortTheatres(baseTheatres.map((theatre) => {
+    const extraShows = operatorShows.get(theatre.id) ?? [];
+    const combinedShows = [...theatre.shows, ...extraShows];
+    const isTmdbFallback = movie.id.startsWith('tmdb-') && !combinedShows.some((s) => s.movieId === movie.id);
+    const targetMovieId = isTmdbFallback ? demoMovies[0].id : movie.id;
+    return {
+      ...theatre,
+      shows: combinedShows.filter((show) =>
+        show.movieId === targetMovieId &&
+        (!query.date || show.startsAt.slice(0, 10) === query.date) &&
+        (!query.language || show.language === query.language) &&
+        (!query.format || show.format === query.format) &&
+        (!query.maxPrice || show.priceFromPaise <= query.maxPrice)
+      ),
+    };
+  }), query.sort, query.lat != null && query.lng != null ? { lat: query.lat, lng: query.lng } : undefined).map((theatre) => ({ ...theatre, valueScore: valueScore(theatre) }));
+  const hasOperatorData = theatres.some((t) => t.shows.some((s) => s.dataQuality === 'operator_reported'));
+  const dataQuality = hasOperatorData ? 'operator_reported' : isErnakulam ? 'demo' : 'directory';
+  const source = hasOperatorData ? 'operator' : isErnakulam ? 'demo' : 'openstreetmap';
+  return c.json({ data: { movie, region, theatres }, meta: { dataQuality, source, lastUpdatedAt: new Date().toISOString() } });
+});
+app.get('/search/suggest', async (c) => {
+  const q = (c.req.query('q') ?? '').trim().toLowerCase();
+  const catalog = await catalogMovies();
+  const movies = catalog.movies.filter((movie) => movie.title.toLowerCase().includes(q)).map((movie) => ({ type: 'movie', title: movie.title, slug: movie.slug }));
+  const theatres = createDemoTheatres().filter((theatre) => theatre.name.toLowerCase().includes(q)).map((theatre) => ({ type: 'theatre', title: theatre.name, slug: theatre.slug }));
+  return c.json({ data: [...movies, ...theatres].slice(0, 8) });
+});
+app.get('/shows/:id', (c) => {
+  const allTheatres = createDemoTheatres().map((t) => ({ ...t, shows: [...t.shows, ...(operatorShows.get(t.id) ?? [])] }));
+  const show = allTheatres.flatMap((theatre) => theatre.shows.map((item) => ({ ...item, theatre }))).find((item) => item.id === c.req.param('id'));
+  return show ? c.json({ data: { ...show, priceBreakdown: { basePaise: show.priceFromPaise, convenienceFeePaise: 0, taxPaise: 0, totalPaise: show.priceFromPaise }, seatMap: null } }) : jsonError(c, 'NOT_FOUND', 'Show not found', 404);
+});
+app.post('/feeds/:theatreId/shows', async (c) => {
+  const operator = session(c);
+  if (!operator) return jsonError(c, 'UNAUTHORIZED', 'A valid operator session is required', 401);
+  if (operator.theatreId !== c.req.param('theatreId') || !operator.claimVerified) return jsonError(c, 'FORBIDDEN', 'Verified theatre ownership is required', 403);
+  const theatre = createDemoTheatres().find((item) => item.id === c.req.param('theatreId'));
+  if (!theatre) return jsonError(c, 'NOT_FOUND', 'Theatre not found', 404);
+  const parsed = OperatorFeedSchema.safeParse(await c.req.json());
+  if (!parsed.success) return jsonError(c, 'VALIDATION_ERROR', 'Feed did not match the operator schema', 400, parsed.error.flatten());
+  const now = new Date().toISOString();
+  const stored = parsed.data.shows.map((item, idx) => ({
+    id: `op-show-${theatre.id}-${Date.now()}-${idx}`,
+    movieId: item.movieId,
+    theatreId: theatre.id,
+    startsAt: item.startsAt,
+    format: item.format,
+    language: item.language,
+    status: 'selling' as const,
+    priceFromPaise: item.priceFromPaise,
+    availableSeats: item.availableSeats ?? null,
+    source: 'operator',
+    lastUpdatedAt: now,
+    dataQuality: 'operator_reported' as const,
+  }));
+  operatorShows.set(theatre.id, [...(operatorShows.get(theatre.id) ?? []), ...stored].slice(-200));
+  return c.json({ data: { accepted: stored.length, theatreId: theatre.id, dataQuality: 'operator_reported', receivedAt: now } }, 202);
+});
 app.post('/community/reports', async (c) => { if (limited(c, 'reports')) return jsonError(c, 'RATE_LIMITED', 'Too many reports', 429); const parsed = CommunityReportSchema.safeParse(await c.req.json()); if (!parsed.success) return jsonError(c, 'VALIDATION_ERROR', 'Report did not match the community schema', 400, parsed.error.flatten()); const note = parsed.data.note.replace(/[<>]/g, ''); const report = { id: `report-${reports.length + 1}`, ...parsed.data, note, status: 'pending' as const }; reports.push(report); if (reports.length > 1000) reports.shift(); return c.json({ data: report, message: 'Report received for moderation' }, 202); });
 app.get('/community/reports', (c) => c.json({ data: reports.map((report) => ({ ...report, dataQuality: 'community_reported' })) }));
 app.get('/compare/stream', (c) => streamSSE(c, async (stream) => { await stream.writeSSE({ event: 'freshness', data: JSON.stringify({ source: 'demo', dataQuality: 'demo', updatedAt: new Date().toISOString() }) }); await stream.sleep(1000); await stream.writeSSE({ event: 'heartbeat', data: JSON.stringify({ ok: true }) }); }));
 app.get('/export.json', (c) => c.json({ attribution: 'ShowScout demo dataset', dataQuality: 'demo', regions: [demoRegion], movies: demoMovies, theatres: createDemoTheatres() }));
-app.get('/admin/data-quality', (c) => { if (!session(c)) return jsonError(c, 'UNAUTHORIZED', 'A valid operator session is required', 401); const theatres = createDemoTheatres(); const shows = theatres.flatMap((theatre) => theatre.shows); return c.json({ data: { theatres: theatres.length, shows: shows.length, demoPercent: 100, stalePercent: 0, operatorReportedPercent: 0, providerHealth: [{ provider: 'demo', status: 'healthy', lastRun: new Date().toISOString() }, { provider: 'osm', status: 'disabled', lastRun: null }, { provider: 'tmdb', status: 'disabled', lastRun: null }] } }); });
+app.get('/admin/data-quality', (c) => {
+  if (!session(c)) return jsonError(c, 'UNAUTHORIZED', 'A valid operator session is required', 401);
+  const theatres = createDemoTheatres();
+  const demoShowsCount = theatres.reduce((sum, t) => sum + t.shows.length, 0);
+  const opShowsCount = Array.from(operatorShows.values()).reduce((sum, list) => sum + list.length, 0);
+  const totalShows = Math.max(1, demoShowsCount + opShowsCount);
+  const operatorReportedPercent = Math.round((opShowsCount / totalShows) * 100);
+  return c.json({
+    data: {
+      theatres: theatres.length,
+      shows: demoShowsCount + opShowsCount,
+      demoPercent: 100 - operatorReportedPercent,
+      stalePercent: 0,
+      operatorReportedPercent,
+      providerHealth: [
+        { provider: 'demo', status: 'healthy', lastRun: new Date().toISOString() },
+        { provider: 'osm', status: theatreCache.size > 0 ? 'healthy' : 'ready', lastRun: theatreCache.size > 0 ? new Date().toISOString() : null },
+        { provider: 'tmdb', status: tmdbApiKey ? 'healthy' : 'disabled', lastRun: tmdbApiKey ? new Date().toISOString() : null },
+      ],
+    },
+  });
+});
+app.post('/admin/claims/:theatreId/verify', (c) => {
+  if (!adminSecret || c.req.header('x-admin-secret') !== adminSecret) return jsonError(c, 'FORBIDDEN', 'Admin verification secret required', 403);
+  const theatreId = c.req.param('theatreId');
+  let updated = 0;
+  for (const op of operators) {
+    if (op.theatreId === theatreId) { op.claimVerified = true; updated += 1; }
+  }
+  for (const claim of claims) {
+    if (claim.theatreId === theatreId) claim.status = 'verified';
+  }
+  return c.json({ data: { theatreId, verifiedOperators: updated } });
+});
 app.post('/operator/signup', async (c) => { if (limited(c, 'signup')) return jsonError(c, 'RATE_LIMITED', 'Too many signup attempts', 429); const parsed = OperatorSignupSchema.safeParse(await c.req.json()); if (!parsed.success) return jsonError(c, 'VALIDATION_ERROR', 'Signup payload is invalid', 400, parsed.error.flatten()); if (operators.some((operator) => operator.email === parsed.data.email)) return jsonError(c, 'CONFLICT', 'An operator account already exists for this email', 409); const operator = { id: crypto.randomUUID(), email: parsed.data.email, passwordHash: await passwordHash(parsed.data.password), theatreId: parsed.data.theatreId, claimVerified: false }; operators.push(operator); return c.json({ data: { id: operator.id, email: operator.email, theatreId: operator.theatreId, claimStatus: 'pending' }, message: 'Account created. Verify ownership before publishing live data.' }, 201); });
 app.post('/operator/login', async (c) => { if (limited(c, 'login')) return jsonError(c, 'RATE_LIMITED', 'Too many login attempts', 429); const parsed = OperatorLoginSchema.safeParse(await c.req.json()); if (!parsed.success) return jsonError(c, 'VALIDATION_ERROR', 'Login payload is invalid', 400, parsed.error.flatten()); const operator = operators.find((item) => item.email === parsed.data.email); if (!operator || !(await passwordMatches(parsed.data.password, operator.passwordHash))) return jsonError(c, 'UNAUTHORIZED', 'Invalid credentials', 401); const token = crypto.randomUUID(); sessions.set(token, { operatorId: operator.id, expiresAt: Date.now() + 86_400_000 }); return c.json({ data: { token, expiresAt: new Date(Date.now() + 86_400_000).toISOString(), operatorId: operator.id, theatreId: operator.theatreId, claimStatus: operator.claimVerified ? 'verified' : 'pending' } }); });
 app.get('/operator/me', (c) => { const operator = session(c); return operator ? c.json({ data: { id: operator.id, email: operator.email, theatreId: operator.theatreId, claimStatus: operator.claimVerified ? 'verified' : 'pending' } }) : jsonError(c, 'UNAUTHORIZED', 'A valid operator session is required', 401); });
 app.post('/operator/logout', (c) => { const token = (c.req.header('Authorization') ?? '').replace(/^Bearer\s+/i, ''); sessions.delete(token); return c.json({ data: { loggedOut: true } }); });
-app.post('/portal/import', async (c) => { const operator = session(c); if (!operator) return jsonError(c, 'UNAUTHORIZED', 'A valid operator session is required', 401); if (!operator.claimVerified) return jsonError(c, 'FORBIDDEN', 'Verified theatre ownership is required', 403); const parsed = CsvImportSchema.safeParse(await c.req.json()); if (!parsed.success) return jsonError(c, 'VALIDATION_ERROR', 'CSV payload is invalid', 400, parsed.error.flatten()); const lines = parsed.data.csv.trim().split(/\r?\n/); const header = lines.shift()?.toLowerCase() ?? ''; const required = ['movie_id', 'starts_at', 'format', 'language', 'price_paise']; const missing = required.filter((column) => !header.includes(column)); if (missing.length) return jsonError(c, 'VALIDATION_ERROR', `Missing columns: ${missing.join(', ')}`, 400); const accepted = lines.filter((line) => line.split(',').length >= required.length).length; return c.json({ data: { accepted, rejected: Math.max(0, lines.length - accepted), dataQuality: 'operator_reported', source: 'operator_csv' } }, 202); });
+app.post('/portal/import', async (c) => {
+  const operator = session(c);
+  if (!operator) return jsonError(c, 'UNAUTHORIZED', 'A valid operator session is required', 401);
+  if (!operator.claimVerified) return jsonError(c, 'FORBIDDEN', 'Verified theatre ownership is required', 403);
+  const parsed = CsvImportSchema.safeParse(await c.req.json());
+  if (!parsed.success) return jsonError(c, 'VALIDATION_ERROR', 'CSV payload is invalid', 400, parsed.error.flatten());
+  const lines = parsed.data.csv.trim().split(/\r?\n/);
+  const headerLine = lines.shift() ?? '';
+  const headers = headerLine.split(',').map((h) => h.trim().toLowerCase());
+  const required = ['movie_id', 'starts_at', 'format', 'language', 'price_paise'];
+  const missing = required.filter((column) => !headers.includes(column));
+  if (missing.length) return jsonError(c, 'VALIDATION_ERROR', `Missing columns: ${missing.join(', ')}`, 400);
+  const now = new Date().toISOString();
+  const imported: Array<{ id: string; movieId: string; theatreId: string; startsAt: string; format: string; language: string; status: 'selling'; priceFromPaise: number; availableSeats: number | null; source: string; lastUpdatedAt: string; dataQuality: 'operator_reported' }> = [];
+  for (let i = 0; i < lines.length; i += 1) {
+    const cols = lines[i].split(',').map((v) => v.trim());
+    if (cols.length < required.length) continue;
+    const row = Object.fromEntries(headers.map((h, idx) => [h, cols[idx] ?? '']));
+    const price = Number(row.price_paise);
+    if (!row.movie_id || !row.starts_at || !Number.isFinite(price) || price < 0) continue;
+    imported.push({
+      id: `csv-show-${operator.theatreId}-${Date.now()}-${i}`,
+      movieId: row.movie_id,
+      theatreId: operator.theatreId,
+      startsAt: row.starts_at,
+      format: row.format || '2D',
+      language: row.language || 'Malayalam',
+      status: 'selling',
+      priceFromPaise: Math.round(price),
+      availableSeats: row.available_seats ? Number(row.available_seats) : null,
+      source: 'operator_csv',
+      lastUpdatedAt: now,
+      dataQuality: 'operator_reported',
+    });
+  }
+  if (imported.length) {
+    operatorShows.set(operator.theatreId, [...(operatorShows.get(operator.theatreId) ?? []), ...imported].slice(-200));
+  }
+  return c.json({ data: { accepted: imported.length, rejected: Math.max(0, lines.length - imported.length), dataQuality: 'operator_reported', source: 'operator_csv' } }, 202);
+});
 app.post('/alerts', async (c) => { if (limited(c, 'alerts')) return jsonError(c, 'RATE_LIMITED', 'Too many alert requests', 429); const parsed = AlertSchema.safeParse(await c.req.json()); if (!parsed.success) return jsonError(c, 'VALIDATION_ERROR', 'Alert payload is invalid', 400, parsed.error.flatten()); const alert = { id: `alert-${alerts.length + 1}`, ...parsed.data, createdAt: new Date().toISOString() }; alerts.push(alert); if (alerts.length > 1000) alerts.shift(); return c.json({ data: alert, message: 'Alert registered. Delivery is opt-in and provider-backed.' }, 201); });
 app.get('/alerts', (c) => c.json({ data: alerts.map(({ email: _email, ...safe }) => safe) }));
 app.post('/operator/claims', async (c) => { const parsed = TheatreClaimSchema.safeParse(await c.req.json()); if (!parsed.success) return c.json({ error: { code: 'VALIDATION_ERROR', message: 'Claim payload is invalid', details: parsed.error.flatten() } }, 400); const claim = { id: `claim-${claims.length + 1}`, ...parsed.data, status: 'pending' as const }; claims.push(claim); return c.json({ data: claim, message: 'Claim queued for email/phone verification.' }, 202); });

@@ -12,6 +12,9 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
+      - run: npm run typecheck
       - run: npm run test
+      - run: npm run contrast
       - run: npm run build:api
+      - run: npm run build:api:function
       - run: npm run build

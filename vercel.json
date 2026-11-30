@@ -2,6 +2,17 @@
   "framework": "vite",
   "buildCommand": "npm run build:api:function && npm run build",
   "outputDirectory": "dist",
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "geolocation=(self), microphone=(), camera=()" },
+        { "key": "Content-Security-Policy", "value": "default-src 'self'; connect-src 'self' https://api.themoviedb.org https://overpass-api.de; img-src 'self' data: https://image.tmdb.org; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self'; frame-ancestors 'none'" }
+      ]
+    }
+  ],
   "rewrites": [
     { "source": "/((?!api(?:/|$)).*)", "destination": "/index.html" }
   ]

@@ -1,22 +1,41 @@
 import type { Movie, Region, Theatre } from '@showscout/shared';
 
-const baseUrl = (import.meta.env.VITE as string | undefined)?.replace(/\/$/, '') ?? '/api/v1';
+const baseUrl = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') ?? '/api/v1';
 
 export type CompareResponse = {
   data: { movie: Movie; region: Region; theatres: Array<Theatre & { valueScore: number }> };
   meta?: { dataQuality: string; source: string; lastUpdatedAt: string };
 };
 
+export type FormatInfo = { key: string; name: string; verified: boolean; bestFor: string };
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${baseUrl}${path}`, { ...init, headers: { accept: 'application/json', ...init?.headers } });
-  if (!response.ok) throw new Error(`API request failed: ${response.status}`);
-  return response.json() as Promise<T>;
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const message = (payload as { error?: { message?: string } })?.error?.message ?? `API request failed: ${response.status}`;
+    throw new Error(message);
+  }
+  return payload as T;
 }
 
 export const getCompare = (params: Record<string, string | number | undefined>) => {
-  const query = new URLSearchParams(Object.entries(params).filter(([, value]) => value !== undefined).map(([key, value]) => [key, String(value)]));
+  const query = new URLSearchParams(Object.entries(params).filter(([, value]) => value !== undefined && value !== '').map(([key, value]) => [key, String(value)]));
   return request<CompareResponse>(`/compare?${query}`);
 };
-export const getMovies = () => request<{ data: Movie[] }>('/movies');
+export const getMovies = () => request<{ data: Movie[]; meta?: { dataQuality: string; source: string; lastUpdatedAt: string } }>('/movies');
 export const getTheatres = (region = 'Ernakulam') => request<{ data: Theatre[]; meta?: { dataQuality: string; source: string; lastUpdatedAt: string }; attribution?: string }>(`/theatres?region=${encodeURIComponent(region)}`);
 export const getSuggestions = (query: string) => request<{ data: Array<{ type: string; title: string; slug: string }> }>(`/search/suggest?q=${encodeURIComponent(query)}`);
+export const getFormats = () => request<{ data: FormatInfo[] }>('/formats');
+export const createAlert = (body: { email: string; showId: string; kind?: 'price_drop' | 'availability' | 'reminder' }) =>
+  request<{ data: { id: string }; message: string }>('/alerts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+export const submitClaim = (body: { theatreId: string; operatorName: string; email: string }) =>
+  request<{ data: { id: string; status: string }; message: string }>('/operator/claims', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+export const operatorSignup = (body: { email: string; password: string; theatreId: string }) =>
+  request<{ data: { id: string; email: string; theatreId: string; claimStatus: string }; message: string }>('/operator/signup', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+export const operatorLogin = (body: { email: string; password: string }) =>
+  request<{ data: { token: string; expiresAt: string; operatorId: string; theatreId: string; claimStatus: string } }>('/operator/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+export const getOperatorMe = (token: string) =>
+  request<{ data: { id: string; email: string; theatreId: string; claimStatus: string } }>('/operator/me', { headers: { authorization: `Bearer ${token}` } });
+export const importOperatorCsv = (token: string, csv: string) =>
+  request<{ data: { accepted: number; rejected: number } }>('/portal/import', { method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: JSON.stringify({ csv }) });

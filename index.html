@@ -5,9 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#FAF7F8" data-theme-color />
     <meta name="color-scheme" content="light dark" />
-    <script>
-      (() => { try { const stored = localStorage.getItem('showscout-theme'); const theme = ['light','dark'].includes(stored) ? stored : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); document.documentElement.dataset.theme = theme; document.documentElement.style.colorScheme = theme; } catch { document.documentElement.dataset.theme = 'light'; } })();
-    </script>
+    <script src="/theme-init.js"></script>
     <meta name="description" content="ShowScout compares every movie, theatre and price in Kerala." />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="ShowScout — Compare cinema across Kerala" />
@@ -16,7 +14,6 @@
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="ShowScout — Compare cinema across Kerala" />
     <meta name="twitter:description" content="One movie. Every theatre. Every price." />
-    <link rel="canonical" href="https://showscout.example/" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/showscout-mark.png" />
     <title>ShowScout — One movie. Every theatre. Every price.</title>
