@@ -223,7 +223,7 @@ function SiteHeader({ path, navigate, city, onCityChange, resolved, mobileMenu, 
   return (
     <>
       <header className="topbar">
-        <a href="/" className="brand" onClick={(e) => { e.preventDefault(); navigate('/'); }}><Logo /><span className="kl-badge">KL</span></a>
+        <a href="/" className="brand" onClick={(e) => { e.preventDefault(); navigate('/'); }}><Logo /></a>
         <nav aria-label="Primary" className={mobileMenu ? 'open' : ''}>
           <button className={path === '/' ? 'nav-active' : ''} onClick={() => navigate('/')}>Discover</button>
           <button className={path === '/movies' ? 'nav-active' : ''} onClick={() => navigate('/movies')}>Movies</button>
@@ -234,7 +234,6 @@ function SiteHeader({ path, navigate, city, onCityChange, resolved, mobileMenu, 
         <div className="header-actions">
           {onCityChange && <CitySelector city={city} onChange={onCityChange} />}
           <ThemeControl resolved={resolved} />
-          <button className="avatar" onClick={() => navigate('/alerts')} aria-label="Alerts">KS</button>
           <button className="menu-button" onClick={() => setMobileMenu(!mobileMenu)} aria-label="Toggle navigation menu" aria-expanded={mobileMenu}>
             {mobileMenu ? <X size={20} /> : <Menu size={20} />}
           </button>
