@@ -21,7 +21,7 @@ const reports: Array<{ id: string; theatreId: string; note: string; observedAt: 
 const alerts: Array<{ id: string; email: string; showId: string; kind: string; createdAt: string }> = [];
 const claims: Array<{ id: string; theatreId: string; operatorName: string; email: string; status: 'pending' | 'verified' }> = [];
 const operators: Array<{ id: string; email: string; passwordHash: string; theatreId: string; claimVerified: boolean }> = [];
-const operatorShows = new Map<string, Array<{ id: string; movieId: string; theatreId: string; startsAt: string; format: string; language: string; status: 'selling'; priceFromPaise: number; availableSeats: number | null; source: string; lastUpdatedAt: string; dataQuality: 'operator_reported' }>>();
+const operatorShows = new Map<string, Array<{ id: string; movieId: string; theatreId: string; startsAt: string; format: string; soundSystem?: string; language: string; status: 'selling'; priceFromPaise: number; availableSeats: number | null; source: string; lastUpdatedAt: string; dataQuality: 'operator_reported' }>>();
 const sessions = new Map<string, { operatorId: string; expiresAt: number }>();
 const rateBuckets = new Map<string, { count: number; resetAt: number }>();
 const tmdbApiKey = typeof process !== 'undefined' ? process.env.TMDB_API_KEY ?? '' : '';
@@ -105,6 +105,7 @@ app.get('/compare', async (c) => {
         (!query.date || show.startsAt.slice(0, 10) === query.date) &&
         (!query.language || show.language === query.language) &&
         (!query.format || show.format === query.format) &&
+        (!query.sound || show.soundSystem === query.sound) &&
         (!query.maxPrice || show.priceFromPaise <= query.maxPrice)
       ),
     };
@@ -238,7 +239,22 @@ app.post('/alerts', async (c) => { if (limited(c, 'alerts')) return jsonError(c,
 app.get('/alerts', (c) => c.json({ data: alerts.map(({ email: _email, ...safe }) => safe) }));
 app.post('/operator/claims', async (c) => { const parsed = TheatreClaimSchema.safeParse(await c.req.json()); if (!parsed.success) return c.json({ error: { code: 'VALIDATION_ERROR', message: 'Claim payload is invalid', details: parsed.error.flatten() } }, 400); const claim = { id: `claim-${claims.length + 1}`, ...parsed.data, status: 'pending' as const }; claims.push(claim); return c.json({ data: claim, message: 'Claim queued for email/phone verification.' }, 202); });
 app.get('/out/:bookingLinkId', (c) => { const destination = c.req.query('provider') === 'district' ? 'https://www.district.in/' : c.req.query('provider') === 'bookmyshow' ? 'https://in.bookmyshow.com/' : null; if (!destination) return jsonError(c, 'NOT_FOUND', 'Booking link not found', 404); c.header('Cache-Control', 'no-store'); return c.redirect(destination, 302); });
-app.get('/formats', (c) => c.json({ data: [{ key: 'imax', name: 'IMAX', verified: true, bestFor: 'Large-format spectacle' }, { key: 'dolby-atmos', name: 'Dolby Atmos', verified: true, bestFor: 'Immersive sound' }, { key: '4dx', name: '4DX', verified: false, bestFor: 'Motion and effects; verify at theatre' }] }));
+app.get('/formats', (c) => c.json({
+  data: [
+    { key: 'imax', kind: 'picture', name: 'IMAX with Laser', verified: true, bestFor: 'Giant curved screen & laser contrast · Cinepolis Kochi, PVR Lulu Trivandrum' },
+    { key: 'dolby-vision', kind: 'picture', name: 'Dolby Vision', verified: true, bestFor: 'Dual-laser HDR cinema projection · EVM Dolby Cinema Fort Kochi' },
+    { key: 'epiq', kind: 'picture', name: 'EPIQ', verified: true, bestFor: 'Qube 4K RGB Laser Premium Large Format · Palaxi Kozhikode & Thrissur' },
+    { key: '4dx', kind: 'picture', name: '4DX', verified: false, bestFor: 'Motion seats & environmental effects · PVR Lulu Kochi' },
+    { key: '4k-rgb-laser', kind: 'picture', name: '4K RGB Laser', verified: true, bestFor: 'High-brightness 4K laser projection · Shenoys, Vanitha, Ariesplex' },
+    { key: '3d', kind: 'picture', name: 'Laser 3D', verified: true, bestFor: 'High-lumen stereoscopic 3D projection across major multiplexes' },
+    { key: '2k-digital', kind: 'picture', name: '2K Digital', verified: true, bestFor: 'Standard digital projection across regional screens' },
+    { key: 'dolby-atmos', kind: 'sound', name: 'Dolby Atmos', verified: true, bestFor: 'Object-based 3D surround sound · PVR, Cinepolis, Ariesplex, EVM' },
+    { key: 'dts-x', kind: 'sound', name: 'DTS:X', verified: true, bestFor: 'Multi-dimensional object audio · Padma, Vanitha Screen 4, Seema' },
+    { key: 'auro-11-1', kind: 'sound', name: 'Auro 11.1', verified: true, bestFor: 'Barco 3-tier height surround · SP Cinemas, Dhanya, Ann Cinemas' },
+    { key: 'dolby-7-1', kind: 'sound', name: 'Dolby 7.1', verified: true, bestFor: '8-channel directional surround · standard modern & regional halls' },
+    { key: 'dolby-5-1', kind: 'sound', name: 'Dolby 5.1', verified: true, bestFor: '6-channel digital surround · classic single screens' },
+  ],
+}));
 app.get('/openapi.json', (c) => c.json({ openapi: '3.0.3', info: { title: 'ShowScout API', version: '0.1.0' }, paths: { '/api/v1/compare': { get: { summary: 'Compare nearby showtimes and prices' } }, '/api/v1/movies': { get: { summary: 'List movies' } }, '/api/v1/theatres': { get: { summary: 'List theatres' } }, '/api/v1/feeds/{theatreId}/shows': { post: { summary: 'Operator show feed' } }, '/api/v1/community/reports': { post: { summary: 'Moderated community report' } } } }));
 
 export default app;

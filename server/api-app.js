@@ -9,10 +9,10 @@ import { z } from "zod";
 var DataQuality = z.enum(["live", "directory", "operator_reported", "community_reported", "demo", "unavailable"]);
 var ShowStatus = z.enum(["scheduled", "selling", "fast_filling", "sold_out", "cancelled"]);
 var RegionSchema = z.object({ id: z.string(), state: z.string(), district: z.string(), city: z.string(), slug: z.string(), lat: z.number(), lng: z.number(), isActive: z.boolean() });
-var MovieSchema = z.object({ id: z.string(), title: z.string(), slug: z.string(), synopsis: z.string(), runtimeMinutes: z.number().int().positive().nullable().optional(), certification: z.enum(["U", "UA", "A"]), languages: z.array(z.string()), genres: z.array(z.string()), posterUrl: z.string().url().optional(), releaseDate: z.string().optional(), popularity: z.number().nonnegative().optional(), voteAverage: z.number().min(0).max(10).optional(), voteCount: z.number().int().nonnegative().optional(), status: z.enum(["now_showing", "upcoming", "ended"]), dataQuality: DataQuality, source: z.string(), lastUpdatedAt: z.string() });
-var ShowSchema = z.object({ id: z.string(), movieId: z.string(), theatreId: z.string(), startsAt: z.string(), format: z.string(), language: z.string(), status: ShowStatus, priceFromPaise: z.number().int().nonnegative(), availableSeats: z.number().int().nonnegative().nullable(), source: z.string(), lastUpdatedAt: z.string(), dataQuality: DataQuality });
-var TheatreSchema = z.object({ id: z.string(), name: z.string(), slug: z.string(), address: z.string(), regionId: z.string(), lat: z.number(), lng: z.number(), rating: z.number().min(0).max(5), formats: z.array(z.string()), facilities: z.array(z.string()), verified: z.boolean(), dataQuality: DataQuality, source: z.string(), lastUpdatedAt: z.string(), shows: z.array(ShowSchema) });
-var CompareQuerySchema = z.object({ movie: z.string().default("rekhachithram"), region: z.string().default("kochi"), date: z.string().optional(), sort: z.enum(["best_value", "lowest_price", "nearest", "earliest", "most_available"]).default("best_value"), language: z.string().optional(), format: z.string().optional(), maxPrice: z.coerce.number().optional(), lat: z.coerce.number().optional(), lng: z.coerce.number().optional() });
+var MovieSchema = z.object({ id: z.string(), title: z.string(), slug: z.string(), synopsis: z.string(), runtimeMinutes: z.number().int().positive().nullable().optional(), certification: z.enum(["U", "UA", "A"]), languages: z.array(z.string()), genres: z.array(z.string()), posterUrl: z.string().optional(), releaseDate: z.string().optional(), popularity: z.number().nonnegative().optional(), voteAverage: z.number().min(0).max(10).optional(), voteCount: z.number().int().nonnegative().optional(), status: z.enum(["now_showing", "upcoming", "ended"]), dataQuality: DataQuality, source: z.string(), lastUpdatedAt: z.string() });
+var ShowSchema = z.object({ id: z.string(), movieId: z.string(), theatreId: z.string(), startsAt: z.string(), format: z.string(), soundSystem: z.string().optional(), language: z.string(), status: ShowStatus, priceFromPaise: z.number().int().nonnegative(), availableSeats: z.number().int().nonnegative().nullable(), source: z.string(), lastUpdatedAt: z.string(), dataQuality: DataQuality });
+var TheatreSchema = z.object({ id: z.string(), name: z.string(), slug: z.string(), address: z.string(), regionId: z.string(), lat: z.number(), lng: z.number(), rating: z.number().min(0).max(5), imageUrl: z.string().optional(), formats: z.array(z.string()), soundSystems: z.array(z.string()).optional(), facilities: z.array(z.string()), verified: z.boolean(), dataQuality: DataQuality, source: z.string(), lastUpdatedAt: z.string(), shows: z.array(ShowSchema) });
+var CompareQuerySchema = z.object({ movie: z.string().default("rekhachithram"), region: z.string().default("kochi"), date: z.string().optional(), sort: z.enum(["best_value", "lowest_price", "nearest", "earliest", "most_available"]).default("best_value"), language: z.string().optional(), format: z.string().optional(), sound: z.string().optional(), maxPrice: z.coerce.number().optional(), lat: z.coerce.number().optional(), lng: z.coerce.number().optional() });
 var OperatorShowInputSchema = z.object({ movieId: z.string(), startsAt: z.string().datetime(), format: z.string().min(1), language: z.string().min(1), priceFromPaise: z.number().int().nonnegative(), availableSeats: z.number().int().nonnegative().nullable().default(null) });
 var OperatorFeedSchema = z.object({ shows: z.array(OperatorShowInputSchema).min(1).max(500) });
 var CommunityReportSchema = z.object({ theatreId: z.string(), note: z.string().min(10).max(500), observedAt: z.string().datetime() });
@@ -25,27 +25,36 @@ var CsvImportSchema = z.object({ csv: z.string().min(10).max(2e6) });
 // packages/providers/src/demo.ts
 var demoRegion = { id: "reg-kochi", state: "Kerala", district: "Ernakulam", city: "Kochi", slug: "kochi", lat: 9.9312, lng: 76.2673, isActive: true };
 var demoMovies = [
-  MovieSchema.parse({ id: "mov-rekhachithram", title: "Rekhachithram", slug: "rekhachithram", synopsis: "A mystery unfolds through a forgotten reel and the stories hidden inside it.", runtimeMinutes: 138, certification: "UA", languages: ["Malayalam"], genres: ["Drama", "Mystery"], status: "now_showing", dataQuality: "demo", source: "demo", lastUpdatedAt: (/* @__PURE__ */ new Date()).toISOString() }),
-  MovieSchema.parse({ id: "mov-bhoothaddam", title: "Bhoothaddam Bhaskar Narayana", slug: "bhoothaddam-bhaskar-narayana", synopsis: "A sharp-eyed investigator follows a trail that no one else can see.", runtimeMinutes: 122, certification: "UA", languages: ["Malayalam"], genres: ["Mystery", "Thriller"], status: "now_showing", dataQuality: "demo", source: "demo", lastUpdatedAt: (/* @__PURE__ */ new Date()).toISOString() }),
-  MovieSchema.parse({ id: "mov-vaazha", title: "Vaazha", slug: "vaazha", synopsis: "A warm comedy about friendship, family and finding your own pace.", runtimeMinutes: 125, certification: "UA", languages: ["Malayalam"], genres: ["Comedy", "Drama"], status: "now_showing", dataQuality: "demo", source: "demo", lastUpdatedAt: (/* @__PURE__ */ new Date()).toISOString() }),
-  MovieSchema.parse({ id: "mov-last-voyage", title: "The Last Voyage", slug: "the-last-voyage", synopsis: "An impossible journey becomes a last chance to come home.", runtimeMinutes: null, certification: "UA", languages: ["English"], genres: ["Adventure", "Sci-fi"], status: "now_showing", dataQuality: "demo", source: "demo", lastUpdatedAt: (/* @__PURE__ */ new Date()).toISOString() })
+  MovieSchema.parse({ id: "mov-rekhachithram", title: "Rekhachithram", slug: "rekhachithram", synopsis: "A mystery unfolds through a forgotten reel and the stories hidden inside it.", runtimeMinutes: 138, certification: "UA", languages: ["Malayalam"], genres: ["Drama", "Mystery"], posterUrl: "/posters/rekhachithram.jpg", status: "now_showing", dataQuality: "demo", source: "demo", lastUpdatedAt: (/* @__PURE__ */ new Date()).toISOString() }),
+  MovieSchema.parse({ id: "mov-bhoothaddam", title: "Bhoothaddam Bhaskar Narayana", slug: "bhoothaddam-bhaskar-narayana", synopsis: "A sharp-eyed investigator follows a trail that no one else can see.", runtimeMinutes: 122, certification: "UA", languages: ["Malayalam"], genres: ["Mystery", "Thriller"], posterUrl: "/posters/bhoothaddam.jpg", status: "now_showing", dataQuality: "demo", source: "demo", lastUpdatedAt: (/* @__PURE__ */ new Date()).toISOString() }),
+  MovieSchema.parse({ id: "mov-vaazha", title: "Vaazha", slug: "vaazha", synopsis: "A warm comedy about friendship, family and finding your own pace.", runtimeMinutes: 125, certification: "UA", languages: ["Malayalam"], genres: ["Comedy", "Drama"], posterUrl: "/posters/vaazha.jpg", status: "now_showing", dataQuality: "demo", source: "demo", lastUpdatedAt: (/* @__PURE__ */ new Date()).toISOString() }),
+  MovieSchema.parse({ id: "mov-last-voyage", title: "The Last Voyage", slug: "the-last-voyage", synopsis: "An impossible journey becomes a last chance to come home.", runtimeMinutes: null, certification: "UA", languages: ["English"], genres: ["Adventure", "Sci-fi"], posterUrl: "/posters/last-voyage.jpg", status: "now_showing", dataQuality: "demo", source: "demo", lastUpdatedAt: (/* @__PURE__ */ new Date()).toISOString() })
+];
+var theatreSpecs = [
+  { name: "PVR Lulu Mall", area: "Edappally, Kochi, Kerala", imageUrl: "/theatres/lulu-imax.jpg", formats: ["4DX", "4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos", "Dolby 7.1"] },
+  { name: "Cinepolis Centre Square", area: "MG Road, Kochi, Kerala", imageUrl: "/theatres/centre-square.jpg", formats: ["IMAX", "4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos", "Dolby 7.1"] },
+  { name: "Shenoys Theatre", area: "MG Road, Kochi, Kerala", imageUrl: "/theatres/shenoys.jpg", formats: ["4K RGB Laser", "2K Digital"], soundSystems: ["Dolby Atmos", "Dolby 7.1"] },
+  { name: "Vanitha Vineetha", area: "Edappally, Kochi, Kerala", imageUrl: "/theatres/vanitha.jpg", formats: ["4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos", "DTS:X"] },
+  { name: "EVM Dolby Cinema", area: "Fort Kochi, Kochi, Kerala", imageUrl: "/theatres/lulu-imax.jpg", formats: ["Dolby Vision", "4K RGB Laser"], soundSystems: ["Dolby Atmos"] },
+  { name: "Padma & Sangeetha", area: "MG Road, Kochi, Kerala", imageUrl: "/theatres/shenoys.jpg", formats: ["4K RGB Laser", "EPIQ", "2K Digital"], soundSystems: ["DTS:X", "Auro 11.1", "Dolby 5.1"] }
 ];
 function createDemoTheatres() {
-  const names = ["PVR Lulu Mall", "Cinepolis Centre Square", "Shenoys Theatre", "Vanitha Vineetha", "Sangeetha Cinemas", "Aashirvad Cineplexx"];
   const now = /* @__PURE__ */ new Date();
   const updated = new Date(Date.now() - 4 * 6e4).toISOString();
   const dateFmt = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" });
   const days = Array.from({ length: 5 }, (_, offset) => dateFmt.format(new Date(now.getTime() + offset * 864e5)));
-  return names.map((name, index) => TheatreSchema.parse({
+  return theatreSpecs.map((spec, index) => TheatreSchema.parse({
     id: `thr-${index + 1}`,
-    name,
-    slug: name.toLowerCase().replaceAll(" ", "-"),
-    address: `${index % 2 ? "MG Road" : "Edappally"}, Kochi, Kerala`,
+    name: spec.name,
+    slug: spec.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+    address: spec.area,
     regionId: demoRegion.id,
     lat: demoRegion.lat + index * 6e-3,
     lng: demoRegion.lng + index * 5e-3,
     rating: 4.1 + index % 5 / 10,
-    formats: index % 2 ? ["2D", "Dolby Atmos"] : ["2D", "Laser projection"],
+    imageUrl: spec.imageUrl,
+    formats: spec.formats,
+    soundSystems: spec.soundSystems,
     facilities: ["Parking", "F&B", index % 2 ? "Wheelchair access" : "Recliner"],
     verified: index !== 2,
     dataQuality: "demo",
@@ -58,7 +67,8 @@ function createDemoTheatres() {
           movieId: movie.id,
           theatreId: `thr-${index + 1}`,
           startsAt: `${day}T${String(hour).padStart(2, "0")}:15:00+05:30`,
-          format: index % 2 ? "Dolby Atmos" : "Laser projection",
+          format: spec.formats[showIndex % spec.formats.length],
+          soundSystem: spec.soundSystems[showIndex % spec.soundSystems.length],
           language: movie.languages[0],
           status: showIndex === 3 ? "fast_filling" : "selling",
           priceFromPaise: (120 + index * 20 + showIndex * 10 + movieIndex * 20) * 100,
@@ -283,7 +293,7 @@ app.get("/compare", async (c) => {
     return {
       ...theatre,
       shows: combinedShows.filter(
-        (show) => show.movieId === targetMovieId && (!query.date || show.startsAt.slice(0, 10) === query.date) && (!query.language || show.language === query.language) && (!query.format || show.format === query.format) && (!query.maxPrice || show.priceFromPaise <= query.maxPrice)
+        (show) => show.movieId === targetMovieId && (!query.date || show.startsAt.slice(0, 10) === query.date) && (!query.language || show.language === query.language) && (!query.format || show.format === query.format) && (!query.sound || show.soundSystem === query.sound) && (!query.maxPrice || show.priceFromPaise <= query.maxPrice)
       )
     };
   }), query.sort, query.lat != null && query.lng != null ? { lat: query.lat, lng: query.lng } : void 0).map((theatre) => ({ ...theatre, valueScore: valueScore(theatre) }));
@@ -475,7 +485,22 @@ app.get("/out/:bookingLinkId", (c) => {
   c.header("Cache-Control", "no-store");
   return c.redirect(destination, 302);
 });
-app.get("/formats", (c) => c.json({ data: [{ key: "imax", name: "IMAX", verified: true, bestFor: "Large-format spectacle" }, { key: "dolby-atmos", name: "Dolby Atmos", verified: true, bestFor: "Immersive sound" }, { key: "4dx", name: "4DX", verified: false, bestFor: "Motion and effects; verify at theatre" }] }));
+app.get("/formats", (c) => c.json({
+  data: [
+    { key: "imax", kind: "picture", name: "IMAX with Laser", verified: true, bestFor: "Giant curved screen & laser contrast \xB7 Cinepolis Kochi, PVR Lulu Trivandrum" },
+    { key: "dolby-vision", kind: "picture", name: "Dolby Vision", verified: true, bestFor: "Dual-laser HDR cinema projection \xB7 EVM Dolby Cinema Fort Kochi" },
+    { key: "epiq", kind: "picture", name: "EPIQ", verified: true, bestFor: "Qube 4K RGB Laser Premium Large Format \xB7 Palaxi Kozhikode & Thrissur" },
+    { key: "4dx", kind: "picture", name: "4DX", verified: false, bestFor: "Motion seats & environmental effects \xB7 PVR Lulu Kochi" },
+    { key: "4k-rgb-laser", kind: "picture", name: "4K RGB Laser", verified: true, bestFor: "High-brightness 4K laser projection \xB7 Shenoys, Vanitha, Ariesplex" },
+    { key: "3d", kind: "picture", name: "Laser 3D", verified: true, bestFor: "High-lumen stereoscopic 3D projection across major multiplexes" },
+    { key: "2k-digital", kind: "picture", name: "2K Digital", verified: true, bestFor: "Standard digital projection across regional screens" },
+    { key: "dolby-atmos", kind: "sound", name: "Dolby Atmos", verified: true, bestFor: "Object-based 3D surround sound \xB7 PVR, Cinepolis, Ariesplex, EVM" },
+    { key: "dts-x", kind: "sound", name: "DTS:X", verified: true, bestFor: "Multi-dimensional object audio \xB7 Padma, Vanitha Screen 4, Seema" },
+    { key: "auro-11-1", kind: "sound", name: "Auro 11.1", verified: true, bestFor: "Barco 3-tier height surround \xB7 SP Cinemas, Dhanya, Ann Cinemas" },
+    { key: "dolby-7-1", kind: "sound", name: "Dolby 7.1", verified: true, bestFor: "8-channel directional surround \xB7 standard modern & regional halls" },
+    { key: "dolby-5-1", kind: "sound", name: "Dolby 5.1", verified: true, bestFor: "6-channel digital surround \xB7 classic single screens" }
+  ]
+}));
 app.get("/openapi.json", (c) => c.json({ openapi: "3.0.3", info: { title: "ShowScout API", version: "0.1.0" }, paths: { "/api/v1/compare": { get: { summary: "Compare nearby showtimes and prices" } }, "/api/v1/movies": { get: { summary: "List movies" } }, "/api/v1/theatres": { get: { summary: "List theatres" } }, "/api/v1/feeds/{theatreId}/shows": { post: { summary: "Operator show feed" } }, "/api/v1/community/reports": { post: { summary: "Moderated community report" } } } }));
 var index_default = app;
 export {

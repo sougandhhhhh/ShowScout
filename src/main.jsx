@@ -12,18 +12,21 @@ import { minutesAgo, rupees } from '@showscout/shared';
 const PALETTE = { cyan: 'var(--teal)', pink: 'var(--accent)', magenta: 'var(--accent-text)', plum: 'var(--plum)', gray: 'var(--text-subtle)' };
 const districts = ['Alappuzha', 'Ernakulam', 'Idukki', 'Kannur', 'Kasaragod', 'Kollam', 'Kottayam', 'Kozhikode', 'Malappuram', 'Palakkad', 'Pathanamthitta', 'Thiruvananthapuram', 'Thrissur', 'Wayanad'];
 
+const PICTURE_FORMATS = ['IMAX', 'Dolby Vision', 'EPIQ', '4DX', '4K RGB Laser', '3D', '2K Digital'];
+const SOUND_SYSTEMS = ['Dolby Atmos', 'DTS:X', 'Auro 11.1', 'Dolby 7.1', 'Dolby 5.1'];
+
 const fallbackMovies = [
-  { id: 'mov-rekhachithram', slug: 'rekhachithram', title: 'Rekhachithram', language: 'Malayalam', rating: '8.1', genre: 'Drama · Mystery', accent: PALETTE.cyan, icon: '◉' },
-  { id: 'mov-bhoothaddam', slug: 'bhoothaddam-bhaskar-narayana', title: 'Bhoothaddam Bhaskar Narayana', language: 'Malayalam', rating: '7.8', genre: 'Mystery · Thriller', accent: PALETTE.pink, icon: '✦' },
-  { id: 'mov-last-voyage', slug: 'the-last-voyage', title: 'The Last Voyage', language: 'English', rating: '8.4', genre: 'Adventure · Sci-fi', accent: PALETTE.magenta, icon: '◇' },
-  { id: 'mov-vaazha', slug: 'vaazha', title: 'Vaazha', language: 'Malayalam', rating: '7.6', genre: 'Comedy · Drama', accent: PALETTE.plum, icon: '✺' },
+  { id: 'mov-rekhachithram', slug: 'rekhachithram', title: 'Rekhachithram', language: 'Malayalam', rating: '8.1', genre: 'Drama · Mystery', posterUrl: '/posters/rekhachithram.jpg', accent: PALETTE.cyan, icon: '◉' },
+  { id: 'mov-bhoothaddam', slug: 'bhoothaddam-bhaskar-narayana', title: 'Bhoothaddam Bhaskar Narayana', language: 'Malayalam', rating: '7.8', genre: 'Mystery · Thriller', posterUrl: '/posters/bhoothaddam.jpg', accent: PALETTE.pink, icon: '✦' },
+  { id: 'mov-last-voyage', slug: 'the-last-voyage', title: 'The Last Voyage', language: 'English', rating: '8.4', genre: 'Adventure · Sci-fi', posterUrl: '/posters/last-voyage.jpg', accent: PALETTE.magenta, icon: '◇' },
+  { id: 'mov-vaazha', slug: 'vaazha', title: 'Vaazha', language: 'Malayalam', rating: '7.6', genre: 'Comedy · Drama', posterUrl: '/posters/vaazha.jpg', accent: PALETTE.plum, icon: '✺' },
 ];
 
 const fallbackTheatres = [
-  { id: 'thr-1', name: 'PVR Lulu Mall', area: 'Edappally · Kochi', lat: 9.9312, lng: 76.2673, distance: '4.2 km', eta: '18 min', rating: '4.5', formats: ['Dolby Atmos', '2D'], price: 180, source: 'demo', updated: '4 min ago', verified: true, accent: PALETTE.cyan, shows: [{ id: 'show-0-0-0', time: '10:15 AM', price: 180, priceFromPaise: 18000, format: 'Dolby Atmos', language: 'Malayalam', availableSeats: 37, source: 'demo', availability: 'Plenty' }, { id: 'show-0-1-0', time: '1:15 PM', price: 190, priceFromPaise: 19000, format: 'Dolby Atmos', language: 'Malayalam', availableSeats: 37, source: 'demo', availability: 'Plenty' }, { id: 'show-0-2-0', time: '4:15 PM', price: 200, priceFromPaise: 20000, format: 'Dolby Atmos', language: 'Malayalam', availableSeats: 37, source: 'demo', availability: 'Plenty' }, { id: 'show-0-3-0', time: '7:15 PM', price: 210, priceFromPaise: 21000, format: 'Dolby Atmos', language: 'Malayalam', availableSeats: 37, source: 'demo', availability: 'Filling fast' }] },
-  { id: 'thr-2', name: 'Cinepolis Centre Square', area: 'MG Road · Kochi', lat: 9.9372, lng: 76.2723, distance: '2.8 km', eta: '12 min', rating: '4.3', formats: ['Laser projection', '2D'], price: 150, source: 'demo', updated: '4 min ago', verified: true, accent: PALETTE.magenta, shows: [{ id: 'show-1-0-0', time: '10:15 AM', price: 150, priceFromPaise: 15000, format: 'Laser projection', language: 'Malayalam', availableSeats: 50, source: 'demo', availability: 'Plenty' }, { id: 'show-1-1-0', time: '1:15 PM', price: 160, priceFromPaise: 16000, format: 'Laser projection', language: 'Malayalam', availableSeats: 50, source: 'demo', availability: 'Plenty' }, { id: 'show-1-2-0', time: '4:15 PM', price: 170, priceFromPaise: 17000, format: 'Laser projection', language: 'Malayalam', availableSeats: 50, source: 'demo', availability: 'Filling fast' }, { id: 'show-1-3-0', time: '7:15 PM', price: 180, priceFromPaise: 18000, format: 'Laser projection', language: 'Malayalam', availableSeats: 50, source: 'demo', availability: 'Almost full' }] },
-  { id: 'thr-3', name: 'Shenoys Theatre', area: 'MG Road · Kochi', lat: 9.9432, lng: 76.2773, distance: '3.1 km', eta: '14 min', rating: '4.2', formats: ['Laser projection', '2D'], price: 120, source: 'demo', updated: '4 min ago', verified: false, accent: PALETTE.pink, shows: [{ id: 'show-2-0-0', time: '10:15 AM', price: 120, priceFromPaise: 12000, format: 'Laser projection', language: 'Malayalam', availableSeats: 63, source: 'demo', availability: 'Plenty' }, { id: 'show-2-1-0', time: '1:15 PM', price: 130, priceFromPaise: 13000, format: 'Laser projection', language: 'Malayalam', availableSeats: 63, source: 'demo', availability: 'Plenty' }, { id: 'show-2-2-0', time: '4:15 PM', price: 140, priceFromPaise: 14000, format: 'Laser projection', language: 'Malayalam', availableSeats: 63, source: 'demo', availability: 'Plenty' }, { id: 'show-2-3-0', time: '7:15 PM', price: 150, priceFromPaise: 15000, format: 'Laser projection', language: 'Malayalam', availableSeats: 63, source: 'demo', availability: 'Filling fast' }] },
-  { id: 'thr-4', name: 'Vanitha Vineetha', area: 'Edappally · Kochi', lat: 9.9492, lng: 76.2823, distance: '5.6 km', eta: '22 min', rating: '4.4', formats: ['Dolby Atmos', '2D'], price: 200, source: 'demo', updated: '4 min ago', verified: true, accent: PALETTE.plum, shows: [{ id: 'show-3-0-0', time: '10:15 AM', price: 200, priceFromPaise: 20000, format: 'Dolby Atmos', language: 'Malayalam', availableSeats: 76, source: 'demo', availability: 'Plenty' }, { id: 'show-3-1-0', time: '1:15 PM', price: 210, priceFromPaise: 21000, format: 'Dolby Atmos', language: 'Malayalam', availableSeats: 76, source: 'demo', availability: 'Plenty' }, { id: 'show-3-2-0', time: '4:15 PM', price: 220, priceFromPaise: 22000, format: 'Dolby Atmos', language: 'Malayalam', availableSeats: 76, source: 'demo', availability: 'Filling fast' }, { id: 'show-3-3-0', time: '7:15 PM', price: 230, priceFromPaise: 23000, format: 'Dolby Atmos', language: 'Malayalam', availableSeats: 76, source: 'demo', availability: 'Filling fast' }] },
+  { id: 'thr-1', name: 'PVR Lulu Mall', area: 'Edappally · Kochi', imageUrl: '/theatres/lulu-imax.jpg', lat: 9.9312, lng: 76.2673, distance: '4.2 km', eta: '18 min', rating: '4.5', formats: ['4DX', '4K RGB Laser', '3D', '2K Digital'], soundSystems: ['Dolby Atmos', 'Dolby 7.1'], price: 180, source: 'demo', updated: '4 min ago', verified: true, accent: PALETTE.cyan, shows: [{ id: 'show-0-0-0', time: '10:15 AM', price: 180, priceFromPaise: 18000, format: '4DX', soundSystem: 'Dolby Atmos', language: 'Malayalam', availableSeats: 37, source: 'demo', availability: 'Plenty' }, { id: 'show-0-1-0', time: '1:15 PM', price: 190, priceFromPaise: 19000, format: '4K RGB Laser', soundSystem: 'Dolby 7.1', language: 'Malayalam', availableSeats: 37, source: 'demo', availability: 'Plenty' }, { id: 'show-0-2-0', time: '4:15 PM', price: 200, priceFromPaise: 20000, format: '3D', soundSystem: 'Dolby Atmos', language: 'Malayalam', availableSeats: 37, source: 'demo', availability: 'Plenty' }, { id: 'show-0-3-0', time: '7:15 PM', price: 210, priceFromPaise: 21000, format: '2K Digital', soundSystem: 'Dolby 7.1', language: 'Malayalam', availableSeats: 37, source: 'demo', availability: 'Filling fast' }] },
+  { id: 'thr-2', name: 'Cinepolis Centre Square', area: 'MG Road · Kochi', imageUrl: '/theatres/centre-square.jpg', lat: 9.9372, lng: 76.2723, distance: '2.8 km', eta: '12 min', rating: '4.3', formats: ['IMAX', '4K RGB Laser', '3D', '2K Digital'], soundSystems: ['Dolby Atmos', 'Dolby 7.1'], price: 150, source: 'demo', updated: '4 min ago', verified: true, accent: PALETTE.magenta, shows: [{ id: 'show-1-0-0', time: '10:15 AM', price: 150, priceFromPaise: 15000, format: 'IMAX', soundSystem: 'Dolby Atmos', language: 'Malayalam', availableSeats: 50, source: 'demo', availability: 'Plenty' }, { id: 'show-1-1-0', time: '1:15 PM', price: 160, priceFromPaise: 16000, format: '4K RGB Laser', soundSystem: 'Dolby 7.1', language: 'Malayalam', availableSeats: 50, source: 'demo', availability: 'Plenty' }, { id: 'show-1-2-0', time: '4:15 PM', price: 170, priceFromPaise: 17000, format: '3D', soundSystem: 'Dolby Atmos', language: 'Malayalam', availableSeats: 50, source: 'demo', availability: 'Filling fast' }, { id: 'show-1-3-0', time: '7:15 PM', price: 180, priceFromPaise: 18000, format: '2K Digital', soundSystem: 'Dolby 7.1', language: 'Malayalam', availableSeats: 50, source: 'demo', availability: 'Almost full' }] },
+  { id: 'thr-3', name: 'Shenoys Theatre', area: 'MG Road · Kochi', imageUrl: '/theatres/shenoys.jpg', lat: 9.9432, lng: 76.2773, distance: '3.1 km', eta: '14 min', rating: '4.2', formats: ['4K RGB Laser', '2K Digital'], soundSystems: ['Dolby Atmos', 'Dolby 7.1'], price: 120, source: 'demo', updated: '4 min ago', verified: false, accent: PALETTE.pink, shows: [{ id: 'show-2-0-0', time: '10:15 AM', price: 120, priceFromPaise: 12000, format: '4K RGB Laser', soundSystem: 'Dolby Atmos', language: 'Malayalam', availableSeats: 63, source: 'demo', availability: 'Plenty' }, { id: 'show-2-1-0', time: '1:15 PM', price: 130, priceFromPaise: 13000, format: '2K Digital', soundSystem: 'Dolby 7.1', language: 'Malayalam', availableSeats: 63, source: 'demo', availability: 'Plenty' }] },
+  { id: 'thr-4', name: 'Vanitha Vineetha', area: 'Edappally · Kochi', imageUrl: '/theatres/vanitha.jpg', lat: 9.9492, lng: 76.2823, distance: '5.6 km', eta: '22 min', rating: '4.4', formats: ['4K RGB Laser', '3D', '2K Digital'], soundSystems: ['Dolby Atmos', 'DTS:X'], price: 200, source: 'demo', updated: '4 min ago', verified: true, accent: PALETTE.plum, shows: [{ id: 'show-3-0-0', time: '10:15 AM', price: 200, priceFromPaise: 20000, format: '4K RGB Laser', soundSystem: 'Dolby Atmos', language: 'Malayalam', availableSeats: 76, source: 'demo', availability: 'Plenty' }, { id: 'show-3-1-0', time: '1:15 PM', price: 210, priceFromPaise: 21000, format: '3D', soundSystem: 'DTS:X', language: 'Malayalam', availableSeats: 76, source: 'demo', availability: 'Plenty' }] },
 ];
 
 function buildDateOptions() {
@@ -71,6 +74,7 @@ function adaptApiTheatre(theatre, index, region) {
     price: Math.round((show.priceFromPaise ?? 0) / 100),
     priceFromPaise: show.priceFromPaise,
     format: show.format,
+    soundSystem: show.soundSystem,
     language: show.language,
     availableSeats: show.availableSeats,
     source: show.source,
@@ -82,13 +86,15 @@ function adaptApiTheatre(theatre, index, region) {
     id: theatre.id,
     name: theatre.name,
     area: theatre.address,
+    imageUrl: theatre.imageUrl,
     lat: theatre.lat,
     lng: theatre.lng,
     distance: `${distKm.toFixed(1)} km`,
     distanceKm: distKm,
     eta: `${Math.max(5, Math.round(distKm * 3.5))} min`,
     rating: theatre.rating ? theatre.rating.toFixed(1) : '—',
-    formats: theatre.formats?.length ? theatre.formats : ['2D'],
+    formats: theatre.formats?.length ? theatre.formats : ['2K Digital'],
+    soundSystems: theatre.soundSystems ?? [],
     price: minPrice,
     source: theatre.source === 'operator' || theatre.source === 'operator_csv' ? 'Operator' : theatre.source === 'openstreetmap' ? 'OpenStreetMap' : 'Demo',
     updated: minutesAgo(theatre.lastUpdatedAt),
@@ -235,7 +241,8 @@ function App() {
   const [view, setView] = useState('cards');
   const [sort, setSort] = useState('Best value');
   const [dateIso, setDateIso] = useState(dateOptions[0].iso);
-  const [format, setFormat] = useState('Any format');
+  const [format, setFormat] = useState('Any picture');
+  const [sound, setSound] = useState('Any sound');
   const [verifiedOnly, setVerifiedOnly] = useState(false);
   const [availableOnly, setAvailableOnly] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -322,7 +329,8 @@ function App() {
     return apiTheatres
       .filter((theatre) =>
         (!submittedQuery || `${theatre.name} ${theatre.area}`.toLowerCase().includes(submittedQuery.toLowerCase())) &&
-        (format === 'Any format' || theatre.formats.includes(format) || theatre.shows.some((s) => s.format === format)) &&
+        (format === 'Any picture' || theatre.formats.includes(format) || theatre.shows.some((s) => s.format === format)) &&
+        (sound === 'Any sound' || (theatre.soundSystems ?? []).includes(sound) || theatre.shows.some((s) => s.soundSystem === sound)) &&
         (!verifiedOnly || theatre.verified) &&
         (!availableOnly || theatre.shows.some((show) => show.availability !== 'Almost full'))
       )
@@ -331,7 +339,7 @@ function App() {
         if (sort === 'Nearest') return (a.distanceKm ?? Number.parseFloat(a.distance)) - (b.distanceKm ?? Number.parseFloat(b.distance));
         return 0;
       });
-  }, [apiTheatres, submittedQuery, format, verifiedOnly, availableOnly, sort]);
+  }, [apiTheatres, submittedQuery, format, sound, verifiedOnly, availableOnly, sort]);
 
   if (!knownPaths.includes(path)) return <NotFoundPage navigate={navigate} />;
   if (path === '/movies') return <MoviesPage navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} onSelectMovie={(movie) => { setActiveMovie(movie); navigate('/'); notify(`${movie.title} selected`); }} />;
@@ -425,8 +433,13 @@ function App() {
           <div className="filter-bar">
             <div className="filter-scroll">
               <button className={filtersOpen ? 'active-filter' : ''} onClick={() => setFiltersOpen(!filtersOpen)}><SlidersHorizontal size={15} /> Filters</button>
-              <select value={format} onChange={(event) => setFormat(event.target.value)} aria-label="Filter by format">
-                <option>Any format</option><option>IMAX</option><option>Dolby Atmos</option><option>Laser projection</option><option>4DX</option><option>2D</option>
+              <select value={format} onChange={(event) => setFormat(event.target.value)} aria-label="Filter by picture format">
+                <option>Any picture</option>
+                {PICTURE_FORMATS.map((item) => <option key={item}>{item}</option>)}
+              </select>
+              <select value={sound} onChange={(event) => setSound(event.target.value)} aria-label="Filter by sound system">
+                <option>Any sound</option>
+                {SOUND_SYSTEMS.map((item) => <option key={item}>{item}</option>)}
               </select>
               <button className={availableOnly ? 'active-filter' : ''} onClick={() => setAvailableOnly(!availableOnly)}><Check size={14} /> Available seats</button>
               <button className={verifiedOnly ? 'active-filter' : ''} onClick={() => setVerifiedOnly(!verifiedOnly)}><Sparkles size={14} /> Verified only</button>
@@ -437,7 +450,7 @@ function App() {
           {filtersOpen && (
             <div className="filter-panel">
               <div><b>Quick filters</b><p>Use the controls above to narrow this comparison.</p></div>
-              <button onClick={() => { setFormat('Any format'); setAvailableOnly(false); setVerifiedOnly(false); notify('Filters cleared'); }}>Clear filters</button>
+              <button onClick={() => { setFormat('Any picture'); setSound('Any sound'); setAvailableOnly(false); setVerifiedOnly(false); notify('Filters cleared'); }}>Clear filters</button>
               <button className="primary-button" onClick={() => setFiltersOpen(false)}>Done</button>
             </div>
           )}
@@ -457,7 +470,7 @@ function App() {
               <Search size={22} />
               <h3>No theatres match those filters</h3>
               <p>Try clearing a filter or switching districts.</p>
-              <button className="primary-button" onClick={() => { setFormat('Any format'); setAvailableOnly(false); setVerifiedOnly(false); setSubmittedQuery(''); }}>Clear all filters</button>
+              <button className="primary-button" onClick={() => { setFormat('Any picture'); setSound('Any sound'); setAvailableOnly(false); setVerifiedOnly(false); setSubmittedQuery(''); }}>Clear all filters</button>
             </div>
           )}
 
@@ -484,14 +497,24 @@ function App() {
 
 function TheatreCard({ theatre, liked, onLike, onSelect }) {
   const firstShow = theatre.shows[0] ?? { time: 'Directory only', price: null, source: theatre.source, availability: 'Plenty' };
+  const [imgFailed, setImgFailed] = useState(false);
   return (
     <article className="theatre-card">
       <div className="theatre-header">
-        <div className="theatre-mark" style={{ '--mark': theatre.accent }}><Film size={18} /></div>
+        <div className="theatre-mark" style={{ '--mark': theatre.accent }}>
+          {theatre.imageUrl && !imgFailed ? (
+            <img className="theatre-photo" src={theatre.imageUrl} alt={theatre.name} loading="lazy" onError={() => setImgFailed(true)} />
+          ) : (
+            <Film size={18} />
+          )}
+        </div>
         <div className="theatre-info">
           <div className="name-row"><h3>{theatre.name}</h3>{theatre.verified && <span className="verified"><Check size={11} /> Verified</span>}</div>
           <p><MapPin size={13} /> {theatre.area} <span>·</span> {theatre.distance} <span>·</span> {theatre.eta}</p>
-          <div className="format-tags">{theatre.formats.map((fmt) => <span key={fmt}>{fmt}</span>)}</div>
+          <div className="format-tags">
+            {theatre.formats.map((fmt) => <span key={fmt}>{fmt}</span>)}
+            {(theatre.soundSystems ?? []).map((snd) => <span className="sound-tag" key={snd}>{snd}</span>)}
+          </div>
         </div>
         <button className={`heart ${liked ? 'liked' : ''}`} onClick={onLike} aria-label={liked ? 'Remove favourite' : 'Add favourite'}><Heart size={18} fill={liked ? 'currentColor' : 'none'} /></button>
       </div>
@@ -576,7 +599,8 @@ function ShowDrawer({ selected, onClose, onNotify }) {
   }, [onClose]);
 
   const details = [
-    ['FORMAT', show.format],
+    ['PICTURE', show.format],
+    ['SOUND', show.soundSystem],
     ['LANGUAGE', show.language],
     ['PRICE', show.priceFromPaise != null ? rupees(show.priceFromPaise) : show.price != null ? rupees(show.price * 100) : null],
     ['SEATS', show.availableSeats != null ? String(show.availableSeats) : null],
@@ -658,17 +682,43 @@ function FormatsPage({ navigate, theme = 'light', mobileMenu, setMobileMenu }) {
     getFormats().then((res) => { if (active) setFormats(res.data); }).catch(() => {});
     return () => { active = false; };
   }, []);
+  const fallback = [
+    { key: 'imax', kind: 'picture', name: 'IMAX with Laser', verified: true, bestFor: 'Giant curved screen & laser contrast · Cinepolis Kochi, PVR Lulu Trivandrum' },
+    { key: 'dolby-vision', kind: 'picture', name: 'Dolby Vision', verified: true, bestFor: 'Dual-laser HDR projection · EVM Dolby Cinema Fort Kochi' },
+    { key: 'epiq', kind: 'picture', name: 'EPIQ', verified: true, bestFor: 'Qube 4K RGB Laser PLF · Palaxi Kozhikode & Thrissur' },
+    { key: '4dx', kind: 'picture', name: '4DX', verified: false, bestFor: 'Motion seats & effects · PVR Lulu Kochi' },
+    { key: '4k-rgb-laser', kind: 'picture', name: '4K RGB Laser', verified: true, bestFor: 'High-brightness 4K laser · Shenoys, Vanitha, Ariesplex' },
+    { key: 'dolby-atmos', kind: 'sound', name: 'Dolby Atmos', verified: true, bestFor: 'Object-based 3D surround · PVR, Cinepolis, Ariesplex, EVM' },
+    { key: 'dts-x', kind: 'sound', name: 'DTS:X', verified: true, bestFor: 'Multi-dimensional object audio · Padma, Vanitha Screen 4' },
+    { key: 'auro-11-1', kind: 'sound', name: 'Auro 11.1', verified: true, bestFor: 'Barco 3-tier height surround · SP Cinemas, Dhanya' },
+    { key: 'dolby-7-1', kind: 'sound', name: 'Dolby 7.1', verified: true, bestFor: '8-channel surround · standard modern & regional halls' },
+  ];
+  const list = formats.length ? formats : fallback;
+  const pictureFormats = list.filter((f) => f.kind !== 'sound');
+  const soundSystems = list.filter((f) => f.kind === 'sound');
   return (
     <div className={`app ${theme}`}>
       <SiteHeader path="/formats" navigate={navigate} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
       <main className="simple-page">
         <span className="eyebrow">SHOWSCOUT / FORMATS</span>
         <h1>Choose how you want to feel it.</h1>
-        <p className="simple-lede">Screen and audio format verification across Kerala theatres.</p>
+        <p className="simple-lede">Picture projection and sound system specifications across Kerala theatres.</p>
+        <h2 className="formats-subheading">Picture & Projection Formats</h2>
         <div className="directory-grid">
-          {(formats.length ? formats : [{ key: 'imax', name: 'IMAX', verified: true, bestFor: 'Large-format spectacle' }, { key: 'dolby-atmos', name: 'Dolby Atmos', verified: true, bestFor: 'Immersive sound' }, { key: '4dx', name: '4DX', verified: false, bestFor: 'Motion and effects; verify at theatre' }]).map((fmt, idx) => (
+          {pictureFormats.map((fmt, idx) => (
             <div className="directory-card" key={fmt.key}>
               <div className="directory-art" style={{ '--tile': [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum][idx % 4] }}><Sparkles size={26} /></div>
+              <b>{fmt.name}</b>
+              <small>{fmt.bestFor}</small>
+              <span>{fmt.verified ? 'Verified specification' : 'Verify at theatre'}</span>
+            </div>
+          ))}
+        </div>
+        <h2 className="formats-subheading">Sound Systems</h2>
+        <div className="directory-grid">
+          {soundSystems.map((fmt, idx) => (
+            <div className="directory-card" key={fmt.key}>
+              <div className="directory-art" style={{ '--tile': [PALETTE.magenta, PALETTE.cyan, PALETTE.plum, PALETTE.pink][idx % 4] }}><Zap size={26} /></div>
               <b>{fmt.name}</b>
               <small>{fmt.bestFor}</small>
               <span>{fmt.verified ? 'Verified specification' : 'Verify at theatre'}</span>
@@ -838,14 +888,19 @@ function TheatresPage({ navigate, theme = 'light', city = 'Ernakulam', mobileMen
         {status === 'error' && <p className="directory-note">The directory is temporarily unavailable. Try again shortly.</p>}
         {status === 'ready' && !items.length && <p className="directory-note">No mapped cinemas found for {selectedCity} yet.</p>}
         <div className="directory-grid">
-          {items.map((item, index) => (
-            <a className="directory-card" key={item.id} href={`https://www.openstreetmap.org/?mlat=${item.lat}&mlon=${item.lng}#map=17/${item.lat}/${item.lng}`} target="_blank" rel="noreferrer">
-              <div className="directory-art" style={{ '--tile': [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum][index % 4] }}><Film size={26} /></div>
-              <b>{item.name}</b>
-              <small>{item.address}</small>
-              <span>View map <ArrowRight size={14} /></span>
-            </a>
-          ))}
+          {items.map((item, index) => {
+            const theatreImg = item.imageUrl ?? ['/theatres/lulu-imax.jpg', '/theatres/centre-square.jpg', '/theatres/shenoys.jpg', '/theatres/vanitha.jpg'][index % 4];
+            return (
+              <a className="directory-card" key={item.id} href={`https://www.openstreetmap.org/?mlat=${item.lat}&mlon=${item.lng}#map=17/${item.lat}/${item.lng}`} target="_blank" rel="noreferrer">
+                <div className="directory-art" style={{ '--tile': [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum][index % 4] }}>
+                  <img className="directory-poster" src={theatreImg} alt={item.name} loading="lazy" />
+                </div>
+                <b>{item.name}</b>
+                <small>{item.address}</small>
+                <span>View map <ArrowRight size={14} /></span>
+              </a>
+            );
+          })}
         </div>
         <p className="directory-attribution">© OpenStreetMap contributors · Directory refreshed on request</p>
       </main>
