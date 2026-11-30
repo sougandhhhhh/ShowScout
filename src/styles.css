@@ -107,5 +107,3 @@
 .portal-tabs{display:flex;gap:8px;margin-bottom:4px}
 .portal-tabs button{padding:8px 14px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text-muted);font-size:11px}
 .portal-tabs button.active{background:var(--accent-soft);border-color:var(--accent);color:var(--text)}
-
-.format-logo-tag{display:inline-flex;align-items:center;gap:5px;background:var(--surface-2);min-height:25px;padding:3px 7px!important}.format-logo-tag img{width:30px;height:15px;object-fit:contain;background:#fff;border-radius:2px;padding:1px}.format-tags .format-logo-tag{font:9px 'DM Mono'}.theatre-dir-tags .format-logo-tag{font:9px 'DM Mono'}.format-logo-tag.sound-tag{border-color:var(--teal-text)!important;color:var(--teal-text)!important}

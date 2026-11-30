@@ -37,22 +37,6 @@ function isDarkInkAsset(src) {
 }
 const PICTURE_FORMATS = ['IMAX', 'Dolby Vision', 'EPIQ', '4DX', '4K RGB Laser', '3D', '2K Digital'];
 const SOUND_SYSTEMS = ['Dolby Atmos', 'DTS:X', 'Auro 11.1', 'Dolby 7.1', 'Dolby 5.1'];
-const FORMAT_LOGOS = [
-  [/imax/i, '/formats/imax.svg'], [/dolby vision/i, '/formats/dolby-vision.svg'], [/epiq/i, '/formats/epiq.svg'],
-  [/4dx/i, '/formats/4dx.svg'], [/4k.*laser/i, '/formats/4k-laser.svg'], [/\b3d\b/i, '/formats/reald-3d.svg'],
-  [/2k/i, '/formats/2k-digital.svg'], [/dolby atmos/i, '/formats/dolby-atmos.svg'], [/dts:?\s*x/i, '/formats/dts-x.png'],
-  [/auro/i, '/formats/auro-11-1.svg'], [/7\.1/i, '/formats/dolby-surround.svg'], [/5\.1/i, '/formats/dolby-digital.svg'],
-];
-function formatLogoPath(name) {
-  return FORMAT_LOGOS.find(([pattern]) => pattern.test(name))?.[1];
-}
-function FormatBadge({ name, sound = false }) {
-  const logoPath = formatLogoPath(name);
-  return <span className={`format-logo-tag${sound ? ' sound-tag' : ''}`} title={name}>
-    {logoPath && <img src={logoPath} alt="" aria-hidden="true" />}
-    <span>{name}</span>
-  </span>;
-}
 
 const fallbackMovies = [
   { id: 'mov-rekhachithram', slug: 'rekhachithram', title: 'Rekhachithram', language: 'Malayalam', rating: '8.1', genre: 'Drama · Mystery', posterUrl: '/posters/rekhachithram.jpg', accent: PALETTE.cyan, icon: '◉' },
@@ -592,8 +576,8 @@ function TheatreCard({ theatre, liked, onLike, onSelect }) {
           <div className="name-row"><h3>{theatre.name}</h3>{theatre.verified && <span className="verified"><Check size={11} /> Verified</span>}</div>
           <p><MapPin size={13} /> {theatre.area} <span>·</span> {theatre.distance} <span>·</span> {theatre.eta}</p>
           <div className="format-tags">
-            {theatre.formats.map((fmt) => <FormatBadge key={fmt} name={fmt} />)}
-            {(theatre.soundSystems ?? []).map((snd) => <FormatBadge key={snd} name={snd} sound />)}
+            {theatre.formats.map((fmt) => <span key={fmt}>{fmt}</span>)}
+            {(theatre.soundSystems ?? []).map((snd) => <span className="sound-tag" key={snd}>{snd}</span>)}
           </div>
         </div>
         <button className={`heart ${liked ? 'liked' : ''}`} onClick={onLike} aria-label={liked ? 'Remove favourite' : 'Add favourite'}><Heart size={18} fill={liked ? 'currentColor' : 'none'} /></button>
@@ -1026,8 +1010,8 @@ function TheatresPage({ navigate, theme = 'light', city = 'Ernakulam', onCityCha
                 <small>{item.address ?? item.area}</small>
                 {((item.formats?.length ?? 0) > 0 || (item.soundSystems?.length ?? 0) > 0) && (
                   <div className="theatre-dir-tags">
-                    {(item.formats ?? []).map((fmt) => <FormatBadge key={fmt} name={fmt} />)}
-                    {(item.soundSystems ?? []).map((snd) => <FormatBadge key={snd} name={snd} sound />)}
+                    {(item.formats ?? []).slice(0, 3).map((fmt) => <span key={fmt}>{fmt}</span>)}
+                    {(item.soundSystems ?? []).slice(0, 2).map((snd) => <span className="sound-tag" key={snd}>{snd}</span>)}
                   </div>
                 )}
                 <div className="theatre-dir-actions">
@@ -1187,7 +1171,7 @@ function CityMovieTheatresPage({ navigate, theme = 'light', mobileMenu, setMobil
               <b>{theatre.name}</b>
               <small>{theatre.address ?? theatre.area}</small>
               <div className="theatre-dir-tags">
-                {(theatre.formats ?? []).map((fmt) => <FormatBadge key={fmt} name={fmt} />)}
+                {(theatre.formats ?? []).slice(0, 3).map((fmt) => <span key={fmt}>{fmt}</span>)}
               </div>
               <div className="shows">
                 <div className="show-header"><Freshness theatre={{ updated: theatre.lastUpdatedAt, source: theatre.source }} /></div>
