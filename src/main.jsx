@@ -4,6 +4,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { Armchair, ArrowRight, Bell, CalendarDays, Check, ChevronDown, Film, Heart, Info, LayoutGrid, List, Map, MapPin, Menu, Moon, Search, SlidersHorizontal, Sparkles, Star, Sun, X, Zap } from 'lucide-react';
 import './styles.css';
+import './stitch-redesign.css';
 import './logo.css';
 import './pwa.js';
 import { Logo } from './Logo.jsx';
