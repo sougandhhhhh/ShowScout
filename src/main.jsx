@@ -473,10 +473,10 @@ function App() {
               <h2>Showing near {cityDisplay}</h2>
               <p>{activeMovie.title} <span>·</span> {activeDateObj.label}, {activeDateObj.fullLabel}</p>
             </div>
-            <div className="view-switcher">
-              <button className={view === 'cards' ? 'active' : ''} onClick={() => setView('cards')}><LayoutGrid size={15} /> Cards</button>
-              <button className={view === 'list' ? 'active' : ''} onClick={() => setView('list')}><List size={15} /> List</button>
-              <button className={view === 'map' ? 'active' : ''} onClick={() => setView('map')}><Map size={15} /> Map</button>
+            <div className="view-switcher" role="group" aria-label="Comparison view mode">
+              <button type="button" aria-pressed={view === 'cards'} className={view === 'cards' ? 'active' : ''} onClick={() => setView('cards')}><LayoutGrid size={15} /> Cards</button>
+              <button type="button" aria-pressed={view === 'list'} className={view === 'list' ? 'active' : ''} onClick={() => setView('list')}><List size={15} /> List</button>
+              <button type="button" aria-pressed={view === 'map'} className={view === 'map' ? 'active' : ''} onClick={() => setView('map')}><Map size={15} /> Map</button>
             </div>
           </div>
 
@@ -516,7 +516,7 @@ function App() {
           {view === 'map' ? (
             <MapView theatres={filtered} city={cityDisplay} onSelect={(theatre) => setSelected({ theatre, show: theatre.shows[0] ?? { time: 'Directory only', price: null, source: theatre.source, availability: 'Plenty' } })} />
           ) : (
-            <div className={`theatre-list ${view === 'list' ? 'list-view' : ''}`}>
+            <div className={`theatre-list ${view === 'list' ? 'list-view' : 'cards-view'}`}>
               {filtered.map((theatre) => (
                 <TheatreCard key={theatre.id} theatre={theatre} liked={liked.has(theatre.id)} onLike={() => toggleLike(theatre.id)} onSelect={(show) => setSelected({ theatre, show })} />
               ))}

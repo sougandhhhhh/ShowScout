@@ -173,6 +173,20 @@ footer{padding:24px clamp(16px,5vw,72px)}
   .toast{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 }
 
+/* Distinct Cards, List, and Map layouts for Live Comparison */
+.theatre-list.cards-view{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:960px){.theatre-list.cards-view{grid-template-columns:1fr}}
+.theatre-list.list-view{display:grid;grid-template-columns:1fr;gap:8px}
+.theatre-list.list-view .theatre-card{display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,1.6fr);gap:18px;align-items:center;padding:14px 18px}
+.theatre-list.list-view .theatre-show-row{border-top:0;margin-top:0;padding-top:0;border-left:1px solid var(--divider);padding-left:18px}
+.theatre-list.list-view .format-tags{display:none}
+@media(max-width:860px){
+  .theatre-list.list-view .theatre-card{grid-template-columns:1fr;gap:12px}
+  .theatre-list.list-view .theatre-show-row{border-left:0;padding-left:0;border-top:1px solid var(--divider);padding-top:12px}
+}
+.map-canvas{background:var(--surface-2);background-image:linear-gradient(38deg,transparent 47%,var(--teal-soft) 48%,var(--teal-soft) 51%,transparent 52%),linear-gradient(125deg,transparent 47%,var(--accent-soft) 48%,var(--accent-soft) 51%,transparent 52%);background-size:160px 120px,230px 180px}
+.mini-mark{color:var(--text-on-accent);flex:none}
+
 @media(max-width:650px){
   .hero{min-height:0}
   .hero-visual{min-height:270px;margin-top:20px}
