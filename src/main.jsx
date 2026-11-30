@@ -645,15 +645,14 @@ function MapView({ theatres, city, theme, onSelect }) {
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
-    if (tileRef.current) map.removeLayer(tileRef.current);
-    const tileUrl = theme === 'dark'
-      ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-      : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
-    tileRef.current = L.tileLayer(tileUrl, {
-      attribution: '&copy; OpenStreetMap &copy; CARTO',
-      subdomains: 'abcd',
-      maxZoom: 19,
-    }).addTo(map);
+    if (!tileRef.current) {
+      tileRef.current = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors',
+        maxZoom: 19,
+      }).addTo(map);
+    }
+    const container = map.getContainer();
+    container.classList.toggle('map-dark-tiles', theme === 'dark');
   }, [theme]);
 
   useEffect(() => {
