@@ -1,0 +1,347 @@
+<!DOCTYPE html><html class="dark" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport">
+<meta content="web_mobile" name="shell-type">
+<title>Show Detail — Mobile</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<style>
+    @layer base {
+      html, body {
+        margin: 0;
+        padding: 0;
+        background-color: #16111c;
+      }
+      body {
+        overscroll-behavior-y: none;
+      }
+    }
+    ::-webkit-scrollbar { display: none; }
+  </style>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary-fixed-dim": "#ffb1c3",
+            "on-secondary": "#00373a",
+            "surface": "#16111c",
+            "error-container": "#93000a",
+            "surface-variant": "#39323e",
+            "inverse-primary": "#bb0057",
+            "on-error-container": "#ffdad6",
+            "surface-container-highest": "#39323e",
+            "primary-fixed": "#ffd9e0",
+            "secondary-fixed-dim": "#48d9e2",
+            "surface-container": "#231d28",
+            "error": "#ffb4ab",
+            "on-secondary-fixed": "#002022",
+            "outline-variant": "#5c3f45",
+            "tertiary-fixed-dim": "#cdc2de",
+            "outline": "#ab888f",
+            "on-tertiary": "#342d43",
+            "inverse-surface": "#eadfee",
+            "tertiary": "#cdc2de",
+            "on-primary-fixed": "#3f0019",
+            "surface-bright": "#3d3742",
+            "background": "#16111c",
+            "secondary-fixed": "#6df6ff",
+            "secondary-container": "#00b8c0",
+            "surface-container-low": "#1f1924",
+            "on-error": "#690005",
+            "on-tertiary-container": "#2d263c",
+            "on-primary-fixed-variant": "#8f0041",
+            "secondary": "#48d9e2",
+            "on-primary-container": "#590026",
+            "on-primary": "#66002c",
+            "surface-dim": "#16111c",
+            "surface-container-high": "#2e2833",
+            "tertiary-container": "#968ca7",
+            "tertiary-fixed": "#e9ddfb",
+            "on-tertiary-fixed-variant": "#4b435a",
+            "on-surface": "#eadfee",
+            "on-tertiary-fixed": "#1f182d",
+            "primary-container": "#ff4b89",
+            "on-secondary-fixed-variant": "#004f53",
+            "on-background": "#eadfee",
+            "on-surface-variant": "#e4bcc4",
+            "surface-container-lowest": "#110c16",
+            "primary": "#ffb1c3",
+            "on-secondary-container": "#004346",
+            "inverse-on-surface": "#342e39",
+            "surface-tint": "#ffb1c3"
+          },
+          borderRadius: {
+            DEFAULT: "0.25rem",
+            lg: "0.5rem",
+            xl: "0.75rem",
+            full: "9999px"
+          },
+          spacing: {
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem",
+            "space-lg": "1.5rem",
+            "space-xl": "2.5rem",
+            margin: "1rem"
+          },
+          fontFamily: {
+            "headline-lg": ["Space Grotesk", "sans-serif"],
+            "headline-md": ["Space Grotesk", "sans-serif"],
+            "headline-sm": ["Space Grotesk", "sans-serif"],
+            "headline-xl-mobile": ["Space Grotesk", "sans-serif"],
+            "title-md": ["Manrope", "sans-serif"],
+            "body-lg": ["Manrope", "sans-serif"],
+            "body-md": ["Manrope", "sans-serif"],
+            "body-sm": ["Manrope", "sans-serif"],
+            "label-code-lg": ["Space Mono", "monospace"],
+            "label-code-md": ["Space Mono", "monospace"],
+            "label-code-sm": ["Space Mono", "monospace"]
+          },
+          fontSize: {
+            "headline-xl-mobile": ["26px", { lineHeight: "32px", letterSpacing: "-0.02em", fontWeight: "700" }],
+            "headline-lg": ["22px", { lineHeight: "28px", letterSpacing: "-0.015em", fontWeight: "700" }],
+            "headline-md": ["18px", { lineHeight: "24px", letterSpacing: "-0.01em", fontWeight: "600" }],
+            "headline-sm": ["16px", { lineHeight: "22px", letterSpacing: "0em", fontWeight: "600" }],
+            "body-lg": ["15px", { lineHeight: "22px", letterSpacing: "0.01em", fontWeight: "400" }],
+            "body-md": ["13px", { lineHeight: "19px", letterSpacing: "0.01em", fontWeight: "400" }],
+            "body-sm": ["11px", { lineHeight: "16px", letterSpacing: "0.02em", fontWeight: "400" }],
+            "label-code-lg": ["13px", { lineHeight: "18px", letterSpacing: "0.04em", fontWeight: "700" }],
+            "label-code-md": ["11px", { lineHeight: "15px", letterSpacing: "0.05em", fontWeight: "400" }],
+            "label-code-sm": ["10px", { lineHeight: "13px", letterSpacing: "0.08em", fontWeight: "700" }]
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-background font-body-md text-on-surface antialiased selection:bg-primary selection:text-on-primary min-h-screen flex justify-center">
+<!-- Mobile Screen Container constrained to 390px -->
+<div class="w-full max-w-[390px] min-h-screen bg-background relative flex flex-col pb-24 shadow-2xl border-x border-outline-variant/30 overflow-x-hidden">
+<!-- Mobile Top Navigation Header -->
+<header class="sticky top-0 left-0 right-0 z-40 bg-surface-container-lowest/90 backdrop-blur-xl border-b border-outline-variant/20 px-3.5 h-14 flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<button aria-label="Go Back" class="min-h-[44px] min-w-[44px] -ml-1.5 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors active:scale-95" type="button">
+<span class="material-symbols-outlined text-[22px]">arrow_back</span>
+</button>
+<div class="flex flex-col">
+<div class="flex items-center gap-1">
+<span class="font-headline-sm text-[13px] font-bold tracking-tight text-on-surface">SHOW<span class="text-primary-container">SCOUT</span></span>
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+</div>
+<span class="font-label-code-sm text-[9px] uppercase tracking-wider text-secondary font-bold">#SS-4092 • KOCHI</span>
+</div>
+</div>
+<div class="flex items-center gap-1">
+<button aria-label="Share Show" class="min-h-[44px] min-w-[44px] rounded-full flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors active:scale-95" type="button">
+<span class="material-symbols-outlined text-[20px]">share</span>
+</button>
+<button aria-label="Add to Scout Pass" class="min-h-[44px] min-w-[44px] rounded-full flex items-center justify-center text-secondary hover:bg-surface-container-high transition-colors active:scale-95" type="button">
+<span class="material-symbols-outlined text-[20px]">bookmark_border</span>
+</button>
+</div>
+</header>
+<!-- Main Content Area -->
+<main class="flex-1 flex flex-col px-3.5 pt-3.5 gap-4">
+<!-- Breadcrumbs & Quick State Bar -->
+<div class="flex items-center justify-between gap-2 overflow-x-auto pb-0.5 no-scrollbar">
+<div class="flex items-center gap-1 font-label-code-sm text-[10px] text-on-surface-variant whitespace-nowrap">
+<span>Kochi</span>
+<span class="text-outline">/</span>
+<span class="text-primary font-medium truncate max-w-[120px]">Manjummel Boys</span>
+<span class="text-outline">/</span>
+<span class="text-secondary font-bold">Today</span>
+</div>
+<div class="flex items-center gap-1 shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-outline"></span>
+<span class="font-label-code-sm text-[9px] text-on-surface-variant font-bold tracking-wider uppercase">Demo Data</span></div>
+</div>
+<!-- Compact Movie Poster & Show Details Card -->
+<section class="relative overflow-hidden rounded-xl bg-surface-container border border-outline-variant/30 p-3.5 shadow-lg">
+<div class="absolute -top-16 -right-16 w-40 h-40 rounded-full bg-primary-container/15 blur-2xl pointer-events-none"></div>
+<div class="absolute -bottom-16 -left-16 w-40 h-40 rounded-full bg-secondary-container/15 blur-2xl pointer-events-none"></div>
+<div class="relative z-10 flex gap-3.5">
+<!-- Compact Poster Visual -->
+<div class="shrink-0 w-24">
+<div class="relative aspect-[2/3] w-full rounded-lg overflow-hidden bg-surface-container-high shadow-md border border-outline-variant/30">
+<img alt="Manjummel Boys Movie Poster" class="w-full h-full object-cover" data-alt="Cinematic Malayalam survival thriller movie poster for Manjummel Boys, featuring dramatic cave lighting, deep obsidian shadows, electric teal mist, and warm magenta rim light, high-contrast editorial film key art" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBkdgUilT_OqyOaDSCs9vXoOjY_hjsOEZBLdyamaKbQ2IQhVr-e_mNQ-5o9zwLK3AhvEFsCBWmPP6IszfwXNouCyd2gZdjR1zSujPWTrB1xOInquhOjjJCCqjzhJVTCtea8dD247nDpnEj6KibrV1xH0NQe8HcL3NysVvFUIx9lirk5bIo4cx8NmYPoLU9zNRdp6R04SyOHfQ2BU_dVfCKRqe13rRFMBc1a28br_kfyR-wzcHSPLyTbDkm0h1Hy9A">
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest/90 via-transparent to-transparent"></div>
+<div class="absolute bottom-1 left-1 right-1 flex justify-center">
+<span class="px-1.5 py-0.5 rounded bg-surface-container-lowest/90 backdrop-blur-sm font-label-code-sm text-[8px] text-primary uppercase font-bold">Malayalam</span>
+</div>
+</div>
+<div class="mt-1.5 flex items-center justify-center gap-1 font-label-code-sm text-[9px] text-on-surface-variant">
+<span>UA</span>
+<span>•</span>
+<span>2h 15m</span>
+</div>
+</div>
+<!-- Metadata & Details Column -->
+<div class="flex-1 flex flex-col justify-between min-w-0">
+<div>
+<!-- Technology Badges -->
+<div class="flex flex-wrap items-center gap-1 mb-1.5">
+<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-surface-container-lowest border border-outline-variant/30 font-label-code-sm text-[9px] text-secondary uppercase font-bold">
+<span class="material-symbols-outlined text-[11px]">4k</span>
+                  4K Laser
+                </span>
+<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-surface-container-lowest border border-outline-variant/30 font-label-code-sm text-[9px] text-secondary uppercase font-bold">
+<span class="material-symbols-outlined text-[11px]">surround_sound</span>
+                  Atmos
+                </span>
+<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-surface-container-high font-label-code-sm text-[9px] text-on-surface uppercase font-bold">
+                  Audi 1
+                </span>
+</div>
+<!-- Movie Title -->
+<h1 class="font-headline-xl-mobile text-[19px] leading-tight text-on-surface font-bold tracking-tight truncate">Manjummel Boys</h1>
+<!-- Venue Details -->
+<div class="flex items-start gap-1 mt-1 text-on-surface-variant">
+<span class="material-symbols-outlined text-primary text-[15px] shrink-0 mt-0.5">theater_comedy</span>
+<p class="font-body-md text-[12px] leading-snug line-clamp-2 text-on-surface">PVR INOX: Forum Mall, Maradu — Kochi</p>
+</div>
+</div>
+<!-- Date & Time Highlight Badges -->
+<div class="grid grid-cols-2 gap-1.5 mt-2.5">
+<div class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-surface-container-high border border-outline-variant/20">
+<span class="material-symbols-outlined text-secondary text-[16px]">calendar_today</span>
+<span class="font-headline-sm text-[11px] font-bold text-on-surface">Today, 24 May</span>
+</div>
+<div class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-surface-container-high border border-outline-variant/20">
+<span class="material-symbols-outlined text-primary text-[16px]">schedule</span>
+<span class="font-label-code-sm text-[12px] font-bold text-on-surface">07:30 PM</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Telemetry Status Sub-bar -->
+<div class="mt-3 pt-2 border-t border-outline-variant/30 flex items-center justify-between text-[10px] font-label-code-sm text-tertiary"><div class="flex items-center gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined text-[13px] text-tertiary">info</span>
+<span>Source: Demo listing</span>
+</div>
+<div class="flex items-center gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined text-[13px] text-tertiary">schedule</span>
+<span>Schedule subject to change</span>
+</div></div>
+</section>
+<!-- Seat Categories & Pricing (Single-Column Mobile Stack) -->
+<section class="flex flex-col gap-2.5">
+<div class="flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-code-sm text-[10px] text-secondary uppercase tracking-widest font-bold">Seat Categories</span>
+<h2 class="font-headline-lg text-[16px] text-on-surface font-bold">Select Tier &amp; Rate</h2>
+</div>
+<span class="font-label-code-sm text-[10px] px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-medium">3 Tiers</span>
+</div>
+<div class="flex flex-col gap-2.5">
+<!-- Tier 1: VIP Recliner -->
+<article class="p-3.5 rounded-xl bg-surface-container border border-outline-variant/30 shadow-sm flex flex-col gap-3">
+<div class="flex items-start justify-between">
+<div>
+<div class="flex items-center gap-2">
+<h3 class="font-headline-md text-[16px] text-on-surface font-bold">VIP Recliner</h3>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-lowest font-label-code-sm text-[9px] text-secondary font-bold uppercase">Prime Row</span>
+</div>
+<p class="font-body-sm text-[11px] text-on-surface-variant mt-0.5">Motorized leather lounger • Atmos sweet spot</p>
+</div>
+<div class="text-right">
+<span class="font-headline-lg text-[20px] text-primary font-bold">₹420</span>
+<p class="font-label-code-sm text-[9px] text-on-surface-variant">+ fee</p>
+</div>
+</div>
+<button type="button" class="min-h-[44px] w-full inline-flex items-center justify-center gap-1.5 px-4 rounded-full bg-surface-container-high border border-outline-variant/30 text-on-surface font-headline-sm text-label-code-sm uppercase tracking-wider font-bold hover:bg-surface-bright active:scale-[0.98] transition-all shadow-sm">
+<span>Check at Venue</span>
+<span class="material-symbols-outlined text-[16px]">storefront</span>
+</button>
+</article>
+<!-- Tier 2: Executive -->
+<article class="p-3.5 rounded-xl bg-surface-container border border-outline-variant/30 shadow-sm flex flex-col gap-3">
+<div class="flex items-start justify-between">
+<div>
+<div class="flex items-center gap-2">
+<h3 class="font-headline-md text-[16px] text-on-surface font-bold">Executive</h3>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-lowest font-label-code-sm text-[9px] text-secondary font-bold uppercase">Popular</span>
+</div>
+<p class="font-body-sm text-[11px] text-on-surface-variant mt-0.5">Mid-auditorium central tier • Plush seating</p>
+</div>
+<div class="text-right">
+<span class="font-headline-lg text-[20px] text-primary font-bold">₹260</span>
+<p class="font-label-code-sm text-[9px] text-on-surface-variant">+ fee</p>
+</div>
+</div>
+<button type="button" class="min-h-[44px] w-full inline-flex items-center justify-center gap-1.5 px-4 rounded-full bg-surface-container-high border border-outline-variant/30 text-on-surface font-headline-sm text-label-code-sm uppercase tracking-wider font-bold hover:bg-surface-bright active:scale-[0.98] transition-all shadow-sm">
+<span>Check at Venue</span>
+<span class="material-symbols-outlined text-[16px]">storefront</span>
+</button>
+</article>
+<!-- Tier 3: Normal -->
+<article class="p-3.5 rounded-xl bg-surface-container border border-outline-variant/30 shadow-sm flex flex-col gap-3">
+<div class="flex items-start justify-between">
+<div>
+<div class="flex items-center gap-2">
+<h3 class="font-headline-md text-[16px] text-on-surface font-bold">Normal</h3>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-lowest font-label-code-sm text-[9px] text-secondary font-bold uppercase">Value</span>
+</div>
+<p class="font-body-sm text-[11px] text-on-surface-variant mt-0.5">Front lower tiers • High immersion angle</p>
+</div>
+<div class="text-right">
+<span class="font-headline-lg text-[20px] text-primary font-bold">₹180</span>
+<p class="font-label-code-sm text-[9px] text-on-surface-variant">+ fee</p>
+</div>
+</div>
+<button type="button" class="min-h-[44px] w-full inline-flex items-center justify-center gap-1.5 px-4 rounded-full bg-surface-container-high border border-outline-variant/30 text-on-surface font-headline-sm text-label-code-sm uppercase tracking-wider font-bold hover:bg-surface-bright active:scale-[0.98] transition-all shadow-sm">
+<span>Check at Venue</span>
+<span class="material-symbols-outlined text-[16px]">storefront</span>
+</button>
+</article>
+</div>
+</section>
+<!-- Venue Location Preview -->
+<section class="rounded-xl bg-surface-container-low border border-outline-variant/30 p-3.5 flex flex-col gap-2.5">
+<div class="flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-code-sm text-[10px] text-secondary uppercase tracking-widest font-bold">Venue Location</span>
+<h3 class="font-headline-sm text-[14px] text-on-surface font-bold truncate">PVR INOX: Forum Mall, Maradu</h3>
+</div>
+<span class="material-symbols-outlined text-secondary text-[20px]">pin_drop</span>
+</div>
+<p class="font-body-sm text-[11px] text-on-surface-variant leading-relaxed">NH 66 Bypass, Maradu, Ernakulam, Kochi, Kerala 682304</p>
+<!-- Compact Map Image -->
+<div class="w-full h-32 bg-cover bg-center rounded-lg border border-outline-variant/20 relative overflow-hidden" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuC9xMTobs_Mr8lcGRgw8KE8Cazsmw2z_s1ssT5YUQNQDTmHZY5HMJRHab1sljYGQcLeS1R3Q69vODtKJCOO0fiUEUmBBrw7J2cJsRSah9cwL9USRWvG6YdycQHcQ3q9DUvOizcBzaBoWKwaRcb9-MI5e5w1zhe9O_jZMPsVU7xEv8h6fL8QveVj-Do-QEWX_00D5BTAKm2DqihDit7Y_29GaxcFaYISxrYhcHTDBR2xYk1-9zt9AzfYJMpp9Xn-Ag')">
+<div class="absolute inset-0 bg-surface-container-lowest/15 backdrop-brightness-95"></div>
+<div class="absolute bottom-2 right-2">
+<a class="min-h-[36px] inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-surface-container-lowest/90 backdrop-blur-md text-secondary font-label-code-sm text-[10px] uppercase font-bold shadow-md hover:bg-secondary hover:text-on-secondary transition-colors" href="https://maps.google.com" rel="noopener noreferrer" target="_blank">
+<span class="material-symbols-outlined text-[14px]">directions</span>
+<span>Get Directions</span>
+</a>
+</div>
+</div>
+</section>
+<!-- Kerala Radar Live Indicator Footer Note -->
+<div class="p-3 rounded-xl bg-surface-container-lowest border border-outline-variant/20 flex items-center justify-between"><div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[15px] text-tertiary">location_on</span>
+<span class="font-label-code-sm text-[10px] text-on-surface-variant">Maradu • Ernakulam District</span>
+</div>
+<span class="font-label-code-sm text-[10px] text-tertiary">Offline Box Office</span></div>
+</main>
+<!-- Sticky Bottom Mobile Action / Checkout Bar -->
+<div class="fixed bottom-0 left-0 right-0 z-50 flex justify-center pointer-events-none">
+<div class="w-full max-w-[390px] bg-surface-container-lowest/95 backdrop-blur-xl border-t border-outline-variant/30 px-3.5 py-2.5 shadow-[0_-4px_20px_rgba(0,0,0,0.5)] pointer-events-auto flex items-center justify-between gap-3"><div class="flex flex-col min-w-0">
+<div class="flex items-baseline gap-1">
+<span class="font-label-code-sm text-[10px] text-on-surface-variant uppercase">From</span>
+<span class="font-headline-lg text-[20px] font-bold text-primary">₹180</span>
+</div>
+<span class="font-label-code-sm text-[9px] text-on-surface-variant font-bold uppercase truncate">Direct At Box Office</span>
+</div>
+<button type="button" class="min-h-[44px] flex-1 max-w-[200px] inline-flex items-center justify-center gap-1.5 px-4 rounded-full bg-primary-container text-on-primary-container font-headline-sm text-label-code-sm uppercase tracking-wider font-bold shadow-lg hover:opacity-90 active:scale-[0.98] transition-all">
+<span>Check Availability</span>
+<span class="material-symbols-outlined text-[17px]">theater_comedy</span>
+</button></div>
+</div>
+</div>
+
+
+</body></html>

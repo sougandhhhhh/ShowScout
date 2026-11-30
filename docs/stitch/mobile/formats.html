@@ -1,0 +1,869 @@
+<!DOCTYPE html><html class="dark" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport">
+<title>Kerala Cinema Technology &amp; Formats Guide — Mobile</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<style>
+    @layer base {
+      html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        overflow-x: hidden;
+      }
+      body {
+        overscroll-behavior-y: none;
+      }
+    }
+    ::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "surface-tint": "#ffb1c3",
+            "on-secondary-fixed": "#002022",
+            "secondary-fixed": "#6df6ff",
+            "tertiary-container": "#968ca7",
+            "on-tertiary-fixed": "#1f182d",
+            "on-surface": "#eadfee",
+            "surface-container-high": "#2e2833",
+            "primary-fixed-dim": "#ffb1c3",
+            "secondary-container": "#00b8c0",
+            "secondary-fixed-dim": "#48d9e2",
+            "secondary": "#48d9e2",
+            "primary": "#ffb1c3",
+            "surface-container-low": "#1f1924",
+            "outline-variant": "#5c3f45",
+            "inverse-primary": "#bb0057",
+            "tertiary": "#cdc2de",
+            "inverse-surface": "#eadfee",
+            "on-surface-variant": "#e4bcc4",
+            "error": "#ffb4ab",
+            "on-tertiary-container": "#2d263c",
+            "on-primary-fixed": "#3f0019",
+            "on-primary-container": "#590026",
+            "inverse-on-surface": "#342e39",
+            "on-primary": "#66002c",
+            "on-tertiary": "#342d43",
+            "primary-container": "#ff4b89",
+            "tertiary-fixed": "#e9ddfb",
+            "surface-container": "#231d28",
+            "tertiary-fixed-dim": "#cdc2de",
+            "surface-bright": "#3d3742",
+            "surface-container-highest": "#39323e",
+            "on-background": "#eadfee",
+            "on-secondary-container": "#004346",
+            "on-secondary-fixed-variant": "#004f53",
+            "on-error": "#690005",
+            "on-secondary": "#00373a",
+            "on-error-container": "#ffdad6",
+            "surface": "#16111c",
+            "surface-dim": "#16111c",
+            "primary-fixed": "#ffd9e0",
+            "outline": "#ab888f",
+            "on-primary-fixed-variant": "#8f0041",
+            "background": "#16111c",
+            "surface-container-lowest": "#110c16",
+            "on-tertiary-fixed-variant": "#4b435a",
+            "error-container": "#93000a",
+            "surface-variant": "#39323e"
+          },
+          fontFamily: {
+            "label-code-sm": ["Space Mono"],
+            "label-code-md": ["Space Mono"],
+            "label-code-lg": ["Space Mono"],
+            "headline-sm": ["Space Grotesk"],
+            "headline-md": ["Space Grotesk"],
+            "headline-lg": ["Space Grotesk"],
+            "display-hero-mobile": ["Space Grotesk"],
+            "body-sm": ["Manrope"],
+            "body-md": ["Manrope"],
+            "body-lg": ["Manrope"]
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-background font-body-md text-on-surface antialiased selection:bg-primary selection:text-on-primary min-h-screen flex flex-col max-w-[390px] mx-auto relative border-x border-surface-container-highest/30 shadow-2xl pb-20">
+<!-- Compact Mobile Sticky Header -->
+<header class="sticky top-0 left-0 w-full z-50 bg-surface-container-lowest/90 backdrop-blur-xl border-b border-surface-container-high/60">
+<div class="h-14 px-4 flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<a class="flex items-center gap-2 min-h-[44px]" href="#">
+<img alt="ShowScout Logo" class="h-6 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrCy26Tw4BVN_ilvXl9FLG1cGJjFaR54CgKO2prE-AA_XypRWpvKhYHZyv1UZmK8GwAfZdd9RIKecmspHkVRGCmNp3A4H0awA0h4qnYD1O8J7ng3R2LXic9gIVVRIE6v1Dyk_vERfLNwsf7N8LHd6gYVKSGuHmjkXA9H4_tWvghTYT8PP_TUALJ9Xhr62g0IvcAhqmDHf50k1hI8BiERTPu-5WYrqXhm_tkRkN_N-RmR">
+<div class="flex flex-col leading-none">
+<span class="font-headline-sm text-sm font-bold tracking-tight text-on-surface">SHOW<span class="text-primary-container">SCOUT</span></span>
+<div class="flex items-center gap-1 mt-0.5">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary animate-ping"></span>
+<span class="font-label-code-sm text-[9px] tracking-widest uppercase text-secondary font-bold">RADAR</span>
+</div>
+</div>
+</a>
+</div>
+<div class="flex items-center gap-1.5">
+<button aria-label="Current Location" class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-surface-container-low text-on-surface hover:bg-surface-container transition-colors px-2.5 py-1 text-xs" type="button">
+<span class="material-symbols-outlined text-secondary text-[16px] mr-1">location_on</span>
+<span class="font-body-sm text-[11px] font-semibold text-on-surface">Kochi</span>
+</button>
+<button aria-label="Live Alerts" class="relative min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center bg-surface-container-low text-on-surface-variant hover:text-on-surface">
+<span class="material-symbols-outlined text-[19px]">notifications</span>
+<span class="absolute top-3 right-3 w-2 h-2 rounded-full bg-primary-container ring-2 ring-surface-container-lowest animate-pulse"></span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Mobile Content Area -->
+<main class="w-full flex-grow flex flex-col">
+<!-- Hero & Telemetry Section -->
+<section class="relative w-full overflow-hidden bg-surface-container-lowest px-4 pt-5 pb-6 border-b border-surface-container-high/40">
+<div class="absolute -top-16 -right-10 w-44 h-44 bg-primary-container/15 rounded-full blur-[60px] pointer-events-none"></div>
+<div class="absolute -bottom-10 -left-10 w-40 h-40 bg-secondary/10 rounded-full blur-[50px] pointer-events-none"></div>
+<div class="relative z-10 flex flex-col gap-3">
+<!-- Live Protocol Tag -->
+<div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-surface-container-high/80 self-start backdrop-blur-md">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary-fixed-dim animate-ping"></span>
+<span class="font-label-code-sm text-[9px] tracking-wider uppercase text-secondary font-bold">KERALA RADAR SPEC GUIDE</span>
+</div>
+<div>
+<h1 class="font-display-hero-mobile text-[26px] leading-tight font-bold text-on-surface tracking-tight">
+            Find your perfect <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary-container via-primary to-secondary">screen.</span>
+</h1>
+<p class="font-body-sm text-xs text-tertiary mt-1.5 leading-relaxed">
+            A curated technical guide to projection standards, acoustic engines, and premium large formats available across Kerala multiplexes and heritage cinema halls.
+          </p>
+</div>
+<!-- 2x2 Telemetry Metric Cards -->
+
+<div class="flex items-center gap-1.5 font-label-code-sm text-[10px] text-on-surface-variant pt-0.5"><span class="material-symbols-outlined text-[13px] text-secondary">info</span><span>CURATED TECHNICAL REFERENCE &amp; SPECIFICATIONS</span></div>
+</div>
+</section>
+<!-- Sticky Mobile Filter Ribbon & Search -->
+<section class="sticky top-14 z-40 w-full bg-surface-container-lowest/95 backdrop-blur-xl border-b border-surface-container-high/60 px-4 py-2.5 flex flex-col gap-2">
+<!-- Search Bar -->
+<div class="relative w-full min-h-[44px]">
+<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-tertiary text-[18px]">search</span>
+<input class="w-full h-11 pl-10 pr-3 rounded-full bg-surface-container-low text-on-surface placeholder:text-outline font-body-sm text-xs focus:outline-none focus:ring-1 focus:ring-primary-container border border-surface-container-high/50" id="formatSearch" placeholder="Search format specs, lumens, dB..." type="text">
+</div>
+<!-- Category Segmented Control -->
+<div class="flex items-center p-1 rounded-full bg-surface-container-low w-full overflow-x-auto scrollbar-none" id="categoryGroup">
+<button class="tech-tab active-tab flex-1 min-h-[36px] px-2.5 py-1.5 rounded-full font-headline-sm text-[11px] font-bold transition-all bg-primary-container text-on-primary-container whitespace-nowrap text-center" data-filter="all">
+          All (12)
+        </button>
+<button class="tech-tab flex-1 min-h-[36px] px-2.5 py-1.5 rounded-full font-headline-sm text-[11px] text-on-surface-variant hover:text-on-surface transition-all whitespace-nowrap text-center" data-filter="picture">
+          Picture (7)
+        </button>
+<button class="tech-tab flex-1 min-h-[36px] px-2.5 py-1.5 rounded-full font-headline-sm text-[11px] text-on-surface-variant hover:text-on-surface transition-all whitespace-nowrap text-center" data-filter="sound">
+          Sound (5)
+        </button>
+</div>
+<!-- Horizontal Scrolling Filter Chips -->
+<div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none">
+<!-- District Quick Selector -->
+<div class="relative inline-flex items-center flex-shrink-0">
+<select class="appearance-none h-8 pl-3 pr-6 rounded-full bg-surface-container-high text-on-surface font-body-sm text-[11px] focus:outline-none cursor-pointer border border-surface-container-highest" id="districtFilter">
+<option value="all">All Kerala Districts</option>
+<option value="ernakulam">Ernakulam / Kochi</option>
+<option value="trivandrum">Thiruvananthapuram</option>
+<option value="kozhikode">Kozhikode</option>
+<option value="thrissur">Thrissur</option>
+<option value="kannur">Kannur</option>
+<option value="kollam">Kollam</option>
+<option value="kottayam">Kottayam</option>
+</select>
+<span class="material-symbols-outlined absolute right-1.5 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[14px]">expand_more</span>
+</div>
+<button class="spec-chip flex-shrink-0 h-8 px-2.5 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-label-code-sm text-[10px] uppercase border border-surface-container-high" data-tag="plf">
+          ★ PLF
+        </button>
+<button class="spec-chip flex-shrink-0 h-8 px-2.5 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-label-code-sm text-[10px] uppercase border border-surface-container-high" data-tag="laser">
+          Laser
+        </button>
+<button class="spec-chip flex-shrink-0 h-8 px-2.5 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-label-code-sm text-[10px] uppercase border border-surface-container-high" data-tag="spatial">
+          Spatial Audio
+        </button>
+<button class="spec-chip flex-shrink-0 h-8 px-2.5 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-label-code-sm text-[10px] uppercase border border-surface-container-high" data-tag="motion">
+          4D Motion
+        </button>
+<button class="hidden flex-shrink-0 h-8 px-2 rounded-full text-secondary font-label-code-sm text-[10px] uppercase font-bold hover:underline" id="resetFilters">
+          Reset
+        </button>
+</div>
+</section>
+<!-- Cards List -->
+<div class="px-4 py-4 flex flex-col gap-6">
+<!-- Section A: Picture & Projection -->
+<section class="tech-section flex flex-col gap-3" data-category="picture">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-2 h-5 rounded-full bg-primary-container"></span>
+<div>
+<h2 class="font-headline-sm text-base text-on-surface font-bold">Picture &amp; Projection Technology</h2>
+<p class="font-body-sm text-[11px] text-tertiary leading-tight">Laser optics, pixel densities, and aspect ratios.</p>
+</div>
+</div>
+<span class="font-label-code-sm text-[9px] text-primary uppercase font-bold tracking-wider">7 Standards</span>
+</div>
+<div class="flex flex-col gap-3.5" id="pictureCardsGrid">
+<!-- 1. IMAX with Laser -->
+<article class="format-card flex flex-col justify-between rounded-xl bg-surface-container-low p-3.5 shadow border border-surface-container-high/40" data-cat="picture" data-districts="ernakulam trivandrum" data-search="imax laser aspect ratio 1.90 1.43 dual 4k sound forum lulu" data-tags="plf laser">
+<div class="flex flex-col gap-2.5">
+<div class="flex flex-wrap items-center gap-1.5">
+<span class="px-2 py-0.5 rounded-full bg-primary-container/20 text-primary font-label-code-sm text-[9px] uppercase font-bold">Premium Large Format</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-secondary font-label-code-sm text-[9px] uppercase">1.90:1 / 1.43:1</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-base text-on-surface font-bold">IMAX with Laser</h3>
+<p class="font-body-sm text-xs text-tertiary mt-1 leading-relaxed">Dual 4K commercial laser optical engines with custom reflective high-gain screens, proprietary acoustic tuning, and heightened geometry for massive vertical field of view.</p>
+</div>
+<!-- Technical Metric Chips -->
+<div class="p-2.5 rounded-lg bg-surface-container-lowest flex flex-col gap-1 font-label-code-sm text-[10px] text-on-surface-variant border border-surface-container-highest/30">
+<div class="flex justify-between items-center"><span class="text-tertiary">ENGINE:</span><span class="text-on-surface font-bold">4K Dual Laser Optical</span></div>
+<div class="flex justify-between items-center"><span class="text-tertiary">SCREEN:</span><span class="text-on-surface font-bold">Custom High-Gain Curve</span></div>
+<div class="flex justify-between items-center"><span class="text-tertiary">SOUND:</span><span class="text-secondary font-bold">12-Channel Immersive</span></div>
+</div>
+<!-- Kerala Theatres List -->
+<div class="flex flex-col gap-1 pt-0.5">
+<span class="font-label-code-sm text-[10px] text-primary uppercase font-bold tracking-wider">Kerala Theatres Offering This</span>
+<ul class="flex flex-col gap-1 font-body-sm text-xs text-on-surface">
+<li class="flex items-start gap-1.5"><span class="material-symbols-outlined text-secondary text-[14px] mt-0.5 shrink-0">theater_comedy</span><span>PVR INOX Forum Mall, Maradu (Kochi)</span></li>
+<li class="flex items-start gap-1.5"><span class="material-symbols-outlined text-secondary text-[14px] mt-0.5 shrink-0">theater_comedy</span><span>PVR INOX Lulu Mall (Thiruvananthapuram)</span></li>
+</ul>
+</div>
+</div>
+<div class="pt-3 mt-1">
+<a class="inline-flex items-center justify-between w-full h-11 px-4 rounded-full bg-primary-container text-on-primary-container font-headline-sm text-xs font-bold active:scale-[0.98] transition-all" href="#">
+<span>View Kerala IMAX Schedules</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+</article>
+<!-- 2. Dolby Vision HDR -->
+<article class="format-card flex flex-col justify-between rounded-xl bg-surface-container-low p-3.5 shadow border border-surface-container-high/40" data-cat="picture" data-districts="ernakulam kozhikode" data-search="dolby vision hdr dual 4k rec2020 1000000 1 contrast cinepolis palaxi calicut" data-tags="plf laser">
+<div class="flex flex-col gap-2.5">
+<div class="flex flex-wrap items-center gap-1.5">
+<span class="px-2 py-0.5 rounded-full bg-secondary-container/20 text-secondary font-label-code-sm text-[9px] uppercase font-bold">High Dynamic Range</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-tertiary font-label-code-sm text-[9px] uppercase">Dual 4K Laser</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-base text-on-surface font-bold">Dolby Vision</h3>
+<p class="font-body-sm text-xs text-tertiary mt-1 leading-relaxed">Proprietary ultra-vivid HDR projection delivering up to 1,000,000:1 contrast ratios and Rec. 2020 color gamut with ink-black levels impossible on traditional xenon lamps.</p>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-container-lowest flex flex-col gap-1 font-label-code-sm text-[10px] text-on-surface-variant border border-surface-container-highest/30">
+<div class="flex justify-between items-center"><span class="text-tertiary">COLOR SPACE:</span><span class="text-on-surface font-bold">Rec. 2020 Expanded Gamut</span></div>
+<div class="flex justify-between items-center"><span class="text-tertiary">PEAK LUMINANCE:</span><span class="text-secondary font-bold">31 Foot-Lamberts (2D)</span></div>
+<div class="flex justify-between items-center"><span class="text-tertiary">CONTRAST RATIO:</span><span class="text-primary font-bold">1,000,000:1 True Black</span></div>
+</div>
+<div class="flex flex-col gap-1 pt-0.5">
+<span class="font-label-code-sm text-[10px] text-primary uppercase font-bold tracking-wider">Kerala Theatres Offering This</span>
+<ul class="flex flex-col gap-1 font-body-sm text-xs text-on-surface">
+<li class="flex items-start gap-1.5"><span class="material-symbols-outlined text-secondary text-[14px] mt-0.5 shrink-0">theater_comedy</span><span>Cinepolis Centre Square Mall (Kochi)</span></li>
+<li class="flex items-start gap-1.5"><span class="material-symbols-outlined text-secondary text-[14px] mt-0.5 shrink-0">theater_comedy</span><span>Palaxi Cinexx Screen 1 (Calicut)</span></li>
+</ul>
+</div>
+</div>
+<div class="pt-3 mt-1">
+<a class="inline-flex items-center justify-between w-full h-11 px-4 rounded-full bg-surface-container-high text-secondary hover:bg-secondary hover:text-on-secondary font-headline-sm text-xs font-bold active:scale-[0.98] transition-all" href="#">
+<span>Explore Dolby Screens</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+</article>
+<!-- 3. SL EPIQ -->
+<article class="format-card flex flex-col justify-between rounded-xl bg-surface-container-low p-3.5 shadow border border-surface-container-high/40" data-cat="picture" data-districts="trivandrum kozhikode" data-search="epiq aries plex sl cinemas audi 1 barco 4k rgb laser 72ft curved screen meyer sound exp palaxi" data-tags="plf laser spatial">
+<div class="flex flex-col gap-2.5">
+<div class="flex flex-wrap items-center gap-1.5">
+<span class="px-2 py-0.5 rounded-full bg-primary-container/20 text-primary font-label-code-sm text-[9px] uppercase font-bold">South India's Flagship PLF</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-secondary font-label-code-sm text-[9px] uppercase">Barco 4K RGB</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-base text-on-surface font-bold">SL EPIQ PLF</h3>
+<p class="font-body-sm text-xs text-tertiary mt-1 leading-relaxed">Proprietary giant-screen format featuring ultra-high-lumen Barco 4K RGB pure laser projection with studio-grade Meyer Sound EXP / QSC acoustic systems on massive 70ft+ curves.</p>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-container-lowest flex flex-col gap-1 font-label-code-sm text-[10px] text-on-surface-variant border border-surface-container-highest/30">
+<div class="flex justify-between items-center"><span class="text-tertiary">SCREEN WIDTH:</span><span class="text-primary font-bold">72ft Custom High-Gain Curve</span></div>
+<div class="flex justify-between items-center"><span class="text-tertiary">PROJECTOR:</span><span class="text-on-surface font-bold">Barco 4K RGB Pure Laser</span></div>
+<div class="flex justify-between items-center"><span class="text-tertiary">AUDIO ARRAY:</span><span class="text-secondary font-bold">64-Channel Meyer Sound EXP</span></div>
+</div>
+<div class="flex flex-col gap-1 pt-0.5">
+<span class="font-label-code-sm text-[10px] text-primary uppercase font-bold tracking-wider">Kerala Theatres Offering This</span>
+<ul class="flex flex-col gap-1 font-body-sm text-xs text-on-surface">
+<li class="flex items-start gap-1.5"><span class="material-symbols-outlined text-secondary text-[14px] mt-0.5 shrink-0">theater_comedy</span><span>Aries Plex SL Cinemas Audi 1 (Trivandrum)</span></li>
+<li class="flex items-start gap-1.5"><span class="material-symbols-outlined text-secondary text-[14px] mt-0.5 shrink-0">theater_comedy</span><span>Palaxi Cinexx Screen 1 (Kozhikode)</span></li>
+</ul>
+</div>
+</div>
+<div class="pt-3 mt-1">
+<a class="inline-flex items-center justify-between w-full h-11 px-4 rounded-full bg-primary-container text-on-primary-container font-headline-sm text-xs font-bold active:scale-[0.98] transition-all" href="#">
+<span>View EPIQ Showtimes</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+</article>
+<!-- 4. 4DX Multi-Sensory Motion -->
+<article class="format-card flex flex-col justify-between rounded-xl bg-surface-container-low p-3.5 shadow border border-surface-container-high/40" data-cat="picture" data-districts="ernakulam" data-search="4dx multi sensory motion seats atmospheric wind water strobe scent christie pvr lulu oberon kochi" data-tags="motion">
+<div class="flex flex-col gap-2.5">
+<div class="flex flex-wrap items-center gap-1.5">
+<span class="px-2 py-0.5 rounded-full bg-secondary-container/20 text-secondary font-label-code-sm text-[9px] uppercase font-bold">Multi-Sensory Cinema</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-tertiary font-label-code-sm text-[9px] uppercase">21 Environmental SFX</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-base text-on-surface font-bold">4DX Immersive</h3>
+<p class="font-body-sm text-xs text-tertiary mt-1 leading-relaxed">Synchronized motion seats with 3 degrees of freedom (heave, pitch, roll) plus environmental simulations including mist, scent, strobes, vibration, and directional air blasts.</p>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-container-lowest flex flex-col gap-1 font-label-code-sm text-[10px] text-on-surface-variant border border-surface-container-highest/30">
+<div class="flex justify-between items-center"><span class="text-tertiary">ACTUATORS:</span><span class="text-on-surface font-bold">Heave, Pitch &amp; Roll Actuators</span></div>
+<div class="flex justify-between items-center"><span class="text-tertiary">EFFECTS:</span><span class="text-secondary font-bold">Wind, Mist, Lightning, Scents</span></div>
+<div class="flex justify-between items-center"><span class="text-tertiary">OPTICS:</span><span class="text-on-surface font-bold">Christie 4K High Dynamic System</span></div>
+</div>
+<div class="flex flex-col gap-1 pt-0.5">
+<span class="font-label-code-sm text-[10px] text-primary uppercase font-bold tracking-wider">Kerala Theatres Offering This</span>
+<ul class="flex flex-col gap-1 font-body-sm text-xs text-on-surface">
+<li class="flex items-start gap-1.5"><span class="material-symbols-outlined text-secondary text-[14px] mt-0.5 shrink-0">theater_comedy</span><span>PVR INOX Lulu Mall (Kochi)</span></li>
+<li class="flex items-start gap-1.5"><span class="material-symbols-outlined text-secondary text-[14px] mt-0.5 shrink-0">theater_comedy</span><span>PVR INOX Oberon Mall (Kochi)</span></li>
+</ul>
+</div>
+</div>
+<div class="pt-3 mt-1">
+<a class="inline-flex items-center justify-between w-full h-11 px-4 rounded-full bg-surface-container-high text-secondary hover:bg-secondary hover:text-on-secondary font-headline-sm text-xs font-bold active:scale-[0.98] transition-all" href="#">
+<span>Find 4DX Auditoriums</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+</article>
+<!-- 5. 4K RGB Laser -->
+<article class="format-card flex flex-col justify-between rounded-xl bg-surface-container-low p-3.5 shadow border border-surface-container-high/40" data-cat="picture" data-districts="ernakulam trivandrum" data-search="4k rgb laser dci p3 christie barco shenoys mg road vanitha vineetha kairali sree" data-tags="laser">
+<div class="flex flex-col gap-2.5">
+<div class="flex flex-wrap items-center gap-1.5">
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-secondary font-label-code-sm text-[9px] uppercase font-bold">High Brightness Laser</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-tertiary font-label-code-sm text-[9px] uppercase">100% DCI-P3</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-base text-on-surface font-bold">4K RGB Laser</h3>
+<p class="font-body-sm text-xs text-tertiary mt-1 leading-relaxed">Next-generation solid-state RGB laser illumination delivering uniform edge-to-edge brightness, crisp focal fidelity, and speckle-free high contrast across wide halls.</p>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-container-lowest flex flex-col gap-1 font-label-code-sm text-[10px] text-on-surface-variant border border-surface-container-highest/30">
+<div class="flex justify-between items-center"><span class="text-tertiary">RESOLUTION:</span><span class="text-on-surface font-bold">4096 x 2160 Native DCI</span></div>
+<div class="flex justify-between items-center"><span class="text-tertiary">STANDARDS:</span><span class="text-secondary font-bold">14 Foot-Lamberts Uniform</span></div>
+<div class="flex justify-between items-center"><span class="text-tertiary">LIGHT SOURCE:</span><span class="text-primary font-bold">Pure Tri-Color Laser Diodes</span></div>
+</div>
+<div class="flex flex-col gap-1 pt-0.5">
+<span class="font-label-code-sm text-[10px] text-primary uppercase font-bold tracking-wider">Kerala Theatres Offering This</span>
+<ul class="flex flex-col gap-1 font-body-sm text-xs text-on-surface">
+<li class="flex items-start gap-1.5"><span class="material-symbols-outlined text-secondary text-[14px] mt-0.5 shrink-0">theater_comedy</span><span>Shenoys Cinema Audi 1 (MG Road, Kochi)</span></li>
+<li class="flex items-start gap-1.5"><span class="material-symbols-outlined text-secondary text-[14px] mt-0.5 shrink-0">theater_comedy</span><span>Vanitha-Vineetha Complex (Edappally)</span></li>
+<li class="flex items-start gap-1.5"><span class="material-symbols-outlined text-secondary text-[14px] mt-0.5 shrink-0">theater_comedy</span><span>Kairali-Sree KSFC (Thiruvananthapuram)</span></li>
+</ul>
+</div>
+</div>
+<div class="pt-3 mt-1">
+<a class="inline-flex items-center justify-between w-full h-11 px-4 rounded-full bg-surface-container-high text-secondary hover:bg-secondary hover:text-on-secondary font-headline-sm text-xs font-bold active:scale-[0.98] transition-all" href="#">
+<span>View 4K Laser Screens</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+</article>
+<!-- 6. RealD 3D / DepthQ 3D -->
+<article class="format-card flex flex-col justify-between rounded-xl bg-surface-container-low p-3.5 shadow border border-surface-container-high/40" data-cat="picture" data-districts="ernakulam trivandrum kozhikode thrissur" data-search="reald 3d depthq 144 fps circular polarized triple flash silver screen aries cinepolis carnival" data-tags="plf">
+<div class="flex flex-col gap-2.5">
+<div class="flex flex-wrap items-center gap-1.5">
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-primary font-label-code-sm text-[9px] uppercase font-bold">Circular Polarized 3D</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-tertiary font-label-code-sm text-[9px] uppercase">144 FPS Flash</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-base text-on-surface font-bold">RealD / DepthQ 3D</h3>
+<p class="font-body-sm text-xs text-tertiary mt-1 leading-relaxed">High-efficiency circular polarization optics paired with silver screens, ensuring ghost-free stereoscopic visuals with zero head-tilt crosstalk distortion.</p>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-container-lowest flex flex-col gap-1 font-label-code-sm text-[10px] text-on-surface-variant border border-surface-container-highest/30">
+<div class="flex justify-between items-center"><span class="text-tertiary">REFRESH:</span><span class="text-on-surface font-bold">Triple-Flash 144Hz Alternating</span></div>
+<div class="flex justify-between items-center"><span class="text-tertiary">SCREEN TYPE:</span><span class="text-secondary font-bold">Clarus XC Silver High Gain</span></div>
+<div class="flex justify-between items-center"><span class="text-tertiary">POLARITY:</span><span class="text-tertiary font-bold">Z-Screen Circular Switching</span></div>
+</div>
+<div class="flex flex-col gap-1 pt-0.5">
+<span class="font-label-code-sm text-[10px] text-primary uppercase font-bold tracking-wider">Kerala Theatres Offering This</span>
+<ul class="flex flex-col gap-1 font-body-sm text-xs text-on-surface">
+<li class="flex items-start gap-1.5"><span class="material-symbols-outlined text-secondary text-[14px] mt-0.5 shrink-0">theater_comedy</span><span>Aries Plex (Audi 1 &amp; 4, TVM)</span></li>
+<li class="flex items-start gap-1.5"><span class="material-symbols-outlined text-secondary text-[14px] mt-0.5 shrink-0">theater_comedy</span><span>Cinepolis Kochi &amp; PVR Forum Maradu</span></li>
+</ul>
+</div>
+</div>
+<div class="pt-3 mt-1">
+<a class="inline-flex items-center justify-between w-full h-11 px-4 rounded-full bg-surface-container-high text-secondary hover:bg-secondary hover:text-on-secondary font-headline-sm text-xs font-bold active:scale-[0.98] transition-all" href="#">
+<span>View 3D Screens</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+</article>
+<!-- 7. 2K DCI Standard -->
+<article class="format-card flex flex-col justify-between rounded-xl bg-surface-container-low p-3.5 shadow border border-surface-container-high/40" data-cat="picture" data-districts="ernakulam trivandrum kozhikode thrissur kannur kollam kottayam" data-search="2k dci standard digital cinema xenon phosphor rec709 2048 1080 heritage single screen" data-tags="">
+<div class="flex flex-col gap-2.5">
+<div class="flex flex-wrap items-center gap-1.5">
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-tertiary font-label-code-sm text-[9px] uppercase font-bold">Industry Workhorse</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-tertiary font-label-code-sm text-[9px] uppercase">2048 x 1080</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-base text-on-surface font-bold">2K DCI Standard</h3>
+<p class="font-body-sm text-xs text-tertiary mt-1 leading-relaxed">The bedrock digital cinema package specification (2048 x 1080) powered by Xenon or blue-laser phosphor projectors. Reliable baseline for community cinema halls.</p>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-container-lowest flex flex-col gap-1 font-label-code-sm text-[10px] text-on-surface-variant border border-surface-container-highest/30">
+<div class="flex justify-between items-center"><span class="text-tertiary">RESOLUTION:</span><span class="text-on-surface font-bold">2048 x 1080 Flat/Scope DCI</span></div>
+<div class="flex justify-between items-center"><span class="text-tertiary">ILLUMINATION:</span><span class="text-tertiary font-bold">Ushio Xenon / Blue Phosphor</span></div>
+<div class="flex justify-between items-center"><span class="text-tertiary">COLOR SPACE:</span><span class="text-on-surface font-bold">Rec.709 &amp; DCI-P3 Native</span></div>
+</div>
+<div class="flex flex-col gap-1 pt-0.5">
+<span class="font-label-code-sm text-[10px] text-primary uppercase font-bold tracking-wider">Kerala Theatres Offering This</span>
+<p class="font-body-sm text-xs text-on-surface">Available across 250+ single screens and heritage B-town cinema complexes throughout all 14 districts.</p>
+</div>
+</div>
+<div class="pt-3 mt-1">
+<a class="inline-flex items-center justify-between w-full h-11 px-4 rounded-full bg-surface-container-high text-secondary hover:bg-secondary hover:text-on-secondary font-headline-sm text-xs font-bold active:scale-[0.98] transition-all" href="#">
+<span>Explore Standard Screens</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+</article>
+</div>
+</section>
+<!-- Section B: Sound & Acoustic Technologies -->
+<section class="tech-section flex flex-col gap-3" data-category="sound">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-2 h-5 rounded-full bg-secondary"></span>
+<div>
+<h2 class="font-headline-sm text-base text-on-surface font-bold">Sound &amp; Acoustic Engines</h2>
+<p class="font-body-sm text-[11px] text-tertiary leading-tight">Object-based rendering, arrays, and transducers.</p>
+</div>
+</div>
+<span class="font-label-code-sm text-[9px] text-secondary uppercase font-bold tracking-wider">5 Standards</span>
+</div>
+<div class="flex flex-col gap-3.5" id="soundCardsGrid">
+<!-- 1. Dolby Atmos -->
+<article class="format-card flex flex-col justify-between rounded-xl bg-surface-container-low p-3.5 shadow border border-surface-container-high/40" data-cat="sound" data-districts="ernakulam trivandrum kozhikode thrissur" data-search="dolby atmos spatial audio 64 channel 128 audio tracks overhead ceiling array aries shenoys forum palaxi ragam" data-tags="spatial">
+<div class="flex flex-col gap-2.5">
+<div class="flex flex-wrap items-center gap-1.5">
+<span class="px-2 py-0.5 rounded-full bg-primary-container/20 text-primary font-label-code-sm text-[9px] uppercase font-bold">Spatial Audio Gold Standard</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-secondary font-label-code-sm text-[9px] uppercase">64 Discrete Feeds</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-base text-on-surface font-bold">Dolby Atmos Object Audio</h3>
+<p class="font-body-sm text-xs text-tertiary mt-1 leading-relaxed">Treats audio stems as discrete 3D spatial objects moving fluidly in three-dimensional space, including calibrated overhead arrays for pinpoint vertical localization.</p>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-container-lowest flex flex-col gap-1 font-label-code-sm text-[10px] text-on-surface-variant border border-surface-container-highest/30">
+<div class="flex justify-between items-center"><span class="text-tertiary">DISCRETE OBJECTS:</span><span class="text-primary font-bold">Up to 128 Audio Stems</span></div>
+<div class="flex justify-between items-center"><span class="text-tertiary">AMPLIFIER CHANNELS:</span><span class="text-secondary font-bold">64 Discrete Speaker Feeds</span></div>
+<div class="flex justify-between items-center"><span class="text-tertiary">CEILING CONFIG:</span><span class="text-on-surface font-bold">Dual Longitudinal Overhead Array</span></div>
+</div>
+<div class="flex flex-col gap-1 pt-0.5">
+<span class="font-label-code-sm text-[10px] text-primary uppercase font-bold tracking-wider">Kerala Theatres Offering This</span>
+<ul class="flex flex-col gap-1 font-body-sm text-xs text-on-surface">
+<li class="flex items-start gap-1.5"><span class="material-symbols-outlined text-secondary text-[14px] mt-0.5 shrink-0">theater_comedy</span><span>Aries Plex Audi 1 (Trivandrum)</span></li>
+<li class="flex items-start gap-1.5"><span class="material-symbols-outlined text-secondary text-[14px] mt-0.5 shrink-0">theater_comedy</span><span>Shenoys Kochi Audi 1 &amp; Ragam (Thrissur)</span></li>
+<li class="flex items-start gap-1.5"><span class="material-symbols-outlined text-secondary text-[14px] mt-0.5 shrink-0">theater_comedy</span><span>Palaxi Cinexx Screen 1 (Calicut)</span></li>
+</ul>
+</div>
+</div>
+<div class="pt-3 mt-1">
+<a class="inline-flex items-center justify-between w-full h-11 px-4 rounded-full bg-primary-container text-on-primary-container font-headline-sm text-xs font-bold active:scale-[0.98] transition-all" href="#">
+<span>Locate Dolby Atmos Auditoriums</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+</article>
+<!-- 2. DTS:X -->
+<article class="format-card flex flex-col justify-between rounded-xl bg-surface-container-low p-3.5 shadow border border-surface-container-high/40" data-cat="sound" data-districts="ernakulam trivandrum" data-search="dtsx open architecture mda platform dynamic object rendering evm new theatre savitha kochi" data-tags="spatial">
+<div class="flex flex-col gap-2.5">
+<div class="flex flex-wrap items-center gap-1.5">
+<span class="px-2 py-0.5 rounded-full bg-secondary-container/20 text-secondary font-label-code-sm text-[9px] uppercase font-bold">Open-Architecture Immersive</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-tertiary font-label-code-sm text-[9px] uppercase">MDA Platform</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-base text-on-surface font-bold">DTS:X Spatial Audio</h3>
+<p class="font-body-sm text-xs text-tertiary mt-1 leading-relaxed">Flexible multidimensional audio system adapting dynamically to non-standard hall geometries without rigid speaker lock-in, emphasizing dialogue clarity and chest punch.</p>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-container-lowest flex flex-col gap-1 font-label-code-sm text-[10px] text-on-surface-variant border border-surface-container-highest/30">
+<div class="flex justify-between items-center"><span class="text-tertiary">FOUNDATION:</span><span class="text-on-surface font-bold">MDA Open Cinema Spec</span></div>
+<div class="flex justify-between items-center"><span class="text-tertiary">PROCESSING:</span><span class="text-secondary font-bold">Dynamic Object Spatializer</span></div>
+<div class="flex justify-between items-center"><span class="text-tertiary">DIALOGUE BIAS:</span><span class="text-primary font-bold">Dedicated Center Sub-Routing</span></div>
+</div>
+<div class="flex flex-col gap-1 pt-0.5">
+<span class="font-label-code-sm text-[10px] text-primary uppercase font-bold tracking-wider">Kerala Theatres Offering This</span>
+<ul class="flex flex-col gap-1 font-body-sm text-xs text-on-surface">
+<li class="flex items-start gap-1.5"><span class="material-symbols-outlined text-secondary text-[14px] mt-0.5 shrink-0">theater_comedy</span><span>EVM Cinemas (Aluva / Perumbavoor)</span></li>
+<li class="flex items-start gap-1.5"><span class="material-symbols-outlined text-secondary text-[14px] mt-0.5 shrink-0">theater_comedy</span><span>New Theatre (Trivandrum)</span></li>
+<li class="flex items-start gap-1.5"><span class="material-symbols-outlined text-secondary text-[14px] mt-0.5 shrink-0">theater_comedy</span><span>Savitha Complex Screen 2 (Kochi)</span></li>
+</ul>
+</div>
+</div>
+<div class="pt-3 mt-1">
+<a class="inline-flex items-center justify-between w-full h-11 px-4 rounded-full bg-surface-container-high text-secondary hover:bg-secondary hover:text-on-secondary font-headline-sm text-xs font-bold active:scale-[0.98] transition-all" href="#">
+<span>Find DTS:X Screens</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+</article>
+<!-- 3. Auro 11.1 -->
+<article class="format-card flex flex-col justify-between rounded-xl bg-surface-container-low p-3.5 shadow border border-surface-container-high/40" data-cat="sound" data-districts="trivandrum" data-search="auro 11.1 barco three tiered acoustic height voice of god ceiling aries plex sl audi 2 3 kripa" data-tags="spatial">
+<div class="flex flex-col gap-2.5">
+<div class="flex flex-wrap items-center gap-1.5">
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-primary font-label-code-sm text-[9px] uppercase font-bold">Three-Tiered Height</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-secondary font-label-code-sm text-[9px] uppercase">Voice of God</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-base text-on-surface font-bold">Auro 11.1 (Barco)</h3>
+<p class="font-body-sm text-xs text-tertiary mt-1 leading-relaxed">Three distinct vertical height layers (surround, height, and top-center ceiling "Voice of God") replicating organic acoustic reflections and symphonic orchestral depth.</p>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-container-lowest flex flex-col gap-1 font-label-code-sm text-[10px] text-on-surface-variant border border-surface-container-highest/30">
+<div class="flex justify-between items-center"><span class="text-tertiary">ACOUSTIC LAYERS:</span><span class="text-on-surface font-bold">Surround • Height • Top Ceiling</span></div>
+<div class="flex justify-between items-center"><span class="text-tertiary">TOP ARRAY:</span><span class="text-secondary font-bold">Dedicated Voice-of-God Channel</span></div>
+<div class="flex justify-between items-center"><span class="text-tertiary">ACOUSTIC TYPE:</span><span class="text-tertiary font-bold">Physical Natural Soundfield Reflection</span></div>
+</div>
+<div class="flex flex-col gap-1 pt-0.5">
+<span class="font-label-code-sm text-[10px] text-primary uppercase font-bold tracking-wider">Kerala Theatres Offering This</span>
+<ul class="flex flex-col gap-1 font-body-sm text-xs text-on-surface">
+<li class="flex items-start gap-1.5"><span class="material-symbols-outlined text-secondary text-[14px] mt-0.5 shrink-0">theater_comedy</span><span>Aries Plex SL Cinemas Audi 2 &amp; 3 (Trivandrum)</span></li>
+<li class="flex items-start gap-1.5"><span class="material-symbols-outlined text-secondary text-[14px] mt-0.5 shrink-0">theater_comedy</span><span>Kripa Cinemas (Thiruvananthapuram)</span></li>
+</ul>
+</div>
+</div>
+<div class="pt-3 mt-1">
+<a class="inline-flex items-center justify-between w-full h-11 px-4 rounded-full bg-surface-container-high text-secondary hover:bg-secondary hover:text-on-secondary font-headline-sm text-xs font-bold active:scale-[0.98] transition-all" href="#">
+<span>Find Auro 11.1 Screens</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+</article>
+<!-- 4. Dolby 7.1 Surround -->
+<article class="format-card flex flex-col justify-between rounded-xl bg-surface-container-low p-3.5 shadow border border-surface-container-high/40" data-cat="sound" data-districts="ernakulam trivandrum kozhikode thrissur kannur kollam kottayam" data-search="dolby 7.1 surround discrete 8 channel four surround zones discrete left right back multiplex" data-tags="">
+<div class="flex flex-col gap-2.5">
+<div class="flex flex-wrap items-center gap-1.5">
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-tertiary font-label-code-sm text-[9px] uppercase font-bold">Discrete 8-Channel</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-tertiary font-label-code-sm text-[9px] uppercase">4 Surround Zones</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-base text-on-surface font-bold">Dolby Surround 7.1</h3>
+<p class="font-body-sm text-xs text-tertiary mt-1 leading-relaxed">Traditional channel-based standard introducing discrete left-back and right-back surrounds, establishing clean front-to-rear acoustic pans for modern blockbusters.</p>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-container-lowest flex flex-col gap-1 font-label-code-sm text-[10px] text-on-surface-variant border border-surface-container-highest/30">
+<div class="flex justify-between items-center"><span class="text-tertiary">CHANNELS:</span><span class="text-on-surface font-bold">8 Discrete Audio Streams (7.1)</span></div>
+<div class="flex justify-between items-center"><span class="text-tertiary">BASS:</span><span class="text-tertiary font-bold">Dedicated Subwoofer LFE Channel</span></div>
+<div class="flex justify-between items-center"><span class="text-tertiary">RESOLUTION:</span><span class="text-secondary font-bold">24-bit 48kHz / 96kHz Master Audio</span></div>
+</div>
+<div class="flex flex-col gap-1 pt-0.5">
+<span class="font-label-code-sm text-[10px] text-primary uppercase font-bold tracking-wider">Kerala Theatres Offering This</span>
+<p class="font-body-sm text-xs text-on-surface">Standard calibrated configuration across 120+ multiplex auditoriums across Ernakulam, Trivandrum, Kozhikode, and Thrissur.</p>
+</div>
+</div>
+<div class="pt-3 mt-1">
+<a class="inline-flex items-center justify-between w-full h-11 px-4 rounded-full bg-surface-container-high text-secondary hover:bg-secondary hover:text-on-secondary font-headline-sm text-xs font-bold active:scale-[0.98] transition-all" href="#">
+<span>Explore 7.1 Auditoriums</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+</article>
+<!-- 5. Dolby 5.1 Surround -->
+<article class="format-card flex flex-col justify-between rounded-xl bg-surface-container-low p-3.5 shadow border border-surface-container-high/40" data-cat="sound" data-districts="ernakulam trivandrum kozhikode thrissur kannur kollam kottayam" data-search="dolby 5.1 legacy conventional matrix l c r ambient single screens malabar travancore" data-tags="">
+<div class="flex flex-col gap-2.5">
+<div class="flex flex-wrap items-center gap-1.5">
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-tertiary font-label-code-sm text-[9px] uppercase font-bold">Conventional Matrix</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-tertiary font-label-code-sm text-[9px] uppercase">6-Channel Master</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-base text-on-surface font-bold">Dolby 5.1 Surround</h3>
+<p class="font-body-sm text-xs text-tertiary mt-1 leading-relaxed">The time-tested multi-channel surround foundation with dedicated dialogue channel, stereo front spread, ambient side surrounds, and deep sub-bass reproduction.</p>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-container-lowest flex flex-col gap-1 font-label-code-sm text-[10px] text-on-surface-variant border border-surface-container-highest/30">
+<div class="flex justify-between items-center"><span class="text-tertiary">CHANNELS:</span><span class="text-on-surface font-bold">6 Discrete Channels (5.1)</span></div>
+<div class="flex justify-between items-center"><span class="text-tertiary">SUB CROSSOVER:</span><span class="text-tertiary font-bold">80 Hz Standard High-Pass</span></div>
+<div class="flex justify-between items-center"><span class="text-tertiary">CALIBRATION:</span><span class="text-on-surface font-bold">SMPTE 202M B-Curve Acoustic</span></div>
+</div>
+<div class="flex flex-col gap-1 pt-0.5">
+<span class="font-label-code-sm text-[10px] text-primary uppercase font-bold tracking-wider">Kerala Theatres Offering This</span>
+<p class="font-body-sm text-xs text-on-surface">Equipped in over 200+ single screens and municipal cinema houses across Malabar and Central Travancore.</p>
+</div>
+</div>
+<div class="pt-3 mt-1">
+<a class="inline-flex items-center justify-between w-full h-11 px-4 rounded-full bg-surface-container-high text-secondary hover:bg-secondary hover:text-on-secondary font-headline-sm text-xs font-bold active:scale-[0.98] transition-all" href="#">
+<span>Explore 5.1 Theatres</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+</article>
+</div>
+</section>
+<!-- Comparison Matrix (Mobile Card List Version) -->
+<section class="flex flex-col gap-3 rounded-xl bg-surface-container-low p-3.5 border border-surface-container-high/50">
+<div>
+<span class="font-label-code-sm text-[9px] text-secondary uppercase font-bold tracking-widest">TECHNICAL MATRIX</span>
+<h2 class="font-headline-sm text-base text-on-surface font-bold">Kerala Format Comparison</h2>
+<p class="font-body-sm text-[11px] text-tertiary">Overview of Projection &amp; Acoustic Engineering Standards</p>
+</div>
+<div class="flex flex-col gap-2.5 mt-1">
+<!-- Item 1 -->
+<div class="p-2.5 rounded-lg bg-surface-container-lowest border border-surface-container-high/30 flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-xs font-bold text-on-surface">IMAX Laser</span>
+<span class="px-2 py-0.5 rounded-full bg-primary-container/20 text-primary font-label-code-sm text-[9px] uppercase">Projection</span>
+</div>
+<p class="font-body-sm text-[11px] text-tertiary"><strong class="text-on-surface-variant font-medium">Strength:</strong> Dual 4K Laser + 1.90:1 Expanded Aspect Ratio</p>
+<p class="font-body-sm text-[11px] text-on-surface-variant"><strong class="text-tertiary font-medium">Best For:</strong> Sci-Fi Epic Releases, IMAX-Filmed Sequels</p>
+<div class="text-[11px] font-bold text-secondary flex items-center gap-1 pt-0.5">
+<span class="material-symbols-outlined text-[13px]">pin_drop</span>
+<span>PVR Forum Maradu, Kochi</span>
+</div>
+</div>
+<!-- Item 2 -->
+<div class="p-2.5 rounded-lg bg-surface-container-lowest border border-surface-container-high/30 flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-xs font-bold text-on-surface">Dolby Vision</span>
+<span class="px-2 py-0.5 rounded-full bg-primary-container/20 text-primary font-label-code-sm text-[9px] uppercase">Projection</span>
+</div>
+<p class="font-body-sm text-[11px] text-tertiary"><strong class="text-on-surface-variant font-medium">Strength:</strong> 1,000,000:1 Contrast, Rec. 2020 Color, 31fL</p>
+<p class="font-body-sm text-[11px] text-on-surface-variant"><strong class="text-tertiary font-medium">Best For:</strong> Vivid Cinematography, Night Scenes &amp; Animation</p>
+<div class="text-[11px] font-bold text-secondary flex items-center gap-1 pt-0.5">
+<span class="material-symbols-outlined text-[13px]">pin_drop</span>
+<span>Cinepolis Centre Square, Kochi</span>
+</div>
+</div>
+<!-- Item 3 -->
+<div class="p-2.5 rounded-lg bg-surface-container-lowest border border-surface-container-high/30 flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-xs font-bold text-on-surface">SL EPIQ</span>
+<span class="px-2 py-0.5 rounded-full bg-primary-container/20 text-primary font-label-code-sm text-[9px] uppercase">Giant Screen</span>
+</div>
+<p class="font-body-sm text-[11px] text-tertiary"><strong class="text-on-surface-variant font-medium">Strength:</strong> 72ft Giant Curve + Barco 4K RGB + Meyer EXP</p>
+<p class="font-body-sm text-[11px] text-on-surface-variant"><strong class="text-tertiary font-medium">Best For:</strong> Tentpole Mass Action, Malayalam Big Releases</p>
+<div class="text-[11px] font-bold text-secondary flex items-center gap-1 pt-0.5">
+<span class="material-symbols-outlined text-[13px]">pin_drop</span>
+<span>Aries Plex SL Audi 1, Trivandrum</span>
+</div>
+</div>
+<!-- Item 4 -->
+<div class="p-2.5 rounded-lg bg-surface-container-lowest border border-surface-container-high/30 flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-xs font-bold text-on-surface">Dolby Atmos</span>
+<span class="px-2 py-0.5 rounded-full bg-secondary-container/20 text-secondary font-label-code-sm text-[9px] uppercase">Acoustics</span>
+</div>
+<p class="font-body-sm text-[11px] text-tertiary"><strong class="text-on-surface-variant font-medium">Strength:</strong> 64 Discrete Feeds, 128 Objects, Overhead Arrays</p>
+<p class="font-body-sm text-[11px] text-on-surface-variant"><strong class="text-tertiary font-medium">Best For:</strong> Atmospheric Thrillers, Dynamic Soundscapes</p>
+<div class="text-[11px] font-bold text-secondary flex items-center gap-1 pt-0.5">
+<span class="material-symbols-outlined text-[13px]">pin_drop</span>
+<span>Shenoys Kochi / Ragam Thrissur</span>
+</div>
+</div>
+<!-- Item 5 -->
+<div class="p-2.5 rounded-lg bg-surface-container-lowest border border-surface-container-high/30 flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-xs font-bold text-on-surface">4DX Motion</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-tertiary font-label-code-sm text-[9px] uppercase">Experiential</span>
+</div>
+<p class="font-body-sm text-[11px] text-tertiary"><strong class="text-on-surface-variant font-medium">Strength:</strong> 3-DOF Actuators, Rain, Wind, Fog, Strobes</p>
+<p class="font-body-sm text-[11px] text-on-surface-variant"><strong class="text-tertiary font-medium">Best For:</strong> Rollercoaster Action, Superhero Blockbusters</p>
+<div class="text-[11px] font-bold text-secondary flex items-center gap-1 pt-0.5">
+<span class="material-symbols-outlined text-[13px]">pin_drop</span>
+<span>PVR Lulu Mall, Kochi</span>
+</div>
+</div>
+<!-- Item 6 -->
+<div class="p-2.5 rounded-lg bg-surface-container-lowest border border-surface-container-high/30 flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-xs font-bold text-on-surface">Auro 11.1</span>
+<span class="px-2 py-0.5 rounded-full bg-secondary-container/20 text-secondary font-label-code-sm text-[9px] uppercase">Acoustics</span>
+</div>
+<p class="font-body-sm text-[11px] text-tertiary"><strong class="text-on-surface-variant font-medium">Strength:</strong> Three Vertical Tiers + Voice of God Ceiling Array</p>
+<p class="font-body-sm text-[11px] text-on-surface-variant"><strong class="text-tertiary font-medium">Best For:</strong> Symphonic Orchestral Scores &amp; Musical Dramas</p>
+<div class="text-[11px] font-bold text-secondary flex items-center gap-1 pt-0.5">
+<span class="material-symbols-outlined text-[13px]">pin_drop</span>
+<span>Aries Plex Audi 2, Trivandrum</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Bottom Interactive Decision Engine CTA Card -->
+<section class="relative w-full rounded-xl bg-surface-container-lowest p-4 overflow-hidden border border-primary-container/30">
+<div class="absolute -right-12 -bottom-12 w-44 h-44 bg-primary-container/15 rounded-full blur-[50px] pointer-events-none"></div>
+<div class="relative z-10 flex flex-col gap-3">
+<div class="inline-flex items-center gap-1.5 text-primary font-label-code-sm text-[10px] uppercase font-bold tracking-wider">
+<span class="material-symbols-outlined text-[14px]">radar</span>
+<span>LIVE SEAT TELEMETRY ACTIVE</span>
+</div>
+<div>
+<h2 class="font-headline-sm text-base text-on-surface font-bold">Can't decide where to watch?</h2>
+<p class="font-body-sm text-xs text-tertiary mt-1 leading-relaxed">Explore verified screen dimensions, sound architectures, and laser projection setups across top Kerala theatres to pick the right auditorium.</p>
+</div>
+<div class="flex flex-col gap-2 pt-1">
+<a class="inline-flex items-center justify-center h-11 px-4 rounded-full bg-primary-container text-on-primary-container font-headline-sm text-xs font-bold active:scale-[0.98] transition-all" href="#">
+              Compare Live Showtimes
+            </a>
+<a class="inline-flex items-center justify-center h-11 px-4 rounded-full bg-surface-container text-secondary hover:bg-secondary hover:text-on-secondary font-headline-sm text-xs font-bold active:scale-[0.98] transition-all" href="#">Suggest a Format Correction</a>
+</div>
+</div>
+</section>
+<!-- Compact Mobile Footer -->
+<footer class="w-full pt-4 pb-2 border-t border-surface-container-high/40 flex flex-col gap-4 text-center">
+<div class="flex items-center justify-center gap-2">
+<img alt="ShowScout Logo" class="h-5 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrCy26Tw4BVN_ilvXl9FLG1cGJjFaR54CgKO2prE-AA_XypRWpvKhYHZyv1UZmK8GwAfZdd9RIKecmspHkVRGCmNp3A4H0awA0h4qnYD1O8J7ng3R2LXic9gIVVRIE6v1Dyk_vERfLNwsf7N8LHd6gYVKSGuHmjkXA9H4_tWvghTYT8PP_TUALJ9Xhr62g0IvcAhqmDHf50k1hI8BiERTPu-5WYrqXhm_tkRkN_N-RmR">
+<span class="font-headline-sm text-xs font-bold text-on-surface">SHOW<span class="text-primary-container">SCOUT</span> KERALA</span>
+</div>
+<p class="font-body-sm text-[11px] text-tertiary px-2">
+          Real-time Kerala cinema telemetry, seat density radar, and showtime aggregator tailored for cinephiles across God's Own Country.
+        </p>
+<div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-body-sm text-[11px] text-on-surface-variant">
+<a class="hover:text-primary transition-colors" href="#">Radar Telemetry</a>
+<span>•</span>
+<a class="hover:text-primary transition-colors" href="#">Exhibitor Terms</a>
+<span>•</span>
+<a class="hover:text-primary transition-colors" href="#">Privacy Policy</a>
+</div>
+<p class="font-body-sm text-[10px] text-tertiary">
+          © 2025 ShowScout Kerala. All cinema metadata, seat layouts, and trademarks belong to their respective exhibitors.
+        </p>
+</footer>
+</div>
+</main>
+<!-- Mobile Bottom Tab Navigation Bar (Touch Targets >= 44px) -->
+<nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-50 bg-surface-container-lowest/95 backdrop-blur-xl border-t border-surface-container-high/60 px-2 py-1 flex items-center justify-between">
+<a class="min-w-[48px] min-h-[48px] flex-1 flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">explore</span>
+<span class="font-body-sm text-[10px]">Explore</span>
+</a>
+<a class="min-w-[48px] min-h-[48px] flex-1 flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">movie</span>
+<span class="font-body-sm text-[10px]">Movies</span>
+</a>
+<a class="min-w-[48px] min-h-[48px] flex-1 flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">theaters</span>
+<span class="font-body-sm text-[10px]">Theatres</span>
+</a>
+<!-- Active Tab: Formats -->
+<a class="min-w-[48px] min-h-[48px] flex-1 flex flex-col items-center justify-center gap-0.5 text-primary-container font-bold" href="#">
+<span class="material-symbols-outlined text-[20px]">tune</span>
+<span class="font-body-sm text-[10px]">Formats</span>
+</a>
+<a class="min-w-[48px] min-h-[48px] flex-1 flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">account_circle</span>
+<span class="font-body-sm text-[10px]">Profile</span>
+</a>
+</nav>
+<!-- Client-side Interactive Filter Script -->
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+      let activeCategory = 'all';
+      let activeTag = null;
+      let activeDistrict = 'all';
+      let searchQuery = '';
+
+      const categoryTabs = document.querySelectorAll('.tech-tab');
+      const specChips = document.querySelectorAll('.spec-chip');
+      const districtFilter = document.getElementById('districtFilter');
+      const searchInput = document.getElementById('formatSearch');
+      const resetBtn = document.getElementById('resetFilters');
+      const cards = document.querySelectorAll('.format-card');
+      const sections = document.querySelectorAll('.tech-section');
+
+      function applyFilters() {
+        let hasActiveFilters = (activeCategory !== 'all' || activeTag !== null || activeDistrict !== 'all' || searchQuery.length > 0);
+        resetBtn.style.display = hasActiveFilters ? 'inline-block' : 'none';
+
+        cards.forEach(card => {
+          const cardCat = card.dataset.cat || '';
+          const cardTags = (card.dataset.tags || '').split(' ');
+          const cardDistricts = (card.dataset.districts || '').split(' ');
+          const cardSearchText = (card.dataset.search || '').toLowerCase();
+
+          let matchCat = (activeCategory === 'all' || cardCat === activeCategory);
+          let matchTag = (!activeTag || cardTags.includes(activeTag));
+          let matchDist = (activeDistrict === 'all' || cardDistricts.includes(activeDistrict));
+          let matchSearch = (!searchQuery || cardSearchText.includes(searchQuery));
+
+          if (matchCat && matchTag && matchDist && matchSearch) {
+            card.style.display = 'flex';
+          } else {
+            card.style.display = 'none';
+          }
+        });
+
+        sections.forEach(section => {
+          const secCat = section.dataset.category;
+          if (activeCategory !== 'all' && secCat !== activeCategory) {
+            section.style.display = 'none';
+          } else {
+            const visibleCards = section.querySelectorAll('.format-card[style*="display: flex"]');
+            section.style.display = visibleCards.length > 0 ? 'flex' : 'none';
+          }
+        });
+      }
+
+      categoryTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          categoryTabs.forEach(t => {
+            t.className = 'tech-tab flex-1 min-h-[36px] px-2.5 py-1.5 rounded-full font-headline-sm text-[11px] text-on-surface-variant hover:text-on-surface transition-all whitespace-nowrap text-center';
+          });
+          tab.className = 'tech-tab active-tab flex-1 min-h-[36px] px-2.5 py-1.5 rounded-full font-headline-sm text-[11px] font-bold transition-all bg-primary-container text-on-primary-container whitespace-nowrap text-center';
+          activeCategory = tab.dataset.filter;
+          applyFilters();
+        });
+      });
+
+      specChips.forEach(chip => {
+        chip.addEventListener('click', () => {
+          const tag = chip.dataset.tag;
+          if (activeTag === tag) {
+            activeTag = null;
+            chip.className = 'spec-chip flex-shrink-0 h-8 px-2.5 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-label-code-sm text-[10px] uppercase border border-surface-container-high';
+          } else {
+            specChips.forEach(c => {
+              c.className = 'spec-chip flex-shrink-0 h-8 px-2.5 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-label-code-sm text-[10px] uppercase border border-surface-container-high';
+            });
+            activeTag = tag;
+            chip.className = 'spec-chip flex-shrink-0 h-8 px-2.5 rounded-full bg-secondary text-on-secondary font-label-code-sm text-[10px] uppercase font-bold border border-secondary';
+          }
+          applyFilters();
+        });
+      });
+
+      districtFilter.addEventListener('change', (e) => {
+        activeDistrict = e.target.value;
+        applyFilters();
+      });
+
+      searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value.trim().toLowerCase();
+        applyFilters();
+      });
+
+      resetBtn.addEventListener('click', () => {
+        activeCategory = 'all';
+        activeTag = null;
+        activeDistrict = 'all';
+        searchQuery = '';
+        searchInput.value = '';
+        districtFilter.value = 'all';
+
+        categoryTabs.forEach((tab, index) => {
+          if (index === 0) {
+            tab.className = 'tech-tab active-tab flex-1 min-h-[36px] px-2.5 py-1.5 rounded-full font-headline-sm text-[11px] font-bold transition-all bg-primary-container text-on-primary-container whitespace-nowrap text-center';
+          } else {
+            tab.className = 'tech-tab flex-1 min-h-[36px] px-2.5 py-1.5 rounded-full font-headline-sm text-[11px] text-on-surface-variant hover:text-on-surface transition-all whitespace-nowrap text-center';
+          }
+        });
+
+        specChips.forEach(c => {
+          c.className = 'spec-chip flex-shrink-0 h-8 px-2.5 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-label-code-sm text-[10px] uppercase border border-surface-container-high';
+        });
+
+        applyFilters();
+      });
+    });
+  </script>
+
+
+</body></html>

@@ -1,0 +1,345 @@
+<!DOCTYPE html><html class="dark" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport">
+<meta content="web_standard" name="shell-type">
+<title>Trust, Privacy &amp; Cinema Telemetry — Mobile</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;family=Space+Grotesk:wght@600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<style>
+    @layer base {
+      html, body {
+        margin: 0;
+        padding: 0;
+        overflow-x: hidden;
+      }
+      body {
+        overscroll-behavior-y: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    }
+    ::-webkit-scrollbar { display: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "on-primary": "#66002c",
+            "on-primary-fixed": "#3f0019",
+            "on-tertiary-container": "#2d263c",
+            "tertiary-fixed-dim": "#cdc2de",
+            "surface-container-lowest": "#110c16",
+            "primary": "#ffb1c3",
+            "surface-container-highest": "#39323e",
+            "inverse-surface": "#eadfee",
+            "surface-container-low": "#1f1924",
+            "secondary-fixed": "#6df6ff",
+            "on-surface-variant": "#e4bcc4",
+            "on-error": "#690005",
+            "on-tertiary-fixed": "#1f182d",
+            "primary-fixed-dim": "#ffb1c3",
+            "tertiary": "#cdc2de",
+            "on-secondary-container": "#004346",
+            "on-background": "#eadfee",
+            "surface-container-high": "#2e2833",
+            "on-tertiary": "#342d43",
+            "on-secondary-fixed": "#002022",
+            "on-surface": "#eadfee",
+            "inverse-primary": "#bb0057",
+            "secondary-fixed-dim": "#48d9e2",
+            "surface": "#16111c",
+            "inverse-on-surface": "#342e39",
+            "on-primary-fixed-variant": "#8f0041",
+            "surface-bright": "#3d3742",
+            "on-secondary-fixed-variant": "#004f53",
+            "tertiary-fixed": "#e9ddfb",
+            "background": "#16111c",
+            "on-error-container": "#ffdad6",
+            "on-primary-container": "#590026",
+            "error": "#ffb4ab",
+            "secondary-container": "#00b8c0",
+            "surface-variant": "#39323e",
+            "outline-variant": "#5c3f45",
+            "tertiary-container": "#968ca7",
+            "surface-container": "#231d28",
+            "surface-tint": "#ffb1c3",
+            "primary-fixed": "#ffd9e0",
+            "on-secondary": "#00373a",
+            "outline": "#ab888f",
+            "primary-container": "#ff1f7d",
+            "secondary": "#48d9e2",
+            "surface-dim": "#16111c",
+            "on-tertiary-fixed-variant": "#4b435a",
+            "error-container": "#93000a"
+          },
+          borderRadius: {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "2xl": "1rem",
+            "full": "9999px"
+          },
+          spacing: {
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem",
+            "space-lg": "1.5rem",
+            "space-xl": "2.5rem"
+          },
+          fontFamily: {
+            "display-hero-mobile": ["Space Grotesk", "sans-serif"],
+            "headline-xl-mobile": ["Space Grotesk", "sans-serif"],
+            "headline-lg": ["Space Grotesk", "sans-serif"],
+            "headline-md": ["Space Grotesk", "sans-serif"],
+            "headline-sm": ["Space Grotesk", "sans-serif"],
+            "title-md": ["Manrope", "sans-serif"],
+            "body-lg": ["Manrope", "sans-serif"],
+            "body-md": ["Manrope", "sans-serif"],
+            "body-sm": ["Manrope", "sans-serif"],
+            "label-code-lg": ["Space Mono", "monospace"],
+            "label-code-md": ["Space Mono", "monospace"],
+            "label-code-sm": ["Space Mono", "monospace"]
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-surface font-body-md text-on-surface min-h-screen flex flex-col justify-between selection:bg-primary-container selection:text-white max-w-[390px] mx-auto relative border-x border-outline-variant/30 shadow-2xl">
+<!-- Mobile Top Header (Sticky 56px) -->
+<header class="sticky top-0 left-0 right-0 w-full z-50 bg-surface/90 backdrop-blur-xl border-b border-outline-variant/30 px-3.5 h-14 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<a class="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center text-primary active:scale-95 transition-transform" data-path="discover" href="#">
+<span class="material-symbols-outlined text-[19px]">radar</span>
+</a>
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5 leading-none">
+<span class="font-headline-sm text-sm font-bold tracking-tight text-on-surface">SHOWSCOUT</span>
+<span class="px-1.5 py-0.5 rounded-full bg-surface-container-lowest text-secondary font-label-code-sm text-[9px] uppercase font-bold tracking-wide">KL</span>
+</div>
+<span class="font-label-code-sm text-[9px] text-outline tracking-wider uppercase leading-none mt-0.5">Cinephile Radar</span>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<a class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-primary-container text-white font-headline-sm text-xs font-bold shadow-[0_0_12px_rgba(255,31,125,0.4)] active:opacity-90 transition-opacity" data-path="scout-pass" href="#">
+<span class="material-symbols-outlined text-[14px]">confirmation_number</span>
+<span>Scout Pass</span>
+</a>
+<div class="w-7 h-7 rounded-full bg-surface-container-high border border-outline-variant/50 flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">person</span>
+</div>
+</div>
+</header>
+<!-- Main Scrollable Content -->
+<main class="w-full flex-1 pb-24 bg-surface">
+<!-- Contained Ambient Glow -->
+<div class="relative w-full overflow-hidden">
+<div class="absolute -top-16 left-1/2 -translate-x-1/2 w-[340px] h-[160px] bg-primary-container/15 blur-[80px] pointer-events-none rounded-full"></div>
+<div class="absolute top-10 left-[-40px] w-[200px] h-[120px] bg-secondary/10 blur-[60px] pointer-events-none rounded-full"></div>
+<!-- Hero Header Section -->
+<div class="px-3.5 pt-4 pb-3 flex flex-col gap-2.5">
+<!-- Breadcrumb & SLA Live Pill -->
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center gap-1.5 font-label-code-sm text-[10px] text-outline tracking-wider uppercase">
+<span class="text-secondary font-bold">SHOWSCOUT KERALA</span>
+<span class="text-surface-container-highest">/</span>
+<span class="truncate">TRUST, PROTOCOLS &amp; TRANSPARENCY</span>
+</div>
+<div class="inline-flex items-center self-start gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-low border border-outline-variant/30 shadow-sm"><span class="material-symbols-outlined text-[13px] text-secondary">shield</span><span class="font-label-code-sm text-[10px] text-outline font-bold tracking-wider uppercase">Independent Cinema Guide</span></div>
+</div>
+<!-- Main Title & Intro Copy -->
+<div class="flex flex-col gap-1.5"><h1 class="font-headline-xl-mobile text-[26px] leading-[32px] text-on-surface tracking-tight font-bold">About &amp; Privacy</h1><p class="font-body-md text-[13px] leading-[19px] text-on-surface-variant">ShowScout is an independent community directory helping filmgoers in Kerala find accurate movie showtimes, theatre format details, and direct booking links in one simple interface.</p></div>
+<!-- 2x2 Metric Cards Grid -->
+<div class="grid grid-cols-2 gap-2 pt-1"><div class="bg-surface-container-low border border-outline-variant/30 p-2.5 rounded-xl flex flex-col justify-between shadow-sm"><span class="font-label-code-sm text-[9px] text-outline uppercase tracking-wider">Focus Region</span><span class="font-headline-md text-base text-on-surface font-bold leading-tight mt-0.5">Kerala</span><span class="font-body-sm text-[10px] text-secondary leading-tight mt-0.5">Major Hubs &amp; Cities</span></div><div class="bg-surface-container-low border border-outline-variant/30 p-2.5 rounded-xl flex flex-col justify-between shadow-sm"><span class="font-label-code-sm text-[9px] text-outline uppercase tracking-wider">Curated Directory</span><span class="font-headline-md text-base text-secondary font-bold leading-tight mt-0.5">Theatres</span><span class="font-body-sm text-[10px] text-outline leading-tight mt-0.5">Multiplexes &amp; Single Screens</span></div><div class="bg-surface-container-low border border-outline-variant/30 p-2.5 rounded-xl flex flex-col justify-between shadow-sm"><span class="font-label-code-sm text-[9px] text-outline uppercase tracking-wider">Ticketing</span><span class="font-headline-md text-base text-primary font-bold leading-tight mt-0.5">Direct Links</span><span class="font-body-sm text-[10px] text-outline leading-tight mt-0.5">Official Box Offices</span></div><div class="bg-surface-container-low border border-outline-variant/30 p-2.5 rounded-xl flex flex-col justify-between shadow-sm"><span class="font-label-code-sm text-[9px] text-outline uppercase tracking-wider">Independence</span><span class="font-headline-md text-base text-on-surface font-bold leading-tight mt-0.5">100% Free</span><span class="font-body-sm text-[10px] text-secondary leading-tight mt-0.5">No Markup or Surcharges</span></div></div>
+</div>
+</div>
+<!-- Navigation Pill Tabs (Horizontal Scrolling Dock) -->
+<div class="sticky top-14 z-40 bg-surface/95 backdrop-blur-md py-2 px-3 border-y border-outline-variant/20 shadow-md">
+<div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5" role="tablist"><button aria-selected="true" class="tab-button shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-high border border-primary/40 text-primary font-bold text-xs shadow-sm whitespace-nowrap" id="tab-btn-about" onclick="switchTab('about')" role="tab" type="button"><span class="material-symbols-outlined text-[15px]">info</span><span>About ShowScout</span></button><button aria-selected="false" class="tab-button shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low border border-outline-variant/20 text-on-surface-variant font-medium text-xs hover:text-on-surface whitespace-nowrap" id="tab-btn-privacy" onclick="switchTab('privacy')" role="tab" type="button"><span class="material-symbols-outlined text-[15px]">verified_user</span><span>Privacy Policy</span></button><button aria-selected="false" class="tab-button shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low border border-outline-variant/20 text-on-surface-variant font-medium text-xs hover:text-on-surface whitespace-nowrap" id="tab-btn-terms" onclick="switchTab('terms')" role="tab" type="button"><span class="material-symbols-outlined text-[15px]">gavel</span><span>Terms of Use</span></button><button aria-selected="false" class="tab-button shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low border border-outline-variant/20 text-on-surface-variant font-medium text-xs hover:text-on-surface whitespace-nowrap" id="tab-btn-data-transparency" onclick="switchTab('data-transparency')" role="tab" type="button"><span class="material-symbols-outlined text-[15px]">fact_check</span><span>Sources &amp; Data</span></button></div>
+</div>
+<!-- Tab Panels Container -->
+<div class="px-3.5 pt-4">
+<!-- TAB PANEL 1: ABOUT (/about) -->
+<section class="tab-panel flex flex-col gap-4" id="panel-about" role="tabpanel"><div class="flex flex-col gap-1"><span class="font-label-code-sm text-[10px] text-primary tracking-widest uppercase font-bold">OUR MISSION</span><h2 class="font-headline-md text-lg text-on-surface font-bold tracking-tight">Making cinema showtimes easy to browse.</h2><p class="font-body-md text-xs leading-[18px] text-on-surface-variant">Cinema in Kerala is a vibrant cultural experience. However, discovering what is playing across different screens often requires hopping across multiple portals and theatre listings. ShowScout brings together schedules and venue info in one convenient place.</p></div><div class="bg-surface-container-low border border-outline-variant/30 rounded-xl p-3 flex flex-col gap-2.5 shadow-sm"><div class="flex items-center gap-2"><div class="w-7 h-7 rounded-lg bg-surface-container-high flex items-center justify-center text-secondary shrink-0"><span class="material-symbols-outlined text-[17px]">local_movies</span></div><span class="font-title-md text-sm font-semibold text-on-surface">Independent Information Directory</span></div><p class="font-body-sm text-xs text-outline leading-relaxed">ShowScout does not sell movie tickets or process transactions. Instead, we compile publicly listed screening schedules and direct viewers to official cinema box offices and authorized ticketing partners.</p></div><div class="flex flex-col gap-2 pt-1"><h3 class="font-headline-sm text-base text-on-surface font-semibold">What We Offer</h3><div class="flex flex-col gap-2.5"><div class="bg-surface-container-low border border-outline-variant/30 p-3 rounded-xl flex flex-col gap-1.5 shadow-sm"><div class="flex items-center gap-2"><div class="w-7 h-7 rounded-lg bg-surface-container-high flex items-center justify-center text-primary shrink-0"><span class="material-symbols-outlined text-[17px]">theaters</span></div><span class="font-title-md text-sm font-bold text-on-surface">Venue &amp; Screen Format Details</span></div><p class="font-body-sm text-xs text-outline leading-relaxed">Information on screen sizes, projection formats (such as 4K Laser or 2K), and audio setups as reported by venues.</p></div><div class="bg-surface-container-low border border-outline-variant/30 p-3 rounded-xl flex flex-col gap-1.5 shadow-sm"><div class="flex items-center gap-2"><div class="w-7 h-7 rounded-lg bg-surface-container-high flex items-center justify-center text-secondary shrink-0"><span class="material-symbols-outlined text-[17px]">calendar_clock</span></div><span class="font-title-md text-sm font-bold text-on-surface">Timely Showtimes</span></div><p class="font-body-sm text-xs text-outline leading-relaxed">Regularly updated daily schedules gathered from official theater listings across Kerala districts.</p></div><div class="bg-surface-container-low border border-outline-variant/30 p-3 rounded-xl flex flex-col gap-1.5 shadow-sm"><div class="flex items-center gap-2"><div class="w-7 h-7 rounded-lg bg-surface-container-high flex items-center justify-center text-primary shrink-0"><span class="material-symbols-outlined text-[17px]">open_in_new</span></div><span class="font-title-md text-sm font-bold text-on-surface">Direct Booking Links</span></div><p class="font-body-sm text-xs text-outline leading-relaxed">Direct shortcuts to official exhibitor sites with zero intermediary fees added by ShowScout.</p></div></div></div><div class="bg-surface-container-lowest border border-secondary/30 rounded-xl p-3 flex items-start gap-2.5 shadow-sm"><span class="material-symbols-outlined text-secondary text-[20px] shrink-0 mt-0.5">lightbulb</span><div class="flex flex-col gap-0.5"><span class="font-title-md text-xs font-semibold text-on-surface">Independent &amp; Free to Use</span><p class="font-body-sm text-[11px] text-outline leading-relaxed">ShowScout is independently developed to serve Kerala moviegoers. We strive for honest information without sponsored preference or hidden charges.</p></div></div><div class="flex flex-col gap-2.5 pt-1"><a class="w-full min-h-[46px] rounded-xl bg-primary-container text-white font-headline-sm text-sm font-bold flex items-center justify-center gap-2 shadow-[0_0_18px_rgba(255,31,125,0.4)] active:brightness-110 transition-all" data-path="discover" href="#"><span>Browse Current Showtimes</span><span class="material-symbols-outlined text-[18px]">arrow_forward</span></a><button class="w-full min-h-[44px] rounded-xl bg-surface-container-high border border-outline-variant/40 text-secondary font-title-md text-xs font-semibold flex items-center justify-center gap-1.5 active:bg-surface-container-highest transition-colors" onclick="switchTab('privacy')" type="button"><span>Read Privacy Policy</span><span class="material-symbols-outlined text-[16px]">verified_user</span></button></div></section>
+<!-- TAB PANEL 2: PRIVACY POLICY (/privacy) -->
+<section class="tab-panel hidden flex flex-col gap-3.5" id="panel-privacy" role="tabpanel"><div class="flex flex-col gap-1"><span class="font-label-code-sm text-[10px] text-secondary tracking-widest uppercase font-bold">PRIVACY POLICY</span><h2 class="font-headline-md text-lg text-on-surface font-bold tracking-tight">Straightforward data practices.</h2><p class="font-body-md text-xs leading-[18px] text-on-surface-variant">We respect your privacy. Here is a clear summary of how data is handled when you browse ShowScout.</p></div><div class="bg-surface-container-low border border-secondary/30 rounded-xl p-3 flex items-start gap-2.5 shadow-sm"><div class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center text-secondary shrink-0"><span class="material-symbols-outlined text-[18px]">lock</span></div><div class="flex flex-col gap-0.5"><span class="font-title-md text-xs font-bold text-on-surface">Simple &amp; Transparent</span><p class="font-body-sm text-[11px] text-on-surface-variant leading-relaxed">You can search and browse movie listings without registering or creating an account.</p></div></div><div class="flex flex-col gap-2"><div class="bg-surface-container-low border border-outline-variant/30 p-2.5 rounded-xl flex flex-col gap-1"><span class="font-label-code-sm text-[9px] text-primary font-bold">01 / BROWSING &amp; PREFERENCES</span><span class="font-title-md text-xs font-bold text-on-surface">Local Browser Storage</span><p class="font-body-sm text-[11px] text-outline leading-relaxed">Preferences such as selected city or district, format filters, or bookmarked titles are stored locally on your device in your browser's local storage.</p></div><div class="bg-surface-container-low border border-outline-variant/30 p-2.5 rounded-xl flex flex-col gap-1"><span class="font-label-code-sm text-[9px] text-secondary font-bold">02 / CONTACT &amp; NOTIFICATIONS</span><span class="font-title-md text-xs font-bold text-on-surface">Opt-In Alerts</span><p class="font-body-sm text-[11px] text-outline leading-relaxed">If you choose to receive voluntary alerts for tickets or releases, we only use your provided contact details to send the requested notifications.</p></div><div class="bg-surface-container-low border border-outline-variant/30 p-2.5 rounded-xl flex flex-col gap-1"><span class="font-label-code-sm text-[9px] text-primary font-bold">03 / EXTERNAL BOOKING SITES</span><span class="font-title-md text-xs font-bold text-on-surface">Third-Party Ticketing Services</span><p class="font-body-sm text-[11px] text-outline leading-relaxed">When selecting a showtime, you may be redirected to an external theater booking site. Those websites operate under their own independent terms and privacy notices.</p></div></div><button class="w-full min-h-[44px] rounded-xl bg-surface-container-high border border-outline-variant/40 text-on-surface font-title-md text-xs font-semibold flex items-center justify-center active:bg-surface-container-highest transition-colors" onclick="switchTab('about')" type="button">Back to Overview</button></section>
+<!-- TAB PANEL 3: TERMS (/terms) -->
+<section class="tab-panel hidden flex flex-col gap-3.5" id="panel-terms" role="tabpanel">
+<div class="flex flex-col gap-1">
+<span class="font-label-code-sm text-[10px] text-outline tracking-widest uppercase font-bold">PLAIN-ENGLISH OPERATING TERMS</span>
+<h2 class="font-headline-md text-lg text-on-surface font-bold tracking-tight">
+            Fair rules for cinephiles and exhibitors.
+          </h2>
+<p class="font-body-md text-xs leading-[18px] text-on-surface-variant">
+            We believe terms of service should be readable by humans, not hidden behind impenetrable legalese. Here is how ShowScout operates across the Kerala theatrical ecosystem.
+          </p>
+</div>
+<div class="flex flex-col gap-2">
+<!-- 1 -->
+<div class="bg-surface-container-low border border-outline-variant/30 p-2.5 rounded-xl flex flex-col gap-1">
+<div class="flex items-center gap-1.5">
+<span class="w-5 h-5 rounded-full bg-surface-container-high text-primary font-label-code-sm text-[10px] flex items-center justify-center font-bold">1</span>
+<span class="font-title-md text-xs font-bold text-on-surface">Purpose of Platform</span>
+</div>
+<p class="font-body-sm text-[11px] text-outline leading-relaxed pl-6">
+              ShowScout is an independent comparison directory and live telemetry layer for cinema exhibition schedules in Kerala. <strong class="text-on-surface">ShowScout is not a ticket broker</strong>, does not sell cinema admissions, and never levies booking or payment convenience charges. Any transactional disputes regarding tickets, refunds, or entry are strictly between the patron and the theatre circuit.
+            </p>
+</div>
+<!-- 2 -->
+<div class="bg-surface-container-low border border-outline-variant/30 p-2.5 rounded-xl flex flex-col gap-1">
+<div class="flex items-center gap-1.5">
+<span class="w-5 h-5 rounded-full bg-surface-container-high text-secondary font-label-code-sm text-[10px] flex items-center justify-center font-bold">2</span>
+<span class="font-title-md text-xs font-bold text-on-surface">Accuracy of Schedules &amp; Box Office Overrides</span>
+</div>
+<p class="font-body-sm text-[11px] text-outline leading-relaxed pl-6">
+              We synchronize with verified exhibitor feeds, direct POS endpoints, and Chalachitra Academy feeds every 4 minutes (and sub-minute intervals during weekend rushes). In rare instances of unscheduled cinema power maintenance, projector calibration, or weather disruptions, the physical theatre box office retains final scheduling authority.
+            </p>
+</div>
+<!-- 3 -->
+<div class="bg-surface-container-low border border-outline-variant/30 p-2.5 rounded-xl flex flex-col gap-1">
+<div class="flex items-center gap-1.5">
+<span class="w-5 h-5 rounded-full bg-surface-container-high text-primary font-label-code-sm text-[10px] flex items-center justify-center font-bold">3</span>
+<span class="font-title-md text-xs font-bold text-on-surface">Acceptable Use &amp; Automated Query Limits</span>
+</div>
+<p class="font-body-sm text-[11px] text-outline leading-relaxed pl-6">
+              Cinephiles are invited to search, compare, and configure personal automated radar alerts freely. However, malicious high-frequency scraping, denial-of-service hammering, or spoofing exhibitor validation badges is strictly blocked by our cloud telemetry gateway.
+            </p>
+</div>
+<!-- 4 -->
+<div class="bg-surface-container-low border border-outline-variant/30 p-2.5 rounded-xl flex flex-col gap-1">
+<div class="flex items-center gap-1.5">
+<span class="w-5 h-5 rounded-full bg-surface-container-high text-secondary font-label-code-sm text-[10px] flex items-center justify-center font-bold">4</span>
+<span class="font-title-md text-xs font-bold text-on-surface">Intellectual Property &amp; Trademarks</span>
+</div>
+<p class="font-body-sm text-[11px] text-outline leading-relaxed pl-6">
+              All movie posters, trailer metadata, and production artwork remain the intellectual property of their respective film studios and distribution houses. Cinema chain trademarks (such as PVR INOX, Aries Plex, Shenoys, Kairali Sree) belong exclusively to their respective exhibitors.
+            </p>
+</div>
+</div>
+<button class="w-full min-h-[44px] rounded-xl bg-surface-container-high border border-outline-variant/40 text-on-surface font-title-md text-xs font-semibold flex items-center justify-center active:bg-surface-container-highest transition-colors" onclick="switchTab('about')" type="button">
+          I Understand
+        </button>
+</section>
+<!-- TAB PANEL 4: DATA & RADAR SLA (/data-transparency) -->
+<section class="tab-panel hidden flex flex-col gap-3.5" id="panel-data-transparency" role="tabpanel"><div class="flex flex-col gap-1"><span class="font-label-code-sm text-[10px] text-secondary tracking-widest uppercase font-bold">SOURCES &amp; DATA ACCURACY</span><h2 class="font-headline-md text-lg text-on-surface font-bold tracking-tight">How listings are gathered.</h2><p class="font-body-md text-xs leading-[18px] text-on-surface-variant">We compile cinema schedules from publicly accessible exhibitor websites, booking partners, and theatre announcements across Kerala.</p></div><div class="grid grid-cols-1 gap-2"><div class="bg-surface-container-low border border-outline-variant/30 p-2.5 rounded-xl flex flex-col gap-1"><div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-secondary text-[18px]">schedule</span><span class="font-title-md text-xs font-bold text-on-surface">Schedule Updates</span></div><p class="font-body-sm text-[11px] text-outline leading-relaxed">Schedules are periodically refreshed each morning and throughout the day to reflect newly opened screenings and weekend schedule adjustments.</p></div><div class="bg-surface-container-low border border-outline-variant/30 p-2.5 rounded-xl flex flex-col gap-1"><div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-primary text-[18px]">info</span><span class="font-title-md text-xs font-bold text-on-surface">Box Office Discretion</span></div><p class="font-body-sm text-[11px] text-outline leading-relaxed">Theatres occasionally adjust show timings, ticket tiers, or screen assignments on short notice. Official cinema box offices retain final scheduling authority.</p></div></div><div class="bg-surface-container-lowest border border-outline-variant/30 rounded-xl p-3 flex flex-col gap-2"><div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-secondary text-[16px]">help_outline</span><span class="font-label-code-sm text-[10px] text-secondary uppercase font-bold">Report an Inaccuracy</span></div><p class="font-body-sm text-[11px] text-outline leading-relaxed">Notice an incorrect screen label or cancelled show? Let us know so we can keep the guide accurate for fellow moviegoers.</p></div><button class="w-full min-h-[44px] rounded-xl bg-surface-container-high border border-outline-variant/40 text-on-surface font-title-md text-xs font-semibold flex items-center justify-center active:bg-surface-container-highest transition-colors" onclick="switchTab('about')" type="button">Back to Overview</button></section>
+</div>
+<!-- Quick Navigation Shortcut Bar -->
+<div class="px-3.5 pt-4 mt-4">
+<div class="bg-surface-container-low border border-outline-variant/30 rounded-xl p-3 flex flex-col gap-2.5 shadow-sm">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-lg bg-surface-container-high flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[17px]">movie</span>
+</div>
+<div class="flex flex-col">
+<span class="font-title-md text-xs font-bold text-on-surface">Ready to explore tonight's screenings?</span>
+<span class="font-body-sm text-[11px] text-outline">Compare real-time seats across 34 live screens in Kochi &amp; Trivandrum.</span>
+</div>
+</div>
+<a class="w-full min-h-[40px] rounded-lg bg-surface-container-highest hover:bg-primary-container hover:text-white text-on-surface font-headline-sm text-xs font-semibold flex items-center justify-center transition-colors" data-path="movies" href="#">
+          Browse Now Showing →
+        </a>
+</div>
+</div>
+<!-- Compact ShowScout Mobile Footer -->
+<footer class="mt-6 px-3.5 pt-4 pb-2 border-t border-outline-variant/20 bg-surface-container-lowest flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<div class="w-6 h-6 rounded-md bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[15px]">radar</span>
+</div>
+<span class="font-headline-sm text-xs font-bold tracking-tight text-on-surface">SHOWSCOUT</span>
+</div>
+<div class="flex items-center gap-1"><span class="font-label-code-sm text-[9px] text-outline uppercase font-semibold">Kerala Cinema Guide</span></div>
+</div>
+<p class="font-body-sm text-[11px] text-outline leading-tight">An independent showtime and theatre guide crafted for moviegoers across Kerala.</p>
+<div class="flex flex-wrap gap-1 pt-1">
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-secondary font-label-code-sm text-[9px] uppercase">IMAX Laser</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-secondary font-label-code-sm text-[9px] uppercase">EPIQ Atmos</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-secondary font-label-code-sm text-[9px] uppercase">Dolby Atmos</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-secondary font-label-code-sm text-[9px] uppercase">RGB 4K Laser</span>
+</div>
+<div class="flex items-center justify-between pt-1 border-t border-outline-variant/20 text-[10px] text-outline font-body-sm">
+<span>© 2025 ShowScout Kerala</span>
+<div class="flex gap-2">
+<a class="hover:text-primary transition-colors" href="#">Terms</a>
+<span>•</span>
+<a class="hover:text-primary transition-colors" href="#">Privacy</a>
+</div>
+</div>
+</footer>
+</main>
+<!-- Fixed Mobile Bottom Navigation Bar (Height 60px) -->
+<nav class="fixed bottom-0 left-0 right-0 max-w-[390px] mx-auto z-50 bg-surface-container-lowest/95 backdrop-blur-xl border-t border-outline-variant/30 flex items-center justify-around h-15 py-1 px-1">
+<a class="flex flex-col items-center justify-center flex-1 py-1 text-primary group" data-path="discover" href="#">
+<span class="material-symbols-outlined text-[20px]">explore</span>
+<span class="text-[10px] font-title-md font-bold mt-0.5">Explore</span>
+</a>
+<a class="flex flex-col items-center justify-center flex-1 py-1 text-on-surface-variant hover:text-on-surface group" data-path="theatres" href="#">
+<span class="material-symbols-outlined text-[20px]">theater_comedy</span>
+<span class="text-[10px] font-title-md font-medium mt-0.5">Theatres</span>
+</a>
+<a class="flex flex-col items-center justify-center flex-1 py-1 text-on-surface-variant hover:text-on-surface group" data-path="movies" href="#">
+<span class="material-symbols-outlined text-[20px]">schedule</span>
+<span class="text-[10px] font-title-md font-medium mt-0.5">Showtimes</span>
+</a>
+<a class="flex flex-col items-center justify-center flex-1 py-1 text-on-surface-variant hover:text-on-surface group" data-path="alerts" href="#">
+<span class="material-symbols-outlined text-[20px]">bookmark</span>
+<span class="text-[10px] font-title-md font-medium mt-0.5">Saved</span>
+</a>
+<a class="flex flex-col items-center justify-center flex-1 py-1 text-on-surface-variant hover:text-on-surface group" data-path="portal" href="#">
+<span class="material-symbols-outlined text-[20px]">person</span>
+<span class="text-[10px] font-title-md font-medium mt-0.5">Profile</span>
+</a>
+</nav>
+<!-- Client Tab Switcher Script -->
+<script>
+    function switchTab(tabId) {
+      const tabs = ['about', 'privacy', 'terms', 'data-transparency'];
+
+      tabs.forEach(id => {
+        const btn = document.getElementById('tab-btn-' + id);
+        const panel = document.getElementById('panel-' + id);
+
+        if (id === tabId) {
+          if (panel) {
+            panel.classList.remove('hidden');
+          }
+          if (btn) {
+            btn.setAttribute('aria-selected', 'true');
+            btn.className = 'tab-button shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-high border border-primary/40 text-primary font-bold text-xs shadow-sm whitespace-nowrap';
+          }
+        } else {
+          if (panel) {
+            panel.classList.add('hidden');
+          }
+          if (btn) {
+            btn.setAttribute('aria-selected', 'false');
+            btn.className = 'tab-button shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low border border-outline-variant/20 text-on-surface-variant font-medium text-xs hover:text-on-surface whitespace-nowrap';
+          }
+        }
+      });
+
+      if (history.pushState) {
+        history.pushState(null, null, '#' + tabId);
+      } else {
+        location.hash = '#' + tabId;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const hash = window.location.hash.replace('#', '');
+      const validTabs = ['about', 'privacy', 'terms', 'data-transparency'];
+      if (hash && validTabs.includes(hash)) {
+        switchTab(hash);
+      }
+    });
+  </script>
+
+
+</body></html>

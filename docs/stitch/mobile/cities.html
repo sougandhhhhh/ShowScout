@@ -1,0 +1,678 @@
+<!DOCTYPE html><html class="dark" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport">
+<meta content="mobile" name="shell-type">
+<title>Cities — Mobile</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Space+Mono:wght@400;700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<style>
+    @layer base {
+      html, body {
+        margin: 0;
+        padding: 0;
+        max-width: 100vw;
+        overflow-x: hidden;
+      }
+      body {
+        overscroll-behavior-y: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    }
+    ::-webkit-scrollbar {
+      display: none;
+    }
+    .scrollbar-none {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "background": "#16111c",
+            "surface": "#16111c",
+            "surface-dim": "#16111c",
+            "surface-bright": "#3d3742",
+            "surface-container-lowest": "#110c16",
+            "surface-container-low": "#1f1924",
+            "surface-container": "#231d28",
+            "surface-container-high": "#2e2833",
+            "surface-container-highest": "#39323e",
+            "surface-variant": "#39323e",
+            "primary": "#ffb1c3",
+            "primary-container": "#ff4b89",
+            "on-primary": "#66002c",
+            "on-primary-container": "#590026",
+            "secondary": "#48d9e2",
+            "secondary-container": "#00b8c0",
+            "on-secondary": "#00373a",
+            "tertiary": "#cdc2de",
+            "on-surface": "#eadfee",
+            "on-surface-variant": "#e4bcc4",
+            "outline": "#ab888f",
+            "outline-variant": "#5c3f45"
+          },
+          borderRadius: {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "2xl": "1rem",
+            "full": "9999px"
+          },
+          fontFamily: {
+            "display-hero": ["Space Grotesk", "sans-serif"],
+            "headline-lg": ["Space Grotesk", "sans-serif"],
+            "headline-md": ["Space Grotesk", "sans-serif"],
+            "headline-sm": ["Space Grotesk", "sans-serif"],
+            "title-md": ["Manrope", "sans-serif"],
+            "body-lg": ["Manrope", "sans-serif"],
+            "body-md": ["Manrope", "sans-serif"],
+            "body-sm": ["Manrope", "sans-serif"],
+            "label-code-lg": ["Space Mono", "monospace"],
+            "label-code-md": ["Space Mono", "monospace"],
+            "label-code-sm": ["Space Mono", "monospace"]
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-background font-body-md text-on-surface antialiased selection:bg-primary-container selection:text-white min-h-screen flex flex-col justify-between pb-24">
+<!-- Atmospheric Glow Overlays -->
+<div class="fixed top-0 left-1/2 -translate-x-1/2 w-[390px] h-[320px] bg-primary-container/10 rounded-full blur-[100px] pointer-events-none z-0"></div>
+<div class="fixed top-48 right-0 w-[240px] h-[240px] bg-secondary/10 rounded-full blur-[90px] pointer-events-none z-0"></div>
+<!-- Mobile Top Header -->
+<header class="sticky top-0 w-full z-40 bg-surface-container-lowest/90 backdrop-blur-xl border-b border-surface-container-high/60">
+<div class="max-w-[390px] mx-auto px-4 h-16 flex items-center justify-between">
+<!-- Logo + Kerala Radar Badge -->
+<a class="flex items-center gap-2" data-path="discover" href="#">
+<img alt="ShowScout Logo" class="h-6 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrCy26Tw4BVN_ilvXl9FLG1cGJjFaR54CgKO2prE-AA_XypRWpvKhYHZyv1UZmK8GwAfZdd9RIKecmspHkVRGCmNp3A4H0awA0h4qnYD1O8J7ng3R2LXic9gIVVRIE6v1Dyk_vERfLNwsf7N8LHd6gYVKSGuHmjkXA9H4_tWvghTYT8PP_TUALJ9Xhr62g0IvcAhqmDHf50k1hI8BiERTPu-5WYrqXhm_tkRkN_N-RmR">
+<div class="flex flex-col -space-y-0.5">
+<span class="font-headline-sm text-base font-bold tracking-tight text-on-surface leading-tight">SHOW<span class="text-primary-container">SCOUT</span></span>
+<span class="font-label-code-sm text-[9px] tracking-widest uppercase text-secondary font-bold">KERALA RADAR</span>
+</div>
+</a>
+<!-- Right Actions: Location chip & User avatar -->
+<div class="flex items-center gap-2">
+<button class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-low border border-surface-container-highest text-left" type="button">
+<span class="material-symbols-outlined text-secondary text-[16px]">location_on</span>
+<span class="font-body-sm text-[11px] font-semibold text-on-surface truncate max-w-[80px]">Kochi</span>
+<span class="material-symbols-outlined text-tertiary text-[14px]">expand_more</span>
+</button>
+<button aria-label="Notifications" class="relative w-8 h-8 rounded-full flex items-center justify-center bg-surface-container-low text-tertiary hover:text-on-surface" type="button">
+<span class="material-symbols-outlined text-[18px]">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+</button>
+<div class="w-7 h-7 rounded-full bg-primary/20 border border-primary/40 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[16px]">person</span>
+</div>
+</div>
+</div>
+</header>
+<!-- Mobile Main Content Container -->
+<main class="w-full relative z-10 flex-1">
+<div class="max-w-[390px] mx-auto px-4 pt-5 pb-6 flex flex-col gap-5">
+<!-- Telemetry Eyebrow Badge -->
+
+<!-- Page Headline & Subtitle -->
+<div class="flex flex-col gap-1">
+<h1 class="font-display-hero text-2xl font-bold text-on-surface tracking-tight">
+          Choose your city.
+        </h1>
+<p class="font-body-md text-xs text-tertiary leading-relaxed">
+          Pick a Kerala city to browse movies, theatres, showtimes and prices.
+        </p>
+</div>
+<!-- Search Input Container -->
+<div class="relative group w-full">
+<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-tertiary text-[20px] group-focus-within:text-secondary transition-colors">
+          search
+        </span>
+<input class="w-full h-11 pl-10 pr-10 rounded-full bg-surface-container-low border border-surface-container-high text-on-surface placeholder:text-tertiary font-body-md text-xs focus:outline-none focus:border-primary-container transition-all" id="city-search-input" placeholder="Search Kerala city or district..." type="text">
+<button aria-label="Clear Search" class="hidden absolute right-3 top-1/2 -translate-y-1/2 p-1 text-tertiary hover:text-on-surface" id="search-clear-btn" type="button">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+</div>
+<!-- Horizontal Pill Scroll Filters -->
+<div class="flex items-center gap-2 overflow-x-auto pb-1 -mx-4 px-4 scrollbar-none">
+<button class="region-filter-pill active-pill whitespace-nowrap shrink-0 px-3.5 py-1.5 rounded-full bg-primary-container text-on-primary-container font-label-code-sm text-xs font-bold tracking-wider uppercase shadow-sm transition-all" data-region="all" type="button">
+          All Kerala
+        </button>
+<button class="region-filter-pill whitespace-nowrap shrink-0 px-3.5 py-1.5 rounded-full bg-surface-container-low text-tertiary hover:text-on-surface border border-surface-container-high font-label-code-sm text-xs font-bold tracking-wider uppercase transition-all" data-region="central" type="button">
+          Central Kerala
+        </button>
+<button class="region-filter-pill whitespace-nowrap shrink-0 px-3.5 py-1.5 rounded-full bg-surface-container-low text-tertiary hover:text-on-surface border border-surface-container-high font-label-code-sm text-xs font-bold tracking-wider uppercase transition-all" data-region="south" type="button">
+          South Kerala
+        </button>
+<button class="region-filter-pill whitespace-nowrap shrink-0 px-3.5 py-1.5 rounded-full bg-surface-container-low text-tertiary hover:text-on-surface border border-surface-container-high font-label-code-sm text-xs font-bold tracking-wider uppercase transition-all" data-region="north" type="button">
+          North Kerala
+        </button>
+</div>
+<!-- City Cards Stack / Grid (Mobile Friendly: 1 column clean cards) -->
+<div class="flex flex-col gap-3" id="city-cards-grid">
+<!-- 1. Kochi -->
+<div class="city-card p-4 rounded-xl bg-surface-container-low border border-surface-container-high/60 flex flex-col justify-between gap-3 shadow-sm transition-all" data-city="kochi" data-district="ernakulam" data-region="central">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-secondary shrink-0">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24">
+<path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"></path>
+<circle cx="12" cy="10" r="3"></circle>
+</svg>
+</div>
+<div class="flex flex-col">
+<h2 class="font-headline-md text-base font-bold text-on-surface">Kochi</h2>
+<p class="font-label-code-sm text-[11px] text-tertiary flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                  Ernakulam District • Kerala
+                </p>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-code-sm text-[10px] text-tertiary">
+              Central Kerala
+            </span>
+</div>
+<a class="w-full h-11 inline-flex items-center justify-center gap-2 rounded-full bg-primary-container text-on-primary-container font-label-code-md text-xs tracking-wider uppercase font-bold active:scale-[0.98] transition-transform" href="#">
+<span>Browse movies</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+<!-- 2. Thiruvananthapuram -->
+<div class="city-card p-4 rounded-xl bg-surface-container-low border border-surface-container-high/60 flex flex-col justify-between gap-3 shadow-sm transition-all" data-city="thiruvananthapuram trivandrum" data-district="trivandrum" data-region="south">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-primary shrink-0">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24">
+<path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"></path>
+<circle cx="12" cy="10" r="3"></circle>
+</svg>
+</div>
+<div class="flex flex-col">
+<h2 class="font-headline-md text-base font-bold text-on-surface">Thiruvananthapuram</h2>
+<p class="font-label-code-sm text-[11px] text-tertiary flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                  Trivandrum District • Kerala
+                </p>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-code-sm text-[10px] text-tertiary">
+              South Kerala
+            </span>
+</div>
+<a class="w-full h-11 inline-flex items-center justify-center gap-2 rounded-full bg-primary-container text-on-primary-container font-label-code-md text-xs tracking-wider uppercase font-bold active:scale-[0.98] transition-transform" href="#">
+<span>Browse movies</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+<!-- 3. Kozhikode -->
+<div class="city-card p-4 rounded-xl bg-surface-container-low border border-surface-container-high/60 flex flex-col justify-between gap-3 shadow-sm transition-all" data-city="kozhikode calicut" data-district="calicut kozhikode" data-region="north">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-secondary shrink-0">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24">
+<path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"></path>
+<circle cx="12" cy="10" r="3"></circle>
+</svg>
+</div>
+<div class="flex flex-col">
+<h2 class="font-headline-md text-base font-bold text-on-surface">Kozhikode</h2>
+<p class="font-label-code-sm text-[11px] text-tertiary flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                  Calicut District • Kerala
+                </p>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-code-sm text-[10px] text-tertiary">
+              North Kerala
+            </span>
+</div>
+<a class="w-full h-11 inline-flex items-center justify-center gap-2 rounded-full bg-primary-container text-on-primary-container font-label-code-md text-xs tracking-wider uppercase font-bold active:scale-[0.98] transition-transform" href="#">
+<span>Browse movies</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+<!-- 4. Thrissur -->
+<div class="city-card p-4 rounded-xl bg-surface-container-low border border-surface-container-high/60 flex flex-col justify-between gap-3 shadow-sm transition-all" data-city="thrissur trichur" data-district="thrissur" data-region="central">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-primary shrink-0">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24">
+<path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"></path>
+<circle cx="12" cy="10" r="3"></circle>
+</svg>
+</div>
+<div class="flex flex-col">
+<h2 class="font-headline-md text-base font-bold text-on-surface">Thrissur</h2>
+<p class="font-label-code-sm text-[11px] text-tertiary flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                  Thrissur District • Kerala
+                </p>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-code-sm text-[10px] text-tertiary">
+              Central Kerala
+            </span>
+</div>
+<a class="w-full h-11 inline-flex items-center justify-center gap-2 rounded-full bg-primary-container text-on-primary-container font-label-code-md text-xs tracking-wider uppercase font-bold active:scale-[0.98] transition-transform" href="#">
+<span>Browse movies</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+<!-- 5. Kollam -->
+<div class="city-card p-4 rounded-xl bg-surface-container-low border border-surface-container-high/60 flex flex-col justify-between gap-3 shadow-sm transition-all" data-city="kollam quilon" data-district="kollam" data-region="south">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-secondary shrink-0">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24">
+<path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"></path>
+<circle cx="12" cy="10" r="3"></circle>
+</svg>
+</div>
+<div class="flex flex-col">
+<h2 class="font-headline-md text-base font-bold text-on-surface">Kollam</h2>
+<p class="font-label-code-sm text-[11px] text-tertiary flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                  Kollam District • Kerala
+                </p>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-code-sm text-[10px] text-tertiary">
+              South Kerala
+            </span>
+</div>
+<a class="w-full h-11 inline-flex items-center justify-center gap-2 rounded-full bg-primary-container text-on-primary-container font-label-code-md text-xs tracking-wider uppercase font-bold active:scale-[0.98] transition-transform" href="#">
+<span>Browse movies</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+<!-- 6. Kannur -->
+<div class="city-card p-4 rounded-xl bg-surface-container-low border border-surface-container-high/60 flex flex-col justify-between gap-3 shadow-sm transition-all" data-city="kannur cannanore" data-district="kannur" data-region="north">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-primary shrink-0">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24">
+<path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"></path>
+<circle cx="12" cy="10" r="3"></circle>
+</svg>
+</div>
+<div class="flex flex-col">
+<h2 class="font-headline-md text-base font-bold text-on-surface">Kannur</h2>
+<p class="font-label-code-sm text-[11px] text-tertiary flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                  Kannur District • Kerala
+                </p>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-code-sm text-[10px] text-tertiary">
+              North Kerala
+            </span>
+</div>
+<a class="w-full h-11 inline-flex items-center justify-center gap-2 rounded-full bg-primary-container text-on-primary-container font-label-code-md text-xs tracking-wider uppercase font-bold active:scale-[0.98] transition-transform" href="#">
+<span>Browse movies</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+<!-- 7. Palakkad -->
+<div class="city-card p-4 rounded-xl bg-surface-container-low border border-surface-container-high/60 flex flex-col justify-between gap-3 shadow-sm transition-all" data-city="palakkad palghat" data-district="palakkad" data-region="central">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-secondary shrink-0">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24">
+<path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"></path>
+<circle cx="12" cy="10" r="3"></circle>
+</svg>
+</div>
+<div class="flex flex-col">
+<h2 class="font-headline-md text-base font-bold text-on-surface">Palakkad</h2>
+<p class="font-label-code-sm text-[11px] text-tertiary flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                  Palakkad District • Kerala
+                </p>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-code-sm text-[10px] text-tertiary">
+              Central Kerala
+            </span>
+</div>
+<a class="w-full h-11 inline-flex items-center justify-center gap-2 rounded-full bg-primary-container text-on-primary-container font-label-code-md text-xs tracking-wider uppercase font-bold active:scale-[0.98] transition-transform" href="#">
+<span>Browse movies</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+<!-- 8. Alappuzha -->
+<div class="city-card p-4 rounded-xl bg-surface-container-low border border-surface-container-high/60 flex flex-col justify-between gap-3 shadow-sm transition-all" data-city="alappuzha alleppey" data-district="alleppey alappuzha" data-region="south">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-primary shrink-0">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24">
+<path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"></path>
+<circle cx="12" cy="10" r="3"></circle>
+</svg>
+</div>
+<div class="flex flex-col">
+<h2 class="font-headline-md text-base font-bold text-on-surface">Alappuzha</h2>
+<p class="font-label-code-sm text-[11px] text-tertiary flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                  Alleppey District • Kerala
+                </p>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-code-sm text-[10px] text-tertiary">
+              South Kerala
+            </span>
+</div>
+<a class="w-full h-11 inline-flex items-center justify-center gap-2 rounded-full bg-primary-container text-on-primary-container font-label-code-md text-xs tracking-wider uppercase font-bold active:scale-[0.98] transition-transform" href="#">
+<span>Browse movies</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+<!-- 9. Kottayam -->
+<div class="city-card p-4 rounded-xl bg-surface-container-low border border-surface-container-high/60 flex flex-col justify-between gap-3 shadow-sm transition-all" data-city="kottayam" data-district="kottayam" data-region="central">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-secondary shrink-0">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24">
+<path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"></path>
+<circle cx="12" cy="10" r="3"></circle>
+</svg>
+</div>
+<div class="flex flex-col">
+<h2 class="font-headline-md text-base font-bold text-on-surface">Kottayam</h2>
+<p class="font-label-code-sm text-[11px] text-tertiary flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                  Kottayam District • Kerala
+                </p>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-code-sm text-[10px] text-tertiary">
+              Central Kerala
+            </span>
+</div>
+<a class="w-full h-11 inline-flex items-center justify-center gap-2 rounded-full bg-primary-container text-on-primary-container font-label-code-md text-xs tracking-wider uppercase font-bold active:scale-[0.98] transition-transform" href="#">
+<span>Browse movies</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+<!-- 10. Malappuram -->
+<div class="city-card p-4 rounded-xl bg-surface-container-low border border-surface-container-high/60 flex flex-col justify-between gap-3 shadow-sm transition-all" data-city="malappuram" data-district="malappuram" data-region="north">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-primary shrink-0">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24">
+<path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"></path>
+<circle cx="12" cy="10" r="3"></circle>
+</svg>
+</div>
+<div class="flex flex-col">
+<h2 class="font-headline-md text-base font-bold text-on-surface">Malappuram</h2>
+<p class="font-label-code-sm text-[11px] text-tertiary flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                  Malappuram District • Kerala
+                </p>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-code-sm text-[10px] text-tertiary">
+              North Kerala
+            </span>
+</div>
+<a class="w-full h-11 inline-flex items-center justify-center gap-2 rounded-full bg-primary-container text-on-primary-container font-label-code-md text-xs tracking-wider uppercase font-bold active:scale-[0.98] transition-transform" href="#">
+<span>Browse movies</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+<!-- 11. Thalassery -->
+<div class="city-card p-4 rounded-xl bg-surface-container-low border border-surface-container-high/60 flex flex-col justify-between gap-3 shadow-sm transition-all" data-city="thalassery tellicherry" data-district="kannur" data-region="north">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-secondary shrink-0">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24">
+<path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"></path>
+<circle cx="12" cy="10" r="3"></circle>
+</svg>
+</div>
+<div class="flex flex-col">
+<h2 class="font-headline-md text-base font-bold text-on-surface">Thalassery</h2>
+<p class="font-label-code-sm text-[11px] text-tertiary flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                  Kannur District • Kerala
+                </p>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-code-sm text-[10px] text-tertiary">
+              North Kerala
+            </span>
+</div>
+<a class="w-full h-11 inline-flex items-center justify-center gap-2 rounded-full bg-primary-container text-on-primary-container font-label-code-md text-xs tracking-wider uppercase font-bold active:scale-[0.98] transition-transform" href="#">
+<span>Browse movies</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+<!-- 12. Manjeri -->
+<div class="city-card p-4 rounded-xl bg-surface-container-low border border-surface-container-high/60 flex flex-col justify-between gap-3 shadow-sm transition-all" data-city="manjeri" data-district="malappuram" data-region="north">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-primary shrink-0">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24">
+<path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"></path>
+<circle cx="12" cy="10" r="3"></circle>
+</svg>
+</div>
+<div class="flex flex-col">
+<h2 class="font-headline-md text-base font-bold text-on-surface">Manjeri</h2>
+<p class="font-label-code-sm text-[11px] text-tertiary flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                  Malappuram District • Kerala
+                </p>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-code-sm text-[10px] text-tertiary">
+              North Kerala
+            </span>
+</div>
+<a class="w-full h-11 inline-flex items-center justify-center gap-2 rounded-full bg-primary-container text-on-primary-container font-label-code-md text-xs tracking-wider uppercase font-bold active:scale-[0.98] transition-transform" href="#">
+<span>Browse movies</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+</div>
+<!-- INLINE EMPTY STATE -->
+<div class="hidden flex-col items-center justify-center py-8 px-4 text-center bg-surface-container-low border border-surface-container-high rounded-xl" id="empty-state">
+<div class="w-12 h-12 rounded-full bg-surface-container flex items-center justify-center text-primary mb-3">
+<span class="material-symbols-outlined text-[24px]">location_off</span>
+</div>
+<h3 class="font-headline-md text-base font-bold text-on-surface mb-1">
+          No cities matching your search
+        </h3>
+<p class="font-body-md text-xs text-tertiary max-w-xs mb-4">
+          We couldn't locate that specific town in our active radar. Try checking one of the major cinematic districts below.
+        </p>
+<div class="flex flex-wrap items-center justify-center gap-2 mb-4">
+<button class="quick-pick-btn px-3 py-1.5 rounded-full bg-surface-container text-secondary text-xs font-label-code-md tracking-wider uppercase" data-quick="kochi" type="button">
+            Kochi
+          </button>
+<button class="quick-pick-btn px-3 py-1.5 rounded-full bg-surface-container text-secondary text-xs font-label-code-md tracking-wider uppercase" data-quick="thiruvananthapuram" type="button">
+            Trivandrum
+          </button>
+<button class="quick-pick-btn px-3 py-1.5 rounded-full bg-surface-container text-secondary text-xs font-label-code-md tracking-wider uppercase" data-quick="kozhikode" type="button">
+            Kozhikode
+          </button>
+</div>
+<button class="px-5 py-2.5 rounded-full bg-primary-container text-on-primary-container font-label-code-md text-xs tracking-wider uppercase font-bold" id="reset-search-btn" type="button">
+          Reset Search
+        </button>
+</div>
+<!-- Suggest City Radar Banner Card -->
+<div class="p-4 rounded-xl bg-surface-container-low border border-surface-container-high flex flex-col gap-3">
+<div class="flex items-start gap-3">
+<div class="w-9 h-9 rounded-full bg-secondary-container/20 flex items-center justify-center text-secondary shrink-0">
+<span class="material-symbols-outlined text-[20px]">radar</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-sm font-bold text-on-surface">Can't find your town?</span>
+<span class="font-body-sm text-[11px] text-tertiary leading-tight mt-0.5">Coverage expansions are continuously adding nearby municipal cinema hubs.</span>
+</div>
+</div>
+<a class="w-full h-10 inline-flex items-center justify-center rounded-full bg-surface-container hover:bg-surface-container-high text-secondary font-label-code-sm text-[11px] tracking-wider uppercase font-bold transition-colors" href="#">
+          Suggest City Radar
+        </a>
+</div>
+</div>
+</main>
+<!-- Mobile Fixed Bottom Navigation Bar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 bg-surface-container-lowest/95 backdrop-blur-xl border-t border-surface-container-high/60 safe-bottom">
+<div class="max-w-[390px] mx-auto h-16 px-2 flex items-center justify-around">
+<!-- 1. Explore -->
+<a class="flex flex-col items-center justify-center gap-1 w-14 py-1 text-on-surface-variant hover:text-on-surface" data-path="discover" href="#">
+<span class="material-symbols-outlined text-[22px]">explore</span>
+<span class="font-body-sm text-[10px] font-medium leading-none">Explore</span>
+</a>
+<!-- 2. Theatres -->
+<a class="flex flex-col items-center justify-center gap-1 w-14 py-1 text-on-surface-variant hover:text-on-surface" data-path="theatres" href="#">
+<span class="material-symbols-outlined text-[22px]">theaters</span>
+<span class="font-body-sm text-[10px] font-medium leading-none">Theatres</span>
+</a>
+<!-- 3. Showtimes / Cities (Active) -->
+<a class="flex flex-col items-center justify-center gap-1 w-14 py-1 text-primary-container" data-path="cities" href="#">
+<div class="relative">
+<span class="material-symbols-outlined text-[22px]">location_city</span>
+<span class="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-secondary"></span>
+</div>
+<span class="font-body-sm text-[10px] font-bold leading-none">Cities</span>
+</a>
+<!-- 4. Saved -->
+<a class="flex flex-col items-center justify-center gap-1 w-14 py-1 text-on-surface-variant hover:text-on-surface" data-path="saved" href="#">
+<span class="material-symbols-outlined text-[22px]">bookmark</span>
+<span class="font-body-sm text-[10px] font-medium leading-none">Saved</span>
+</a>
+<!-- 5. Profile -->
+<a class="flex flex-col items-center justify-center gap-1 w-14 py-1 text-on-surface-variant hover:text-on-surface" data-path="profile" href="#">
+<span class="material-symbols-outlined text-[22px]">account_circle</span>
+<span class="font-body-sm text-[10px] font-medium leading-none">Profile</span>
+</a>
+</div>
+</nav>
+<!-- Interactive Search & Filtering Logic -->
+<script>
+    (function initMobileCities() {
+      const searchInput = document.getElementById('city-search-input');
+      const clearBtn = document.getElementById('search-clear-btn');
+      const filterPills = document.querySelectorAll('.region-filter-pill');
+      const cityCards = document.querySelectorAll('.city-card');
+      const emptyState = document.getElementById('empty-state');
+      const countLabel = document.getElementById('active-cities-count');
+      const resetBtn = document.getElementById('reset-search-btn');
+      const quickPickBtns = document.querySelectorAll('.quick-pick-btn');
+      const cardsGrid = document.getElementById('city-cards-grid');
+
+      let currentRegion = 'all';
+      let currentQuery = '';
+
+      function filterCities() {
+        let visibleCount = 0;
+
+        cityCards.forEach(card => {
+          const cardRegion = card.getAttribute('data-region') || '';
+          const cardCity = card.getAttribute('data-city') || '';
+          const cardDistrict = card.getAttribute('data-district') || '';
+
+          const matchesRegion = (currentRegion === 'all') || (cardRegion === currentRegion);
+          const normalizedText = (cardCity + ' ' + cardDistrict).toLowerCase();
+          const matchesSearch = normalizedText.includes(currentQuery.toLowerCase().trim());
+
+          if (matchesRegion && matchesSearch) {
+            card.classList.remove('hidden');
+            visibleCount++;
+          } else {
+            card.classList.add('hidden');
+          }
+        });
+
+        if (visibleCount === 0) {
+          emptyState.classList.remove('hidden');
+          emptyState.classList.add('flex');
+          cardsGrid.classList.add('hidden');
+        } else {
+          emptyState.classList.add('hidden');
+          emptyState.classList.remove('flex');
+          cardsGrid.classList.remove('hidden');
+        }
+
+        if (countLabel) {
+          countLabel.textContent = `${visibleCount} CITIES READY`;
+        }
+      }
+
+      if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+          currentQuery = e.target.value;
+          if (currentQuery.length > 0) {
+            clearBtn.classList.remove('hidden');
+          } else {
+            clearBtn.classList.add('hidden');
+          }
+          filterCities();
+        });
+      }
+
+      if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+          searchInput.value = '';
+          currentQuery = '';
+          clearBtn.classList.add('hidden');
+          searchInput.focus();
+          filterCities();
+        });
+      }
+
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          searchInput.value = '';
+          currentQuery = '';
+          clearBtn.classList.add('hidden');
+          currentRegion = 'all';
+          updatePillStyles('all');
+          filterCities();
+        });
+      }
+
+      quickPickBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const quickValue = btn.getAttribute('data-quick');
+          searchInput.value = quickValue;
+          currentQuery = quickValue;
+          clearBtn.classList.remove('hidden');
+          currentRegion = 'all';
+          updatePillStyles('all');
+          filterCities();
+        });
+      });
+
+      function updatePillStyles(targetRegion) {
+        filterPills.forEach(pill => {
+          if (pill.getAttribute('data-region') === targetRegion) {
+            pill.classList.remove('bg-surface-container-low', 'text-tertiary', 'border');
+            pill.classList.add('bg-primary-container', 'text-on-primary-container', 'shadow-sm');
+          } else {
+            pill.classList.remove('bg-primary-container', 'text-on-primary-container', 'shadow-sm');
+            pill.classList.add('bg-surface-container-low', 'text-tertiary', 'border');
+          }
+        });
+      }
+
+      filterPills.forEach(pill => {
+        pill.addEventListener('click', () => {
+          currentRegion = pill.getAttribute('data-region');
+          updatePillStyles(currentRegion);
+          filterCities();
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,775 @@
+<!DOCTYPE html><html class="dark" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport">
+<title>Find a Theatre — Mobile</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "surface-tint": "#ffb1c3",
+            "on-error-container": "#ffdad6",
+            "primary-fixed": "#ffd9e0",
+            "on-surface": "#eadfee",
+            "inverse-surface": "#eadfee",
+            "tertiary-fixed": "#e9ddfb",
+            "secondary-container": "#00b8c0",
+            "surface-container-lowest": "#110c16",
+            "surface-variant": "#39323e",
+            "on-primary-fixed-variant": "#8f0041",
+            "on-primary": "#66002c",
+            "tertiary": "#cdc2de",
+            "tertiary-container": "#968ca7",
+            "error-container": "#93000a",
+            "inverse-primary": "#bb0057",
+            "secondary-fixed": "#6df6ff",
+            "surface-container-low": "#1f1924",
+            "surface": "#16111c",
+            "on-surface-variant": "#e4bcc4",
+            "primary-fixed-dim": "#ffb1c3",
+            "on-secondary-container": "#004346",
+            "on-tertiary-fixed": "#1f182d",
+            "on-tertiary-container": "#2d263c",
+            "outline": "#ab888f",
+            "outline-variant": "#5c3f45",
+            "on-background": "#eadfee",
+            "primary-container": "#ff1f7d",
+            "on-secondary-fixed-variant": "#004f53",
+            "on-primary-container": "#ffffff",
+            "on-tertiary-fixed-variant": "#4b435a",
+            "error": "#ffb4ab",
+            "secondary-fixed-dim": "#48d9e2",
+            "on-error": "#690005",
+            "surface-bright": "#3d3742",
+            "surface-container-highest": "#39323e",
+            "primary": "#ffb1c3",
+            "surface-container": "#231d28",
+            "background": "#16111c",
+            "surface-dim": "#16111c",
+            "on-primary-fixed": "#3f0019",
+            "on-tertiary": "#342d43",
+            "surface-container-high": "#2e2833",
+            "on-secondary": "#00373a",
+            "on-secondary-fixed": "#002022",
+            "secondary": "#48d9e2",
+            "inverse-on-surface": "#342e39",
+            "tertiary-fixed-dim": "#cdc2de"
+          },
+          fontFamily: {
+            "headline-sm": ["Space Grotesk", "sans-serif"],
+            "headline-md": ["Space Grotesk", "sans-serif"],
+            "display-hero": ["Space Grotesk", "sans-serif"],
+            "body-sm": ["Manrope", "sans-serif"],
+            "body-md": ["Manrope", "sans-serif"],
+            "label-code-sm": ["Space Mono", "monospace"],
+            "label-code-md": ["Space Mono", "monospace"]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    @layer base {
+      html, body {
+        margin: 0;
+        padding: 0;
+        background-color: #16111c;
+        overscroll-behavior-y: none;
+      }
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-background font-body-md text-on-surface antialiased selection:bg-primary-container selection:text-white flex justify-center min-h-screen">
+<!-- 390px Mobile App Container -->
+<div class="w-full max-w-[390px] bg-background min-h-screen flex flex-col relative pb-20 shadow-2xl overflow-x-hidden border-x border-outline-variant/30">
+<!-- Top Mobile App Bar (Fixed, 44px min touch targets) -->
+<header class="sticky top-0 z-40 w-full bg-surface/95 backdrop-blur-xl border-b border-outline-variant/30 px-3.5 pt-2 pb-2.5">
+<!-- Top Row: Back Navigation, Brand & Telemetry Badge, Filter/Map Actions -->
+<div class="flex items-center justify-between gap-2 h-11">
+<div class="flex items-center gap-1.5">
+<button aria-label="Go Back" class="w-11 h-11 -ml-1 rounded-full flex items-center justify-center text-on-surface-variant hover:text-on-surface active:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[22px]">arrow_back</span>
+</button>
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="font-headline-sm text-[16px] font-bold tracking-tight text-on-surface leading-tight">ShowScout</span>
+<span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span>
+</div>
+<span class="font-label-code-sm text-[9px] text-secondary font-bold tracking-wider uppercase leading-none">KERALA RADAR</span>
+</div>
+</div>
+<div class="flex items-center gap-1">
+<!-- Radar Map Trigger Button -->
+<button aria-label="Open Live Radar Map" class="h-11 px-3 rounded-full bg-surface-container hover:bg-surface-container-high border border-outline-variant/40 flex items-center gap-1.5 text-secondary text-label-code-sm text-[11px] font-bold active:scale-95 transition-all" id="openMapSheetBtn" type="button">
+<span class="material-symbols-outlined text-[18px]">radar</span>
+<span>Map</span>
+</button>
+<!-- Location District Quick Switch -->
+<button aria-label="Select District" class="w-11 h-11 rounded-full flex items-center justify-center text-on-surface-variant hover:text-on-surface active:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px] text-primary">location_on</span>
+</button>
+</div>
+</div>
+<!-- Compact Search Bar + District Selector -->
+<div class="mt-2 space-y-1.5">
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3 text-on-surface-variant text-[18px] pointer-events-none">search</span>
+<input class="w-full h-11 pl-9 pr-9 rounded-xl bg-surface-container text-on-surface placeholder:text-outline/70 font-body-sm text-[13px] border border-outline-variant/30 focus:border-secondary outline-none transition-colors" id="mobileCinemaSearch" placeholder="Search Kochi theatres, formats, areas..." type="text">
+<button aria-label="Clear Search" class="absolute right-1 w-9 h-9 flex items-center justify-center text-outline hover:text-on-surface" type="button">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+</div>
+<!-- District Pill Dropdown Selection -->
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-2.5 text-secondary text-[16px] pointer-events-none">location_city</span>
+<select class="w-full h-8 pl-8 pr-7 rounded-lg bg-surface-container-low text-on-surface-variant font-label-code-sm text-[11px] border border-outline-variant/20 appearance-none outline-none focus:text-on-surface cursor-pointer" id="mobileDistrictSelect">
+<option selected="" value="ernakulam">Ernakulam / Kochi (42 Halls)</option>
+<option value="tvm">Thiruvananthapuram (28 Halls)</option>
+<option value="kozhikode">Kozhikode (19 Halls)</option>
+<option value="thrissur">Thrissur (16 Halls)</option>
+<option value="kannur">Kannur (12 Halls)</option>
+<option value="kollam">Kollam (9 Halls)</option>
+<option value="palakkad">Palakkad (8 Halls)</option>
+<option value="malappuram">Malappuram (11 Halls)</option>
+<option value="kottayam">Kottayam (9 Halls)</option>
+<option value="alappuzha">Alappuzha (7 Halls)</option>
+<option value="pathanamthitta">Pathanamthitta (4 Halls)</option>
+<option value="idukki">Idukki (3 Halls)</option>
+<option value="wayanad">Wayanad (3 Halls)</option>
+<option value="kasaragod">Kasaragod (5 Halls)</option>
+</select>
+<span class="material-symbols-outlined absolute right-2 text-outline text-[16px] pointer-events-none">expand_more</span>
+</div>
+</div>
+<!-- Horizontal Scrollable Filter Chips (Minimum 44px hit-box wrapped) -->
+<div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-2 pb-0.5 -mx-3.5 px-3.5">
+<button class="mobile-filter-chip h-8 min-w-[44px] px-3.5 rounded-full bg-primary-container text-white font-headline-sm text-[12px] font-bold tracking-wide shrink-0 transition-all shadow-[0_0_12px_rgba(255,31,125,0.4)]" type="button">
+          All Formats
+        </button>
+<button class="mobile-filter-chip h-8 min-w-[44px] px-3 rounded-full bg-surface-container text-on-surface-variant hover:text-secondary font-label-code-sm text-[11px] shrink-0 border border-outline-variant/30 transition-all" type="button">
+          IMAX Laser
+        </button>
+<button class="mobile-filter-chip h-8 min-w-[44px] px-3 rounded-full bg-surface-container text-on-surface-variant hover:text-secondary font-label-code-sm text-[11px] shrink-0 border border-outline-variant/30 transition-all" type="button">
+          EPIQ 4K
+        </button>
+<button class="mobile-filter-chip h-8 min-w-[44px] px-3 rounded-full bg-surface-container text-on-surface-variant hover:text-secondary font-label-code-sm text-[11px] shrink-0 border border-outline-variant/30 transition-all" type="button">
+          Dolby Atmos
+        </button>
+<button class="mobile-filter-chip h-8 min-w-[44px] px-3 rounded-full bg-surface-container text-on-surface-variant hover:text-secondary font-label-code-sm text-[11px] shrink-0 border border-outline-variant/30 transition-all" type="button">
+          4K RGB Laser
+        </button>
+<button class="mobile-filter-chip h-8 min-w-[44px] px-3 rounded-full bg-surface-container text-on-surface-variant hover:text-secondary font-label-code-sm text-[11px] shrink-0 border border-outline-variant/30 transition-all" type="button">
+          VIP Recliners
+        </button>
+<button class="mobile-filter-chip h-8 min-w-[44px] px-3 rounded-full bg-surface-container text-on-surface-variant hover:text-primary font-label-code-sm text-[11px] shrink-0 border border-outline-variant/30 transition-all" type="button">
+          Verified Only
+        </button>
+</div>
+</header>
+<!-- Main Content Area -->
+<main class="w-full px-3 py-3 space-y-3">
+<!-- Title & Telemetry Header Banner -->
+<section class="space-y-1.5 pb-1">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-container-low text-secondary border border-outline-variant/20">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span>
+<span class="font-label-code-sm text-[9px] font-bold tracking-wider uppercase text-secondary">
+            14 DISTRICTS TELEMETRY
+          </span>
+</div>
+<h1 class="font-display-hero text-[26px] font-bold leading-tight tracking-tight text-on-surface">
+          Find a <span class="bg-gradient-to-r from-primary-container via-surface-tint to-secondary bg-clip-text text-transparent">theatre.</span>
+</h1>
+<p class="font-body-sm text-[12px] text-on-surface-variant leading-relaxed">
+          Compare acoustics, projection lasers, and live seat fill rates across 86+ verified cinema halls in Kerala.
+        </p>
+<!-- Compact Telemetry KPI Strip for 390px -->
+
+</section>
+<!-- Status Bar + Sort Selector -->
+<div class="flex items-center justify-between text-on-surface-variant pt-1 border-t border-outline-variant/20">
+<div class="flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+<span class="font-label-code-sm text-[11px] text-on-surface font-semibold">
+            6 hubs in Ernakulam
+          </span>
+</div>
+<!-- Sort Select Trigger -->
+<div class="relative flex items-center">
+<label class="sr-only" for="mobileSortOrder">Sort Theatres</label>
+<select class="h-8 pl-2 pr-6 rounded-lg bg-surface-container-low text-secondary font-label-code-sm text-[11px] font-bold border-none outline-none appearance-none cursor-pointer" id="mobileSortOrder">
+<option selected="" value="nearest">Nearest</option>
+<option value="rating">Rating</option>
+<option value="screens">Screens</option>
+<option value="audio">Audio Index</option>
+</select>
+<span class="material-symbols-outlined text-[14px] text-secondary absolute right-0.5 pointer-events-none">expand_more</span>
+</div>
+</div>
+<!-- THEATRE CARDS (Mobile Single Column Flow) -->
+<div class="space-y-3" id="mobileTheatreList">
+<!-- CARD 1: PVR INOX Forum Mall Maradu -->
+<article class="p-3.5 rounded-2xl bg-surface-container-low border border-outline-variant/30 relative overflow-hidden space-y-2.5 shadow-md">
+<div class="absolute top-0 left-0 w-1 h-full bg-primary-container"></div>
+<!-- Top Row: Monogram, Name & Rating -->
+<div class="flex items-start justify-between gap-2 pl-1.5">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-10 h-10 rounded-xl bg-surface-container-highest shrink-0 flex items-center justify-center font-headline-sm text-[13px] font-bold text-primary-container shadow-sm">
+                PVR
+              </div>
+<div class="min-w-0">
+<div class="flex items-center gap-1.5 flex-wrap">
+<h2 class="font-headline-sm text-[14px] font-bold text-on-surface truncate leading-tight">
+                    PVR INOX: Forum Mall, Maradu
+                  </h2>
+<span class="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded-full bg-surface-container-highest font-label-code-sm text-[9px] text-secondary font-bold">
+<span class="material-symbols-outlined text-[11px]">verified</span> VERIFIED
+                  </span>
+</div>
+<p class="font-body-sm text-[11px] text-outline flex items-center gap-1 mt-0.5 truncate">
+<span class="material-symbols-outlined text-[12px] text-primary">near_me</span>
+                  3.8 km away • Maradu, NH 66 bypass, Kochi
+                </p>
+</div>
+</div>
+<!-- Rating -->
+<div class="flex flex-col items-end shrink-0">
+<div class="flex items-center gap-0.5 px-2 py-0.5 rounded-lg bg-surface-container-highest">
+<span class="material-symbols-outlined text-[14px] text-primary-container fill-current">star</span>
+<span class="font-headline-sm text-[12px] font-bold text-on-surface">4.7</span>
+</div>
+<span class="font-label-code-sm text-[8px] text-outline mt-0.5">3,420 ratings</span>
+</div>
+</div>
+<!-- Specs Strip -->
+<div class="p-2 rounded-xl bg-surface-container-lowest text-on-surface-variant font-body-sm text-[11px] space-y-0.5">
+<div class="flex items-center gap-1.5 font-medium text-on-surface">
+<span class="font-label-code-sm text-[10px] text-secondary uppercase font-bold tracking-wider shrink-0">9 SCREENS</span>
+<span class="text-outline">•</span>
+<span class="text-on-surface truncate">Audi 1: IMAX with Laser (1.90:1)</span>
+</div>
+<p class="text-outline text-[10px] truncate">Audi 3: P[XL] Dolby Atmos Dual 4K Laser • Audi 4-9: Christie RGB Laser</p>
+</div>
+<!-- Chips & Telemetry -->
+<div class="flex items-center justify-between gap-1.5 pt-0.5">
+<div class="flex flex-wrap gap-1">
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-code-sm text-[9px] text-secondary font-bold">IMAX LASER</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-code-sm text-[9px] text-primary font-bold">ATMOS 64CH</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-code-sm text-[9px] text-on-surface-variant font-bold">BARCO</span>
+</div>
+
+</div>
+<!-- Action CTA Row (44px min touch target buttons) -->
+<div class="flex items-center justify-between gap-2 pt-1 border-t border-outline-variant/20">
+<button class="h-11 px-3 text-on-surface-variant hover:text-secondary font-body-sm text-[12px] font-medium transition-colors flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[15px]">info</span>
+<span>Specs</span>
+</button>
+<a class="h-11 px-4 rounded-full bg-primary-container text-white font-headline-sm text-[12px] font-bold tracking-wide shadow-md flex items-center justify-center gap-1.5 active:scale-95 transition-all" href="#">
+<span>Compare showtimes</span>
+<span class="material-symbols-outlined text-[15px]">arrow_forward</span>
+</a>
+</div>
+</article>
+<!-- CARD 2: Aries Grand Screen / Palaxi Cinexx: Kaloor -->
+<article class="p-3.5 rounded-2xl bg-surface-container-low border border-outline-variant/30 relative overflow-hidden space-y-2.5 shadow-md">
+<div class="absolute top-0 left-0 w-1 h-full bg-secondary"></div>
+<div class="flex items-start justify-between gap-2 pl-1.5">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-10 h-10 rounded-xl bg-surface-container-highest shrink-0 flex items-center justify-center font-headline-sm text-[13px] font-bold text-secondary shadow-sm">
+                PLX
+              </div>
+<div class="min-w-0">
+<div class="flex items-center gap-1.5 flex-wrap">
+<h2 class="font-headline-sm text-[14px] font-bold text-on-surface truncate leading-tight">
+                    Aries Grand Screen / Palaxi Cinexx: Kaloor
+                  </h2>
+<span class="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded-full bg-surface-container-highest font-label-code-sm text-[9px] text-primary font-bold">
+                    AUDIOPHILE
+                  </span>
+</div>
+<p class="font-body-sm text-[11px] text-outline flex items-center gap-1 mt-0.5 truncate">
+<span class="material-symbols-outlined text-[12px] text-secondary">near_me</span>
+                  5.4 km away • Kaloor - Edappally Bypass
+                </p>
+</div>
+</div>
+<div class="flex flex-col items-end shrink-0">
+<div class="flex items-center gap-0.5 px-2 py-0.5 rounded-lg bg-surface-container-highest">
+<span class="material-symbols-outlined text-[14px] text-primary-container fill-current">star</span>
+<span class="font-headline-sm text-[12px] font-bold text-on-surface">4.9</span>
+</div>
+<span class="font-label-code-sm text-[8px] text-outline mt-0.5">4,810 ratings</span>
+</div>
+</div>
+<div class="p-2 rounded-xl bg-surface-container-lowest text-on-surface-variant font-body-sm text-[11px] space-y-0.5">
+<div class="flex items-center gap-1.5 font-medium text-on-surface">
+<span class="font-label-code-sm text-[10px] text-primary uppercase font-bold tracking-wider shrink-0">5 SCREENS</span>
+<span class="text-outline">•</span>
+<span class="text-on-surface truncate">EPIQ 70ft Kerala's Widest Screen</span>
+</div>
+<p class="text-outline text-[10px] truncate">Barco 4K RGB Laser • Meyer Sound EXP 128-Channel System • Dolby Atmos</p>
+</div>
+<div class="flex items-center justify-between gap-1.5 pt-0.5">
+<div class="flex flex-wrap gap-1">
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-code-sm text-[9px] text-primary font-bold">EPIQ 4K</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-code-sm text-[9px] text-secondary font-bold">MEYER EXP</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-code-sm text-[9px] text-on-surface-variant font-bold">ATMOS</span>
+</div>
+
+</div>
+<div class="flex items-center justify-between gap-2 pt-1 border-t border-outline-variant/20">
+<button class="h-11 px-3 text-on-surface-variant hover:text-secondary font-body-sm text-[12px] font-medium transition-colors flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[15px]">info</span>
+<span>Specs</span>
+</button>
+<a class="h-11 px-4 rounded-full bg-primary-container text-white font-headline-sm text-[12px] font-bold tracking-wide shadow-md flex items-center justify-center gap-1.5 active:scale-95 transition-all" href="#">
+<span>Compare showtimes</span>
+<span class="material-symbols-outlined text-[15px]">arrow_forward</span>
+</a>
+</div>
+</article>
+<!-- CARD 3: Cinépolis Centre Square Mall -->
+<article class="p-3.5 rounded-2xl bg-surface-container-low border border-outline-variant/30 space-y-2.5 shadow-md">
+<div class="flex items-start justify-between gap-2">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-10 h-10 rounded-xl bg-surface-container-highest shrink-0 flex items-center justify-center font-headline-sm text-[13px] font-bold text-on-surface shadow-sm">
+                CP
+              </div>
+<div class="min-w-0">
+<div class="flex items-center gap-1.5 flex-wrap">
+<h2 class="font-headline-sm text-[14px] font-bold text-on-surface truncate leading-tight">
+                    Cinépolis: Centre Square Mall, MG Road
+                  </h2>
+<span class="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded-full bg-surface-container-highest font-label-code-sm text-[9px] text-secondary font-bold">
+<span class="material-symbols-outlined text-[11px]">train</span> METRO
+                  </span>
+</div>
+<p class="font-body-sm text-[11px] text-outline flex items-center gap-1 mt-0.5 truncate">
+<span class="material-symbols-outlined text-[12px] text-primary">near_me</span>
+                  1.2 km away • MG Road, Maharajas Metro
+                </p>
+</div>
+</div>
+<div class="flex flex-col items-end shrink-0">
+<div class="flex items-center gap-0.5 px-2 py-0.5 rounded-lg bg-surface-container-highest">
+<span class="material-symbols-outlined text-[14px] text-primary-container fill-current">star</span>
+<span class="font-headline-sm text-[12px] font-bold text-on-surface">4.5</span>
+</div>
+<span class="font-label-code-sm text-[8px] text-outline mt-0.5">2,190 ratings</span>
+</div>
+</div>
+<div class="p-2 rounded-xl bg-surface-container-lowest text-on-surface-variant font-body-sm text-[11px] space-y-0.5">
+<div class="flex items-center gap-1.5 font-medium text-on-surface">
+<span class="font-label-code-sm text-[10px] text-secondary uppercase font-bold tracking-wider shrink-0">8 SCREENS</span>
+<span class="text-outline">•</span>
+<span class="text-on-surface truncate">Audi 5: Macro XE Laser Large Screen</span>
+</div>
+<p class="text-outline text-[10px] truncate">Dolby Atmos • RealD 3D • VIP Luxury Lounge Seating</p>
+</div>
+<div class="flex items-center justify-between gap-1.5 pt-0.5">
+<div class="flex flex-wrap gap-1">
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-code-sm text-[9px] text-secondary font-bold">MACRO XE</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-code-sm text-[9px] text-primary font-bold">DOLBY ATMOS</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-code-sm text-[9px] text-on-surface-variant font-bold">REALD 3D</span>
+</div>
+
+</div>
+<div class="flex items-center justify-between gap-2 pt-1 border-t border-outline-variant/20">
+<button class="h-11 px-3 text-on-surface-variant hover:text-secondary font-body-sm text-[12px] font-medium transition-colors flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[15px]">info</span>
+<span>Specs</span>
+</button>
+<a class="h-11 px-4 rounded-full bg-primary-container text-white font-headline-sm text-[12px] font-bold tracking-wide shadow-md flex items-center justify-center gap-1.5 active:scale-95 transition-all" href="#">
+<span>Compare showtimes</span>
+<span class="material-symbols-outlined text-[15px]">arrow_forward</span>
+</a>
+</div>
+</article>
+<!-- CARD 4: Shenoys Cinema MG Road -->
+<article class="p-3.5 rounded-2xl bg-surface-container-low border border-outline-variant/30 space-y-2.5 shadow-md">
+<div class="flex items-start justify-between gap-2">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-10 h-10 rounded-xl bg-surface-container-highest shrink-0 flex items-center justify-center font-headline-sm text-[13px] font-bold text-secondary shadow-sm">
+                SHN
+              </div>
+<div class="min-w-0">
+<div class="flex items-center gap-1.5 flex-wrap">
+<h2 class="font-headline-sm text-[14px] font-bold text-on-surface truncate leading-tight">
+                    Shenoys Cinema: MG Road
+                  </h2>
+<span class="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded-full bg-surface-container-highest font-label-code-sm text-[9px] text-primary font-bold">
+                    HERITAGE
+                  </span>
+</div>
+<p class="font-body-sm text-[11px] text-outline flex items-center gap-1 mt-0.5 truncate">
+<span class="material-symbols-outlined text-[12px] text-primary">near_me</span>
+                  0.8 km away • Shenoys Junction, MG Road
+                </p>
+</div>
+</div>
+<div class="flex flex-col items-end shrink-0">
+<div class="flex items-center gap-0.5 px-2 py-0.5 rounded-lg bg-surface-container-highest">
+<span class="material-symbols-outlined text-[14px] text-primary-container fill-current">star</span>
+<span class="font-headline-sm text-[12px] font-bold text-on-surface">4.8</span>
+</div>
+<span class="font-label-code-sm text-[8px] text-outline mt-0.5">5,120 ratings</span>
+</div>
+</div>
+<div class="p-2 rounded-xl bg-surface-container-lowest text-on-surface-variant font-body-sm text-[11px] space-y-0.5">
+<div class="flex items-center gap-1.5 font-medium text-on-surface">
+<span class="font-label-code-sm text-[10px] text-secondary uppercase font-bold tracking-wider shrink-0">5 SCREENS</span>
+<span class="text-outline">•</span>
+<span class="text-on-surface truncate">Kerala's 1st A/C Cinema Reimagined with 4K RGB</span>
+</div>
+<p class="text-outline text-[10px] truncate">Christie 4K Laser Projection across all 5 auditoriums • Dolby Atmos 3D audio</p>
+</div>
+<div class="flex items-center justify-between gap-1.5 pt-0.5">
+<div class="flex flex-wrap gap-1">
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-code-sm text-[9px] text-primary font-bold">CHRISTIE 4K</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-code-sm text-[9px] text-secondary font-bold">ATMOS</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-code-sm text-[9px] text-on-surface-variant font-bold">RETROFIT</span>
+</div>
+
+</div>
+<div class="flex items-center justify-between gap-2 pt-1 border-t border-outline-variant/20">
+<button class="h-11 px-3 text-on-surface-variant hover:text-secondary font-body-sm text-[12px] font-medium transition-colors flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[15px]">info</span>
+<span>Specs</span>
+</button>
+<a class="h-11 px-4 rounded-full bg-primary-container text-white font-headline-sm text-[12px] font-bold tracking-wide shadow-md flex items-center justify-center gap-1.5 active:scale-95 transition-all" href="#">
+<span>Compare showtimes</span>
+<span class="material-symbols-outlined text-[15px]">arrow_forward</span>
+</a>
+</div>
+</article>
+<!-- CARD 5: PVR INOX Lulu Mall Edappally -->
+<article class="p-3.5 rounded-2xl bg-surface-container-low border border-outline-variant/30 space-y-2.5 shadow-md">
+<div class="flex items-start justify-between gap-2">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-10 h-10 rounded-xl bg-surface-container-highest shrink-0 flex items-center justify-center font-headline-sm text-[13px] font-bold text-primary-container shadow-sm">
+                PVR
+              </div>
+<div class="min-w-0">
+<div class="flex items-center gap-1.5 flex-wrap">
+<h2 class="font-headline-sm text-[14px] font-bold text-on-surface truncate leading-tight">
+                    PVR INOX: Lulu Mall, Edappally
+                  </h2>
+<span class="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded-full bg-surface-container-highest font-label-code-sm text-[9px] text-secondary font-bold">
+                    SUPERPLEX
+                  </span>
+</div>
+<p class="font-body-sm text-[11px] text-outline flex items-center gap-1 mt-0.5 truncate">
+<span class="material-symbols-outlined text-[12px] text-primary">near_me</span>
+                  4.2 km away • Edappally Toll Junction
+                </p>
+</div>
+</div>
+<div class="flex flex-col items-end shrink-0">
+<div class="flex items-center gap-0.5 px-2 py-0.5 rounded-lg bg-surface-container-highest">
+<span class="material-symbols-outlined text-[14px] text-primary-container fill-current">star</span>
+<span class="font-headline-sm text-[12px] font-bold text-on-surface">4.6</span>
+</div>
+<span class="font-label-code-sm text-[8px] text-outline mt-0.5">8,940 ratings</span>
+</div>
+</div>
+<div class="p-2 rounded-xl bg-surface-container-lowest text-on-surface-variant font-body-sm text-[11px] space-y-0.5">
+<div class="flex items-center gap-1.5 font-medium text-on-surface">
+<span class="font-label-code-sm text-[10px] text-secondary uppercase font-bold tracking-wider shrink-0">9 SCREENS</span>
+<span class="text-outline">•</span>
+<span class="text-on-surface truncate">Audi 2: 4K Laser • Dolby Atmos • Gold Class</span>
+</div>
+<p class="text-outline text-[10px] truncate">Audi 1: 4DX Experience • High Frame Rate 3D Enabled</p>
+</div>
+<div class="flex items-center justify-between gap-1.5 pt-0.5">
+<div class="flex flex-wrap gap-1">
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-code-sm text-[9px] text-secondary font-bold">4DX MOTION</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-code-sm text-[9px] text-primary font-bold">DOLBY ATMOS</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-code-sm text-[9px] text-on-surface-variant font-bold">GOLD</span>
+</div>
+
+</div>
+<div class="flex items-center justify-between gap-2 pt-1 border-t border-outline-variant/20">
+<button class="h-11 px-3 text-on-surface-variant hover:text-secondary font-body-sm text-[12px] font-medium transition-colors flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[15px]">info</span>
+<span>Specs</span>
+</button>
+<a class="h-11 px-4 rounded-full bg-primary-container text-white font-headline-sm text-[12px] font-bold tracking-wide shadow-md flex items-center justify-center gap-1.5 active:scale-95 transition-all" href="#">
+<span>Compare showtimes</span>
+<span class="material-symbols-outlined text-[15px]">arrow_forward</span>
+</a>
+</div>
+</article>
+<!-- CARD 6: Vanitha-Vineetha Theatres Edappally -->
+<article class="p-3.5 rounded-2xl bg-surface-container-low border border-outline-variant/30 space-y-2.5 shadow-md">
+<div class="flex items-start justify-between gap-2">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-10 h-10 rounded-xl bg-surface-container-highest shrink-0 flex items-center justify-center font-headline-sm text-[13px] font-bold text-secondary shadow-sm">
+                VV
+              </div>
+<div class="min-w-0">
+<div class="flex items-center gap-1.5 flex-wrap">
+<h2 class="font-headline-sm text-[14px] font-bold text-on-surface truncate leading-tight">
+                    Vanitha-Vineetha: Edappally
+                  </h2>
+<span class="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded-full bg-surface-container-highest font-label-code-sm text-[9px] text-secondary font-bold">
+                    INDEPENDENT
+                  </span>
+</div>
+<p class="font-body-sm text-[11px] text-outline flex items-center gap-1 mt-0.5 truncate">
+<span class="material-symbols-outlined text-[12px] text-secondary">near_me</span>
+                  4.5 km away • Edappally Bypass Road
+                </p>
+</div>
+</div>
+<div class="flex flex-col items-end shrink-0">
+<div class="flex items-center gap-0.5 px-2 py-0.5 rounded-lg bg-surface-container-highest">
+<span class="material-symbols-outlined text-[14px] text-primary-container fill-current">star</span>
+<span class="font-headline-sm text-[12px] font-bold text-on-surface">4.7</span>
+</div>
+<span class="font-label-code-sm text-[8px] text-outline mt-0.5">3,890 ratings</span>
+</div>
+</div>
+<div class="p-2 rounded-xl bg-surface-container-lowest text-on-surface-variant font-body-sm text-[11px] space-y-0.5">
+<div class="flex items-center gap-1.5 font-medium text-on-surface">
+<span class="font-label-code-sm text-[10px] text-primary uppercase font-bold tracking-wider shrink-0">2 SCREENS</span>
+<span class="text-outline">•</span>
+<span class="text-on-surface truncate">Heritage Dual Screen Modernized 4K RGB Laser</span>
+</div>
+<p class="text-outline text-[10px] truncate">Meyer Sound Audio Configuration • Premium push-back seats</p>
+</div>
+<div class="flex items-center justify-between gap-1.5 pt-0.5">
+<div class="flex flex-wrap gap-1">
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-code-sm text-[9px] text-secondary font-bold">BARCO 4K</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-code-sm text-[9px] text-primary font-bold">MEYER SOUND</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-code-sm text-[9px] text-on-surface-variant font-bold">WIDE</span>
+</div>
+
+</div>
+<div class="flex items-center justify-between gap-2 pt-1 border-t border-outline-variant/20">
+<button class="h-11 px-3 text-on-surface-variant hover:text-secondary font-body-sm text-[12px] font-medium transition-colors flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[15px]">info</span>
+<span>Specs</span>
+</button>
+<a class="h-11 px-4 rounded-full bg-primary-container text-white font-headline-sm text-[12px] font-bold tracking-wide shadow-md flex items-center justify-center gap-1.5 active:scale-95 transition-all" href="#">
+<span>Compare showtimes</span>
+<span class="material-symbols-outlined text-[15px]">arrow_forward</span>
+</a>
+</div>
+</article>
+</div>
+<!-- Quick Telemetry & Source Info Footer Card -->
+<div class="p-3 rounded-xl bg-surface-container-lowest border border-outline-variant/20 text-center space-y-1"><div class="flex items-center justify-center gap-1 text-[11px] font-label-code-sm text-secondary"><span class="material-symbols-outlined text-[14px]">verified</span><span>Kerala Theatre Directory</span></div><p class="font-body-sm text-[10px] text-outline">Comprehensive verified cinema auditoriums, projection formats, and showtimes across Kerala.</p></div>
+</main>
+<!-- COLLAPSIBLE BOTTOM SHEET RADAR MAP MODAL -->
+<div class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm transition-opacity duration-300 opacity-0 pointer-events-none flex flex-col justify-end" id="radarMapDrawer">
+<!-- Sheet Content Panel -->
+<div class="w-full max-w-[390px] mx-auto bg-surface-container-low rounded-t-3xl border-t border-outline-variant/40 shadow-2xl flex flex-col max-h-[85vh] overflow-hidden transform translate-y-full transition-transform duration-300" id="radarSheetContainer">
+<!-- Sheet Drag Bar & Header -->
+<div class="px-4 pt-3 pb-2.5 bg-surface-container flex flex-col gap-2 shrink-0 border-b border-outline-variant/30">
+<div class="w-10 h-1 rounded-full bg-outline/40 mx-auto"></div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-2.5 h-2.5 rounded-full bg-secondary shadow-[0_0_8px_rgba(72,217,226,0.8)] animate-pulse"></div>
+<div>
+<h3 class="font-headline-sm text-[14px] font-bold text-on-surface leading-none">
+                  Kochi - Ernakulam Radar
+                </h3>
+<span class="font-label-code-sm text-[9px] text-secondary uppercase tracking-widest leading-tight">
+                  Live Telemetry Layer Active
+                </span>
+</div>
+</div>
+<button aria-label="Close Map" class="w-11 h-11 rounded-full flex items-center justify-center text-on-surface-variant hover:text-on-surface active:bg-surface-container-high transition-colors" id="closeMapSheetBtn" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<!-- Radar Mode Selector -->
+<div class="flex items-center justify-between gap-2">
+<div class="flex items-center gap-1 p-0.5 rounded-lg bg-surface-container-lowest">
+<button class="px-2 py-1 rounded text-[9px] font-label-code-sm font-bold bg-surface-container text-secondary" type="button">Standard</button>
+<button class="px-2 py-1 rounded text-[9px] font-label-code-sm text-outline hover:text-on-surface" type="button">Acoustic Heatmap</button>
+</div>
+<span class="font-label-code-sm text-[9px] text-primary font-bold">1.90:1 IMAX • Meyer EXP</span>
+</div>
+</div>
+<!-- Radar Interactive Canvas Map -->
+<div class="relative w-full h-[360px] bg-surface-container-lowest overflow-hidden">
+<!-- Kochi Map SVG Canvas -->
+<svg class="absolute inset-0 w-full h-full object-cover opacity-60" viewBox="0 0 390 420" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="backwaterWaterMobile" x1="0%" x2="100%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="#0a1526"></stop>
+<stop offset="100%" stop-color="#070c17"></stop>
+</linearGradient>
+</defs>
+<path d="M 0 0 L 80 0 C 100 60 70 120 90 190 C 110 240 60 290 85 360 C 95 400 70 420 70 420 L 0 420 Z" fill="url(#backwaterWaterMobile)" opacity="0.85"></path>
+<!-- NH 66 Bypass -->
+<path d="M 220 10 L 230 110 L 260 210 L 280 300 L 300 420" fill="none" stroke="#2e2833" stroke-width="4"></path>
+<path d="M 220 10 L 230 110 L 260 210 L 280 300 L 300 420" fill="none" opacity="0.45" stroke="#ff1f7d" stroke-dasharray="5,4" stroke-width="1.5"></path>
+<!-- Kochi Metro Line -->
+<path d="M 190 10 L 205 100 L 175 190 L 165 280 L 230 360" fill="none" opacity="0.75" stroke="#48d9e2" stroke-linecap="round" stroke-width="2.5"></path>
+<!-- Secondary Arterials -->
+<path d="M 85 190 L 370 200" fill="none" stroke="#231d28" stroke-width="2.5"></path>
+<path d="M 110 280 L 350 260" fill="none" stroke="#231d28" stroke-width="2.5"></path>
+<!-- Telemetry Radius Rings -->
+<circle cx="175" cy="240" fill="none" opacity="0.25" r="50" stroke="#48d9e2" stroke-dasharray="3,5" stroke-width="1"></circle>
+<circle cx="175" cy="240" fill="none" opacity="0.15" r="105" stroke="#48d9e2" stroke-dasharray="4,6" stroke-width="1"></circle>
+</svg>
+<!-- Pin 1: Maradu PVR Forum -->
+<div class="absolute top-[290px] left-[250px] -translate-x-1/2 -translate-y-1/2 group cursor-pointer">
+<span class="absolute -inset-2.5 rounded-full bg-primary-container/30 animate-ping"></span>
+<div class="relative w-8 h-8 rounded-full bg-primary-container text-white flex items-center justify-center font-label-code-sm text-[11px] font-bold shadow-lg">
+              1
+            </div>
+<!-- Tooltip -->
+<div class="absolute bottom-9 left-1/2 -translate-x-1/2 w-48 p-2 rounded-xl bg-surface/95 backdrop-blur-md shadow-xl border border-outline-variant/30 text-left pointer-events-none">
+<span class="font-label-code-sm text-[9px] text-primary-container font-bold">HOTSPOT #1 • LIVE</span>
+<div class="font-headline-sm text-[11px] font-bold text-on-surface truncate">PVR Forum: Audi 1 IMAX</div>
+<div class="text-[9px] font-label-code-sm text-outline flex justify-between mt-0.5">
+<span>Fill: 84%</span>
+<span class="text-secondary font-bold">9.4 Ac</span>
+</div>
+</div>
+</div>
+<!-- Pin 2: Kaloor Aries Grand Screen -->
+<div class="absolute top-[180px] left-[210px] -translate-x-1/2 -translate-y-1/2 group cursor-pointer">
+<div class="relative w-7 h-7 rounded-full bg-secondary text-on-secondary-fixed flex items-center justify-center font-label-code-sm text-[10px] font-bold shadow-md">
+              2
+            </div>
+</div>
+<!-- Pin 3: MG Road Cluster -->
+<div class="absolute top-[235px] left-[170px] -translate-x-1/2 -translate-y-1/2 group cursor-pointer">
+<div class="relative px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface flex items-center gap-1 font-label-code-sm text-[10px] font-bold border border-outline-variant/40 shadow-md">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+<span>MG Rd (2)</span>
+</div>
+</div>
+<!-- Pin 4: Edappally Cluster -->
+<div class="absolute top-[110px] left-[210px] -translate-x-1/2 -translate-y-1/2 group cursor-pointer">
+<div class="relative px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface flex items-center gap-1 font-label-code-sm text-[10px] font-bold border border-outline-variant/40 shadow-md">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+<span>Lulu (2)</span>
+</div>
+</div>
+<!-- Floating Radar Map Controls -->
+<div class="absolute bottom-3 left-3 flex items-center gap-1.5">
+<button class="h-8 px-2.5 rounded-full bg-surface/90 backdrop-blur-md border border-outline-variant/30 text-on-surface font-label-code-sm text-[10px] flex items-center gap-1 shadow-md" type="button">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+<span>Metro Line</span>
+</button>
+<span class="text-[9px] font-label-code-sm text-outline px-2 py-1 rounded-full bg-surface/90">Radius 10km</span>
+</div>
+<div class="absolute bottom-3 right-3 flex flex-col gap-1">
+<button aria-label="Zoom In" class="w-8 h-8 rounded-lg bg-surface/90 backdrop-blur-md border border-outline-variant/30 text-on-surface flex items-center justify-center shadow-md active:bg-surface-container" type="button">
+<span class="material-symbols-outlined text-[16px]">add</span>
+</button>
+<button aria-label="Zoom Out" class="w-8 h-8 rounded-lg bg-surface/90 backdrop-blur-md border border-outline-variant/30 text-on-surface flex items-center justify-center shadow-md active:bg-surface-container" type="button">
+<span class="material-symbols-outlined text-[16px]">remove</span>
+</button>
+</div>
+</div>
+<!-- Sheet Footer -->
+<div class="p-3 bg-surface-container border-t border-outline-variant/20 flex items-center justify-between">
+<div class="flex items-center gap-1.5 text-on-surface-variant font-label-code-sm text-[10px]">
+<span class="material-symbols-outlined text-[14px] text-secondary">satellite_alt</span>
+<span>GPS Precision 10m • Kochi Hub</span>
+</div>
+<button class="px-4 py-1.5 rounded-full bg-primary-container text-white font-headline-sm text-[11px] font-bold tracking-wide" id="closeMapSheetBottomBtn" type="button">
+            View List
+          </button>
+</div>
+</div>
+</div>
+<!-- STANDARD SHOWSCOUT MOBILE BOTTOM NAVIGATION BAR -->
+<nav class="fixed bottom-0 w-full max-w-[390px] h-16 bg-surface/95 backdrop-blur-xl border-t border-outline-variant/30 z-40 flex items-center justify-around px-2">
+<!-- Nav Item 1: Explore -->
+<a class="flex flex-col items-center justify-center min-w-[56px] h-12 text-on-surface-variant hover:text-on-surface transition-colors" data-path="discover" href="#">
+<span class="material-symbols-outlined text-[22px]">explore</span>
+<span class="font-body-sm text-[10px] mt-0.5">Explore</span>
+</a>
+<!-- Nav Item 2: Theatres / Radar (Active) -->
+<a aria-current="page" class="flex flex-col items-center justify-center min-w-[56px] h-12 text-primary-container relative" data-path="theatres" href="#">
+<span class="material-symbols-outlined text-[22px] font-bold">theaters</span>
+<span class="font-body-sm text-[10px] font-bold mt-0.5">Theatres</span>
+<span class="w-1 h-1 rounded-full bg-primary-container mt-0.5"></span>
+</a>
+<!-- Nav Item 3: Showtimes -->
+<a class="flex flex-col items-center justify-center min-w-[56px] h-12 text-on-surface-variant hover:text-on-surface transition-colors" data-path="movies" href="#">
+<span class="material-symbols-outlined text-[22px]">schedule</span>
+<span class="font-body-sm text-[10px] mt-0.5">Showtimes</span>
+</a>
+<!-- Nav Item 4: Saved -->
+<a class="flex flex-col items-center justify-center min-w-[56px] h-12 text-on-surface-variant hover:text-on-surface transition-colors" data-path="saved" href="#">
+<span class="material-symbols-outlined text-[22px]">bookmark</span>
+<span class="font-body-sm text-[10px] mt-0.5">Saved</span>
+</a>
+<!-- Nav Item 5: Profile -->
+<a class="flex flex-col items-center justify-center min-w-[56px] h-12 text-on-surface-variant hover:text-on-surface transition-colors" data-path="profile" href="#">
+<span class="material-symbols-outlined text-[22px]">account_circle</span>
+<span class="font-body-sm text-[10px] mt-0.5">Profile</span>
+</a>
+</nav>
+</div>
+<!-- Mobile Interactions Logic -->
+<script>
+    (function initShowScoutMobile() {
+      // Bottom Sheet Radar Map Controller
+      const openBtn = document.getElementById('openMapSheetBtn');
+      const closeBtn = document.getElementById('closeMapSheetBtn');
+      const closeBottomBtn = document.getElementById('closeMapSheetBottomBtn');
+      const drawer = document.getElementById('radarMapDrawer');
+      const container = document.getElementById('radarSheetContainer');
+
+      function openDrawer() {
+        drawer.classList.remove('opacity-0', 'pointer-events-none');
+        drawer.classList.add('opacity-100', 'pointer-events-auto');
+        container.classList.remove('translate-y-full');
+        container.classList.add('translate-y-0');
+      }
+
+      function closeDrawer() {
+        drawer.classList.remove('opacity-100', 'pointer-events-auto');
+        drawer.classList.add('opacity-0', 'pointer-events-none');
+        container.classList.remove('translate-y-0');
+        container.classList.add('translate-y-full');
+      }
+
+      if (openBtn) openBtn.addEventListener('click', openDrawer);
+      if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+      if (closeBottomBtn) closeBottomBtn.addEventListener('click', closeDrawer);
+      if (drawer) {
+        drawer.addEventListener('click', (e) => {
+          if (e.target === drawer) closeDrawer();
+        });
+      }
+
+      // Filter Chips Selection Handling
+      const filterChips = document.querySelectorAll('.mobile-filter-chip');
+      filterChips.forEach(chip => {
+        chip.addEventListener('click', () => {
+          filterChips.forEach(c => {
+            c.classList.remove('bg-primary-container', 'text-white', 'shadow-[0_0_12px_rgba(255,31,125,0.4)]');
+            c.classList.add('bg-surface-container', 'text-on-surface-variant');
+          });
+          chip.classList.add('bg-primary-container', 'text-white', 'shadow-[0_0_12px_rgba(255,31,125,0.4)]');
+          chip.classList.remove('bg-surface-container', 'text-on-surface-variant');
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>
