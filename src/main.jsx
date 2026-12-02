@@ -9,9 +9,10 @@ import './logo.css';
 import './pwa.js';
 import { Logo } from './Logo.jsx';
 import { toggleTheme, useTheme } from './theme.js';
-import { createAlert, getCompare, getFormats, getMovies, getTheatres, importOperatorCsv, operatorLogin, operatorSignup, submitClaim } from './api.ts';
+import { createAlert, getCompare, getCities, getCityMovies, getCityMovieTheatres, getFormats, getMovies, getShow, getTheatres, importOperatorCsv, operatorLogin, operatorSignup, submitClaim } from './api.ts';
 import { minutesAgo, rupees } from '@showscout/shared';
 import { createDistrictTheatres, getDistrictMapCenter } from '@showscout/providers/demo';
+import { updateSeoMetadata } from './seo.js';
 
 const PALETTE = { cyan: 'var(--teal)', pink: 'var(--accent)', magenta: 'var(--accent-text)', plum: 'var(--plum)', gray: 'var(--text-subtle)' };
 const districts = ['Alappuzha', 'Ernakulam', 'Idukki', 'Kannur', 'Kasaragod', 'Kollam', 'Kottayam', 'Kozhikode', 'Malappuram', 'Palakkad', 'Pathanamthitta', 'Thiruvananthapuram', 'Thrissur', 'Wayanad'];
@@ -295,6 +296,10 @@ function App() {
     window.addEventListener('popstate', handler);
     return () => window.removeEventListener('popstate', handler);
   }, []);
+
+  useEffect(() => {
+    updateSeoMetadata(path);
+  }, [path]);
 
   useEffect(() => {
     let active = true;
