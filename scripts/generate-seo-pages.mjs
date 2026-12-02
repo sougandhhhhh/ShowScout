@@ -33,7 +33,7 @@ function replaceMeta(html, attribute, key, content) {
 }
 
 function navLinks() {
-  return [['/', 'Home'], ['/movies', 'Movies'], ['/theatres', 'Theatres'], ['/formats', 'Formats'], ['/cities', 'Cities'], ['/about', 'About'], ['/data-transparency', 'Data sources']]
+  return [['/', 'Home'], ['/movies', 'Movies'], ['/theatres', 'Theatres'], ['/formats', 'Formats'], ['/about', 'About'], ['/data-transparency', 'Data sources']]
     .map(([href, label]) => `<a href="${href}">${label}</a>`).join(' · ');
 }
 
@@ -156,7 +156,6 @@ for (const [route, data] of Object.entries(SEO_ROUTES)) {
   const seo = getSeoData(route);
   let body = route === '/' ? renderHomepage(nowShowingMovies, formats) : `<main class="seo-fallback"><p>ShowScout · Kerala cinema discovery</p><h1>${escapeHtml(seo.heading)}</h1><p>${escapeHtml(seo.intro)}</p><nav aria-label="Explore ShowScout">${navLinks()}</nav></main>`;
   if (route === '/movies' && movies.length) body = `<main class="seo-fallback"><p>ShowScout · Kerala movie catalogue</p><h1>${escapeHtml(seo.heading)}</h1><p>${escapeHtml(seo.intro)}</p>${renderMovieCards(movies)}<nav aria-label="Explore ShowScout">${navLinks()}</nav></main>`;
-  if (route === '/cities') body = `<main class="seo-fallback"><p>ShowScout · Kerala cinema discovery</p><h1>${escapeHtml(seo.heading)}</h1><p>${escapeHtml(seo.intro)}</p><ul>${PUBLIC_CITIES.map((city) => `<li><a href="/cities/${city.slug}">${city.name}</a></li>`).join('')}</ul><nav aria-label="Explore ShowScout">${navLinks()}</nav></main>`;
   if (route === '/formats') body = `<main class="seo-fallback"><p>ShowScout · Kerala cinema discovery</p><h1>${escapeHtml(seo.heading)}</h1><p>${escapeHtml(seo.intro)}</p><ul>${formats.map((format) => `<li><a href="/formats/${encodeURIComponent(format.key || slugify(format.name))}">${escapeHtml(format.name)}</a></li>`).join('')}</ul><nav aria-label="Explore ShowScout">${navLinks()}</nav></main>`;
   const schema = route === '/' ? {
     '@context': 'https://schema.org', '@graph': [
@@ -189,7 +188,7 @@ for (const entry of cityMovieListings) {
     return `<article><h2>${escapeHtml(theatre.name)}</h2>${venueAddress ? `<p>${escapeHtml(venueAddress)}</p>` : ''}<ul>${showMarkup}</ul></article>`;
   }).join('');
   const body = `<main class="seo-fallback"><p>ShowScout · ${escapeHtml(entry.city.name)}, Kerala</p><h1>${escapeHtml(seo.heading)}</h1><p>Published theatre and showtime information for ${escapeHtml(entry.movie.title)} in ${escapeHtml(entry.city.name)}. Listings below use source data; check their freshness before travelling.</p>${theatreMarkup}<nav aria-label="Explore ShowScout">${navLinks()}</nav></main>`;
-  const breadcrumb = { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` }, { '@type': 'ListItem', position: 2, name: 'Cities', item: `${SITE_URL}/cities` }, { '@type': 'ListItem', position: 3, name: entry.city.name, item: `${SITE_URL}/cities/${entry.city.slug}` }, { '@type': 'ListItem', position: 4, name: entry.movie.title, item: `${SITE_URL}${route}` }] };
+  const breadcrumb = { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` }, { '@type': 'ListItem', position: 2, name: entry.city.name, item: `${SITE_URL}/cities/${entry.city.slug}` }, { '@type': 'ListItem', position: 3, name: entry.movie.title, item: `${SITE_URL}${route}` }] };
   await writePage(route, seo, body, { '@context': 'https://schema.org', '@graph': [...eventSchemas, breadcrumb] });
 }
 
@@ -254,7 +253,7 @@ for (const movie of movies) {
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...new Set(sitemapRoutes)].map((route) => {
   const isDetail = route.startsWith('/movies/') || route.startsWith('/cities/');
   const isShowtime = route.startsWith('/shows/') || route.startsWith('/cities/') && route.includes('/movies/');
-  const priority = route === '/' ? '1.0' : isDetail ? '0.6' : ['/', '/movies', '/theatres', '/formats', '/cities'].includes(route) ? '0.8' : '0.6';
+  const priority = route === '/' ? '1.0' : isDetail ? '0.6' : ['/', '/movies', '/theatres', '/formats'].includes(route) ? '0.8' : '0.6';
   return `  <url><loc>${xmlEscape(`${SITE_URL}${route === '/' ? '/' : route}`)}</loc><lastmod>${contentUpdated}</lastmod><changefreq>${isShowtime ? 'daily' : 'weekly'}</changefreq><priority>${priority}</priority></url>`;
 }).join('\n')}\n</urlset>\n`;
 await writeFile(path.join(dist, 'sitemap.xml'), sitemap);

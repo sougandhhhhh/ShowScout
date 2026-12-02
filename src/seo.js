@@ -59,12 +59,6 @@ export const SEO_ROUTES = {
     heading: 'Compare cinema picture and sound formats',
     intro: 'Understand the picture and sound formats listed by Kerala theatres before choosing your next screening.',
   },
-  '/cities': {
-    title: 'Kerala Movie Listings by City and District | ShowScout',
-    description: 'Choose a Kerala city to explore movie catalogue details, theatre locations and published showtime information when available. Review source and freshness labels before planning a cinema visit.',
-    heading: 'Browse Kerala cinema by city',
-    intro: 'Choose a city to explore its movie catalogue, cinema theatres and available showtime information.',
-  },
   '/about': {
     title: 'About ShowScout | Kerala Cinema Discovery & Listings',
     description: 'Learn how ShowScout helps moviegoers explore Kerala cinema listings, compare screen formats and understand showtime data sources.',

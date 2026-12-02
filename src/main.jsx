@@ -9,7 +9,7 @@ import './logo.css';
 import './pwa.js';
 import { Logo } from './Logo.jsx';
 import { toggleTheme, useTheme } from './theme.js';
-import { createAlert, getCompare, getCities, getCityMovies, getCityMovieTheatres, getFormats, getMovies, getShow, getTheatres, importOperatorCsv, operatorLogin, operatorSignup, submitClaim } from './api.ts';
+import { createAlert, getCompare, getCityMovies, getCityMovieTheatres, getFormats, getMovies, getShow, getTheatres, importOperatorCsv, operatorLogin, operatorSignup, submitClaim } from './api.ts';
 import { minutesAgo, rupees } from '@showscout/shared';
 import { createDistrictTheatres, getDistrictMapCenter } from '@showscout/providers/demo';
 import { PUBLIC_CITIES, PUBLIC_FORMATS, updateSeoMetadata } from './seo.js';
@@ -26,7 +26,7 @@ function localLink(navigate, url) {
 }
 
 function SiteFooter({ navigate }) {
-  const links = [['/movies', 'Movies'], ['/theatres', 'Theatres'], ['/formats', 'Formats'], ['/cities', 'Cities'], ['/about', 'About'], ['/data-transparency', 'Data sources']];
+  const links = [['/movies', 'Movies'], ['/theatres', 'Theatres'], ['/formats', 'Formats'], ['/about', 'About'], ['/data-transparency', 'Data sources']];
   return (
     <footer>
       <Logo /><span>Kerala's showtimes, in one place.</span>
@@ -372,7 +372,6 @@ function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   function routePage(path) {
-    if (path === '/cities') return <CitiesPage navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />;
     const cityMatch = path.match(/^\/cities\/([^/]+)$/);
     if (cityMatch) return <CityMoviesPage navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} citySlug={cityMatch[1]} />;
     const theatreMatch = path.match(/^\/cities\/([^/]+)\/movies\/([^/]+)$/);
@@ -570,7 +569,6 @@ function App() {
           <a href="/movies" onClick={localLink(navigate, '/movies')}>Movies</a>
           <a href="/theatres" onClick={localLink(navigate, '/theatres')}>Theatres</a>
           <a href="/formats" onClick={localLink(navigate, '/formats')}>Formats</a>
-          <a href="/cities" onClick={localLink(navigate, '/cities')}>Cities</a>
           <a href="/about" onClick={localLink(navigate, '/about')}>About</a>
           <a href="/data-transparency" onClick={localLink(navigate, '/data-transparency')}>Data sources</a>
           <a href="/terms" onClick={localLink(navigate, '/terms')}>Terms</a>
@@ -1354,7 +1352,7 @@ function MovieDetailPage({ navigate, theme = 'light', mobileMenu, setMobileMenu,
           <h2>About {movie.title}</h2><p>{synopsis}</p>
           {movie.genres?.length > 0 && <p>Genres: {movie.genres.join(', ')}</p>}
           <p>Catalogue source: {movie.source || 'Not provided'}{movie.lastUpdatedAt ? ` · Updated ${movie.lastUpdatedAt}` : ''}. This catalogue record does not confirm a screening, ticket price or seat availability.</p>
-          <p><a href="/cities" onClick={localLink(navigate, '/cities')}>Browse cinema information by city</a></p>
+          <p><a href="/theatres" onClick={localLink(navigate, '/theatres')}>Browse cinema theatres in Kerala</a></p>
         </section>}
       </main>
       <SiteFooter navigate={navigate} />
@@ -1505,51 +1503,6 @@ function TheatreDetailPage({ navigate, theme = 'light', mobileMenu, setMobileMen
           <p>Source: {theatre.source}{theatre.lastUpdatedAt ? ` · Updated ${theatre.lastUpdatedAt}` : ''}.</p>
           <p>Schedules and ticket information appear when supplied by a source. Confirm the current details with the cinema.</p>
         </section>}
-      </main>
-      <SiteFooter navigate={navigate} />
-    </div>
-  );
-}
-
-function CitiesPage({ navigate, theme = 'light', mobileMenu, setMobileMenu }) {
-  const knownCities = PUBLIC_CITIES.map((city) => ({ id: `reg-${city.slug}`, name: city.name, slug: city.slug, state: 'Kerala', district: city.district, isActive: true }));
-  const [items, setItems] = useState(knownCities);
-  const [status, setStatus] = useState('loading');
-  useEffect(() => {
-    let active = true;
-    setStatus('loading');
-    getCities().then((response) => {
-      if (active) {
-        const extras = response.data.filter((item) => !knownCities.some((city) => city.slug === item.slug));
-        setItems([...knownCities, ...extras]);
-        setStatus('ready');
-      }
-    }).catch(() => {
-      if (active) setStatus('ready');
-    });
-    return () => { active = false; };
-  }, []);
-  return (
-    <div className={`app stitch-page cities-screen ${theme}`}>
-      <SiteHeader path="/cities" navigate={navigate} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
-      <main className="stitch-main">
-        <section className="stitch-shell"><div className="stitch-hero city-hero"><div className="stitch-hero-content">
-          <span className="stitch-kicker">Your cinema, your city</span>
-          <h1>Choose your <em>city.</em></h1>
-          <p>Start with a Kerala district to explore movies, nearby theatres, showtimes, and ticket prices.</p>
-        </div></div></section>
-        {status === 'loading' && <p className="directory-note">Loading cities…</p>}
-        <section className="stitch-section"><div className="stitch-section-heading"><div><h2>Browse Kerala</h2><p>Select a district to get started</p></div><span className="cities-count">{items.length} districts</span></div><div className="city-stitch-grid">
-          {items.map((item, index) => (
-            <a className="city-stitch-card" key={item.id} href={`/cities/${encodeURIComponent(item.slug)}`} onClick={localLink(navigate, `/cities/${encodeURIComponent(item.slug)}`)}>
-              <div className="city-card-index">{String(index + 1).padStart(2, '0')}</div>
-              <div className="city-card-mark" style={{ '--tile': [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum][index % 4] }}><MapPin size={21} />
-              </div>
-              <div><b>{item.name}</b><small>{item.district}, {item.state}</small></div><ArrowRight size={17} />
-            </a>
-          ))}
-        </div></section>
-        {status === 'ready' && !items.length && <p className="directory-note">No cities available yet.</p>}
       </main>
       <SiteFooter navigate={navigate} />
     </div>
@@ -1720,7 +1673,7 @@ function ShowDetailPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, 
   if (status === 'error' || !item) return (
     <div className={`app stitch-page show-detail-screen ${theme}`}>
       <SiteHeader path="/shows" navigate={navigate} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
-      <main className="stitch-main"><section className="stitch-shell"><div className="stitch-hero show-detail-hero"><div className="stitch-hero-content"><span className="stitch-kicker">ShowScout / show details</span><h1>Show not found.</h1><p>The showtime you requested is not available.</p><button className="primary-button" onClick={() => navigate('/cities')}>Choose a city <ArrowRight size={15} /></button></div></div></section></main>
+      <main className="stitch-main"><section className="stitch-shell"><div className="stitch-hero show-detail-hero"><div className="stitch-hero-content"><span className="stitch-kicker">ShowScout / show details</span><h1>Show not found.</h1><p>The showtime you requested is not available.</p><button className="primary-button" onClick={() => navigate('/theatres')}>Browse theatres <ArrowRight size={15} /></button></div></div></section></main>
       <SiteFooter navigate={navigate} />
     </div>
   );
@@ -1761,7 +1714,7 @@ function ShowDetailPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, 
             <span style={{ fontSize: 9 }}>Source: {data.source ?? 'Not provided'} · Updated {minutesAgo(data.lastUpdatedAt ?? '')} · Status: {data.status ?? '—'}</span>
           </div>
           </div>
-        <button className="primary-button" onClick={() => navigate('/cities')}>Choose another city <ArrowRight size={15} /></button>
+        <button className="primary-button" onClick={() => navigate('/theatres')}>Browse all theatres <ArrowRight size={15} /></button>
         </section>
       </main>
       <SiteFooter navigate={navigate} />
