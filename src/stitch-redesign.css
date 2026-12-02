@@ -236,7 +236,6 @@ footer { max-width: 1360px; padding-inline: 72px; }
 
 @media (max-width: 900px) {
   .topbar { height: 66px; padding-inline: 24px; }
-  .scout-pass-button { display: none; }
   .hero { min-height: 0; padding: 58px 32px 48px; }
   .section, .compare-section { padding: 48px 32px; }
   .compare-section { margin-inline: 18px; }
@@ -421,7 +420,6 @@ footer { max-width: 1360px; padding-inline: 72px; }
   .discover-main .stitch-status-bar { padding: 8px 20px; }
   .discover-main .hero { border-radius: 0 0 20px 20px; }
   .stitch-topbar { gap: 12px; }
-  .header-alert-button { display: none; }
   .movies-live-label { margin-left: 0; }
   .formats-overview { gap: 8px; }
   .formats-overview > span { font-size: 8px; padding: 7px 8px; }
