@@ -27,6 +27,13 @@ const TMDB_API = 'https://api.themoviedb.org/3';
 const TMDB_POSTER_BASE = 'https://image.tmdb.org/t/p/w500';
 const CACHE_TTL_MS = 24 * 3_600_000;
 const LOOKUP_CONCURRENCY = 5;
+const INDIAN_LANGS = new Set(['ml', 'hi', 'ta', 'te', 'kn']);
+
+const TITLE_SEARCH_ALIASES: Record<string, string[]> = {
+  aot: ['AOT', 'Aakasamlo Oka Tara'],
+  'mayan beyond the shadows': ['Mayan: Beyond the Shadows', 'Mayan - Chapter 1', 'Mayan'],
+  ramayana: ['Ramayana: Part 1', 'Ramayana'],
+};
 
 type CacheEntry = { value: TmdbMovieInfo | null; expiresAt: number };
 const cache = new Map<string, CacheEntry>();
@@ -56,22 +63,50 @@ async function tmdbGet(pathname: string, apiKey: string, fetcher: typeof fetch):
   return response.json();
 }
 
-async function lookup(title: string, apiKey: string, fetcher: typeof fetch): Promise<TmdbMovieInfo | null> {
+function candidateTitles(title: string): string[] {
   const wanted = normalizeTitle(title);
-  if (!wanted) return null;
+  if (!wanted) return [];
+  const aliases = TITLE_SEARCH_ALIASES[wanted];
+  if (aliases) return aliases;
+  const list = [title];
+  const colonIdx = title.indexOf(':');
+  if (colonIdx > 3) list.push(title.slice(0, colonIdx).trim());
+  return [...new Set(list)];
+}
 
-  const search = await tmdbGet(
-    `/search/movie?query=${encodeURIComponent(title)}&language=en-IN&include_adult=false`,
-    apiKey,
-    fetcher,
-  );
-  const results = (search.results ?? []) as Array<Record<string, any>>;
-  const matches = results.filter(
-    (row) => normalizeTitle(row.title) === wanted || normalizeTitle(row.original_title) === wanted,
-  );
+function scoreTmdbMatch(row: Record<string, any>): number {
+  const year = Number.parseInt(String(row.release_date ?? '').slice(0, 4), 10);
+  const currentYear = new Date().getUTCFullYear();
+  const recencyBonus = Number.isFinite(year) && year >= currentYear - 2 ? 1000 : Number.isFinite(year) && year >= currentYear - 5 ? 300 : 0;
+  const posterBonus = row.poster_path ? 200 : 0;
+  const langBonus = INDIAN_LANGS.has(String(row.original_language ?? '').toLowerCase()) ? 100 : 0;
+  return recencyBonus + posterBonus + langBonus + (Number(row.popularity) || 0);
+}
+
+async function lookup(title: string, apiKey: string, fetcher: typeof fetch): Promise<TmdbMovieInfo | null> {
+  const candidates = candidateTitles(title);
+  if (!candidates.length) return null;
+
+  let matches: Array<Record<string, any>> = [];
+  for (const queryTitle of candidates) {
+    const wanted = normalizeTitle(queryTitle);
+    const search = await tmdbGet(
+      `/search/movie?query=${encodeURIComponent(queryTitle)}&language=en-IN&include_adult=false`,
+      apiKey,
+      fetcher,
+    );
+    const results = (search.results ?? []) as Array<Record<string, any>>;
+    const exact = results.filter(
+      (row) => normalizeTitle(row.title) === wanted || normalizeTitle(row.original_title) === wanted,
+    );
+    if (exact.length) {
+      matches = exact;
+      break;
+    }
+  }
   if (!matches.length) return null;
 
-  const best = matches.sort((left, right) => (right.popularity ?? 0) - (left.popularity ?? 0))[0];
+  const best = matches.sort((left, right) => scoreTmdbMatch(right) - scoreTmdbMatch(left))[0];
   const film = await tmdbGet(`/movie/${best.id}?language=en-IN`, apiKey, fetcher);
 
   return {

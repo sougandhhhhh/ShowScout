@@ -12363,6 +12363,12 @@ var TMDB_API = "https://api.themoviedb.org/3";
 var TMDB_POSTER_BASE = "https://image.tmdb.org/t/p/w500";
 var CACHE_TTL_MS = 24 * 36e5;
 var LOOKUP_CONCURRENCY = 5;
+var INDIAN_LANGS = /* @__PURE__ */ new Set(["ml", "hi", "ta", "te", "kn"]);
+var TITLE_SEARCH_ALIASES = {
+  aot: ["AOT", "Aakasamlo Oka Tara"],
+  "mayan beyond the shadows": ["Mayan: Beyond the Shadows", "Mayan - Chapter 1", "Mayan"],
+  ramayana: ["Ramayana: Part 1", "Ramayana"]
+};
 var cache = /* @__PURE__ */ new Map();
 var inFlight = /* @__PURE__ */ new Map();
 function normalizeTitle(value) {
@@ -12380,20 +12386,46 @@ async function tmdbGet(pathname, apiKey, fetcher) {
   if (!response.ok) throw new Error(`TMDB ${response.status}`);
   return response.json();
 }
-async function lookup(title, apiKey, fetcher) {
+function candidateTitles(title) {
   const wanted = normalizeTitle(title);
-  if (!wanted) return null;
-  const search = await tmdbGet(
-    `/search/movie?query=${encodeURIComponent(title)}&language=en-IN&include_adult=false`,
-    apiKey,
-    fetcher
-  );
-  const results = search.results ?? [];
-  const matches = results.filter(
-    (row) => normalizeTitle(row.title) === wanted || normalizeTitle(row.original_title) === wanted
-  );
+  if (!wanted) return [];
+  const aliases = TITLE_SEARCH_ALIASES[wanted];
+  if (aliases) return aliases;
+  const list = [title];
+  const colonIdx = title.indexOf(":");
+  if (colonIdx > 3) list.push(title.slice(0, colonIdx).trim());
+  return [...new Set(list)];
+}
+function scoreTmdbMatch(row) {
+  const year = Number.parseInt(String(row.release_date ?? "").slice(0, 4), 10);
+  const currentYear = (/* @__PURE__ */ new Date()).getUTCFullYear();
+  const recencyBonus = Number.isFinite(year) && year >= currentYear - 2 ? 1e3 : Number.isFinite(year) && year >= currentYear - 5 ? 300 : 0;
+  const posterBonus = row.poster_path ? 200 : 0;
+  const langBonus = INDIAN_LANGS.has(String(row.original_language ?? "").toLowerCase()) ? 100 : 0;
+  return recencyBonus + posterBonus + langBonus + (Number(row.popularity) || 0);
+}
+async function lookup(title, apiKey, fetcher) {
+  const candidates = candidateTitles(title);
+  if (!candidates.length) return null;
+  let matches = [];
+  for (const queryTitle of candidates) {
+    const wanted = normalizeTitle(queryTitle);
+    const search = await tmdbGet(
+      `/search/movie?query=${encodeURIComponent(queryTitle)}&language=en-IN&include_adult=false`,
+      apiKey,
+      fetcher
+    );
+    const results = search.results ?? [];
+    const exact = results.filter(
+      (row) => normalizeTitle(row.title) === wanted || normalizeTitle(row.original_title) === wanted
+    );
+    if (exact.length) {
+      matches = exact;
+      break;
+    }
+  }
   if (!matches.length) return null;
-  const best = matches.sort((left, right) => (right.popularity ?? 0) - (left.popularity ?? 0))[0];
+  const best = matches.sort((left, right) => scoreTmdbMatch(right) - scoreTmdbMatch(left))[0];
   const film = await tmdbGet(`/movie/${best.id}?language=en-IN`, apiKey, fetcher);
   return {
     tmdbId: best.id,

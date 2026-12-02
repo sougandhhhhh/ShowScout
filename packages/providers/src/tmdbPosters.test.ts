@@ -45,7 +45,7 @@ describe('enrichMoviesWithTmdb', () => {
     const fetcher = fakeTmdb([
       { id: 7, title: 'Something Else Entirely', original_title: 'Something Else Entirely', poster_path: '/wrong.jpg', popularity: 90 },
     ]);
-    const [enriched] = await enrichMoviesWithTmdb([movie({ title: 'AOT', id: 'dist-mov-aot' })], 'test-key', fetcher);
+    const [enriched] = await enrichMoviesWithTmdb([movie({ title: 'Unknown Film XYZ', id: 'dist-mov-unknown' })], 'test-key', fetcher);
     expect(enriched.posterUrl).toBeUndefined();
     expect(enriched.synopsis).toBe('');
   });
@@ -55,5 +55,28 @@ describe('enrichMoviesWithTmdb', () => {
     const [enriched] = await enrichMoviesWithTmdb([movie({ id: 'dist-mov-nokey' })], '', fetcher as unknown as typeof fetch);
     expect(fetcher).not.toHaveBeenCalled();
     expect(enriched.posterUrl).toBeUndefined();
+  });
+
+  it('prefers recent Indian release over older movie with same title (Ramayana)', async () => {
+    const fetcher = fakeTmdb([
+      { id: 1976, title: 'Ramayana', original_title: 'Ramayana', poster_path: '/old-1976.jpg', popularity: 80, release_date: '1976-06-06', original_language: 'hi' },
+      { id: 2026, title: 'Ramayana', original_title: 'Ramayana', poster_path: '/new-2026.jpg', popularity: 25, release_date: '2026-11-05', original_language: 'hi' },
+    ]);
+    const [enriched] = await enrichMoviesWithTmdb([movie({ id: 'dist-mov-ramayana', title: 'Ramayana' })], 'test-key', fetcher);
+    expect(enriched.posterUrl).toBe('https://image.tmdb.org/t/p/w500/new-2026.jpg');
+  });
+
+  it('resolves AOT via Aakasamlo Oka Tara alias', async () => {
+    const fetcher = vi.fn(async (input: URL | string) => {
+      const url = String(input);
+      const body = url.includes('Aakasamlo')
+        ? { results: [{ id: 501, title: 'Aakasamlo Oka Tara', original_title: 'Aakasamlo Oka Tara', poster_path: '/aot.jpg', popularity: 30, release_date: '2026-11-20', original_language: 'te' }] }
+        : url.includes('/search/movie')
+          ? { results: [] }
+          : { overview: 'Sci-fi drama.', genres: [{ name: 'Drama' }], runtime: 135, release_date: '2026-11-20', vote_average: 7.4, vote_count: 50 };
+      return { ok: true, json: async () => body } as unknown as Response;
+    }) as unknown as typeof fetch;
+    const [enriched] = await enrichMoviesWithTmdb([movie({ id: 'dist-mov-aot-alias', title: 'AOT' })], 'test-key', fetcher);
+    expect(enriched.posterUrl).toBe('https://image.tmdb.org/t/p/w500/aot.jpg');
   });
 });
