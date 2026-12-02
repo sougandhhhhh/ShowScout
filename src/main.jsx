@@ -234,7 +234,6 @@ function SiteHeader({ path, navigate, city, onCityChange, resolved, mobileMenu, 
           <button className={path === '/movies' ? 'nav-active' : ''} onClick={() => navigate('/movies')}>Movies</button>
           <button className={path === '/theatres' ? 'nav-active' : ''} onClick={() => navigate('/theatres')}>Theatres</button>
           <button className={path === '/formats' ? 'nav-active' : ''} onClick={() => navigate('/formats')}>Formats</button>
-          <button className={path === '/portal' || path === '/for-theatres' ? 'nav-active' : ''} onClick={() => navigate('/portal')}>Portal</button>
         </nav>
         <div className="header-actions">
           {onCityChange && <CitySelector city={city} onChange={onCityChange} />}
@@ -251,7 +250,6 @@ function SiteHeader({ path, navigate, city, onCityChange, resolved, mobileMenu, 
         <button className={path === '/movies' ? 'active' : ''} onClick={() => navigate('/movies')}><Film size={18} /><span>Movies</span></button>
         <button className={path === '/theatres' ? 'active' : ''} onClick={() => navigate('/theatres')}><MapPin size={18} /><span>Theatres</span></button>
         <button className={path === '/formats' ? 'active' : ''} onClick={() => navigate('/formats')}><Sparkles size={18} /><span>Formats</span></button>
-        <button className={path === '/alerts' ? 'active' : ''} onClick={() => navigate('/alerts')}><Bell size={18} /><span>Alerts</span></button>
       </nav>
     </>
   );
