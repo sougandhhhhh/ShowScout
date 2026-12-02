@@ -239,13 +239,13 @@ function CitySelector({ city, onChange }) {
   return (
     <div className="city-selector" ref={selectorRef}>
       <button className="text-control" onClick={() => setOpen((value) => !value)} aria-haspopup="listbox" aria-expanded={open}>
-        {city === 'Ernakulam' ? 'Ernakulam (Kochi)' : city} <ChevronDown size={14} />
+        {city} <ChevronDown size={14} />
       </button>
       {open && (
         <div className="city-menu" role="listbox" aria-label="Choose a Kerala district">
           {districts.map((district) => (
             <button key={district} role="option" aria-selected={city === district} onClick={() => { onChange(district); setOpen(false); }}>
-              {district === 'Ernakulam' ? 'Ernakulam (Kochi)' : district}
+              {district}
               {city === district && <Check size={14} />}
             </button>
           ))}
@@ -440,7 +440,7 @@ function App() {
     return page ?? <NotFoundPage navigate={navigate} />;
   }
 
-  const cityDisplay = city === 'Ernakulam' ? 'Ernakulam (Kochi)' : city;
+  const cityDisplay = city;
 
   return (
     <div className="app stitch-page discover-screen">
@@ -448,7 +448,7 @@ function App() {
       <main className="stitch-main discover-main">
         <div className="region-status stitch-status-bar" role="status">
           <div className="region-status-row">
-            <span>{city === 'Ernakulam' ? 'Showing comparison data for Ernakulam (Kochi).' : `Showing OpenStreetMap cinema directory for ${city}. Live showtimes appear when operators publish feeds.`}</span>
+            <span>{city === 'Ernakulam' ? 'Showing comparison data for Ernakulam.' : `Showing OpenStreetMap cinema directory for ${city}. Live showtimes appear when operators publish feeds.`}</span>
             <span className="mobile-city-inline"><CitySelector city={city} onChange={(nextCity) => { setCity(nextCity); notify(`${nextCity} selected`); }} /></span>
           </div>
         </div>
@@ -991,7 +991,7 @@ const LEGAL_SECTIONS = {
       },
       {
         heading: 'Built for Every District in Kerala',
-        body: 'From Kochi (Ernakulam) and Thiruvananthapuram to Kozhikode, Thrissur, Kollam, Kottayam, Alappuzha, Kannur, Palakkad, Malappuram, Kasaragod, Idukki, Pathanamthitta, and Wayanad, ShowScout combines curated local venue data with OpenStreetMap cinema directories and interactive maps.',
+        body: 'From Ernakulam and Thiruvananthapuram to Kozhikode, Thrissur, Kollam, Kottayam, Alappuzha, Kannur, Palakkad, Malappuram, Kasaragod, Idukki, Pathanamthitta, and Wayanad, ShowScout combines curated local venue data with OpenStreetMap cinema directories and interactive maps.',
       },
       {
         heading: 'Picture & Sound Transparency',
@@ -1439,7 +1439,7 @@ function TheatresPage({ navigate, theme = 'light', city = 'Ernakulam', onCityCha
           <div className="theatre-dir-controls stitch-theatre-controls">
           <label className="directory-select">District
             <select value={selectedCity} onChange={(event) => { const next = event.target.value; setSelectedCity(next); onCityChange?.(next); }}>
-              {districts.map((district) => <option key={district} value={district}>{district === 'Ernakulam' ? 'Ernakulam (Kochi)' : district}</option>)}
+              {districts.map((district) => <option key={district} value={district}>{district}</option>)}
             </select>
           </label>
           <label className="theatre-dir-search stitch-search">

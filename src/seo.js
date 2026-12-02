@@ -5,7 +5,7 @@ export const SITE_URL = (environment.VITE_SITE_URL || nodeEnvironment.VITE_SITE_
 export const GOOGLE_SITE_VERIFICATION = environment.VITE_GOOGLE_SITE_VERIFICATION || nodeEnvironment.VITE_GOOGLE_SITE_VERIFICATION || '';
 
 export const PUBLIC_CITIES = [
-  { name: 'Kochi', slug: 'kochi', district: 'Ernakulam' },
+  { name: 'Ernakulam', slug: 'ernakulam', district: 'Ernakulam' },
   { name: 'Thiruvananthapuram', slug: 'thiruvananthapuram', district: 'Thiruvananthapuram' },
   { name: 'Kozhikode', slug: 'kozhikode', district: 'Kozhikode' },
   { name: 'Thrissur', slug: 'thrissur', district: 'Thrissur' },
