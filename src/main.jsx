@@ -237,9 +237,7 @@ function SiteHeader({ path, navigate, city, onCityChange, resolved, mobileMenu, 
         </nav>
         <div className="header-actions">
           {onCityChange && <CitySelector city={city} onChange={onCityChange} />}
-          <button className="header-alert-button" aria-label="Open alerts" onClick={() => navigate('/alerts')}><Bell size={18} /><i /></button>
           <ThemeControl resolved={resolved} />
-          <button className="scout-pass-button" onClick={() => navigate('/portal')}>Scout Pass <ArrowRight size={14} /></button>
           <button className="menu-button" onClick={() => setMobileMenu(!mobileMenu)} aria-label="Toggle navigation menu" aria-expanded={mobileMenu}>
             {mobileMenu ? <X size={20} /> : <Menu size={20} />}
           </button>
