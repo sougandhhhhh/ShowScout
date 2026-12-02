@@ -2,6 +2,8 @@
   "framework": "vite",
   "buildCommand": "npm run build:api:function && npm run build",
   "outputDirectory": "dist",
+  "cleanUrls": true,
+  "trailingSlash": false,
   "headers": [
     {
       "source": "/(.*)",
@@ -14,6 +16,6 @@
     }
   ],
   "rewrites": [
-    { "source": "/((?!api(?:/|$)).*)", "destination": "/index.html" }
+    { "source": "/((?!api(?:/|$)).*)", "destination": "/" }
   ]
 }

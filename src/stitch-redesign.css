@@ -95,6 +95,10 @@ body { background: var(--bg); }
 .stitch-topbar { gap: clamp(18px, 3vw, 40px); }
 .stitch-brand { flex-direction: column; align-items: flex-start; gap: 2px; }
 .stitch-nav { flex: 0 1 auto; }
+.seo-fallback { min-height: 100vh; padding: clamp(32px, 8vw, 112px); background: var(--bg); color: var(--text); }
+.seo-fallback h1 { max-width: 900px; margin: 20px 0; font: 700 clamp(36px, 7vw, 72px)/1.05 'Space Grotesk', sans-serif; letter-spacing: -.05em; }
+.seo-fallback p { max-width: 680px; color: var(--text-muted); font-size: 16px; line-height: 1.7; }
+.seo-fallback nav { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-top: 28px; }
 .header-alert-button { position: relative; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: var(--surface); color: var(--text-muted); }
 .header-alert-button i { position: absolute; top: 9px; right: 10px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
 .scout-pass-button { min-height: 38px; padding: 0 14px; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; background: var(--accent); color: white; font: 700 10px 'DM Mono', monospace; letter-spacing: .08em; text-transform: uppercase; }
