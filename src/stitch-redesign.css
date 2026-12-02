@@ -95,9 +95,6 @@ body { background: var(--bg); }
 .stitch-topbar { gap: clamp(18px, 3vw, 40px); }
 .stitch-brand { flex-direction: column; align-items: flex-start; gap: 2px; }
 .stitch-nav { flex: 0 1 auto; }
-.header-alert-button { position: relative; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: var(--surface); color: var(--text-muted); }
-.header-alert-button i { position: absolute; top: 9px; right: 10px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
-.scout-pass-button { min-height: 38px; padding: 0 14px; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; background: var(--accent); color: white; font: 700 10px 'DM Mono', monospace; letter-spacing: .08em; text-transform: uppercase; }
 .topbar nav button { border-radius: 999px; padding: 10px 14px; transition: color .18s, background .18s; }
 .topbar nav button:hover, .topbar nav button.nav-active { background: var(--accent-soft); color: var(--accent-text); }
 .header-actions { gap: 12px; }
@@ -222,7 +219,6 @@ footer { max-width: 1360px; padding-inline: 72px; }
 
 @media (max-width: 900px) {
   .topbar { height: 66px; padding-inline: 24px; }
-  .scout-pass-button { display: none; }
   .hero { min-height: 0; padding: 58px 32px 48px; }
   .section, .compare-section { padding: 48px 32px; }
   .compare-section { margin-inline: 18px; }
@@ -407,7 +403,6 @@ footer { max-width: 1360px; padding-inline: 72px; }
   .discover-main .stitch-status-bar { padding: 8px 20px; }
   .discover-main .hero { border-radius: 0 0 20px 20px; }
   .stitch-topbar { gap: 12px; }
-  .header-alert-button { display: none; }
   .movies-live-label { margin-left: 0; }
   .formats-overview { gap: 8px; }
   .formats-overview > span { font-size: 8px; padding: 7px 8px; }

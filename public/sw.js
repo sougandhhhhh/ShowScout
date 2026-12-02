@@ -1,4 +1,4 @@
-const CACHE = 'showscout-shell-v3';
+const CACHE = 'showscout-shell-v4';
 const SHELL = ['/', '/offline.html', '/manifest.webmanifest', '/showscout-mark.png', '/theme-init.js'];
 
 self.addEventListener('install', (event) => {
