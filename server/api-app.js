@@ -12367,7 +12367,7 @@ var INDIAN_LANGS = /* @__PURE__ */ new Set(["ml", "hi", "ta", "te", "kn"]);
 var TITLE_SEARCH_ALIASES = {
   aot: ["AOT", "Aakasamlo Oka Tara"],
   "mayan beyond the shadows": ["Mayan: Beyond the Shadows", "Mayan - Chapter 1", "Mayan"],
-  ramayana: ["Ramayana: Part 1", "Ramayana"]
+  ramayana: ["Ramayana: Part 1", "Ramayana: Part I", "Ramayana: Part One", "Ramayana"]
 };
 var cache = /* @__PURE__ */ new Map();
 var inFlight = /* @__PURE__ */ new Map();
@@ -12407,6 +12407,7 @@ function scoreTmdbMatch(row) {
 async function lookup(title, apiKey, fetcher) {
   const candidates = candidateTitles(title);
   if (!candidates.length) return null;
+  const currentYear = (/* @__PURE__ */ new Date()).getUTCFullYear();
   let matches = [];
   for (const queryTitle of candidates) {
     const wanted = normalizeTitle(queryTitle);
@@ -12419,13 +12420,30 @@ async function lookup(title, apiKey, fetcher) {
     const exact = results.filter(
       (row) => normalizeTitle(row.title) === wanted || normalizeTitle(row.original_title) === wanted
     );
+    const hasRecent = exact.some((row) => Number.parseInt(String(row.release_date ?? "").slice(0, 4), 10) >= currentYear - 2);
+    if (!hasRecent) {
+      const recentSearch = await tmdbGet(
+        `/search/movie?query=${encodeURIComponent(queryTitle)}&primary_release_year=${currentYear}&language=en-IN&include_adult=false`,
+        apiKey,
+        fetcher
+      ).catch(() => ({ results: [] }));
+      const recentExact = (recentSearch.results ?? []).filter(
+        (row) => normalizeTitle(row.title) === wanted || normalizeTitle(row.original_title) === wanted
+      );
+      if (recentExact.length) exact.push(...recentExact);
+    }
     if (exact.length) {
       matches = exact;
       break;
     }
   }
   if (!matches.length) return null;
-  const best = matches.sort((left, right) => scoreTmdbMatch(right) - scoreTmdbMatch(left))[0];
+  const recentMatches = matches.filter((row) => {
+    const year = Number.parseInt(String(row.release_date ?? "").slice(0, 4), 10);
+    return !Number.isFinite(year) || year >= currentYear - 10;
+  });
+  if (!recentMatches.length) return null;
+  const best = recentMatches.sort((left, right) => scoreTmdbMatch(right) - scoreTmdbMatch(left))[0];
   const film = await tmdbGet(`/movie/${best.id}?language=en-IN`, apiKey, fetcher);
   return {
     tmdbId: best.id,
