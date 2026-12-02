@@ -107,10 +107,20 @@ async function lookup(title: string, apiKey: string, fetcher: typeof fetch): Pro
         apiKey,
         fetcher,
       ).catch(() => ({ results: [] }));
-      const recentExact = ((recentSearch.results ?? []) as Array<Record<string, any>>).filter(
+      const recentResults = (recentSearch.results ?? []) as Array<Record<string, any>>;
+      const recentExact = recentResults.filter(
         (row) => normalizeTitle(row.title) === wanted || normalizeTitle(row.original_title) === wanted,
       );
-      if (recentExact.length) exact.push(...recentExact);
+      if (recentExact.length) {
+        exact.push(...recentExact);
+      } else {
+        const recentIndianPrefix = recentResults.filter(
+          (row) =>
+            INDIAN_LANGS.has(String(row.original_language ?? '').toLowerCase()) &&
+            (normalizeTitle(row.title).startsWith(`${wanted} `) || normalizeTitle(row.original_title).startsWith(`${wanted} `)),
+        );
+        if (recentIndianPrefix.length) exact.push(...recentIndianPrefix);
+      }
     }
     if (exact.length) {
       matches = exact;
