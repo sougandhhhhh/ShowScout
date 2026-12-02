@@ -399,7 +399,6 @@ function App() {
   }
 
   const cityDisplay = city === 'Ernakulam' ? 'Ernakulam (Kochi)' : city;
-  const qualityBadge = dataState.status === 'offline' ? 'DEMO DATA · OFFLINE FALLBACK' : dataState.quality === 'operator_reported' ? 'OPERATOR REPORTED + DEMO' : dataState.quality === 'directory' ? 'OPENSTREETMAP DIRECTORY' : 'DEMO DATA';
 
   return (
     <div className="app">
@@ -413,7 +412,6 @@ function App() {
         </div>
         <section className="hero">
           <div className="hero-copy">
-            <div className="eyebrow"><span className="eyebrow-dot" /> {qualityBadge}</div>
             <h1>Find the<br /><em>right screen.</em></h1>
             <p>One movie. Every theatre. Every price. Compare your options and make movie night count.</p>
             <form className="search-form" onSubmit={(event) => {
@@ -434,7 +432,6 @@ function App() {
             </form>
             <div className="hero-actions">
               <button onClick={() => { setSort('Lowest price'); setAvailableOnly(true); document.querySelector('.compare-section')?.scrollIntoView({ behavior: 'smooth' }); notify('Sorted by cheapest seats available'); }}><Zap size={14} /> Cheapest tonight</button>
-              <button onClick={() => navigate('/alerts')}><Bell size={14} /> Get an alert</button>
             </div>
           </div>
           <div className="hero-visual">
@@ -534,11 +531,6 @@ function App() {
             </div>
           )}
 
-          <div className="transparency-bar">
-            <Info size={16} />
-            <span>Every result carries its source and freshness. Demo inventory is clearly marked.</span>
-            <button onClick={() => navigate('/data-transparency')}>How it works <ArrowRight size={14} /></button>
-          </div>
         </section>
       </main>
       <footer>
