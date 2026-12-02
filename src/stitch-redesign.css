@@ -99,11 +99,21 @@ body { background: var(--bg); }
 .seo-fallback h1 { max-width: 900px; margin: 20px 0; font: 700 clamp(36px, 7vw, 72px)/1.05 'Space Grotesk', sans-serif; letter-spacing: -.05em; }
 .seo-fallback p { max-width: 680px; color: var(--text-muted); font-size: 16px; line-height: 1.7; }
 .seo-fallback nav { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-top: 28px; }
-.header-alert-button { position: relative; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: var(--surface); color: var(--text-muted); }
-.header-alert-button i { position: absolute; top: 9px; right: 10px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
-.scout-pass-button { min-height: 38px; padding: 0 14px; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; background: var(--accent); color: white; font: 700 10px 'DM Mono', monospace; letter-spacing: .08em; text-transform: uppercase; }
 .topbar nav button { border-radius: 999px; padding: 10px 14px; transition: color .18s, background .18s; }
 .topbar nav button:hover, .topbar nav button.nav-active { background: var(--accent-soft); color: var(--accent-text); }
+.topbar nav a { border-radius: 999px; padding: 10px 14px; font-size: 13px; color: var(--text-muted); text-decoration: none; transition: color .18s, background .18s; }
+.topbar nav a:hover, .topbar nav a.nav-active { background: var(--accent-soft); color: var(--accent-text); }
+.mobile-bottom-nav a { color: var(--text-muted); text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10px; font-weight: 600; padding: 6px 2px; border-radius: 10px; min-height: 48px; }
+.mobile-bottom-nav a.active { color: var(--accent-text); background: var(--accent-soft); }
+.stitch-page footer nav { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-left: auto; }
+.stitch-page footer nav a { color: var(--text-muted); text-decoration: none; }
+.stitch-page footer nav a:hover { color: var(--accent-text); }
+.stitch-page footer > div a { color: var(--text-muted); text-decoration: none; padding: 8px; }
+.stitch-movie-card { display: block; color: var(--text); text-decoration: none; }
+.city-stitch-card { text-decoration: none; }
+.stitch-format-card { color: var(--text); text-decoration: none; }
+.stitch-venue-body h3 a { color: inherit; text-decoration: none; }
+.show-chip { color: inherit; text-decoration: none; }
 .header-actions { gap: 12px; }
 .region-status { max-width: 1360px; margin-inline: auto; }
 .hero { max-width: 1360px; min-height: 490px; padding: 76px 72px 66px; }

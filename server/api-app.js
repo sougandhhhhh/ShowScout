@@ -11,7 +11,7 @@ var ShowStatus = z.enum(["scheduled", "selling", "fast_filling", "sold_out", "ca
 var RegionSchema = z.object({ id: z.string(), state: z.string(), district: z.string(), city: z.string(), slug: z.string(), lat: z.number(), lng: z.number(), isActive: z.boolean() });
 var MovieSchema = z.object({ id: z.string(), title: z.string(), slug: z.string(), synopsis: z.string(), runtimeMinutes: z.number().int().positive().nullable().optional(), certification: z.enum(["U", "UA", "A"]), languages: z.array(z.string()), genres: z.array(z.string()), posterUrl: z.string().optional(), releaseDate: z.string().optional(), popularity: z.number().nonnegative().optional(), voteAverage: z.number().min(0).max(10).optional(), voteCount: z.number().int().nonnegative().optional(), status: z.enum(["now_showing", "upcoming", "ended"]), dataQuality: DataQuality, source: z.string(), lastUpdatedAt: z.string() });
 var ShowSchema = z.object({ id: z.string(), movieId: z.string(), theatreId: z.string(), startsAt: z.string(), format: z.string(), soundSystem: z.string().optional(), language: z.string(), status: ShowStatus, priceFromPaise: z.number().int().nonnegative(), availableSeats: z.number().int().nonnegative().nullable(), source: z.string(), lastUpdatedAt: z.string(), dataQuality: DataQuality });
-var TheatreSchema = z.object({ id: z.string(), name: z.string(), slug: z.string(), address: z.string(), regionId: z.string(), lat: z.number(), lng: z.number(), rating: z.number().min(0).max(5), imageUrl: z.string().optional(), formats: z.array(z.string()), soundSystems: z.array(z.string()).optional(), facilities: z.array(z.string()), verified: z.boolean(), dataQuality: DataQuality, source: z.string(), lastUpdatedAt: z.string(), shows: z.array(ShowSchema) });
+var TheatreSchema = z.object({ id: z.string(), name: z.string(), slug: z.string(), address: z.string(), regionId: z.string(), lat: z.number(), lng: z.number(), mapLocationVerified: z.boolean().optional(), rating: z.number().min(0).max(5), imageUrl: z.string().optional(), formats: z.array(z.string()), soundSystems: z.array(z.string()).optional(), facilities: z.array(z.string()), verified: z.boolean(), dataQuality: DataQuality, source: z.string(), lastUpdatedAt: z.string(), shows: z.array(ShowSchema) });
 var CompareQuerySchema = z.object({ movie: z.string().default("rekhachithram"), region: z.string().default("kochi"), date: z.string().optional(), sort: z.enum(["best_value", "lowest_price", "nearest", "earliest", "most_available"]).default("best_value"), language: z.string().optional(), format: z.string().optional(), sound: z.string().optional(), maxPrice: z.coerce.number().optional(), lat: z.coerce.number().optional(), lng: z.coerce.number().optional() });
 var OperatorShowInputSchema = z.object({ movieId: z.string(), startsAt: z.string().datetime(), format: z.string().min(1), language: z.string().min(1), priceFromPaise: z.number().int().nonnegative(), availableSeats: z.number().int().nonnegative().nullable().default(null) });
 var OperatorFeedSchema = z.object({ shows: z.array(OperatorShowInputSchema).min(1).max(500) });
@@ -217,6 +217,26 @@ import { Hono as Hono2 } from "hono";
 
 // packages/providers/src/demo.ts
 var demoRegion = { id: "reg-kochi", state: "Kerala", district: "Ernakulam", city: "Kochi", slug: "kochi", lat: 9.9312, lng: 76.2673, isActive: true };
+var districtMapCenters = {
+  alappuzha: [9.4981, 76.3388],
+  ernakulam: [9.9816, 76.2999],
+  idukki: [9.9189, 77.1025],
+  kannur: [11.8745, 75.3704],
+  kasaragod: [12.4996, 74.9869],
+  kollam: [8.8932, 76.6141],
+  kottayam: [9.5916, 76.5222],
+  kozhikode: [11.2588, 75.7804],
+  malappuram: [11.051, 76.0711],
+  palakkad: [10.7867, 76.6548],
+  pathanamthitta: [9.2648, 76.787],
+  thiruvananthapuram: [8.5241, 76.9366],
+  thrissur: [10.5276, 76.2144],
+  wayanad: [11.6854, 76.132]
+};
+function getDistrictMapCenter(value) {
+  const key = (value ?? "").trim().toLowerCase().replaceAll(" ", "-");
+  return districtMapCenters[key === "kochi" ? "ernakulam" : key] ?? [demoRegion.lat, demoRegion.lng];
+}
 var demoMovies = [
   MovieSchema.parse({ id: "mov-rekhachithram", title: "Rekhachithram", slug: "rekhachithram", synopsis: "A mystery unfolds through a forgotten reel and the stories hidden inside it.", runtimeMinutes: 138, certification: "UA", languages: ["Malayalam"], genres: ["Drama", "Mystery"], posterUrl: "/posters/rekhachithram.jpg", popularity: 94, voteAverage: 8.1, status: "now_showing", dataQuality: "demo", source: "demo", lastUpdatedAt: (/* @__PURE__ */ new Date()).toISOString() }),
   MovieSchema.parse({ id: "mov-bhoothaddam", title: "Bhoothaddam Bhaskar Narayana", slug: "bhoothaddam-bhaskar-narayana", synopsis: "A sharp-eyed investigator follows a trail that no one else can see.", runtimeMinutes: 122, certification: "UA", languages: ["Malayalam"], genres: ["Mystery", "Thriller"], posterUrl: "/posters/bhoothaddam.jpg", popularity: 87, voteAverage: 7.8, status: "now_showing", dataQuality: "demo", source: "demo", lastUpdatedAt: (/* @__PURE__ */ new Date()).toISOString() }),
@@ -314,8 +334,9 @@ function buildTheatresForSpecs(specs, region) {
     slug: spec.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
     address: spec.area,
     regionId: region.id,
-    lat: spec.lat ?? region.lat + (index - 1) * 6e-3,
-    lng: spec.lng ?? region.lng + (index - 1) * 5e-3,
+    lat: spec.lat ?? region.lat,
+    lng: spec.lng ?? region.lng,
+    mapLocationVerified: spec.lat != null && spec.lng != null,
     rating: 4.1 + index % 5 / 10,
     imageUrl: spec.imageUrl,
     formats: spec.formats,
@@ -366,6 +387,7 @@ function createDemoTheatres() {
     regionId: demoRegion.id,
     lat: spec.lat ?? demoRegion.lat + index * 6e-3,
     lng: spec.lng ?? demoRegion.lng + index * 5e-3,
+    mapLocationVerified: spec.lat != null && spec.lng != null,
     rating: 4.1 + index % 5 / 10,
     imageUrl: spec.imageUrl,
     formats: spec.formats,
@@ -535,7 +557,8 @@ catalog.get("/cities/:slug/movies/:movieSlug/theatres", async (c) => {
     }
   }
   const districtSlug = slug === "kochi" ? "ernakulam" : slug;
-  const theatres = createDistrictTheatres({ id: `reg-${districtSlug}`, state: "Kerala", district: slug, city: slug, slug: districtSlug, lat: 9.9312, lng: 76.2673, isActive: true });
+  const [lat, lng] = getDistrictMapCenter(districtSlug);
+  const theatres = createDistrictTheatres({ id: `reg-${districtSlug}`, state: "Kerala", district: slug, city: slug, slug: districtSlug, lat, lng, isActive: true });
   const movie = demoMovies.find((m) => m.slug === movieSlug);
   if (!movie) {
     return c.json({ error: { code: "NOT_FOUND", message: "Movie not found" } }, 404);
@@ -617,7 +640,8 @@ async function fetchOsmCinemas(region, fetcher = fetch) {
   return (payload.elements ?? []).flatMap((element) => {
     const tags = element.tags;
     if (!tags?.name) return [];
-    const parsed = TheatreSchema.safeParse({ id: `osm-${element.id}`, name: tags.name, slug: tags.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"), address: tags["addr:street"] ?? tags["addr:city"] ?? "Address not provided", regionId: region.id, lat: element.lat ?? element.center?.lat ?? region.lat, lng: element.lon ?? element.center?.lon ?? region.lng, rating: 0, formats: [], facilities: [], verified: false, dataQuality: "directory", source: "openstreetmap", lastUpdatedAt: (/* @__PURE__ */ new Date()).toISOString(), shows: [] });
+    const hasCoordinates = Number.isFinite(element.lat) && Number.isFinite(element.lon) || Number.isFinite(element.center?.lat) && Number.isFinite(element.center?.lon);
+    const parsed = TheatreSchema.safeParse({ id: `osm-${element.id}`, name: tags.name, slug: tags.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"), address: tags["addr:street"] ?? tags["addr:city"] ?? "Address not provided", regionId: region.id, lat: element.lat ?? element.center?.lat ?? region.lat, lng: element.lon ?? element.center?.lon ?? region.lng, mapLocationVerified: hasCoordinates, rating: 0, formats: [], facilities: [], verified: false, dataQuality: "directory", source: "openstreetmap", lastUpdatedAt: (/* @__PURE__ */ new Date()).toISOString(), shows: [] });
     return parsed.success ? [parsed.data] : [];
   });
 }
