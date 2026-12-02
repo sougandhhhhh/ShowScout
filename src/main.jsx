@@ -98,6 +98,18 @@ function formatShowTime(iso) {
   }
 }
 
+/** Formats a YYYY-MM-DD or ISO date string as dd-mm-yy. */
+function formatDateDDMMYY(value) {
+  if (!value) return value;
+  const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (match) return `${match[3]}-${match[2]}-${match[1].slice(2)}`;
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return String(value);
+  const parts = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: '2-digit', year: '2-digit' }).formatToParts(parsed);
+  const get = (type) => parts.find((p) => p.type === type)?.value ?? '';
+  return `${get('day')}-${get('month')}-${get('year')}`;
+}
+
 function mapStatusToAvailability(status) {
   if (status === 'fast_filling') return 'Filling fast';
   if (status === 'sold_out' || status === 'cancelled') return 'Almost full';
@@ -1311,7 +1323,7 @@ function MoviesPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, onSe
                 {item.posterUrl ? <img src={item.posterUrl} alt={`${item.title} poster`} width="300" height="450" loading="lazy" /> : <Film size={26} />}
                 <div className="stitch-art-copy"><b>{item.title}</b><span>{item.source === 'demo' ? 'Demo catalogue' : item.status === 'upcoming' ? 'Coming soon' : 'Now showing'}</span></div>
               </div>
-              <div className="stitch-movie-meta"><strong>{item.languages?.[0] ?? item.language ?? 'English'} · {item.source === 'demo' ? 'Demo catalogue' : item.status === 'upcoming' ? `Releasing ${item.releaseDate ?? 'soon'}` : (item.genres?.join(' · ') || item.genre || 'In theatres')}</strong><span><span>★ {item.voteAverage ? Number(item.voteAverage).toFixed(1) : '—'}</span><span>{item.source === 'demo' ? 'Details →' : item.status === 'upcoming' ? 'Preview →' : 'Showtimes →'}</span></span></div>
+              <div className="stitch-movie-meta"><strong>{item.languages?.[0] ?? item.language ?? 'English'} · {item.source === 'demo' ? 'Demo catalogue' : item.status === 'upcoming' ? `Releasing ${item.releaseDate ? formatDateDDMMYY(item.releaseDate) : 'soon'}` : (item.genres?.join(' · ') || item.genre || 'In theatres')}</strong><span><span>★ {item.voteAverage ? Number(item.voteAverage).toFixed(1) : '—'}</span><span>{item.source === 'demo' ? 'Details →' : item.status === 'upcoming' ? 'Preview →' : 'Showtimes →'}</span></span></div>
             </a>
           );})}
           </div>
@@ -1345,7 +1357,7 @@ function MovieDetailPage({ navigate, theme = 'light', mobileMenu, setMobileMenu,
         <section className="stitch-shell"><div className="stitch-hero movie-detail-hero"><div className="stitch-hero-content">
           <span className="stitch-kicker">Kerala movie catalogue</span>
           <h1>{movie?.title ?? 'Loading movie details…'}</h1>
-          {movie && <p>{languages.join(' · ') || 'Language not provided'}{movie.releaseDate ? ` · Released ${movie.releaseDate}` : ''}</p>}
+          {movie && <p>{languages.join(' · ') || 'Language not provided'}{movie.releaseDate ? ` · Released ${formatDateDDMMYY(movie.releaseDate)}` : ''}</p>}
         </div></div></section>
         {movie && <section className="stitch-section movie-detail-content">
           {movie.posterUrl && <img src={movie.posterUrl} alt={`${movie.title} poster`} width="300" height="450" loading="eager" />}
@@ -1541,7 +1553,7 @@ function CityMoviesPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, 
                 {item.posterUrl ? <img src={item.posterUrl} alt={`${item.title} poster`} width="300" height="450" loading="lazy" /> : <Film size={26} />}
                 <div className="stitch-art-copy"><b>{item.title}</b><span>{item.status ?? 'Now showing'}</span></div>
               </div>
-              <div className="stitch-movie-meta"><strong>{item.language ?? 'Not provided'} · {item.releaseDate ?? 'In theatres'}</strong><span><span>{item.status ?? 'Now showing'}</span><span>See theatres →</span></span></div>
+              <div className="stitch-movie-meta"><strong>{item.language ?? 'Not provided'} · {item.releaseDate ? formatDateDDMMYY(item.releaseDate) : 'In theatres'}</strong><span><span>{item.status ?? 'Now showing'}</span><span>See theatres →</span></span></div>
             </a>
           ))}
         </div></section>

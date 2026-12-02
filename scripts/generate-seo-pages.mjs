@@ -13,6 +13,11 @@ const ogImage = `${SITE_URL}/showscout-og.png`;
 const escapeHtml = (value = '') => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 const slugify = (value = '') => String(value).toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const xmlEscape = (value) => escapeHtml(value).replaceAll('&quot;', '&quot;').replaceAll('&#39;', '&apos;');
+const formatDateDDMMYY = (value) => {
+  if (!value) return value;
+  const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return match ? `${match[3]}-${match[2]}-${match[1].slice(2)}` : String(value);
+};
 
 async function fetchData(pathname) {
   try {
@@ -246,7 +251,7 @@ const sitemapRoutes = [
 for (const movie of movies) {
   const route = `/movies/${movie.slug}`;
   const seo = getSeoData(route, movie);
-  const body = `<main class="seo-fallback"><p>ShowScout · Movie catalogue</p><h1>${escapeHtml(seo.heading)}</h1>${movie.posterUrl ? `<img src="${escapeHtml(movie.posterUrl)}" alt="${escapeHtml(movie.title)} poster" width="300" height="450" loading="eager" />` : ''}<p>${escapeHtml(seo.intro)}</p><p>Language: ${escapeHtml((movie.languages || []).join(', ') || 'Not provided')}. ${movie.releaseDate ? `Release date: ${escapeHtml(movie.releaseDate)}.` : ''}</p><p>Catalogue source: ${escapeHtml(movie.source)}${movie.lastUpdatedAt ? ` · Updated ${escapeHtml(movie.lastUpdatedAt)}` : ''}. Catalogue information does not confirm a screening or ticket price.</p><nav aria-label="Explore ShowScout">${navLinks()}</nav></main>`;
+  const body = `<main class="seo-fallback"><p>ShowScout · Movie catalogue</p><h1>${escapeHtml(seo.heading)}</h1>${movie.posterUrl ? `<img src="${escapeHtml(movie.posterUrl)}" alt="${escapeHtml(movie.title)} poster" width="300" height="450" loading="eager" />` : ''}<p>${escapeHtml(seo.intro)}</p><p>Language: ${escapeHtml((movie.languages || []).join(', ') || 'Not provided')}. ${movie.releaseDate ? `Release date: ${escapeHtml(formatDateDDMMYY(movie.releaseDate))}.` : ''}</p><p>Catalogue source: ${escapeHtml(movie.source)}${movie.lastUpdatedAt ? ` · Updated ${escapeHtml(movie.lastUpdatedAt)}` : ''}. Catalogue information does not confirm a screening or ticket price.</p><nav aria-label="Explore ShowScout">${navLinks()}</nav></main>`;
   await writePage(route, seo, body, pageSchema(seo, `${SITE_URL}${route}`));
 }
 
