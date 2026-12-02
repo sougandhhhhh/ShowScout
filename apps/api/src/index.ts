@@ -9,6 +9,7 @@ import ingestRoute from './routes/ingest';
 import catalogRoute from './routes/catalog';
 import { createDemoTheatres, createDistrictTheatres, dailyRankedDemoMovies, demoMovies, demoRegion } from '../../../packages/providers/src/demo';
 import { fetchOsmCinemas, fetchTmdbCatalog } from '../../../packages/providers/src/index';
+import { snapshotMovies, snapshotShowById, snapshotTheatreBySlug, snapshotTheatresForRegion } from '../../../packages/providers/src/districtSnapshot';
 import { sortTheatres, valueScore } from '../../../packages/scoring/src/index';
 
 const app = new Hono<{ Bindings: Env }>().basePath('/api/v1');
@@ -47,6 +48,9 @@ async function catalogMovies() {
   const cached = movieCache.get(dayKey);
   if (cached && cached.expiresAt > Date.now()) return cached;
   const fallback = dailyRankedDemoMovies();
+  // Live District listings take precedence over generated demo rows.
+  const liveMovies = snapshotMovies();
+  if (liveMovies.length) return { movies: liveMovies, dataQuality: 'live', source: 'district' };
   if (!tmdbApiKey) return { movies: fallback, dataQuality: 'demo', source: 'demo' };
   try {
     const movies = await fetchTmdbCatalog(demoRegion, tmdbApiKey);
@@ -119,14 +123,19 @@ app.get('/theatres', async (c) => {
   const seen = new Set(curated.map((t) => t.name.toLowerCase().replace(/[^a-z0-9]/g, '')));
   const extraOsm = osmTheatres.filter((t) => !seen.has(t.name.toLowerCase().replace(/[^a-z0-9]/g, '')));
   const theatres = [...curated, ...extraOsm];
+  const liveRegion = Boolean(snapshotTheatresForRegion(region.slug)?.length);
   return c.json({
     data: theatres,
     region,
-    meta: { dataQuality: extraOsm.length ? 'directory' : 'demo', source: extraOsm.length ? 'curated+openstreetmap' : 'demo', lastUpdatedAt: new Date().toISOString() },
+    meta: {
+      dataQuality: liveRegion ? 'live' : extraOsm.length ? 'directory' : 'demo',
+      source: liveRegion ? 'district' : extraOsm.length ? 'curated+openstreetmap' : 'demo',
+      lastUpdatedAt: new Date().toISOString(),
+    },
     attribution: '© OpenStreetMap contributors',
   });
 });
-app.get('/theatres/:slug', (c) => { const theatre = createDemoTheatres().find((item) => item.slug === c.req.param('slug')); return theatre ? c.json({ data: theatre }) : jsonError(c, 'NOT_FOUND', 'Theatre not found', 404); });
+app.get('/theatres/:slug', (c) => { const theatre = snapshotTheatreBySlug(c.req.param('slug')) ?? createDemoTheatres().find((item) => item.slug === c.req.param('slug')); return theatre ? c.json({ data: theatre }) : jsonError(c, 'NOT_FOUND', 'Theatre not found', 404); });
 app.get('/compare', async (c) => {
   const query = CompareQuerySchema.parse(c.req.query());
   const region = regionFor(query.region);
@@ -152,8 +161,9 @@ app.get('/compare', async (c) => {
     };
   }), query.sort, query.lat != null && query.lng != null ? { lat: query.lat, lng: query.lng } : undefined).map((theatre) => ({ ...theatre, valueScore: valueScore(theatre) }));
   const hasOperatorData = theatres.some((t) => t.shows.some((s) => s.dataQuality === 'operator_reported'));
-  const dataQuality = hasOperatorData ? 'operator_reported' : 'demo';
-  const source = hasOperatorData ? 'operator' : 'demo';
+  const hasLiveData = theatres.some((t) => t.shows.some((s) => s.dataQuality === 'live'));
+  const dataQuality = hasOperatorData ? 'operator_reported' : hasLiveData ? 'live' : 'demo';
+  const source = hasOperatorData ? 'operator' : hasLiveData ? 'district' : 'demo';
   return c.json({ data: { movie, region, theatres }, meta: { dataQuality, source, lastUpdatedAt: new Date().toISOString() } });
 });
 app.get('/search/suggest', async (c) => {
@@ -164,6 +174,17 @@ app.get('/search/suggest', async (c) => {
   return c.json({ data: [...movies, ...theatres].slice(0, 8) });
 });
 app.get('/shows/:id', (c) => {
+  const liveShow = snapshotShowById(c.req.param('id'));
+  if (liveShow) {
+    return c.json({
+      data: {
+        ...liveShow.show,
+        theatre: liveShow.theatre,
+        priceBreakdown: { basePaise: liveShow.show.priceFromPaise, convenienceFeePaise: 0, taxPaise: 0, totalPaise: liveShow.show.priceFromPaise },
+        seatMap: null,
+      },
+    });
+  }
   const allTheatres = createDemoTheatres().map((t) => ({ ...t, shows: [...t.shows, ...(operatorShows.get(t.id) ?? [])] }));
   const show = allTheatres.flatMap((theatre) => theatre.shows.map((item) => ({ ...item, theatre }))).find((item) => item.id === c.req.param('id'));
   return show ? c.json({ data: { ...show, priceBreakdown: { basePaise: show.priceFromPaise, convenienceFeePaise: 0, taxPaise: 0, totalPaise: show.priceFromPaise }, seatMap: null } }) : jsonError(c, 'NOT_FOUND', 'Show not found', 404);

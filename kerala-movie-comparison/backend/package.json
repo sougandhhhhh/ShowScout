@@ -1,0 +1,33 @@
+{
+  "name": "kerala-movie-comparison-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Kerala movie listing and showtime comparison API (BMS vs District)",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "migrate": "node src/database/migrate.js",
+    "seed": "node src/database/seed-demo.js",
+    "test": "node --test tests/*.test.js",
+    "collect": "node src/cli/collect.js",
+    "reset": "node src/cli/reset.js",
+    "snapshot:site": "node src/cli/export-site-snapshot.js",
+    "backup": "node src/database/backup.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.2.0",
+    "cheerio": "^1.0.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "exceljs": "^4.4.0",
+    "express": "^4.21.2",
+    "node-cron": "^3.0.3",
+    "zod": "^3.24.1"
+  },
+  "optionalDependencies": {
+    "crawlee": "^3.12.0",
+    "playwright": "^1.49.1"
+  }
+}

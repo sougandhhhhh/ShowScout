@@ -1,0 +1,75 @@
+{
+  "state": "Kerala",
+  "districts": [
+    {
+      "name": "Thiruvananthapuram",
+      "slug": "thiruvananthapuram",
+      "cities": ["Thiruvananthapuram", "Neyyattinkara", "Attingal", "Varkala", "Nedumangad"]
+    },
+    {
+      "name": "Kollam",
+      "slug": "kollam",
+      "cities": ["Kollam", "Karunagappally", "Punalur", "Kottarakkara"]
+    },
+    {
+      "name": "Pathanamthitta",
+      "slug": "pathanamthitta",
+      "cities": ["Pathanamthitta", "Adoor", "Thiruvalla", "Pandalam"]
+    },
+    {
+      "name": "Alappuzha",
+      "slug": "alappuzha",
+      "cities": ["Alappuzha", "Cherthala", "Kayamkulam", "Mavelikkara"]
+    },
+    {
+      "name": "Kottayam",
+      "slug": "kottayam",
+      "cities": ["Kottayam", "Changanassery", "Pala", "Vaikom"]
+    },
+    {
+      "name": "Idukki",
+      "slug": "idukki",
+      "cities": ["Thodupuzha", "Munnar", "Kattappana"]
+    },
+    {
+      "name": "Ernakulam",
+      "slug": "ernakulam",
+      "cities": ["Kochi", "Aluva", "Perumbavoor", "Muvattupuzha", "Thrippunithura", "Angamaly"]
+    },
+    {
+      "name": "Thrissur",
+      "slug": "thrissur",
+      "cities": ["Thrissur", "Chalakudy", "Guruvayur", "Kodungallur"]
+    },
+    {
+      "name": "Palakkad",
+      "slug": "palakkad",
+      "cities": ["Palakkad", "Ottapalam", "Chittur", "Mannarkkad"]
+    },
+    {
+      "name": "Malappuram",
+      "slug": "malappuram",
+      "cities": ["Malappuram", "Manjeri", "Tirur", "Perinthalmanna", "Kottakkal"]
+    },
+    {
+      "name": "Kozhikode",
+      "slug": "kozhikode",
+      "cities": ["Kozhikode", "Vadakara", "Koyilandy", "Ramanattukara"]
+    },
+    {
+      "name": "Wayanad",
+      "slug": "wayanad",
+      "cities": ["Kalpetta", "Sulthan Bathery", "Mananthavady"]
+    },
+    {
+      "name": "Kannur",
+      "slug": "kannur",
+      "cities": ["Kannur", "Thalassery", "Payyanur", "Mattannur"]
+    },
+    {
+      "name": "Kasaragod",
+      "slug": "kasaragod",
+      "cities": ["Kasaragod", "Kanhangad", "Thrikaripur"]
+    }
+  ]
+}

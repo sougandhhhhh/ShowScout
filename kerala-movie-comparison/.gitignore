@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Environment / secrets
+.env
+.env.local
+.env.*.local
+!**/.env.example
+
+# SQLite database and sidecar files
+data/database/*.sqlite
+data/database/*.sqlite-wal
+data/database/*.sqlite-shm
+data/database/*.db
+data/backups/
+
+# Builds and caches
+frontend/dist/
+dist/
+.vite/
+*.log
+logs/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Crawlee runtime artifacts
+backend/storage/

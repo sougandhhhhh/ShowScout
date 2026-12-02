@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import type { Env } from '../../../../packages/db/types';
 import { demoMovies, createDistrictTheatres, getDistrictMapCenter } from '../../../../packages/providers/src/demo';
+import { SNAPSHOT_GENERATED_AT, snapshotCities, snapshotMovieById, snapshotMoviesForCity, snapshotShowById, snapshotTheatresForCityMovie } from '../../../../packages/providers/src/districtSnapshot';
 import { memoryIngestStore } from './ingest';
 
 const catalog = new Hono<{ Bindings: Env }>();
@@ -22,6 +23,23 @@ catalog.get('/cities', async (c) => {
   }
   if (memoryIngestStore.cities.size > 0) {
     return c.json({ data: Array.from(memoryIngestStore.cities.values()), source: 'live-memory', lastUpdatedAt: new Date().toISOString() });
+  }
+  // Cities the collector currently covers, from committed District listings.
+  const liveCities = snapshotCities();
+  if (liveCities.length) {
+    return c.json({
+      data: liveCities.map((city) => ({
+        id: `city-${city.slug}`,
+        name: city.name,
+        slug: city.slug,
+        state: 'Kerala',
+        district: city.district,
+        aliases: city.citySlugs ?? city.aliases ?? [],
+        isActive: true,
+      })),
+      source: 'district',
+      lastUpdatedAt: SNAPSHOT_GENERATED_AT,
+    });
   }
   return c.json({ data: [{ id: 'reg-kochi', name: 'Kochi', slug: 'kochi', state: 'Kerala', district: 'Ernakulam', lat: 9.9312, lng: 76.2673, isActive: true }], source: 'demo', lastUpdatedAt: new Date().toISOString() });
 });
@@ -60,6 +78,25 @@ catalog.get('/cities/:slug/movies', async (c) => {
     } catch {
       // Fall through to demo.
     }
+  }
+
+  // Live District listings for the cities the collector covers.
+  const liveMovies = snapshotMoviesForCity(slug);
+  if (liveMovies && liveMovies.length) {
+    return c.json({
+      data: liveMovies.map((movie) => ({
+        id: movie.id,
+        title: movie.title,
+        slug: movie.slug,
+        language: movie.languages[0] ?? 'Not provided',
+        status: movie.status,
+        source: movie.source,
+        dataQuality: movie.dataQuality,
+        lastUpdatedAt: movie.lastUpdatedAt,
+      })),
+      source: 'district',
+      lastUpdatedAt: SNAPSHOT_GENERATED_AT,
+    });
   }
 
   // Demo fallback: return demo movies tagged to the requested city.
@@ -159,6 +196,24 @@ catalog.get('/cities/:slug/movies/:movieSlug/theatres', async (c) => {
     }
   }
 
+  // Live District showtimes for the requested city, movie and date.
+  const liveTheatres = snapshotTheatresForCityMovie(slug, movieSlug, date);
+  if (liveTheatres) {
+    return c.json({
+      data: liveTheatres.map((theatre) => ({
+        ...theatre,
+        shows: theatre.shows.map((show) => ({
+          ...show,
+          screen: (show as { screen?: string }).screen || 'Screen 1',
+          prices: [{ category: 'Listed price', price: show.priceFromPaise / 100, total: show.priceFromPaise / 100, fetchedAt: show.lastUpdatedAt }],
+        })),
+      })),
+      source: 'district',
+      lastUpdatedAt: SNAPSHOT_GENERATED_AT,
+      date,
+    });
+  }
+
   // Demo fallback for all 14 Kerala districts.
   const districtSlug = slug === 'kochi' ? 'ernakulam' : slug;
   const [lat, lng] = getDistrictMapCenter(districtSlug);
@@ -234,9 +289,42 @@ catalog.get('/shows/:id', async (c) => {
         lastUpdatedAt: new Date().toISOString(),
       });
     } catch {
-      // Fall through to demo/not found.
+      // Fall through to snapshot/demo/not found.
     }
   }
+
+  // Live District show, from the committed snapshot.
+  const liveShow = snapshotShowById(showId);
+  if (liveShow) {
+    const movie = snapshotMovieById(liveShow.show.movieId);
+    return c.json({
+      data: {
+        id: liveShow.show.id,
+        movie: { title: movie?.title ?? 'Now showing', slug: movie?.slug ?? '' },
+        theatre: { name: liveShow.theatre.name, slug: liveShow.theatre.slug, address: liveShow.theatre.address },
+        startsAt: liveShow.show.startsAt,
+        language: liveShow.show.language,
+        format: liveShow.show.format,
+        screen: 'Screen 1',
+        status: liveShow.show.status,
+        availableSeats: liveShow.show.availableSeats,
+        source: liveShow.show.source,
+        dataQuality: liveShow.show.dataQuality,
+        lastUpdatedAt: liveShow.show.lastUpdatedAt,
+        prices: [
+          {
+            category: 'Listed price',
+            price: liveShow.show.priceFromPaise / 100,
+            total: liveShow.show.priceFromPaise / 100,
+            fetchedAt: liveShow.show.lastUpdatedAt,
+          },
+        ],
+      },
+      source: 'district',
+      lastUpdatedAt: SNAPSHOT_GENERATED_AT,
+    });
+  }
+
   return c.json({ error: { code: 'NOT_FOUND', message: 'Show not found' } }, 404);
 });
 

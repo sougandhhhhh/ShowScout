@@ -1,5 +1,6 @@
 import type { Region, Theatre } from '../../shared/src/index';
 import { MovieSchema, TheatreSchema } from '../../shared/src/index';
+import { snapshotTheatresForRegion } from './districtSnapshot';
 
 export const demoRegion: Region = { id: 'reg-kochi', state: 'Kerala', district: 'Ernakulam', city: 'Kochi', slug: 'kochi', lat: 9.9312, lng: 76.2673, isActive: true };
 const districtMapCenters: Record<string, [number, number]> = {
@@ -150,6 +151,11 @@ function buildTheatresForSpecs(specs: Array<{ name: string; area: string; lat?: 
 }
 
 export function createDistrictTheatres(region: Region): Theatre[] {
+  // Live District showtimes win over generated demo rows whenever the city is
+  // covered by the collector snapshot.
+  const live = snapshotTheatresForRegion(region.slug);
+  if (live && live.length) return live;
+
   const key = region.slug.toLowerCase();
   if (key === 'ernakulam' || key === 'kochi') return createDemoTheatres();
   const specs = districtTheatresMap[key];

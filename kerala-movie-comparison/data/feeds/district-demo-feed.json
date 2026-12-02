@@ -1,0 +1,246 @@
+{
+  "platform": "district",
+  "source": "demo-fixture-v1 (fictional data, not live District by Zomato listings)",
+  "collectedAt": "NOW",
+  "items": [
+    {
+      "movie": "Mazhavil Thaalam",
+      "movieId": "d-mazhavil-thaalam",
+      "theatre": "Sree Padmanabha Cinemas",
+      "theatreId": "z-tvm-sree",
+      "city": "Thiruvananthapuram",
+      "district": "Thiruvananthapuram",
+      "language": "Malayalam",
+      "format": "2D",
+      "dates": ["TODAY", "TODAY+1", "TODAY+2"],
+      "showtimes": [
+        { "time": "10:30", "price": 175, "bookingUrl": "https://demo.invalid/district/tvm-sree?t=1030" },
+        { "time": "13:45", "price": 185, "bookingUrl": "https://demo.invalid/district/tvm-sree?t=1345" },
+        { "time": "18:30", "price": 215, "availability": "Filling fast", "bookingUrl": "https://demo.invalid/district/tvm-sree?t=1830" },
+        { "time": "21:45", "price": 215, "bookingUrl": "https://demo.invalid/district/tvm-sree?t=2145" }
+      ]
+    },
+    {
+      "movie": "Kadal Kadha",
+      "movieId": "d-kadal-kadha",
+      "theatre": "Aries Plex",
+      "theatreId": "z-tvm-aries",
+      "city": "Thiruvananthapuram",
+      "district": "Thiruvananthapuram",
+      "language": "Malayalam",
+      "format": "2D",
+      "dates": ["TODAY", "TODAY+1", "TODAY+2"],
+      "showtimes": [
+        { "time": "11:15", "price": 190, "bookingUrl": "https://demo.invalid/district/tvm-aries?t=1115" },
+        { "time": "14:30", "price": 195, "bookingUrl": "https://demo.invalid/district/tvm-aries?t=1430" },
+        { "time": "19:15", "price": 235, "availability": "Few seats", "bookingUrl": "https://demo.invalid/district/tvm-aries?t=1915" },
+        { "time": "22:15", "price": 235, "bookingUrl": "https://demo.invalid/district/tvm-aries?t=2215" }
+      ]
+    },
+    {
+      "movie": "Mazhavil Thaalam",
+      "movieId": "d-mazhavil-thaalam",
+      "theatre": "PVR Cinemas Lulu",
+      "theatreId": "z-kochi-pvr",
+      "city": "Kochi",
+      "district": "Ernakulam",
+      "language": "Malayalam",
+      "format": "2D",
+      "dates": ["TODAY", "TODAY+1", "TODAY+2"],
+      "showtimes": [
+        { "time": "10:00", "price": 240, "bookingUrl": "https://demo.invalid/district/kochi-pvr?t=1000" },
+        { "time": "13:30", "price": 250, "bookingUrl": "https://demo.invalid/district/kochi-pvr?t=1330" },
+        { "time": "17:00", "price": 270, "bookingUrl": "https://demo.invalid/district/kochi-pvr?t=1700" },
+        { "time": "20:45", "price": 295, "bookingUrl": "https://demo.invalid/district/kochi-pvr?t=2045" }
+      ]
+    },
+    {
+      "movie": "Blue Monsoon",
+      "movieId": "d-blue-monsoon",
+      "theatre": "PVR Cinemas Lulu",
+      "theatreId": "z-kochi-pvr",
+      "city": "Kochi",
+      "district": "Ernakulam",
+      "language": "English",
+      "format": "3D",
+      "dates": ["TODAY", "TODAY+1", "TODAY+2"],
+      "showtimes": [
+        { "time": "10:15", "price": 310, "bookingUrl": "https://demo.invalid/district/kochi-pvr?t=1015" },
+        { "time": "15:00", "price": 330, "bookingUrl": "https://demo.invalid/district/kochi-pvr?t=1500" },
+        { "time": "19:45", "price": 345, "availability": "Filling fast", "bookingUrl": "https://demo.invalid/district/kochi-pvr?t=1945" }
+      ]
+    },
+    {
+      "movie": "Kadal Kadha",
+      "movieId": "d-kadal-kadha",
+      "theatre": "Shenoys Cineplex",
+      "theatreId": "z-kochi-shenoys",
+      "city": "Kochi",
+      "district": "Ernakulam",
+      "language": "Malayalam",
+      "format": "2D",
+      "dates": ["TODAY", "TODAY+1", "TODAY+2"],
+      "showtimes": [
+        { "time": "12:00", "price": 205, "bookingUrl": "https://demo.invalid/district/kochi-shenoys?t=1200" },
+        { "time": "18:00", "price": 225, "bookingUrl": "https://demo.invalid/district/kochi-shenoys?t=1800" },
+        { "time": "21:15", "price": 225, "bookingUrl": "https://demo.invalid/district/kochi-shenoys?t=2115" }
+      ]
+    },
+    {
+      "movie": "Oru Koottam",
+      "movieId": "d-oru-koottam",
+      "theatre": "Vanitha Vineetha",
+      "theatreId": "z-kochi-vanitha",
+      "city": "Kochi",
+      "district": "Ernakulam",
+      "language": "Malayalam",
+      "format": "2D",
+      "dates": ["TODAY", "TODAY+1", "TODAY+2"],
+      "showtimes": [
+        { "time": "11:30", "price": 185, "bookingUrl": "https://demo.invalid/district/kochi-vanitha?t=1130" },
+        { "time": "17:00", "price": 205, "bookingUrl": "https://demo.invalid/district/kochi-vanitha?t=1700" },
+        { "time": "20:45", "price": 215, "bookingUrl": "https://demo.invalid/district/kochi-vanitha?t=2045" }
+      ]
+    },
+    {
+      "movie": "Mazhavil Thaalam",
+      "movieId": "d-mazhavil-thaalam",
+      "theatre": "Regal Cinema",
+      "theatreId": "z-koz-regal",
+      "city": "Kozhikode",
+      "district": "Kozhikode",
+      "language": "Malayalam",
+      "format": "2D",
+      "dates": ["TODAY", "TODAY+1", "TODAY+2"],
+      "showtimes": [
+        { "time": "10:00", "price": 165, "bookingUrl": "https://demo.invalid/district/koz-regal?t=1000" },
+        { "time": "13:30", "price": 175, "bookingUrl": "https://demo.invalid/district/koz-regal?t=1330" },
+        { "time": "18:45", "price": 205, "bookingUrl": "https://demo.invalid/district/koz-regal?t=1845" },
+        { "time": "22:15", "price": 205, "bookingUrl": "https://demo.invalid/district/koz-regal?t=2215" }
+      ]
+    },
+    {
+      "movie": "Oru Koottam",
+      "movieId": "d-oru-koottam",
+      "theatre": "Ragam Cinema",
+      "theatreId": "z-tsr-ragam",
+      "city": "Thrissur",
+      "district": "Thrissur",
+      "language": "Malayalam",
+      "format": "2D",
+      "dates": ["TODAY", "TODAY+1", "TODAY+2"],
+      "showtimes": [
+        { "time": "10:45", "price": 155, "bookingUrl": "https://demo.invalid/district/tsr-ragam?t=1045" },
+        { "time": "14:00", "price": 165, "bookingUrl": "https://demo.invalid/district/tsr-ragam?t=1400" },
+        { "time": "18:15", "price": 195, "availability": "Filling fast", "bookingUrl": "https://demo.invalid/district/tsr-ragam?t=1815" },
+        { "time": "21:30", "price": 195, "bookingUrl": "https://demo.invalid/district/tsr-ragam?t=2130" }
+      ]
+    },
+    {
+      "movie": "Kadal Kadha",
+      "movieId": "d-kadal-kadha",
+      "theatre": "Prince Cinema",
+      "theatreId": "z-klm-prince",
+      "city": "Kollam",
+      "district": "Kollam",
+      "language": "Malayalam",
+      "format": "2D",
+      "dates": ["TODAY", "TODAY+1", "TODAY+2"],
+      "showtimes": [
+        { "time": "11:15", "price": 165, "bookingUrl": "https://demo.invalid/district/klm-prince?t=1115" },
+        { "time": "18:30", "price": 185, "bookingUrl": "https://demo.invalid/district/klm-prince?t=1830" }
+      ]
+    },
+    {
+      "movie": "Blue Monsoon",
+      "movieId": "d-blue-monsoon",
+      "theatre": "Savitha Cineplex",
+      "theatreId": "z-knr-savitha",
+      "city": "Kannur",
+      "district": "Kannur",
+      "language": "English",
+      "format": "3D",
+      "dates": ["TODAY", "TODAY+1", "TODAY+2"],
+      "showtimes": [
+        { "time": "10:30", "price": 270, "bookingUrl": "https://demo.invalid/district/knr-savitha?t=1030" },
+        { "time": "16:00", "price": 290, "bookingUrl": "https://demo.invalid/district/knr-savitha?t=1600" },
+        { "time": "21:00", "price": 305, "bookingUrl": "https://demo.invalid/district/knr-savitha?t=2100" }
+      ]
+    },
+    {
+      "movie": "Mazhavil Thaalam",
+      "movieId": "d-mazhavil-thaalam",
+      "theatre": "Anand Talkies",
+      "theatreId": "z-ktm-anand",
+      "city": "Kottayam",
+      "district": "Kottayam",
+      "language": "Malayalam",
+      "format": "2D",
+      "dates": ["TODAY", "TODAY+1", "TODAY+2"],
+      "showtimes": [
+        { "time": "12:15", "price": 155, "bookingUrl": "https://demo.invalid/district/ktm-anand?t=1215" },
+        { "time": "19:15", "price": 175, "bookingUrl": "https://demo.invalid/district/ktm-anand?t=1915" }
+      ]
+    },
+    {
+      "movie": "Oru Koottam",
+      "movieId": "d-oru-koottam",
+      "theatre": "Raiban Cine House",
+      "theatreId": "z-alp-raiban",
+      "city": "Alappuzha",
+      "district": "Alappuzha",
+      "language": "Malayalam",
+      "format": "2D",
+      "dates": ["TODAY", "TODAY+1", "TODAY+2"],
+      "showtimes": [
+        { "time": "11:00", "price": 145, "bookingUrl": "https://demo.invalid/district/alp-raiban?t=1100" },
+        { "time": "18:00", "price": 165, "bookingUrl": "https://demo.invalid/district/alp-raiban?t=1800" }
+      ]
+    },
+    {
+      "movie": "Kadal Kadha",
+      "movieId": "d-kadal-kadha",
+      "theatre": "Sree Devi Durga",
+      "theatreId": "z-pkd-sreedevi",
+      "city": "Palakkad",
+      "district": "Palakkad",
+      "language": "Malayalam",
+      "format": "2D",
+      "dates": ["TODAY", "TODAY+1", "TODAY+2"],
+      "showtimes": [
+        { "time": "10:00", "price": 145, "bookingUrl": "https://demo.invalid/district/pkd-sreedevi?t=1000" },
+        { "time": "17:30", "price": 165, "bookingUrl": "https://demo.invalid/district/pkd-sreedevi?t=1730" }
+      ]
+    },
+    {
+      "movie": "Puzhayude Paattu",
+      "movieId": "d-puzhayude-paattu",
+      "theatre": "Kalpetta Cine Park",
+      "theatreId": "z-way-kalpetta",
+      "city": "Kalpetta",
+      "district": "Wayanad",
+      "language": "Malayalam",
+      "format": "2D",
+      "dates": ["TODAY", "TODAY+1", "TODAY+2"],
+      "showtimes": [
+        { "time": "11:30", "price": 150, "bookingUrl": "https://demo.invalid/district/way-kalpetta?t=1130" },
+        { "time": "18:30", "price": 170, "bookingUrl": "https://demo.invalid/district/way-kalpetta?t=1830" }
+      ]
+    },
+    {
+      "movie": "Puzhayude Paattu",
+      "movieId": "d-puzhayude-paattu",
+      "theatre": "Thiruvalla Central",
+      "theatreId": "z-pta-central",
+      "city": "Thiruvalla",
+      "district": "Pathanamthitta",
+      "language": "Malayalam",
+      "format": "2D",
+      "dates": ["TODAY", "TODAY+1", "TODAY+2"],
+      "showtimes": [
+        { "time": "12:00", "price": 160, "bookingUrl": "https://demo.invalid/district/pta-central?t=1200" },
+        { "time": "19:00", "price": 180, "bookingUrl": "https://demo.invalid/district/pta-central?t=1900" }
+      ]
+    }
+  ]
+}

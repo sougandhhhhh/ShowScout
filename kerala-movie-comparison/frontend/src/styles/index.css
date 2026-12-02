@@ -1,0 +1,192 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-ink: #070a11;
+  --color-panel: #0d1421;
+  --color-panel-2: #121b2b;
+  --color-line: #1e2a3d;
+  --color-line-soft: #172133;
+  --color-ink-text: #e6ecf5;
+  --color-muted: #8ea0b8;
+  --color-muted-2: #64748b;
+  --color-brand: #2dd4bf;
+  --color-brand-soft: #134e4a;
+  --color-bms: #f43f5e;
+  --color-district: #f59e0b;
+  --color-positive: #34d399;
+  --color-negative: #fb7185;
+
+  --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace;
+
+  --radius-xl2: 1.125rem;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-ink text-ink-text antialiased;
+    font-family: var(--font-sans);
+    background-image:
+      radial-gradient(60rem 30rem at 12% -10%, rgba(45, 212, 191, 0.08), transparent 60%),
+      radial-gradient(50rem 26rem at 92% 0%, rgba(99, 102, 241, 0.1), transparent 65%);
+    background-attachment: fixed;
+  }
+
+  ::selection {
+    background: rgba(45, 212, 191, 0.3);
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-line bg-panel/90 shadow-[0_1px_0_0_rgba(255,255,255,0.03)_inset,0_18px_40px_-28px_rgba(0,0,0,0.9)];
+  }
+
+  .card-header {
+    @apply flex flex-wrap items-center justify-between gap-3 border-b border-line-soft px-5 py-4;
+  }
+
+  .card-title {
+    @apply text-sm font-semibold tracking-wide text-ink-text;
+  }
+
+  .card-subtitle {
+    @apply text-xs text-muted;
+  }
+
+  .btn {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-line bg-panel-2 px-3 py-2 text-xs font-medium text-ink-text transition-colors hover:border-brand/50 hover:text-brand disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply border-brand/40 bg-brand/15 text-brand hover:bg-brand/25;
+  }
+
+  .btn-danger {
+    @apply border-negative/40 bg-negative/10 text-negative hover:bg-negative/20;
+  }
+
+  .btn-ghost {
+    @apply border-transparent bg-transparent text-muted hover:bg-panel-2 hover:text-ink-text;
+  }
+
+  .input,
+  .select,
+  .textarea {
+    @apply w-full rounded-lg border border-line bg-ink/70 px-3 py-2 text-xs text-ink-text placeholder:text-muted-2 focus:border-brand/60 focus:outline-none;
+  }
+
+  .textarea {
+    @apply resize-y leading-relaxed;
+  }
+
+  .label {
+    @apply mb-1 block text-[11px] font-medium tracking-wide text-muted uppercase;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium whitespace-nowrap;
+  }
+
+  .badge-bms {
+    @apply border-bms/35 bg-bms/10 text-bms;
+  }
+
+  .badge-district {
+    @apply border-district/35 bg-district/10 text-district;
+  }
+
+  .badge-neutral {
+    @apply border-line bg-panel-2 text-muted;
+  }
+
+  .badge-success {
+    @apply border-positive/35 bg-positive/10 text-positive;
+  }
+
+  .badge-warning {
+    @apply border-amber-400/35 bg-amber-400/10 text-amber-300;
+  }
+
+  .badge-danger {
+    @apply border-negative/35 bg-negative/10 text-negative;
+  }
+
+  .table-wrap {
+    @apply w-full overflow-x-auto;
+  }
+
+  .data-table {
+    @apply w-full border-collapse text-left text-xs;
+  }
+
+  .data-table thead th {
+    @apply sticky top-0 z-10 border-b border-line bg-panel-2/95 px-4 py-2.5 text-[11px] font-semibold tracking-wider text-muted uppercase backdrop-blur;
+  }
+
+  .data-table tbody td {
+    @apply border-b border-line-soft/70 px-4 py-3 align-middle text-ink-text/90;
+  }
+
+  .data-table tbody tr:hover {
+    @apply bg-panel-2/40;
+  }
+
+  .data-table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+
+  .sort-button {
+    @apply inline-flex cursor-pointer items-center gap-1 text-inherit uppercase hover:text-brand;
+  }
+
+  .nav-link {
+    @apply flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium text-muted transition-colors hover:bg-panel-2 hover:text-ink-text;
+  }
+
+  .nav-link-active {
+    @apply bg-brand/10 text-brand shadow-[inset_0_0_0_1px_rgba(45,212,191,0.22)];
+  }
+
+  .stat-card {
+    @apply relative overflow-hidden rounded-2xl border border-line bg-panel/90 p-4 shadow-[0_1px_0_0_rgba(255,255,255,0.03)_inset,0_18px_40px_-28px_rgba(0,0,0,0.9)];
+  }
+
+  .stat-value {
+    @apply mt-1 font-mono text-2xl leading-none font-semibold text-ink-text;
+  }
+
+  .stat-label {
+    @apply text-[11px] font-medium tracking-wide text-muted uppercase;
+  }
+
+  .skeleton {
+    @apply animate-pulse rounded-md bg-panel-2;
+  }
+}
+
+.scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line) transparent;
+}
+
+.recharts-cartesian-axis-tick-value {
+  fill: var(--color-muted);
+  font-size: 11px;
+}
+
+.recharts-default-tooltip {
+  background: var(--color-panel-2) !important;
+  border: 1px solid var(--color-line) !important;
+  border-radius: 0.5rem !important;
+  font-size: 12px;
+}

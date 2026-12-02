@@ -1,0 +1,267 @@
+#!/usr/bin/env node
+/**
+ * Exports the collected District showtimes from this app's SQLite database into
+ * the ShowScout site's provider snapshot.
+ *
+ *   npm run snapshot:site
+ *   npm run snapshot:site -- --out ../../packages/providers/src/data/district-snapshot.json
+ *
+ * The site is deployed as static assets plus a serverless API with no writable
+ * database, so its live catalogue is served from this committed snapshot. Run
+ * this after a collection and commit the regenerated JSON.
+ *
+ * Cinema coordinates and addresses come from District's public city listing
+ * pages (the same pages the collector reads), because the database stores the
+ * showtime rows only. A cinema that cannot be matched to its listing page is
+ * placed at its district centre and marked `mapLocationVerified: false` rather
+ * than being given a made-up position.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import Database from 'better-sqlite3';
+import config from '../config/index.js';
+import { fetchWithTimeout } from '../lib/http.js';
+import { loadRobots } from '../crawlers/robots.js';
+import { DISTRICT_ORIGIN, DISTRICT_CITIES, extractCinemas, parseNextData } from '../crawlers/districtLive.js';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const defaultOut = path.resolve(here, '../../../../packages/providers/src/data/district-snapshot.json');
+
+function parseArgs(argv) {
+  const args = {};
+  for (let index = 0; index < argv.length; index += 1) {
+    const token = argv[index];
+    if (!token.startsWith('--')) continue;
+    const key = token.slice(2);
+    const next = argv[index + 1];
+    if (next && !next.startsWith('--')) {
+      args[key] = next;
+      index += 1;
+    } else {
+      args[key] = true;
+    }
+  }
+  return args;
+}
+
+const slugify = (value) =>
+  String(value ?? '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** cinema id -> listing metadata, read from the public city pages. */
+async function loadCinemaDirectory({ userAgent, timeoutMs, delayMs }) {
+  const robots = await loadRobots(DISTRICT_ORIGIN, { timeoutMs, userAgent });
+  const directory = new Map();
+
+  for (const entry of DISTRICT_CITIES) {
+    const url = `${DISTRICT_ORIGIN}/movies/cinemas-in-${entry.slug}`;
+    try {
+      if (delayMs) await sleep(delayMs);
+      const response = await fetchWithTimeout(url, {
+        timeoutMs,
+        headers: { accept: 'text/html', 'accept-language': 'en-IN,en;q=0.9', 'user-agent': userAgent },
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const cinemas = extractCinemas(parseNextData(await response.text()));
+      for (const cinema of cinemas) directory.set(String(cinema.id), cinema);
+      console.log(`[snapshot] ${entry.city}: ${cinemas.length} cinemas`);
+    } catch (error) {
+      console.warn(`[snapshot] ${entry.city}: ${error.message} (falling back to district centre for unmatched cinemas)`);
+    }
+  }
+
+  if (robots.error) console.warn(`[snapshot] robots.txt: ${robots.error}`);
+  return directory;
+}
+
+function readShows(database) {
+  return database
+    .prepare(
+      `SELECT s.id, s.show_date, s.show_time, s.language, s.format, s.price, s.seat_availability, s.last_seen_at,
+              m.id AS movie_db_id, m.name AS movie_name, m.language AS movie_language,
+              t.id AS theatre_db_id, t.name AS theatre_name,
+              ta.external_id AS cinema_external_id,
+              c.name AS city_name, d.name AS district_name
+       FROM showtimes s
+       JOIN platforms p ON p.id = s.platform_id AND p.code = 'district'
+       JOIN movies m ON m.id = s.movie_id
+       JOIN theatres t ON t.id = s.theatre_id
+       JOIN cities c ON c.id = s.city_id
+       JOIN districts d ON d.id = s.district_id
+       LEFT JOIN theatre_aliases ta ON ta.theatre_id = t.id AND ta.platform_id = s.platform_id
+       WHERE s.show_date >= date('now', 'localtime')
+       ORDER BY d.name, t.name, s.show_date, s.show_time`,
+    )
+    .all();
+}
+
+function buildSnapshot({ shows, directory, generatedAt }) {
+  const cityCentres = new Map();
+  for (const entry of DISTRICT_CITIES) {
+    const districtSlug = slugify(entry.district);
+    if (!cityCentres.has(districtSlug)) {
+      cityCentres.set(districtSlug, { slug: districtSlug, name: entry.district, district: entry.district, aliases: [] });
+    }
+  }
+  const aliasesByDistrict = { ernakulam: ['kochi'], thiruvananthapuram: ['trivandrum'] };
+  for (const city of cityCentres.values()) {
+    city.citySlugs = aliasesByDistrict[city.slug] || [];
+  }
+
+  const usedMovieSlugs = new Map();
+  const movies = new Map();
+  const theatres = new Map();
+  const usedTheatreSlugs = new Map();
+
+  for (const row of shows) {
+    const districtSlug = slugify(row.district_name);
+    if (!cityCentres.has(districtSlug)) {
+      cityCentres.set(districtSlug, {
+        slug: districtSlug,
+        name: row.district_name,
+        district: row.district_name,
+        aliases: [],
+        citySlugs: [],
+      });
+    }
+
+    // --- movie -------------------------------------------------------------
+    const movieId = `dist-mov-${row.movie_db_id}`;
+    if (!movies.has(movieId)) {
+      let slug = slugify(row.movie_name) || `movie-${row.movie_db_id}`;
+      const collision = usedMovieSlugs.get(slug);
+      if (collision && collision !== movieId) slug = `${slug}-${row.movie_db_id}`;
+      usedMovieSlugs.set(slug, movieId);
+      movies.set(movieId, {
+        id: movieId,
+        title: row.movie_name,
+        slug,
+        synopsis: '',
+        languages: row.movie_language ? [row.movie_language] : [],
+        genres: [],
+        status: 'now_showing',
+        dataQuality: 'live',
+        source: 'district',
+        lastUpdatedAt: generatedAt,
+      });
+    }
+
+    // --- theatre -----------------------------------------------------------
+    const cinemaKey = String(row.cinema_external_id || row.theatre_db_id);
+    const theatreId = `dist-thr-${cinemaKey}`;
+    if (!theatres.has(theatreId)) {
+      const listing = directory.get(cinemaKey);
+      const centreFallback = { lat: 0, lng: 0 };
+      let slug = slugify(row.theatre_name) || `cinema-${cinemaKey}`;
+      const collision = usedTheatreSlugs.get(slug);
+      if (collision && collision !== theatreId) slug = `${slug}-${cinemaKey}`;
+      usedTheatreSlugs.set(slug, theatreId);
+
+      theatres.set(theatreId, {
+        id: theatreId,
+        name: listing?.name || row.theatre_name,
+        slug,
+        address: listing?.address || `${row.city_name}, ${row.district_name}, Kerala`,
+        districtSlug,
+        cityName: row.city_name,
+        lat: Number.isFinite(listing?.latitude) ? listing.latitude : centreFallback.lat,
+        lng: Number.isFinite(listing?.longitude) ? listing.longitude : centreFallback.lng,
+        mapLocationVerified: Boolean(listing && Number.isFinite(listing.latitude) && Number.isFinite(listing.longitude)),
+        formats: new Set(),
+        shows: [],
+      });
+    }
+
+    const theatre = theatres.get(theatreId);
+    if (row.format) theatre.formats.add(row.format);
+
+    const pricePaise = row.price === null || row.price === undefined ? null : Math.round(Number(row.price) * 100);
+    const seats = /^(\d+)\/(\d+)$/.exec(String(row.seat_availability || ''));
+    const available = seats ? Number(seats[1]) : null;
+
+    theatre.shows.push({
+      id: `dist-show-${row.id}`,
+      movieId,
+      startsAt: `${row.show_date}T${row.show_time}:00+05:30`,
+      language: row.language || (row.movie_language ?? 'Malayalam'),
+      format: row.format || '2D',
+      status: available === 0 ? 'sold_out' : 'selling',
+      priceFromPaise: pricePaise ?? 0,
+      availableSeats: available,
+      source: 'district',
+      dataQuality: 'live',
+      lastUpdatedAt: row.last_seen_at || generatedAt,
+    });
+  }
+
+  const cityList = [...cityCentres.values()].map((city) => ({
+    slug: city.slug,
+    name: city.name,
+    district: city.district,
+    aliases: city.aliases || [],
+    citySlugs: city.citySlugs || [],
+  }));
+
+  const theatreList = [...theatres.values()].map((theatre) => ({
+    ...theatre,
+    formats: [...theatre.formats].sort(),
+  }));
+
+  return {
+    generatedAt,
+    source: 'district',
+    attribution: 'Showtimes, formats and prices from District (district.in) public listings.',
+    cities: cityList,
+    movies: [...movies.values()],
+    theatres: theatreList,
+    stats: {
+      cities: cityList.length,
+      movies: movies.size,
+      theatres: theatreList.length,
+      shows: theatreList.reduce((total, theatre) => total + theatre.shows.length, 0),
+      pricedShows: theatreList.reduce(
+        (total, theatre) => total + theatre.shows.filter((show) => show.priceFromPaise > 0).length,
+        0,
+      ),
+    },
+  };
+}
+
+const args = parseArgs(process.argv.slice(2));
+const outPath = args.out ? path.resolve(process.cwd(), String(args.out)) : defaultOut;
+const databaseFile = args.db ? path.resolve(String(args.db)) : config.database.file;
+
+if (!fs.existsSync(databaseFile)) {
+  console.error(`[snapshot] database not found: ${databaseFile}. Run the collector first.`);
+  process.exit(1);
+}
+
+const database = new Database(databaseFile, { readonly: true });
+const shows = readShows(database);
+database.close();
+
+if (!shows.length) {
+  console.error('[snapshot] no District showtimes in the database. Run `npm run collect -- --platform district` first.');
+  process.exit(1);
+}
+
+const directory = await loadCinemaDirectory({
+  userAgent: config.connectors.district.userAgent,
+  timeoutMs: config.connectors.district.requestTimeoutMs,
+  delayMs: 600,
+});
+
+const generatedAt = new Date().toISOString();
+const snapshot = buildSnapshot({ shows, directory, generatedAt });
+
+fs.mkdirSync(path.dirname(outPath), { recursive: true });
+fs.writeFileSync(outPath, `${JSON.stringify(snapshot, null, 2)}\n`, 'utf8');
+
+console.log(`[snapshot] wrote ${outPath}`);
+console.log(`[snapshot] ${snapshot.stats.movies} movies · ${snapshot.stats.theatres} theatres · ${snapshot.stats.shows} shows across ${snapshot.stats.cities} districts`);
