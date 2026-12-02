@@ -53,7 +53,21 @@ async function catalogMovies() {
   // film metadata are filled in from TMDB.
   const liveMovies = snapshotMovies();
   if (liveMovies.length) {
-    const movies = await enrichMoviesWithTmdb(liveMovies, tmdbApiKey);
+    const enrichedLive = await enrichMoviesWithTmdb(liveMovies, tmdbApiKey);
+    let upcomingMovies: typeof demoMovies = [];
+    if (tmdbApiKey) {
+      try {
+        const liveSlugs = new Set(enrichedLive.map((m) => m.slug.toLowerCase()));
+        const liveTitles = new Set(enrichedLive.map((m) => m.title.toLowerCase().trim()));
+        const tmdbList = await fetchTmdbCatalog(demoRegion, tmdbApiKey);
+        upcomingMovies = tmdbList
+          .filter((m) => m.status === 'upcoming' && !liveSlugs.has(m.slug.toLowerCase()) && !liveTitles.has(m.title.toLowerCase().trim()))
+          .slice(0, 10);
+      } catch {
+        upcomingMovies = [];
+      }
+    }
+    const movies = [...enrichedLive, ...upcomingMovies];
     const entry = { movies, dataQuality: 'live', source: 'district', expiresAt: Date.now() + 6 * 3_600_000 };
     movieCache.clear();
     movieCache.set(dayKey, entry);
