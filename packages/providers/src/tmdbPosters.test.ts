@@ -1,0 +1,59 @@
+import { describe, expect, it, vi } from 'vitest';
+import type { Movie } from '../../shared/src/index';
+import { enrichMoviesWithTmdb } from './tmdbPosters';
+
+function movie(overrides: Partial<Movie> = {}): Movie {
+  return {
+    id: 'dist-mov-1',
+    title: 'Mayan: Beyond the Shadows',
+    slug: 'mayan-beyond-the-shadows',
+    synopsis: '',
+    languages: ['Malayalam'],
+    genres: [],
+    status: 'now_showing',
+    dataQuality: 'live',
+    source: 'district',
+    lastUpdatedAt: '2026-12-02T00:00:00.000Z',
+    ...overrides,
+  };
+}
+
+function fakeTmdb(searchResults: Array<Record<string, unknown>>) {
+  return vi.fn(async (input: URL | string) => {
+    const url = String(input);
+    const body = url.includes('/search/movie')
+      ? { results: searchResults }
+      : { overview: 'A mystery in the hills.', genres: [{ name: 'Mystery' }], runtime: 132, release_date: '2026-11-20', vote_average: 7.9, vote_count: 412 };
+    return { ok: true, json: async () => body } as unknown as Response;
+  }) as unknown as typeof fetch;
+}
+
+describe('enrichMoviesWithTmdb', () => {
+  it('adds the poster and metadata for an exact title match', async () => {
+    const fetcher = fakeTmdb([
+      { id: 99, title: 'Mayan: Beyond the Shadows', original_title: 'Mayan', poster_path: '/poster.jpg', popularity: 12 },
+    ]);
+    const [enriched] = await enrichMoviesWithTmdb([movie()], 'test-key', fetcher);
+    expect(enriched.posterUrl).toBe('https://image.tmdb.org/t/p/w500/poster.jpg');
+    expect(enriched.synopsis).toBe('A mystery in the hills.');
+    expect(enriched.genres).toEqual(['Mystery']);
+    expect(enriched.runtimeMinutes).toBe(132);
+    expect(enriched.voteAverage).toBe(7.9);
+  });
+
+  it('leaves the movie untouched when TMDB has only a different title', async () => {
+    const fetcher = fakeTmdb([
+      { id: 7, title: 'Something Else Entirely', original_title: 'Something Else Entirely', poster_path: '/wrong.jpg', popularity: 90 },
+    ]);
+    const [enriched] = await enrichMoviesWithTmdb([movie({ title: 'AOT', id: 'dist-mov-aot' })], 'test-key', fetcher);
+    expect(enriched.posterUrl).toBeUndefined();
+    expect(enriched.synopsis).toBe('');
+  });
+
+  it('skips TMDB entirely without a key', async () => {
+    const fetcher = vi.fn();
+    const [enriched] = await enrichMoviesWithTmdb([movie({ id: 'dist-mov-nokey' })], '', fetcher as unknown as typeof fetch);
+    expect(fetcher).not.toHaveBeenCalled();
+    expect(enriched.posterUrl).toBeUndefined();
+  });
+});

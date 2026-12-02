@@ -217,7 +217,7 @@ import { Hono as Hono2 } from "hono";
 
 // packages/providers/src/data/district-snapshot.json
 var district_snapshot_default = {
-  generatedAt: "2026-12-02T19:26:11.861Z",
+  generatedAt: "2026-12-02T19:40:31.269Z",
   source: "district",
   attribution: "Showtimes, formats and prices from District (district.in) public listings.",
   cities: [
@@ -295,7 +295,7 @@ var district_snapshot_default = {
       status: "now_showing",
       dataQuality: "live",
       source: "district",
-      lastUpdatedAt: "2026-12-02T19:26:11.861Z"
+      lastUpdatedAt: "2026-12-02T19:40:31.269Z"
     },
     {
       id: "dist-mov-28",
@@ -309,7 +309,7 @@ var district_snapshot_default = {
       status: "now_showing",
       dataQuality: "live",
       source: "district",
-      lastUpdatedAt: "2026-12-02T19:26:11.861Z"
+      lastUpdatedAt: "2026-12-02T19:40:31.269Z"
     },
     {
       id: "dist-mov-26",
@@ -323,7 +323,7 @@ var district_snapshot_default = {
       status: "now_showing",
       dataQuality: "live",
       source: "district",
-      lastUpdatedAt: "2026-12-02T19:26:11.861Z"
+      lastUpdatedAt: "2026-12-02T19:40:31.269Z"
     },
     {
       id: "dist-mov-29",
@@ -337,7 +337,7 @@ var district_snapshot_default = {
       status: "now_showing",
       dataQuality: "live",
       source: "district",
-      lastUpdatedAt: "2026-12-02T19:26:11.861Z"
+      lastUpdatedAt: "2026-12-02T19:40:31.269Z"
     },
     {
       id: "dist-mov-25",
@@ -351,7 +351,7 @@ var district_snapshot_default = {
       status: "now_showing",
       dataQuality: "live",
       source: "district",
-      lastUpdatedAt: "2026-12-02T19:26:11.861Z"
+      lastUpdatedAt: "2026-12-02T19:40:31.269Z"
     },
     {
       id: "dist-mov-33",
@@ -365,7 +365,7 @@ var district_snapshot_default = {
       status: "now_showing",
       dataQuality: "live",
       source: "district",
-      lastUpdatedAt: "2026-12-02T19:26:11.861Z"
+      lastUpdatedAt: "2026-12-02T19:40:31.269Z"
     },
     {
       id: "dist-mov-24",
@@ -379,7 +379,7 @@ var district_snapshot_default = {
       status: "now_showing",
       dataQuality: "live",
       source: "district",
-      lastUpdatedAt: "2026-12-02T19:26:11.861Z"
+      lastUpdatedAt: "2026-12-02T19:40:31.269Z"
     },
     {
       id: "dist-mov-32",
@@ -393,7 +393,7 @@ var district_snapshot_default = {
       status: "now_showing",
       dataQuality: "live",
       source: "district",
-      lastUpdatedAt: "2026-12-02T19:26:11.861Z"
+      lastUpdatedAt: "2026-12-02T19:40:31.269Z"
     },
     {
       id: "dist-mov-34",
@@ -407,7 +407,7 @@ var district_snapshot_default = {
       status: "now_showing",
       dataQuality: "live",
       source: "district",
-      lastUpdatedAt: "2026-12-02T19:26:11.861Z"
+      lastUpdatedAt: "2026-12-02T19:40:31.269Z"
     },
     {
       id: "dist-mov-31",
@@ -421,7 +421,7 @@ var district_snapshot_default = {
       status: "now_showing",
       dataQuality: "live",
       source: "district",
-      lastUpdatedAt: "2026-12-02T19:26:11.861Z"
+      lastUpdatedAt: "2026-12-02T19:40:31.269Z"
     },
     {
       id: "dist-mov-30",
@@ -435,7 +435,7 @@ var district_snapshot_default = {
       status: "now_showing",
       dataQuality: "live",
       source: "district",
-      lastUpdatedAt: "2026-12-02T19:26:11.861Z"
+      lastUpdatedAt: "2026-12-02T19:40:31.269Z"
     },
     {
       id: "dist-mov-35",
@@ -449,7 +449,7 @@ var district_snapshot_default = {
       status: "now_showing",
       dataQuality: "live",
       source: "district",
-      lastUpdatedAt: "2026-12-02T19:26:11.861Z"
+      lastUpdatedAt: "2026-12-02T19:40:31.269Z"
     },
     {
       id: "dist-mov-36",
@@ -463,7 +463,7 @@ var district_snapshot_default = {
       status: "now_showing",
       dataQuality: "live",
       source: "district",
-      lastUpdatedAt: "2026-12-02T19:26:11.861Z"
+      lastUpdatedAt: "2026-12-02T19:40:31.269Z"
     },
     {
       id: "dist-mov-38",
@@ -477,7 +477,7 @@ var district_snapshot_default = {
       status: "now_showing",
       dataQuality: "live",
       source: "district",
-      lastUpdatedAt: "2026-12-02T19:26:11.861Z"
+      lastUpdatedAt: "2026-12-02T19:40:31.269Z"
     },
     {
       id: "dist-mov-39",
@@ -491,7 +491,7 @@ var district_snapshot_default = {
       status: "now_showing",
       dataQuality: "live",
       source: "district",
-      lastUpdatedAt: "2026-12-02T19:26:11.861Z"
+      lastUpdatedAt: "2026-12-02T19:40:31.269Z"
     },
     {
       id: "dist-mov-37",
@@ -505,7 +505,7 @@ var district_snapshot_default = {
       status: "now_showing",
       dataQuality: "live",
       source: "district",
-      lastUpdatedAt: "2026-12-02T19:26:11.861Z"
+      lastUpdatedAt: "2026-12-02T19:40:31.269Z"
     },
     {
       id: "dist-mov-40",
@@ -519,7 +519,7 @@ var district_snapshot_default = {
       status: "now_showing",
       dataQuality: "live",
       source: "district",
-      lastUpdatedAt: "2026-12-02T19:26:11.861Z"
+      lastUpdatedAt: "2026-12-02T19:40:31.269Z"
     }
   ],
   theatres: [
@@ -12041,6 +12041,9 @@ var SNAPSHOT_GENERATED_AT = snapshot.generatedAt;
 var SNAPSHOT_SOURCE = snapshot.source;
 var SNAPSHOT_ATTRIBUTION = snapshot.attribution;
 var SNAPSHOT_STATS = snapshot.stats;
+var SNAPSHOT_TMDB_IDS = Object.fromEntries(
+  snapshot.movies.filter((movie) => movie.tmdbId).map((movie) => [movie.id, movie.tmdbId])
+);
 function hasDistrictSnapshot() {
   return snapshot.theatres.length > 0 && snapshot.movies.length > 0;
 }
@@ -12091,7 +12094,12 @@ function toMovie(movie) {
     status: movie.status,
     dataQuality: "live",
     source: "district",
-    lastUpdatedAt: movie.lastUpdatedAt
+    lastUpdatedAt: movie.lastUpdatedAt,
+    ...movie.posterUrl ? { posterUrl: movie.posterUrl } : {},
+    ...movie.runtimeMinutes ? { runtimeMinutes: movie.runtimeMinutes } : {},
+    ...movie.releaseDate ? { releaseDate: movie.releaseDate } : {},
+    ...typeof movie.voteAverage === "number" ? { voteAverage: movie.voteAverage } : {},
+    ...typeof movie.voteCount === "number" ? { voteCount: movie.voteCount } : {}
   };
 }
 function snapshotCities() {
@@ -12350,6 +12358,96 @@ function createDemoTheatres() {
   }));
 }
 
+// packages/providers/src/tmdbPosters.ts
+var TMDB_API = "https://api.themoviedb.org/3";
+var TMDB_POSTER_BASE = "https://image.tmdb.org/t/p/w500";
+var CACHE_TTL_MS = 24 * 36e5;
+var LOOKUP_CONCURRENCY = 5;
+var cache = /* @__PURE__ */ new Map();
+var inFlight = /* @__PURE__ */ new Map();
+function normalizeTitle(value) {
+  return String(value ?? "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+function resolveTmdbKey(env) {
+  const bound = env && typeof env.TMDB_API_KEY === "string" ? env.TMDB_API_KEY.trim() : "";
+  if (bound) return bound;
+  return typeof process !== "undefined" ? (process.env.TMDB_API_KEY ?? "").trim() : "";
+}
+async function tmdbGet(pathname, apiKey, fetcher) {
+  const url = new URL(`${TMDB_API}${pathname}`);
+  url.searchParams.set("api_key", apiKey);
+  const response = await fetcher(url, { headers: { accept: "application/json", authorization: `Bearer ${apiKey}` } });
+  if (!response.ok) throw new Error(`TMDB ${response.status}`);
+  return response.json();
+}
+async function lookup(title, apiKey, fetcher) {
+  const wanted = normalizeTitle(title);
+  if (!wanted) return null;
+  const search = await tmdbGet(
+    `/search/movie?query=${encodeURIComponent(title)}&language=en-IN&include_adult=false`,
+    apiKey,
+    fetcher
+  );
+  const results = search.results ?? [];
+  const matches = results.filter(
+    (row) => normalizeTitle(row.title) === wanted || normalizeTitle(row.original_title) === wanted
+  );
+  if (!matches.length) return null;
+  const best = matches.sort((left, right) => (right.popularity ?? 0) - (left.popularity ?? 0))[0];
+  const film = await tmdbGet(`/movie/${best.id}?language=en-IN`, apiKey, fetcher);
+  return {
+    tmdbId: best.id,
+    posterUrl: best.poster_path ? `${TMDB_POSTER_BASE}${best.poster_path}` : null,
+    synopsis: film.overview || "",
+    genres: (film.genres ?? []).map((genre) => genre.name),
+    runtimeMinutes: film.runtime ?? null,
+    releaseDate: film.release_date || null,
+    voteAverage: typeof film.vote_average === "number" ? film.vote_average : null,
+    voteCount: film.vote_count ?? null
+  };
+}
+function cachedLookup(title, apiKey, fetcher) {
+  const key = normalizeTitle(title);
+  const hit = cache.get(key);
+  if (hit && hit.expiresAt > Date.now()) return Promise.resolve(hit.value);
+  const pending = inFlight.get(key);
+  if (pending) return pending;
+  const request = lookup(title, apiKey, fetcher).catch(() => null).then((value) => {
+    cache.set(key, { value, expiresAt: Date.now() + CACHE_TTL_MS });
+    inFlight.delete(key);
+    return value;
+  });
+  inFlight.set(key, request);
+  return request;
+}
+function mergeMovie(movie, info) {
+  return {
+    ...movie,
+    ...info.posterUrl ? { posterUrl: info.posterUrl } : {},
+    ...info.synopsis && !movie.synopsis ? { synopsis: info.synopsis } : {},
+    ...info.genres.length && !movie.genres.length ? { genres: info.genres } : {},
+    ...info.runtimeMinutes ? { runtimeMinutes: info.runtimeMinutes } : {},
+    ...info.releaseDate ? { releaseDate: info.releaseDate } : {},
+    ...typeof info.voteAverage === "number" ? { voteAverage: info.voteAverage } : {},
+    ...typeof info.voteCount === "number" ? { voteCount: info.voteCount } : {}
+  };
+}
+async function enrichMoviesWithTmdb(movies, apiKey, fetcher = fetch) {
+  if (!apiKey || !movies.length) return movies;
+  const targets = movies.filter((movie) => !movie.posterUrl);
+  if (!targets.length) return movies;
+  const info = /* @__PURE__ */ new Map();
+  for (let index = 0; index < targets.length; index += LOOKUP_CONCURRENCY) {
+    const chunk = targets.slice(index, index + LOOKUP_CONCURRENCY);
+    const settled = await Promise.all(chunk.map(async (movie) => [movie.id, await cachedLookup(movie.title, apiKey, fetcher)]));
+    for (const [id, value] of settled) info.set(id, value);
+  }
+  return movies.map((movie) => {
+    const found = info.get(movie.id);
+    return found ? mergeMovie(movie, found) : movie;
+  });
+}
+
 // apps/api/src/routes/catalog.ts
 var catalog = new Hono2();
 function isoIndia(date) {
@@ -12418,13 +12516,19 @@ catalog.get("/cities/:slug/movies", async (c) => {
   }
   const liveMovies = snapshotMoviesForCity(slug);
   if (liveMovies && liveMovies.length) {
+    const enriched = await enrichMoviesWithTmdb(liveMovies, resolveTmdbKey(c.env));
     return c.json({
-      data: liveMovies.map((movie) => ({
+      data: enriched.map((movie) => ({
         id: movie.id,
         title: movie.title,
         slug: movie.slug,
         language: movie.languages[0] ?? "Not provided",
         status: movie.status,
+        genres: movie.genres ?? [],
+        posterUrl: movie.posterUrl,
+        releaseDate: movie.releaseDate,
+        runtimeMinutes: movie.runtimeMinutes,
+        voteAverage: movie.voteAverage,
         source: movie.source,
         dataQuality: movie.dataQuality,
         lastUpdatedAt: movie.lastUpdatedAt
@@ -12844,7 +12948,13 @@ async function catalogMovies() {
   if (cached && cached.expiresAt > Date.now()) return cached;
   const fallback = dailyRankedDemoMovies();
   const liveMovies = snapshotMovies();
-  if (liveMovies.length) return { movies: liveMovies, dataQuality: "live", source: "district" };
+  if (liveMovies.length) {
+    const movies = await enrichMoviesWithTmdb(liveMovies, tmdbApiKey);
+    const entry = { movies, dataQuality: "live", source: "district", expiresAt: Date.now() + 6 * 36e5 };
+    movieCache.clear();
+    movieCache.set(dayKey, entry);
+    return entry;
+  }
   if (!tmdbApiKey) return { movies: fallback, dataQuality: "demo", source: "demo" };
   try {
     const movies = await fetchTmdbCatalog(demoRegion, tmdbApiKey);

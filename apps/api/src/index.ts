@@ -10,6 +10,7 @@ import catalogRoute from './routes/catalog';
 import { createDemoTheatres, createDistrictTheatres, dailyRankedDemoMovies, demoMovies, demoRegion } from '../../../packages/providers/src/demo';
 import { fetchOsmCinemas, fetchTmdbCatalog } from '../../../packages/providers/src/index';
 import { snapshotMovies, snapshotShowById, snapshotTheatreBySlug, snapshotTheatresForRegion } from '../../../packages/providers/src/districtSnapshot';
+import { enrichMoviesWithTmdb } from '../../../packages/providers/src/tmdbPosters';
 import { sortTheatres, valueScore } from '../../../packages/scoring/src/index';
 
 const app = new Hono<{ Bindings: Env }>().basePath('/api/v1');
@@ -48,9 +49,16 @@ async function catalogMovies() {
   const cached = movieCache.get(dayKey);
   if (cached && cached.expiresAt > Date.now()) return cached;
   const fallback = dailyRankedDemoMovies();
-  // Live District listings take precedence over generated demo rows.
+  // Live District listings take precedence over generated demo rows; posters and
+  // film metadata are filled in from TMDB.
   const liveMovies = snapshotMovies();
-  if (liveMovies.length) return { movies: liveMovies, dataQuality: 'live', source: 'district' };
+  if (liveMovies.length) {
+    const movies = await enrichMoviesWithTmdb(liveMovies, tmdbApiKey);
+    const entry = { movies, dataQuality: 'live', source: 'district', expiresAt: Date.now() + 6 * 3_600_000 };
+    movieCache.clear();
+    movieCache.set(dayKey, entry);
+    return entry;
+  }
   if (!tmdbApiKey) return { movies: fallback, dataQuality: 'demo', source: 'demo' };
   try {
     const movies = await fetchTmdbCatalog(demoRegion, tmdbApiKey);

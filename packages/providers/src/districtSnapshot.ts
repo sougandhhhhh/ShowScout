@@ -38,6 +38,13 @@ type RawMovie = {
   dataQuality: string;
   source: string;
   lastUpdatedAt: string;
+  /** Filled by the exporter's TMDB pass; absent when no exact title match. */
+  tmdbId?: number;
+  posterUrl?: string;
+  runtimeMinutes?: number | null;
+  releaseDate?: string | null;
+  voteAverage?: number | null;
+  voteCount?: number | null;
 };
 
 type RawTheatre = {
@@ -61,7 +68,15 @@ type RawSnapshot = {
   cities: Array<{ slug: string; name: string; district: string; aliases?: string[]; citySlugs?: string[] }>;
   movies: RawMovie[];
   theatres: RawTheatre[];
-  stats: { cities: number; movies: number; theatres: number; shows: number; pricedShows: number };
+  stats: {
+    cities: number;
+    movies: number;
+    theatres: number;
+    shows: number;
+    pricedShows: number;
+    tmdbMatched?: number;
+    posters?: number;
+  };
 };
 
 const snapshot = snapshotJson as unknown as RawSnapshot;
@@ -82,6 +97,11 @@ export const SNAPSHOT_GENERATED_AT = snapshot.generatedAt;
 export const SNAPSHOT_SOURCE = snapshot.source;
 export const SNAPSHOT_ATTRIBUTION = snapshot.attribution;
 export const SNAPSHOT_STATS = snapshot.stats;
+
+/** TMDB ids keyed by snapshot movie id, for linking posters back to the source. */
+export const SNAPSHOT_TMDB_IDS: Record<string, number> = Object.fromEntries(
+  snapshot.movies.filter((movie) => movie.tmdbId).map((movie) => [movie.id, movie.tmdbId as number]),
+);
 
 export function hasDistrictSnapshot(): boolean {
   return snapshot.theatres.length > 0 && snapshot.movies.length > 0;
@@ -137,6 +157,11 @@ function toMovie(movie: RawMovie): Movie {
     dataQuality: 'live',
     source: 'district',
     lastUpdatedAt: movie.lastUpdatedAt,
+    ...(movie.posterUrl ? { posterUrl: movie.posterUrl } : {}),
+    ...(movie.runtimeMinutes ? { runtimeMinutes: movie.runtimeMinutes } : {}),
+    ...(movie.releaseDate ? { releaseDate: movie.releaseDate } : {}),
+    ...(typeof movie.voteAverage === 'number' ? { voteAverage: movie.voteAverage } : {}),
+    ...(typeof movie.voteCount === 'number' ? { voteCount: movie.voteCount } : {}),
   };
 }
 

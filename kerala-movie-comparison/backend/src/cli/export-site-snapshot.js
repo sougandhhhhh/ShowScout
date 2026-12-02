@@ -20,6 +20,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import Database from 'better-sqlite3';
+import dotenv from 'dotenv';
 import config from '../config/index.js';
 import { fetchWithTimeout } from '../lib/http.js';
 import { loadRobots } from '../crawlers/robots.js';
@@ -27,6 +28,11 @@ import { DISTRICT_ORIGIN, DISTRICT_CITIES, extractCinemas, parseNextData } from 
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const defaultOut = path.resolve(here, '../../../../packages/providers/src/data/district-snapshot.json');
+const repoRoot = path.resolve(here, '../../../..');
+
+// The TMDB key lives in the site's root .env; read it without overriding the
+// backend's own environment.
+dotenv.config({ path: path.join(repoRoot, '.env') });
 
 function parseArgs(argv) {
   const args = {};
@@ -53,6 +59,90 @@ const slugify = (value) =>
     .replace(/^-|-$/g, '');
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// ---------------------------------------------------------------------------
+// TMDB posters and film metadata
+// ---------------------------------------------------------------------------
+const TMDB_API = 'https://api.themoviedb.org/3';
+const TMDB_POSTER_BASE = 'https://image.tmdb.org/t/p/w500';
+
+function normalizeTitle(value) {
+  return String(value ?? '')
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+async function tmdbGet(pathname, apiKey) {
+  const url = new URL(`${TMDB_API}${pathname}`);
+  url.searchParams.set('api_key', apiKey);
+  const response = await fetch(url, { headers: { accept: 'application/json', authorization: `Bearer ${apiKey}` } });
+  if (!response.ok) throw new Error(`TMDB ${response.status} ${url.pathname}`);
+  return response.json();
+}
+
+/**
+ * Matches each collected movie to TMDB by exact normalised title only, so a
+ * missing or ambiguous title gets no poster instead of the wrong film's.
+ */
+async function fetchTmdbDetails(movies, apiKey, delayMs = 150) {
+  const details = new Map();
+  for (const movie of movies) {
+    const wanted = normalizeTitle(movie.title);
+    if (!wanted) continue;
+    try {
+      if (delayMs) await sleep(delayMs);
+      const search = await tmdbGet(
+        `/search/movie?query=${encodeURIComponent(movie.title)}&language=en-IN&include_adult=false`,
+        apiKey,
+      );
+      const candidates = (search.results ?? []).filter(
+        (row) => normalizeTitle(row.title) === wanted || normalizeTitle(row.original_title) === wanted,
+      );
+      if (!candidates.length) {
+        console.warn(`[snapshot] tmdb: no exact title match for "${movie.title}"`);
+        continue;
+      }
+      const best = candidates.sort((left, right) => (right.popularity ?? 0) - (left.popularity ?? 0))[0];
+      if (delayMs) await sleep(delayMs);
+      const film = await tmdbGet(`/movie/${best.id}?language=en-IN`, apiKey);
+      details.set(movie.id, {
+        tmdbId: best.id,
+        posterUrl: best.poster_path ? `${TMDB_POSTER_BASE}${best.poster_path}` : null,
+        synopsis: film.overview || '',
+        genres: (film.genres ?? []).map((genre) => genre.name),
+        runtimeMinutes: film.runtime ?? null,
+        releaseDate: film.release_date || null,
+        voteAverage: typeof film.vote_average === 'number' ? film.vote_average : null,
+        voteCount: film.vote_count ?? null,
+      });
+      console.log(`[snapshot] tmdb: "${movie.title}" -> "${best.title}"${best.poster_path ? '' : ' (no poster on TMDB)'}`);
+    } catch (error) {
+      console.warn(`[snapshot] tmdb: "${movie.title}": ${error.message}`);
+    }
+  }
+  return details;
+}
+
+function applyTmdbDetails(snapshot, details) {
+  for (const movie of snapshot.movies) {
+    const found = details.get(movie.id);
+    if (!found) continue;
+    if (found.posterUrl) movie.posterUrl = found.posterUrl;
+    if (found.synopsis) movie.synopsis = found.synopsis;
+    if (found.genres.length) movie.genres = found.genres;
+    if (found.releaseDate) movie.releaseDate = found.releaseDate;
+    if (found.runtimeMinutes) movie.runtimeMinutes = found.runtimeMinutes;
+    if (found.voteAverage !== null) movie.voteAverage = found.voteAverage;
+    if (found.voteCount !== null) movie.voteCount = found.voteCount;
+    movie.tmdbId = found.tmdbId;
+  }
+  snapshot.stats.tmdbMatched = details.size;
+  snapshot.stats.posters = snapshot.movies.filter((movie) => movie.posterUrl).length;
+}
 
 /** cinema id -> listing metadata, read from the public city pages. */
 async function loadCinemaDirectory({ userAgent, timeoutMs, delayMs }) {
@@ -260,8 +350,19 @@ const directory = await loadCinemaDirectory({
 const generatedAt = new Date().toISOString();
 const snapshot = buildSnapshot({ shows, directory, generatedAt });
 
+const tmdbKey = String(args['tmdb-key'] || process.env.TMDB_API_KEY || '').trim();
+if (args['skip-tmdb']) {
+  console.log('[snapshot] TMDB enrichment skipped (--skip-tmdb)');
+} else if (!tmdbKey) {
+  console.warn('[snapshot] TMDB_API_KEY is not set: writing posters-less snapshot. Set it in the site .env or pass --tmdb-key.');
+} else {
+  const details = await fetchTmdbDetails(snapshot.movies, tmdbKey);
+  applyTmdbDetails(snapshot, details);
+  console.log(`[snapshot] tmdb matched ${details.size}/${snapshot.movies.length} movies · ${snapshot.stats.posters} posters`);
+}
+
 fs.mkdirSync(path.dirname(outPath), { recursive: true });
 fs.writeFileSync(outPath, `${JSON.stringify(snapshot, null, 2)}\n`, 'utf8');
 
 console.log(`[snapshot] wrote ${outPath}`);
-console.log(`[snapshot] ${snapshot.stats.movies} movies · ${snapshot.stats.theatres} theatres · ${snapshot.stats.shows} shows across ${snapshot.stats.cities} districts`);
+console.log(`[snapshot] ${snapshot.stats.movies} movies · ${snapshot.stats.theatres} theatres · ${snapshot.stats.shows} shows across ${snapshot.stats.cities} districts${snapshot.stats.posters ? ` · ${snapshot.stats.posters} posters` : ''}`);
