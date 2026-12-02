@@ -1288,7 +1288,18 @@ function MoviesPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, onSe
   const [query, setQuery] = useState(() => new URLSearchParams(window.location.search).get('q') ?? '');
   const [statusFilter, setStatusFilter] = useState('all');
   useEffect(() => { let active = true; getMovies().then((response) => { if (active) setItems(response.data); }).catch(() => {}); return () => { active = false; }; }, []);
-  const visibleMovies = (items.length ? items : fallbackMovies).filter((item) => {
+  const sourceMovies = useMemo(() => {
+    const raw = items.length ? items : fallbackMovies;
+    if (raw.length < 5) return raw;
+    const trimFive = (list) => list.slice(0, Math.floor(list.length / 5) * 5);
+    return [
+      ...trimFive(raw.filter((item) => (item.status ?? 'now_showing') === 'now_showing')),
+      ...trimFive(raw.filter((item) => (item.status ?? 'now_showing') === 'upcoming')),
+    ];
+  }, [items]);
+  const nowShowingCount = sourceMovies.filter((item) => (item.status ?? 'now_showing') === 'now_showing').length;
+  const upcomingCount = sourceMovies.filter((item) => (item.status ?? 'now_showing') === 'upcoming').length;
+  const visibleMovies = sourceMovies.filter((item) => {
     const matchesQuery = `${item.title} ${(item.languages ?? []).join(' ')} ${(item.genres ?? []).join(' ')}`.toLowerCase().includes(query.trim().toLowerCase());
     const matchesStatus = statusFilter === 'all' || (item.status ?? 'now_showing') === statusFilter;
     return matchesQuery && matchesStatus;
@@ -1307,9 +1318,9 @@ function MoviesPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, onSe
         </section>
         <section className="stitch-section movies-results">
           <div className="stitch-filter-row" role="group" aria-label="Filter movie release status">
-            <button className={statusFilter === 'all' ? 'active' : ''} onClick={() => setStatusFilter('all')}>All movies <span>{(items.length ? items : fallbackMovies).length}</span></button>
-            <button className={statusFilter === 'now_showing' ? 'active' : ''} onClick={() => setStatusFilter('now_showing')}>Now showing</button>
-            <button className={statusFilter === 'upcoming' ? 'active' : ''} onClick={() => setStatusFilter('upcoming')}>Coming soon</button>
+            <button className={statusFilter === 'all' ? 'active' : ''} onClick={() => setStatusFilter('all')}>All movies <span>{sourceMovies.length}</span></button>
+            <button className={statusFilter === 'now_showing' ? 'active' : ''} onClick={() => setStatusFilter('now_showing')}>Now showing <span>{nowShowingCount}</span></button>
+            <button className={statusFilter === 'upcoming' ? 'active' : ''} onClick={() => setStatusFilter('upcoming')}>Coming soon <span>{upcomingCount}</span></button>
             <span className="movies-live-label"><span /> TMDB catalog</span>
           </div>
           <div className="stitch-section-heading"><div><h2>On screen across Kerala</h2><p>{visibleMovies.length} movies in the current catalogue</p></div></div>

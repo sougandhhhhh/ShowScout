@@ -741,9 +741,13 @@ async function fetchTmdbCatalog(region, apiKey, fetcher = fetch) {
       if (!merged.has(movie.id)) merged.set(movie.id, movie);
     }
   }
-  return Array.from(merged.values()).sort(
+  const sorted = Array.from(merged.values()).sort(
     (a, b) => (a.status === "now_showing" ? 0 : 1) - (b.status === "now_showing" ? 0 : 1) || keralaPopularityScore(b) - keralaPopularityScore(a) || (b.voteAverage ?? 0) - (a.voteAverage ?? 0) || (b.releaseDate ?? "").localeCompare(a.releaseDate ?? "")
   );
+  const trimFive = (list) => list.slice(0, Math.floor(list.length / 5) * 5);
+  const nowShowing = trimFive(sorted.filter((m) => m.status === "now_showing"));
+  const upcoming = trimFive(sorted.filter((m) => m.status !== "now_showing"));
+  return [...nowShowing, ...upcoming];
 }
 
 // packages/scoring/src/index.ts
