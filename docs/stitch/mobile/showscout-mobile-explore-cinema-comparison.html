@@ -1,0 +1,398 @@
+<!DOCTYPE html><html class="dark" lang="en"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"><meta content="mobile_tab" name="shell-type"><style>@layer base{html,body{width:100vw;margin:0;padding:0;background-color:#16111c;color:#eadfee;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&amp;family=Space+Grotesk:wght@600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+          "surface-tint": "#ffb1c3",
+          "inverse-surface": "#eadfee",
+          "primary-fixed-dim": "#ffb1c3",
+          "surface-container-low": "#1f1924",
+          "on-primary-container": "#590026",
+          "tertiary-fixed": "#e9ddfb",
+          "surface-container": "#231d28",
+          "surface-bright": "#3d3742",
+          "secondary-fixed": "#6df6ff",
+          "on-surface": "#eadfee",
+          "secondary-container": "#00b8c0",
+          "on-tertiary-fixed": "#1f182d",
+          "on-tertiary-container": "#2d263c",
+          "error": "#ffb4ab",
+          "tertiary-container": "#968ca7",
+          "outline-variant": "#5c3f45",
+          "background": "#16111c",
+          "tertiary-fixed-dim": "#cdc2de",
+          "surface-variant": "#39323e",
+          "on-error": "#690005",
+          "surface-container-lowest": "#110c16",
+          "primary-container": "#ff4b89",
+          "on-primary": "#66002c",
+          "inverse-primary": "#bb0057",
+          "on-secondary": "#00373a",
+          "on-primary-fixed": "#3f0019",
+          "primary": "#ffb1c3",
+          "on-surface-variant": "#e4bcc4",
+          "on-tertiary-fixed-variant": "#4b435a",
+          "surface-container-highest": "#39323e",
+          "on-tertiary": "#342d43",
+          "surface": "#16111c",
+          "on-secondary-fixed": "#002022",
+          "surface-dim": "#16111c",
+          "surface-container-high": "#2e2833",
+          "inverse-on-surface": "#342e39",
+          "secondary": "#48d9e2",
+          "on-secondary-fixed-variant": "#004f53",
+          "primary-fixed": "#ffd9e0",
+          "on-background": "#eadfee",
+          "error-container": "#93000a",
+          "outline": "#ab888f",
+          "on-secondary-container": "#004346",
+          "tertiary": "#cdc2de",
+          "on-error-container": "#ffdad6",
+          "secondary-fixed-dim": "#48d9e2",
+          "on-primary-fixed-variant": "#8f0041"
+        },
+        "borderRadius": {
+          "DEFAULT": "0.25rem",
+          "lg": "0.5rem",
+          "xl": "0.75rem",
+          "full": "9999px"
+        },
+        "spacing": {
+          "margin-tablet": "2rem",
+          "space-md": "1rem",
+          "margin-desktop": "3rem",
+          "space-lg": "1.5rem",
+          "space-xl": "2.5rem",
+          "margin": "1rem",
+          "space-xs": "0.25rem",
+          "space-sm": "0.5rem",
+          "gutter-desktop": "1.5rem",
+          "gutter": "1.25rem"
+        },
+        "fontFamily": {
+          "headline-md": ["Space Grotesk"],
+          "title-md": ["Manrope"],
+          "display-hero-mobile": ["Space Grotesk"],
+          "body-lg": ["Manrope"],
+          "body-md": ["Manrope"],
+          "label-code-sm": ["Space Mono"],
+          "label-code-lg": ["Space Mono"],
+          "headline-xl-mobile": ["Space Grotesk"],
+          "headline-xl": ["Space Grotesk"],
+          "display-hero": ["Space Grotesk"],
+          "body-sm": ["Manrope"],
+          "headline-sm": ["Space Grotesk"],
+          "label-code-md": ["Space Mono"],
+          "headline-lg": ["Space Grotesk"]
+        },
+        "fontSize": {
+          "headline-md": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+          "title-md": ["18px", {"lineHeight": "26px", "letterSpacing": "0em", "fontWeight": "600"}],
+          "display-hero-mobile": ["36px", {"lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+          "body-lg": ["16px", {"lineHeight": "26px", "letterSpacing": "0.01em", "fontWeight": "400"}],
+          "body-md": ["14px", {"lineHeight": "22px", "letterSpacing": "0.01em", "fontWeight": "400"}],
+          "label-code-sm": ["10px", {"lineHeight": "14px", "letterSpacing": "0.08em", "fontWeight": "700"}],
+          "label-code-lg": ["14px", {"lineHeight": "20px", "letterSpacing": "0.04em", "fontWeight": "700"}],
+          "headline-xl-mobile": ["28px", {"lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+          "headline-xl": ["40px", {"lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+          "display-hero": ["56px", {"lineHeight": "64px", "letterSpacing": "-0.03em", "fontWeight": "700"}],
+          "body-sm": ["12px", {"lineHeight": "18px", "letterSpacing": "0.02em", "fontWeight": "400"}],
+          "headline-sm": ["20px", {"lineHeight": "28px", "letterSpacing": "0em", "fontWeight": "600"}],
+          "label-code-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "400"}],
+          "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "600"}]
+        }
+      }
+    }
+  }
+</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-on-surface flex flex-col min-h-screen"><header class="fixed top-0 inset-x-0 z-50 bg-surface/80 backdrop-blur-xl pt-safe"><div class="h-16 px-gutter flex items-center justify-between"><div class="flex items-center gap-space-sm"><span class="text-primary font-headline-md">ShowScout</span><span class="px-2 py-0.5 rounded-full bg-secondary/15 text-secondary font-label-code-sm">KL</span></div><div class="flex items-center gap-2"><button aria-label="Toggle Theme" class="w-11 h-11 flex items-center justify-center text-on-surface-variant hover:text-secondary transition-colors"><span class="material-symbols-outlined">light_mode</span></button><button aria-label="Menu" class="w-11 h-11 flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors"><span class="material-symbols-outlined">menu</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-on-primary"><span class="material-symbols-outlined text-[18px]">person</span></div></div></div></header><main class="flex flex-col relative w-full px-gutter pt-16 pb-24 bg-surface flex-grow"><div class="flex flex-col w-full gap-space-lg pb-12">
+<!-- Search and Hero Section -->
+<div class="flex flex-col gap-space-md pt-2">
+<div class="flex flex-col gap-space-xs">
+<h1 class="font-headline-xl-mobile text-inverse-surface tracking-tight">Find the right screen.</h1>
+<p class="font-body-md text-on-surface-variant">Compare premium audio, laser projection, and live seat fill rates across Kochi and Ernakulam</p>
+</div>
+<!-- Cinematic Search Bar -->
+<div class="relative w-full">
+<div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-outline">
+<span class="material-symbols-outlined text-[20px]">search</span>
+</div>
+<input class="w-full pl-11 pr-10 py-3.5 bg-surface-container/80 backdrop-blur-xl rounded-full text-on-surface placeholder-outline text-body-md focus:outline-none focus:ring-1 focus:ring-secondary transition-all shadow-inner" placeholder="Search movies, theatres, or formats..." type="text">
+<div class="absolute inset-y-0 right-0 pr-3 flex items-center">
+<button aria-label="Voice search" class="w-8 h-8 rounded-full bg-surface-container-highest flex items-center justify-center text-on-surface-variant hover:text-secondary transition-colors">
+<span class="material-symbols-outlined text-[16px]">mic</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Quick Filter Pills -->
+<div class="flex gap-space-sm overflow-x-auto no-scrollbar py-1 -mx-gutter px-gutter">
+<button class="flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary/15 text-primary border border-primary/40 font-label-code-sm uppercase tracking-wider whitespace-nowrap shadow-sm">
+<span class="material-symbols-outlined text-[14px]">bolt</span> Now Showing
+    </button>
+<button class="flex items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container text-on-surface-variant border border-surface-bright font-label-code-sm uppercase tracking-wider whitespace-nowrap hover:text-secondary hover:border-secondary/30 transition-all">
+<span class="material-symbols-outlined text-[14px]">sound_detection_dog_barking</span> IMAX / EPIQ
+    </button>
+<button class="flex items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container text-on-surface-variant border border-surface-bright font-label-code-sm uppercase tracking-wider whitespace-nowrap hover:text-secondary hover:border-secondary/30 transition-all">
+<span class="material-symbols-outlined text-[14px]">translate</span> Malayalam
+    </button>
+<button class="flex items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container text-on-surface-variant border border-surface-bright font-label-code-sm uppercase tracking-wider whitespace-nowrap hover:text-secondary hover:border-secondary/30 transition-all">
+<span class="material-symbols-outlined text-[14px]">local_fire_department</span> Fast Filling
+    </button>
+</div>
+<!-- Trending in Kerala Section -->
+<div class="flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+<h2 class="font-headline-md text-inverse-surface">Trending in Kerala</h2>
+</div>
+<a class="font-label-code-sm text-secondary uppercase tracking-widest flex items-center gap-1 hover:underline" href="#">
+        View All <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</a>
+</div>
+<!-- 2x2 Movie Poster Grid -->
+<div class="grid grid-cols-2 gap-3">
+<!-- Movie Card 1: Manjummel Boys -->
+<div class="flex flex-col bg-surface-container rounded-xl overflow-hidden border border-surface-bright/50 group transition-all hover:border-primary/50">
+<div class="relative w-full aspect-[3/4] overflow-hidden bg-surface-container-low">
+<div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-105" data-alt="Cinematic poster of Manjummel Boys set against a misty dark cave backdrop with dramatic teal and magenta lighting highlighting desperate friends in survival gear, high contrast, Kerala box office hit aesthetic." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAhl0oSaPRvXXO0MjaDVjK8g001DFuYwWTp87l_H2R1sQ7WESiw0fA-WNDFq0TVmZMO3bmcxKN068Yzqf-fEBvFYYMK6NR-JJ0hQT_VLb_XysgbEQiURsPnHh3er2ERSLVwstcxYyrNbSvjchIc5cPymgwq9uDrl23XBF8zE4dnM4joEqkaMzCZzJoYOx_TG6il_q9I9WaJduFhFOg0oqKOjDxiYCRufAWLksChycMEK6Awe5lmlyijTC6StB95vg')"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container via-transparent to-black/40"></div>
+<div class="absolute top-2 left-2 flex flex-wrap gap-1">
+<span class="px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-secondary font-label-code-sm border border-secondary/30">DOLBY ATMOS</span>
+</div>
+
+<div class="absolute bottom-2 left-2 right-2 flex justify-between items-end">
+<span class="font-label-code-sm text-on-surface-variant bg-surface/80 backdrop-blur-md px-2 py-0.5 rounded">UA • 2h 15m</span>
+</div>
+</div>
+<div class="p-3 flex flex-col gap-1.5 flex-grow justify-between">
+<div>
+<h3 class="font-headline-sm text-inverse-surface text-sm line-clamp-1">Manjummel Boys</h3>
+<p class="font-body-sm text-on-surface-variant text-xs">Malayalam • Thriller</p>
+</div>
+<div class="flex items-center justify-between pt-1 border-t border-surface-bright/30">
+<span class="font-label-code-sm text-primary">From ₹150</span>
+<button aria-label="Book ticket" class="w-7 h-7 rounded-full bg-primary/20 text-primary flex items-center justify-center hover:bg-primary hover:text-on-primary transition-colors">
+<span class="material-symbols-outlined text-[14px]">confirmation_number</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Movie Card 2: Aadujeevitham -->
+<div class="flex flex-col bg-surface-container rounded-xl overflow-hidden border border-surface-bright/50 group transition-all hover:border-primary/50">
+<div class="relative w-full aspect-[3/4] overflow-hidden bg-surface-container-low">
+<div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-105" data-alt="Epic cinematic poster of Aadujeevitham featuring a solitary bearded man in desert dunes under a harsh golden sun with amber sandstorms, cinematic depth, high aesthetic drama." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAIRmOUPGRXUFI5wcIQ7ypFh0VNaAF89Sm-UdTws1LNEwiuqzJqh9Jp5fJ9ub5MXhEQef3UTjcvMbrb5J7OQP2dmAQfyJEhwcBHfXYyefNEsIMhqNsvf_79m3ncnIoF6t_zlBSwVDFyNxva1s3_d1vOs63sERRru_pPTQOpOKnCoeauiy2AzVfHXcDtQACrfSHwsBjpITBl-kZ9ixyPGtd7FNCyaA--NpoPfXlQZVq95UBiDaJVGSJiWenQWpDX8Q')"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container via-transparent to-black/40"></div>
+<div class="absolute top-2 left-2 flex flex-wrap gap-1">
+<span class="px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-secondary font-label-code-sm border border-secondary/30">4K LASER</span>
+</div>
+
+<div class="absolute bottom-2 left-2 right-2 flex justify-between items-end">
+<span class="font-label-code-sm text-on-surface-variant bg-surface/80 backdrop-blur-md px-2 py-0.5 rounded">UA • 2h 52m</span>
+</div>
+</div>
+<div class="p-3 flex flex-col gap-1.5 flex-grow justify-between">
+<div>
+<h3 class="font-headline-sm text-inverse-surface text-sm line-clamp-1">Aadujeevitham</h3>
+<p class="font-body-sm text-on-surface-variant text-xs">Malayalam • Survival</p>
+</div>
+<div class="flex items-center justify-between pt-1 border-t border-surface-bright/30">
+<span class="font-label-code-sm text-primary">From ₹180</span>
+<button aria-label="Book ticket" class="w-7 h-7 rounded-full bg-primary/20 text-primary flex items-center justify-center hover:bg-primary hover:text-on-primary transition-colors">
+<span class="material-symbols-outlined text-[14px]">confirmation_number</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Movie Card 3: Dune: Part Two -->
+<div class="flex flex-col bg-surface-container rounded-xl overflow-hidden border border-surface-bright/50 group transition-all hover:border-primary/50">
+<div class="relative w-full aspect-[3/4] overflow-hidden bg-surface-container-low">
+<div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-105" data-alt="Dune Part Two sci-fi poster showing warriors riding colossal sandworms in a glowing orange desert landscape with futuristic architecture and dramatic neon lighting." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuB6CpfCMTnpj96w71WTEzqzAivuAPZjIopXIbv3ILBgOMv_v2gPI-0kPMZzdU3Jtb620BbPvn7Gr5NsKMpqWK68oJhhuMwTqvKc0jkFmOI5FmQqVKkNezCavvpKX1uqFVvEMNtjNiL2IbWhbsrAk_KREkpNnnHI5_92V6FB7D-g8dwP8HVQLpDd6-ZuOc-BnlBj0kV0g46gYJp8c9sdnYr0n0X3-yeH2O2DjA0qPGV4D_s1tTDIHz_AboQ59gSp_g')"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container via-transparent to-black/40"></div>
+<div class="absolute top-2 left-2 flex flex-wrap gap-1">
+<span class="px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-secondary font-label-code-sm border border-secondary/30">IMAX</span>
+</div>
+
+<div class="absolute bottom-2 left-2 right-2 flex justify-between items-end">
+<span class="font-label-code-sm text-on-surface-variant bg-surface/80 backdrop-blur-md px-2 py-0.5 rounded">UA • 2h 46m</span>
+</div>
+</div>
+<div class="p-3 flex flex-col gap-1.5 flex-grow justify-between">
+<div>
+<h3 class="font-headline-sm text-inverse-surface text-sm line-clamp-1">Dune: Part Two</h3>
+<p class="font-body-sm text-on-surface-variant text-xs">English • Sci-Fi</p>
+</div>
+<div class="flex items-center justify-between pt-1 border-t border-surface-bright/30">
+<span class="font-label-code-sm text-primary">From ₹250</span>
+<button aria-label="Book ticket" class="w-7 h-7 rounded-full bg-primary/20 text-primary flex items-center justify-center hover:bg-primary hover:text-on-primary transition-colors">
+<span class="material-symbols-outlined text-[14px]">confirmation_number</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Movie Card 4: Aavesham -->
+<div class="flex flex-col bg-surface-container rounded-xl overflow-hidden border border-surface-bright/50 group transition-all hover:border-primary/50">
+<div class="relative w-full aspect-[3/4] overflow-hidden bg-surface-container-low">
+<div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-105" data-alt="Aavesham action comedy movie poster featuring stylish retro gangster characters under neon purple and pink club lighting in Bangalore, vibrant cyberpunk cinema mood." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuB9tt3h00QyhNWXWu_nHWEpXCUrgM-GRo3mytM18gsJDfTRu0SUQcj2CzTXBORBKt4ecWtwQ1gzPHURXPW4KiSIflaxLLrzF0iZO5jqR8Ww5iIMRt0G5oGvJigvsmbbo7DYvBgJowwzUBxeIMsSBm_b9VSysaoN5sD0BtVVh7igF3LCZNCu7fgXtiJ0G6fWXW1Qh6jYVdo2eINnwq6FQKUMJ8_3Qpe-iZS_0YzrQu1lnc_nUY8J0dFkCQIHaRSm2g')"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container via-transparent to-black/40"></div>
+<div class="absolute top-2 left-2 flex flex-wrap gap-1">
+<span class="px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-secondary font-label-code-sm border border-secondary/30">DOLBY 7.1</span>
+</div>
+
+<div class="absolute bottom-2 left-2 right-2 flex justify-between items-end">
+<span class="font-label-code-sm text-on-surface-variant bg-surface/80 backdrop-blur-md px-2 py-0.5 rounded">UA • 2h 20m</span>
+</div>
+</div>
+<div class="p-3 flex flex-col gap-1.5 flex-grow justify-between">
+<div>
+<h3 class="font-headline-sm text-inverse-surface text-sm line-clamp-1">Aavesham</h3>
+<p class="font-body-sm text-on-surface-variant text-xs">Malayalam • Action</p>
+</div>
+<div class="flex items-center justify-between pt-1 border-t border-surface-bright/30">
+<span class="font-label-code-sm text-primary">From ₹130</span>
+<button aria-label="Book ticket" class="w-7 h-7 rounded-full bg-primary/20 text-primary flex items-center justify-center hover:bg-primary hover:text-on-primary transition-colors">
+<span class="material-symbols-outlined text-[14px]">confirmation_number</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Live Screen & Showtime Comparison Section -->
+<div class="flex flex-col gap-space-md pt-2">
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<h2 class="font-headline-md text-inverse-surface">Live Screen &amp; Showtime Hubs</h2>
+<span class="px-2.5 py-1 rounded-full bg-secondary/15 text-secondary font-label-code-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">location_on</span> Kochi / Ernakulam
+        </span>
+</div>
+<p class="font-body-sm text-on-surface-variant">Screen specifications &amp; acoustic profiling</p>
+</div>
+<!-- Theatre Comparison Cards Container -->
+<div class="flex flex-col gap-4">
+<!-- Theatre Card 1: PVR INOX: Lulu Mall, Kochi -->
+<div class="flex flex-col bg-surface-container rounded-xl p-4 border border-surface-bright/60 gap-3 shadow-lg relative overflow-hidden">
+<div class="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full blur-2xl pointer-events-none"></div>
+<!-- Theatre Header -->
+<div class="flex items-start justify-between gap-2">
+<div class="flex items-start gap-3">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary font-headline-md border border-surface-bright flex-shrink-0">
+              PVR
+            </div>
+<div class="flex flex-col">
+<h3 class="font-title-md text-inverse-surface text-base">PVR INOX: Lulu Mall</h3>
+<p class="font-body-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-secondary">near_me</span> 4.2 km away • Edappally
+              </p>
+</div>
+</div>
+<button aria-label="Bookmark theatre" class="text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[20px]">bookmark</span>
+</button>
+</div>
+<!-- Tech Badges -->
+<div class="flex flex-wrap gap-1.5">
+<span class="px-2 py-0.5 rounded-full bg-surface-container-lowest text-secondary font-label-code-sm border border-secondary/30">IMAX WITH LASER</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-lowest text-secondary font-label-code-sm border border-secondary/30">DOLBY ATMOS</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-lowest text-on-surface-variant font-label-code-sm border border-surface-bright">4K PROJECTION</span>
+</div>
+<!-- Now Showing Movie Filter & Showtimes -->
+<div class="flex flex-col gap-2 pt-2 border-t border-surface-bright/40">
+<div class="flex items-center justify-between">
+<span class="font-body-sm text-on-surface font-semibold">Manjummel Boys</span>
+<span class="font-label-code-sm text-outline">Screen 3</span>
+</div>
+<!-- Horizontal Scrollable Showtime Chips -->
+<div class="flex gap-2 overflow-x-auto no-scrollbar py-1"><a class="flex flex-col bg-surface-container-high rounded-lg p-2.5 min-w-[110px] border border-surface-bright hover:border-secondary transition-all group" href="#"><div class="flex items-center justify-between mb-1"><span class="font-label-code-lg text-inverse-surface group-hover:text-secondary">11:30 AM</span><span class="material-symbols-outlined text-[14px] text-secondary">schedule</span></div><div class="flex items-center justify-between text-[11px] text-on-surface-variant"><span>₹220</span><span class="font-label-code-sm text-on-surface-variant">Standard</span></div></a><a class="flex flex-col bg-surface-container-high rounded-lg p-2.5 min-w-[110px] border border-surface-bright hover:border-secondary transition-all group" href="#"><div class="flex items-center justify-between mb-1"><span class="font-label-code-lg text-inverse-surface group-hover:text-secondary">03:15 PM</span><span class="material-symbols-outlined text-[14px] text-secondary">schedule</span></div><div class="flex items-center justify-between text-[11px] text-on-surface-variant"><span>₹280</span><span class="font-label-code-sm text-on-surface-variant">Standard</span></div></a><a class="flex flex-col bg-surface-container-high rounded-lg p-2.5 min-w-[110px] border border-surface-bright hover:border-secondary transition-all group" href="#"><div class="flex items-center justify-between mb-1"><span class="font-label-code-lg text-inverse-surface group-hover:text-secondary">07:00 PM</span><span class="material-symbols-outlined text-[14px] text-secondary">schedule</span></div><div class="flex items-center justify-between text-[11px] text-on-surface-variant"><span>₹320</span><span class="font-label-code-sm text-on-surface-variant">Prime</span></div></a><a class="flex flex-col bg-surface-container-high rounded-lg p-2.5 min-w-[110px] border border-surface-bright hover:border-secondary transition-all group" href="#"><div class="flex items-center justify-between mb-1"><span class="font-label-code-lg text-inverse-surface group-hover:text-secondary">10:45 PM</span><span class="material-symbols-outlined text-[14px] text-secondary">schedule</span></div><div class="flex items-center justify-between text-[11px] text-on-surface-variant"><span>₹200</span><span class="font-label-code-sm text-on-surface-variant">Night</span></div></a></div>
+</div>
+</div>
+<!-- Theatre Card 2: Cinepolis: Centre Square, Kochi -->
+<div class="flex flex-col bg-surface-container rounded-xl p-4 border border-surface-bright/60 gap-3 shadow-lg relative overflow-hidden">
+<div class="absolute top-0 right-0 w-32 h-32 bg-secondary/5 rounded-full blur-2xl pointer-events-none"></div>
+<!-- Theatre Header -->
+<div class="flex items-start justify-between gap-2">
+<div class="flex items-start gap-3">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-secondary font-headline-md border border-surface-bright flex-shrink-0">
+              CP
+            </div>
+<div class="flex flex-col">
+<h3 class="font-title-md text-inverse-surface text-base">Cinepolis: Centre Square</h3>
+<p class="font-body-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-secondary">near_me</span> 1.8 km away • M.G. Road
+              </p>
+</div>
+</div>
+<button aria-label="Bookmark theatre" class="text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[20px]">bookmark</span>
+</button>
+</div>
+<!-- Tech Badges -->
+<div class="flex flex-wrap gap-1.5">
+<span class="px-2 py-0.5 rounded-full bg-surface-container-lowest text-secondary font-label-code-sm border border-secondary/30">DOLBY ATMOS</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-lowest text-primary font-label-code-sm border border-primary/30">VIP RECLINERS</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-lowest text-on-surface-variant font-label-code-sm border border-surface-bright">REALD 3D</span>
+</div>
+<!-- Now Showing Movie Filter & Showtimes -->
+<div class="flex flex-col gap-2 pt-2 border-t border-surface-bright/40">
+<div class="flex items-center justify-between">
+<span class="font-body-sm text-on-surface font-semibold">Aadujeevitham</span>
+<span class="font-label-code-sm text-outline">Auditorium 2</span>
+</div>
+<!-- Horizontal Scrollable Showtime Chips -->
+<div class="flex gap-2 overflow-x-auto no-scrollbar py-1"><a class="flex flex-col bg-surface-container-high rounded-lg p-2.5 min-w-[110px] border border-surface-bright hover:border-secondary transition-all group" href="#"><div class="flex items-center justify-between mb-1"><span class="font-label-code-lg text-inverse-surface group-hover:text-secondary">10:00 AM</span><span class="material-symbols-outlined text-[14px] text-secondary">schedule</span></div><div class="flex items-center justify-between text-[11px] text-on-surface-variant"><span>₹240</span><span class="font-label-code-sm text-on-surface-variant">Morning</span></div></a><a class="flex flex-col bg-surface-container-high rounded-lg p-2.5 min-w-[110px] border border-surface-bright hover:border-secondary transition-all group" href="#"><div class="flex items-center justify-between mb-1"><span class="font-label-code-lg text-inverse-surface group-hover:text-secondary">02:30 PM</span><span class="material-symbols-outlined text-[14px] text-secondary">schedule</span></div><div class="flex items-center justify-between text-[11px] text-on-surface-variant"><span>₹350</span><span class="font-label-code-sm text-on-surface-variant">Matinee</span></div></a><a class="flex flex-col bg-surface-container-high rounded-lg p-2.5 min-w-[110px] border border-surface-bright hover:border-secondary transition-all group" href="#"><div class="flex items-center justify-between mb-1"><span class="font-label-code-lg text-inverse-surface group-hover:text-secondary">06:15 PM</span><span class="material-symbols-outlined text-[14px] text-secondary">schedule</span></div><div class="flex items-center justify-between text-[11px] text-on-surface-variant"><span>₹380</span><span class="font-label-code-sm text-on-surface-variant">Prime</span></div></a><a class="flex flex-col bg-surface-container-high rounded-lg p-2.5 min-w-[110px] border border-surface-bright hover:border-secondary transition-all group" href="#"><div class="flex items-center justify-between mb-1"><span class="font-label-code-lg text-inverse-surface group-hover:text-secondary">09:50 PM</span><span class="material-symbols-outlined text-[14px] text-secondary">schedule</span></div><div class="flex items-center justify-between text-[11px] text-on-surface-variant"><span>₹290</span><span class="font-label-code-sm text-on-surface-variant">Night</span></div></a></div>
+</div>
+</div>
+<!-- Theatre Card 3: Ariesplex SL Cinemas: Thiruvananthapuram -->
+<div class="flex flex-col bg-surface-container rounded-xl p-4 border border-surface-bright/60 gap-3 shadow-lg relative overflow-hidden">
+<div class="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full blur-2xl pointer-events-none"></div>
+<!-- Theatre Header -->
+<div class="flex items-start justify-between gap-2">
+<div class="flex items-start gap-3">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary font-headline-md border border-surface-bright flex-shrink-0">
+              SL
+            </div>
+<div class="flex flex-col">
+<h3 class="font-title-md text-inverse-surface text-base">Ariesplex SL Cinemas</h3>
+<p class="font-body-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-secondary">near_me</span> 210 km away • Trivandrum
+              </p>
+</div>
+</div>
+<button aria-label="Bookmark theatre" class="text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[20px]">bookmark</span>
+</button>
+</div>
+<!-- Tech Badges -->
+<div class="flex flex-wrap gap-1.5">
+<span class="px-2 py-0.5 rounded-full bg-surface-container-lowest text-secondary font-label-code-sm border border-secondary/30">SL EPIQ 4K</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-lowest text-secondary font-label-code-sm border border-secondary/30">DOLBY ATMOS</span>
+</div>
+<!-- Now Showing Movie Filter & Showtimes -->
+<div class="flex flex-col gap-2 pt-2 border-t border-surface-bright/40">
+<div class="flex items-center justify-between">
+<span class="font-body-sm text-on-surface font-semibold">Dune: Part Two</span>
+<span class="font-label-code-sm text-outline">EPIQ Screen</span>
+</div>
+<!-- Horizontal Scrollable Showtime Chips -->
+<div class="flex gap-2 overflow-x-auto no-scrollbar py-1"><a class="flex flex-col bg-surface-container-high rounded-lg p-2.5 min-w-[110px] border border-surface-bright hover:border-secondary transition-all group" href="#"><div class="flex items-center justify-between mb-1"><span class="font-label-code-lg text-inverse-surface group-hover:text-secondary">01:00 PM</span><span class="material-symbols-outlined text-[14px] text-secondary">schedule</span></div><div class="flex items-center justify-between text-[11px] text-on-surface-variant"><span>₹300</span><span class="font-label-code-sm text-on-surface-variant">Matinee</span></div></a><a class="flex flex-col bg-surface-container-high rounded-lg p-2.5 min-w-[110px] border border-surface-bright hover:border-secondary transition-all group" href="#"><div class="flex items-center justify-between mb-1"><span class="font-label-code-lg text-inverse-surface group-hover:text-secondary">05:00 PM</span><span class="material-symbols-outlined text-[14px] text-secondary">schedule</span></div><div class="flex items-center justify-between text-[11px] text-on-surface-variant"><span>₹350</span><span class="font-label-code-sm text-on-surface-variant">Evening</span></div></a><a class="flex flex-col bg-surface-container-high rounded-lg p-2.5 min-w-[110px] border border-surface-bright hover:border-secondary transition-all group" href="#"><div class="flex items-center justify-between mb-1"><span class="font-label-code-lg text-inverse-surface group-hover:text-secondary">09:00 PM</span><span class="material-symbols-outlined text-[14px] text-secondary">schedule</span></div><div class="flex items-center justify-between text-[11px] text-on-surface-variant"><span>₹350</span><span class="font-label-code-sm text-on-surface-variant">Prime</span></div></a></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Cultural Footer Callout -->
+<div class="flex flex-col items-center justify-center p-6 bg-surface-container rounded-2xl border border-surface-bright/30 text-center gap-2 mt-2">
+<span class="material-symbols-outlined text-primary text-[28px]">movie_filter</span>
+<h3 class="font-headline-sm text-inverse-surface text-base">Experience Malayalam Cinema in Ultra-HD</h3>
+<p class="font-body-sm text-on-surface-variant max-w-xs">Explore showtimes and theatre specifications across Kerala cinemas.</p>
+</div>
+</div></main><nav class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-surface/90 backdrop-blur-xl" data-active-classes="text-primary"><div class="flex justify-around items-center h-20 px-4"><a aria-current="page" class="flex flex-col items-center justify-center gap-space-xs w-16 h-16 transition-all text-primary" data-path="explore" href="#"><span class="material-symbols-outlined">explore</span><span class="font-body-sm">Explore</span></a><a class="flex flex-col items-center justify-center gap-space-xs w-16 h-16 text-on-surface-variant hover:text-primary transition-all" data-path="showtimes" href="#"><span class="material-symbols-outlined">schedule</span><span class="font-body-sm">Showtimes</span></a><a class="flex flex-col items-center justify-center gap-space-xs w-16 h-16 text-on-surface-variant hover:text-primary transition-all" data-path="favorites" href="#"><span class="material-symbols-outlined">bookmark</span><span class="font-body-sm">Saved</span></a><a class="flex flex-col items-center justify-center gap-space-xs w-16 h-16 text-on-surface-variant hover:text-primary transition-all" data-path="profile" href="#"><span class="material-symbols-outlined">person</span><span class="font-body-sm">Profile</span></a></div></nav>
+
+</body></html>

@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<meta content="mobile_ios" name="shell-type"/>
+<title>Theatre Operator Portal — Mobile</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "surface-tint": "#ffb1c3",
+            "on-secondary-fixed": "#002022",
+            "secondary-fixed": "#6df6ff",
+            "tertiary-container": "#968ca7",
+            "on-tertiary-fixed": "#1f182d",
+            "on-surface": "#eadfee",
+            "surface-container-high": "#2e2833",
+            "primary-fixed-dim": "#ffb1c3",
+            "secondary-container": "#00b8c0",
+            "secondary-fixed-dim": "#48d9e2",
+            "secondary": "#48d9e2",
+            "primary": "#ffb1c3",
+            "surface-container-low": "#1f1924",
+            "outline-variant": "#5c3f45",
+            "inverse-primary": "#bb0057",
+            "tertiary": "#cdc2de",
+            "inverse-surface": "#eadfee",
+            "on-surface-variant": "#e4bcc4",
+            "error": "#ffb4ab",
+            "on-tertiary-container": "#2d263c",
+            "on-primary-fixed": "#3f0019",
+            "on-primary-container": "#590026",
+            "inverse-on-surface": "#342e39",
+            "on-primary": "#66002c",
+            "on-tertiary": "#342d43",
+            "primary-container": "#ff4b89",
+            "tertiary-fixed": "#e9ddfb",
+            "surface-container": "#231d28",
+            "tertiary-fixed-dim": "#cdc2de",
+            "surface-bright": "#3d3742",
+            "surface-container-highest": "#39323e",
+            "on-background": "#eadfee",
+            "on-secondary-container": "#004346",
+            "on-secondary-fixed-variant": "#004f53",
+            "on-error": "#690005",
+            "on-secondary": "#00373a",
+            "on-error-container": "#ffdad6",
+            "surface": "#16111c",
+            "surface-dim": "#16111c",
+            "primary-fixed": "#ffd9e0",
+            "outline": "#ab888f",
+            "on-primary-fixed-variant": "#8f0041",
+            "background": "#16111c",
+            "surface-container-lowest": "#110c16",
+            "on-tertiary-fixed-variant": "#4b435a",
+            "error-container": "#93000a",
+            "surface-variant": "#39323e"
+          },
+          fontFamily: {
+            "label-code-sm": ["Space Mono"],
+            "display-hero-mobile": ["Space Grotesk"],
+            "title-md": ["Manrope"],
+            "body-md": ["Manrope"],
+            "headline-md": ["Space Grotesk"],
+            "display-hero": ["Space Grotesk"],
+            "headline-xl-mobile": ["Space Grotesk"],
+            "body-sm": ["Manrope"],
+            "headline-sm": ["Space Grotesk"],
+            "headline-lg": ["Space Grotesk"],
+            "body-lg": ["Manrope"],
+            "label-code-md": ["Space Mono"],
+            "headline-xl": ["Space Grotesk"],
+            "label-code-lg": ["Space Mono"]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    ::-webkit-scrollbar { display: none; }
+  </style>
+</head>
+<body class="bg-[#16111c] font-body-md text-on-surface antialiased selection:bg-primary-container selection:text-white pb-24">
+<!-- Mobile Top Bar Header -->
+<header class="sticky top-0 z-50 w-full bg-[#110c16]/95 backdrop-blur-md border-b border-surface-container-high/60 px-4 h-14 flex items-center justify-between">
+<a class="flex items-center gap-2" href="#">
+<img alt="ShowScout Logo" class="h-6 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrCy26Tw4BVN_ilvXl9FLG1cGJjFaR54CgKO2prE-AA_XypRWpvKhYHZyv1UZmK8GwAfZdd9RIKecmspHkVRGCmNp3A4H0awA0h4qnYD1O8J7ng3R2LXic9gIVVRIE6v1Dyk_vERfLNwsf7N8LHd6gYVKSGuHmjkXA9H4_tWvghTYT8PP_TUALJ9Xhr62g0IvcAhqmDHf50k1hI8BiERTPu-5WYrqXhm_tkRkN_N-RmR"/>
+<div class="flex flex-col">
+<span class="font-headline-sm text-sm font-bold tracking-tight text-on-surface leading-tight">SHOW<span class="text-primary-container">SCOUT</span></span>
+<span class="font-label-code-sm text-[8px] tracking-widest uppercase text-secondary font-bold">KERALA RADAR</span>
+</div>
+</a>
+<div class="flex items-center gap-2">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary/10 border border-secondary/20 font-label-code-sm text-[9px] text-secondary font-bold uppercase">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span>
+        SECURE SYNC
+      </span>
+<div class="w-7 h-7 rounded-full bg-primary flex items-center justify-center text-on-primary">
+<span class="material-symbols-outlined text-[16px]">person</span>
+</div>
+</div>
+</header>
+<main class="w-full max-w-[390px] mx-auto px-3.5 pt-4 flex flex-col gap-4">
+<!-- Overline & Main Title -->
+<section class="flex flex-col gap-2 relative">
+<div class="flex flex-wrap items-center gap-1.5 font-label-code-sm text-[10px] tracking-wider uppercase text-secondary font-bold">
+<span class="inline-flex items-center gap-1 text-secondary">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+          EXHIBITOR INGESTION &amp; RADAR SYNC
+        </span>
+</div>
+<div>
+<h1 class="font-headline-xl-mobile text-[26px] leading-[32px] font-bold tracking-tight text-on-surface">
+          Theatre Operator <span class="text-primary-container drop-shadow-[0_0_16px_rgba(255,75,137,0.35)]">Portal.</span>
+</h1>
+<p class="font-body-sm text-[12px] leading-[18px] text-tertiary mt-1">
+          Direct schedule, tier pricing, and seat inventory submission portal for registered Kerala cinema houses, multiplexes, and single-screen exhibitors.
+        </p>
+</div>
+<!-- Mobile KPI 2x2 Grid -->
+<div class="grid grid-cols-2 gap-2 mt-2">
+<div class="p-2.5 rounded-xl bg-surface-container-low border border-surface-container-high/50 flex flex-col justify-between">
+<span class="font-label-code-sm text-[9px] text-outline uppercase font-bold tracking-wider">Network Reach</span>
+<span class="font-headline-sm text-[15px] text-on-surface font-bold mt-0.5">14 Districts</span>
+</div>
+<div class="p-2.5 rounded-xl bg-surface-container-low border border-surface-container-high/50 flex flex-col justify-between">
+<span class="font-label-code-sm text-[9px] text-outline uppercase font-bold tracking-wider">Radar Ingest Cadence</span>
+<span class="font-headline-sm text-[15px] text-secondary font-bold mt-0.5">Every 4 Mins</span>
+</div>
+<div class="p-2.5 rounded-xl bg-surface-container-low border border-surface-container-high/50 flex flex-col justify-between">
+<span class="font-label-code-sm text-[9px] text-outline uppercase font-bold tracking-wider">Protocol</span>
+<span class="font-headline-sm text-[13px] text-on-surface font-bold mt-0.5 truncate">RFC-4180 CSV / REST</span>
+</div>
+<div class="p-2.5 rounded-xl bg-surface-container-low border border-surface-container-high/50 flex flex-col justify-between">
+<span class="font-label-code-sm text-[9px] text-outline uppercase font-bold tracking-wider">Integrity Level</span>
+<span class="font-headline-sm text-[13px] text-primary font-bold mt-0.5">Zero-Scraping SLA</span>
+</div>
+</div>
+</section>
+<!-- Authentication Card (Tabbed) -->
+<section class="p-3.5 rounded-2xl bg-surface-container-low border border-surface-container-high/60 shadow-lg flex flex-col gap-3.5">
+<!-- Tabs -->
+<div class="flex items-center p-1 rounded-full bg-surface-container-lowest border border-surface-container-high/40">
+<button class="flex-1 py-2 rounded-full font-headline-sm text-[12px] font-bold transition-all bg-primary-container text-white shadow-[0_0_12px_rgba(255,75,137,0.35)] min-h-[38px] flex items-center justify-center" id="btn-tab-signin" onclick="switchAuthTab('signin')" type="button">
+          Sign In
+        </button>
+<button class="flex-1 py-2 rounded-full font-headline-sm text-[12px] font-bold text-on-surface-variant hover:text-on-surface transition-all min-h-[38px] flex items-center justify-center" id="btn-tab-claim" onclick="switchAuthTab('claim')" type="button">
+          Claim &amp; Sign Up
+        </button>
+</div>
+<!-- Tab 1: Sign In -->
+<form class="flex flex-col gap-3" id="form-signin" onsubmit="event.preventDefault();">
+<div class="flex flex-col gap-0.5">
+<h2 class="font-headline-sm text-sm font-bold text-on-surface">Exhibitor Terminal Login</h2>
+<span class="font-body-sm text-[11px] text-tertiary">Access your active hall ingestion key and POS schedule bridge.</span>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-code-sm text-[10px] text-on-surface uppercase font-bold tracking-wider">Operator Work Email</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3 text-outline text-[18px] pointer-events-none">mail</span>
+<input class="w-full h-11 pl-9 pr-3 rounded-xl bg-surface-container-lowest border border-surface-container-high/80 text-on-surface placeholder:text-outline font-body-sm text-xs focus:outline-none focus:ring-1 focus:ring-secondary min-h-[44px]" placeholder="manager@ariesplex.cinema.in" required="" type="email" value="manager@shenoys.cinema.in"/>
+</div>
+</div>
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<label class="font-label-code-sm text-[10px] text-on-surface uppercase font-bold tracking-wider">Operator Key / Password</label>
+<a class="font-body-sm text-[10px] text-primary hover:underline" href="#">Forgot operator key?</a>
+</div>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3 text-outline text-[18px] pointer-events-none">lock</span>
+<input class="w-full h-11 pl-9 pr-10 rounded-xl bg-surface-container-lowest border border-surface-container-high/80 text-on-surface font-body-sm text-xs focus:outline-none focus:ring-1 focus:ring-secondary min-h-[44px]" id="signin-password" required="" type="password" value="••••••••••••••••"/>
+<button class="absolute right-1 w-9 h-9 flex items-center justify-center text-outline hover:text-on-surface" onclick="togglePasswordVisibility('signin-password', this)" type="button">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+</div>
+</div>
+<label class="flex items-center gap-2 cursor-pointer py-0.5 min-h-[36px]">
+<input checked="" class="w-4 h-4 rounded bg-surface-container-lowest border-surface-container-high text-primary-container focus:ring-primary-container" type="checkbox"/>
+<span class="font-body-sm text-[11px] text-on-surface-variant">Remember this terminal session (14 days)</span>
+</label>
+<button class="w-full h-11 rounded-full bg-primary-container hover:bg-primary text-white font-headline-sm text-xs uppercase font-bold tracking-wider transition-all shadow-[0_0_16px_rgba(255,75,137,0.35)] flex items-center justify-center gap-2 min-h-[44px]" type="submit">
+<span class="material-symbols-outlined text-[18px]">login</span>
+<span>Sign In to Operator Terminal</span>
+</button>
+</form>
+<!-- Tab 2: Claim & Sign Up (Initially Hidden) -->
+<form class="hidden flex-col gap-3" id="form-claim" onsubmit="event.preventDefault();">
+<div class="flex flex-col gap-0.5">
+<h2 class="font-headline-sm text-sm font-bold text-on-surface">Claim Theatre &amp; Request Key</h2>
+<span class="font-body-sm text-[11px] text-tertiary">Register your cinema hall to establish verified radar updates.</span>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-code-sm text-[10px] text-on-surface uppercase font-bold tracking-wider">Kerala Exhibitor / Theatre ID</label>
+<input class="w-full h-11 px-3 rounded-xl bg-surface-container-lowest border border-surface-container-high/80 text-on-surface placeholder:text-outline font-label-code-sm text-xs focus:outline-none focus:ring-1 focus:ring-secondary min-h-[44px]" placeholder="e.g. KL-EKM-042" required="" type="text"/>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-code-sm text-[10px] text-on-surface uppercase font-bold tracking-wider">Select District</label>
+<select class="w-full h-11 px-3 rounded-xl bg-surface-container-lowest border border-surface-container-high/80 text-on-surface font-body-sm text-xs focus:outline-none focus:ring-1 focus:ring-secondary min-h-[44px]">
+<option value="EKM">Ernakulam / Kochi</option>
+<option value="TVM">Thiruvananthapuram</option>
+<option value="KKD">Kozhikode</option>
+<option value="TSR">Thrissur</option>
+<option value="KNR">Kannur</option>
+<option value="KLM">Kollam</option>
+<option value="PKD">Palakkad</option>
+<option value="KTM">Kottayam</option>
+<option value="ALP">Alappuzha</option>
+<option value="MLP">Malappuram</option>
+<option value="KGD">Kasaragod</option>
+<option value="PTA">Pathanamthitta</option>
+<option value="IDK">Idukki</option>
+<option value="WYD">Wayanad</option>
+</select>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-code-sm text-[10px] text-on-surface uppercase font-bold tracking-wider">Official Hall Name</label>
+<input class="w-full h-11 px-3 rounded-xl bg-surface-container-lowest border border-surface-container-high/80 text-on-surface placeholder:text-outline font-body-sm text-xs focus:outline-none focus:ring-1 focus:ring-secondary min-h-[44px]" placeholder="e.g. Aries Grand Screen" required="" type="text"/>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-code-sm text-[10px] text-on-surface uppercase font-bold tracking-wider">Official Email</label>
+<input class="w-full h-11 px-3 rounded-xl bg-surface-container-lowest border border-surface-container-high/80 text-on-surface placeholder:text-outline font-body-sm text-xs focus:outline-none focus:ring-1 focus:ring-secondary min-h-[44px]" placeholder="manager@theatre.kerala.gov.in" required="" type="email"/>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-code-sm text-[10px] text-on-surface uppercase font-bold tracking-wider">Terminal Password</label>
+<input class="w-full h-11 px-3 rounded-xl bg-surface-container-lowest border border-surface-container-high/80 text-on-surface font-body-sm text-xs focus:outline-none focus:ring-1 focus:ring-secondary min-h-[44px]" placeholder="Create secure key" required="" type="password"/>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-code-sm text-[10px] text-on-surface uppercase font-bold tracking-wider">Confirm Password</label>
+<input class="w-full h-11 px-3 rounded-xl bg-surface-container-lowest border border-surface-container-high/80 text-on-surface font-body-sm text-xs focus:outline-none focus:ring-1 focus:ring-secondary min-h-[44px]" placeholder="Confirm secure key" required="" type="password"/>
+</div>
+<button class="w-full h-11 rounded-full bg-secondary text-on-secondary hover:bg-secondary-fixed font-headline-sm text-xs uppercase font-bold tracking-wider transition-all shadow-[0_0_16px_rgba(72,217,226,0.3)] flex items-center justify-center gap-2 min-h-[44px] mt-1" type="submit">
+<span class="material-symbols-outlined text-[18px]">how_to_reg</span>
+<span>Submit Claim &amp; Request Key</span>
+</button>
+</form>
+</section>
+<!-- POS Webhook Callout -->
+<div class="p-3 rounded-xl bg-surface-container border border-surface-container-high/50 flex items-center justify-between gap-2.5">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="material-symbols-outlined text-secondary text-[20px] shrink-0">terminal</span>
+<div class="flex flex-col min-w-0">
+<span class="font-headline-sm text-xs font-bold text-on-surface truncate">Automated POS Integration?</span>
+<span class="font-body-sm text-[10px] text-tertiary truncate">Vista, BookMyShow Engine &amp; Qube POS</span>
+</div>
+</div>
+<a class="px-2.5 py-1 rounded-full bg-surface-container-high text-secondary hover:bg-secondary hover:text-on-secondary transition-all font-label-code-sm text-[10px] font-bold uppercase shrink-0 min-h-[32px] flex items-center" href="#">
+        API Specs
+      </a>
+</div>
+<!-- Active Terminal Status Badge -->
+<div class="p-3 rounded-xl bg-surface-container-high/90 border border-secondary/20 flex flex-col gap-0.5">
+<div class="flex items-center justify-between">
+<span class="font-label-code-sm text-[10px] text-secondary font-bold uppercase tracking-wider flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
+          SHENOYS CINEMA (AUDI 1 - 5)
+        </span>
+<span class="font-label-code-sm text-[9px] text-on-surface-variant font-bold">ONLINE</span>
+</div>
+<span class="font-label-code-sm text-[10px] text-outline">
+        IDENTIFIER: KL-EKM-018 • ERNAKULAM CENTRAL
+      </span>
+</div>
+<!-- Live Status Validation Alerts -->
+<div class="flex flex-col gap-2">
+<!-- Success State -->
+<div class="p-2.5 rounded-xl bg-surface-container-lowest border border-secondary/30 flex items-start gap-2.5 shadow-sm">
+<div class="w-6 h-6 rounded-full bg-secondary/10 flex items-center justify-center text-secondary shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+</div>
+<div class="flex flex-col gap-0.5 min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-headline-sm text-xs font-bold text-secondary">Ingest Successful</span>
+<span class="px-1.5 py-0.2 rounded bg-secondary/15 font-label-code-sm text-[9px] text-secondary font-bold">200 OK</span>
+</div>
+<p class="font-body-sm text-[11px] leading-[15px] text-on-surface">
+            5 showtimes parsed for 24 May 2025. Broadcasted live to Ernakulam Radar in 1.4s. 0 validation errors.
+          </p>
+</div>
+</div>
+<!-- Warning State -->
+<div class="p-2.5 rounded-xl bg-error-container/20 border border-error/25 flex items-start gap-2.5 shadow-sm">
+<div class="w-6 h-6 rounded-full bg-error-container/40 flex items-center justify-center text-error shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[16px]">warning</span>
+</div>
+<div class="flex flex-col gap-0.5 min-w-0">
+<div class="flex items-center gap-1.5 flex-wrap">
+<span class="font-headline-sm text-xs font-bold text-error">Syntax Warning on Row 4</span>
+<span class="px-1 py-0.2 rounded bg-error-container font-label-code-sm text-[8px] text-on-error font-bold uppercase">CAPACITY OVERFLOW</span>
+</div>
+<p class="font-body-sm text-[11px] leading-[15px] text-on-surface-variant">
+            Seat count exceeds registered auditorium capacity (Audi 2 max 240 seats). Auto-corrected to 240.
+          </p>
+</div>
+</div>
+</div>
+<!-- Ingestion Workspace -->
+<section class="p-3.5 rounded-2xl bg-surface-container-low border border-surface-container-high/60 shadow-lg flex flex-col gap-3">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-primary-container"></span>
+<span class="font-label-code-sm text-[10px] uppercase tracking-wider text-primary font-bold">OPERATOR WORKSPACE</span>
+</div>
+<h2 class="font-headline-sm text-[16px] font-bold text-on-surface">
+          Publish Daily Schedules &amp; Seat Matrices
+        </h2>
+<p class="font-body-sm text-[11px] text-tertiary">
+          Paste your daily CSV schedule export or drop your ticketing POS export text below to broadcast directly to ShowScout.
+        </p>
+</div>
+<!-- Format Toolbar -->
+<div class="flex items-center justify-between gap-1.5 pt-1">
+<div class="flex items-center gap-1">
+<span class="px-2 py-0.5 rounded bg-surface-container font-label-code-sm text-[9px] text-secondary font-bold">CSV (RFC-4180)</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container font-label-code-sm text-[9px] text-on-surface-variant">UTF-8</span>
+</div>
+<div class="flex items-center gap-1.5">
+<button class="px-2 py-1 rounded bg-surface-container text-tertiary hover:text-on-surface font-label-code-sm text-[10px] font-bold flex items-center gap-1 min-h-[36px]" onclick="copySampleData()" type="button">
+<span class="material-symbols-outlined text-[14px]">content_copy</span>
+<span>Copy</span>
+</button>
+<button class="px-2 py-1 rounded bg-surface-container text-tertiary hover:text-error font-label-code-sm text-[10px] font-bold flex items-center gap-1 min-h-[36px]" onclick="clearEditor()" type="button">
+<span class="material-symbols-outlined text-[14px]">delete_sweep</span>
+<span>Reset</span>
+</button>
+</div>
+</div>
+<!-- CSV Code Editor -->
+<div class="rounded-xl bg-surface-container-lowest border border-surface-container-high/80 overflow-hidden">
+<div class="flex items-center justify-between px-3 py-1.5 bg-surface-container-high font-label-code-sm text-[9px] text-outline">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-error/60"></span>
+<span class="w-2 h-2 rounded-full bg-secondary/60"></span>
+<span class="w-2 h-2 rounded-full bg-primary/60"></span>
+<span class="ml-1 text-on-surface-variant font-bold truncate max-w-[170px]">today_shows_shenoys_20250524.csv</span>
+</div>
+<span class="text-secondary font-mono">5 Rows</span>
+</div>
+<textarea class="w-full p-3 bg-surface-container-lowest font-label-code-md text-[10px] leading-[16px] text-on-surface placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-secondary whitespace-pre overflow-x-auto selection:bg-primary-container selection:text-white border-0 resize-none" id="csv-schedule-input" rows="7" spellcheck="false">date,theatre_id,screen_name,movie_title,format,sound,showtime,price_tier,seats_available
+2025-05-24,KL-EKM-018,Audi 1,Aadujeevitham,4K RGB Laser,Dolby Atmos 32,10:00,180,140
+2025-05-24,KL-EKM-018,Audi 1,Aadujeevitham,4K RGB Laser,Dolby Atmos 32,14:15,180,92
+2025-05-24,KL-EKM-018,Audi 2,Manjummel Boys,2K Laser,Dolby 7.1,11:30,150,110
+2025-05-24,KL-EKM-018,Audi 1,Aavesham,4K RGB Laser,Dolby Atmos 32,18:30,220,18
+2025-05-24,KL-EKM-018,Audi 1,Dune: Part Two,4K RGB Laser,Dolby Atmos 32,22:15,250,5</textarea>
+</div>
+<!-- Action Buttons -->
+<div class="flex flex-col gap-2 pt-1">
+<button class="w-full h-11 rounded-full bg-primary-container hover:bg-primary text-white font-headline-sm text-xs uppercase font-bold tracking-wider transition-all shadow-[0_0_18px_rgba(255,75,137,0.4)] flex items-center justify-center gap-2 min-h-[44px]" onclick="triggerIngestAnimation(this)" type="button">
+<span class="material-symbols-outlined text-[18px]">rocket_launch</span>
+<span>Validate &amp; Publish Schedule</span>
+</button>
+<div class="grid grid-cols-2 gap-2">
+<button class="h-10 px-2 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface font-headline-sm text-[10px] uppercase font-bold flex items-center justify-center gap-1 transition-colors min-h-[40px]" type="button">
+<span class="material-symbols-outlined text-[16px] text-secondary">download</span>
+<span class="truncate">CSV Template</span>
+</button>
+<button class="h-10 px-2 rounded-xl bg-surface-container hover:bg-surface-container-high text-secondary hover:text-on-surface font-headline-sm text-[10px] uppercase font-bold flex items-center justify-center gap-1 transition-colors min-h-[40px]" type="button">
+<span class="material-symbols-outlined text-[16px]">data_object</span>
+<span class="truncate">Test JSON Feed</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Schema Guidance Specs (Stacked) -->
+<section class="flex flex-col gap-2">
+<div class="p-3 rounded-xl bg-surface-container-low border border-surface-container-high/40 flex flex-col gap-1">
+<span class="font-label-code-sm text-[10px] text-secondary font-bold uppercase">Field: date &amp; showtime</span>
+<span class="font-body-sm text-[11px] leading-[16px] text-tertiary">ISO-8601 format (YYYY-MM-DD) and 24-hour clock (HH:MM). Timezone defaults to IST (UTC+05:30).</span>
+</div>
+<div class="p-3 rounded-xl bg-surface-container-low border border-surface-container-high/40 flex flex-col gap-1">
+<span class="font-label-code-sm text-[10px] text-secondary font-bold uppercase">Field: price_tier &amp; seats</span>
+<span class="font-body-sm text-[11px] leading-[16px] text-tertiary">Base currency INR. Zero values mark sold-out shows and will immediately illuminate the red radar pulse.</span>
+</div>
+<div class="p-3 rounded-xl bg-surface-container-low border border-surface-container-high/40 flex flex-col gap-1">
+<span class="font-label-code-sm text-[10px] text-secondary font-bold uppercase">Screen Formats</span>
+<span class="font-body-sm text-[11px] leading-[16px] text-tertiary">Standard tags: 4K RGB Laser, 2K Laser, IMAX Laser, EPIQ Atmos, Dolby 7.1, 4DX, RGB Laser.</span>
+</div>
+</section>
+<!-- Why Join Card -->
+<section class="p-3.5 rounded-2xl bg-surface-container-low border border-surface-container-high/40 flex flex-col gap-2">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-full bg-secondary-container/20 flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[18px]">radar</span>
+</div>
+<h3 class="font-headline-sm text-sm font-bold text-on-surface">Why Join ShowScout Radar?</h3>
+</div>
+<p class="font-body-sm text-[11px] leading-[17px] text-tertiary">
+        Verified Kerala operators gain direct listing priority across all 14 revenue districts. Publish daily showtimes, screen acoustic specs (<span class="text-secondary font-semibold">IMAX Laser, Dolby Atmos 64-Ch, SL EPIQ, Barco 4K RGB</span>), ticket pricing tiers (<span class="text-on-surface font-semibold">VIP Recliner, Balcony, Front Stall</span>), and seat availability directly via standardized CSV batches or automated JSON feed URLs.
+      </p>
+<div class="flex items-center gap-2 p-2 rounded-lg bg-surface-container">
+<span class="w-2 h-2 rounded-full bg-secondary animate-ping shrink-0"></span>
+<span class="font-label-code-sm text-[9px] text-on-surface-variant uppercase font-bold tracking-wide">
+          Ingestion runs every 4 minutes with zero scraping friction.
+        </span>
+</div>
+</section>
+<!-- Exhibitor Data Integrity Card -->
+<section class="p-3.5 rounded-2xl bg-surface-container-low border border-surface-container-high/40 flex flex-col gap-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary-container text-[20px]">verified_user</span>
+<h3 class="font-headline-sm text-sm font-bold text-on-surface">Exhibitor Data Integrity Guarantee</h3>
+</div>
+<p class="font-body-sm text-[11px] leading-[17px] text-tertiary">
+        Your terminal credentials utilize end-to-end cryptographic tokens. Private occupancy metrics, gross yields, and internal inventory feeds remain strictly isolated to verified public schedule publishing.
+      </p>
+<div class="flex flex-col gap-1.5 p-2.5 rounded-xl bg-surface-container-lowest">
+<div class="flex items-center gap-1.5 font-body-sm text-[11px] text-on-surface">
+<span class="material-symbols-outlined text-secondary text-[15px]">check_circle</span>
+<span>Zero commercial resale of hall analytics</span>
+</div>
+<div class="flex items-center gap-1.5 font-body-sm text-[11px] text-on-surface">
+<span class="material-symbols-outlined text-secondary text-[15px]">check_circle</span>
+<span>No affiliate commission deductions on standard feeds</span>
+</div>
+<div class="flex items-center gap-1.5 font-body-sm text-[11px] text-on-surface">
+<span class="material-symbols-outlined text-secondary text-[15px]">check_circle</span>
+<span>Strict zero-spam protocol for Kerala theatre managers</span>
+</div>
+</div>
+<a class="inline-flex items-center gap-1 font-label-code-sm text-[10px] text-primary hover:text-primary-container uppercase font-bold transition-colors pt-1" href="#">
+<span>Read Exhibitor Agreement &amp; Verification Protocol</span>
+<span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</a>
+</section>
+<!-- Verification Credentials & Partner Chains -->
+<section class="p-3.5 rounded-2xl bg-surface-container-low border border-surface-container-high/40 flex flex-col gap-2 mb-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[20px]">badge</span>
+<h3 class="font-headline-sm text-sm font-bold text-on-surface">Verification Credentials</h3>
+</div>
+<p class="font-body-sm text-[11px] leading-[17px] text-tertiary">
+        Registration requires an active Local Self Government Department (LSGD) cinema license ID or Kerala Film Chamber Exhibitor Number.
+      </p>
+<span class="font-label-code-sm text-[9px] text-outline uppercase font-bold tracking-wider mt-1">Fast-Track Partner Chains</span>
+<div class="flex flex-wrap gap-1 font-label-code-sm text-[10px]">
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-secondary">Ariesplex SL</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-secondary">PVR INOX KL</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-secondary">Palaxi Cinexx</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-secondary">Shenoys Kochi</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-secondary">Vanitha-Vineetha</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-secondary">Cinépolis</span>
+</div>
+</section>
+<!-- Mobile Footer Info -->
+<footer class="pt-4 pb-6 flex flex-col gap-3 text-center border-t border-surface-container-high/40">
+<div class="flex items-center justify-center gap-2">
+<img alt="ShowScout Logo" class="h-5 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrCy26Tw4BVN_ilvXl9FLG1cGJjFaR54CgKO2prE-AA_XypRWpvKhYHZyv1UZmK8GwAfZdd9RIKecmspHkVRGCmNp3A4H0awA0h4qnYD1O8J7ng3R2LXic9gIVVRIE6v1Dyk_vERfLNwsf7N8LHd6gYVKSGuHmjkXA9H4_tWvghTYT8PP_TUALJ9Xhr62g0IvcAhqmDHf50k1hI8BiERTPu-5WYrqXhm_tkRkN_N-RmR"/>
+<span class="font-headline-sm text-xs font-bold tracking-tight text-on-surface">SHOW<span class="text-primary-container">SCOUT</span></span>
+</div>
+<p class="font-body-sm text-[10px] text-tertiary px-4 leading-[15px]">
+        Real-time Kerala cinema telemetry, seat density radar, and showtime aggregator tailored for cinephiles across God's Own Country.
+      </p>
+<div class="flex items-center justify-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-secondary-fixed-dim animate-ping"></span>
+<span class="font-label-code-sm text-[9px] text-secondary uppercase font-bold tracking-wider">Kerala Radar Active • 14 Districts Connected</span>
+</div>
+<p class="font-body-sm text-[9px] text-on-surface-variant">
+        © 2025 ShowScout Kerala. All cinema metadata &amp; seat layouts belong to their respective exhibitors.
+      </p>
+<div class="flex items-center justify-center gap-3 font-body-sm text-[10px] text-on-surface-variant">
+<a class="hover:text-primary transition-colors" href="#">Radar Telemetry</a>
+<span>•</span>
+<a class="hover:text-primary transition-colors" href="#">Exhibitor Terms</a>
+<span>•</span>
+<a class="hover:text-primary transition-colors" href="#">Privacy Policy</a>
+</div>
+</footer>
+</main>
+<!-- Mobile Bottom Navigation Bar -->
+<nav class="fixed bottom-0 left-0 right-0 z-50 h-16 bg-[#110c16]/95 backdrop-blur-lg border-t border-surface-container-high/80 px-4 flex items-center justify-around max-w-[390px] mx-auto">
+<a class="flex flex-col items-center gap-0.5 text-on-surface-variant hover:text-on-surface" href="#">
+<span class="material-symbols-outlined text-[20px]">explore</span>
+<span class="font-body-sm text-[10px]">Discover</span>
+</a>
+<a class="flex flex-col items-center gap-0.5 text-on-surface-variant hover:text-on-surface" href="#">
+<span class="material-symbols-outlined text-[20px]">movie</span>
+<span class="font-body-sm text-[10px]">Movies</span>
+</a>
+<a class="flex flex-col items-center gap-0.5 text-on-surface-variant hover:text-on-surface" href="#">
+<span class="material-symbols-outlined text-[20px]">theaters</span>
+<span class="font-body-sm text-[10px]">Theatres</span>
+</a>
+<a class="flex flex-col items-center gap-0.5 text-primary-container font-bold" href="#">
+<div class="relative">
+<span class="material-symbols-outlined text-[22px]">settings_input_component</span>
+<span class="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-primary-container"></span>
+</div>
+<span class="font-body-sm text-[10px]">Portal</span>
+</a>
+</nav>
+<script>
+    function switchAuthTab(tab) {
+      const btnSignIn = document.getElementById('btn-tab-signin');
+      const btnClaim = document.getElementById('btn-tab-claim');
+      const formSignIn = document.getElementById('form-signin');
+      const formClaim = document.getElementById('form-claim');
+
+      if (tab === 'signin') {
+        formSignIn.classList.remove('hidden');
+        formSignIn.classList.add('flex');
+        formClaim.classList.add('hidden');
+        formClaim.classList.remove('flex');
+
+        btnSignIn.className = 'flex-1 py-2 rounded-full font-headline-sm text-[12px] font-bold transition-all bg-primary-container text-white shadow-[0_0_12px_rgba(255,75,137,0.35)] min-h-[38px] flex items-center justify-center';
+        btnClaim.className = 'flex-1 py-2 rounded-full font-headline-sm text-[12px] font-bold text-on-surface-variant hover:text-on-surface transition-all min-h-[38px] flex items-center justify-center';
+      } else {
+        formClaim.classList.remove('hidden');
+        formClaim.classList.add('flex');
+        formSignIn.classList.add('hidden');
+        formSignIn.classList.remove('flex');
+
+        btnClaim.className = 'flex-1 py-2 rounded-full font-headline-sm text-[12px] font-bold transition-all bg-primary-container text-white shadow-[0_0_12px_rgba(255,75,137,0.35)] min-h-[38px] flex items-center justify-center';
+        btnSignIn.className = 'flex-1 py-2 rounded-full font-headline-sm text-[12px] font-bold text-on-surface-variant hover:text-on-surface transition-all min-h-[38px] flex items-center justify-center';
+      }
+    }
+
+    function togglePasswordVisibility(inputId, btn) {
+      const input = document.getElementById(inputId);
+      const icon = btn.querySelector('.material-symbols-outlined');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.textContent = 'visibility_off';
+      } else {
+        input.type = 'password';
+        icon.textContent = 'visibility';
+      }
+    }
+
+    function copySampleData() {
+      const textarea = document.getElementById('csv-schedule-input');
+      textarea.select();
+      navigator.clipboard.writeText(textarea.value);
+    }
+
+    function clearEditor() {
+      const textarea = document.getElementById('csv-schedule-input');
+      textarea.value = 'date,theatre_id,screen_name,movie_title,format,sound,showtime,price_tier,seats_available\n';
+      textarea.focus();
+    }
+
+    function triggerIngestAnimation(button) {
+      const originalText = button.innerHTML;
+      button.disabled = true;
+      button.innerHTML = '<span class="material-symbols-outlined text-[18px] animate-spin">refresh</span><span>Transmitting...</span>';
+      setTimeout(() => {
+        button.innerHTML = '<span class="material-symbols-outlined text-[18px] text-secondary">done_all</span><span>Broadcasted!</span>';
+        setTimeout(() => {
+          button.disabled = false;
+          button.innerHTML = originalText;
+        }, 2000);
+      }, 1000);
+    }
+  </script>
+</body></html>

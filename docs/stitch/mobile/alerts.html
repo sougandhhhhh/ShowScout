@@ -1,0 +1,543 @@
+<!DOCTYPE html><html class="dark" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport">
+<meta content="web_standard" name="shell-type">
+<title>Showtime Alerts &amp; Radar Telemetry — Mobile</title>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+    @layer base {
+      html, body {
+        margin: 0;
+        padding: 0;
+        background-color: #16111c;
+        color: #eadfee;
+        font-family: 'Manrope', sans-serif;
+        -webkit-tap-highlight-color: transparent;
+      }
+      body {
+        overscroll-behavior: none;
+      }
+    }
+    ::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "surface-tint": "#ffb1c3",
+            "on-secondary-fixed": "#002022",
+            "secondary-fixed": "#6df6ff",
+            "tertiary-container": "#968ca7",
+            "on-tertiary-fixed": "#1f182d",
+            "on-surface": "#eadfee",
+            "surface-container-high": "#2e2833",
+            "primary-fixed-dim": "#ffb1c3",
+            "secondary-container": "#00b8c0",
+            "secondary-fixed-dim": "#48d9e2",
+            "secondary": "#48d9e2",
+            "primary": "#ffb1c3",
+            "surface-container-low": "#1f1924",
+            "outline-variant": "#5c3f45",
+            "inverse-primary": "#bb0057",
+            "tertiary": "#cdc2de",
+            "inverse-surface": "#eadfee",
+            "on-surface-variant": "#e4bcc4",
+            "error": "#ffb4ab",
+            "on-tertiary-container": "#2d263c",
+            "on-primary-fixed": "#3f0019",
+            "on-primary-container": "#590026",
+            "inverse-on-surface": "#342e39",
+            "on-primary": "#66002c",
+            "on-tertiary": "#342d43",
+            "primary-container": "#ff4b89",
+            "tertiary-fixed": "#e9ddfb",
+            "surface-container": "#231d28",
+            "tertiary-fixed-dim": "#cdc2de",
+            "surface-bright": "#3d3742",
+            "surface-container-highest": "#39323e",
+            "on-background": "#eadfee",
+            "on-secondary-container": "#004346",
+            "on-secondary-fixed-variant": "#004f53",
+            "on-error": "#690005",
+            "on-secondary": "#00373a",
+            "on-error-container": "#ffdad6",
+            "surface": "#16111c",
+            "surface-dim": "#16111c",
+            "primary-fixed": "#ffd9e0",
+            "outline": "#ab888f",
+            "on-primary-fixed-variant": "#8f0041",
+            "background": "#16111c",
+            "surface-container-lowest": "#110c16",
+            "on-tertiary-fixed-variant": "#4b435a",
+            "error-container": "#93000a",
+            "surface-variant": "#39323e"
+          },
+          fontFamily: {
+            "label-code-sm": ["Space Mono", "monospace"],
+            "label-code-md": ["Space Mono", "monospace"],
+            "label-code-lg": ["Space Mono", "monospace"],
+            "headline-sm": ["Space Grotesk", "sans-serif"],
+            "headline-md": ["Space Grotesk", "sans-serif"],
+            "headline-lg": ["Space Grotesk", "sans-serif"],
+            "headline-xl": ["Space Grotesk", "sans-serif"],
+            "headline-xl-mobile": ["Space Grotesk", "sans-serif"],
+            "display-hero": ["Space Grotesk", "sans-serif"],
+            "display-hero-mobile": ["Space Grotesk", "sans-serif"],
+            "body-sm": ["Manrope", "sans-serif"],
+            "body-md": ["Manrope", "sans-serif"],
+            "body-lg": ["Manrope", "sans-serif"],
+            "title-md": ["Manrope", "sans-serif"]
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-background font-body-md text-on-surface antialiased selection:bg-primary selection:text-on-primary min-h-screen pb-24">
+<!-- Mobile Top App Bar (44px min touch targets) -->
+<header class="sticky top-0 z-50 w-full bg-surface-container-lowest/90 backdrop-blur-xl border-b border-surface-container-high/50">
+<div class="max-w-[420px] mx-auto px-4 h-14 flex items-center justify-between">
+<!-- Logo & Brand Badge -->
+<a class="flex items-center gap-2 min-h-[44px]" href="#">
+<img alt="ShowScout Logo" class="h-6 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrCy26Tw4BVN_ilvXl9FLG1cGJjFaR54CgKO2prE-AA_XypRWpvKhYHZyv1UZmK8GwAfZdd9RIKecmspHkVRGCmNp3A4H0awA0h4qnYD1O8J7ng3R2LXic9gIVVRIE6v1Dyk_vERfLNwsf7N8LHd6gYVKSGuHmjkXA9H4_tWvghTYT8PP_TUALJ9Xhr62g0IvcAhqmDHf50k1hI8BiERTPu-5WYrqXhm_tkRkN_N-RmR">
+<div class="flex flex-col">
+<span class="font-headline-sm text-sm font-bold tracking-tight text-on-surface leading-none">SHOW<span class="text-primary-container">SCOUT</span></span>
+<span class="font-label-code-sm text-[9px] tracking-widest uppercase text-secondary font-bold leading-none mt-0.5">KERALA RADAR</span>
+</div>
+</a>
+<!-- City Selector & User Actions -->
+<div class="flex items-center gap-1.5">
+<button class="h-10 px-2.5 rounded-full bg-surface-container-low border border-surface-container-high flex items-center gap-1 min-w-[44px] min-h-[44px] justify-center text-left" type="button">
+<span class="material-symbols-outlined text-secondary text-[16px]">location_on</span>
+<span class="font-body-sm text-xs font-semibold text-on-surface">Kochi</span>
+<span class="material-symbols-outlined text-on-surface-variant text-[14px]">expand_more</span>
+</button>
+<a aria-label="Live Alerts Quick Access" class="relative w-10 h-10 rounded-full flex items-center justify-center bg-surface-container-low text-on-surface-variant hover:text-on-surface min-w-[44px] min-h-[44px]" href="#">
+<span class="material-symbols-outlined text-[19px]">notifications</span>
+<span class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-primary-container ring-2 ring-surface-container-lowest animate-pulse"></span>
+</a>
+<div class="w-9 h-9 rounded-full bg-primary flex items-center justify-center min-w-[36px] min-h-[36px]">
+<span class="material-symbols-outlined text-on-primary text-[18px]">person</span>
+</div>
+</div>
+</div>
+</header>
+<!-- Mobile Screen Container (strictly bounds layout on wider preview devices while matching 390px native canvas) -->
+<main class="w-full max-w-[420px] mx-auto px-4 pt-4 flex flex-col gap-5">
+<!-- Hero Context Header -->
+<section class="flex flex-col gap-2 relative">
+<div class="absolute -top-10 -left-10 w-44 h-44 rounded-full bg-primary-container/10 blur-[80px] pointer-events-none"></div>
+<div class="absolute top-10 -right-10 w-44 h-44 rounded-full bg-secondary/10 blur-[90px] pointer-events-none"></div>
+<div class="inline-flex items-center gap-1.5 w-fit px-2.5 py-1 rounded-full bg-surface-container-low border border-secondary/20 text-secondary font-label-code-sm text-[10px] tracking-wider uppercase">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary animate-ping"></span>
+        RADAR DISPATCH • INSTANT CINEMA TELEMETRY
+      </div>
+<h1 class="font-headline-sm text-2xl font-bold tracking-tight text-on-surface mt-1 flex flex-wrap items-center gap-2">
+        Showtime &amp; Seat Alerts
+        <span class="px-2 py-0.5 rounded-full bg-secondary/10 text-secondary font-label-code-sm text-[10px] tracking-wide align-middle">
+          KERALA NETWORK
+        </span>
+</h1>
+<p class="font-body-sm text-xs text-tertiary leading-relaxed">
+        Calm, automated monitoring for Kerala cinephiles. Receive instant alerts via Email or WhatsApp the moment bookings open, ticket tiers drop, or prime center seats free up across Ariesplex, PVR INOX, and premier single screens.
+      </p>
+</section>
+<!-- Telemetry Live Bar Stats (2x2 Mobile Grid) -->
+
+<!-- Mobile View Mode Segmented Switcher (Configurator vs Active Trackers) -->
+<div class="grid grid-cols-2 p-1 rounded-xl bg-surface-container-lowest border border-surface-container-high/50" id="mobile-mode-switch"><button class="py-2.5 px-3 rounded-lg font-headline-sm text-xs font-bold transition-all bg-primary-container text-on-primary flex items-center justify-center gap-1.5 min-h-[44px]" id="tab-btn-config" onclick="switchMobileView('config')"><span class="material-symbols-outlined text-[16px]">notifications_active</span><span>Create Alert</span></button><button class="py-2.5 px-3 rounded-lg font-headline-sm text-xs font-bold transition-all text-on-surface-variant hover:text-on-surface flex items-center justify-center gap-1.5 min-h-[44px]" id="tab-btn-trackers" onclick="switchMobileView('trackers')"><span class="material-symbols-outlined text-[16px]">bookmark</span><span>My Alerts (3)</span></button></div>
+<!-- VIEW 1: ALERT CONFIGURATOR (Step-by-step mobile flow) -->
+<div class="flex flex-col gap-4" id="view-configurator">
+<div class="p-4 rounded-2xl bg-surface-container-low border border-surface-container-high/60 shadow-xl flex flex-col gap-4">
+<!-- Form Header Badge -->
+<div class="flex items-center justify-between pb-3 border-b border-surface-container-high/50"><div class="flex items-center gap-2.5"><div class="w-9 h-9 rounded-full bg-primary-container/20 flex items-center justify-center text-primary-container"><span class="material-symbols-outlined text-[18px]">notifications_active</span></div><div><h2 class="font-headline-sm text-base font-bold text-on-surface">Set Showtime Alert</h2><p class="font-body-sm text-[11px] text-on-surface-variant">Receive email notices when schedules post or shift</p></div></div><span class="font-label-code-sm text-[10px] text-secondary bg-secondary/10 px-2 py-0.5 rounded-full uppercase">Email Only</span></div>
+<form class="flex flex-col gap-4" id="radar-alert-form" onsubmit="event.preventDefault(); showMobileSuccessToast();">
+<!-- 1. Delivery Destination -->
+<div class="flex flex-col gap-2"><label class="font-headline-sm text-sm font-bold text-on-surface flex items-center justify-between" for="alert-email"><span>1. Notification Email</span><span class="font-label-code-sm text-[10px] text-secondary uppercase">Direct Inbox</span></label><div class="relative"><div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-tertiary"><span class="material-symbols-outlined text-[18px]">alternate_email</span></div><input class="w-full h-11 pl-9 pr-20 rounded-xl bg-surface-container-lowest border border-surface-container-high text-on-surface placeholder:text-tertiary/60 font-body-sm text-xs focus:outline-none focus:ring-1 focus:ring-secondary min-h-[44px]" id="alert-email" placeholder="e.g. rahul.menon@kerala.cine.in" required="" type="email" value="rahul.menon@kerala.cine.in"><div class="absolute inset-y-0 right-0 pr-2 flex items-center"><span class="inline-flex items-center gap-1 text-[9px] font-label-code-sm text-secondary bg-surface-container-high px-1.5 py-0.5 rounded"><span class="w-1.5 h-1.5 rounded-full bg-secondary"></span> VERIFIED</span></div></div><p class="font-body-sm text-[11px] text-tertiary">Alerts are dispatched directly to your registered email with zero promotional noise.</p></div>
+<!-- 2. Cinema Release -->
+<div class="flex flex-col gap-2"><label class="font-headline-sm text-sm font-bold text-on-surface flex items-center justify-between" for="movie-select"><span>2. Movie &amp; Show ID</span><span class="font-label-code-sm text-[10px] text-primary-container uppercase">Required</span></label><div class="relative"><select class="w-full h-11 pl-3 pr-9 rounded-xl bg-surface-container-lowest border border-surface-container-high text-on-surface font-body-sm text-xs appearance-none focus:outline-none focus:ring-1 focus:ring-secondary cursor-pointer min-h-[44px]" id="movie-select"><option selected="" value="aadujeevitham">Aadujeevitham - The Goat Life (Malayalam • U/A)</option><option value="manjummel">Manjummel Boys (Malayalam • U)</option><option value="dune2">Dune: Part Two (English • IMAX • U/A)</option><option value="aavesham">Aavesham (Malayalam • U/A)</option><option value="turbo">Turbo (Malayalam • Mass Action)</option><option value="thalavan">Thalavan (Malayalam • Crime)</option></select><div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-tertiary"><span class="material-symbols-outlined text-[18px]">expand_more</span></div></div><div class="flex items-center gap-2"><input class="w-full h-10 px-3 rounded-xl bg-surface-container-lowest border border-surface-container-high text-on-surface placeholder:text-tertiary/60 font-label-code-sm text-xs focus:outline-none focus:ring-1 focus:ring-secondary min-h-[40px]" id="show-id-input" placeholder="Optional Show ID (e.g. SHOW-KOC-2024-884)" type="text" value="SHOW-TRV-2024-4091"></div></div>
+<!-- 3. Location & Theatres -->
+<div class="flex flex-col gap-2">
+<label class="font-headline-sm text-sm font-bold text-on-surface flex items-center justify-between">
+<span>3. Location &amp; Theatres</span>
+<span class="font-label-code-sm text-[10px] text-tertiary">DISTRICT SELECTION</span>
+</label>
+<!-- Horizontal Scroll City Chips -->
+<div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 -mx-1 px-1" id="city-selector">
+<button class="city-btn px-3.5 py-2 rounded-lg font-label-code-sm text-xs font-semibold whitespace-nowrap transition-all bg-primary-container text-on-primary min-h-[44px]" type="button">
+                Kochi
+              </button>
+<button class="city-btn px-3.5 py-2 rounded-lg font-label-code-sm text-xs font-semibold whitespace-nowrap transition-all text-on-surface-variant bg-surface-container-lowest border border-surface-container-high hover:bg-surface-container min-h-[44px]" type="button">
+                Trivandrum
+              </button>
+<button class="city-btn px-3.5 py-2 rounded-lg font-label-code-sm text-xs font-semibold whitespace-nowrap transition-all text-on-surface-variant bg-surface-container-lowest border border-surface-container-high hover:bg-surface-container min-h-[44px]" type="button">
+                Kozhikode
+              </button>
+<button class="city-btn px-3.5 py-2 rounded-lg font-label-code-sm text-xs font-semibold whitespace-nowrap transition-all text-on-surface-variant bg-surface-container-lowest border border-surface-container-high hover:bg-surface-container min-h-[44px]" type="button">
+                Thrissur
+              </button>
+<button class="city-btn px-3.5 py-2 rounded-lg font-label-code-sm text-xs font-semibold whitespace-nowrap transition-all text-on-surface-variant bg-surface-container-lowest border border-surface-container-high hover:bg-surface-container min-h-[44px]" type="button">
+                Kannur
+              </button>
+</div>
+<!-- Theatre Selection Cards (44px touch targets) -->
+<div class="flex flex-col gap-1.5 mt-1">
+<span class="font-body-sm text-[11px] text-tertiary">Select screens to ping simultaneously:</span>
+<div class="flex flex-col gap-2">
+<label class="flex items-center gap-3 p-3 rounded-xl bg-surface-container-lowest border border-surface-container-high/60 cursor-pointer min-h-[48px] active:bg-surface-container">
+<input checked="" class="w-5 h-5 rounded text-secondary focus:ring-0 accent-[#48d9e2]" type="checkbox">
+<div class="flex flex-col">
+<span class="font-body-md text-xs font-semibold text-on-surface">PVR INOX: Lulu Mall</span>
+<span class="font-label-code-sm text-[10px] text-tertiary">Edappally, Kochi • 9 Screens</span>
+</div>
+</label>
+<label class="flex items-center gap-3 p-3 rounded-xl bg-surface-container-lowest border border-surface-container-high/60 cursor-pointer min-h-[48px] active:bg-surface-container">
+<input checked="" class="w-5 h-5 rounded text-secondary focus:ring-0 accent-[#48d9e2]" type="checkbox">
+<div class="flex flex-col">
+<span class="font-body-md text-xs font-semibold text-on-surface">Ariesplex SL: Audi 1 EPIQ</span>
+<span class="font-label-code-sm text-[10px] text-secondary font-medium">Trivandrum • 4K Laser Atmos</span>
+</div>
+</label>
+<label class="flex items-center gap-3 p-3 rounded-xl bg-surface-container-lowest border border-surface-container-high/60 cursor-pointer min-h-[48px] active:bg-surface-container">
+<input class="w-5 h-5 rounded text-secondary focus:ring-0 accent-[#48d9e2]" type="checkbox">
+<div class="flex flex-col">
+<span class="font-body-md text-xs font-semibold text-on-surface">Shenoys Cinema 4K</span>
+<span class="font-label-code-sm text-[10px] text-tertiary">MG Road, Kochi • 5 Screens</span>
+</div>
+</label>
+<label class="flex items-center gap-3 p-3 rounded-xl bg-surface-container-lowest border border-surface-container-high/60 cursor-pointer min-h-[48px] active:bg-surface-container">
+<input class="w-5 h-5 rounded text-secondary focus:ring-0 accent-[#48d9e2]" type="checkbox">
+<div class="flex flex-col">
+<span class="font-body-md text-xs font-semibold text-on-surface">Cinépolis: Centre Square</span>
+<span class="font-label-code-sm text-[10px] text-tertiary">Kochi • VIP &amp; Dolby 7.1</span>
+</div>
+</label>
+</div>
+</div>
+<!-- Acoustic & Format Horizontal Pills -->
+<div class="flex flex-col gap-1.5 pt-1">
+<span class="font-label-code-sm text-[10px] text-tertiary uppercase">Format Restrictions:</span>
+<div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 -mx-1 px-1">
+<button class="format-pill px-3 py-1.5 rounded-full bg-secondary-container text-on-secondary-container font-label-code-sm text-[10px] font-bold whitespace-nowrap min-h-[36px]" type="button">
+                  All Formats
+                </button>
+<button class="format-pill px-3 py-1.5 rounded-full bg-surface-container border border-surface-container-high text-on-surface font-label-code-sm text-[10px] whitespace-nowrap min-h-[36px]" type="button">
+                  IMAX with Laser
+                </button>
+<button class="format-pill px-3 py-1.5 rounded-full bg-surface-container border border-surface-container-high text-on-surface font-label-code-sm text-[10px] whitespace-nowrap min-h-[36px]" type="button">
+                  EPIQ 4K Atmos
+                </button>
+<button class="format-pill px-3 py-1.5 rounded-full bg-surface-container border border-surface-container-high text-on-surface font-label-code-sm text-[10px] whitespace-nowrap min-h-[36px]" type="button">
+                  Dolby Atmos 64-Ch
+                </button>
+</div>
+</div>
+</div>
+<!-- 4. Showtime Window & Date Range -->
+<div class="flex flex-col gap-2">
+<label class="font-headline-sm text-sm font-bold text-on-surface flex items-center justify-between">
+<span>4. Date &amp; Showtime Window</span>
+<span class="font-label-code-sm text-[10px] text-tertiary">TELEMETRY FILTER</span>
+</label>
+<!-- Date Chips -->
+<div class="grid grid-cols-3 gap-1.5">
+<button class="date-chip h-11 rounded-xl bg-primary-container/20 border border-primary-container/40 text-primary-fixed font-headline-sm text-xs font-semibold flex items-center justify-center gap-1 min-h-[44px]" type="button">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+<span>Today (Live)</span>
+</button>
+<button class="date-chip h-11 rounded-xl bg-surface-container-lowest border border-surface-container-high text-on-surface-variant font-headline-sm text-xs font-medium flex items-center justify-center gap-1 min-h-[44px]" type="button">
+<span>Tomorrow</span>
+</button>
+<button class="date-chip h-11 rounded-xl bg-surface-container-lowest border border-surface-container-high text-on-surface-variant font-headline-sm text-xs font-medium flex items-center justify-center gap-1 min-h-[44px]" type="button">
+<span>Fri-Sun Wknd</span>
+</button>
+</div>
+<!-- Window Slot Matrix (2x2 Mobile) -->
+<div class="grid grid-cols-2 gap-2 mt-1">
+<label class="p-2.5 rounded-xl bg-surface-container-lowest border border-surface-container-high flex flex-col gap-1 cursor-pointer min-h-[64px]">
+<div class="flex items-center justify-between">
+<span class="font-label-code-sm text-[9px] text-tertiary">SLOT 01</span>
+<input checked="" class="w-4 h-4 accent-[#48d9e2]" type="checkbox">
+</div>
+<span class="font-headline-sm text-xs font-bold text-on-surface">Morning</span>
+<span class="font-label-code-sm text-[10px] text-secondary">09:00 - 12:00</span>
+</label>
+<label class="p-2.5 rounded-xl bg-surface-container-lowest border border-surface-container-high flex flex-col gap-1 cursor-pointer min-h-[64px]">
+<div class="flex items-center justify-between">
+<span class="font-label-code-sm text-[9px] text-tertiary">SLOT 02</span>
+<input class="w-4 h-4 accent-[#48d9e2]" type="checkbox">
+</div>
+<span class="font-headline-sm text-xs font-bold text-on-surface">Matinee</span>
+<span class="font-label-code-sm text-[10px] text-secondary">13:00 - 16:30</span>
+</label>
+<label class="p-2.5 rounded-xl bg-surface-container-lowest border border-primary/50 ring-1 ring-primary/40 flex flex-col gap-1 cursor-pointer min-h-[64px]">
+<div class="flex items-center justify-between">
+<span class="font-label-code-sm text-[9px] text-primary font-bold">RUSH TIME</span>
+<input checked="" class="w-4 h-4 accent-[#ff4b89]" type="checkbox">
+</div>
+<span class="font-headline-sm text-xs font-bold text-primary-fixed">Prime Evening</span>
+<span class="font-label-code-sm text-[10px] text-primary">18:00 - 21:30</span>
+</label>
+<label class="p-2.5 rounded-xl bg-surface-container-lowest border border-surface-container-high flex flex-col gap-1 cursor-pointer min-h-[64px]">
+<div class="flex items-center justify-between">
+<span class="font-label-code-sm text-[9px] text-tertiary">SLOT 04</span>
+<input class="w-4 h-4 accent-[#48d9e2]" type="checkbox">
+</div>
+<span class="font-headline-sm text-xs font-bold text-on-surface">Late Night</span>
+<span class="font-label-code-sm text-[10px] text-secondary">22:00 - 01:00</span>
+</label>
+</div>
+</div>
+<!-- 5. Trigger Criteria -->
+<div class="flex flex-col gap-2"><label class="font-headline-sm text-sm font-bold text-on-surface flex items-center justify-between"><span>5. Alert Type</span><span class="font-label-code-sm text-[10px] text-secondary uppercase">SELECT TYPE</span></label><div class="flex flex-col gap-2"><label class="p-3 rounded-xl bg-surface-container-lowest border border-surface-container-high cursor-pointer flex flex-col gap-1 min-h-[56px] active:bg-surface-container"><div class="flex items-center justify-between"><div class="flex items-center gap-2"><div class="w-6 h-6 rounded-full bg-primary/20 text-primary flex items-center justify-center"><span class="material-symbols-outlined text-[14px]">alarm</span></div><span class="font-headline-sm text-xs font-bold text-on-surface">Showtime Reminder</span></div><input checked="" class="accent-[#ff4b89] w-4 h-4" name="mobile_trigger_type" type="radio" value="reminder"></div><p class="font-body-sm text-[11px] text-tertiary pl-8">Reminder 2 hours prior to scheduled show commencement</p></label><label class="p-3 rounded-xl bg-surface-container-lowest border border-surface-container-high cursor-pointer flex flex-col gap-1 min-h-[56px] active:bg-surface-container"><div class="flex items-center justify-between"><div class="flex items-center gap-2"><div class="w-6 h-6 rounded-full bg-secondary/20 text-secondary flex items-center justify-center"><span class="material-symbols-outlined text-[14px]">event_repeat</span></div><span class="font-headline-sm text-xs font-bold text-on-surface">Schedule Update</span></div><input class="accent-[#48d9e2] w-4 h-4" name="mobile_trigger_type" type="radio" value="schedule_update"></div><p class="font-body-sm text-[11px] text-tertiary pl-8">Instant notification if screen, audi, or showtiming changes</p></label><label class="p-3 rounded-xl bg-surface-container-lowest border border-surface-container-high cursor-pointer flex flex-col gap-1 min-h-[56px] active:bg-surface-container"><div class="flex items-center justify-between"><div class="flex items-center gap-2"><div class="w-6 h-6 rounded-full bg-tertiary-container/30 text-tertiary flex items-center justify-center"><span class="material-symbols-outlined text-[14px]">local_activity</span></div><span class="font-headline-sm text-xs font-bold text-on-surface">Advance Booking Opening</span></div><input class="accent-[#48d9e2] w-4 h-4" name="mobile_trigger_type" type="radio" value="booking_open"></div><p class="font-body-sm text-[11px] text-tertiary pl-8">Notice when public ticket booking opens on exhibitor portal</p></label></div></div>
+<!-- Anti-Spam Guarantee Box -->
+<div class="p-3 rounded-xl bg-surface-container-lowest border border-surface-container-high/40 flex items-start gap-2.5">
+<span class="material-symbols-outlined text-secondary text-[20px] shrink-0 mt-0.5">lock</span>
+<div class="flex flex-col">
+<span class="font-headline-sm text-xs font-bold text-on-surface">Strict Zero-Marketing Pledge</span>
+<p class="font-body-sm text-[10px] text-tertiary leading-relaxed mt-0.5">
+                Your contact information is encrypted and isolated exclusively for your active cinema radar. Data auto-destructs 2 hours post-showtime. Unsubscribe with 1 click from every dispatch.
+              </p>
+</div>
+</div>
+<!-- Form CTA Button (44px min height) -->
+<div class="flex flex-col gap-2 pt-1">
+<button class="w-full h-12 rounded-xl bg-primary-container text-on-primary font-headline-sm text-sm font-bold flex items-center justify-center gap-2 shadow-lg active:scale-[0.98] transition-transform min-h-[48px]" type="submit"><span class="material-symbols-outlined text-[18px]">bookmark_add</span><span>Save Showtime Alert</span></button>
+<button class="font-body-sm text-xs text-tertiary hover:text-on-surface text-center py-2 min-h-[44px]" onclick="document.getElementById('radar-alert-form').reset()" type="button">
+              Reset Form Specs
+            </button>
+</div>
+</form>
+</div>
+</div>
+<!-- VIEW 2: ACTIVE TELEMETRY TRACKERS (Single-column mobile cards) -->
+<div class="flex flex-col gap-3" id="view-trackers">
+<!-- Section Header -->
+<div class="p-4 rounded-2xl bg-surface-container-low border border-surface-container-high/60 shadow-xl flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<div>
+<h2 class="font-headline-sm text-base font-bold text-on-surface">Your Saved Alerts</h2>
+<p class="font-body-sm text-[11px] text-tertiary">Active schedule notifications &amp; showtime reminders</p>
+</div>
+<span class="font-label-code-sm text-[10px] px-2 py-0.5 rounded-full bg-secondary-container/20 text-secondary font-bold">
+            3 ACTIVE
+          </span>
+</div>
+<!-- Tracker Filter Sub-tabs -->
+<div class="grid grid-cols-3 p-1 rounded-xl bg-surface-container-lowest border border-surface-container-high/40" id="tracker-tabs">
+<button class="tracker-tab py-1.5 rounded-lg font-label-code-sm text-[11px] font-semibold transition-all bg-surface-container-high text-on-surface min-h-[36px]" onclick="filterTrackers(0, this)" type="button">
+            Active (3)
+          </button>
+<button class="tracker-tab py-1.5 rounded-lg font-label-code-sm text-[11px] font-semibold transition-all text-on-surface-variant min-h-[36px]" onclick="filterTrackers(1, this)" type="button">
+            Paused (1)
+          </button>
+<button class="tracker-tab py-1.5 rounded-lg font-label-code-sm text-[11px] font-semibold transition-all text-on-surface-variant min-h-[36px]" onclick="filterTrackers(2, this)" type="button">
+            History (8)
+          </button>
+</div>
+<!-- Mobile Success Toast Banner (dismissible) -->
+<div class="hidden p-3 rounded-xl bg-secondary/10 border border-secondary/20 text-on-surface flex items-start gap-2.5" id="mobile-toast-banner">
+<span class="material-symbols-outlined text-secondary text-[18px] shrink-0 mt-0.5">check_circle</span>
+<div class="flex flex-col flex-1">
+<span class="font-headline-sm text-xs font-bold text-secondary">Alert Created Successfully</span>
+<span class="font-body-sm text-[11px] text-on-surface-variant leading-tight">We dispatched a verification ping to your email. Polling interval is set to 45s.</span>
+</div>
+<button class="text-on-surface-variant hover:text-on-surface min-w-[24px] min-h-[24px] flex items-center justify-center" onclick="document.getElementById('mobile-toast-banner').classList.add('hidden')" type="button">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+</div>
+<!-- Alert Cards Container -->
+<div class="flex flex-col gap-2.5" id="mobile-alerts-container"><div class="p-3.5 rounded-xl bg-surface-container-lowest border border-surface-container-high/60 flex flex-col gap-2.5"><div class="flex items-start justify-between gap-2"><div class="flex flex-col"><div class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-secondary"></span><span class="font-label-code-sm text-[9px] text-secondary font-bold uppercase">ACTIVE ALERT</span></div><h3 class="font-headline-sm text-sm font-bold text-on-surface mt-0.5">Aadujeevitham - The Goat Life</h3><span class="font-label-code-sm text-[10px] text-tertiary">Show ID: SHOW-TRV-2024-4091</span></div><span class="px-2 py-0.5 rounded bg-primary-container/20 text-primary-fixed font-label-code-sm text-[10px] uppercase font-bold shrink-0">Reminder</span></div><div class="p-2.5 rounded-lg bg-surface-container-low flex flex-col gap-1 text-[11px] font-body-sm"><div class="flex items-center gap-1.5 text-on-surface"><span class="material-symbols-outlined text-[14px] text-tertiary shrink-0">location_on</span><span>Ariesplex SL: Audi 1 EPIQ • Trivandrum</span></div><div class="flex items-center gap-1.5 text-tertiary"><span class="material-symbols-outlined text-[14px] text-tertiary shrink-0">schedule</span><span>Friday, 07:00 PM Show</span></div><div class="flex items-center gap-1.5 text-secondary"><span class="material-symbols-outlined text-[14px] text-secondary shrink-0">mail</span><span>rahul.menon@kerala.cine.in</span></div></div><div class="flex items-center justify-between pt-1 gap-2"><span class="font-label-code-sm text-[10px] text-tertiary">Notice: 2h before show</span><div class="flex items-center gap-1.5"><button class="px-2.5 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-tertiary font-label-code-sm text-[10px] min-h-[36px]" type="button">Pause</button><button class="px-2.5 py-1.5 rounded-lg bg-error/10 text-error font-label-code-sm text-[10px] min-h-[36px]" type="button">Delete</button></div></div></div><div class="p-3.5 rounded-xl bg-surface-container-lowest border border-surface-container-high/60 flex flex-col gap-2.5"><div class="flex items-start justify-between gap-2"><div class="flex flex-col"><div class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-secondary"></span><span class="font-label-code-sm text-[9px] text-secondary font-bold uppercase">ACTIVE ALERT</span></div><h3 class="font-headline-sm text-sm font-bold text-on-surface mt-0.5">Dune: Part Two</h3><span class="font-label-code-sm text-[10px] text-tertiary">Show ID: SHOW-KOC-2024-1182</span></div><span class="px-2 py-0.5 rounded bg-secondary-container/20 text-secondary font-label-code-sm text-[10px] uppercase font-bold shrink-0">Booking Opens</span></div><div class="p-2.5 rounded-lg bg-surface-container-low flex flex-col gap-1 text-[11px] font-body-sm"><div class="flex items-center gap-1.5 text-on-surface"><span class="material-symbols-outlined text-[14px] text-tertiary shrink-0">location_on</span><span>PVR INOX: Forum Mall, Maradu • Kochi</span></div><div class="flex items-center gap-1.5 text-tertiary"><span class="material-symbols-outlined text-[14px] text-tertiary shrink-0">calendar_month</span><span>Weekend IMAX 4K Screenings</span></div><div class="flex items-center gap-1.5 text-secondary"><span class="material-symbols-outlined text-[14px] text-secondary shrink-0">mail</span><span>rahul.menon@kerala.cine.in</span></div></div><div class="flex items-center justify-between pt-1 gap-2"><span class="font-label-code-sm text-[10px] text-tertiary">Dispatches on booking live</span><div class="flex items-center gap-1.5"><button class="px-2.5 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-tertiary font-label-code-sm text-[10px] min-h-[36px]" type="button">Pause</button><button class="px-2.5 py-1.5 rounded-lg bg-error/10 text-error font-label-code-sm text-[10px] min-h-[36px]" type="button">Delete</button></div></div></div><div class="p-3.5 rounded-xl bg-surface-container-lowest border border-surface-container-high/60 flex flex-col gap-2.5"><div class="flex items-start justify-between gap-2"><div class="flex flex-col"><div class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-secondary"></span><span class="font-label-code-sm text-[9px] text-secondary font-bold uppercase">ACTIVE ALERT</span></div><h3 class="font-headline-sm text-sm font-bold text-on-surface mt-0.5">Manjummel Boys</h3><span class="font-label-code-sm text-[10px] text-tertiary">Show ID: SHOW-KOC-2024-9034</span></div><span class="px-2 py-0.5 rounded bg-surface-container text-on-surface font-label-code-sm text-[10px] uppercase font-bold shrink-0">Schedule Update</span></div><div class="p-2.5 rounded-lg bg-surface-container-low flex flex-col gap-1 text-[11px] font-body-sm"><div class="flex items-center gap-1.5 text-on-surface"><span class="material-symbols-outlined text-[14px] text-tertiary shrink-0">location_on</span><span>Shenoys Cinema 4K • MG Road, Kochi</span></div><div class="flex items-center gap-1.5 text-tertiary"><span class="material-symbols-outlined text-[14px] text-tertiary shrink-0">schedule</span><span>Matinee &amp; Evening Shows</span></div><div class="flex items-center gap-1.5 text-secondary"><span class="material-symbols-outlined text-[14px] text-secondary shrink-0">mail</span><span>rahul.menon@kerala.cine.in</span></div></div><div class="flex items-center justify-between pt-1 gap-2"><span class="font-label-code-sm text-[10px] text-tertiary">Dispatches on time/screen change</span><div class="flex items-center gap-1.5"><button class="px-2.5 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-tertiary font-label-code-sm text-[10px] min-h-[36px]" type="button">Pause</button><button class="px-2.5 py-1.5 rounded-lg bg-error/10 text-error font-label-code-sm text-[10px] min-h-[36px]" type="button">Delete</button></div></div></div></div>
+<!-- Empty State Container (for history/empty tabs) -->
+<div class="hidden p-6 rounded-xl bg-surface-container-lowest text-center flex flex-col items-center justify-center gap-2 border border-surface-container-high" id="mobile-empty-state-card">
+<div class="w-11 h-11 rounded-full bg-surface-container flex items-center justify-center text-tertiary">
+<span class="material-symbols-outlined text-[22px]">radar</span>
+</div>
+<h3 class="font-headline-sm text-sm font-bold text-on-surface">No Cinema Alerts Active</h3>
+<p class="font-body-sm text-[11px] text-tertiary max-w-xs">
+            No active trackers running for this selection. Configure your first alert on the configurator to catch front-row or opening night tickets.
+          </p>
+</div>
+<!-- Kerala Circuit Realtime Feeds Footer Note -->
+<div class="p-2.5 rounded-xl bg-surface-container-lowest/40 border border-surface-container-high/30 flex items-center justify-between text-[11px] text-tertiary">
+<div class="flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+<span class="font-label-code-sm text-[10px] text-secondary">Aries • PVR • Cinépolis • Shenoys</span>
+</div>
+<span class="font-label-code-sm text-[10px] text-on-surface-variant">100% NO SPAM</span>
+</div>
+</div>
+</div>
+<!-- Kerala Cinema Radar Visual Infographic Card -->
+
+<!-- Alert Frequency & Rules FAQ Bento -->
+<section class="p-4 rounded-2xl bg-surface-container-low border border-surface-container-high/50 flex flex-col gap-2.5">
+<h3 class="font-headline-sm text-sm font-bold text-on-surface flex items-center gap-1.5">
+<span class="material-symbols-outlined text-secondary text-[18px]">help_center</span>
+<span>Alert Frequency &amp; Rules</span>
+</h3>
+<ul class="flex flex-col gap-2 font-body-sm text-[11px] text-tertiary">
+<li class="flex items-start gap-2">
+<span class="material-symbols-outlined text-secondary text-[15px] shrink-0 mt-0.5">check</span>
+<span><strong>Opening Rush:</strong> Pings trigger immediately when BMS or exhibitor API returns HTTP 200 on showtime creation.</span>
+</li>
+<li class="flex items-start gap-2">
+<span class="material-symbols-outlined text-secondary text-[15px] shrink-0 mt-0.5">check</span>
+<span><strong>Sweet-Spot Seats:</strong> Watches Rows E through K specifically for acoustic centers in Dolby Atmos &amp; EPIQ.</span>
+</li>
+<li class="flex items-start gap-2">
+<span class="material-symbols-outlined text-secondary text-[15px] shrink-0 mt-0.5">check</span>
+<span><strong>WhatsApp Dispatches:</strong> Limited strictly to 1 prompt per show event to safeguard your notification tray.</span>
+</li>
+</ul>
+</section>
+<!-- Compact Mobile Footer -->
+<footer class="pt-4 pb-8 flex flex-col gap-4 text-center">
+<div class="flex flex-col items-center gap-1">
+<div class="flex items-center gap-2">
+<img alt="ShowScout Logo" class="h-5 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrCy26Tw4BVN_ilvXl9FLG1cGJjFaR54CgKO2prE-AA_XypRWpvKhYHZyv1UZmK8GwAfZdd9RIKecmspHkVRGCmNp3A4H0awA0h4qnYD1O8J7ng3R2LXic9gIVVRIE6v1Dyk_vERfLNwsf7N8LHd6gYVKSGuHmjkXA9H4_tWvghTYT8PP_TUALJ9Xhr62g0IvcAhqmDHf50k1hI8BiERTPu-5WYrqXhm_tkRkN_N-RmR">
+<span class="font-headline-sm text-sm font-bold tracking-tight text-on-surface">SHOW<span class="text-primary-container">SCOUT</span></span>
+</div>
+<p class="font-body-sm text-[11px] text-tertiary">Real-time Kerala cinema telemetry, seat density radar, and showtime aggregator.</p>
+<div class="flex items-center gap-1.5 mt-1">
+<span class="w-2 h-2 rounded-full bg-secondary animate-ping"></span>
+<span class="font-label-code-sm text-[10px] text-secondary uppercase font-bold tracking-wider">Kerala Radar Active • 14 Districts Connected</span>
+</div>
+</div>
+<div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] text-on-surface-variant font-body-sm">
+<a class="hover:text-primary transition-colors min-h-[36px] flex items-center" href="#">Radar Telemetry</a>
+<a class="hover:text-primary transition-colors min-h-[36px] flex items-center" href="#">Exhibitor Terms</a>
+<a class="hover:text-primary transition-colors min-h-[36px] flex items-center" href="#">Privacy Policy</a>
+</div>
+<p class="font-body-sm text-[10px] text-tertiary">© 2025 ShowScout Kerala. All cinema metadata, seat layouts, and trademarks belong to their respective exhibitors.</p>
+</footer>
+</main>
+<!-- Mobile Bottom Navigation Bar (44px min touch targets for iOS/Android standards) -->
+<nav class="fixed bottom-0 left-0 right-0 z-50 bg-surface-container-lowest/95 backdrop-blur-xl border-t border-surface-container-high/60 max-w-[420px] mx-auto px-2 py-1 flex items-center justify-around">
+<a class="flex flex-col items-center justify-center w-14 h-12 text-tertiary hover:text-on-surface min-h-[44px]" href="#">
+<span class="material-symbols-outlined text-[20px]">explore</span>
+<span class="text-[10px] font-headline-sm mt-0.5">Explore</span>
+</a>
+<a class="flex flex-col items-center justify-center w-14 h-12 text-tertiary hover:text-on-surface min-h-[44px]" href="#">
+<span class="material-symbols-outlined text-[20px]">movie</span>
+<span class="text-[10px] font-headline-sm mt-0.5">Showtimes</span>
+</a>
+<a class="flex flex-col items-center justify-center w-14 h-12 text-primary-container font-bold min-h-[44px] relative" href="#">
+<span class="material-symbols-outlined text-[22px]">radar</span>
+<span class="text-[10px] font-headline-sm mt-0.5">Alerts</span>
+<span class="w-1 h-1 rounded-full bg-primary-container absolute bottom-1"></span>
+</a>
+<a class="flex flex-col items-center justify-center w-14 h-12 text-tertiary hover:text-on-surface min-h-[44px]" href="#">
+<span class="material-symbols-outlined text-[20px]">bookmark</span>
+<span class="text-[10px] font-headline-sm mt-0.5">Saved</span>
+</a>
+<a class="flex flex-col items-center justify-center w-14 h-12 text-tertiary hover:text-on-surface min-h-[44px]" href="#">
+<span class="material-symbols-outlined text-[20px]">account_circle</span>
+<span class="text-[10px] font-headline-sm mt-0.5">Profile</span>
+</a>
+</nav>
+<script>
+    // Mobile View Switcher (Configurator vs Trackers)
+    function switchMobileView(view) {
+      const configView = document.getElementById('view-configurator');
+      const trackersView = document.getElementById('view-trackers');
+      const btnConfig = document.getElementById('tab-btn-config');
+      const btnTrackers = document.getElementById('tab-btn-trackers');
+
+      if (view === 'config') {
+        configView.classList.remove('hidden');
+        trackersView.classList.remove('hidden'); // On mobile stacked flow we can keep both or smooth scroll
+        btnConfig.className = "py-2.5 px-3 rounded-lg font-headline-sm text-xs font-bold transition-all bg-primary-container text-on-primary flex items-center justify-center gap-1.5 min-h-[44px]";
+        btnTrackers.className = "py-2.5 px-3 rounded-lg font-headline-sm text-xs font-bold transition-all text-on-surface-variant hover:text-on-surface flex items-center justify-center gap-1.5 min-h-[44px]";
+        configView.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        btnTrackers.className = "py-2.5 px-3 rounded-lg font-headline-sm text-xs font-bold transition-all bg-primary-container text-on-primary flex items-center justify-center gap-1.5 min-h-[44px]";
+        btnConfig.className = "py-2.5 px-3 rounded-lg font-headline-sm text-xs font-bold transition-all text-on-surface-variant hover:text-on-surface flex items-center justify-center gap-1.5 min-h-[44px]";
+        trackersView.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    // City selector chip interaction
+    document.querySelectorAll('.city-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.city-btn').forEach(b => {
+          b.classList.remove('bg-primary-container', 'text-on-primary');
+          b.classList.add('text-on-surface-variant', 'bg-surface-container-lowest', 'border', 'border-surface-container-high');
+        });
+        this.classList.add('bg-primary-container', 'text-on-primary');
+        this.classList.remove('text-on-surface-variant', 'bg-surface-container-lowest', 'border', 'border-surface-container-high');
+      });
+    });
+
+    // Format pills interaction
+    document.querySelectorAll('.format-pill').forEach(btn => {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.format-pill').forEach(b => {
+          b.classList.remove('bg-secondary-container', 'text-on-secondary-container', 'font-bold');
+          b.classList.add('bg-surface-container', 'border', 'border-surface-container-high', 'text-on-surface');
+        });
+        this.classList.remove('bg-surface-container', 'border', 'border-surface-container-high', 'text-on-surface');
+        this.classList.add('bg-secondary-container', 'text-on-secondary-container', 'font-bold');
+      });
+    });
+
+    // Date chips interaction
+    document.querySelectorAll('.date-chip').forEach(btn => {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.date-chip').forEach(b => {
+          b.classList.remove('bg-primary-container/20', 'border-primary-container/40', 'text-primary-fixed');
+          b.classList.add('bg-surface-container-lowest', 'border-surface-container-high', 'text-on-surface-variant');
+        });
+        this.classList.remove('bg-surface-container-lowest', 'border-surface-container-high', 'text-on-surface-variant');
+        this.classList.add('bg-primary-container/20', 'border-primary-container/40', 'text-primary-fixed');
+      });
+    });
+
+    // Tracker sub-tabs interaction
+    function filterTrackers(index, tab) {
+      document.querySelectorAll('.tracker-tab').forEach(t => {
+        t.classList.remove('bg-surface-container-high', 'text-on-surface');
+        t.classList.add('text-on-surface-variant');
+      });
+      tab.classList.add('bg-surface-container-high', 'text-on-surface');
+      tab.classList.remove('text-on-surface-variant');
+
+      const container = document.getElementById('mobile-alerts-container');
+      const emptyState = document.getElementById('mobile-empty-state-card');
+
+      if (index === 2) {
+        container.classList.add('hidden');
+        emptyState.classList.remove('hidden');
+      } else {
+        container.classList.remove('hidden');
+        emptyState.classList.add('hidden');
+      }
+    }
+
+    // Success State Banner Trigger
+    function showMobileSuccessToast() {
+      const banner = document.getElementById('mobile-toast-banner');
+      if (banner) {
+        banner.classList.remove('hidden');
+        banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+  </script>
+
+
+</body></html>

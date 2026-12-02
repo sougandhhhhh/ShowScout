@@ -2,6 +2,17 @@ import type { Region, Theatre } from '../../shared/src/index';
 import { MovieSchema, TheatreSchema } from '../../shared/src/index';
 
 export const demoRegion: Region = { id: 'reg-kochi', state: 'Kerala', district: 'Ernakulam', city: 'Kochi', slug: 'kochi', lat: 9.9312, lng: 76.2673, isActive: true };
+const districtMapCenters: Record<string, [number, number]> = {
+  alappuzha: [9.4981, 76.3388], ernakulam: [9.9816, 76.2999], idukki: [9.9189, 77.1025],
+  kannur: [11.8745, 75.3704], kasaragod: [12.4996, 74.9869], kollam: [8.8932, 76.6141],
+  kottayam: [9.5916, 76.5222], kozhikode: [11.2588, 75.7804], malappuram: [11.051, 76.0711],
+  palakkad: [10.7867, 76.6548], pathanamthitta: [9.2648, 76.787], thiruvananthapuram: [8.5241, 76.9366],
+  thrissur: [10.5276, 76.2144], wayanad: [11.6854, 76.132],
+};
+export function getDistrictMapCenter(value: string | undefined): [number, number] {
+  const key = (value ?? '').trim().toLowerCase().replaceAll(' ', '-');
+  return districtMapCenters[key === 'kochi' ? 'ernakulam' : key] ?? [demoRegion.lat, demoRegion.lng];
+}
 export const demoMovies = [
   MovieSchema.parse({ id: 'mov-rekhachithram', title: 'Rekhachithram', slug: 'rekhachithram', synopsis: 'A mystery unfolds through a forgotten reel and the stories hidden inside it.', runtimeMinutes: 138, certification: 'UA', languages: ['Malayalam'], genres: ['Drama', 'Mystery'], posterUrl: '/posters/rekhachithram.jpg', popularity: 94, voteAverage: 8.1, status: 'now_showing', dataQuality: 'demo', source: 'demo', lastUpdatedAt: new Date().toISOString() }),
   MovieSchema.parse({ id: 'mov-bhoothaddam', title: 'Bhoothaddam Bhaskar Narayana', slug: 'bhoothaddam-bhaskar-narayana', synopsis: 'A sharp-eyed investigator follows a trail that no one else can see.', runtimeMinutes: 122, certification: 'UA', languages: ['Malayalam'], genres: ['Mystery', 'Thriller'], posterUrl: '/posters/bhoothaddam.jpg', popularity: 87, voteAverage: 7.8, status: 'now_showing', dataQuality: 'demo', source: 'demo', lastUpdatedAt: new Date().toISOString() }),
@@ -104,8 +115,9 @@ function buildTheatresForSpecs(specs: Array<{ name: string; area: string; lat?: 
     slug: spec.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
     address: spec.area,
     regionId: region.id,
-    lat: spec.lat ?? region.lat + (index - 1) * 0.006,
-    lng: spec.lng ?? region.lng + (index - 1) * 0.005,
+    lat: spec.lat ?? region.lat,
+    lng: spec.lng ?? region.lng,
+    mapLocationVerified: spec.lat != null && spec.lng != null,
     rating: 4.1 + (index % 5) / 10,
     imageUrl: spec.imageUrl,
     formats: spec.formats,
@@ -158,6 +170,7 @@ export function createDemoTheatres(): Theatre[] {
     regionId: demoRegion.id,
     lat: spec.lat ?? demoRegion.lat + index * 0.006,
     lng: spec.lng ?? demoRegion.lng + index * 0.005,
+    mapLocationVerified: spec.lat != null && spec.lng != null,
     rating: 4.1 + (index % 5) / 10,
     imageUrl: spec.imageUrl,
     formats: spec.formats,
