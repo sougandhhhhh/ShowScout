@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, Compass, MapPin, Search, Sparkles, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Compass, MapPin, Moon, Search, Sparkles, Sun, X } from 'lucide-react';
 import { Logo } from './Logo.jsx';
 import { DISTRICT_ICONS } from './districtIcons.js';
+import { setThemeMode, useTheme } from './theme.js';
 
 const CITY_ACCENT = {
   Alappuzha: 'var(--teal)',
@@ -34,6 +35,7 @@ const CITY_ALIASES = {
 const accentFor = (district) => CITY_ACCENT[district] ?? 'var(--accent)';
 
 export function WelcomeModal({ districts, onBrowse, onSelectCity }) {
+  const { resolved } = useTheme();
   const [step, setStep] = useState('welcome');
   const [filter, setFilter] = useState('');
   const [chosenCity, setChosenCity] = useState(null);
@@ -108,6 +110,27 @@ export function WelcomeModal({ districts, onBrowse, onSelectCity }) {
               <button type="button" className="welcome-btn-secondary" onClick={handleBrowse}>
                 <Compass size={17} /> Just roam around
               </button>
+            </div>
+            <div className="welcome-theme-row" role="group" aria-label="Choose appearance theme">
+              <span className="welcome-theme-label">Theme</span>
+              <div className="welcome-theme-pills">
+                <button
+                  type="button"
+                  className={resolved === 'dark' ? 'active' : ''}
+                  aria-pressed={resolved === 'dark'}
+                  onClick={() => setThemeMode('dark')}
+                >
+                  <Moon size={13} /> Dark
+                </button>
+                <button
+                  type="button"
+                  className={resolved === 'light' ? 'active' : ''}
+                  aria-pressed={resolved === 'light'}
+                  onClick={() => setThemeMode('light')}
+                >
+                  <Sun size={13} /> Light
+                </button>
+              </div>
             </div>
             <div className="welcome-foot-note">14 Kerala districts · IMAX, 4DX, Dolby Atmos &amp; Laser specs</div>
           </div>

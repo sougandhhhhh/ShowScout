@@ -590,6 +590,46 @@ footer { max-width: 1360px; padding-inline: 72px; }
   border-color: var(--teal-text);
   transform: translateY(-2px);
 }
+.welcome-theme-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+.welcome-theme-label {
+  font: 600 10px/1 'DM Mono', monospace;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--text-subtle);
+}
+.welcome-theme-pills {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.welcome-theme-pills button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  font: 600 12px/1 'Space Grotesk', sans-serif;
+  transition: background-color .18s ease, color .18s ease, box-shadow .18s ease;
+}
+.welcome-theme-pills button:hover {
+  color: var(--text);
+}
+.welcome-theme-pills button.active {
+  background: var(--accent);
+  color: var(--text-on-accent);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 30%, transparent);
+}
 .welcome-foot-note {
   margin-top: 6px;
   font: 500 11px/1.4 'DM Mono', monospace;
