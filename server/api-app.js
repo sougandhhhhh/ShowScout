@@ -12672,6 +12672,129 @@ async function enrichMoviesWithOrca(movies, fetcher = fetch) {
   });
 }
 
+// packages/providers/src/imdbDataset.ts
+var CACHE_TTL_MS3 = 24 * 36e5;
+var LOOKUP_CONCURRENCY3 = 5;
+var REQUEST_TIMEOUT_MS = 2500;
+var cache2 = /* @__PURE__ */ new Map();
+var inFlight2 = /* @__PURE__ */ new Map();
+function resolveImdbDatasetConfig(env) {
+  const read = (key) => {
+    const bound = env && typeof env[key] === "string" ? String(env[key]).trim() : "";
+    if (bound) return bound;
+    return typeof process !== "undefined" ? (process.env[key] ?? "").trim() : "";
+  };
+  const baseUrl = read("IMDB_MCP_URL").replace(/\/+$/, "");
+  if (!baseUrl) return null;
+  return { baseUrl, token: read("IMDB_MCP_TOKEN").replace(/^Bearer\s+/i, "") };
+}
+async function imdbGet(pathname, config, fetcher) {
+  try {
+    const response = await fetcher(`${config.baseUrl}${pathname}`, {
+      headers: {
+        accept: "application/json",
+        ...config.token ? { authorization: `Bearer ${config.token}` } : {}
+      },
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
+    });
+    if (!response.ok) return null;
+    return await response.json();
+  } catch {
+    return null;
+  }
+}
+function positive(value) {
+  const parsed = typeof value === "number" ? value : Number.parseFloat(String(value ?? ""));
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+}
+function toInfo(item) {
+  const imdbId = typeof item.id === "string" && /^tt\d+$/i.test(item.id) ? item.id.toLowerCase() : null;
+  if (!imdbId) return null;
+  return {
+    imdbId,
+    rating: positive(item.rating?.value),
+    votes: positive(item.rating?.votes),
+    runtimeMinutes: positive(item.runtime_minutes),
+    genres: Array.isArray(item.genres) ? item.genres.filter((genre) => typeof genre === "string") : [],
+    releaseYear: typeof item.year === "number" && item.year > 0 ? item.year : null
+  };
+}
+function scoreItem(item, wanted, targetYear) {
+  const names = [item.title, item.original_title].map((name) => normalizeTitle(name));
+  if (!names.some((name) => wanted.has(name))) return -1;
+  const year = typeof item.year === "number" ? item.year : null;
+  const exactTitle = wanted.has(normalizeTitle(item.title)) ? 400 : 0;
+  let yearBonus = 0;
+  if (targetYear && year) {
+    const gap = Math.abs(year - targetYear);
+    yearBonus = gap === 0 ? 600 : gap === 1 ? 300 : gap > 3 ? -300 : 0;
+  }
+  const recency = year && year >= (/* @__PURE__ */ new Date()).getUTCFullYear() - 2 ? 120 : 0;
+  return exactTitle + yearBonus + recency + Math.min(positive(item.rating?.votes) ?? 0, 5e3) * 0.01;
+}
+function releaseYearOf(movie) {
+  const parsed = Number.parseInt(String(movie.releaseDate ?? "").slice(0, 4), 10);
+  return Number.isFinite(parsed) && parsed > 1900 ? parsed : null;
+}
+async function lookup2(title, targetYear, config, fetcher) {
+  const candidates = candidateTitles(title);
+  if (!candidates.length) return null;
+  const wanted = new Set([normalizeTitle(title), ...candidates.map((name) => normalizeTitle(name))].filter(Boolean));
+  for (const queryTitle of candidates) {
+    const search = await imdbGet(
+      `/api/v1/titles/search?q=${encodeURIComponent(queryTitle)}&type=movie&limit=10`,
+      config,
+      fetcher
+    );
+    const items = Array.isArray(search?.items) ? search.items : [];
+    const best = items.map((item) => ({ item, score: scoreItem(item, wanted, targetYear) })).filter((entry) => entry.score >= 0).sort((left, right) => right.score - left.score)[0]?.item;
+    if (!best) continue;
+    const info = toInfo(best);
+    if (info) return info;
+  }
+  return null;
+}
+function cachedLookup2(title, targetYear, config, fetcher) {
+  const key = `${normalizeTitle(title)}|${targetYear ?? ""}`;
+  const hit = cache2.get(key);
+  if (hit && hit.expiresAt > Date.now()) return Promise.resolve(hit.value);
+  const pending = inFlight2.get(key);
+  if (pending) return pending;
+  const request = lookup2(title, targetYear, config, fetcher).catch(() => null).then((value) => {
+    cache2.set(key, { value, expiresAt: Date.now() + CACHE_TTL_MS3 });
+    inFlight2.delete(key);
+    return value;
+  });
+  inFlight2.set(key, request);
+  return request;
+}
+function mergeImdbMovie(movie, info) {
+  return {
+    ...movie,
+    ...typeof info.rating === "number" ? { voteAverage: info.rating } : {},
+    ...typeof info.votes === "number" ? { voteCount: info.votes } : {},
+    ...info.runtimeMinutes && !movie.runtimeMinutes ? { runtimeMinutes: info.runtimeMinutes } : {},
+    ...info.genres.length && !movie.genres?.length ? { genres: info.genres } : {},
+    ...!movie.releaseDate && info.releaseYear ? { releaseDate: String(info.releaseYear) } : {}
+  };
+}
+async function enrichMoviesWithImdbDataset(movies, fetcher = fetch, config = resolveImdbDatasetConfig()) {
+  if (!movies.length || !config) return movies;
+  if (fetcher === fetch && typeof process !== "undefined" && process.env.VITEST) return movies;
+  const info = /* @__PURE__ */ new Map();
+  for (let index = 0; index < movies.length; index += LOOKUP_CONCURRENCY3) {
+    const chunk = movies.slice(index, index + LOOKUP_CONCURRENCY3);
+    const settled = await Promise.all(
+      chunk.map(async (movie) => [movie.id, await cachedLookup2(movie.title, releaseYearOf(movie), config, fetcher)])
+    );
+    for (const [id, value] of settled) info.set(id, value);
+  }
+  return movies.map((movie) => {
+    const found = info.get(movie.id);
+    return found && found.rating !== null ? mergeImdbMovie(movie, found) : movie;
+  });
+}
+
 // apps/api/src/routes/catalog.ts
 var catalog = new Hono2();
 function isoIndia(date) {
@@ -12741,7 +12864,12 @@ catalog.get("/cities/:slug/movies", async (c) => {
   const liveMovies = snapshotMoviesForCity(slug);
   if (liveMovies && liveMovies.length) {
     const orcaEnriched = await enrichMoviesWithOrca(liveMovies);
-    const enriched = await enrichMoviesWithTmdb(orcaEnriched, resolveTmdbKey(c.env));
+    const tmdbEnriched = await enrichMoviesWithTmdb(orcaEnriched, resolveTmdbKey(c.env));
+    const enriched = await enrichMoviesWithImdbDataset(
+      tmdbEnriched,
+      fetch,
+      resolveImdbDatasetConfig(c.env)
+    );
     return c.json({
       data: enriched.map((movie) => ({
         id: movie.id,
@@ -13134,6 +13262,7 @@ var operatorShows = /* @__PURE__ */ new Map();
 var sessions = /* @__PURE__ */ new Map();
 var rateBuckets = /* @__PURE__ */ new Map();
 var tmdbApiKey = typeof process !== "undefined" ? process.env.TMDB_API_KEY ?? "" : "";
+var imdbConfig = resolveImdbDatasetConfig();
 var adminSecret = typeof process !== "undefined" ? process.env.ADMIN_SECRET ?? "" : "";
 var keralaRegions = [
   ["Alappuzha", 9.4981, 76.3388],
@@ -13190,7 +13319,7 @@ async function catalogMovies() {
         upcomingMovies = [];
       }
     }
-    const movies = [...enrichedLive, ...upcomingMovies];
+    const movies = await enrichMoviesWithImdbDataset([...enrichedLive, ...upcomingMovies], fetch, imdbConfig);
     const entry = { movies, dataQuality: "live", source: "district", expiresAt: Date.now() + 6 * 36e5 };
     movieCache.clear();
     movieCache.set(dayKey, entry);

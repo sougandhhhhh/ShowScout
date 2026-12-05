@@ -11,6 +11,7 @@ import { createDemoTheatres, createDistrictTheatres, dailyRankedDemoMovies, demo
 import { fetchOsmCinemas, fetchTmdbCatalog } from '../../../packages/providers/src/index';
 import { snapshotMovies, snapshotShowById, snapshotTheatreBySlug, snapshotTheatresForRegion } from '../../../packages/providers/src/districtSnapshot';
 import { enrichMoviesWithOrca } from '../../../packages/providers/src/orcaMcp';
+import { enrichMoviesWithImdbDataset, resolveImdbDatasetConfig } from '../../../packages/providers/src/imdbDataset';
 import { enrichMoviesWithTmdb } from '../../../packages/providers/src/tmdbPosters';
 import { sortTheatres, valueScore } from '../../../packages/scoring/src/index';
 
@@ -35,6 +36,7 @@ const operatorShows = new Map<string, Array<{ id: string; movieId: string; theat
 const sessions = new Map<string, { operatorId: string; expiresAt: number }>();
 const rateBuckets = new Map<string, { count: number; resetAt: number }>();
 const tmdbApiKey = typeof process !== 'undefined' ? process.env.TMDB_API_KEY ?? '' : '';
+const imdbConfig = resolveImdbDatasetConfig();
 const adminSecret = typeof process !== 'undefined' ? process.env.ADMIN_SECRET ?? '' : '';
 const keralaRegions: Region[] = [
   ['Alappuzha', 9.4981, 76.3388], ['Ernakulam', 9.9816, 76.2999], ['Idukki', 9.9189, 77.1025], ['Kannur', 11.8745, 75.3704], ['Kasaragod', 12.4996, 74.9869], ['Kollam', 8.8932, 76.6141], ['Kottayam', 9.5916, 76.5222], ['Kozhikode', 11.2588, 75.7804], ['Malappuram', 11.051, 76.0711], ['Palakkad', 10.7867, 76.6548], ['Pathanamthitta', 9.2648, 76.787], ['Thiruvananthapuram', 8.5241, 76.9366], ['Thrissur', 10.5276, 76.2144], ['Wayanad', 11.6854, 76.132],
@@ -72,7 +74,9 @@ async function catalogMovies() {
         upcomingMovies = [];
       }
     }
-    const movies = [...enrichedLive, ...upcomingMovies];
+    // IMDb ratings come from the mcp-imdb dataset service when configured and
+    // override the Orca/TMDB scores applied above.
+    const movies = await enrichMoviesWithImdbDataset([...enrichedLive, ...upcomingMovies], fetch, imdbConfig);
     const entry = { movies, dataQuality: 'live', source: 'district', expiresAt: Date.now() + 6 * 3_600_000 };
     movieCache.clear();
     movieCache.set(dayKey, entry);
