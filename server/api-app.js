@@ -12520,6 +12520,7 @@ async function enrichMoviesWithTmdb(movies, apiKey, fetcher = fetch) {
 var DEFAULT_ORCA_MCP_URL = "https://orca-mcp.mmdju.workers.dev/mcp";
 var CINEMETA_BASE = "https://cinemeta-live.strem.io";
 var CACHE_TTL_MS2 = 24 * 36e5;
+var MISS_TTL_MS = 10 * 6e4;
 var LOOKUP_CONCURRENCY2 = 10;
 var orcaCache = /* @__PURE__ */ new Map();
 var orcaInFlight = /* @__PURE__ */ new Map();
@@ -12550,7 +12551,7 @@ async function callOrcaTool(name, args, fetcher) {
       method: "tools/call",
       params: { name, arguments: args }
     }),
-    signal: AbortSignal.timeout(4e3)
+    signal: AbortSignal.timeout(5e3)
   });
   if (!response.ok) return null;
   const raw = await response.text();
@@ -12568,7 +12569,7 @@ function cinemetaRating(meta) {
   const parsed = Number.parseFloat(String(meta?.imdbRating ?? ""));
   return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
 }
-async function fetchCinemetaMeta(imdbId, fetcher, attempts = 2) {
+async function fetchCinemetaMeta(imdbId, fetcher, attempts = 3) {
   for (let attempt = 0; attempt < attempts; attempt += 1) {
     try {
       const res = await fetcher(`${CINEMETA_BASE}/meta/movie/${encodeURIComponent(imdbId)}.json`, {
@@ -12709,7 +12710,8 @@ function cachedOrcaLookup(title, fetcher, targetYear = null) {
   const pending = orcaInFlight.get(key);
   if (pending) return pending;
   const request = lookupOrca(title, fetcher, targetYear).catch(() => null).then((value) => {
-    orcaCache.set(key, { value, expiresAt: Date.now() + CACHE_TTL_MS2 });
+    const ttl = value?.rating ? CACHE_TTL_MS2 : MISS_TTL_MS;
+    orcaCache.set(key, { value, expiresAt: Date.now() + ttl });
     orcaInFlight.delete(key);
     return value;
   });

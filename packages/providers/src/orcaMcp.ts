@@ -14,6 +14,7 @@ const DEFAULT_ORCA_MCP_URL = 'https://orca-mcp.mmdju.workers.dev/mcp';
 // directly and skip a redirect round trip per lookup.
 const CINEMETA_BASE = 'https://cinemeta-live.strem.io';
 const CACHE_TTL_MS = 24 * 3_600_000;
+const MISS_TTL_MS = 10 * 60_000;
 const LOOKUP_CONCURRENCY = 10;
 
 export type OrcaMovieInfo = {
@@ -71,7 +72,7 @@ async function callOrcaTool<T>(
       method: 'tools/call',
       params: { name, arguments: args },
     }),
-    signal: AbortSignal.timeout(4000),
+    signal: AbortSignal.timeout(5000),
   });
   if (!response.ok) return null;
   const raw = await response.text();
@@ -120,7 +121,7 @@ function cinemetaRating(meta: CinemetaMeta | null | undefined): number | null {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
 }
 
-async function fetchCinemetaMeta(imdbId: string, fetcher: typeof fetch, attempts = 2): Promise<CinemetaMeta | null> {
+async function fetchCinemetaMeta(imdbId: string, fetcher: typeof fetch, attempts = 3): Promise<CinemetaMeta | null> {
   for (let attempt = 0; attempt < attempts; attempt += 1) {
     try {
       const res = await fetcher(`${CINEMETA_BASE}/meta/movie/${encodeURIComponent(imdbId)}.json`, {
@@ -325,7 +326,10 @@ function cachedOrcaLookup(
   const request = lookupOrca(title, fetcher, targetYear)
     .catch(() => null)
     .then((value) => {
-      orcaCache.set(key, { value, expiresAt: Date.now() + CACHE_TTL_MS });
+      // A miss is often a timed-out upstream rather than "no such film", so it
+      // is retried soon instead of being remembered for a day.
+      const ttl = value?.rating ? CACHE_TTL_MS : MISS_TTL_MS;
+      orcaCache.set(key, { value, expiresAt: Date.now() + ttl });
       orcaInFlight.delete(key);
       return value;
     });
