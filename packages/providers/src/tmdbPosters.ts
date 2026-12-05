@@ -176,8 +176,15 @@ function mergeMovie(movie: Movie, info: TmdbMovieInfo): Movie {
     ...(info.genres.length && !movie.genres.length ? { genres: info.genres } : {}),
     ...(info.runtimeMinutes ? { runtimeMinutes: info.runtimeMinutes } : {}),
     ...(info.releaseDate ? { releaseDate: info.releaseDate } : {}),
-    ...(typeof info.voteAverage === 'number' ? { voteAverage: info.voteAverage } : {}),
-    ...(typeof info.voteCount === 'number' ? { voteCount: info.voteCount } : {}),
+    // TMDB only fills a missing score: the IMDb rating resolved earlier is the
+    // one the site displays, and TMDB's own few-vote score must not replace it.
+    ...(typeof info.voteAverage === 'number' && !(typeof movie.voteAverage === 'number' && movie.voteAverage > 0)
+      ? {
+          voteAverage: info.voteAverage,
+          ratingSource: 'tmdb' as const,
+          ...(typeof info.voteCount === 'number' ? { voteCount: info.voteCount } : {}),
+        }
+      : {}),
   };
 }
 

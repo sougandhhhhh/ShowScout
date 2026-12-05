@@ -41,6 +41,16 @@ describe('enrichMoviesWithTmdb', () => {
     expect(enriched.voteAverage).toBe(7.9);
   });
 
+  it('keeps an IMDb rating resolved before the TMDB pass', async () => {
+    const fetcher = fakeTmdb([
+      { id: 99, title: 'Mayan: Beyond the Shadows', original_title: 'Mayan', poster_path: '/poster.jpg', popularity: 12 },
+    ]);
+    const [enriched] = await enrichMoviesWithTmdb([movie({ voteAverage: 7.5, voteCount: 3 })], 'test-key', fetcher);
+    expect(enriched.voteAverage).toBe(7.5);
+    expect(enriched.voteCount).toBe(3);
+    expect(enriched.posterUrl).toBe('https://image.tmdb.org/t/p/w500/poster.jpg');
+  });
+
   it('leaves the movie untouched when TMDB has only a different title', async () => {
     const fetcher = fakeTmdb([
       { id: 7, title: 'Something Else Entirely', original_title: 'Something Else Entirely', poster_path: '/wrong.jpg', popularity: 90 },

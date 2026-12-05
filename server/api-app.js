@@ -9,7 +9,7 @@ import { z } from "zod";
 var DataQuality = z.enum(["live", "directory", "operator_reported", "community_reported", "demo", "unavailable"]);
 var ShowStatus = z.enum(["scheduled", "selling", "fast_filling", "sold_out", "cancelled"]);
 var RegionSchema = z.object({ id: z.string(), state: z.string(), district: z.string(), city: z.string(), slug: z.string(), lat: z.number(), lng: z.number(), isActive: z.boolean() });
-var MovieSchema = z.object({ id: z.string(), title: z.string(), slug: z.string(), synopsis: z.string(), runtimeMinutes: z.number().int().positive().nullable().optional(), certification: z.enum(["U", "UA", "A"]).optional(), languages: z.array(z.string()), genres: z.array(z.string()), posterUrl: z.string().optional(), releaseDate: z.string().optional(), popularity: z.number().nonnegative().optional(), voteAverage: z.number().min(0).max(10).optional(), voteCount: z.number().int().nonnegative().optional(), status: z.enum(["now_showing", "upcoming", "ended"]), dataQuality: DataQuality, source: z.string(), lastUpdatedAt: z.string() });
+var MovieSchema = z.object({ id: z.string(), title: z.string(), slug: z.string(), synopsis: z.string(), runtimeMinutes: z.number().int().positive().nullable().optional(), certification: z.enum(["U", "UA", "A"]).optional(), languages: z.array(z.string()), genres: z.array(z.string()), posterUrl: z.string().optional(), releaseDate: z.string().optional(), popularity: z.number().nonnegative().optional(), voteAverage: z.number().min(0).max(10).optional(), voteCount: z.number().int().nonnegative().optional(), ratingSource: z.enum(["imdb", "tmdb"]).optional(), status: z.enum(["now_showing", "upcoming", "ended"]), dataQuality: DataQuality, source: z.string(), lastUpdatedAt: z.string() });
 var ShowSchema = z.object({ id: z.string(), movieId: z.string(), theatreId: z.string(), startsAt: z.string(), format: z.string(), soundSystem: z.string().optional(), language: z.string(), status: ShowStatus, priceFromPaise: z.number().int().nonnegative(), availableSeats: z.number().int().nonnegative().nullable(), source: z.string(), lastUpdatedAt: z.string(), dataQuality: DataQuality });
 var TheatreSchema = z.object({ id: z.string(), name: z.string(), slug: z.string(), address: z.string(), regionId: z.string(), lat: z.number(), lng: z.number(), mapLocationVerified: z.boolean().optional(), rating: z.number().min(0).max(5).optional(), imageUrl: z.string().optional(), formats: z.array(z.string()), soundSystems: z.array(z.string()).optional(), facilities: z.array(z.string()), verified: z.boolean(), dataQuality: DataQuality, source: z.string(), lastUpdatedAt: z.string(), shows: z.array(ShowSchema) });
 var CompareQuerySchema = z.object({ movie: z.string().default("rekhachithram"), region: z.string().default("kochi"), date: z.string().optional(), sort: z.enum(["best_value", "lowest_price", "nearest", "earliest", "most_available"]).default("best_value"), language: z.string().optional(), format: z.string().optional(), sound: z.string().optional(), maxPrice: z.coerce.number().optional(), lat: z.coerce.number().optional(), lng: z.coerce.number().optional() });
@@ -295,7 +295,10 @@ var district_snapshot_default = {
       status: "now_showing",
       dataQuality: "live",
       source: "district",
-      lastUpdatedAt: "2026-12-02T19:40:31.269Z"
+      lastUpdatedAt: "2026-12-02T19:40:31.269Z",
+      voteAverage: 8.6,
+      ratingSource: "imdb",
+      voteCount: 1
     },
     {
       id: "dist-mov-28",
@@ -309,7 +312,10 @@ var district_snapshot_default = {
       status: "now_showing",
       dataQuality: "live",
       source: "district",
-      lastUpdatedAt: "2026-12-02T19:40:31.269Z"
+      lastUpdatedAt: "2026-12-02T19:40:31.269Z",
+      voteAverage: 8.7,
+      ratingSource: "imdb",
+      voteCount: 6
     },
     {
       id: "dist-mov-26",
@@ -323,7 +329,10 @@ var district_snapshot_default = {
       status: "now_showing",
       dataQuality: "live",
       source: "district",
-      lastUpdatedAt: "2026-12-02T19:40:31.269Z"
+      lastUpdatedAt: "2026-12-02T19:40:31.269Z",
+      voteAverage: 7.7,
+      ratingSource: "imdb",
+      voteCount: 2
     },
     {
       id: "dist-mov-29",
@@ -337,7 +346,10 @@ var district_snapshot_default = {
       status: "now_showing",
       dataQuality: "live",
       source: "district",
-      lastUpdatedAt: "2026-12-02T19:40:31.269Z"
+      lastUpdatedAt: "2026-12-02T19:40:31.269Z",
+      voteAverage: 8.2,
+      ratingSource: "imdb",
+      voteCount: 82
     },
     {
       id: "dist-mov-25",
@@ -351,7 +363,10 @@ var district_snapshot_default = {
       status: "now_showing",
       dataQuality: "live",
       source: "district",
-      lastUpdatedAt: "2026-12-02T19:40:31.269Z"
+      lastUpdatedAt: "2026-12-02T19:40:31.269Z",
+      voteAverage: 7.4,
+      ratingSource: "imdb",
+      voteCount: 3
     },
     {
       id: "dist-mov-33",
@@ -365,7 +380,9 @@ var district_snapshot_default = {
       status: "now_showing",
       dataQuality: "live",
       source: "district",
-      lastUpdatedAt: "2026-12-02T19:40:31.269Z"
+      lastUpdatedAt: "2026-12-02T19:40:31.269Z",
+      voteAverage: 8.1,
+      ratingSource: "imdb"
     },
     {
       id: "dist-mov-24",
@@ -379,7 +396,10 @@ var district_snapshot_default = {
       status: "now_showing",
       dataQuality: "live",
       source: "district",
-      lastUpdatedAt: "2026-12-02T19:40:31.269Z"
+      lastUpdatedAt: "2026-12-02T19:40:31.269Z",
+      voteAverage: 8.7,
+      ratingSource: "imdb",
+      voteCount: 2
     },
     {
       id: "dist-mov-32",
@@ -393,7 +413,10 @@ var district_snapshot_default = {
       status: "now_showing",
       dataQuality: "live",
       source: "district",
-      lastUpdatedAt: "2026-12-02T19:40:31.269Z"
+      lastUpdatedAt: "2026-12-02T19:40:31.269Z",
+      voteAverage: 7.8,
+      ratingSource: "imdb",
+      voteCount: 339
     },
     {
       id: "dist-mov-34",
@@ -407,7 +430,10 @@ var district_snapshot_default = {
       status: "now_showing",
       dataQuality: "live",
       source: "district",
-      lastUpdatedAt: "2026-12-02T19:40:31.269Z"
+      lastUpdatedAt: "2026-12-02T19:40:31.269Z",
+      voteAverage: 8.1,
+      ratingSource: "imdb",
+      voteCount: 25
     },
     {
       id: "dist-mov-31",
@@ -421,7 +447,10 @@ var district_snapshot_default = {
       status: "now_showing",
       dataQuality: "live",
       source: "district",
-      lastUpdatedAt: "2026-12-02T19:40:31.269Z"
+      lastUpdatedAt: "2026-12-02T19:40:31.269Z",
+      voteAverage: 8.4,
+      ratingSource: "imdb",
+      voteCount: 2
     },
     {
       id: "dist-mov-30",
@@ -449,7 +478,10 @@ var district_snapshot_default = {
       status: "now_showing",
       dataQuality: "live",
       source: "district",
-      lastUpdatedAt: "2026-12-02T19:40:31.269Z"
+      lastUpdatedAt: "2026-12-02T19:40:31.269Z",
+      voteAverage: 8.1,
+      ratingSource: "imdb",
+      voteCount: 4
     },
     {
       id: "dist-mov-36",
@@ -463,7 +495,10 @@ var district_snapshot_default = {
       status: "now_showing",
       dataQuality: "live",
       source: "district",
-      lastUpdatedAt: "2026-12-02T19:40:31.269Z"
+      lastUpdatedAt: "2026-12-02T19:40:31.269Z",
+      voteAverage: 8.7,
+      ratingSource: "imdb",
+      voteCount: 390
     },
     {
       id: "dist-mov-38",
@@ -477,7 +512,10 @@ var district_snapshot_default = {
       status: "now_showing",
       dataQuality: "live",
       source: "district",
-      lastUpdatedAt: "2026-12-02T19:40:31.269Z"
+      lastUpdatedAt: "2026-12-02T19:40:31.269Z",
+      voteAverage: 6.6,
+      ratingSource: "imdb",
+      voteCount: 88
     },
     {
       id: "dist-mov-39",
@@ -491,7 +529,10 @@ var district_snapshot_default = {
       status: "now_showing",
       dataQuality: "live",
       source: "district",
-      lastUpdatedAt: "2026-12-02T19:40:31.269Z"
+      lastUpdatedAt: "2026-12-02T19:40:31.269Z",
+      voteAverage: 7.4,
+      ratingSource: "imdb",
+      voteCount: 572
     },
     {
       id: "dist-mov-37",
@@ -505,7 +546,10 @@ var district_snapshot_default = {
       status: "now_showing",
       dataQuality: "live",
       source: "district",
-      lastUpdatedAt: "2026-12-02T19:40:31.269Z"
+      lastUpdatedAt: "2026-12-02T19:40:31.269Z",
+      voteAverage: 8.4,
+      ratingSource: "imdb",
+      voteCount: 1
     },
     {
       id: "dist-mov-40",
@@ -519,7 +563,9 @@ var district_snapshot_default = {
       status: "now_showing",
       dataQuality: "live",
       source: "district",
-      lastUpdatedAt: "2026-12-02T19:40:31.269Z"
+      lastUpdatedAt: "2026-12-02T19:40:31.269Z",
+      voteAverage: 9.6,
+      ratingSource: "imdb"
     }
   ],
   theatres: [
@@ -12099,7 +12145,8 @@ function toMovie(movie) {
     ...movie.runtimeMinutes ? { runtimeMinutes: movie.runtimeMinutes } : {},
     ...movie.releaseDate ? { releaseDate: movie.releaseDate } : {},
     ...typeof movie.voteAverage === "number" ? { voteAverage: movie.voteAverage } : {},
-    ...typeof movie.voteCount === "number" ? { voteCount: movie.voteCount } : {}
+    ...typeof movie.voteCount === "number" ? { voteCount: movie.voteCount } : {},
+    ...movie.ratingSource ? { ratingSource: movie.ratingSource } : {}
   };
 }
 function snapshotCities() {
@@ -12496,8 +12543,13 @@ function mergeMovie(movie, info) {
     ...info.genres.length && !movie.genres.length ? { genres: info.genres } : {},
     ...info.runtimeMinutes ? { runtimeMinutes: info.runtimeMinutes } : {},
     ...info.releaseDate ? { releaseDate: info.releaseDate } : {},
-    ...typeof info.voteAverage === "number" ? { voteAverage: info.voteAverage } : {},
-    ...typeof info.voteCount === "number" ? { voteCount: info.voteCount } : {}
+    // TMDB only fills a missing score: the IMDb rating resolved earlier is the
+    // one the site displays, and TMDB's own few-vote score must not replace it.
+    ...typeof info.voteAverage === "number" && !(typeof movie.voteAverage === "number" && movie.voteAverage > 0) ? {
+      voteAverage: info.voteAverage,
+      ratingSource: "tmdb",
+      ...typeof info.voteCount === "number" ? { voteCount: info.voteCount } : {}
+    } : {}
   };
 }
 async function enrichMoviesWithTmdb(movies, apiKey, fetcher = fetch) {
@@ -12569,20 +12621,26 @@ function cinemetaRating(meta) {
   const parsed = Number.parseFloat(String(meta?.imdbRating ?? ""));
   return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
 }
-async function fetchCinemetaMeta(imdbId, fetcher, attempts = 3) {
+async function fetchCinemetaMeta(imdbId, fetcher, attempts = 4) {
+  let last = null;
   for (let attempt = 0; attempt < attempts; attempt += 1) {
     try {
-      const res = await fetcher(`${CINEMETA_BASE}/meta/movie/${encodeURIComponent(imdbId)}.json`, {
-        signal: AbortSignal.timeout(4e3)
+      const res = await fetcher(`${CINEMETA_BASE}/meta/movie/${encodeURIComponent(imdbId)}.json?t=${Date.now()}`, {
+        signal: AbortSignal.timeout(5e3),
+        cache: "no-store"
       });
       if (res.ok) {
         const data = await res.json();
-        if (data?.meta) return data.meta;
+        if (data?.meta) {
+          last = data.meta;
+          if (cinemetaRating(data.meta)) return data.meta;
+        }
       }
     } catch {
     }
+    if (attempt < attempts - 1) await new Promise((resolve) => setTimeout(resolve, 400));
   }
-  return null;
+  return last;
 }
 function cinemetaYearAcceptable(year, targetYear, currentYear) {
   if (!year) return false;
@@ -12597,8 +12655,9 @@ async function searchCinemeta(title, fetcher, targetYear = null, exactOnly = fal
     try {
       let metas = [];
       for (let attempt = 0; attempt < 3 && !metas.length; attempt += 1) {
-        const res = await fetcher(`${CINEMETA_BASE}/catalog/movie/top/search=${encodeURIComponent(query)}.json`, {
-          signal: AbortSignal.timeout(4e3)
+        const res = await fetcher(`${CINEMETA_BASE}/catalog/movie/top/search=${encodeURIComponent(query)}.json?t=${Date.now()}`, {
+          signal: AbortSignal.timeout(5e3),
+          cache: "no-store"
         });
         if (res.ok) {
           metas = (await res.json())?.metas ?? [];
@@ -12672,6 +12731,7 @@ async function lookupOrca(title, fetcher, targetYear = null, exactOnly = false) 
       tmdbId: 0,
       posterUrl: null,
       rating: cinemeta.rating,
+      ratingSource: "imdb",
       voteCount: null,
       synopsis: "",
       genres: [],
@@ -12696,6 +12756,7 @@ async function lookupOrca(title, fetcher, targetYear = null, exactOnly = false) 
     tmdbId: best.id,
     posterUrl: details?.poster ?? best.poster ?? null,
     rating: recentMatch ? imdbRating ?? tmdbRating : null,
+    ratingSource: recentMatch && imdbRating ? "imdb" : "tmdb",
     voteCount: details?.imdb_votes ?? details?.votes ?? best.votes ?? null,
     synopsis: details?.overview || best.overview || "",
     genres: details?.genres ?? [],
@@ -12725,17 +12786,23 @@ function mergeOrcaMovie(movie, info) {
     ...info.synopsis && !movie.synopsis ? { synopsis: info.synopsis } : {},
     ...info.genres.length && !movie.genres.length ? { genres: info.genres } : {},
     ...info.runtimeMinutes && !movie.runtimeMinutes ? { runtimeMinutes: info.runtimeMinutes } : {},
-    ...typeof info.rating === "number" && info.rating > 0 ? { voteAverage: info.rating, ...typeof info.voteCount === "number" && info.voteCount > 0 ? { voteCount: info.voteCount } : {} } : {},
+    // An IMDb score always wins; TMDB's estimate only fills a gap, so it cannot
+    // undo a rating already resolved from IMDb (baked into the snapshot).
+    ...typeof info.rating === "number" && info.rating > 0 && (info.ratingSource === "imdb" || !(typeof movie.voteAverage === "number" && movie.voteAverage > 0)) ? {
+      voteAverage: info.rating,
+      ratingSource: info.ratingSource,
+      ...typeof info.voteCount === "number" && info.voteCount > 0 ? { voteCount: info.voteCount } : {}
+    } : {},
     ...!movie.releaseDate && info.releaseYear ? { releaseDate: String(info.releaseYear) } : {}
   };
 }
-async function enrichMoviesWithOrca(movies, fetcher = fetch) {
+async function enrichMoviesWithOrca(movies, fetcher = fetch, concurrency = LOOKUP_CONCURRENCY2) {
   if (!movies.length) return movies;
   if (fetcher === fetch && typeof process !== "undefined" && process.env.VITEST) return movies;
   const targets = movies;
   const info = /* @__PURE__ */ new Map();
-  for (let index = 0; index < targets.length; index += LOOKUP_CONCURRENCY2) {
-    const chunk = targets.slice(index, index + LOOKUP_CONCURRENCY2);
+  for (let index = 0; index < targets.length; index += concurrency) {
+    const chunk = targets.slice(index, index + concurrency);
     const settled = await Promise.all(
       chunk.map(async (movie) => [movie.id, await cachedOrcaLookup(movie.title, fetcher, releaseYearOf(movie))])
     );

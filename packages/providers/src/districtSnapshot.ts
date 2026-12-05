@@ -45,6 +45,8 @@ type RawMovie = {
   releaseDate?: string | null;
   voteAverage?: number | null;
   voteCount?: number | null;
+  /** Which service the stored score came from. */
+  ratingSource?: 'imdb' | 'tmdb';
 };
 
 type RawTheatre = {
@@ -162,6 +164,7 @@ function toMovie(movie: RawMovie): Movie {
     ...(movie.releaseDate ? { releaseDate: movie.releaseDate } : {}),
     ...(typeof movie.voteAverage === 'number' ? { voteAverage: movie.voteAverage } : {}),
     ...(typeof movie.voteCount === 'number' ? { voteCount: movie.voteCount } : {}),
+    ...(movie.ratingSource ? { ratingSource: movie.ratingSource } : {}),
   };
 }
 

@@ -21,6 +21,7 @@ export type OrcaMovieInfo = {
   tmdbId: number;
   posterUrl: string | null;
   rating: number | null;
+  ratingSource: 'imdb' | 'tmdb';
   voteCount: number | null;
   synopsis: string;
   genres: string[];
@@ -121,21 +122,31 @@ function cinemetaRating(meta: CinemetaMeta | null | undefined): number | null {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
 }
 
-async function fetchCinemetaMeta(imdbId: string, fetcher: typeof fetch, attempts = 3): Promise<CinemetaMeta | null> {
+async function fetchCinemetaMeta(imdbId: string, fetcher: typeof fetch, attempts = 4): Promise<CinemetaMeta | null> {
+  let last: CinemetaMeta | null = null;
   for (let attempt = 0; attempt < attempts; attempt += 1) {
     try {
-      const res = await fetcher(`${CINEMETA_BASE}/meta/movie/${encodeURIComponent(imdbId)}.json`, {
-        signal: AbortSignal.timeout(4000),
+      // Cinemeta sits behind an edge cache that can serve a film's record
+      // without its rating; a unique query string forces a fresh copy.
+      const res = await fetcher(`${CINEMETA_BASE}/meta/movie/${encodeURIComponent(imdbId)}.json?t=${Date.now()}`, {
+        signal: AbortSignal.timeout(5000),
+        cache: 'no-store',
       });
       if (res.ok) {
         const data = (await res.json()) as { meta?: CinemetaMeta };
-        if (data?.meta) return data.meta;
+        if (data?.meta) {
+          last = data.meta;
+          // The first reply for a film comes from a cold replica that leaves
+          // imdbRating out; repeat until a warmed replica answers.
+          if (cinemetaRating(data.meta)) return data.meta;
+        }
       }
     } catch {
-      // Retry once; Cinemeta occasionally rate-limits bursts.
+      // Retry: Cinemeta occasionally fails or rate-limits bursts.
     }
+    if (attempt < attempts - 1) await new Promise((resolve) => setTimeout(resolve, 400));
   }
-  return null;
+  return last;
 }
 
 /**
@@ -166,8 +177,9 @@ async function searchCinemeta(
       // before giving up on the title.
       let metas: CinemetaMeta[] = [];
       for (let attempt = 0; attempt < 3 && !metas.length; attempt += 1) {
-        const res = await fetcher(`${CINEMETA_BASE}/catalog/movie/top/search=${encodeURIComponent(query)}.json`, {
-          signal: AbortSignal.timeout(4000),
+        const res = await fetcher(`${CINEMETA_BASE}/catalog/movie/top/search=${encodeURIComponent(query)}.json?t=${Date.now()}`, {
+          signal: AbortSignal.timeout(5000),
+          cache: 'no-store',
         });
         if (res.ok) {
           metas = ((await res.json()) as { metas?: CinemetaMeta[] })?.metas ?? [];
@@ -261,6 +273,7 @@ async function lookupOrca(
       tmdbId: 0,
       posterUrl: null,
       rating: cinemeta.rating,
+      ratingSource: 'imdb',
       voteCount: null,
       synopsis: '',
       genres: [],
@@ -304,6 +317,7 @@ async function lookupOrca(
     tmdbId: best.id,
     posterUrl: details?.poster ?? best.poster ?? null,
     rating: recentMatch ? imdbRating ?? tmdbRating : null,
+    ratingSource: recentMatch && imdbRating ? 'imdb' : 'tmdb',
     voteCount: details?.imdb_votes ?? details?.votes ?? best.votes ?? null,
     synopsis: details?.overview || best.overview || '',
     genres: details?.genres ?? [],
@@ -344,8 +358,16 @@ function mergeOrcaMovie(movie: Movie, info: OrcaMovieInfo): Movie {
     ...(info.synopsis && !movie.synopsis ? { synopsis: info.synopsis } : {}),
     ...(info.genres.length && !movie.genres.length ? { genres: info.genres } : {}),
     ...(info.runtimeMinutes && !movie.runtimeMinutes ? { runtimeMinutes: info.runtimeMinutes } : {}),
-    ...(typeof info.rating === 'number' && info.rating > 0
-      ? { voteAverage: info.rating, ...(typeof info.voteCount === 'number' && info.voteCount > 0 ? { voteCount: info.voteCount } : {}) }
+    // An IMDb score always wins; TMDB's estimate only fills a gap, so it cannot
+    // undo a rating already resolved from IMDb (baked into the snapshot).
+    ...(typeof info.rating === 'number' &&
+    info.rating > 0 &&
+    (info.ratingSource === 'imdb' || !(typeof movie.voteAverage === 'number' && movie.voteAverage > 0))
+      ? {
+          voteAverage: info.rating,
+          ratingSource: info.ratingSource,
+          ...(typeof info.voteCount === 'number' && info.voteCount > 0 ? { voteCount: info.voteCount } : {}),
+        }
       : {}),
     ...(!movie.releaseDate && info.releaseYear ? { releaseDate: String(info.releaseYear) } : {}),
   };
@@ -358,6 +380,7 @@ function mergeOrcaMovie(movie: Movie, info: OrcaMovieInfo): Movie {
 export async function enrichMoviesWithOrca(
   movies: Movie[],
   fetcher: typeof fetch = fetch,
+  concurrency = LOOKUP_CONCURRENCY,
 ): Promise<Movie[]> {
   if (!movies.length) return movies;
   if (fetcher === fetch && typeof process !== 'undefined' && process.env.VITEST) return movies;
@@ -367,8 +390,8 @@ export async function enrichMoviesWithOrca(
   const targets = movies;
 
   const info = new Map<string, OrcaMovieInfo | null>();
-  for (let index = 0; index < targets.length; index += LOOKUP_CONCURRENCY) {
-    const chunk = targets.slice(index, index + LOOKUP_CONCURRENCY);
+  for (let index = 0; index < targets.length; index += concurrency) {
+    const chunk = targets.slice(index, index + concurrency);
     const settled = await Promise.all(
       chunk.map(async (movie) => [movie.id, await cachedOrcaLookup(movie.title, fetcher, releaseYearOf(movie))] as const),
     );
@@ -380,3 +403,4 @@ export async function enrichMoviesWithOrca(
     return found ? mergeOrcaMovie(movie, found) : movie;
   });
 }
+

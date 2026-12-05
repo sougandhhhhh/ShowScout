@@ -77,7 +77,10 @@
       "status": "now_showing",
       "dataQuality": "live",
       "source": "district",
-      "lastUpdatedAt": "2026-12-02T19:40:31.269Z"
+      "lastUpdatedAt": "2026-12-02T19:40:31.269Z",
+      "voteAverage": 8.6,
+      "ratingSource": "imdb",
+      "voteCount": 1
     },
     {
       "id": "dist-mov-28",
@@ -91,7 +94,10 @@
       "status": "now_showing",
       "dataQuality": "live",
       "source": "district",
-      "lastUpdatedAt": "2026-12-02T19:40:31.269Z"
+      "lastUpdatedAt": "2026-12-02T19:40:31.269Z",
+      "voteAverage": 8.7,
+      "ratingSource": "imdb",
+      "voteCount": 6
     },
     {
       "id": "dist-mov-26",
@@ -105,7 +111,10 @@
       "status": "now_showing",
       "dataQuality": "live",
       "source": "district",
-      "lastUpdatedAt": "2026-12-02T19:40:31.269Z"
+      "lastUpdatedAt": "2026-12-02T19:40:31.269Z",
+      "voteAverage": 7.7,
+      "ratingSource": "imdb",
+      "voteCount": 2
     },
     {
       "id": "dist-mov-29",
@@ -119,7 +128,10 @@
       "status": "now_showing",
       "dataQuality": "live",
       "source": "district",
-      "lastUpdatedAt": "2026-12-02T19:40:31.269Z"
+      "lastUpdatedAt": "2026-12-02T19:40:31.269Z",
+      "voteAverage": 8.2,
+      "ratingSource": "imdb",
+      "voteCount": 82
     },
     {
       "id": "dist-mov-25",
@@ -133,7 +145,10 @@
       "status": "now_showing",
       "dataQuality": "live",
       "source": "district",
-      "lastUpdatedAt": "2026-12-02T19:40:31.269Z"
+      "lastUpdatedAt": "2026-12-02T19:40:31.269Z",
+      "voteAverage": 7.4,
+      "ratingSource": "imdb",
+      "voteCount": 3
     },
     {
       "id": "dist-mov-33",
@@ -147,7 +162,9 @@
       "status": "now_showing",
       "dataQuality": "live",
       "source": "district",
-      "lastUpdatedAt": "2026-12-02T19:40:31.269Z"
+      "lastUpdatedAt": "2026-12-02T19:40:31.269Z",
+      "voteAverage": 8.1,
+      "ratingSource": "imdb"
     },
     {
       "id": "dist-mov-24",
@@ -161,7 +178,10 @@
       "status": "now_showing",
       "dataQuality": "live",
       "source": "district",
-      "lastUpdatedAt": "2026-12-02T19:40:31.269Z"
+      "lastUpdatedAt": "2026-12-02T19:40:31.269Z",
+      "voteAverage": 8.7,
+      "ratingSource": "imdb",
+      "voteCount": 2
     },
     {
       "id": "dist-mov-32",
@@ -175,7 +195,10 @@
       "status": "now_showing",
       "dataQuality": "live",
       "source": "district",
-      "lastUpdatedAt": "2026-12-02T19:40:31.269Z"
+      "lastUpdatedAt": "2026-12-02T19:40:31.269Z",
+      "voteAverage": 7.8,
+      "ratingSource": "imdb",
+      "voteCount": 339
     },
     {
       "id": "dist-mov-34",
@@ -189,7 +212,10 @@
       "status": "now_showing",
       "dataQuality": "live",
       "source": "district",
-      "lastUpdatedAt": "2026-12-02T19:40:31.269Z"
+      "lastUpdatedAt": "2026-12-02T19:40:31.269Z",
+      "voteAverage": 8.1,
+      "ratingSource": "imdb",
+      "voteCount": 25
     },
     {
       "id": "dist-mov-31",
@@ -203,7 +229,10 @@
       "status": "now_showing",
       "dataQuality": "live",
       "source": "district",
-      "lastUpdatedAt": "2026-12-02T19:40:31.269Z"
+      "lastUpdatedAt": "2026-12-02T19:40:31.269Z",
+      "voteAverage": 8.4,
+      "ratingSource": "imdb",
+      "voteCount": 2
     },
     {
       "id": "dist-mov-30",
@@ -231,7 +260,10 @@
       "status": "now_showing",
       "dataQuality": "live",
       "source": "district",
-      "lastUpdatedAt": "2026-12-02T19:40:31.269Z"
+      "lastUpdatedAt": "2026-12-02T19:40:31.269Z",
+      "voteAverage": 8.1,
+      "ratingSource": "imdb",
+      "voteCount": 4
     },
     {
       "id": "dist-mov-36",
@@ -245,7 +277,10 @@
       "status": "now_showing",
       "dataQuality": "live",
       "source": "district",
-      "lastUpdatedAt": "2026-12-02T19:40:31.269Z"
+      "lastUpdatedAt": "2026-12-02T19:40:31.269Z",
+      "voteAverage": 8.7,
+      "ratingSource": "imdb",
+      "voteCount": 390
     },
     {
       "id": "dist-mov-38",
@@ -259,7 +294,10 @@
       "status": "now_showing",
       "dataQuality": "live",
       "source": "district",
-      "lastUpdatedAt": "2026-12-02T19:40:31.269Z"
+      "lastUpdatedAt": "2026-12-02T19:40:31.269Z",
+      "voteAverage": 6.6,
+      "ratingSource": "imdb",
+      "voteCount": 88
     },
     {
       "id": "dist-mov-39",
@@ -273,7 +311,10 @@
       "status": "now_showing",
       "dataQuality": "live",
       "source": "district",
-      "lastUpdatedAt": "2026-12-02T19:40:31.269Z"
+      "lastUpdatedAt": "2026-12-02T19:40:31.269Z",
+      "voteAverage": 7.4,
+      "ratingSource": "imdb",
+      "voteCount": 572
     },
     {
       "id": "dist-mov-37",
@@ -287,7 +328,10 @@
       "status": "now_showing",
       "dataQuality": "live",
       "source": "district",
-      "lastUpdatedAt": "2026-12-02T19:40:31.269Z"
+      "lastUpdatedAt": "2026-12-02T19:40:31.269Z",
+      "voteAverage": 8.4,
+      "ratingSource": "imdb",
+      "voteCount": 1
     },
     {
       "id": "dist-mov-40",
@@ -301,7 +345,9 @@
       "status": "now_showing",
       "dataQuality": "live",
       "source": "district",
-      "lastUpdatedAt": "2026-12-02T19:40:31.269Z"
+      "lastUpdatedAt": "2026-12-02T19:40:31.269Z",
+      "voteAverage": 9.6,
+      "ratingSource": "imdb"
     }
   ],
   "theatres": [
