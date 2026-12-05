@@ -86,4 +86,32 @@ describe('enrichMoviesWithOrca', () => {
     );
     expect(enriched.voteAverage).toBe(9);
   });
+
+  it('falls back to Cinemeta IMDb rating when Orca imdb_rating is null', async () => {
+    const fetcher = vi.fn<typeof fetch>(async (input, init) => {
+      const url = String(input);
+      if (url.includes('v3-cinemeta.strem.io')) {
+        return new Response(JSON.stringify({ meta: { imdbRating: '8.4' } }), { status: 200 });
+      }
+      const body = JSON.parse(String(init?.body ?? '{}'));
+      if (body.params?.name === 'movies_search') {
+        return sseResponse({
+          items: [{ id: 1733518, title: 'Bouma', year: 2026, rating: 4, votes: 2, poster: 'https://image.tmdb.org/t/p/w500/bouma.jpg' }],
+        });
+      }
+      return sseResponse({
+        id: 1733518,
+        title: 'Bouma',
+        year: 2026,
+        rating: 4,
+        votes: 2,
+        imdb_id: 'tt44878818',
+        imdb_rating: null,
+        poster: 'https://image.tmdb.org/t/p/w500/bouma.jpg',
+      });
+    });
+
+    const [enriched] = await enrichMoviesWithOrca([movie({ id: 'dist-mov-bouma', title: 'Bouma' })], fetcher);
+    expect(enriched.voteAverage).toBe(8.4);
+  });
 });

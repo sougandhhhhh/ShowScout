@@ -91,11 +91,27 @@ type OrcaDetails = {
   genres?: string[];
   rating?: number | null;
   votes?: number | null;
+  imdb_id?: string | null;
   imdb_rating?: number | null;
   imdb_votes?: number | null;
   poster?: string | null;
   runtime_min?: number | null;
 };
+
+async function fetchImdbFallbackRating(imdbId: string | null | undefined, fetcher: typeof fetch): Promise<number | null> {
+  if (!imdbId || !/^tt\d+$/i.test(imdbId)) return null;
+  try {
+    const res = await fetcher(`https://v3-cinemeta.strem.io/meta/movie/${encodeURIComponent(imdbId)}.json`, {
+      signal: AbortSignal.timeout(2500),
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { meta?: { imdbRating?: string | number } };
+    const parsed = Number.parseFloat(String(data?.meta?.imdbRating ?? ''));
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+  } catch {
+    return null;
+  }
+}
 
 function scoreOrcaItem(item: OrcaSearchItem, wanted: string, currentYear: number): number {
   const norm = normalizeTitle(item.title);
@@ -149,7 +165,8 @@ async function lookupOrca(title: string, fetcher: typeof fetch): Promise<OrcaMov
     fetcher,
   ).catch(() => null);
 
-  const imdbRating = typeof details?.imdb_rating === 'number' && details.imdb_rating > 0 ? details.imdb_rating : null;
+  const orcaImdbRating = typeof details?.imdb_rating === 'number' && details.imdb_rating > 0 ? details.imdb_rating : null;
+  const imdbRating = orcaImdbRating ?? (await fetchImdbFallbackRating(details?.imdb_id, fetcher));
   const tmdbRating =
     typeof details?.rating === 'number' && details.rating > 0
       ? details.rating

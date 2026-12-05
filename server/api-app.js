@@ -12555,6 +12555,20 @@ async function callOrcaTool(name, args, fetcher) {
   const raw = await response.text();
   return parseMcpToolText(raw);
 }
+async function fetchImdbFallbackRating(imdbId, fetcher) {
+  if (!imdbId || !/^tt\d+$/i.test(imdbId)) return null;
+  try {
+    const res = await fetcher(`https://v3-cinemeta.strem.io/meta/movie/${encodeURIComponent(imdbId)}.json`, {
+      signal: AbortSignal.timeout(2500)
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    const parsed = Number.parseFloat(String(data?.meta?.imdbRating ?? ""));
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+  } catch {
+    return null;
+  }
+}
 function scoreOrcaItem(item, wanted, currentYear) {
   const norm = normalizeTitle(item.title);
   const exactBonus = norm === wanted ? 500 : norm.startsWith(`${wanted} `) ? 250 : 0;
@@ -12599,7 +12613,8 @@ async function lookupOrca(title, fetcher) {
     { id: best.id, media: "movie", language: "en-IN" },
     fetcher
   ).catch(() => null);
-  const imdbRating = typeof details?.imdb_rating === "number" && details.imdb_rating > 0 ? details.imdb_rating : null;
+  const orcaImdbRating = typeof details?.imdb_rating === "number" && details.imdb_rating > 0 ? details.imdb_rating : null;
+  const imdbRating = orcaImdbRating ?? await fetchImdbFallbackRating(details?.imdb_id, fetcher);
   const tmdbRating = typeof details?.rating === "number" && details.rating > 0 ? details.rating : typeof best.rating === "number" && best.rating > 0 ? best.rating : null;
   return {
     tmdbId: best.id,
