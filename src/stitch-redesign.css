@@ -1149,8 +1149,16 @@ footer { max-width: 1360px; padding-inline: 72px; }
   font-size: 0.88rem;
   color: var(--text-muted);
 }
+.movie-detail-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 14px;
+}
 .movie-detail-section-head p {
-  margin: 0 0 14px;
+  margin: 0;
   color: var(--text-muted);
 }
 .movie-detail-filter-bar {

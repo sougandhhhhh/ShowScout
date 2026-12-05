@@ -730,13 +730,52 @@ function TheatreCard({ theatre, liked, onLike, onSelect }) {
   );
 }
 
-function MapView({ theatres, city, theme, onSelect }) {
+function hasValidCoords(theatre) {
+  return (
+    theatre?.mapLocationVerified !== false &&
+    Number.isFinite(Number(theatre?.lat)) &&
+    Number(theatre.lat) >= -90 &&
+    Number(theatre.lat) <= 90 &&
+    Number.isFinite(Number(theatre?.lng)) &&
+    Number(theatre.lng) >= -180 &&
+    Number(theatre.lng) <= 180
+  );
+}
+
+function googleMapsUrl(theatre) {
+  if (hasValidCoords(theatre)) {
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${Number(theatre.lat)},${Number(theatre.lng)}`)}`;
+  }
+  const label = [theatre?.name, theatre?.address || theatre?.area || theatre?.district, 'Kerala'].filter(Boolean).join(', ');
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(label)}`;
+}
+
+function spreadOverlappingCoords(theatres) {
+  const buckets = new Map();
+  return theatres.map((theatre) => {
+    const lat = Number(theatre.lat);
+    const lng = Number(theatre.lng);
+    const key = `${lat.toFixed(4)},${lng.toFixed(4)}`;
+    const idx = buckets.get(key) ?? 0;
+    buckets.set(key, idx + 1);
+    if (idx === 0) return { theatre, lat, lng };
+    const angle = (idx * 2 * Math.PI) / 6;
+    const radius = 0.00028 * Math.ceil(idx / 6);
+    return {
+      theatre,
+      lat: lat + radius * Math.sin(angle),
+      lng: lng + radius * Math.cos(angle),
+    };
+  });
+}
+
+function MapView({ theatres, city, theme, onSelect, actionLabel = 'Showtimes' }) {
   const hostRef = useRef(null);
   const mapRef = useRef(null);
   const tileRef = useRef(null);
   const layerRef = useRef(null);
   const [activeId, setActiveId] = useState(theatres[0]?.id ?? null);
-  const hasExactLocation = (theatre) => theatre.mapLocationVerified !== false && Number.isFinite(Number(theatre.lat)) && Number(theatre.lat) >= -90 && Number(theatre.lat) <= 90 && Number.isFinite(Number(theatre.lng)) && Number(theatre.lng) >= -180 && Number(theatre.lng) <= 180;
+  const hasExactLocation = hasValidCoords;
 
   useEffect(() => {
     setActiveId((prev) => (theatres.some((t) => t.id === prev) ? prev : theatres[0]?.id ?? null));
@@ -744,10 +783,16 @@ function MapView({ theatres, city, theme, onSelect }) {
 
   useEffect(() => {
     if (!hostRef.current || mapRef.current) return;
-    const map = L.map(hostRef.current, { zoomControl: true, scrollWheelZoom: true, attributionControl: true }).setView(getDistrictMapCenter(city), 12);
+    const host = hostRef.current;
+    const map = L.map(host, { zoomControl: true, scrollWheelZoom: true, attributionControl: true }).setView(getDistrictMapCenter(city), 12);
     mapRef.current = map;
     layerRef.current = L.layerGroup().addTo(map);
+    const raf = window.requestAnimationFrame(() => map.invalidateSize());
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => map.invalidateSize()) : null;
+    observer?.observe(host);
     return () => {
+      window.cancelAnimationFrame(raf);
+      observer?.disconnect();
       map.remove();
       mapRef.current = null;
       tileRef.current = null;
@@ -773,22 +818,23 @@ function MapView({ theatres, city, theme, onSelect }) {
     const layer = layerRef.current;
     if (!map || !layer) return;
     layer.clearLayers();
-    const valid = theatres.filter(hasExactLocation);
-    valid.forEach((theatre) => {
-      const label = theatre.price != null ? `₹${theatre.price}` : theatre.name.split(' ')[0];
+    const valid = spreadOverlappingCoords(theatres.filter(hasExactLocation));
+    valid.forEach(({ theatre, lat, lng }) => {
+      const shortName = theatre.name.replace(/[,–-].*$/, '').trim().slice(0, 14);
+      const label = theatre.price != null ? `₹${theatre.price}` : shortName || theatre.name.slice(0, 12);
       const safeLabel = label.replace(/[<>&"]/g, '');
       const isSelected = theatre.id === activeId;
       const icon = L.divIcon({
         className: 'leaflet-price-pin',
         html: `<span class="leaflet-pin-pill ${isSelected ? 'active' : ''}">${safeLabel}</span>`,
-        iconSize: [86, 34],
-        iconAnchor: [43, 34],
+        iconSize: [104, 34],
+        iconAnchor: [52, 34],
       });
-      const marker = L.marker([Number(theatre.lat), Number(theatre.lng)], { icon, title: theatre.name, alt: theatre.name });
+      const marker = L.marker([lat, lng], { icon, title: theatre.name, alt: theatre.name });
       marker.bindTooltip(theatre.name, { direction: 'top', offset: [0, -34], opacity: 0.95 });
       marker.on('click', () => {
         setActiveId(theatre.id);
-        map.flyTo([Number(theatre.lat), Number(theatre.lng)], Math.max(map.getZoom(), 14), { duration: 0.45 });
+        map.flyTo([lat, lng], Math.max(map.getZoom(), 14), { duration: 0.45 });
       });
       marker.addTo(layer);
     });
@@ -797,9 +843,10 @@ function MapView({ theatres, city, theme, onSelect }) {
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
+    map.invalidateSize();
     const valid = theatres.filter(hasExactLocation);
     if (valid.length > 1) {
-      map.fitBounds(valid.map((t) => [Number(t.lat), Number(t.lng)]), { padding: [48, 48], maxZoom: 14 });
+      map.fitBounds(valid.map((t) => [Number(t.lat), Number(t.lng)]), { padding: [52, 52], maxZoom: 14 });
     } else if (valid.length === 1) {
       map.setView([Number(valid[0].lat), Number(valid[0].lng)], 14);
     } else {
@@ -810,8 +857,9 @@ function MapView({ theatres, city, theme, onSelect }) {
   function resetBounds() {
     const map = mapRef.current;
     if (!map) return;
+    map.invalidateSize();
     const valid = theatres.filter(hasExactLocation);
-    if (valid.length > 1) map.fitBounds(valid.map((t) => [Number(t.lat), Number(t.lng)]), { padding: [48, 48], maxZoom: 14 });
+    if (valid.length > 1) map.fitBounds(valid.map((t) => [Number(t.lat), Number(t.lng)]), { padding: [52, 52], maxZoom: 14 });
     else if (valid.length === 1) map.flyTo([Number(valid[0].lat), Number(valid[0].lng)], 14, { duration: 0.4 });
     else map.flyTo(getDistrictMapCenter(city), 12, { duration: 0.4 });
   }
@@ -836,14 +884,14 @@ function MapView({ theatres, city, theme, onSelect }) {
           <div className="map-selected-card">
             <div className="map-selected-info">
               <b>{activeTheatre.name}</b>
-              <small>{activeTheatre.area} · {activeTheatre.distance} · {activeTheatre.price != null ? `From ₹${activeTheatre.price}` : 'Directory'}</small>
+              <small>{activeTheatre.area || activeTheatre.address} · {activeTheatre.distance} · {activeTheatre.price != null ? `From ₹${activeTheatre.price}` : 'Directory'}</small>
             </div>
             <div className="map-selected-actions">
-              <a className="map-gmaps-link" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(activeTheatre.area ? `${activeTheatre.name}, ${activeTheatre.area}` : `${activeTheatre.lat},${activeTheatre.lng}`)}`} target="_blank" rel="noreferrer">
+              <a className="map-gmaps-link" href={googleMapsUrl(activeTheatre)} target="_blank" rel="noreferrer">
                 <MapPin size={13} /> Google Maps
               </a>
               <button type="button" className="primary-button" onClick={() => onSelect(activeTheatre)}>
-                Showtimes <ArrowRight size={14} />
+                {actionLabel} <ArrowRight size={14} />
               </button>
             </div>
           </div>
@@ -1446,6 +1494,7 @@ function MovieDetailPage({ navigate, theme = 'light', mobileMenu, setMobileMenu,
   const [theatres, setTheatres] = useState([]);
   const [selectedDate, setSelectedDate] = useState('all');
   const [selectedDistrict, setSelectedDistrict] = useState('All');
+  const [viewMode, setViewMode] = useState('list');
   const [selectedShow, setSelectedShow] = useState(null);
   const [toast, setToast] = useState('');
   const [status, setStatus] = useState('loading');
@@ -1637,6 +1686,16 @@ function MovieDetailPage({ navigate, theme = 'light', mobileMenu, setMobileMenu,
                     : 'No active theatre showtimes are listed for this title right now.'}
                 </p>
               </div>
+              {visibleTheatres.length > 0 && (
+                <div className="view-toggle" role="tablist" aria-label="Theatre view mode">
+                  <button type="button" role="tab" aria-selected={viewMode === 'list'} className={viewMode === 'list' ? 'active' : ''} onClick={() => setViewMode('list')}>
+                    <List size={14} /> List
+                  </button>
+                  <button type="button" role="tab" aria-selected={viewMode === 'map'} className={viewMode === 'map' ? 'active' : ''} onClick={() => setViewMode('map')}>
+                    <Map size={14} /> Map
+                  </button>
+                </div>
+              )}
             </div>
 
             {dates.length > 0 && (
@@ -1685,7 +1744,39 @@ function MovieDetailPage({ navigate, theme = 'light', mobileMenu, setMobileMenu,
               </div>
             )}
 
-            {visibleTheatres.length > 0 && (
+            {visibleTheatres.length > 0 && viewMode === 'map' && (
+              <MapView
+                theatres={visibleTheatres.map((theatre) => {
+                  const priced = (theatre.shows ?? []).map((s) => s.priceFromPaise).filter((p) => p != null && p > 0);
+                  const minPrice = priced.length ? Math.round(Math.min(...priced) / 100) : null;
+                  return {
+                    ...theatre,
+                    area: theatre.address,
+                    distance: theatre.district,
+                    price: minPrice,
+                    accent: PALETTE.cyan,
+                  };
+                })}
+                city={selectedDistrict !== 'All' ? selectedDistrict : 'Kerala'}
+                theme={theme}
+                actionLabel="Open first show"
+                onSelect={(theatre) => {
+                  const firstShow = theatre.shows?.[0];
+                  if (!firstShow) return;
+                  setSelectedShow({
+                    theatre: { ...theatre, area: theatre.address },
+                    show: {
+                      ...firstShow,
+                      time: formatShowTime(firstShow.startsAt),
+                      price: firstShow.priceFromPaise != null ? Math.round(firstShow.priceFromPaise / 100) : null,
+                      availability: mapStatusToAvailability(firstShow.status),
+                    },
+                  });
+                }}
+              />
+            )}
+
+            {visibleTheatres.length > 0 && viewMode === 'list' && (
               <div className="movie-detail-theatre-list">
                 {visibleTheatres.map((theatre) => {
                   const showsByDate = new Map();
@@ -1694,7 +1785,7 @@ function MovieDetailPage({ navigate, theme = 'light', mobileMenu, setMobileMenu,
                     if (!showsByDate.has(key)) showsByDate.set(key, []);
                     showsByDate.get(key).push(show);
                   }
-                  const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${theatre.name}, ${theatre.address || theatre.district}, Kerala`)}`;
+                  const mapUrl = googleMapsUrl(theatre);
                   return (
                     <article key={theatre.id} className="movie-detail-theatre-card">
                       <div className="movie-detail-theatre-head">
@@ -1774,6 +1865,7 @@ function theatreInitials(name) {
 function TheatresPage({ navigate, theme = 'light', city = 'Ernakulam', onCityChange, onCompareTheatre, mobileMenu, setMobileMenu }) {
   const [selectedCity, setSelectedCity] = useState(city === 'Kochi' ? 'Ernakulam' : city);
   const [searchTerm, setSearchTerm] = useState('');
+  const [viewMode, setViewMode] = useState('list');
   const [items, setItems] = useState([]);
   const [status, setStatus] = useState('loading');
 
@@ -1829,10 +1921,30 @@ function TheatresPage({ navigate, theme = 'light', city = 'Ernakulam', onCityCha
               <input value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="Filter by theatre, format or sound..." aria-label="Filter theatres" />
             </label>
             <span className="theatre-results-count">{visibleTheatres.length} screens in {selectedCity}</span>
+            <div className="view-toggle" role="tablist" aria-label="Theatres view mode">
+              <button type="button" role="tab" aria-selected={viewMode === 'list'} className={viewMode === 'list' ? 'active' : ''} onClick={() => setViewMode('list')}>
+                <List size={14} /> List
+              </button>
+              <button type="button" role="tab" aria-selected={viewMode === 'map'} className={viewMode === 'map' ? 'active' : ''} onClick={() => setViewMode('map')}>
+                <Map size={14} /> Map
+              </button>
+            </div>
           </div>
           {status === 'loading' && <p className="directory-note">Finding cinemas in {selectedCity}…</p>}
           {status === 'error' && <p className="directory-note">The directory is temporarily unavailable. Try again shortly.</p>}
           {status === 'ready' && !visibleTheatres.length && <p className="directory-note">No theatres match your filter in {selectedCity}.</p>}
+          {viewMode === 'map' ? (
+            <MapView
+              theatres={visibleTheatres.map((item, idx) => {
+                const [lat, lng] = getDistrictMapCenter(selectedCity);
+                return adaptApiTheatre(item, idx, { lat, lng });
+              })}
+              city={selectedCity}
+              theme={theme}
+              actionLabel="Compare shows"
+              onSelect={(theatre) => onCompareTheatre(theatre, selectedCity)}
+            />
+          ) : (
           <div className="stitch-theatre-grid">
             {visibleTheatres.map((item, index) => {
               const matched = item.imageUrl ? { src: item.imageUrl, isLogo: item.imageUrl.endsWith('.svg') || item.imageUrl.includes('-logo.') } : resolveRealTheatreImage(item.name);
@@ -1859,7 +1971,7 @@ function TheatresPage({ navigate, theme = 'light', city = 'Ernakulam', onCityCha
                       <button type="button" onClick={() => onCompareTheatre(item, selectedCity)}>
                         {minPaise ? `From ${rupees(minPaise)}` : 'Compare shows'} <ArrowRight size={14} />
                       </button>
-                      <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.address && item.address !== 'Address not provided' ? `${item.name}, ${item.address}` : `${item.lat},${item.lng}`)}`} target="_blank" rel="noreferrer">
+                      <a href={googleMapsUrl(item)} target="_blank" rel="noreferrer">
                         <MapPin size={13} /> Map
                       </a>
                     </div>
@@ -1868,6 +1980,7 @@ function TheatresPage({ navigate, theme = 'light', city = 'Ernakulam', onCityCha
               );
             })}
           </div>
+          )}
         </section>
       </main>
       <SiteFooter navigate={navigate} />
