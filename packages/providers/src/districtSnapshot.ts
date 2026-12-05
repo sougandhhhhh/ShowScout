@@ -251,6 +251,33 @@ export function snapshotTheatreBySlug(slug: string): Theatre | null {
   return theatre ? toTheatre(theatre) : null;
 }
 
+/** All theatres across Kerala showing one movie, with all scheduled dates and shows. */
+export function snapshotTheatresForMovie(movieSlugOrId: string): { dates: string[]; theatres: Theatre[] } {
+  if (!hasDistrictSnapshot()) return { dates: [], theatres: [] };
+  const movie = snapshot.movies.find((entry) => entry.slug === movieSlugOrId || entry.id === movieSlugOrId);
+  if (!movie) return { dates: [], theatres: [] };
+
+  const dateSet = new Set<string>();
+  const theatres = snapshot.theatres
+    .map((theatre) => {
+      const shows = theatre.shows
+        .filter((show) => show.movieId === movie.id)
+        .sort((left, right) => left.startsAt.localeCompare(right.startsAt));
+      if (!shows.length) return null;
+      for (const show of shows) {
+        if (show.startsAt) dateSet.add(show.startsAt.slice(0, 10));
+      }
+      return toTheatre(theatre, shows);
+    })
+    .filter((theatre): theatre is Theatre => Boolean(theatre))
+    .sort((left, right) => left.district.localeCompare(right.district) || left.name.localeCompare(right.name));
+
+  return {
+    dates: [...dateSet].sort(),
+    theatres,
+  };
+}
+
 export default {
   hasDistrictSnapshot,
   snapshotCities,
@@ -258,6 +285,7 @@ export default {
   snapshotMoviesForCity,
   snapshotTheatresForRegion,
   snapshotTheatresForCityMovie,
+  snapshotTheatresForMovie,
   snapshotShowById,
   snapshotTheatreBySlug,
 };

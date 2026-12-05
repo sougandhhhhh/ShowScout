@@ -12218,6 +12218,24 @@ function snapshotTheatreBySlug(slug) {
   const theatre = snapshot.theatres.find((entry) => entry.slug === slug || entry.id === slug);
   return theatre ? toTheatre(theatre) : null;
 }
+function snapshotTheatresForMovie(movieSlugOrId) {
+  if (!hasDistrictSnapshot()) return { dates: [], theatres: [] };
+  const movie = snapshot.movies.find((entry) => entry.slug === movieSlugOrId || entry.id === movieSlugOrId);
+  if (!movie) return { dates: [], theatres: [] };
+  const dateSet = /* @__PURE__ */ new Set();
+  const theatres = snapshot.theatres.map((theatre) => {
+    const shows = theatre.shows.filter((show) => show.movieId === movie.id).sort((left, right) => left.startsAt.localeCompare(right.startsAt));
+    if (!shows.length) return null;
+    for (const show of shows) {
+      if (show.startsAt) dateSet.add(show.startsAt.slice(0, 10));
+    }
+    return toTheatre(theatre, shows);
+  }).filter((theatre) => Boolean(theatre)).sort((left, right) => left.district.localeCompare(right.district) || left.name.localeCompare(right.name));
+  return {
+    dates: [...dateSet].sort(),
+    theatres
+  };
+}
 
 // packages/providers/src/demo.ts
 var demoRegion = { id: "reg-kochi", state: "Kerala", district: "Ernakulam", city: "Kochi", slug: "kochi", lat: 9.9312, lng: 76.2673, isActive: true };
@@ -12819,6 +12837,7 @@ async function lookupOrca(title, fetcher, targetYear = null, exactOnly = false) 
   const orcaImdbRating = typeof details?.imdb_rating === "number" && details.imdb_rating > 0 ? details.imdb_rating : null;
   const imdbRating = await fetchImdbFallbackRating(imdbIdForTitle(title), fetcher) ?? orcaImdbRating ?? await fetchImdbFallbackRating(details?.imdb_id, fetcher) ?? (await searchCinemeta(title, fetcher, targetYear, exactOnly))?.rating ?? null;
   const tmdbRating = typeof details?.rating === "number" && details.rating > 0 ? details.rating : typeof best.rating === "number" && best.rating > 0 ? best.rating : null;
+  const cast = Array.isArray(details?.cast) ? details.cast.filter((member) => Boolean(member?.name)).slice(0, 12).map((member) => ({ name: member.name, ...member.character ? { character: member.character } : {} })) : [];
   return {
     tmdbId: best.id,
     posterUrl: details?.poster ?? best.poster ?? null,
@@ -12830,7 +12849,17 @@ async function lookupOrca(title, fetcher, targetYear = null, exactOnly = false) 
     synopsis: details?.overview || best.overview || "",
     genres: details?.genres ?? [],
     runtimeMinutes: details?.runtime_min ?? null,
-    releaseYear: details?.year ?? best.year ?? null
+    releaseYear: details?.year ?? best.year ?? null,
+    backdropUrl: details?.backdrop ?? null,
+    tagline: details?.tagline ?? null,
+    director: details?.director ?? null,
+    cast,
+    trailerUrl: details?.trailer ?? null,
+    rottenTomatoes: details?.rotten_tomatoes ?? null,
+    metacritic: details?.metacritic ?? null,
+    awards: details?.awards ?? null,
+    imdbId: details?.imdb_id ?? imdbIdForTitle(title) ?? null,
+    tmdbRating: recentMatch ? tmdbRating : null
   };
 }
 function cachedOrcaLookup(title, fetcher, targetYear = null) {
@@ -12881,6 +12910,11 @@ async function enrichMoviesWithOrca(movies, fetcher = fetch, concurrency = LOOKU
     const found = info.get(movie.id);
     return found ? mergeOrcaMovie(movie, found) : movie;
   });
+}
+async function fetchOrcaMovieDetails(title, targetYear = null, fetcher = fetch) {
+  if (!title.trim()) return null;
+  if (fetcher === fetch && typeof process !== "undefined" && process.env.VITEST) return null;
+  return cachedOrcaLookup(title, fetcher, targetYear).catch(() => null);
 }
 
 // apps/api/src/routes/catalog.ts
@@ -13490,8 +13524,20 @@ app.get("/movies", async (c) => {
 });
 app.get("/movies/:slug", async (c) => {
   const catalog2 = await catalogMovies();
-  const movie = catalog2.movies.find((item) => item.slug === c.req.param("slug") || item.id === c.req.param("slug"));
-  return movie ? c.json({ data: movie }) : jsonError(c, "NOT_FOUND", "Movie not found", 404);
+  const slug = c.req.param("slug");
+  const movie = catalog2.movies.find((item) => item.slug === slug || item.id === slug);
+  if (!movie) return jsonError(c, "NOT_FOUND", "Movie not found", 404);
+  const year = movie.releaseDate ? Number.parseInt(String(movie.releaseDate).slice(0, 4), 10) : null;
+  const [details, screening] = await Promise.all([
+    fetchOrcaMovieDetails(movie.title, Number.isFinite(year) ? year : null),
+    Promise.resolve(snapshotTheatresForMovie(movie.slug || movie.id))
+  ]);
+  return c.json({
+    data: movie,
+    details,
+    dates: screening.dates,
+    theatres: screening.theatres
+  });
 });
 app.get("/theatres", async (c) => {
   const region = regionFor(c.req.query("region") ?? c.req.query("district"));

@@ -32,6 +32,34 @@ export const getMovies = async () => {
     return request<{ data: Movie[]; meta?: { dataQuality: string; source: string; lastUpdatedAt: string } }>('/movies');
   }
 };
+export type MovieDetailResponse = {
+  data: Movie;
+  details: {
+    tmdbId?: number;
+    posterUrl?: string | null;
+    rating?: number | null;
+    ratingSource?: 'imdb' | 'tmdb';
+    voteCount?: number | null;
+    synopsis?: string;
+    genres?: string[];
+    runtimeMinutes?: number | null;
+    releaseYear?: number | null;
+    backdropUrl?: string | null;
+    tagline?: string | null;
+    director?: string | null;
+    cast?: Array<{ name: string; character?: string }>;
+    trailerUrl?: string | null;
+    rottenTomatoes?: number | string | null;
+    metacritic?: number | string | null;
+    awards?: string | null;
+    imdbId?: string | null;
+    tmdbRating?: number | null;
+  } | null;
+  dates: string[];
+  theatres: Theatre[];
+};
+
+export const getMovieDetail = (slug: string) => request<MovieDetailResponse>(`/movies/${encodeURIComponent(slug)}`);
 export const getTheatres = (region = 'Ernakulam') => request<{ data: Theatre[]; meta?: { dataQuality: string; source: string; lastUpdatedAt: string }; attribution?: string }>(`/theatres?region=${encodeURIComponent(region)}`);
 export const getSuggestions = (query: string) => request<{ data: Array<{ type: string; title: string; slug: string }> }>(`/search/suggest?q=${encodeURIComponent(query)}`);
 export const getFormats = () => request<{ data: FormatInfo[] }>('/formats');

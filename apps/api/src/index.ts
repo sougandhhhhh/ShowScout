@@ -9,8 +9,8 @@ import ingestRoute from './routes/ingest';
 import catalogRoute from './routes/catalog';
 import { createDemoTheatres, createDistrictTheatres, dailyRankedDemoMovies, demoMovies, demoRegion } from '../../../packages/providers/src/demo';
 import { fetchOsmCinemas, fetchTmdbCatalog } from '../../../packages/providers/src/index';
-import { snapshotMovies, snapshotShowById, snapshotTheatreBySlug, snapshotTheatresForRegion } from '../../../packages/providers/src/districtSnapshot';
-import { enrichMoviesWithOrca } from '../../../packages/providers/src/orcaMcp';
+import { snapshotMovies, snapshotShowById, snapshotTheatreBySlug, snapshotTheatresForMovie, snapshotTheatresForRegion } from '../../../packages/providers/src/districtSnapshot';
+import { enrichMoviesWithOrca, fetchOrcaMovieDetails } from '../../../packages/providers/src/orcaMcp';
 import { enrichMoviesWithTmdb } from '../../../packages/providers/src/tmdbPosters';
 import { sortTheatres, valueScore } from '../../../packages/scoring/src/index';
 
@@ -139,8 +139,20 @@ app.get('/regions', (c) => c.json({ data: keralaRegions, attribution: '© OpenSt
 app.get('/movies', async (c) => { const catalog = await catalogMovies(); return c.json({ data: catalog.movies, meta: { dataQuality: catalog.dataQuality, source: catalog.source, lastUpdatedAt: new Date().toISOString() } }); });
 app.get('/movies/:slug', async (c) => {
   const catalog = await catalogMovies();
-  const movie = catalog.movies.find((item) => item.slug === c.req.param('slug') || item.id === c.req.param('slug'));
-  return movie ? c.json({ data: movie }) : jsonError(c, 'NOT_FOUND', 'Movie not found', 404);
+  const slug = c.req.param('slug');
+  const movie = catalog.movies.find((item) => item.slug === slug || item.id === slug);
+  if (!movie) return jsonError(c, 'NOT_FOUND', 'Movie not found', 404);
+  const year = movie.releaseDate ? Number.parseInt(String(movie.releaseDate).slice(0, 4), 10) : null;
+  const [details, screening] = await Promise.all([
+    fetchOrcaMovieDetails(movie.title, Number.isFinite(year) ? year : null),
+    Promise.resolve(snapshotTheatresForMovie(movie.slug || movie.id)),
+  ]);
+  return c.json({
+    data: movie,
+    details,
+    dates: screening.dates,
+    theatres: screening.theatres,
+  });
 });
 app.get('/theatres', async (c) => {
   const region = regionFor(c.req.query('region') ?? c.req.query('district'));

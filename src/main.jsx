@@ -10,7 +10,7 @@ import './pwa.js';
 import { Logo } from './Logo.jsx';
 import { WelcomeModal } from './WelcomeModal.jsx';
 import { toggleTheme, useTheme } from './theme.js';
-import { createAlert, getCompare, getCityMovies, getCityMovieTheatres, getFormats, getMovies, getShow, getTheatres, importOperatorCsv, operatorLogin, operatorSignup, submitClaim } from './api.ts';
+import { createAlert, getCompare, getCityMovies, getCityMovieTheatres, getFormats, getMovieDetail, getMovies, getShow, getTheatres, importOperatorCsv, operatorLogin, operatorSignup, submitClaim } from './api.ts';
 import { minutesAgo, rupees } from '@showscout/shared';
 import { createDistrictTheatres, getDistrictMapCenter } from '@showscout/providers/demo';
 import { PUBLIC_CITIES, PUBLIC_FORMATS, updateSeoMetadata } from './seo.js';
@@ -1431,38 +1431,337 @@ function MoviesPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, live
   );
 }
 
+function formatDateChipLabel(isoDate) {
+  if (!isoDate) return '';
+  const parsed = new Date(`${isoDate}T00:00:00+05:30`);
+  if (Number.isNaN(parsed.getTime())) return formatDateDDMMYY(isoDate);
+  const weekday = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'short' }).format(parsed);
+  return `${weekday} · ${formatDateDDMMYY(isoDate)}`;
+}
+
 function MovieDetailPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, movieSlug }) {
   const [movie, setMovie] = useState(null);
+  const [details, setDetails] = useState(null);
+  const [dates, setDates] = useState([]);
+  const [theatres, setTheatres] = useState([]);
+  const [selectedDate, setSelectedDate] = useState('all');
+  const [selectedDistrict, setSelectedDistrict] = useState('All');
+  const [selectedShow, setSelectedShow] = useState(null);
+  const [toast, setToast] = useState('');
   const [status, setStatus] = useState('loading');
+
+  function notify(message) {
+    setToast(message);
+    window.clearTimeout(notify.t);
+    notify.t = window.setTimeout(() => setToast(''), 2400);
+  }
+
   useEffect(() => {
     let active = true;
-    getMovies().then((response) => {
-      const found = response.data.find((item) => item.slug === movieSlug);
-      if (active) { setMovie(found ?? null); setStatus(found ? 'ready' : 'missing'); }
-    }).catch(() => { if (active) setStatus('missing'); });
+    setStatus('loading');
+    setSelectedDistrict('All');
+    getMovieDetail(movieSlug)
+      .then((response) => {
+        if (!active) return;
+        setMovie(response.data ?? null);
+        setDetails(response.details ?? null);
+        const nextDates = response.dates ?? [];
+        setDates(nextDates);
+        setSelectedDate(nextDates[0] ?? 'all');
+        setTheatres(response.theatres ?? []);
+        setStatus(response.data ? 'ready' : 'missing');
+      })
+      .catch(() => {
+        getMovies()
+          .then((fallback) => {
+            if (!active) return;
+            const found = fallback.data.find((item) => item.slug === movieSlug || item.id === movieSlug) ?? null;
+            setMovie(found);
+            setDetails(null);
+            setDates([]);
+            setTheatres([]);
+            setStatus(found ? 'ready' : 'missing');
+          })
+          .catch(() => {
+            if (active) setStatus('missing');
+          });
+      });
     return () => { active = false; };
   }, [movieSlug]);
+
   useEffect(() => { updateSeoMetadata(`/movies/${movieSlug}`, movie); }, [movieSlug, movie]);
+
+  const dateFilteredTheatres = useMemo(() => {
+    return theatres
+      .map((theatre) => {
+        const shows = (theatre.shows ?? []).filter(
+          (show) => selectedDate === 'all' || String(show.startsAt ?? '').slice(0, 10) === selectedDate,
+        );
+        return shows.length ? { ...theatre, shows } : null;
+      })
+      .filter(Boolean);
+  }, [theatres, selectedDate]);
+
+  const availableDistricts = useMemo(() => {
+    const counts = new Map();
+    for (const theatre of dateFilteredTheatres) {
+      if (theatre.district) counts.set(theatre.district, (counts.get(theatre.district) ?? 0) + 1);
+    }
+    return [...counts.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+  }, [dateFilteredTheatres]);
+
+  const visibleTheatres = useMemo(() => {
+    if (selectedDistrict === 'All') return dateFilteredTheatres;
+    return dateFilteredTheatres.filter((theatre) => theatre.district === selectedDistrict);
+  }, [dateFilteredTheatres, selectedDistrict]);
+
   if (!movie && status === 'missing') return <NotFoundPage navigate={navigate} />;
-  const languages = movie?.languages ?? [];
-  const synopsis = movie?.synopsis || 'Synopsis information has not been supplied for this film.';
+
+  const poster = movie?.posterUrl || details?.posterUrl || '';
+  const backdrop = details?.backdropUrl || poster;
+  const languages = movie?.languages?.length ? movie.languages : movie?.language ? [movie.language] : [];
+  const genres = movie?.genres?.length ? movie.genres : details?.genres ?? [];
+  const runtime = movie?.runtimeMinutes || details?.runtimeMinutes || null;
+  const ratingValue = typeof movie?.voteAverage === 'number' && movie.voteAverage > 0
+    ? movie.voteAverage
+    : typeof details?.rating === 'number' && details.rating > 0
+      ? details.rating
+      : null;
+  const ratingSource = movie?.ratingSource || details?.ratingSource || 'imdb';
+  const voteCount = movie?.voteCount || details?.voteCount || null;
+  const synopsis = movie?.synopsis || details?.synopsis || 'Synopsis information has not been supplied for this film.';
+  const cast = details?.cast ?? [];
+
   return (
     <div className={`app stitch-page movie-detail-screen ${theme}`}>
       <SiteHeader path="/movies" navigate={navigate} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
       <main className="stitch-main">
-        <section className="stitch-shell"><div className="stitch-hero movie-detail-hero"><div className="stitch-hero-content">
-          <span className="stitch-kicker">Kerala movie catalogue</span>
-          <h1>{movie?.title ?? 'Loading movie details…'}</h1>
-          {movie && <p>{languages.join(' · ') || 'Language not provided'}{movie.releaseDate ? ` · Released ${formatDateDDMMYY(movie.releaseDate)}` : ''}</p>}
-        </div></div></section>
-        {movie && <section className="stitch-section movie-detail-content">
-          {movie.posterUrl && <img src={movie.posterUrl} alt={`${movie.title} poster`} width="300" height="450" loading="eager" />}
-          <h2>About {movie.title}</h2><p>{synopsis}</p>
-          {movie.genres?.length > 0 && <p>Genres: {movie.genres.join(', ')}</p>}
-          <p>Catalogue source: {movie.source || 'Not provided'}{movie.lastUpdatedAt ? ` · Updated ${movie.lastUpdatedAt}` : ''}. This catalogue record does not confirm a screening, ticket price or seat availability.</p>
-          <p><a href="/theatres" onClick={localLink(navigate, '/theatres')}>Browse cinema theatres in Kerala</a></p>
-        </section>}
+        <section className="stitch-shell">
+          <div className="movie-detail-hero">
+            {backdrop && <div className="movie-detail-backdrop" style={{ backgroundImage: `url(${backdrop})` }} aria-hidden="true" />}
+            <div className="movie-detail-hero-grid">
+              <div className="movie-detail-poster-wrap">
+                {poster ? (
+                  <img className="movie-detail-poster" src={poster} alt={`${movie?.title ?? 'Movie'} poster`} width="300" height="450" loading="eager" />
+                ) : (
+                  <div className="movie-detail-poster-fallback"><Film size={40} /></div>
+                )}
+              </div>
+              <div className="movie-detail-summary">
+                <div className="movie-detail-badges">
+                  {movie?.status && (
+                    <span className={`movie-detail-status ${movie.status === 'coming_soon' ? 'is-upcoming' : 'is-live'}`}>
+                      {movie.status === 'coming_soon' ? 'Coming soon' : 'Now showing'}
+                    </span>
+                  )}
+                  {ratingValue !== null && (
+                    <span className="movie-detail-rating-pill">
+                      <Star size={14} fill="currentColor" />
+                      <strong>{ratingValue.toFixed(1)}</strong>
+                      <span>{ratingSource === 'imdb' ? 'IMDb' : 'TMDB'}{voteCount ? ` · ${voteCount.toLocaleString('en-IN')}` : ''}</span>
+                    </span>
+                  )}
+                  {details?.rottenTomatoes && <span className="movie-detail-critic-pill">RT {details.rottenTomatoes}%</span>}
+                  {details?.metacritic && <span className="movie-detail-critic-pill">Metacritic {details.metacritic}</span>}
+                </div>
+
+                <h1>{movie?.title ?? 'Loading movie details…'}</h1>
+                {details?.tagline && <p className="movie-detail-tagline">“{details.tagline}”</p>}
+
+                <div className="movie-detail-facts">
+                  {languages.length > 0 && <span>{languages.join(' · ')}</span>}
+                  {movie?.releaseDate && <span>Released {formatDateDDMMYY(movie.releaseDate)}</span>}
+                  {runtime && <span>{runtime} min</span>}
+                  {details?.director && <span>Directed by {details.director}</span>}
+                </div>
+
+                {genres.length > 0 && (
+                  <div className="movie-detail-genres">
+                    {genres.map((genre) => <span key={genre} className="movie-detail-genre-chip">{genre}</span>)}
+                  </div>
+                )}
+
+                <p className="movie-detail-synopsis">{synopsis}</p>
+
+                <div className="movie-detail-actions">
+                  {theatres.length > 0 && (
+                    <a className="movie-detail-primary-btn" href="#running-theatres">
+                      <CalendarDays size={16} />
+                      <span>{theatres.length} {theatres.length === 1 ? 'theatre' : 'theatres'} running</span>
+                    </a>
+                  )}
+                  {details?.trailerUrl && (
+                    <a className="movie-detail-secondary-btn" href={details.trailerUrl} target="_blank" rel="noopener noreferrer">
+                      <span>Watch trailer</span>
+                      <ArrowRight size={15} />
+                    </a>
+                  )}
+                  <a className="movie-detail-secondary-btn" href="/theatres" onClick={localLink(navigate, '/theatres')}>
+                    <span>All Kerala theatres</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {(cast.length > 0 || details?.awards) && (
+          <section className="stitch-shell movie-detail-credits-section">
+            <div className="movie-detail-panel">
+              {cast.length > 0 && (
+                <>
+                  <h2>Cast &amp; Credits</h2>
+                  <div className="movie-detail-cast-grid">
+                    {cast.map((member) => (
+                      <div key={`${member.name}-${member.character ?? ''}`} className="movie-detail-cast-card">
+                        <strong>{member.name}</strong>
+                        {member.character && <span>as {member.character}</span>}
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
+              {details?.awards && <p className="movie-detail-awards">Recognition: {details.awards}</p>}
+            </div>
+          </section>
+        )}
+
+        {movie && (
+          <section id="running-theatres" className="stitch-shell movie-detail-screenings-section">
+            <div className="movie-detail-section-head">
+              <div>
+                <h2>Running in Kerala theatres</h2>
+                <p>
+                  {visibleTheatres.length > 0
+                    ? `${visibleTheatres.length} ${visibleTheatres.length === 1 ? 'theatre' : 'theatres'} with scheduled shows`
+                    : 'No active theatre showtimes are listed for this title right now.'}
+                </p>
+              </div>
+            </div>
+
+            {dates.length > 0 && (
+              <div className="movie-detail-filter-bar" role="group" aria-label="Filter by date">
+                {dates.length > 1 && (
+                  <button
+                    type="button"
+                    className={`movie-detail-filter-pill ${selectedDate === 'all' ? 'is-active' : ''}`}
+                    onClick={() => setSelectedDate('all')}
+                  >
+                    All dates
+                  </button>
+                )}
+                {dates.map((date) => (
+                  <button
+                    key={date}
+                    type="button"
+                    className={`movie-detail-filter-pill ${selectedDate === date ? 'is-active' : ''}`}
+                    onClick={() => { setSelectedDate(date); setSelectedDistrict('All'); }}
+                  >
+                    {formatDateChipLabel(date)}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {availableDistricts.length > 1 && (
+              <div className="movie-detail-filter-bar is-districts" role="group" aria-label="Filter by district">
+                <button
+                  type="button"
+                  className={`movie-detail-filter-pill ${selectedDistrict === 'All' ? 'is-active' : ''}`}
+                  onClick={() => setSelectedDistrict('All')}
+                >
+                  All districts ({dateFilteredTheatres.length})
+                </button>
+                {availableDistricts.map(([district, count]) => (
+                  <button
+                    key={district}
+                    type="button"
+                    className={`movie-detail-filter-pill ${selectedDistrict === district ? 'is-active' : ''}`}
+                    onClick={() => setSelectedDistrict(district)}
+                  >
+                    {district} ({count})
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {visibleTheatres.length > 0 && (
+              <div className="movie-detail-theatre-list">
+                {visibleTheatres.map((theatre) => {
+                  const showsByDate = new Map();
+                  for (const show of theatre.shows ?? []) {
+                    const key = String(show.startsAt ?? '').slice(0, 10) || 'Upcoming';
+                    if (!showsByDate.has(key)) showsByDate.set(key, []);
+                    showsByDate.get(key).push(show);
+                  }
+                  const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${theatre.name}, ${theatre.address || theatre.district}, Kerala`)}`;
+                  return (
+                    <article key={theatre.id} className="movie-detail-theatre-card">
+                      <div className="movie-detail-theatre-head">
+                        <div>
+                          <div className="movie-detail-theatre-district">
+                            <MapPin size={14} />
+                            <span>{theatre.district}</span>
+                          </div>
+                          <h3>{theatre.name}</h3>
+                          {theatre.address && <p className="movie-detail-theatre-address">{theatre.address}</p>}
+                        </div>
+                        <div className="movie-detail-theatre-meta">
+                          {(theatre.formats ?? []).slice(0, 3).map((fmt) => (
+                            <span key={fmt} className="movie-detail-spec-chip">{fmt}</span>
+                          ))}
+                          {(theatre.soundSystems ?? []).slice(0, 2).map((snd) => (
+                            <span key={snd} className="movie-detail-spec-chip">{snd}</span>
+                          ))}
+                          <a className="movie-detail-map-link" href={mapUrl} target="_blank" rel="noopener noreferrer">
+                            Map <ArrowRight size={13} />
+                          </a>
+                        </div>
+                      </div>
+
+                      <div className="movie-detail-date-groups">
+                        {[...showsByDate.entries()].map(([dateKey, shows]) => (
+                          <div key={dateKey} className="movie-detail-date-group">
+                            {selectedDate === 'all' && <div className="movie-detail-date-label">{formatDateChipLabel(dateKey)}</div>}
+                            <div className="movie-detail-showtime-grid">
+                              {shows.map((show) => {
+                                const timeLabel = formatShowTime(show.startsAt);
+                                const priceLabel = show.priceFromPaise != null ? rupees(show.priceFromPaise) : null;
+                                const availClass = show.status === 'fast_filling' ? 'is-filling' : show.status === 'sold_out' ? 'is-sold' : '';
+                                return (
+                                  <button
+                                    key={show.id}
+                                    type="button"
+                                    className={`movie-detail-showtime-btn ${availClass}`}
+                                    onClick={() => setSelectedShow({
+                                      theatre: { ...theatre, area: theatre.address },
+                                      show: {
+                                        ...show,
+                                        time: timeLabel,
+                                        price: show.priceFromPaise != null ? Math.round(show.priceFromPaise / 100) : null,
+                                        availability: mapStatusToAvailability(show.status),
+                                      },
+                                    })}
+                                  >
+                                    <strong>{timeLabel}</strong>
+                                    <span>{[show.format, show.language, priceLabel].filter(Boolean).join(' · ')}</span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        )}
       </main>
+      {selectedShow && <ShowDrawer selected={selectedShow} onClose={() => setSelectedShow(null)} onNotify={notify} />}
+      {toast && <div className="toast" role="status">{toast}</div>}
       <SiteFooter navigate={navigate} />
     </div>
   );

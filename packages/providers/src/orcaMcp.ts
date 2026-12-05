@@ -18,6 +18,11 @@ const CACHE_TTL_MS = 24 * 3_600_000;
 const MISS_TTL_MS = 10 * 60_000;
 const LOOKUP_CONCURRENCY = 10;
 
+export type OrcaCastMember = {
+  name: string;
+  character?: string;
+};
+
 export type OrcaMovieInfo = {
   tmdbId: number;
   posterUrl: string | null;
@@ -28,6 +33,16 @@ export type OrcaMovieInfo = {
   genres: string[];
   runtimeMinutes: number | null;
   releaseYear: number | null;
+  backdropUrl?: string | null;
+  tagline?: string | null;
+  director?: string | null;
+  cast?: OrcaCastMember[];
+  trailerUrl?: string | null;
+  rottenTomatoes?: number | string | null;
+  metacritic?: number | string | null;
+  awards?: string | null;
+  imdbId?: string | null;
+  tmdbRating?: number | null;
 };
 
 type CacheEntry = { value: OrcaMovieInfo | null; expiresAt: number };
@@ -96,12 +111,20 @@ type OrcaDetails = {
   title?: string;
   year?: number | null;
   overview?: string;
+  tagline?: string | null;
   genres?: string[];
   rating?: number | null;
   votes?: number | null;
   imdb_id?: string | null;
   imdb_rating?: number | null;
   imdb_votes?: number | null;
+  rotten_tomatoes?: number | string | null;
+  metacritic?: number | string | null;
+  awards?: string | null;
+  director?: string | null;
+  cast?: Array<{ name?: string; character?: string }>;
+  trailer?: string | null;
+  backdrop?: string | null;
   poster?: string | null;
   runtime_min?: number | null;
 };
@@ -339,6 +362,13 @@ async function lookupOrca(
         ? best.rating
         : null;
 
+  const cast = Array.isArray(details?.cast)
+    ? details.cast
+        .filter((member): member is { name: string; character?: string } => Boolean(member?.name))
+        .slice(0, 12)
+        .map((member) => ({ name: member.name, ...(member.character ? { character: member.character } : {}) }))
+    : [];
+
   return {
     tmdbId: best.id,
     posterUrl: details?.poster ?? best.poster ?? null,
@@ -351,6 +381,16 @@ async function lookupOrca(
     genres: details?.genres ?? [],
     runtimeMinutes: details?.runtime_min ?? null,
     releaseYear: details?.year ?? best.year ?? null,
+    backdropUrl: details?.backdrop ?? null,
+    tagline: details?.tagline ?? null,
+    director: details?.director ?? null,
+    cast,
+    trailerUrl: details?.trailer ?? null,
+    rottenTomatoes: details?.rotten_tomatoes ?? null,
+    metacritic: details?.metacritic ?? null,
+    awards: details?.awards ?? null,
+    imdbId: details?.imdb_id ?? imdbIdForTitle(title) ?? null,
+    tmdbRating: recentMatch ? tmdbRating : null,
   };
 }
 
@@ -430,5 +470,19 @@ export async function enrichMoviesWithOrca(
     const found = info.get(movie.id);
     return found ? mergeOrcaMovie(movie, found) : movie;
   });
+}
+
+/**
+ * Fetches rich film metadata (backdrop, tagline, director, cast, trailer,
+ * ratings) for a single movie detail view. Skips network during Vitest runs.
+ */
+export async function fetchOrcaMovieDetails(
+  title: string,
+  targetYear: number | null = null,
+  fetcher: typeof fetch = fetch,
+): Promise<OrcaMovieInfo | null> {
+  if (!title.trim()) return null;
+  if (fetcher === fetch && typeof process !== 'undefined' && process.env.VITEST) return null;
+  return cachedOrcaLookup(title, fetcher, targetYear).catch(() => null);
 }
 
