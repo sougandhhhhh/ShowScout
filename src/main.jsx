@@ -315,12 +315,46 @@ function NotFoundPage({ navigate }) {
   );
 }
 
+const LIVE_MOVIES_CACHE_KEY = 'showscout-live-movies-v1';
+
+function mapLiveMovies(list) {
+  return list.map((movie, index) => ({
+    ...movie,
+    language: movie.languages?.[0] ?? movie.language ?? 'Not provided',
+    rating: movie.voteAverage ? Number(movie.voteAverage).toFixed(1) : '—',
+    genre: movie.genres?.join(' · ') || movie.genre || 'Now showing',
+    accent: [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum][index % 4],
+    icon: ['◉', '✦', '◇', '✺'][index % 4],
+  }));
+}
+
+function readCachedLiveMovies() {
+  try {
+    const raw = localStorage.getItem(LIVE_MOVIES_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed) || !parsed.length) return null;
+    const liveOnly = parsed.filter((m) => m && m.source !== 'demo');
+    return liveOnly.length ? mapLiveMovies(liveOnly) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedLiveMovies(list) {
+  try {
+    const liveOnly = (list ?? []).filter((m) => m && m.source !== 'demo');
+    if (liveOnly.length) localStorage.setItem(LIVE_MOVIES_CACHE_KEY, JSON.stringify(liveOnly));
+  } catch { /* ignore storage quota errors */ }
+}
+
 function App() {
   const dateOptions = useMemo(() => buildDateOptions(), []);
+  const cachedLiveMovies = useMemo(() => readCachedLiveMovies(), []);
   const [path, setPath] = useState(window.location.pathname);
   const [query, setQuery] = useState('');
   const [submittedQuery, setSubmittedQuery] = useState('');
-  const [activeMovie, setActiveMovie] = useState(fallbackMovies[0]);
+  const [activeMovie, setActiveMovie] = useState(() => cachedLiveMovies?.[0] ?? null);
   const [view, setView] = useState('cards');
   const [sort, setSort] = useState('Best value');
   const [dateIso, setDateIso] = useState(dateOptions[0].iso);
@@ -342,7 +376,8 @@ function App() {
   const [selected, setSelected] = useState(null);
   const [toast, setToast] = useState('');
   const [dataState, setDataState] = useState({ status: 'loading', quality: 'demo', source: 'demo' });
-  const [displayMovies, setDisplayMovies] = useState(fallbackMovies);
+  const [displayMovies, setDisplayMovies] = useState(() => cachedLiveMovies ?? []);
+  const [moviesLoading, setMoviesLoading] = useState(() => !cachedLiveMovies?.length);
   const [apiTheatres, setApiTheatres] = useState(fallbackTheatres);
 
   useEffect(() => {
@@ -358,25 +393,34 @@ function App() {
   useEffect(() => {
     let active = true;
     getMovies().then((response) => {
-      if (!active || !response.data.length) return;
-      const liveMovies = response.data.map((movie, index) => ({
-        ...movie,
-        language: movie.languages[0] ?? 'Not provided',
-        rating: movie.voteAverage ? movie.voteAverage.toFixed(1) : '—',
-        genre: movie.genres.join(' · ') || 'Now showing',
-        accent: [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum][index % 4],
-        icon: ['◉', '✦', '◇', '✺'][index % 4],
-      }));
-      setDisplayMovies(liveMovies);
-      setActiveMovie((current) => liveMovies.find((m) => m.id === current.id || m.slug === current.slug) ?? liveMovies[0]);
-    }).catch(() => { });
+      if (!active) return;
+      if (response.data.length) {
+        const liveMovies = mapLiveMovies(response.data);
+        if (response.meta?.source !== 'demo') writeCachedLiveMovies(response.data);
+        setDisplayMovies(liveMovies);
+        setActiveMovie((current) => liveMovies.find((m) => current && (m.id === current.id || m.slug === current.slug)) ?? liveMovies[0]);
+      } else if (!cachedLiveMovies?.length) {
+        setDisplayMovies(fallbackMovies);
+        setActiveMovie(fallbackMovies[0]);
+      }
+      setMoviesLoading(false);
+    }).catch(() => {
+      if (!active) return;
+      if (!cachedLiveMovies?.length) {
+        setDisplayMovies((curr) => (curr.length ? curr : fallbackMovies));
+        setActiveMovie((curr) => curr ?? fallbackMovies[0]);
+      }
+      setMoviesLoading(false);
+    });
     return () => { active = false; };
   }, []);
 
   useEffect(() => {
     let active = true;
+    const targetSlug = activeMovie?.slug || activeMovie?.id;
+    if (!targetSlug) return () => { active = false; };
     const sortParam = sort === 'Lowest price' ? 'lowest_price' : sort === 'Nearest' ? 'nearest' : 'best_value';
-    getCompare({ movie: activeMovie.slug || activeMovie.id, region: city.toLowerCase(), date: dateIso, sort: sortParam })
+    getCompare({ movie: targetSlug, region: city.toLowerCase(), date: dateIso, sort: sortParam })
       .then((response) => {
         if (!active) return;
         const adapted = response.data.theatres.map((theatre, index) => adaptApiTheatre(theatre, index, response.data.region));
@@ -393,7 +437,7 @@ function App() {
         setDataState({ status: 'offline', quality: 'demo', source: 'offline' });
       });
     return () => { active = false; };
-  }, [activeMovie.id, activeMovie.slug, city, dateIso, sort]);
+  }, [activeMovie?.id, activeMovie?.slug, city, dateIso, sort]);
 
   useEffect(() => {
     const match = displayMovies.find((movie) => movie.title.toLowerCase().includes(submittedQuery.toLowerCase()));
@@ -420,7 +464,7 @@ function App() {
     if (movieMatch) return <MovieDetailPage navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} movieSlug={movieMatch[1]} />;
     const formatMatch = path.match(/^\/formats\/([^/]+)$/);
     if (formatMatch) return <FormatDetailPage navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} formatSlug={formatMatch[1]} />;
-    if (path === '/movies') return <MoviesPage navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} onSelectMovie={(movie) => { setActiveMovie(movie); navigate('/'); notify(`${movie.title} selected`); }} />;
+    if (path === '/movies') return <MoviesPage navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} liveMovies={displayMovies} moviesLoading={moviesLoading} onSelectMovie={(movie) => { setActiveMovie(movie); navigate('/'); notify(`${movie.title} selected`); }} />;
     if (path === '/theatres') return <TheatresPage navigate={navigate} theme={resolved} city={city} onCityChange={(next) => { setCity(next); }} onCompareTheatre={(theatre, district) => { setCity(district); setQuery(theatre.name); setSubmittedQuery(theatre.name); navigate('/'); notify(`Comparing shows at ${theatre.name}`); }} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />;
     if (path === '/alerts') return <AlertsPage navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} theatres={apiTheatres} notify={notify} toast={toast} />;
     if (path === '/formats') return <FormatsPage navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />;
@@ -516,15 +560,19 @@ function App() {
             <button className="link-button" onClick={() => navigate('/movies')}>See all movies <ArrowRight size={15} /></button>
           </div>
           <div className="movie-rail">
-            {displayMovies.slice(0, 4).map((movie) => (
-              <button className={`movie-card ${activeMovie.id === movie.id ? 'selected' : ''}`} key={movie.id} onClick={() => { setActiveMovie(movie); notify(`${movie.title} selected`); }}>
-                <Poster movie={movie} />
-                <div className="movie-info">
-                  <b>{movie.title}</b>
-                  <span>{movie.language}<span className="rating"><Star size={11} fill="currentColor" /> {movie.rating}</span></span>
-                </div>
-              </button>
-            ))}
+            {moviesLoading && !displayMovies.length ? (
+              Array.from({ length: 4 }, (_, idx) => <div className="movie-card movie-card-skeleton" key={`skel-${idx}`} aria-hidden="true" />)
+            ) : (
+              displayMovies.slice(0, 4).map((movie) => (
+                <button className={`movie-card ${activeMovie?.id === movie.id ? 'selected' : ''}`} key={movie.id} onClick={() => { setActiveMovie(movie); notify(`${movie.title} selected`); }}>
+                  <Poster movie={movie} />
+                  <div className="movie-info">
+                    <b>{movie.title}</b>
+                    <span>{movie.language}<span className="rating"><Star size={11} fill="currentColor" /> {movie.rating}</span></span>
+                  </div>
+                </button>
+              ))
+            )}
           </div>
         </section>
 
@@ -532,7 +580,7 @@ function App() {
           <div className="section-head compare-head">
             <div>
               <h2>Showing near {cityDisplay}</h2>
-              <p>{activeMovie.title} <span>·</span> {activeDateObj.label}, {activeDateObj.fullLabel}</p>
+              <p>{activeMovie?.title ?? 'Loading catalogue…'} <span>·</span> {activeDateObj.label}, {activeDateObj.fullLabel}</p>
             </div>
             <div className="view-switcher" role="group" aria-label="Comparison view mode">
               <button type="button" aria-pressed={view === 'cards'} className={view === 'cards' ? 'active' : ''} onClick={() => setView('cards')}><LayoutGrid size={15} /> Cards</button>
@@ -1297,20 +1345,39 @@ function PortalPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, noti
   );
 }
 
-function MoviesPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, onSelectMovie }) {
-  const [items, setItems] = useState([]);
+function MoviesPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, liveMovies = [], moviesLoading = false, onSelectMovie }) {
+  const [items, setItems] = useState(() => (liveMovies.length ? liveMovies : readCachedLiveMovies() ?? []));
+  const [loading, setLoading] = useState(() => (liveMovies.length ? false : moviesLoading));
   const [query, setQuery] = useState(() => new URLSearchParams(window.location.search).get('q') ?? '');
   const [statusFilter, setStatusFilter] = useState('all');
-  useEffect(() => { let active = true; getMovies().then((response) => { if (active) setItems(response.data); }).catch(() => { }); return () => { active = false; }; }, []);
+  useEffect(() => {
+    if (liveMovies.length) {
+      setItems(liveMovies);
+      setLoading(false);
+    }
+  }, [liveMovies]);
+  useEffect(() => {
+    if (liveMovies.length) return undefined;
+    let active = true;
+    getMovies().then((response) => {
+      if (!active) return;
+      if (response.data.length) {
+        if (response.meta?.source !== 'demo') writeCachedLiveMovies(response.data);
+        setItems(response.data);
+      }
+      setLoading(false);
+    }).catch(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [liveMovies.length]);
   const sourceMovies = useMemo(() => {
-    const raw = items.length ? items : fallbackMovies;
+    const raw = items.length ? items : (loading ? [] : fallbackMovies);
     if (raw.length < 5) return raw;
     const trimFive = (list) => list.slice(0, Math.floor(list.length / 5) * 5);
     return [
       ...trimFive(raw.filter((item) => (item.status ?? 'now_showing') === 'now_showing')),
       ...trimFive(raw.filter((item) => (item.status ?? 'now_showing') === 'upcoming')),
     ];
-  }, [items]);
+  }, [items, loading]);
   const nowShowingCount = sourceMovies.filter((item) => (item.status ?? 'now_showing') === 'now_showing').length;
   const upcomingCount = sourceMovies.filter((item) => (item.status ?? 'now_showing') === 'upcoming').length;
   const visibleMovies = sourceMovies.filter((item) => {
@@ -1337,21 +1404,25 @@ function MoviesPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, onSe
           </div>
           <div className="stitch-section-heading"><div><h2>On screen across Kerala</h2><p>{visibleMovies.length} movies in the current catalogue</p></div></div>
           <div className="stitch-movie-grid">
-            {visibleMovies.map((item, index) => {
-              const slug = item.slug ?? item.id;
-              const detailUrl = item.source === 'demo' ? `/movies#movie-${encodeURIComponent(slug)}` : `/movies/${encodeURIComponent(slug)}`;
-              return (
-                <a className="stitch-movie-card" id={`movie-${slug}`} key={item.id ?? item.title} href={detailUrl} onClick={localLink(navigate, detailUrl)}>
-                  <div className="stitch-movie-art" style={{ '--tile': [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum][index % 4] }}>
-                    {item.posterUrl ? <img src={item.posterUrl} alt={`${item.title} poster`} width="300" height="450" loading="lazy" /> : <Film size={26} />}
-                    <div className="stitch-art-copy"><b>{item.title}</b><span>{item.source === 'demo' ? 'Demo catalogue' : item.status === 'upcoming' ? 'Coming soon' : 'Now showing'}</span></div>
-                  </div>
-                  <div className="stitch-movie-meta"><strong>{item.source === 'demo' ? `${item.languages?.[0] ?? item.language ?? 'English'} · Demo catalogue` : item.status === 'upcoming' ? `${item.languages?.[0] ?? item.language ?? 'English'} · Releasing ${item.releaseDate ? formatDateDDMMYY(item.releaseDate) : 'soon'}` : formatMovieCardMeta(item.languages?.[0] ?? item.language ?? 'English', item.genres, item.genre || 'In theatres')}</strong><span><span>★ {item.voteAverage ? Number(item.voteAverage).toFixed(1) : '—'}</span><span>{item.source === 'demo' ? 'Details →' : item.status === 'upcoming' ? 'Preview →' : 'Showtimes →'}</span></span></div>
-                </a>
-              );
-            })}
+            {loading && !visibleMovies.length ? (
+              Array.from({ length: 10 }, (_, idx) => <div className="stitch-movie-card movie-card-skeleton" key={`m-skel-${idx}`} aria-hidden="true" />)
+            ) : (
+              visibleMovies.map((item, index) => {
+                const slug = item.slug ?? item.id;
+                const detailUrl = item.source === 'demo' ? `/movies#movie-${encodeURIComponent(slug)}` : `/movies/${encodeURIComponent(slug)}`;
+                return (
+                  <a className="stitch-movie-card" id={`movie-${slug}`} key={item.id ?? item.title} href={detailUrl} onClick={localLink(navigate, detailUrl)}>
+                    <div className="stitch-movie-art" style={{ '--tile': [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum][index % 4] }}>
+                      {item.posterUrl ? <img src={item.posterUrl} alt={`${item.title} poster`} width="300" height="450" loading="lazy" /> : <Film size={26} />}
+                      <div className="stitch-art-copy"><b>{item.title}</b><span>{item.source === 'demo' ? 'Demo catalogue' : item.status === 'upcoming' ? 'Coming soon' : 'Now showing'}</span></div>
+                    </div>
+                    <div className="stitch-movie-meta"><strong>{item.source === 'demo' ? `${item.languages?.[0] ?? item.language ?? 'English'} · Demo catalogue` : item.status === 'upcoming' ? `${item.languages?.[0] ?? item.language ?? 'English'} · Releasing ${item.releaseDate ? formatDateDDMMYY(item.releaseDate) : 'soon'}` : formatMovieCardMeta(item.languages?.[0] ?? item.language ?? 'English', item.genres, item.genre || 'In theatres')}</strong><span><span>★ {item.voteAverage ? Number(item.voteAverage).toFixed(1) : '—'}</span><span>{item.source === 'demo' ? 'Details →' : item.status === 'upcoming' ? 'Preview →' : 'Showtimes →'}</span></span></div>
+                  </a>
+                );
+              })
+            )}
           </div>
-          {!visibleMovies.length && <p className="directory-note">No movies match your search. Try another title or language.</p>}
+          {!loading && !visibleMovies.length && <p className="directory-note">No movies match your search. Try another title or language.</p>}
         </section>
       </main>
       <SiteFooter navigate={navigate} />

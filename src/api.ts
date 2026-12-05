@@ -10,7 +10,7 @@ export type CompareResponse = {
 export type FormatInfo = { key: string; kind?: 'picture' | 'sound'; name: string; verified: boolean; imageUrl?: string; bestFor: string };
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const signal = init?.signal ?? (typeof AbortSignal !== 'undefined' && 'timeout' in AbortSignal ? AbortSignal.timeout(6000) : undefined);
+  const signal = init?.signal ?? (typeof AbortSignal !== 'undefined' && 'timeout' in AbortSignal ? AbortSignal.timeout(15000) : undefined);
   const response = await fetch(`${baseUrl}${path}`, { ...init, signal, headers: { accept: 'application/json', ...init?.headers } });
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
@@ -24,7 +24,14 @@ export const getCompare = (params: Record<string, string | number | undefined>) 
   const query = new URLSearchParams(Object.entries(params).filter(([, value]) => value !== undefined && value !== '').map(([key, value]) => [key, String(value)]));
   return request<CompareResponse>(`/compare?${query}`);
 };
-export const getMovies = () => request<{ data: Movie[]; meta?: { dataQuality: string; source: string; lastUpdatedAt: string } }>('/movies');
+export const getMovies = async () => {
+  try {
+    return await request<{ data: Movie[]; meta?: { dataQuality: string; source: string; lastUpdatedAt: string } }>('/movies');
+  } catch {
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    return request<{ data: Movie[]; meta?: { dataQuality: string; source: string; lastUpdatedAt: string } }>('/movies');
+  }
+};
 export const getTheatres = (region = 'Ernakulam') => request<{ data: Theatre[]; meta?: { dataQuality: string; source: string; lastUpdatedAt: string }; attribution?: string }>(`/theatres?region=${encodeURIComponent(region)}`);
 export const getSuggestions = (query: string) => request<{ data: Array<{ type: string; title: string; slug: string }> }>(`/search/suggest?q=${encodeURIComponent(query)}`);
 export const getFormats = () => request<{ data: FormatInfo[] }>('/formats');
