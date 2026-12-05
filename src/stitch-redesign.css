@@ -882,7 +882,7 @@ footer { max-width: 1360px; padding-inline: 72px; }
   width: 100%;
   background: linear-gradient(90deg, var(--teal), var(--accent));
   transform-origin: left;
-  animation: progressSweep 1s cubic-bezier(.22, 1, .36, 1) forwards;
+  animation: progressSweep 2s cubic-bezier(.22, 1, .36, 1) forwards;
 }
 
 @keyframes confirmStageIn {

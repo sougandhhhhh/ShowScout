@@ -8,17 +8,17 @@ const CITY_ACCENT = {
   Alappuzha: 'var(--teal)',
   Ernakulam: 'var(--accent)',
   Idukki: 'var(--teal)',
-  Kannur: 'var(--magenta)',
-  Kasaragod: 'var(--plum)',
+  Kannur: 'var(--accent)',
+  Kasaragod: 'var(--teal)',
   Kollam: 'var(--accent)',
   Kottayam: 'var(--teal)',
-  Kozhikode: 'var(--magenta)',
-  Malappuram: 'var(--plum)',
-  Palakkad: 'var(--teal)',
-  Pathanamthitta: 'var(--accent)',
-  Thiruvananthapuram: 'var(--magenta)',
-  Thrissur: 'var(--accent)',
-  Wayanad: 'var(--teal)',
+  Kozhikode: 'var(--accent)',
+  Malappuram: 'var(--teal)',
+  Palakkad: 'var(--accent)',
+  Pathanamthitta: 'var(--teal)',
+  Thiruvananthapuram: 'var(--accent)',
+  Thrissur: 'var(--teal)',
+  Wayanad: 'var(--accent)',
 };
 
 const CITY_ALIASES = {
@@ -71,7 +71,7 @@ export function WelcomeModal({ districts, onBrowse, onSelectCity }) {
       window.setTimeout(() => {
         onSelectCity(district);
       }, 280);
-    }, 1080);
+    }, 2000);
   }
 
   const chosenIcon = chosenCity ? DISTRICT_ICONS[chosenCity] : null;
