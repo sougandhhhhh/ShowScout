@@ -597,6 +597,7 @@ footer { max-width: 1360px; padding-inline: 72px; }
 }
 
 .welcome-cities-stage {
+  position: relative;
   display: grid;
   gap: 18px;
   animation: welcomeFadeIn .28s ease;
@@ -653,86 +654,139 @@ footer { max-width: 1360px; padding-inline: 72px; }
 }
 .welcome-city-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  gap: 12px;
   max-height: min(56vh, 460px);
   overflow-y: auto;
-  padding: 2px;
+  padding: 4px;
+  transition: opacity .34s ease, transform .34s cubic-bezier(.16, 1, .3, 1), filter .34s ease;
+}
+.welcome-cities-head {
+  transition: opacity .34s ease, transform .34s ease, filter .34s ease;
+}
+.welcome-cities-stage.is-locked .welcome-cities-head,
+.welcome-cities-stage.is-locked .welcome-city-grid {
+  opacity: .22;
+  transform: scale(.985);
+  filter: saturate(.6);
+  pointer-events: none;
 }
 .welcome-city-card {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  padding: 12px;
-  border-radius: 14px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  text-align: left;
-  color: var(--text);
-  animation: cityCardPop .34s cubic-bezier(.16, 1, .3, 1) backwards;
-  animation-delay: var(--stagger, 0ms);
-  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
-}
-.welcome-city-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--city-accent, var(--accent));
-  box-shadow: 0 8px 22px color-mix(in srgb, var(--city-accent, var(--accent)) 22%, transparent);
-}
-.welcome-city-emblem {
-  width: 42px;
-  height: 42px;
-  flex: none;
-  border-radius: 11px;
-  display: grid;
-  place-items: center;
-  color: var(--city-accent, var(--teal));
-  background: color-mix(in srgb, var(--city-accent, var(--teal)) 13%, var(--surface));
-  border: 1px solid color-mix(in srgb, var(--city-accent, var(--teal)) 32%, transparent);
-  transition: transform .22s ease;
-}
-.welcome-city-card:hover .welcome-city-emblem {
-  transform: scale(1.08) rotate(-3deg);
-}
-.welcome-city-emblem svg { width: 25px; height: 25px; }
-.welcome-city-text { flex: 1; min-width: 0; display: grid; gap: 3px; }
-.welcome-city-text b {
-  font: 600 13.5px/1.15 'Space Grotesk', sans-serif;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.welcome-city-text small {
-  font: 500 10.5px/1.2 'Manrope', sans-serif;
-  color: var(--text-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.welcome-city-arrow { color: var(--text-subtle); flex: none; transition: transform .18s, color .18s; }
-.welcome-city-card:hover .welcome-city-arrow { transform: translateX(3px); color: var(--city-accent, var(--accent)); }
-.welcome-city-empty { grid-column: 1 / -1; text-align: center; color: var(--text-muted); padding: 24px 0; font-size: 13px; }
-
-.welcome-confirm-stage {
   position: relative;
   display: grid;
   justify-items: center;
-  text-align: center;
+  align-content: center;
   gap: 10px;
-  padding: 24px 12px;
-  animation: welcomeFadeIn .28s ease;
+  min-height: 116px;
+  padding: 16px 12px 14px;
+  border-radius: 16px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  text-align: center;
+  overflow: hidden;
+  isolation: isolate;
+  animation: cityCardPop .34s cubic-bezier(.16, 1, .3, 1) backwards;
+  animation-delay: var(--stagger, 0ms);
+  transition: transform .22s cubic-bezier(.16, 1, .3, 1), border-color .22s ease, box-shadow .22s ease, background-color .22s ease;
+}
+.welcome-city-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(115% 85% at 50% -10%, color-mix(in srgb, var(--city-accent, var(--accent)) 22%, transparent), transparent 72%);
+  opacity: 0;
+  transition: opacity .26s ease;
+}
+.welcome-city-card:hover::before,
+.welcome-city-card.is-chosen::before { opacity: 1; }
+.welcome-city-card:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--city-accent, var(--accent)) 58%, var(--border));
+  box-shadow: 0 12px 26px color-mix(in srgb, var(--city-accent, var(--accent)) 18%, transparent);
+}
+.welcome-city-card:active { transform: translateY(-1px) scale(.99); }
+.welcome-city-card:focus-visible { outline: 2px solid var(--city-accent, var(--accent)); outline-offset: 2px; }
+.welcome-city-card.is-chosen {
+  transform: translateY(-2px);
+  border-color: var(--city-accent, var(--accent));
+  background: color-mix(in srgb, var(--city-accent, var(--accent)) 10%, var(--surface-2));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--city-accent, var(--accent)) 45%, transparent), 0 14px 30px color-mix(in srgb, var(--city-accent, var(--accent)) 24%, transparent);
+}
+.welcome-city-emblem {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+  transition: color .24s ease, transform .26s cubic-bezier(.16, 1, .3, 1);
+}
+.welcome-city-emblem svg { width: 42px; height: 42px; display: block; }
+.welcome-city-emblem svg .fill { fill: transparent; transition: fill .26s ease; }
+.welcome-city-card:hover .welcome-city-emblem,
+.welcome-city-card.is-chosen .welcome-city-emblem { color: var(--city-accent, var(--accent)); }
+.welcome-city-card:hover .welcome-city-emblem { transform: translateY(-2px) scale(1.05); }
+.welcome-city-card:hover .welcome-city-emblem svg .fill { fill: color-mix(in srgb, var(--city-accent, var(--accent)) 26%, transparent); }
+.welcome-city-card.is-chosen .welcome-city-emblem svg .fill { fill: color-mix(in srgb, var(--city-accent, var(--accent)) 38%, transparent); }
+.welcome-city-icon { display: grid; place-items: center; }
+.welcome-city-text { display: block; max-width: 100%; }
+.welcome-city-text b {
+  display: block;
+  font: 600 12.5px/1.25 'Space Grotesk', sans-serif;
+  letter-spacing: .005em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.welcome-city-arrow {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  color: var(--text-subtle);
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity .2s ease, transform .2s ease, color .2s ease;
+}
+.welcome-city-card:hover .welcome-city-arrow,
+.welcome-city-card.is-chosen .welcome-city-arrow { opacity: 1; transform: none; color: var(--city-accent, var(--accent)); }
+.welcome-city-empty { grid-column: 1 / -1; text-align: center; color: var(--text-muted); padding: 24px 0; font-size: 13px; }
+
+.welcome-confirm-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  padding: 24px 18px;
+  border-radius: 18px;
+  text-align: center;
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  backdrop-filter: blur(10px) saturate(1.1);
+  -webkit-backdrop-filter: blur(10px) saturate(1.1);
+  animation: confirmStageIn .42s cubic-bezier(.16, 1, .3, 1) both;
+}
+.welcome-confirm-emblem-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin-bottom: 16px;
 }
 .welcome-pulse-ring {
   position: absolute;
-  top: 26px;
+  inset: 0;
+  margin: auto;
   width: 82px;
   height: 82px;
   border-radius: 999px;
   border: 2px solid var(--city-accent, var(--accent));
   opacity: 0;
   pointer-events: none;
-  animation: radarRing 1.1s cubic-bezier(.16, 1, .3, 1) infinite;
+  animation: radarRing 1.2s cubic-bezier(.16, 1, .3, 1) infinite;
 }
-.welcome-pulse-ring.ring-b { animation-delay: .35s; }
+.welcome-pulse-ring.ring-b { animation-delay: .4s; }
 .welcome-confirm-emblem {
   position: relative;
   width: 82px;
@@ -744,10 +798,11 @@ footer { max-width: 1360px; padding-inline: 72px; }
   background: color-mix(in srgb, var(--city-accent, var(--accent)) 16%, var(--surface-2));
   border: 1.5px solid var(--city-accent, var(--accent));
   box-shadow: 0 0 36px color-mix(in srgb, var(--city-accent, var(--accent)) 35%, transparent);
-  margin-bottom: 8px;
   animation: confirmPop .45s cubic-bezier(.16, 1, .3, 1);
 }
-.welcome-confirm-emblem svg { width: 42px; height: 42px; }
+.welcome-confirm-emblem .welcome-city-icon svg { width: 44px; height: 44px; }
+.welcome-confirm-emblem .welcome-city-icon svg .fill { fill: color-mix(in srgb, var(--city-accent, var(--accent)) 32%, transparent); }
+.welcome-confirm-check svg { width: 14px; height: 14px; }
 .welcome-confirm-check {
   position: absolute;
   right: -6px;
@@ -776,7 +831,7 @@ footer { max-width: 1360px; padding-inline: 72px; }
   border-radius: 999px;
   background: var(--surface-2);
   overflow: hidden;
-  margin-top: 8px;
+  margin-top: 10px;
 }
 .welcome-progress-bar {
   display: block;
@@ -784,9 +839,13 @@ footer { max-width: 1360px; padding-inline: 72px; }
   width: 100%;
   background: linear-gradient(90deg, var(--teal), var(--accent));
   transform-origin: left;
-  animation: progressSweep .95s cubic-bezier(.22, 1, .36, 1) forwards;
+  animation: progressSweep 1s cubic-bezier(.22, 1, .36, 1) forwards;
 }
 
+@keyframes confirmStageIn {
+  from { opacity: 0; transform: translateY(12px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
 @keyframes welcomeFadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
@@ -819,8 +878,8 @@ footer { max-width: 1360px; padding-inline: 72px; }
   .welcome-back { width: max-content; }
   .welcome-actions { flex-direction: column; }
   .welcome-btn-primary, .welcome-btn-secondary { width: 100%; }
-  .welcome-city-grid { grid-template-columns: 1fr 1fr; max-height: 52vh; }
+  .welcome-city-grid { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); max-height: 52vh; }
 }
 @media (max-width: 460px) {
-  .welcome-city-grid { grid-template-columns: 1fr; }
+  .welcome-city-grid { grid-template-columns: 1fr 1fr; }
 }
