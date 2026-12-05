@@ -318,15 +318,14 @@ function App() {
   const [availableOnly, setAvailableOnly] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
+  const [city, setCity] = useState('Ernakulam');
   const [city, setCity] = useState(() => {
     try {
       const saved = localStorage.getItem('showscout-city');
       return saved && districts.includes(saved) ? saved : 'Ernakulam';
     } catch { return 'Ernakulam'; }
   });
-  const [showWelcome, setShowWelcome] = useState(() => {
-    try { return !localStorage.getItem('showscout-onboarded'); } catch { return false; }
-  });
+  const [showWelcome, setShowWelcome] = useState(true);
   const { resolved } = useTheme();
   const [liked, setLiked] = useState(new Set());
   const [selected, setSelected] = useState(null);
@@ -605,14 +604,14 @@ function App() {
         <WelcomeModal
           districts={districts}
           onBrowse={() => {
-            try { localStorage.setItem('showscout-onboarded', 'browse'); } catch {}
+            try { localStorage.setItem('showscout-onboarded', 'browse'); } catch { }
             setShowWelcome(false);
           }}
           onSelectCity={(nextCity) => {
             try {
               localStorage.setItem('showscout-onboarded', 'city');
               localStorage.setItem('showscout-city', nextCity);
-            } catch {}
+            } catch { }
             setCity(nextCity);
             setShowWelcome(false);
             notify(`Now exploring ${nextCity}`);
