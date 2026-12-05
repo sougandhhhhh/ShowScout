@@ -32,7 +32,7 @@ const INDIAN_LANGS = new Set(['ml', 'hi', 'ta', 'te', 'kn']);
 const TITLE_SEARCH_ALIASES: Record<string, string[]> = {
   aot: ['AOT', 'Aakasamlo Oka Tara'],
   'mayan beyond the shadows': ['Mayan: Beyond the Shadows', 'Mayan - Chapter 1', 'Mayan'],
-  ramayana: ['Ramayana: Part 1', 'Ramayana: Part I', 'Ramayana: Part One', 'Ramayana'],
+  ramayana: ['Ramayana: Rise of a Legend', 'Ramayana: Part 1', 'Ramayana: Part I', 'Ramayana: Part One', 'Ramayana'],
 };
 
 type CacheEntry = { value: TmdbMovieInfo | null; expiresAt: number };
@@ -63,7 +63,7 @@ async function tmdbGet(pathname: string, apiKey: string, fetcher: typeof fetch):
   return response.json();
 }
 
-function candidateTitles(title: string): string[] {
+export function candidateTitles(title: string): string[] {
   const wanted = normalizeTitle(title);
   if (!wanted) return [];
   const aliases = TITLE_SEARCH_ALIASES[wanted];

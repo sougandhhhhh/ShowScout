@@ -10,6 +10,7 @@ import catalogRoute from './routes/catalog';
 import { createDemoTheatres, createDistrictTheatres, dailyRankedDemoMovies, demoMovies, demoRegion } from '../../../packages/providers/src/demo';
 import { fetchOsmCinemas, fetchTmdbCatalog } from '../../../packages/providers/src/index';
 import { snapshotMovies, snapshotShowById, snapshotTheatreBySlug, snapshotTheatresForRegion } from '../../../packages/providers/src/districtSnapshot';
+import { enrichMoviesWithOrca } from '../../../packages/providers/src/orcaMcp';
 import { enrichMoviesWithTmdb } from '../../../packages/providers/src/tmdbPosters';
 import { sortTheatres, valueScore } from '../../../packages/scoring/src/index';
 
@@ -55,7 +56,8 @@ async function catalogMovies() {
   // film metadata are filled in from TMDB.
   const liveMovies = snapshotMovies();
   if (liveMovies.length) {
-    const enrichedLive = await enrichMoviesWithTmdb(liveMovies, tmdbApiKey);
+    const orcaLive = await enrichMoviesWithOrca(liveMovies);
+    const enrichedLive = await enrichMoviesWithTmdb(orcaLive, tmdbApiKey);
     let upcomingMovies: typeof demoMovies = [];
     if (tmdbApiKey) {
       try {
@@ -65,6 +67,7 @@ async function catalogMovies() {
         upcomingMovies = tmdbList
           .filter((m) => m.status === 'upcoming' && !liveSlugs.has(m.slug.toLowerCase()) && !liveTitles.has(m.title.toLowerCase().trim()))
           .slice(0, 10);
+        upcomingMovies = await enrichMoviesWithOrca(upcomingMovies);
       } catch {
         upcomingMovies = [];
       }

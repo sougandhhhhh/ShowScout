@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import type { Env } from '../../../../packages/db/types';
 import { demoMovies, createDistrictTheatres, getDistrictMapCenter } from '../../../../packages/providers/src/demo';
 import { SNAPSHOT_GENERATED_AT, snapshotCities, snapshotMovieById, snapshotMoviesForCity, snapshotShowById, snapshotTheatresForCityMovie } from '../../../../packages/providers/src/districtSnapshot';
+import { enrichMoviesWithOrca } from '../../../../packages/providers/src/orcaMcp';
 import { enrichMoviesWithTmdb, resolveTmdbKey } from '../../../../packages/providers/src/tmdbPosters';
 import { memoryIngestStore } from './ingest';
 
@@ -84,7 +85,8 @@ catalog.get('/cities/:slug/movies', async (c) => {
   // Live District listings for the cities the collector covers, with TMDB artwork.
   const liveMovies = snapshotMoviesForCity(slug);
   if (liveMovies && liveMovies.length) {
-    const enriched = await enrichMoviesWithTmdb(liveMovies, resolveTmdbKey(c.env as unknown as Record<string, unknown>));
+    const orcaEnriched = await enrichMoviesWithOrca(liveMovies);
+    const enriched = await enrichMoviesWithTmdb(orcaEnriched, resolveTmdbKey(c.env as unknown as Record<string, unknown>));
     return c.json({
       data: enriched.map((movie) => ({
         id: movie.id,

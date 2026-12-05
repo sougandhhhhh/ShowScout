@@ -12377,7 +12377,7 @@ var INDIAN_LANGS = /* @__PURE__ */ new Set(["ml", "hi", "ta", "te", "kn"]);
 var TITLE_SEARCH_ALIASES = {
   aot: ["AOT", "Aakasamlo Oka Tara"],
   "mayan beyond the shadows": ["Mayan: Beyond the Shadows", "Mayan - Chapter 1", "Mayan"],
-  ramayana: ["Ramayana: Part 1", "Ramayana: Part I", "Ramayana: Part One", "Ramayana"]
+  ramayana: ["Ramayana: Rise of a Legend", "Ramayana: Part 1", "Ramayana: Part I", "Ramayana: Part One", "Ramayana"]
 };
 var cache = /* @__PURE__ */ new Map();
 var inFlight = /* @__PURE__ */ new Map();
@@ -12516,6 +12516,147 @@ async function enrichMoviesWithTmdb(movies, apiKey, fetcher = fetch) {
   });
 }
 
+// packages/providers/src/orcaMcp.ts
+var DEFAULT_ORCA_MCP_URL = "https://orca-mcp.mmdju.workers.dev/mcp";
+var CACHE_TTL_MS2 = 24 * 36e5;
+var LOOKUP_CONCURRENCY2 = 5;
+var orcaCache = /* @__PURE__ */ new Map();
+var orcaInFlight = /* @__PURE__ */ new Map();
+function getOrcaUrl() {
+  const configured = typeof process !== "undefined" ? process.env.ORCA_MCP_URL?.trim() : "";
+  return configured || DEFAULT_ORCA_MCP_URL;
+}
+function parseMcpToolText(raw) {
+  const trimmed = raw.trim();
+  const dataLines = trimmed.split(/\r?\n/).filter((line) => line.startsWith("data:")).map((line) => line.slice(5).trim()).filter(Boolean);
+  const payloadStr = dataLines.length ? dataLines[dataLines.length - 1] : trimmed;
+  const envelope = JSON.parse(payloadStr);
+  if (envelope.error || envelope.result?.isError) return null;
+  const text = envelope.result?.content?.find((item) => typeof item.text === "string")?.text;
+  if (!text) return null;
+  return JSON.parse(text);
+}
+async function callOrcaTool(name, args, fetcher) {
+  const response = await fetcher(getOrcaUrl(), {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      accept: "application/json, text/event-stream"
+    },
+    body: JSON.stringify({
+      jsonrpc: "2.0",
+      id: Date.now(),
+      method: "tools/call",
+      params: { name, arguments: args }
+    }),
+    signal: AbortSignal.timeout(4e3)
+  });
+  if (!response.ok) return null;
+  const raw = await response.text();
+  return parseMcpToolText(raw);
+}
+function scoreOrcaItem(item, wanted, currentYear) {
+  const norm = normalizeTitle(item.title);
+  const exactBonus = norm === wanted ? 500 : norm.startsWith(`${wanted} `) ? 250 : 0;
+  const year = typeof item.year === "number" ? item.year : 0;
+  const recencyBonus = year >= currentYear - 2 ? 1e3 : year >= currentYear - 5 ? 300 : 0;
+  const posterBonus = item.poster ? 200 : 0;
+  const ratingBonus = typeof item.rating === "number" && item.rating > 0 ? 50 : 0;
+  return exactBonus + recencyBonus + posterBonus + ratingBonus + (Number(item.votes) || 0) * 0.01;
+}
+async function lookupOrca(title, fetcher) {
+  const candidates = candidateTitles(title);
+  if (!candidates.length) return null;
+  const currentYear = (/* @__PURE__ */ new Date()).getUTCFullYear();
+  let matched = [];
+  let matchedWanted = normalizeTitle(title);
+  for (const queryTitle of candidates) {
+    const wanted = normalizeTitle(queryTitle);
+    const search = await callOrcaTool(
+      "movies_search",
+      { query: queryTitle, type: "movie", language: "en-IN", limit: 10 },
+      fetcher
+    ).catch(() => null);
+    const items = search?.items ?? [];
+    const eligible = items.filter((item) => {
+      const norm = normalizeTitle(item.title);
+      const titleMatch = norm === wanted || norm.startsWith(`${wanted} `);
+      const yearOk = typeof item.year !== "number" || item.year >= currentYear - 10;
+      return titleMatch && yearOk;
+    });
+    if (eligible.length) {
+      matched = eligible;
+      matchedWanted = wanted;
+      break;
+    }
+  }
+  if (!matched.length) return null;
+  const best = matched.sort(
+    (left, right) => scoreOrcaItem(right, matchedWanted, currentYear) - scoreOrcaItem(left, matchedWanted, currentYear)
+  )[0];
+  const details = await callOrcaTool(
+    "movies_details",
+    { id: best.id, media: "movie", language: "en-IN" },
+    fetcher
+  ).catch(() => null);
+  const imdbRating = typeof details?.imdb_rating === "number" && details.imdb_rating > 0 ? details.imdb_rating : null;
+  const tmdbRating = typeof details?.rating === "number" && details.rating > 0 ? details.rating : typeof best.rating === "number" && best.rating > 0 ? best.rating : null;
+  return {
+    tmdbId: best.id,
+    posterUrl: details?.poster ?? best.poster ?? null,
+    rating: imdbRating ?? tmdbRating,
+    voteCount: details?.imdb_votes ?? details?.votes ?? best.votes ?? null,
+    synopsis: details?.overview || best.overview || "",
+    genres: details?.genres ?? [],
+    runtimeMinutes: details?.runtime_min ?? null,
+    releaseYear: details?.year ?? best.year ?? null
+  };
+}
+function cachedOrcaLookup(title, fetcher) {
+  const key = normalizeTitle(title);
+  const hit = orcaCache.get(key);
+  if (hit && hit.expiresAt > Date.now()) return Promise.resolve(hit.value);
+  const pending = orcaInFlight.get(key);
+  if (pending) return pending;
+  const request = lookupOrca(title, fetcher).catch(() => null).then((value) => {
+    orcaCache.set(key, { value, expiresAt: Date.now() + CACHE_TTL_MS2 });
+    orcaInFlight.delete(key);
+    return value;
+  });
+  orcaInFlight.set(key, request);
+  return request;
+}
+function mergeOrcaMovie(movie, info) {
+  return {
+    ...movie,
+    ...info.posterUrl && !movie.posterUrl ? { posterUrl: info.posterUrl } : {},
+    ...info.synopsis && !movie.synopsis ? { synopsis: info.synopsis } : {},
+    ...info.genres.length && !movie.genres.length ? { genres: info.genres } : {},
+    ...info.runtimeMinutes && !movie.runtimeMinutes ? { runtimeMinutes: info.runtimeMinutes } : {},
+    ...typeof info.rating === "number" && info.rating > 0 ? { voteAverage: info.rating } : {},
+    ...typeof info.voteCount === "number" && info.voteCount > 0 ? { voteCount: info.voteCount } : {},
+    ...!movie.releaseDate && info.releaseYear ? { releaseDate: String(info.releaseYear) } : {}
+  };
+}
+async function enrichMoviesWithOrca(movies, fetcher = fetch) {
+  if (!movies.length) return movies;
+  if (fetcher === fetch && typeof process !== "undefined" && process.env.VITEST) return movies;
+  const targets = movies.filter((movie) => !movie.posterUrl || !movie.voteAverage || movie.voteAverage <= 0);
+  if (!targets.length) return movies;
+  const info = /* @__PURE__ */ new Map();
+  for (let index = 0; index < targets.length; index += LOOKUP_CONCURRENCY2) {
+    const chunk = targets.slice(index, index + LOOKUP_CONCURRENCY2);
+    const settled = await Promise.all(
+      chunk.map(async (movie) => [movie.id, await cachedOrcaLookup(movie.title, fetcher)])
+    );
+    for (const [id, value] of settled) info.set(id, value);
+  }
+  return movies.map((movie) => {
+    const found = info.get(movie.id);
+    return found ? mergeOrcaMovie(movie, found) : movie;
+  });
+}
+
 // apps/api/src/routes/catalog.ts
 var catalog = new Hono2();
 function isoIndia(date) {
@@ -12584,7 +12725,8 @@ catalog.get("/cities/:slug/movies", async (c) => {
   }
   const liveMovies = snapshotMoviesForCity(slug);
   if (liveMovies && liveMovies.length) {
-    const enriched = await enrichMoviesWithTmdb(liveMovies, resolveTmdbKey(c.env));
+    const orcaEnriched = await enrichMoviesWithOrca(liveMovies);
+    const enriched = await enrichMoviesWithTmdb(orcaEnriched, resolveTmdbKey(c.env));
     return c.json({
       data: enriched.map((movie) => ({
         id: movie.id,
@@ -13019,7 +13161,8 @@ async function catalogMovies() {
   const fallback = dailyRankedDemoMovies();
   const liveMovies = snapshotMovies();
   if (liveMovies.length) {
-    const enrichedLive = await enrichMoviesWithTmdb(liveMovies, tmdbApiKey);
+    const orcaLive = await enrichMoviesWithOrca(liveMovies);
+    const enrichedLive = await enrichMoviesWithTmdb(orcaLive, tmdbApiKey);
     let upcomingMovies = [];
     if (tmdbApiKey) {
       try {
@@ -13027,6 +13170,7 @@ async function catalogMovies() {
         const liveTitles = new Set(enrichedLive.map((m) => m.title.toLowerCase().trim()));
         const tmdbList = await fetchTmdbCatalog(demoRegion, tmdbApiKey);
         upcomingMovies = tmdbList.filter((m) => m.status === "upcoming" && !liveSlugs.has(m.slug.toLowerCase()) && !liveTitles.has(m.title.toLowerCase().trim())).slice(0, 10);
+        upcomingMovies = await enrichMoviesWithOrca(upcomingMovies);
       } catch {
         upcomingMovies = [];
       }

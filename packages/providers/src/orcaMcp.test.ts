@@ -1,0 +1,89 @@
+import { describe, expect, it, vi } from 'vitest';
+import type { Movie } from '../../shared/src/index';
+import { enrichMoviesWithOrca } from './orcaMcp';
+
+function movie(overrides: Partial<Movie> = {}): Movie {
+  return {
+    id: 'dist-mov-orca-1',
+    title: 'Ramayana',
+    slug: 'ramayana',
+    synopsis: '',
+    languages: ['Malayalam'],
+    genres: [],
+    status: 'now_showing',
+    dataQuality: 'live',
+    source: 'district',
+    lastUpdatedAt: '2026-12-05T00:00:00.000Z',
+    ...overrides,
+  };
+}
+
+function sseResponse(payload: unknown) {
+  const rpc = {
+    jsonrpc: '2.0',
+    id: 1,
+    result: { content: [{ type: 'text', text: JSON.stringify(payload) }] },
+  };
+  return new Response(`event: message\ndata: ${JSON.stringify(rpc)}\n\n`, { status: 200 });
+}
+
+describe('enrichMoviesWithOrca', () => {
+  it('enriches poster and prefers IMDb rating from Orca MCP SSE responses', async () => {
+    const fetcher = vi.fn<typeof fetch>(async (_input, init) => {
+      const body = JSON.parse(String(init?.body ?? '{}'));
+      if (body.params?.name === 'movies_search') {
+        return sseResponse({
+          items: [
+            { id: 1252019, title: 'Ramayana', year: 1976, rating: 0, poster: 'https://image.tmdb.org/t/p/w500/old.jpg' },
+            { id: 656908, title: 'Ramayana: Rise of a Legend', year: 2026, rating: 7.4, votes: 81, poster: 'https://image.tmdb.org/t/p/w500/ramayana2026.jpg' },
+          ],
+        });
+      }
+      return sseResponse({
+        id: 656908,
+        title: 'Ramayana: Rise of a Legend',
+        year: 2026,
+        overview: 'Epic saga.',
+        genres: ['Action', 'Adventure'],
+        rating: 7.4,
+        imdb_rating: 8.2,
+        imdb_votes: 1200,
+        poster: 'https://image.tmdb.org/t/p/w500/ramayana2026.jpg',
+        runtime_min: 175,
+      });
+    });
+
+    const [enriched] = await enrichMoviesWithOrca([movie()], fetcher);
+    expect(enriched.posterUrl).toBe('https://image.tmdb.org/t/p/w500/ramayana2026.jpg');
+    expect(enriched.voteAverage).toBe(8.2);
+    expect(enriched.voteCount).toBe(1200);
+    expect(enriched.genres).toEqual(['Action', 'Adventure']);
+    expect(enriched.runtimeMinutes).toBe(175);
+  });
+
+  it('fills rating via Orca MCP even when posterUrl already exists', async () => {
+    const fetcher = vi.fn<typeof fetch>(async (_input, init) => {
+      const body = JSON.parse(String(init?.body ?? '{}'));
+      if (body.params?.name === 'movies_search') {
+        return sseResponse({
+          items: [{ id: 1322273, title: 'Aakasamlo Oka Tara', year: 2026, rating: 9, votes: 2, poster: 'https://image.tmdb.org/t/p/w500/aot.jpg' }],
+        });
+      }
+      return sseResponse({
+        id: 1322273,
+        title: 'Aakasamlo Oka Tara',
+        year: 2026,
+        rating: 9,
+        votes: 2,
+        imdb_rating: null,
+        poster: 'https://image.tmdb.org/t/p/w500/aot.jpg',
+      });
+    });
+
+    const [enriched] = await enrichMoviesWithOrca(
+      [movie({ id: 'dist-mov-aot', title: 'AOT', posterUrl: 'https://image.tmdb.org/t/p/w500/aot.jpg', voteAverage: 0 })],
+      fetcher,
+    );
+    expect(enriched.voteAverage).toBe(9);
+  });
+});
