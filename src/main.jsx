@@ -8,6 +8,7 @@ import './stitch-redesign.css';
 import './logo.css';
 import './pwa.js';
 import { Logo } from './Logo.jsx';
+import { WelcomeModal } from './WelcomeModal.jsx';
 import { toggleTheme, useTheme } from './theme.js';
 import { createAlert, getCompare, getCityMovies, getCityMovieTheatres, getFormats, getMovies, getShow, getTheatres, importOperatorCsv, operatorLogin, operatorSignup, submitClaim } from './api.ts';
 import { minutesAgo, rupees } from '@showscout/shared';
@@ -317,7 +318,15 @@ function App() {
   const [availableOnly, setAvailableOnly] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
-  const [city, setCity] = useState('Ernakulam');
+  const [city, setCity] = useState(() => {
+    try {
+      const saved = localStorage.getItem('showscout-city');
+      return saved && districts.includes(saved) ? saved : 'Ernakulam';
+    } catch { return 'Ernakulam'; }
+  });
+  const [showWelcome, setShowWelcome] = useState(() => {
+    try { return !localStorage.getItem('showscout-onboarded'); } catch { return false; }
+  });
   const { resolved } = useTheme();
   const [liked, setLiked] = useState(new Set());
   const [selected, setSelected] = useState(null);
@@ -592,6 +601,24 @@ function App() {
           <a href="/privacy" onClick={localLink(navigate, '/privacy')}>Privacy</a>
         </div>
       </footer>
+      {showWelcome && (
+        <WelcomeModal
+          districts={districts}
+          onBrowse={() => {
+            try { localStorage.setItem('showscout-onboarded', 'browse'); } catch {}
+            setShowWelcome(false);
+          }}
+          onSelectCity={(nextCity) => {
+            try {
+              localStorage.setItem('showscout-onboarded', 'city');
+              localStorage.setItem('showscout-city', nextCity);
+            } catch {}
+            setCity(nextCity);
+            setShowWelcome(false);
+            notify(`Now exploring ${nextCity}`);
+          }}
+        />
+      )}
       {selected && <ShowDrawer selected={selected} onClose={() => setSelected(null)} onNotify={notify} />}
       {toast && <div className="toast" role="status"><Check size={15} /> {toast}</div>}
     </div>
