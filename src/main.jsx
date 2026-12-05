@@ -1474,7 +1474,6 @@ function TheatresPage({ navigate, theme = 'light', city = 'Ernakulam', onCityCha
                     ) : (
                       <span className="theatre-monogram">{theatreInitials(item.name)}</span>
                     )}
-                    <span className="stitch-venue-badge">{item.verified ? '✓ VERIFIED LISTING' : 'KERALA CINEMA'}</span>
                   </div>
                   <div className="stitch-venue-body">
                     <h3>{item.source && item.source !== 'demo' && item.slug ? <a href={`/theatres/${encodeURIComponent(item.slug)}`} onClick={localLink(navigate, `/theatres/${encodeURIComponent(item.slug)}`)}>{item.name}</a> : item.name}</h3>
