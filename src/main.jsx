@@ -116,6 +116,18 @@ function formatDateDDMMYY(value) {
   return `${get('day')}-${get('month')}-${get('year')}`;
 }
 
+/** Formats "<Language> · <Genre>" without ellipsis overflow on movie cards. */
+function formatMovieCardMeta(language, genres = [], fallbackText = 'In theatres') {
+  const list = (genres ?? []).filter(Boolean);
+  if (!list.length) return `${language} · ${fallbackText}`;
+  const full = `${language} · ${list.join(' · ')}`;
+  if (full.length <= 24) return full;
+  const first = `${language} · ${list[0]}`;
+  if (first.length <= 24) return first;
+  const shortest = [...list].sort((a, b) => a.length - b.length)[0];
+  return `${language} · ${shortest}`;
+}
+
 function mapStatusToAvailability(status) {
   if (status === 'fast_filling') return 'Filling fast';
   if (status === 'sold_out' || status === 'cancelled') return 'Almost full';
@@ -548,8 +560,6 @@ function App() {
                 <option>Any sound</option>
                 {SOUND_SYSTEMS.map((item) => <option key={item}>{item}</option>)}
               </select>
-              <button className={availableOnly ? 'active-filter' : ''} onClick={() => setAvailableOnly(!availableOnly)}><Check size={14} /> Available seats</button>
-              <button className={verifiedOnly ? 'active-filter' : ''} onClick={() => setVerifiedOnly(!verifiedOnly)}><Sparkles size={14} /> Verified only</button>
             </div>
             <label className="sort-control">Sort by <select value={sort} onChange={(event) => setSort(event.target.value)}><option>Best value</option><option>Lowest price</option><option>Nearest</option></select></label>
           </div>
@@ -646,14 +656,16 @@ function TheatreCard({ theatre, liked, onLike, onSelect }) {
         <button className={`heart ${liked ? 'liked' : ''}`} onClick={onLike} aria-label={liked ? 'Remove favourite' : 'Add favourite'}><Heart size={18} fill={liked ? 'currentColor' : 'none'} /></button>
       </div>
       <div className="theatre-show-row">
-        <div className="price-block">
-          <small>{theatre.price != null ? 'From' : 'Listing'}</small>
-          <strong>{theatre.price != null ? `₹${theatre.price}` : 'Directory'}</strong>
-          <span>{theatre.price != null ? 'per seat' : 'no live feed'}</span>
-        </div>
+        {theatre.price != null && (
+          <div className="price-block">
+            <small>From</small>
+            <strong>₹{theatre.price}</strong>
+            <span>per seat</span>
+          </div>
+        )}
         <div className="shows">
-          <div className="show-header"><span><Star size={12} fill="currentColor" /> {theatre.rating}</span><Freshness theatre={theatre} /></div>
-          {theatre.shows.length > 0 ? (
+          <div className="show-header"><span><Star size={12} fill="currentColor" /> {theatre.rating}</span></div>
+          {theatre.shows.length > 0 && (
             <div className="show-chips">
               {theatre.shows.map((show) => (
                 <button className="show-chip" key={show.id ?? show.time} onClick={() => onSelect(show)}>
@@ -661,8 +673,6 @@ function TheatreCard({ theatre, liked, onLike, onSelect }) {
                 </button>
               ))}
             </div>
-          ) : (
-            <p className="directory-note">OpenStreetMap cinema listing. Live showtimes appear when the theatre publishes a feed.</p>
           )}
         </div>
         <button className="open-show" onClick={() => onSelect(firstShow)} aria-label={`Open ${theatre.name}`}><ArrowRight size={18} /></button>
@@ -1336,7 +1346,7 @@ function MoviesPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, onSe
                     {item.posterUrl ? <img src={item.posterUrl} alt={`${item.title} poster`} width="300" height="450" loading="lazy" /> : <Film size={26} />}
                     <div className="stitch-art-copy"><b>{item.title}</b><span>{item.source === 'demo' ? 'Demo catalogue' : item.status === 'upcoming' ? 'Coming soon' : 'Now showing'}</span></div>
                   </div>
-                  <div className="stitch-movie-meta"><strong>{item.languages?.[0] ?? item.language ?? 'English'} · {item.source === 'demo' ? 'Demo catalogue' : item.status === 'upcoming' ? `Releasing ${item.releaseDate ? formatDateDDMMYY(item.releaseDate) : 'soon'}` : (item.genres?.join(' · ') || item.genre || 'In theatres')}</strong><span><span>★ {item.voteAverage ? Number(item.voteAverage).toFixed(1) : '—'}</span><span>{item.source === 'demo' ? 'Details →' : item.status === 'upcoming' ? 'Preview →' : 'Showtimes →'}</span></span></div>
+                  <div className="stitch-movie-meta"><strong>{item.source === 'demo' ? `${item.languages?.[0] ?? item.language ?? 'English'} · Demo catalogue` : item.status === 'upcoming' ? `${item.languages?.[0] ?? item.language ?? 'English'} · Releasing ${item.releaseDate ? formatDateDDMMYY(item.releaseDate) : 'soon'}` : formatMovieCardMeta(item.languages?.[0] ?? item.language ?? 'English', item.genres, item.genre || 'In theatres')}</strong><span><span>★ {item.voteAverage ? Number(item.voteAverage).toFixed(1) : '—'}</span><span>{item.source === 'demo' ? 'Details →' : item.status === 'upcoming' ? 'Preview →' : 'Showtimes →'}</span></span></div>
                 </a>
               );
             })}
