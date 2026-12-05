@@ -112,7 +112,7 @@ export function WelcomeModal({ districts, onBrowse, onSelectCity }) {
               </button>
             </div>
             <div className="welcome-theme-row" role="group" aria-label="Choose appearance theme">
-              <span className="welcome-theme-label">Theme</span>
+              <span className="welcome-theme-label"><Sparkles size={13} /> Theme</span>
               <div className="welcome-theme-pills">
                 <button
                   type="button"
@@ -132,7 +132,6 @@ export function WelcomeModal({ districts, onBrowse, onSelectCity }) {
                 </button>
               </div>
             </div>
-            <div className="welcome-foot-note">14 Kerala districts · IMAX, 4DX, Dolby Atmos &amp; Laser specs</div>
           </div>
         )}
 

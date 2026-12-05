@@ -593,21 +593,32 @@ footer { max-width: 1360px; padding-inline: 72px; }
 .welcome-theme-row {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  margin-top: 4px;
+  gap: 14px;
+  margin-top: 6px;
+  padding: 6px 8px 6px 14px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
 }
 .welcome-theme-label {
-  font: 600 10px/1 'DM Mono', monospace;
-  letter-spacing: .08em;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 12px/1 'Space Grotesk', sans-serif;
+  letter-spacing: .04em;
   text-transform: uppercase;
-  color: var(--text-subtle);
+  color: var(--text);
+}
+.welcome-theme-label svg {
+  color: var(--teal-text);
 }
 .welcome-theme-pills {
   display: inline-flex;
   gap: 4px;
-  padding: 4px;
+  padding: 3px;
   border-radius: 999px;
-  background: var(--surface-2);
+  background: var(--surface);
   border: 1px solid var(--border);
 }
 .welcome-theme-pills button {
