@@ -1430,7 +1430,6 @@ function TheatresPage({ navigate, theme = 'light', city = 'Ernakulam', onCityCha
       <main className="stitch-main">
         <section className="stitch-shell">
           <div className="stitch-hero theatres-hero"><div className="stitch-hero-content theatres-hero-content">
-            <span className="stitch-kicker">Kerala cinema directory · 14 districts</span>
             <h1>Find a <em>theatre.</em></h1>
             <p>Explore projection formats, premium sound, and venue details across cinema halls in Kerala. Select a district to find a screen near you.</p>
             <div className="stitch-kpi-strip">
