@@ -519,7 +519,6 @@ function App() {
         <section className="compare-section">
           <div className="section-head compare-head">
             <div>
-              <span className="eyebrow">LIVE COMPARISON</span>
               <h2>Showing near {cityDisplay}</h2>
               <p>{activeMovie.title} <span>·</span> {activeDateObj.label}, {activeDateObj.fullLabel}</p>
             </div>
@@ -1111,7 +1110,6 @@ function FormatsPage({ navigate, theme = 'light', mobileMenu, setMobileMenu }) {
       <main className="stitch-main">
         <section className="stitch-shell">
           <div className="stitch-hero formats-hero"><div className="stitch-hero-content formats-hero-content">
-            <span className="stitch-kicker">Kerala radar spec guide · 14 districts</span>
             <h1>Find your perfect <em>screen.</em></h1>
             <p>A curated technical guide to projection standards, acoustic systems, and premium large formats available across Kerala's multiplexes and heritage cinema halls.</p>
           </div></div>
