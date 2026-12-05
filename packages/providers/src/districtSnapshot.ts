@@ -47,6 +47,8 @@ type RawMovie = {
   voteCount?: number | null;
   /** Which service the stored score came from. */
   ratingSource?: 'imdb' | 'tmdb';
+  /** Verified IMDb title id, pinned so a score can never come from a namesake. */
+  imdbId?: string;
 };
 
 type RawTheatre = {

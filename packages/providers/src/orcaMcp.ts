@@ -1,4 +1,5 @@
 import type { Movie } from '@showscout/shared';
+import { imdbIdForTitle } from './imdbIds';
 import { candidateTitles, normalizeTitle } from './tmdbPosters';
 
 /**
@@ -110,6 +111,11 @@ async function fetchImdbFallbackRating(imdbId: string | null | undefined, fetche
   return cinemetaRating(await fetchCinemetaMeta(imdbId, fetcher));
 }
 
+/** Current IMDb score for a known IMDb id, or null while the mirror lacks it. */
+export async function fetchImdbRatingById(imdbId: string, fetcher: typeof fetch = fetch): Promise<number | null> {
+  return fetchImdbFallbackRating(imdbId, fetcher);
+}
+
 type CinemetaMeta = { id?: string; name?: string; releaseInfo?: string; imdbRating?: string | number };
 
 function cinemetaYear(meta: CinemetaMeta): number | null {
@@ -157,9 +163,10 @@ async function fetchCinemetaMeta(imdbId: string, fetcher: typeof fetch, attempts
 function cinemetaYearAcceptable(year: number | null, targetYear: number | null, currentYear: number): boolean {
   if (!year) return false;
   if (targetYear) return Math.abs(year - targetYear) <= 2;
-  // No known release year: only trust a recent record, so a same-named film
-  // from decades ago cannot supply the score of a current release.
-  return year >= currentYear - 3;
+  // No known release year: only a current release may supply a score, so a
+  // same-named film from an earlier year cannot lend its rating to this week's
+  // listing ("Mayan" 2024 must never score "Mayan: Beyond the Shadows" 2026).
+  return year >= currentYear - 1;
 }
 
 async function searchCinemeta(
@@ -267,6 +274,22 @@ async function lookupOrca(
   }
 
   if (!matched.length) {
+    // A pinned IMDb id is authoritative even when the title search misses.
+    const pinnedMeta = imdbIdForTitle(title) ? await fetchCinemetaMeta(imdbIdForTitle(title) as string, fetcher) : null;
+    const pinnedRating = cinemetaRating(pinnedMeta);
+    if (pinnedRating) {
+      return {
+        tmdbId: 0,
+        posterUrl: null,
+        rating: pinnedRating,
+        ratingSource: 'imdb',
+        voteCount: null,
+        synopsis: '',
+        genres: [],
+        runtimeMinutes: null,
+        releaseYear: cinemetaYear(pinnedMeta as CinemetaMeta),
+      };
+    }
     const cinemeta = await searchCinemeta(title, fetcher, targetYear, exactOnly);
     if (!cinemeta) return null;
     return {
@@ -298,10 +321,13 @@ async function lookupOrca(
   const bestYear = typeof best.year === 'number' ? best.year : null;
   const recentMatch = bestYear !== null && bestYear >= currentYear - 1;
   const orcaImdbRating = typeof details?.imdb_rating === 'number' && details.imdb_rating > 0 ? details.imdb_rating : null;
-  // Orca fills imdb_rating only for films it has joined to IMDb, and its
-  // IMDb-sourced id may not have a score yet, so search Cinemeta directly
+  // A pinned IMDb id comes first: Orca matches on TMDB titles, and an alias can
+  // land on a different film of the same name, whose IMDb score is not ours.
+  // Orca otherwise fills imdb_rating only for films it has joined to IMDb, and
+  // its IMDb-sourced id may not have a score yet, so search Cinemeta directly
   // before falling back to the TMDB estimate.
   const imdbRating =
+    (await fetchImdbFallbackRating(imdbIdForTitle(title), fetcher)) ??
     orcaImdbRating ??
     (await fetchImdbFallbackRating(details?.imdb_id, fetcher)) ??
     (await searchCinemeta(title, fetcher, targetYear, exactOnly))?.rating ??
@@ -316,8 +342,10 @@ async function lookupOrca(
   return {
     tmdbId: best.id,
     posterUrl: details?.poster ?? best.poster ?? null,
-    rating: recentMatch ? imdbRating ?? tmdbRating : null,
-    ratingSource: recentMatch && imdbRating ? 'imdb' : 'tmdb',
+    // An IMDb score stands on its own (its film was verified by id), while a
+    // TMDB estimate is only trusted for a current release.
+    rating: imdbRating ?? (recentMatch ? tmdbRating : null),
+    ratingSource: imdbRating ? 'imdb' : 'tmdb',
     voteCount: details?.imdb_votes ?? details?.votes ?? best.votes ?? null,
     synopsis: details?.overview || best.overview || '',
     genres: details?.genres ?? [],

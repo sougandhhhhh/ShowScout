@@ -296,9 +296,10 @@ var district_snapshot_default = {
       dataQuality: "live",
       source: "district",
       lastUpdatedAt: "2026-12-02T19:40:31.269Z",
-      voteAverage: 8.6,
+      voteAverage: 7.8,
       ratingSource: "imdb",
-      voteCount: 1
+      voteCount: 54,
+      imdbId: "tt40919730"
     },
     {
       id: "dist-mov-28",
@@ -315,7 +316,8 @@ var district_snapshot_default = {
       lastUpdatedAt: "2026-12-02T19:40:31.269Z",
       voteAverage: 8.7,
       ratingSource: "imdb",
-      voteCount: 6
+      voteCount: 6,
+      imdbId: "tt34515768"
     },
     {
       id: "dist-mov-26",
@@ -332,7 +334,8 @@ var district_snapshot_default = {
       lastUpdatedAt: "2026-12-02T19:40:31.269Z",
       voteAverage: 7.7,
       ratingSource: "imdb",
-      voteCount: 2
+      voteCount: 2,
+      imdbId: "tt44090225"
     },
     {
       id: "dist-mov-29",
@@ -349,7 +352,8 @@ var district_snapshot_default = {
       lastUpdatedAt: "2026-12-02T19:40:31.269Z",
       voteAverage: 8.2,
       ratingSource: "imdb",
-      voteCount: 82
+      voteCount: 82,
+      imdbId: "tt27988879"
     },
     {
       id: "dist-mov-25",
@@ -366,7 +370,8 @@ var district_snapshot_default = {
       lastUpdatedAt: "2026-12-02T19:40:31.269Z",
       voteAverage: 7.4,
       ratingSource: "imdb",
-      voteCount: 3
+      voteCount: 3,
+      imdbId: "tt39139918"
     },
     {
       id: "dist-mov-33",
@@ -382,7 +387,8 @@ var district_snapshot_default = {
       source: "district",
       lastUpdatedAt: "2026-12-02T19:40:31.269Z",
       voteAverage: 8.1,
-      ratingSource: "imdb"
+      ratingSource: "imdb",
+      imdbId: "tt38492881"
     },
     {
       id: "dist-mov-24",
@@ -399,7 +405,8 @@ var district_snapshot_default = {
       lastUpdatedAt: "2026-12-02T19:40:31.269Z",
       voteAverage: 8.7,
       ratingSource: "imdb",
-      voteCount: 2
+      voteCount: 2,
+      imdbId: "tt33044571"
     },
     {
       id: "dist-mov-32",
@@ -416,7 +423,8 @@ var district_snapshot_default = {
       lastUpdatedAt: "2026-12-02T19:40:31.269Z",
       voteAverage: 7.8,
       ratingSource: "imdb",
-      voteCount: 339
+      voteCount: 339,
+      imdbId: "tt34384661"
     },
     {
       id: "dist-mov-34",
@@ -433,7 +441,8 @@ var district_snapshot_default = {
       lastUpdatedAt: "2026-12-02T19:40:31.269Z",
       voteAverage: 8.1,
       ratingSource: "imdb",
-      voteCount: 25
+      voteCount: 25,
+      imdbId: "tt38192494"
     },
     {
       id: "dist-mov-31",
@@ -450,7 +459,8 @@ var district_snapshot_default = {
       lastUpdatedAt: "2026-12-02T19:40:31.269Z",
       voteAverage: 8.4,
       ratingSource: "imdb",
-      voteCount: 2
+      voteCount: 2,
+      imdbId: "tt44878818"
     },
     {
       id: "dist-mov-30",
@@ -464,7 +474,11 @@ var district_snapshot_default = {
       status: "now_showing",
       dataQuality: "live",
       source: "district",
-      lastUpdatedAt: "2026-12-02T19:40:31.269Z"
+      lastUpdatedAt: "2026-12-02T19:40:31.269Z",
+      voteAverage: 9.2,
+      ratingSource: "imdb",
+      imdbId: "tt43731538",
+      voteCount: 611
     },
     {
       id: "dist-mov-35",
@@ -481,7 +495,8 @@ var district_snapshot_default = {
       lastUpdatedAt: "2026-12-02T19:40:31.269Z",
       voteAverage: 8.1,
       ratingSource: "imdb",
-      voteCount: 4
+      voteCount: 4,
+      imdbId: "tt27124947"
     },
     {
       id: "dist-mov-36",
@@ -498,7 +513,8 @@ var district_snapshot_default = {
       lastUpdatedAt: "2026-12-02T19:40:31.269Z",
       voteAverage: 8.7,
       ratingSource: "imdb",
-      voteCount: 390
+      voteCount: 390,
+      imdbId: "tt45368240"
     },
     {
       id: "dist-mov-38",
@@ -515,7 +531,8 @@ var district_snapshot_default = {
       lastUpdatedAt: "2026-12-02T19:40:31.269Z",
       voteAverage: 6.6,
       ratingSource: "imdb",
-      voteCount: 88
+      voteCount: 88,
+      imdbId: "tt38077943"
     },
     {
       id: "dist-mov-39",
@@ -532,7 +549,8 @@ var district_snapshot_default = {
       lastUpdatedAt: "2026-12-02T19:40:31.269Z",
       voteAverage: 7.4,
       ratingSource: "imdb",
-      voteCount: 572
+      voteCount: 572,
+      imdbId: "tt32558705"
     },
     {
       id: "dist-mov-37",
@@ -549,7 +567,8 @@ var district_snapshot_default = {
       lastUpdatedAt: "2026-12-02T19:40:31.269Z",
       voteAverage: 8.4,
       ratingSource: "imdb",
-      voteCount: 1
+      voteCount: 1,
+      imdbId: "tt37539573"
     },
     {
       id: "dist-mov-40",
@@ -565,7 +584,8 @@ var district_snapshot_default = {
       source: "district",
       lastUpdatedAt: "2026-12-02T19:40:31.269Z",
       voteAverage: 9.6,
-      ratingSource: "imdb"
+      ratingSource: "imdb",
+      imdbId: "tt43580360"
     }
   ],
   theatres: [
@@ -12415,6 +12435,27 @@ function createDemoTheatres() {
   }));
 }
 
+// packages/providers/src/data/imdb-ids.json
+var imdb_ids_default = {
+  "Mayan: Beyond the Shadows": "tt40919730",
+  "O.M: Operation Mole": "tt34515768",
+  "Hail Mary": "tt44090225",
+  Ramayana: "tt27988879",
+  "Cosmic Samson": "tt39139918",
+  Prempaatta: "tt38492881",
+  AOT: "tt33044571",
+  "Godzilla Minus Zero": "tt34384661",
+  Scene: "tt38192494",
+  Bouma: "tt44878818",
+  "Alias Rukmini": "tt43731538",
+  "Yeh Prem Mol Liya": "tt27124947",
+  "You Can See Everything": "tt45368240",
+  Hexed: "tt38077943",
+  "The Hunger Games: Sunrise on the Reaping": "tt32558705",
+  "Gunmaaster G9": "tt37539573",
+  Chitukurinji: "tt43580360"
+};
+
 // packages/providers/src/tmdbPosters.ts
 var TMDB_API = "https://api.themoviedb.org/3";
 var TMDB_POSTER_BASE = "https://image.tmdb.org/t/p/w500";
@@ -12568,6 +12609,17 @@ async function enrichMoviesWithTmdb(movies, apiKey, fetcher = fetch) {
   });
 }
 
+// packages/providers/src/imdbIds.ts
+var ID_PATTERN = /^tt\d{6,}$/i;
+var byTitle = new Map(
+  Object.entries(imdb_ids_default).map(([title, id]) => [normalizeTitle(title), id])
+);
+function imdbIdForTitle(title) {
+  if (!title) return null;
+  const id = byTitle.get(normalizeTitle(title));
+  return id && ID_PATTERN.test(id) ? id : null;
+}
+
 // packages/providers/src/orcaMcp.ts
 var DEFAULT_ORCA_MCP_URL = "https://orca-mcp.mmdju.workers.dev/mcp";
 var CINEMETA_BASE = "https://cinemeta-live.strem.io";
@@ -12645,7 +12697,7 @@ async function fetchCinemetaMeta(imdbId, fetcher, attempts = 4) {
 function cinemetaYearAcceptable(year, targetYear, currentYear) {
   if (!year) return false;
   if (targetYear) return Math.abs(year - targetYear) <= 2;
-  return year >= currentYear - 3;
+  return year >= currentYear - 1;
 }
 async function searchCinemeta(title, fetcher, targetYear = null, exactOnly = false) {
   const queries = exactOnly ? [title] : candidateTitles(title);
@@ -12725,6 +12777,21 @@ async function lookupOrca(title, fetcher, targetYear = null, exactOnly = false) 
     }
   }
   if (!matched.length) {
+    const pinnedMeta = imdbIdForTitle(title) ? await fetchCinemetaMeta(imdbIdForTitle(title), fetcher) : null;
+    const pinnedRating = cinemetaRating(pinnedMeta);
+    if (pinnedRating) {
+      return {
+        tmdbId: 0,
+        posterUrl: null,
+        rating: pinnedRating,
+        ratingSource: "imdb",
+        voteCount: null,
+        synopsis: "",
+        genres: [],
+        runtimeMinutes: null,
+        releaseYear: cinemetaYear(pinnedMeta)
+      };
+    }
     const cinemeta = await searchCinemeta(title, fetcher, targetYear, exactOnly);
     if (!cinemeta) return null;
     return {
@@ -12750,13 +12817,15 @@ async function lookupOrca(title, fetcher, targetYear = null, exactOnly = false) 
   const bestYear = typeof best.year === "number" ? best.year : null;
   const recentMatch = bestYear !== null && bestYear >= currentYear - 1;
   const orcaImdbRating = typeof details?.imdb_rating === "number" && details.imdb_rating > 0 ? details.imdb_rating : null;
-  const imdbRating = orcaImdbRating ?? await fetchImdbFallbackRating(details?.imdb_id, fetcher) ?? (await searchCinemeta(title, fetcher, targetYear, exactOnly))?.rating ?? null;
+  const imdbRating = await fetchImdbFallbackRating(imdbIdForTitle(title), fetcher) ?? orcaImdbRating ?? await fetchImdbFallbackRating(details?.imdb_id, fetcher) ?? (await searchCinemeta(title, fetcher, targetYear, exactOnly))?.rating ?? null;
   const tmdbRating = typeof details?.rating === "number" && details.rating > 0 ? details.rating : typeof best.rating === "number" && best.rating > 0 ? best.rating : null;
   return {
     tmdbId: best.id,
     posterUrl: details?.poster ?? best.poster ?? null,
-    rating: recentMatch ? imdbRating ?? tmdbRating : null,
-    ratingSource: recentMatch && imdbRating ? "imdb" : "tmdb",
+    // An IMDb score stands on its own (its film was verified by id), while a
+    // TMDB estimate is only trusted for a current release.
+    rating: imdbRating ?? (recentMatch ? tmdbRating : null),
+    ratingSource: imdbRating ? "imdb" : "tmdb",
     voteCount: details?.imdb_votes ?? details?.votes ?? best.votes ?? null,
     synopsis: details?.overview || best.overview || "",
     genres: details?.genres ?? [],

@@ -78,9 +78,10 @@
       "dataQuality": "live",
       "source": "district",
       "lastUpdatedAt": "2026-12-02T19:40:31.269Z",
-      "voteAverage": 8.6,
+      "voteAverage": 7.8,
       "ratingSource": "imdb",
-      "voteCount": 1
+      "voteCount": 54,
+      "imdbId": "tt40919730"
     },
     {
       "id": "dist-mov-28",
@@ -97,7 +98,8 @@
       "lastUpdatedAt": "2026-12-02T19:40:31.269Z",
       "voteAverage": 8.7,
       "ratingSource": "imdb",
-      "voteCount": 6
+      "voteCount": 6,
+      "imdbId": "tt34515768"
     },
     {
       "id": "dist-mov-26",
@@ -114,7 +116,8 @@
       "lastUpdatedAt": "2026-12-02T19:40:31.269Z",
       "voteAverage": 7.7,
       "ratingSource": "imdb",
-      "voteCount": 2
+      "voteCount": 2,
+      "imdbId": "tt44090225"
     },
     {
       "id": "dist-mov-29",
@@ -131,7 +134,8 @@
       "lastUpdatedAt": "2026-12-02T19:40:31.269Z",
       "voteAverage": 8.2,
       "ratingSource": "imdb",
-      "voteCount": 82
+      "voteCount": 82,
+      "imdbId": "tt27988879"
     },
     {
       "id": "dist-mov-25",
@@ -148,7 +152,8 @@
       "lastUpdatedAt": "2026-12-02T19:40:31.269Z",
       "voteAverage": 7.4,
       "ratingSource": "imdb",
-      "voteCount": 3
+      "voteCount": 3,
+      "imdbId": "tt39139918"
     },
     {
       "id": "dist-mov-33",
@@ -164,7 +169,8 @@
       "source": "district",
       "lastUpdatedAt": "2026-12-02T19:40:31.269Z",
       "voteAverage": 8.1,
-      "ratingSource": "imdb"
+      "ratingSource": "imdb",
+      "imdbId": "tt38492881"
     },
     {
       "id": "dist-mov-24",
@@ -181,7 +187,8 @@
       "lastUpdatedAt": "2026-12-02T19:40:31.269Z",
       "voteAverage": 8.7,
       "ratingSource": "imdb",
-      "voteCount": 2
+      "voteCount": 2,
+      "imdbId": "tt33044571"
     },
     {
       "id": "dist-mov-32",
@@ -198,7 +205,8 @@
       "lastUpdatedAt": "2026-12-02T19:40:31.269Z",
       "voteAverage": 7.8,
       "ratingSource": "imdb",
-      "voteCount": 339
+      "voteCount": 339,
+      "imdbId": "tt34384661"
     },
     {
       "id": "dist-mov-34",
@@ -215,7 +223,8 @@
       "lastUpdatedAt": "2026-12-02T19:40:31.269Z",
       "voteAverage": 8.1,
       "ratingSource": "imdb",
-      "voteCount": 25
+      "voteCount": 25,
+      "imdbId": "tt38192494"
     },
     {
       "id": "dist-mov-31",
@@ -232,7 +241,8 @@
       "lastUpdatedAt": "2026-12-02T19:40:31.269Z",
       "voteAverage": 8.4,
       "ratingSource": "imdb",
-      "voteCount": 2
+      "voteCount": 2,
+      "imdbId": "tt44878818"
     },
     {
       "id": "dist-mov-30",
@@ -246,7 +256,11 @@
       "status": "now_showing",
       "dataQuality": "live",
       "source": "district",
-      "lastUpdatedAt": "2026-12-02T19:40:31.269Z"
+      "lastUpdatedAt": "2026-12-02T19:40:31.269Z",
+      "voteAverage": 9.2,
+      "ratingSource": "imdb",
+      "imdbId": "tt43731538",
+      "voteCount": 611
     },
     {
       "id": "dist-mov-35",
@@ -263,7 +277,8 @@
       "lastUpdatedAt": "2026-12-02T19:40:31.269Z",
       "voteAverage": 8.1,
       "ratingSource": "imdb",
-      "voteCount": 4
+      "voteCount": 4,
+      "imdbId": "tt27124947"
     },
     {
       "id": "dist-mov-36",
@@ -280,7 +295,8 @@
       "lastUpdatedAt": "2026-12-02T19:40:31.269Z",
       "voteAverage": 8.7,
       "ratingSource": "imdb",
-      "voteCount": 390
+      "voteCount": 390,
+      "imdbId": "tt45368240"
     },
     {
       "id": "dist-mov-38",
@@ -297,7 +313,8 @@
       "lastUpdatedAt": "2026-12-02T19:40:31.269Z",
       "voteAverage": 6.6,
       "ratingSource": "imdb",
-      "voteCount": 88
+      "voteCount": 88,
+      "imdbId": "tt38077943"
     },
     {
       "id": "dist-mov-39",
@@ -314,7 +331,8 @@
       "lastUpdatedAt": "2026-12-02T19:40:31.269Z",
       "voteAverage": 7.4,
       "ratingSource": "imdb",
-      "voteCount": 572
+      "voteCount": 572,
+      "imdbId": "tt32558705"
     },
     {
       "id": "dist-mov-37",
@@ -331,7 +349,8 @@
       "lastUpdatedAt": "2026-12-02T19:40:31.269Z",
       "voteAverage": 8.4,
       "ratingSource": "imdb",
-      "voteCount": 1
+      "voteCount": 1,
+      "imdbId": "tt37539573"
     },
     {
       "id": "dist-mov-40",
@@ -347,7 +366,8 @@
       "source": "district",
       "lastUpdatedAt": "2026-12-02T19:40:31.269Z",
       "voteAverage": 9.6,
-      "ratingSource": "imdb"
+      "ratingSource": "imdb",
+      "imdbId": "tt43580360"
     }
   ],
   "theatres": [

@@ -29,7 +29,11 @@ function sseResponse(payload: unknown) {
 
 describe('enrichMoviesWithOrca', () => {
   it('enriches poster and prefers IMDb rating from Orca MCP SSE responses', async () => {
-    const fetcher = vi.fn<typeof fetch>(async (_input, init) => {
+    const fetcher = vi.fn<typeof fetch>(async (input, init) => {
+      // Answer the pinned-id mirror lookup with its live score.
+      if (String(input).includes('/meta/movie/tt27988879')) {
+        return new Response(JSON.stringify({ meta: { id: 'tt27988879', name: 'Ramayana', releaseInfo: '2026', imdbRating: '8.2' } }), { status: 200 });
+      }
       const body = JSON.parse(String(init?.body ?? '{}'));
       if (body.params?.name === 'movies_search') {
         return sseResponse({
@@ -62,7 +66,8 @@ describe('enrichMoviesWithOrca', () => {
   });
 
   it('fills rating via Orca MCP even when posterUrl already exists', async () => {
-    const fetcher = vi.fn<typeof fetch>(async (_input, init) => {
+    const fetcher = vi.fn<typeof fetch>(async (input, init) => {
+      if (!String(input).includes('/mcp')) return new Response('{}', { status: 404 });
       const body = JSON.parse(String(init?.body ?? '{}'));
       if (body.params?.name === 'movies_search') {
         return sseResponse({
@@ -85,10 +90,21 @@ describe('enrichMoviesWithOrca', () => {
       fetcher,
     );
     expect(enriched.voteAverage).toBe(9);
-  });
+    // The mirror answers 404 here, and the pipeline retries a failed lookup
+    // before giving up, so this case runs past the 5s default.
+  }, 20_000);
 
-  it('does not take the rating of an older film matched through an alias', async () => {
-    const fetcher = vi.fn<typeof fetch>(async (_input, init) => {
+  it('takes the score of the pinned IMDb id, not of a namesake matched through an alias', async () => {
+    const fetcher = vi.fn<typeof fetch>(async (input, init) => {
+      const url = String(input);
+      if (!url.includes('/mcp')) {
+        // IMDb's mirror: tt40919730 is "Mayan: Chapter 1" (District sells it as
+        // "Mayan: Beyond the Shadows"), while tt15310694 is the 2024 namesake.
+        if (url.includes('tt40919730')) {
+          return new Response(JSON.stringify({ meta: { id: 'tt40919730', name: 'Mayan: Chapter 1', releaseInfo: '2026', imdbRating: '7.8' } }), { status: 200 });
+        }
+        return new Response(JSON.stringify({ meta: { id: 'tt15310694', name: 'Mayan', releaseInfo: '2024', imdbRating: '8.6' } }), { status: 200 });
+      }
       const body = JSON.parse(String(init?.body ?? '{}'));
       if (body.params?.name === 'movies_search') {
         return sseResponse({ items: [{ id: 15310694, title: 'Mayan', year: 2024, rating: 8.6 }] });
@@ -106,10 +122,27 @@ describe('enrichMoviesWithOrca', () => {
 
     const [enriched] = await enrichMoviesWithOrca([movie({ title: 'Mayan: Beyond the Shadows' })], fetcher);
 
-    expect(enriched.voteAverage).toBeUndefined();
-    expect(enriched.voteCount).toBeUndefined();
-    // The poster is still useful, and does not come with a borrowed score.
+    expect(enriched.voteAverage).toBe(7.8);
+    // The alias match still supplies artwork, but never the score.
     expect(enriched.posterUrl).toBe('https://image.tmdb.org/t/p/w500/mayan.jpg');
+  });
+
+  it('never borrows a score from a same-titled film of an earlier year', async () => {
+    const fetcher = vi.fn<typeof fetch>(async (input) => {
+      const url = String(input);
+      if (url.endsWith('/mcp')) return sseResponse({ items: [] });
+      if (url.includes('/catalog/movie/top/search=')) {
+        return new Response(JSON.stringify({
+          metas: [{ id: 'tt15310694', name: 'Mayan', releaseInfo: '2024', imdbRating: '8.6' }],
+        }), { status: 200 });
+      }
+      return new Response(JSON.stringify({ meta: { id: 'tt15310694', name: 'Mayan', releaseInfo: '2024', imdbRating: '8.6' } }), { status: 200 });
+    });
+
+    // No pinned id for this spelling, so the alias search is all that is left.
+    const [enriched] = await enrichMoviesWithOrca([movie({ title: 'Mayan Shadows' })], fetcher);
+
+    expect(enriched.voteAverage).toBeUndefined();
   });
 
   it('uses the Cinemeta IMDb record when Orca has no match for the title', async () => {
