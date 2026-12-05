@@ -81,10 +81,9 @@ router.get(
           robots: robotsSummary(bmsRobots),
           publicUrls: BMS_PUBLIC_URLS,
           lastRun: lastRun(database, 'bms') || null,
-          note:
-            bmsProbe.challenged
-              ? 'BookMyShow answers automated requests with a bot challenge. The collector reports this and stops; it never solves the challenge. Use the manual import for BookMyShow figures.'
-              : 'BookMyShow is readable, but its public pages do not expose showtimes in a structured format, so the live collector reports unavailability instead of guessing.',
+          note: bmsProbe.challenged
+            ? 'BookMyShow answered this probe with a bot challenge. The live collector skips a challenged page and never retries or solves the challenge; the run reports what it could read.'
+            : 'BookMyShow server-renders its city listing and cinema showtime pages. The live collector reads them one page at a time with a delay between requests; a challenged page is skipped rather than retried.',
         },
         {
           code: 'district',

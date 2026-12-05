@@ -98,6 +98,16 @@ const config = {
       rateLimitMs: toInt(process.env.BMS_RATE_LIMIT_MS, 1500),
       maxRetries: toInt(process.env.BMS_MAX_RETRIES, 3),
       userAgent: process.env.BMS_USER_AGENT || DEFAULT_USER_AGENT,
+      /** `live` reads BookMyShow's public listing and cinema showtime pages. */
+      liveCities: (process.env.BMS_CITIES || '')
+        .split(',')
+        .map((value) => value.trim().toLowerCase())
+        .filter(Boolean),
+      liveMaxMoviesPerCity: toInt(process.env.BMS_MAX_MOVIES_PER_CITY, 8),
+      liveMaxCinemasPerCity: toInt(process.env.BMS_MAX_CINEMAS_PER_CITY, 25),
+      liveDateWindowDays: toInt(process.env.BMS_DATE_WINDOW_DAYS, 2),
+      /** Delay between BookMyShow page requests, so the run stays gentle. */
+      liveDelayMs: toInt(process.env.BMS_LIVE_DELAY_MS, 1800),
       isDemo: true,
     },
     district: {

@@ -34,8 +34,17 @@ export class BmsConnector extends BaseConnector {
       case 'demo':
         return loadDemoFeed({ file: bmsConfig.feedFile, platform: 'bms' });
       case 'live':
-        // Reports the bot challenge; never bypasses it and never invents rows.
-        return collectBmsLive({ timeoutMs: bmsConfig.requestTimeoutMs });
+        // Reads the public server-rendered listing and cinema pages; a challenged
+        // page is skipped and reported, never retried or worked around.
+        return collectBmsLive({
+          cities: bmsConfig.liveCities,
+          maxMoviesPerCity: bmsConfig.liveMaxMoviesPerCity,
+          maxCinemasPerCity: bmsConfig.liveMaxCinemasPerCity,
+          dateWindowDays: bmsConfig.liveDateWindowDays,
+          timeoutMs: bmsConfig.requestTimeoutMs,
+          rateLimitMs: bmsConfig.liveDelayMs,
+          userAgent: bmsConfig.userAgent,
+        });
       case 'json':
         return loadJsonFeed({
           feedUrl: bmsConfig.feedUrl,

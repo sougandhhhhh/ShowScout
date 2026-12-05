@@ -9,6 +9,13 @@
 
 ## Rules
 
-ShowScout never fabricates live availability, prices, or seats. A missing field renders as unavailable. BookMyShow and District are never scraped; an authorized partner API can be plugged into the adapter contract later.
+ShowScout never fabricates live availability, prices, or seats. A missing field renders as unavailable.
+
+## Live collectors
+
+- **District** (`DISTRICT_METHOD=live`): reads the public server-rendered cinema pages; its robots.txt allows those paths. The collector reads one page per cinema with a delay between requests.
+- **BookMyShow** (`BMS_METHOD=live`): reads the public server-rendered city listing and cinema showtime pages (`/explore/movies-<city>`, `/cinemas/<city>/<slug>/buytickets/<VENUE>/<YYYYMMDD>`), parsing the `window.__INITIAL_STATE__` payload for movie, language, format, time and lowest price. BookMyShow's CDN sometimes answers non-browser clients with a Cloudflare challenge; a challenged page is skipped and recorded on the run, and the collector never retries a block, rotates identity or solves a challenge. Where no page is readable the run fails with that reason and nothing is invented.
+
+Both collectors only read pages a normal visitor can open, honour robots.txt, space their requests and stop at the first block. An authorized partner feed can still be plugged into the `json` methods.
 
 The operator portal is the intended free route to live data: theatre owners can submit schedules, price tiers, and availability through a form, CSV paste, or an authenticated push feed.
