@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, Compass, MapPin, Moon, Search, Sparkles, Sun, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Compass, MapPin, Moon, Search, Sun, X } from 'lucide-react';
 import { Logo } from './Logo.jsx';
 import { DISTRICT_ICONS } from './districtIcons.js';
 import { setThemeMode, useTheme } from './theme.js';
@@ -97,7 +97,6 @@ export function WelcomeModal({ districts, onBrowse, onSelectCity }) {
           <div className="welcome-stage">
             <div className="welcome-brand-row">
               <Logo />
-              <span className="welcome-pill"><Sparkles size={12} /> KERALA CINEMA RADAR</span>
             </div>
             <h1>Kerala&apos;s showtimes,<br /><em>in one place.</em></h1>
             <p className="welcome-lede">
@@ -112,7 +111,7 @@ export function WelcomeModal({ districts, onBrowse, onSelectCity }) {
               </button>
             </div>
             <div className="welcome-theme-row" role="group" aria-label="Choose appearance theme">
-              <span className="welcome-theme-label"><Sparkles size={13} /> Theme</span>
+              <span className="welcome-theme-label">Theme</span>
               <div className="welcome-theme-pills">
                 <button
                   type="button"

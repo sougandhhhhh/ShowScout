@@ -105,7 +105,7 @@ body { background: var(--bg); }
 .topbar nav a:hover, .topbar nav a.nav-active { background: var(--accent-soft); color: var(--accent-text); }
 .mobile-bottom-nav a { color: var(--text-muted); text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10px; font-weight: 600; padding: 6px 2px; border-radius: 10px; min-height: 48px; }
 .mobile-bottom-nav a.active { color: var(--accent-text); background: var(--accent-soft); }
-.stitch-page footer nav { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-left: auto; }
+.stitch-page footer nav { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-left: auto; justify-content: flex-end; text-align: right; }
 .stitch-page footer nav a { color: var(--text-muted); text-decoration: none; }
 .stitch-page footer nav a:hover { color: var(--accent-text); }
 .stitch-page footer > div a { color: var(--text-muted); text-decoration: none; padding: 8px; }
@@ -174,7 +174,6 @@ body { background: var(--bg); }
 .stitch-hero::after { width: 230px; height: 230px; left: 28%; bottom: -180px; background: var(--teal-soft); }
 .stitch-hero-content { position: relative; z-index: 1; }
 .stitch-kicker { display: inline-flex; align-items: center; gap: 9px; color: var(--teal-text); font: 700 10px/1.4 'DM Mono', monospace; letter-spacing: .13em; text-transform: uppercase; }
-.stitch-kicker::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 12px var(--teal); }
 .stitch-hero h1 { max-width: 900px; margin: 18px 0 12px; font: 700 clamp(42px, 6vw, 72px)/1.02 'Space Grotesk', sans-serif; letter-spacing: -.06em; }
 .stitch-hero h1 em, .stitch-gradient { color: transparent; background: linear-gradient(100deg, var(--accent-text), var(--teal-text)); background-clip: text; -webkit-background-clip: text; font-style: normal; }
 .stitch-hero p { max-width: 690px; margin: 0; color: var(--text-muted); font-size: 15px; line-height: 1.75; }
@@ -279,7 +278,7 @@ footer { max-width: 1360px; padding-inline: 72px; }
   .directory-card > small { padding: 5px 14px; }
   .directory-card > span { padding: 8px 14px 14px; }
   footer { padding: 20px; flex-wrap: wrap; gap: 12px; }
-  footer > div { width: 100%; margin-left: 0; flex-wrap: wrap; }
+  footer > div, footer nav { margin-left: auto; justify-content: flex-end; flex-wrap: wrap; }
   .stitch-main { padding-top: 60px; }
   .stitch-shell { padding-inline: 16px; }
   .stitch-hero { border-radius: 18px; }

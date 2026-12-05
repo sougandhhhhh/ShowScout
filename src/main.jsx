@@ -27,7 +27,7 @@ function localLink(navigate, url) {
 }
 
 function SiteFooter({ navigate }) {
-  const links = [['/movies', 'Movies'], ['/theatres', 'Theatres'], ['/formats', 'Formats'], ['/about', 'About'], ['/data-transparency', 'Data sources']];
+  const links = [['/movies', 'Movies'], ['/theatres', 'Theatres'], ['/formats', 'Formats'], ['/about', 'About'], ['/data-transparency', 'Data sources'], ['/terms', 'Terms'], ['/privacy', 'Privacy']];
   return (
     <footer>
       <Logo /><span>Kerala's showtimes, in one place.</span>
@@ -188,7 +188,7 @@ function Poster({ movie }) {
 }
 
 function Freshness({ theatre }) {
-  return <span className="freshness"><span className="live-dot" /> {theatre.updated} · {theatre.source}</span>;
+  return <span className="freshness">{theatre.updated} · {theatre.source}</span>;
 }
 
 function Availability({ value }) {
@@ -484,9 +484,6 @@ function App() {
               <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search a movie, theatre or area..." aria-label="Search a movie, theatre or area" />
               <button type="submit" aria-label="Search"><ArrowRight size={18} /></button>
             </form>
-            <div className="hero-actions stitch-home-actions">
-              <button onClick={() => { setSort('Lowest price'); setAvailableOnly(true); document.querySelector('.compare-section')?.scrollIntoView({ behavior: 'smooth' }); notify('Sorted by cheapest seats available'); }}><Zap size={14} /> Cheapest tonight</button>
-            </div>
           </div>
           <div className="hero-visual">
             <div className="visual-orbit orbit-a" />
@@ -503,7 +500,7 @@ function App() {
 
         <section className="section">
           <div className="section-head">
-            <div><span className="eyebrow">CURATED FOR YOU</span><h2>What are you watching?</h2></div>
+            <div><h2>What are you watching?</h2></div>
             <button className="link-button" onClick={() => navigate('/movies')}>See all movies <ArrowRight size={15} /></button>
           </div>
           <div className="movie-rail">
@@ -522,7 +519,7 @@ function App() {
         <section className="compare-section">
           <div className="section-head compare-head">
             <div>
-              <span className="eyebrow"><span className="eyebrow-dot" /> LIVE COMPARISON</span>
+              <span className="eyebrow">LIVE COMPARISON</span>
               <h2>Showing near {cityDisplay}</h2>
               <p>{activeMovie.title} <span>·</span> {activeDateObj.label}, {activeDateObj.fullLabel}</p>
             </div>
@@ -587,18 +584,7 @@ function App() {
 
         </section>
       </main>
-      <footer>
-        <Logo /><span>Kerala's showtimes, in one place.</span>
-        <div>
-          <a href="/movies" onClick={localLink(navigate, '/movies')}>Movies</a>
-          <a href="/theatres" onClick={localLink(navigate, '/theatres')}>Theatres</a>
-          <a href="/formats" onClick={localLink(navigate, '/formats')}>Formats</a>
-          <a href="/about" onClick={localLink(navigate, '/about')}>About</a>
-          <a href="/data-transparency" onClick={localLink(navigate, '/data-transparency')}>Data sources</a>
-          <a href="/terms" onClick={localLink(navigate, '/terms')}>Terms</a>
-          <a href="/privacy" onClick={localLink(navigate, '/privacy')}>Privacy</a>
-        </div>
-      </footer>
+      <SiteFooter navigate={navigate} />
       {showWelcome && (
         <WelcomeModal
           districts={districts}
@@ -1078,14 +1064,7 @@ function SimplePage({ path, navigate, theme = 'light', mobileMenu, setMobileMenu
         )}
         {toast && <div className="toast"><Check size={15} /> {toast}</div>}
       </main>
-      <footer>
-        <Logo /><span>Kerala's showtimes, in one place.</span>
-        <div>
-          <button onClick={() => navigate('/about')}>About</button>
-          <button onClick={() => navigate('/terms')}>Terms of Service</button>
-          <button onClick={() => navigate('/privacy')}>Privacy</button>
-        </div>
-      </footer>
+      <SiteFooter navigate={navigate} />
     </div>
   );
 }
@@ -1136,15 +1115,14 @@ function FormatsPage({ navigate, theme = 'light', mobileMenu, setMobileMenu }) {
             <span className="stitch-kicker">Kerala radar spec guide · 14 districts</span>
             <h1>Find your perfect <em>screen.</em></h1>
             <p>A curated technical guide to projection standards, acoustic systems, and premium large formats available across Kerala's multiplexes and heritage cinema halls.</p>
-            <div className="formats-hero-note"><Info size={15} /> Technical specifications and standards reference</div>
           </div></div>
         </section>
         <section className="stitch-section formats-content">
-          <div className="formats-overview"><div><span className="stitch-kicker">Projection technology</span><h2>Picture formats</h2><p>Explore the screen technologies available across the state.</p></div><span>{pictureFormats.length} formats</span></div>
+          <div className="formats-overview"><div><h2>Picture formats</h2><p>Explore the screen technologies available across the state.</p></div><span>{pictureFormats.length} formats</span></div>
           <div className="stitch-format-grid">
             {pictureFormats.map((fmt, idx) => renderFormatCard(fmt, idx, [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum]))}
           </div>
-          <div className="formats-overview sound-overview"><div><span className="stitch-kicker">Immersive audio</span><h2>Sound systems</h2><p>Compare channel layouts and object-based theatre sound.</p></div><span>{soundSystems.length} systems</span></div>
+          <div className="formats-overview sound-overview"><div><h2>Sound systems</h2><p>Compare channel layouts and object-based theatre sound.</p></div><span>{soundSystems.length} systems</span></div>
           <div className="stitch-format-grid">
             {soundSystems.map((fmt, idx) => renderFormatCard(fmt, idx, [PALETTE.magenta, PALETTE.cyan, PALETTE.plum, PALETTE.pink]))}
           </div>
@@ -1340,7 +1318,6 @@ function MoviesPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, onSe
       <main className="stitch-main">
         <section className="stitch-shell">
           <div className="stitch-hero movies-hero"><div className="stitch-hero-content movies-hero-content">
-            <span className="stitch-kicker">Kerala cinema directory · now showing</span>
             <h1>Movies in <em>Kerala.</em></h1>
             <p>Browse films now showing and coming soon across Kerala. Choose a title to compare theatres, showtimes, and ticket prices.</p>
             <label className="stitch-search movies-search"><Search size={19} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search movies, languages, or formats..." aria-label="Search movies, languages, or formats" /><button type="button" aria-label="Clear movie search" onClick={() => setQuery('')}><X size={17} /></button></label>
@@ -1351,7 +1328,6 @@ function MoviesPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, onSe
             <button className={statusFilter === 'all' ? 'active' : ''} onClick={() => setStatusFilter('all')}>All movies <span>{sourceMovies.length}</span></button>
             <button className={statusFilter === 'now_showing' ? 'active' : ''} onClick={() => setStatusFilter('now_showing')}>Now showing <span>{nowShowingCount}</span></button>
             <button className={statusFilter === 'upcoming' ? 'active' : ''} onClick={() => setStatusFilter('upcoming')}>Coming soon <span>{upcomingCount}</span></button>
-            <span className="movies-live-label"><span /> TMDB catalog</span>
           </div>
           <div className="stitch-section-heading"><div><h2>On screen across Kerala</h2><p>{visibleMovies.length} movies in the current catalogue</p></div></div>
           <div className="stitch-movie-grid">
@@ -1518,7 +1494,6 @@ function TheatresPage({ navigate, theme = 'light', city = 'Ernakulam', onCityCha
               );
             })}
           </div>
-          <p className="directory-attribution">© OpenStreetMap contributors · Curated + directory listings</p>
         </section>
       </main>
       <SiteFooter navigate={navigate} />
