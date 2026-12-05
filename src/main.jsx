@@ -1102,7 +1102,6 @@ function FormatsPage({ navigate, theme = 'light', mobileMenu, setMobileMenu }) {
         </div>
         <h3>{fmt.name}</h3>
         <p>{fmt.bestFor}</p>
-        <small>{fmt.verified ? 'Verified specification' : 'Verify at theatre'}</small>
       </a>
     );
   };
@@ -1150,7 +1149,6 @@ function FormatDetailPage({ navigate, theme = 'light', mobileMenu, setMobileMenu
       <SiteHeader path="/formats" navigate={navigate} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
       <main className="stitch-main">
         <section className="stitch-shell"><div className="stitch-hero formats-hero"><div className="stitch-hero-content formats-hero-content">
-          <span className="stitch-kicker">Kerala cinema format guide</span>
           <h1>{name}</h1>
           <p>{format?.bestFor || `Explore ${name} information listed in the ShowScout format catalogue.`}</p>
           <p>{format?.verified ? 'This catalogue entry is marked verified.' : 'This catalogue entry is not marked verified. Confirm screen specifications with the cinema.'}</p>
