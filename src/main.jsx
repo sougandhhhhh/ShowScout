@@ -2,20 +2,25 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { Armchair, ArrowRight, Bell, CalendarDays, Check, ChevronDown, Film, Heart, Info, LayoutGrid, List, Map, MapPin, Menu, Moon, Search, SlidersHorizontal, Sparkles, Star, Sun, X, Zap } from 'lucide-react';
+import { Armchair, ArrowRight, Bell, CalendarDays, Check, ChevronDown, Clock, Film, Heart, Info, LayoutGrid, List, Map, MapPin, Menu, Moon, Play, Search, SlidersHorizontal, Sparkles, Star, Sun, Ticket, X, Zap } from 'lucide-react';
 import './styles.css';
 import './stitch-redesign.css';
 import './logo.css';
 import './pwa.js';
 import { Logo } from './Logo.jsx';
 import { WelcomeModal } from './WelcomeModal.jsx';
+import { DISTRICT_ICONS } from './districtIcons.js';
+import { LocationModal } from './components/LocationModal.jsx';
+import { SearchOverlay } from './components/SearchOverlay.jsx';
+import { ShowtimeTile } from './components/ShowtimeTile.jsx';
+import { DISTRICT_GROUPS, TIME_OF_DAY_GROUPS, resolveDistrictQuery, timeOfDayBucket } from './regions.js';
 import { toggleTheme, useTheme } from './theme.js';
 import { createAlert, getCompare, getCityMovies, getCityMovieTheatres, getFormats, getMovieDetail, getMovies, getShow, getTheatres, importOperatorCsv, operatorLogin, operatorSignup, submitClaim } from './api.ts';
 import { minutesAgo, rupees } from '@showscout/shared';
 import { createDistrictTheatres, getDistrictMapCenter } from '@showscout/providers/demo';
 import { PUBLIC_CITIES, PUBLIC_FORMATS, updateSeoMetadata } from './seo.js';
 
-const PALETTE = { cyan: 'var(--teal)', pink: 'var(--accent)', magenta: 'var(--accent-text)', plum: 'var(--plum)', gray: 'var(--text-subtle)' };
+const PALETTE = { cyan: 'var(--brand)', pink: 'var(--accent)', magenta: 'var(--accent-text)', plum: 'var(--brand)', gray: 'var(--text-subtle)' };
 const districts = PUBLIC_CITIES.map((city) => city.district).sort((a, b) => a.localeCompare(b));
 
 function localLink(navigate, url) {
@@ -27,31 +32,51 @@ function localLink(navigate, url) {
 }
 
 function SiteFooter({ navigate }) {
-  const links = [['/about', 'About'], ['/terms', 'Terms'], ['/privacy', 'Privacy']];
+  const links = [
+    ['/', 'Home'],
+    ['/movies', 'Movies'],
+    ['/theatres', 'Theatres'],
+    ['/showtimes', 'Showtimes'],
+    ['/formats', 'Formats'],
+    ['/about', 'About'],
+    ['/data-transparency', 'Data sources'],
+    ['/privacy', 'Privacy'],
+    ['/terms', 'Terms'],
+  ];
   return (
     <footer>
-      <Logo /><span>Kerala's showtimes, in one place.</span>
-      <nav aria-label="Footer">{links.map(([url, label]) => <a key={url} href={url} onClick={localLink(navigate, url)}>{label}</a>)}</nav>
+      <div>
+        <Logo compact />
+        <p style={{ margin: '6px 0 0', fontSize: 13 }}>Compare Kerala cinema showtimes, formats and venues with honest source labels.</p>
+      </div>
+      <nav aria-label="Footer">
+        {links.map(([url, label]) => (
+          <a key={url} href={url} onClick={localLink(navigate, url)}>{label}</a>
+        ))}
+      </nav>
     </footer>
   );
 }
 
-const DISTRICT_ALIASES = {
-  kochi: 'Ernakulam', ernakulam: 'Ernakulam',
-  trivandrum: 'Thiruvananthapuram', thiruvananthapuram: 'Thiruvananthapuram',
-  calicut: 'Kozhikode', kozhikode: 'Kozhikode',
-  alleppey: 'Alappuzha', alappuzha: 'Alappuzha',
-  trichur: 'Thrissur', thrissur: 'Thrissur',
-  kollam: 'Kollam', quilon: 'Kollam',
-  kottayam: 'Kottayam', kannur: 'Kannur', cannanore: 'Kannur',
-  palakkad: 'Palakkad', palghat: 'Palakkad',
-  malappuram: 'Malappuram', kasaragod: 'Kasaragod',
-  idukki: 'Idukki', pathanamthitta: 'Pathanamthitta', wayanad: 'Wayanad',
-};
+const CONTINUE_JOURNEY_KEY = 'showscout-last-journey-v1';
 
-function resolveDistrictQuery(value) {
-  const clean = (value ?? '').trim().toLowerCase();
-  return DISTRICT_ALIASES[clean] ?? districts.find((d) => d.toLowerCase() === clean) ?? null;
+function readContinueJourney() {
+  try {
+    const raw = localStorage.getItem(CONTINUE_JOURNEY_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed?.title || !parsed?.city) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function writeContinueJourney(payload) {
+  try {
+    if (!payload?.title) return;
+    localStorage.setItem(CONTINUE_JOURNEY_KEY, JSON.stringify(payload));
+  } catch { /* ignore */ }
 }
 
 const DARK_INK_LOGOS = ['cinepolis-logo.svg', 'dolby-vision.svg', 'dolby-atmos.svg', 'dolby-digital.svg', 'dolby-surround-7-1.svg', 'dts.svg', '4dx.svg', '2k-digital.svg'];
@@ -187,13 +212,12 @@ function Poster({ movie }) {
   return (
     <div className="poster" style={{ '--poster': movie.accent }}>
       {showImage ? (
-        <img className="poster-image" src={movie.posterUrl} alt={`${movie.title} poster`} width="300" height="450" loading="lazy" onError={() => setImgFailed(true)} />
+        <img className="poster-image" src={movie.posterUrl} alt={`Poster for ${movie.title}`} width="300" height="450" loading="lazy" onError={() => setImgFailed(true)} />
       ) : (
-        <>
-          <span className="poster-icon">{movie.icon}</span>
+        <div className="poster-typographic-fallback">
+          <span>{movie.language || 'Kerala cinema'}</span>
           <strong>{movie.title}</strong>
-          <small>{movie.genre}</small>
-        </>
+        </div>
       )}
     </div>
   );
@@ -224,8 +248,8 @@ function ThemeControl({ resolved }) {
   const label = resolved === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
   return (
     <div className="theme-control">
-      <button className="icon-button" onClick={toggleTheme} aria-label={label} aria-pressed={resolved === 'dark'} title={`${label} · Shift+D`}>
-        {resolved === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
+      <button className="icon-button theme-arc-toggle" onClick={toggleTheme} aria-label={label} aria-pressed={resolved === 'dark'} title={`${label} · Shift+D`}>
+        <span className="theme-arc-icon">{resolved === 'dark' ? <Sun size={17} /> : <Moon size={17} />}</span>
       </button>
       <span className="theme-live" aria-live="polite">{resolved} theme active</span>
     </div>
@@ -273,19 +297,73 @@ function CitySelector({ city, onChange }) {
   );
 }
 
-function SiteHeader({ path, navigate, city, onCityChange, resolved, mobileMenu, setMobileMenu }) {
+const DISTRICT_ACCENTS = {
+  Alappuzha: 'var(--brand)', Ernakulam: 'var(--accent)', Idukki: 'var(--brand)', Kannur: 'var(--accent)',
+  Kasaragod: 'var(--brand)', Kollam: 'var(--accent)', Kottayam: 'var(--brand)', Kozhikode: 'var(--accent)',
+  Malappuram: 'var(--brand)', Palakkad: 'var(--accent)', Pathanamthitta: 'var(--brand)',
+  Thiruvananthapuram: 'var(--accent)', Thrissur: 'var(--brand)', Wayanad: 'var(--accent)',
+};
+
+function CityChangeLoading({ city }) {
+  const icon = DISTRICT_ICONS[city];
+  return (
+    <div className="welcome-backdrop city-change-backdrop" role="status" aria-live="polite" aria-label={`Loading ${city}`}>
+      <div className="welcome-ambient-orbit orbit-one" />
+      <div className="welcome-ambient-orbit orbit-two" />
+      <div className="welcome-modal city-change-modal">
+        <div className="welcome-cities-stage">
+          <div className="welcome-confirm-stage" style={{ '--city-accent': DISTRICT_ACCENTS[city] ?? 'var(--accent)' }}>
+            <div className="welcome-confirm-emblem-wrap">
+              <span className="welcome-pulse-ring ring-a" />
+              <span className="welcome-pulse-ring ring-b" />
+              <div className="welcome-confirm-emblem">
+                {icon ? <span className="welcome-city-icon" dangerouslySetInnerHTML={{ __html: icon }} /> : <MapPin size={36} />}
+                <span className="welcome-confirm-check"><Check size={14} /></span>
+              </div>
+            </div>
+            <span className="welcome-eyebrow">DESTINATION LOCKED</span>
+            <h2>Welcome to <em>{city}</em></h2>
+            <p>Loading theatres, screen formats &amp; live showtimes…</p>
+            <div className="welcome-progress-track"><span className="welcome-progress-bar" /></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SiteHeader({ path, navigate, city = 'Ernakulam', onOpenLocation, onOpenSearch, resolved, mobileMenu, setMobileMenu }) {
+  const navItems = [
+    ['/movies', 'Movies'],
+    ['/theatres', 'Theatres'],
+    ['/showtimes', 'Showtimes'],
+    ['/formats', 'Formats'],
+    ['/about', 'About'],
+    ['/data-transparency', 'Data sources'],
+  ];
   return (
     <>
       <header className="topbar stitch-topbar">
-        <a href="/" className="brand stitch-brand" onClick={(e) => { e.preventDefault(); navigate('/'); }}><Logo /></a>
+        <a href="/" className="brand stitch-brand" onClick={localLink(navigate, '/')} aria-label="ShowScout home"><Logo /></a>
         <nav aria-label="Primary" className={`stitch-nav ${mobileMenu ? 'open' : ''}`}>
-          <a className={path === '/' ? 'nav-active' : ''} href="/" onClick={localLink(navigate, '/')}>Discover</a>
-          <a className={path === '/movies' ? 'nav-active' : ''} href="/movies" onClick={localLink(navigate, '/movies')}>Movies</a>
-          <a className={path === '/theatres' ? 'nav-active' : ''} href="/theatres" onClick={localLink(navigate, '/theatres')}>Theatres</a>
-          <a className={path === '/formats' ? 'nav-active' : ''} href="/formats" onClick={localLink(navigate, '/formats')}>Formats</a>
+          {navItems.map(([url, label]) => (
+            <a key={url} className={path === url ? 'nav-active' : ''} href={url} onClick={localLink(navigate, url)}>{label}</a>
+          ))}
         </nav>
         <div className="header-actions">
-          {onCityChange && <CitySelector city={city} onChange={onCityChange} />}
+          {onOpenSearch && (
+            <button type="button" className="header-search-btn" onClick={onOpenSearch} aria-label="Search movies, theatres and districts">
+              <Search size={15} />
+              <span className="header-search-kbd" aria-hidden="true">/</span>
+            </button>
+          )}
+          {onOpenLocation && (
+            <button type="button" className="header-city-btn" onClick={onOpenLocation} aria-label={`Selected district: ${city}. Click to change district`}>
+              <MapPin size={15} />
+              <span>{city}</span>
+              <ChevronDown size={13} />
+            </button>
+          )}
           <ThemeControl resolved={resolved} />
           <button className="menu-button" onClick={() => setMobileMenu(!mobileMenu)} aria-label="Toggle navigation menu" aria-expanded={mobileMenu}>
             {mobileMenu ? <X size={20} /> : <Menu size={20} />}
@@ -293,9 +371,10 @@ function SiteHeader({ path, navigate, city, onCityChange, resolved, mobileMenu, 
         </div>
       </header>
       <nav className="mobile-bottom-nav" aria-label="Mobile navigation">
-        <a className={path === '/' ? 'active' : ''} href="/" onClick={localLink(navigate, '/')}><Search size={18} /><span>Explore</span></a>
+        <a className={path === '/' ? 'active' : ''} href="/" onClick={localLink(navigate, '/')}><Search size={18} /><span>Home</span></a>
         <a className={path === '/movies' ? 'active' : ''} href="/movies" onClick={localLink(navigate, '/movies')}><Film size={18} /><span>Movies</span></a>
         <a className={path === '/theatres' ? 'active' : ''} href="/theatres" onClick={localLink(navigate, '/theatres')}><MapPin size={18} /><span>Theatres</span></a>
+        <a className={path === '/showtimes' ? 'active' : ''} href="/showtimes" onClick={localLink(navigate, '/showtimes')}><Ticket size={18} /><span>Showtimes</span></a>
         <a className={path === '/formats' ? 'active' : ''} href="/formats" onClick={localLink(navigate, '/formats')}><Sparkles size={18} /><span>Formats</span></a>
       </nav>
     </>
@@ -360,17 +439,33 @@ function App() {
   const [dateIso, setDateIso] = useState(dateOptions[0].iso);
   const [format, setFormat] = useState('Any picture');
   const [sound, setSound] = useState('Any sound');
+  const [timeOfDay, setTimeOfDay] = useState('all');
   const [verifiedOnly, setVerifiedOnly] = useState(false);
   const [availableOnly, setAvailableOnly] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
+  const [locationOpen, setLocationOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [beamSweep, setBeamSweep] = useState(() => {
+    try {
+      if (sessionStorage.getItem('showscout-beam-seen')) return false;
+      sessionStorage.setItem('showscout-beam-seen', '1');
+      return true;
+    } catch { return false; }
+  });
+  const [continueJourney, setContinueJourney] = useState(() => readContinueJourney());
+  const [showContinue, setShowContinue] = useState(true);
   const [city, setCity] = useState(() => {
     try {
       const saved = localStorage.getItem('showscout-city');
       return saved && districts.includes(saved) ? saved : 'Ernakulam';
     } catch { return 'Ernakulam'; }
   });
-  const [showWelcome, setShowWelcome] = useState(true);
+  const [showWelcome, setShowWelcome] = useState(() => {
+    try { return !localStorage.getItem('showscout-onboarded'); } catch { return false; }
+  });
+  const [cityTransition, setCityTransition] = useState(null);
+  const cityTransitionTimer = useRef(null);
   const { resolved } = useTheme();
   const [liked, setLiked] = useState(new Set());
   const [selected, setSelected] = useState(null);
@@ -387,8 +482,27 @@ function App() {
   }, []);
 
   useEffect(() => {
+    const onShortcut = (event) => {
+      const target = event.target;
+      const typing = target instanceof HTMLElement && (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable);
+      if (!typing && event.key === '/') {
+        event.preventDefault();
+        setSearchOpen(true);
+      }
+    };
+    window.addEventListener('keydown', onShortcut);
+    return () => window.removeEventListener('keydown', onShortcut);
+  }, []);
+
+  useEffect(() => {
     updateSeoMetadata(path);
   }, [path]);
+
+  useEffect(() => {
+    if (!beamSweep) return undefined;
+    const t = window.setTimeout(() => setBeamSweep(false), 850);
+    return () => window.clearTimeout(t);
+  }, [beamSweep]);
 
   useEffect(() => {
     let active = true;
@@ -445,41 +559,83 @@ function App() {
     if (submittedQuery && match) setActiveMovie(match);
   }, [submittedQuery, displayMovies]);
 
-  const knownPaths = ['/', '/movies', '/theatres', '/formats', '/about', '/privacy', '/terms', '/data-transparency', '/for-theatres', '/portal', '/alerts'];
   function navigate(url) {
     const target = new URL(url, window.location.origin);
-    window.history.pushState({}, '', `${target.pathname}${target.search}${target.hash}`);
-    setPath(target.pathname);
-    setMobileMenu(false);
-    if (target.hash) window.requestAnimationFrame(() => document.getElementById(decodeURIComponent(target.hash.slice(1)))?.scrollIntoView({ behavior: 'smooth' }));
-    else window.scrollTo({ top: 0, behavior: 'smooth' });
+    const apply = () => {
+      window.history.pushState({}, '', `${target.pathname}${target.search}${target.hash}`);
+      setPath(target.pathname);
+      setMobileMenu(false);
+      if (target.hash) window.requestAnimationFrame(() => document.getElementById(decodeURIComponent(target.hash.slice(1)))?.scrollIntoView({ behavior: 'smooth' }));
+      else window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    const reduceMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (!reduceMotion && typeof document !== 'undefined' && typeof document.startViewTransition === 'function') {
+      document.startViewTransition(apply);
+    } else {
+      apply();
+    }
   }
-  function routePage(path) {
-    if (path === '/map') return <MapPage navigate={navigate} theme={resolved} city={city} theatres={filtered} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} onSelect={(theatre) => { setSelected({ theatre, show: theatre.shows[0] ?? { time: 'Directory only', price: null, source: theatre.source, availability: 'Plenty' } }); navigate('/'); }} />;
-    const cityMatch = path.match(/^\/cities\/([^/]+)$/);
-    if (cityMatch) return <CityMoviesPage navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} citySlug={cityMatch[1]} />;
-    const theatreMatch = path.match(/^\/cities\/([^/]+)\/movies\/([^/]+)$/);
-    if (theatreMatch) return <CityMovieTheatresPage navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} citySlug={theatreMatch[1]} movieSlug={theatreMatch[2]} />;
-    const theatreDetailMatch = path.match(/^\/theatres\/([^/]+)$/);
-    if (theatreDetailMatch) return <TheatreDetailPage navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} theatreSlug={theatreDetailMatch[1]} />;
-    const showMatch = path.match(/^\/shows\/([^/]+)$/);
-    if (showMatch) return <ShowDetailPage navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} showId={showMatch[1]} />;
-    const movieMatch = path.match(/^\/movies\/([^/]+)$/);
-    if (movieMatch) return <MovieDetailPage navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} movieSlug={decodeURIComponent(movieMatch[1])} liveMovies={displayMovies} />;
-    const formatMatch = path.match(/^\/formats\/([^/]+)$/);
-    if (formatMatch) return <FormatDetailPage navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} formatSlug={formatMatch[1]} />;
-    if (path === '/movies') return <MoviesPage navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} liveMovies={displayMovies} moviesLoading={moviesLoading} onSelectMovie={(movie) => { setActiveMovie(movie); navigate('/'); notify(`${movie.title} selected`); }} />;
-    if (path === '/theatres') return <TheatresPage navigate={navigate} theme={resolved} city={city} onCityChange={(next) => { setCity(next); }} onCompareTheatre={(theatre, district) => { setCity(district); setQuery(theatre.name); setSubmittedQuery(theatre.name); navigate('/'); notify(`Comparing shows at ${theatre.name}`); }} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />;
-    if (path === '/alerts') return <AlertsPage navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} theatres={apiTheatres} notify={notify} toast={toast} />;
-    if (path === '/formats') return <FormatsPage navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />;
-    if (path === '/for-theatres' || path === '/portal') return <PortalPage navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} notify={notify} toast={toast} />;
-    if (['/about', '/privacy', '/terms', '/data-transparency'].includes(path)) return <SimplePage path={path} navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />;
+
+  function recordJourney(movieObj, theatreName) {
+    if (!movieObj?.title) return;
+    const next = { title: movieObj.title, slug: movieObj.slug ?? movieObj.id, city, theatreName };
+    writeContinueJourney(next);
+    setContinueJourney(next);
+  }
+
+  function selectCityDirect(nextCity) {
+    if (!nextCity || nextCity === city) return;
+    try { localStorage.setItem('showscout-city', nextCity); } catch { }
+    changeHomeCity(nextCity);
+  }
+
+  const headerProps = {
+    city,
+    onOpenLocation: () => setLocationOpen(true),
+    onOpenSearch: () => setSearchOpen(true),
+    resolved,
+    mobileMenu,
+    setMobileMenu,
+  };
+
+  function routePage(currentPath) {
+    if (currentPath === '/map') return <MapPage navigate={navigate} theme={resolved} city={city} theatres={filtered} {...headerProps} onSelect={(theatre) => { setSelected({ theatre, show: theatre.shows[0] ?? { time: 'Directory only', price: null, source: theatre.source, availability: 'Plenty' } }); navigate('/'); }} />;
+    if (currentPath === '/showtimes') return <ShowtimesPage navigate={navigate} theme={resolved} city={city} onSelectCity={selectCityDirect} movies={displayMovies} theatres={apiTheatres} activeMovie={activeMovie} setActiveMovie={setActiveMovie} dateOptions={dateOptions} dateIso={dateIso} setDateIso={setDateIso} format={format} setFormat={setFormat} sound={sound} setSound={setSound} timeOfDay={timeOfDay} setTimeOfDay={setTimeOfDay} sort={sort} setSort={setSort} dataState={dataState} liked={liked} onLike={toggleLike} onSelectShow={(theatre, show) => { recordJourney(activeMovie, theatre.name); setSelected({ theatre, show }); }} {...headerProps} />;
+    if (currentPath === '/search') return <SearchResultsPage navigate={navigate} theme={resolved} movies={displayMovies} theatres={apiTheatres} onSelectCity={selectCityDirect} {...headerProps} />;
+    const cityMatch = currentPath.match(/^\/cities\/([^/]+)$/);
+    if (cityMatch) return <CityMoviesPage navigate={navigate} theme={resolved} {...headerProps} citySlug={cityMatch[1]} />;
+    const theatreMatch = currentPath.match(/^\/cities\/([^/]+)\/movies\/([^/]+)$/);
+    if (theatreMatch) return <CityMovieTheatresPage navigate={navigate} theme={resolved} {...headerProps} citySlug={theatreMatch[1]} movieSlug={theatreMatch[2]} />;
+    const theatreDetailMatch = currentPath.match(/^\/theatres\/([^/]+)$/);
+    if (theatreDetailMatch) return <TheatreDetailPage navigate={navigate} theme={resolved} {...headerProps} theatreSlug={decodeURIComponent(theatreDetailMatch[1])} />;
+    const showMatch = currentPath.match(/^\/shows\/([^/]+)$/);
+    if (showMatch) return <ShowDetailPage navigate={navigate} theme={resolved} {...headerProps} showId={showMatch[1]} />;
+    const movieMatch = currentPath.match(/^\/movies\/([^/]+)$/);
+    if (movieMatch) return <MovieDetailPage navigate={navigate} theme={resolved} {...headerProps} movieSlug={decodeURIComponent(movieMatch[1])} liveMovies={displayMovies} />;
+    const formatMatch = currentPath.match(/^\/formats\/([^/]+)$/);
+    if (formatMatch) return <FormatDetailPage navigate={navigate} theme={resolved} {...headerProps} formatSlug={formatMatch[1]} />;
+    if (currentPath === '/movies') return <MoviesPage navigate={navigate} theme={resolved} {...headerProps} liveMovies={displayMovies} moviesLoading={moviesLoading} onSelectMovie={(movie) => { setActiveMovie(movie); recordJourney(movie); navigate('/'); notify(`${movie.title} selected`); }} />;
+    if (currentPath === '/theatres') return <TheatresPage navigate={navigate} theme={resolved} {...headerProps} onCityChange={(next) => { setCity(next); try { localStorage.setItem('showscout-city', next); } catch {} }} onCompareTheatre={(theatre, district) => { setCity(district); setQuery(theatre.name); setSubmittedQuery(theatre.name); navigate('/showtimes'); notify(`Comparing shows at ${theatre.name}`); }} />;
+    if (currentPath === '/alerts') return <AlertsPage navigate={navigate} theme={resolved} {...headerProps} theatres={apiTheatres} notify={notify} toast={toast} />;
+    if (currentPath === '/formats') return <FormatsPage navigate={navigate} theme={resolved} {...headerProps} />;
+    if (currentPath === '/for-theatres' || currentPath === '/portal') return <PortalPage navigate={navigate} theme={resolved} {...headerProps} notify={notify} toast={toast} />;
+    if (['/about', '/privacy', '/terms', '/data-transparency'].includes(currentPath)) return <SimplePage path={currentPath} navigate={navigate} theme={resolved} {...headerProps} />;
     return null;
   }
+
   function notify(message, durationMs = 1500) {
     setToast(message);
     window.clearTimeout(window.__showScoutToast);
     window.__showScoutToast = window.setTimeout(() => setToast(''), durationMs);
+  }
+  function changeHomeCity(nextCity) {
+    if (nextCity === city) return;
+    window.clearTimeout(cityTransitionTimer.current);
+    setCityTransition(nextCity);
+    setCity(nextCity);
+    try { localStorage.setItem('showscout-city', nextCity); } catch { }
+    notify(`Now exploring ${nextCity}`);
+    cityTransitionTimer.current = window.setTimeout(() => setCityTransition(null), 1000);
   }
   function toggleLike(id) {
     setLiked((current) => {
@@ -493,117 +649,229 @@ function App() {
 
   const filtered = useMemo(() => {
     return apiTheatres
+      .map((theatre) => {
+        const showsByTime = timeOfDay === 'all' ? theatre.shows : theatre.shows.filter((s) => timeOfDayBucket(s.startsAt || s.time) === timeOfDay);
+        return { ...theatre, shows: showsByTime };
+      })
       .filter((theatre) =>
         (!submittedQuery || `${theatre.name} ${theatre.area}`.toLowerCase().includes(submittedQuery.toLowerCase())) &&
         (format === 'Any picture' || theatre.formats.includes(format) || theatre.shows.some((s) => s.format === format)) &&
         (sound === 'Any sound' || (theatre.soundSystems ?? []).includes(sound) || theatre.shows.some((s) => s.soundSystem === sound)) &&
         (!verifiedOnly || theatre.verified) &&
-        (!availableOnly || theatre.shows.some((show) => show.availability !== 'Almost full'))
+        (!availableOnly || theatre.shows.some((show) => show.availability !== 'Almost full')) &&
+        (timeOfDay === 'all' || theatre.shows.length > 0)
       )
       .sort((a, b) => {
         if (sort === 'Lowest price') return (a.price ?? Number.POSITIVE_INFINITY) - (b.price ?? Number.POSITIVE_INFINITY);
         if (sort === 'Nearest') return (a.distanceKm ?? Number.parseFloat(a.distance)) - (b.distanceKm ?? Number.parseFloat(b.distance));
         return 0;
       });
-  }, [apiTheatres, submittedQuery, format, sound, verifiedOnly, availableOnly, sort]);
+  }, [apiTheatres, submittedQuery, format, sound, timeOfDay, verifiedOnly, availableOnly, sort]);
+
+  const totalShowtimeCount = useMemo(() => filtered.reduce((sum, t) => sum + (t.shows?.length ?? 0), 0), [filtered]);
+  const activeFilterChips = [
+    submittedQuery ? { key: 'query', label: `Search: "${submittedQuery}"`, clear: () => { setSubmittedQuery(''); setQuery(''); } } : null,
+    format !== 'Any picture' ? { key: 'format', label: format, clear: () => setFormat('Any picture') } : null,
+    sound !== 'Any sound' ? { key: 'sound', label: sound, clear: () => setSound('Any sound') } : null,
+    timeOfDay !== 'all' ? { key: 'tod', label: TIME_OF_DAY_GROUPS.find((g) => g.key === timeOfDay)?.label ?? timeOfDay, clear: () => setTimeOfDay('all') } : null,
+  ].filter(Boolean);
+
+  const globalModals = (
+    <>
+      <LocationModal
+        open={locationOpen}
+        currentCity={city}
+        onSelectCity={selectCityDirect}
+        onClose={() => setLocationOpen(false)}
+      />
+      <SearchOverlay
+        open={searchOpen}
+        onClose={() => setSearchOpen(false)}
+        navigate={navigate}
+        movies={displayMovies}
+        theatres={apiTheatres}
+        formats={PUBLIC_FORMATS}
+        onSelectCity={selectCityDirect}
+      />
+      {cityTransition && <CityChangeLoading city={cityTransition} />}
+      {selected && <ShowDrawer selected={selected} activeMovie={activeMovie} onClose={() => setSelected(null)} onNotify={notify} />}
+      {toast && <div className="toast" role="status"><Check size={15} /> {toast}</div>}
+    </>
+  );
 
   if (path !== '/') {
     const page = routePage(path);
-    return page ?? <NotFoundPage navigate={navigate} />;
+    return (
+      <>
+        {page ?? <NotFoundPage navigate={navigate} />}
+        {globalModals}
+      </>
+    );
   }
 
   const cityDisplay = city;
 
   return (
     <div className="app stitch-page discover-screen">
-      <SiteHeader path={path} navigate={navigate} city={city} onCityChange={(nextCity) => { setCity(nextCity); notify(`${nextCity} selected`); }} resolved={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
-      <main className="stitch-main discover-main">
-        <div className="region-status stitch-status-bar" role="status">
-          <div className="region-status-row">
-            <span>{city === 'Ernakulam' ? 'Showing comparison data for Ernakulam.' : `Showing OpenStreetMap cinema directory for ${city}. Live showtimes appear when operators publish feeds.`}</span>
-            <span className="mobile-city-inline"><CitySelector city={city} onChange={(nextCity) => { setCity(nextCity); notify(`${nextCity} selected`); }} /></span>
-          </div>
-        </div>
-        <section className="hero">
-          <div className="hero-copy">
-            <h1>Find the<br /><em>right screen.</em></h1>
-            <p>One movie. Every theatre. Every price. Compare your options and make movie night count.</p>
-            <form className="search-form stitch-search" onSubmit={(event) => {
-              event.preventDefault();
-              const matchedDistrict = resolveDistrictQuery(query);
-              if (matchedDistrict) {
-                setCity(matchedDistrict);
-                setSubmittedQuery('');
-                notify(`Showing theatres in ${matchedDistrict}`);
-              } else {
-                setSubmittedQuery(query);
-                notify(query ? `Showing results for “${query}”` : `Showing every theatre near ${cityDisplay}`);
-              }
-            }}>
-              <Search size={19} />
-              <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search a movie, theatre or area..." aria-label="Search a movie, theatre or area" />
-              <button type="submit" aria-label="Search"><ArrowRight size={18} /></button>
-            </form>
-          </div>
-          <div className="hero-visual">
-            <div className="visual-orbit orbit-a" />
-            <div className="visual-orbit orbit-b" />
-            <div className="visual-card">
-              <span>SHOWSCOUT / 01</span>
-              <strong>YOUR<br /><em>MOVIE<br />NIGHT</em></strong>
-              <div><small>{city.toUpperCase()} · {dateOptions[0].fullLabel.toUpperCase()}</small><small>COMPARE / CHOOSE / GO</small></div>
+      <SiteHeader path={path} navigate={navigate} {...headerProps} />
+      <main className="stitch-main discover-main" style={{ paddingTop: 72 }}>
+        <section className="stitch-shell">
+          <div className="discover-hero-band">
+            <div className={`hero-projector-beam ${beamSweep ? 'is-sweeping' : ''}`} aria-hidden="true" />
+            <div className="discover-hero-grid">
+              <div className="discover-hero-copy">
+                <span className="editorial-kicker">14 Kerala districts</span>
+                <h1>Find your next <em>cinematic</em> experience.</h1>
+                <p className="hero-coverage-line">Compare movie showtimes, projection formats, and ticket prices across Kerala with source labels you can verify.</p>
+                <form className="discover-search-row" onSubmit={(event) => {
+                  event.preventDefault();
+                  const matchedDistrict = resolveDistrictQuery(query);
+                  if (matchedDistrict) {
+                    selectCityDirect(matchedDistrict);
+                    setSubmittedQuery('');
+                  } else if (query.trim()) {
+                    const matchedMovie = displayMovies.find((m) => m.title.toLowerCase().includes(query.trim().toLowerCase()));
+                    if (matchedMovie) {
+                      setActiveMovie(matchedMovie);
+                      recordJourney(matchedMovie);
+                    }
+                    setSubmittedQuery(query.trim());
+                    notify(`Showing results for “${query.trim()}”`);
+                    document.getElementById('compare-section')?.scrollIntoView({ behavior: 'smooth' });
+                  } else {
+                    setSubmittedQuery('');
+                    notify(`Showing theatres in ${cityDisplay}`);
+                    document.getElementById('compare-section')?.scrollIntoView({ behavior: 'smooth' });
+                  }
+                }}>
+                  <label className="stitch-search">
+                    <Search size={18} />
+                    <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search a movie, theatre or Kerala district..." aria-label="Search a movie, theatre or Kerala district" />
+                    {query && <button type="button" className="clear-inline-btn" onClick={() => { setQuery(''); setSubmittedQuery(''); }} aria-label="Clear search"><X size={15} /></button>}
+                  </label>
+                  <button type="submit" className="search-submit-btn">
+                    <span>Search</span>
+                    <ArrowRight size={17} className="btn-arrow" />
+                  </button>
+                  <button type="button" className="hero-city-trigger" onClick={() => setLocationOpen(true)}>
+                    <MapPin size={16} />
+                    <span>{cityDisplay}</span>
+                    <ChevronDown size={14} />
+                  </button>
+                </form>
+              </div>
+
+              <div className="hero-ticket-visual" aria-label="Current discovery summary">
+                <span className="hero-ticket-kicker">{cityDisplay} · {activeDateObj.label}</span>
+                <strong>{activeMovie?.title ?? 'Explore Kerala showtimes'}</strong>
+                <div className="hero-ticket-stats">
+                  <div><b>{displayMovies.length || 14}</b><span>Films listed</span></div>
+                  <div><b>{filtered.length}</b><span>Theatres matched</span></div>
+                </div>
+              </div>
             </div>
-            <div className="visual-chip chip-a"><Check size={13} /> Best value found</div>
-            <div className="visual-chip chip-b"><Star size={13} /> 4.5 nearby</div>
           </div>
+
+          {showContinue && continueJourney && (
+            <div className="continue-banner" role="region" aria-label="Continue browsing">
+              <div className="continue-banner-copy">
+                <Clock size={16} />
+                <span>Continue: <strong>{continueJourney.title}</strong> in <strong>{continueJourney.city}</strong>{continueJourney.theatreName ? ` · ${continueJourney.theatreName}` : ''}</span>
+              </div>
+              <div className="continue-banner-actions">
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={() => {
+                    selectCityDirect(continueJourney.city);
+                    const found = displayMovies.find((m) => m.slug === continueJourney.slug || m.title === continueJourney.title);
+                    if (found) setActiveMovie(found);
+                    document.getElementById('compare-section')?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                >
+                  Resume <ArrowRight size={14} />
+                </button>
+                <button type="button" className="modal-close-btn" onClick={() => setShowContinue(false)} aria-label="Dismiss continue banner">
+                  <X size={15} />
+                </button>
+              </div>
+            </div>
+          )}
         </section>
 
         <section className="section">
           <div className="section-head">
-            <div><h2>What are you watching?</h2></div>
-            <button className="link-button" onClick={() => navigate('/movies')}>See all movies <ArrowRight size={15} /></button>
+            <div>
+              <span className="editorial-kicker">Featured catalogue</span>
+              <h2>What are you watching?</h2>
+            </div>
+            <a className="link-button" href="/movies" onClick={localLink(navigate, '/movies')}>See all movies <ArrowRight size={15} /></a>
           </div>
           <div className="movie-rail">
             {moviesLoading && !displayMovies.length ? (
               Array.from({ length: 4 }, (_, idx) => <div className="movie-card movie-card-skeleton" key={`skel-${idx}`} aria-hidden="true" />)
             ) : (
-              displayMovies.slice(0, 4).map((movie) => (
-                <button className={`movie-card ${activeMovie?.id === movie.id ? 'selected' : ''}`} key={movie.id} onClick={() => { setActiveMovie(movie); notify(`${movie.title} selected`); }}>
-                  <Poster movie={movie} />
-                  <div className="movie-info">
-                    <b>{movie.title}</b>
-                    <span>{movie.language}<span className="rating"><Star size={11} fill="currentColor" /> {movie.rating}</span></span>
-                  </div>
-                </button>
-              ))
+              displayMovies.slice(0, 4).map((movie) => {
+                const isSelected = activeMovie?.id === movie.id;
+                return (
+                  <button
+                    type="button"
+                    className={`movie-card ${isSelected ? 'selected' : ''}`}
+                    key={movie.id}
+                    aria-pressed={isSelected}
+                    onClick={() => {
+                      setActiveMovie(movie);
+                      recordJourney(movie);
+                      notify(`${movie.title} selected`);
+                      document.getElementById('compare-section')?.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                  >
+                    <Poster movie={movie} />
+                    <div className="movie-info">
+                      <span className="movie-title-line">{movie.title}</span>
+                      <span>
+                        <span>{movie.language}{movie.genres?.[0] ? ` · ${movie.genres[0]}` : ''}</span>
+                        <span className="rating"><Star size={12} fill="currentColor" /> {movie.rating}</span>
+                      </span>
+                    </div>
+                  </button>
+                );
+              })
             )}
           </div>
         </section>
 
-        <section className="compare-section">
+        <section id="compare-section" className="compare-section">
+          <div className="goal-gradient-bar" aria-label="Selection progress">
+            <span className="goal-step is-done"><span className="goal-step-num"><Check size={12} /></span> 1. City: {cityDisplay}</span>
+            <span className={`goal-step ${activeMovie ? 'is-done' : 'is-active'}`}><span className="goal-step-num">{activeMovie ? <Check size={12} /> : '2'}</span> 2. Film: {activeMovie?.title ?? 'Select a film'}</span>
+            <span className="goal-step is-active"><span className="goal-step-num">3</span> 3. Showtime</span>
+            <span className="goal-count" role="status" aria-live="polite">{filtered.length} theatres · {totalShowtimeCount} showtimes</span>
+          </div>
+
           <div className="section-head compare-head">
             <div>
-              <h2>Showing near {cityDisplay}</h2>
-              <p>{activeMovie?.title ?? 'Loading catalogue…'} <span>·</span> {activeDateObj.label}, {activeDateObj.fullLabel}</p>
+              <span className="editorial-kicker">Showtime comparison</span>
+              <h2>Showing in {cityDisplay}</h2>
+              <p>{activeMovie?.title ?? 'Loading catalogue…'} · {activeDateObj.label}, {activeDateObj.fullLabel}</p>
             </div>
             <div className="view-switcher" role="group" aria-label="Comparison view mode">
               <button type="button" aria-pressed={view === 'cards'} className={view === 'cards' ? 'active' : ''} onClick={() => setView('cards')}><LayoutGrid size={15} /> Cards</button>
               <button type="button" aria-pressed={view === 'list'} className={view === 'list' ? 'active' : ''} onClick={() => setView('list')}><List size={15} /> List</button>
-              <button type="button" aria-pressed={view === 'map'} className={view === 'map' ? 'active' : ''} onClick={() => { setView('map'); navigate('/map'); }}><Map size={15} /> Map</button>
+              <button type="button" aria-pressed={view === 'map'} className={view === 'map' ? 'active' : ''} onClick={() => setView('map')}><Map size={15} /> Map</button>
             </div>
           </div>
 
-          <div className="date-strip">
+          <div className="date-strip" role="group" aria-label="Select date">
             {dateOptions.map((item) => (
-              <button className={dateIso === item.iso ? 'active' : ''} key={item.iso} onClick={() => { setDateIso(item.iso); notify(`Showing ${item.label.toLowerCase()}`); }}>
-                <b>{item.dayNum}</b><span>{item.label}</span>
+              <button type="button" className={dateIso === item.iso ? 'active' : ''} aria-pressed={dateIso === item.iso} key={item.iso} onClick={() => { setDateIso(item.iso); notify(`Showing ${item.label.toLowerCase()}`); }}>
+                <b className="tabular-nums">{item.dayNum}</b><span>{item.label}</span>
               </button>
             ))}
           </div>
 
           <div className="filter-bar">
             <div className="filter-scroll">
-              <button className={filtersOpen ? 'active-filter' : ''} onClick={() => setFiltersOpen(!filtersOpen)}><SlidersHorizontal size={15} /> Filters</button>
               <select value={format} onChange={(event) => setFormat(event.target.value)} aria-label="Filter by picture format">
                 <option>Any picture</option>
                 {PICTURE_FORMATS.map((item) => <option key={item}>{item}</option>)}
@@ -612,24 +880,41 @@ function App() {
                 <option>Any sound</option>
                 {SOUND_SYSTEMS.map((item) => <option key={item}>{item}</option>)}
               </select>
+              <select value={timeOfDay} onChange={(event) => setTimeOfDay(event.target.value)} aria-label="Filter by time of day">
+                {TIME_OF_DAY_GROUPS.map((g) => <option key={g.key} value={g.key}>{g.label}{g.range ? ` (${g.range})` : ''}</option>)}
+              </select>
+              <button type="button" className={filtersOpen ? 'active-filter' : ''} onClick={() => setFiltersOpen(!filtersOpen)}>
+                <SlidersHorizontal size={15} /> More filters
+              </button>
             </div>
             <label className="sort-control">Sort by <select value={sort} onChange={(event) => setSort(event.target.value)}><option>Best value</option><option>Lowest price</option><option>Nearest</option></select></label>
           </div>
 
+          {activeFilterChips.length > 0 && (
+            <div className="active-filters-bar" aria-label="Active filters">
+              {activeFilterChips.map((chip) => (
+                <button key={chip.key} type="button" className="active-filter-chip" onClick={chip.clear}>
+                  <span>{chip.label}</span>
+                  <X size={13} />
+                </button>
+              ))}
+            </div>
+          )}
+
           {filtersOpen && (
             <div className="filter-panel">
-              <div><b>Quick filters</b><p>Use the controls above to narrow this comparison.</p></div>
-              <button onClick={() => { setFormat('Any picture'); setSound('Any sound'); setAvailableOnly(false); setVerifiedOnly(false); notify('Filters cleared'); }}>Clear filters</button>
-              <button className="primary-button" onClick={() => setFiltersOpen(false)}>Done</button>
+              <div><b>Additional options</b><p>Only showtimes with confirmed feeds display live prices.</p></div>
+              <button type="button" onClick={() => { setFormat('Any picture'); setSound('Any sound'); setTimeOfDay('all'); setAvailableOnly(false); setVerifiedOnly(false); setSubmittedQuery(''); setQuery(''); notify('Filters cleared'); }}>Clear all</button>
+              <button type="button" className="primary-button" onClick={() => setFiltersOpen(false)}>Done</button>
             </div>
           )}
 
           {view === 'map' ? (
-            <MapView theatres={filtered} city={cityDisplay} theme={resolved} onSelect={(theatre) => setSelected({ theatre, show: theatre.shows[0] ?? { time: 'Directory only', price: null, source: theatre.source, availability: 'Plenty' } })} />
+            <MapView theatres={filtered} city={cityDisplay} theme={resolved} onSelect={(theatre) => { recordJourney(activeMovie, theatre.name); setSelected({ theatre, show: theatre.shows[0] ?? { time: 'Directory only', price: null, source: theatre.source, availability: 'Plenty' } }); }} />
           ) : (
             <div className={`theatre-list ${view === 'list' ? 'list-view' : 'cards-view'}`}>
               {filtered.map((theatre) => (
-                <TheatreCard key={theatre.id} theatre={theatre} liked={liked.has(theatre.id)} onLike={() => toggleLike(theatre.id)} onSelect={(show) => setSelected({ theatre, show })} />
+                <TheatreCard key={theatre.id} theatre={theatre} liked={liked.has(theatre.id)} onLike={() => toggleLike(theatre.id)} onSelect={(show) => { recordJourney(activeMovie, theatre.name); setSelected({ theatre, show }); }} />
               ))}
             </div>
           )}
@@ -638,11 +923,84 @@ function App() {
             <div className="empty-state">
               <Search size={22} />
               <h3>No theatres match those filters</h3>
-              <p>Try clearing a filter or switching districts.</p>
-              <button className="primary-button" onClick={() => { setFormat('Any picture'); setSound('Any sound'); setAvailableOnly(false); setVerifiedOnly(false); setSubmittedQuery(''); }}>Clear all filters</button>
+              <p>Try clearing a filter or switching to another Kerala district.</p>
+              <button type="button" className="primary-button" onClick={() => { setFormat('Any picture'); setSound('Any sound'); setTimeOfDay('all'); setAvailableOnly(false); setVerifiedOnly(false); setSubmittedQuery(''); setQuery(''); }}>Clear all filters</button>
             </div>
           )}
 
+          <div className="transparency-bar">
+            <Info size={15} />
+            <span>Source: {dataState.source} ({dataState.quality === 'demo' ? 'Demo fallback where live operator feed is absent' : 'Verified catalogue snapshot'})</span>
+            <a href="/data-transparency" onClick={localLink(navigate, '/data-transparency')}>How data works <ArrowRight size={14} /></a>
+          </div>
+        </section>
+
+        <section className="section">
+          <div className="section-head">
+            <div>
+              <span className="editorial-kicker">Districts across Kerala</span>
+              <h2>Browse by region</h2>
+            </div>
+            <a className="link-button" href="/theatres" onClick={localLink(navigate, '/theatres')}>Find all theatres <ArrowRight size={15} /></a>
+          </div>
+          <div className="district-region-grid">
+            {DISTRICT_GROUPS.map((group) => (
+              <div className="district-region-card" key={group.region}>
+                <h3>{group.region}</h3>
+                <div className="district-region-links">
+                  {group.districts.map((d) => (
+                    <a key={d.slug} href={`/cities/${d.slug}`} onClick={localLink(navigate, `/cities/${d.slug}`)}>
+                      <span>{d.name}</span>
+                      <ArrowRight size={14} />
+                    </a>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="section">
+          <div className="section-head">
+            <div>
+              <span className="editorial-kicker">Projection &amp; audio</span>
+              <h2>Compare cinema formats</h2>
+            </div>
+            <a className="link-button" href="/formats" onClick={localLink(navigate, '/formats')}>Explore all formats <ArrowRight size={15} /></a>
+          </div>
+          <div className="stitch-format-grid">
+            {PUBLIC_FORMATS.slice(0, 6).map((fmt) => (
+              <a className="stitch-format-card" key={fmt.slug} href={`/formats/${fmt.slug}`} onClick={localLink(navigate, `/formats/${fmt.slug}`)}>
+                <span className="editorial-kicker">Format guide</span>
+                <h3>{fmt.name}</h3>
+                <p>View theatres supporting {fmt.name} projection or sound across Kerala.</p>
+              </a>
+            ))}
+          </div>
+        </section>
+
+        <section className="section">
+          <div className="section-head">
+            <div>
+              <span className="editorial-kicker">Clarity first</span>
+              <h2>How ShowScout works</h2>
+            </div>
+            <a className="link-button" href="/showtimes" onClick={localLink(navigate, '/showtimes')}>Open full showtimes <ArrowRight size={15} /></a>
+          </div>
+          <div className="faq-list">
+            <details className="faq-item">
+              <summary>Does ShowScout book tickets directly?</summary>
+              <p>No. ShowScout helps you compare showtimes, formats, and prices across cinemas first, then points you to confirm final availability and seats with the cinema or ticketing platform.</p>
+            </details>
+            <details className="faq-item">
+              <summary>Why do some districts show demo or directory listings?</summary>
+              <p>Live showtimes and pricing appear where snapshots or verified operator feeds are published. In districts without a live feed yet, ShowScout marks directory and demo records honestly instead of hiding coverage gaps.</p>
+            </details>
+            <details className="faq-item">
+              <summary>Can theatre operators publish schedules directly?</summary>
+              <p>Yes. Cinema operators can sign up in the Operator Portal and submit verified CSV or JSON feeds with zero commission.</p>
+            </details>
+          </div>
         </section>
       </main>
       <SiteFooter navigate={navigate} />
@@ -664,8 +1022,7 @@ function App() {
           }}
         />
       )}
-      {selected && <ShowDrawer selected={selected} onClose={() => setSelected(null)} onNotify={notify} />}
-      {toast && <div className="toast" role="status"><Check size={15} /> {toast}</div>}
+      {globalModals}
     </div>
   );
 }
@@ -683,7 +1040,7 @@ function resolveRealTheatreImage(name) {
   return null;
 }
 
-function TheatreCard({ theatre, liked, onLike, onSelect }) {
+function TheatreCard({ theatre, liked, onLike, onSelect, selectedShowId }) {
   const firstShow = theatre.shows[0] ?? { time: 'Directory only', price: null, source: theatre.source, availability: 'Plenty' };
   const [imgFailed, setImgFailed] = useState(false);
   const resolvedImg = theatre.imageUrl ? { src: theatre.imageUrl, isLogo: theatre.imageUrl.endsWith('.svg') || theatre.imageUrl.includes('-logo.') } : resolveRealTheatreImage(theatre.name);
@@ -698,36 +1055,50 @@ function TheatreCard({ theatre, liked, onLike, onSelect }) {
           )}
         </div>
         <div className="theatre-info">
-          <div className="name-row"><h3>{theatre.name}</h3>{theatre.verified && <span className="verified"><Check size={11} /> Verified</span>}</div>
+          <div className="name-row"><h3>{theatre.name}</h3></div>
           <p><MapPin size={13} /> {theatre.area}{theatre.mapLocationVerified !== false && <> <span>·</span> {theatre.distance} <span>·</span> {theatre.eta}</>}</p>
           <div className="format-tags">
             {theatre.formats.map((fmt) => <span key={fmt}>{fmt}</span>)}
-            {(theatre.soundSystems ?? []).map((snd) => <span className="sound-tag" key={snd}>{snd}</span>)}
+            {(theatre.soundSystems ?? []).map((snd) => <span key={snd}>{snd}</span>)}
           </div>
         </div>
-        <button className={`heart ${liked ? 'liked' : ''}`} onClick={onLike} aria-label={liked ? 'Remove favourite' : 'Add favourite'}><Heart size={18} fill={liked ? 'currentColor' : 'none'} /></button>
+        <button type="button" className={`heart ${liked ? 'liked' : ''}`} onClick={onLike} aria-label={liked ? 'Remove favourite' : 'Add favourite'} aria-pressed={liked}>
+          <Heart size={18} fill={liked ? 'currentColor' : 'none'} />
+        </button>
       </div>
       <div className="theatre-show-row">
         {theatre.price != null && (
           <div className="price-block">
             <small>From</small>
-            <strong>₹{theatre.price}</strong>
+            <strong className="tabular-nums">₹{theatre.price}</strong>
             <span>per seat</span>
           </div>
         )}
         <div className="shows">
-          <div className="show-header"><span><Star size={12} fill="currentColor" /> {theatre.rating}</span></div>
+          <div className="show-header">
+            <span><Star size={12} fill="currentColor" /> {theatre.rating}</span>
+            <Freshness theatre={theatre} />
+          </div>
           {theatre.shows.length > 0 && (
-            <div className="show-chips">
+            <div className="ticket-stub-grid">
               {theatre.shows.map((show) => (
-                <button className="show-chip" key={show.id ?? show.time} onClick={() => onSelect(show)}>
-                  <b>{show.time}</b><strong>₹{show.price}</strong><Availability value={show.availability} />
-                </button>
+                <ShowtimeTile
+                  key={show.id ?? show.time}
+                  time={show.time}
+                  format={show.format}
+                  language={show.language}
+                  priceFromPaise={show.priceFromPaise}
+                  price={show.price}
+                  status={show.status}
+                  availability={show.availability}
+                  selected={Boolean(selectedShowId && show.id === selectedShowId)}
+                  onClick={() => onSelect(show)}
+                />
               ))}
             </div>
           )}
         </div>
-        <button className="open-show" onClick={() => onSelect(firstShow)} aria-label={`Open ${theatre.name}`}><ArrowRight size={18} /></button>
+        <button type="button" className="open-show" onClick={() => onSelect(firstShow)} aria-label={`Open ${theatre.name}`}><ArrowRight size={18} /></button>
       </div>
     </article>
   );
@@ -895,12 +1266,257 @@ function MapView({ theatres, city, theme, onSelect, actionLabel = 'Showtimes' })
   );
 }
 
-function MapPage({ navigate, theme, city, theatres, mobileMenu, setMobileMenu, onSelect }) {
+function ShowtimesPage({
+  navigate, theme, city, onSelectCity, movies, theatres, activeMovie, setActiveMovie,
+  dateOptions, dateIso, setDateIso, format, setFormat, sound, setSound, timeOfDay, setTimeOfDay,
+  sort, setSort, dataState, liked, onLike, onSelectShow, onOpenLocation, onOpenSearch, resolved, mobileMenu, setMobileMenu,
+}) {
+  const [view, setView] = useState('cards');
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const qCity = resolveDistrictQuery(params.get('city'));
+    if (qCity && qCity !== city) onSelectCity(qCity);
+    const qFormat = params.get('format');
+    if (qFormat) setFormat(qFormat);
+    const qSound = params.get('sound');
+    if (qSound) setSound(qSound);
+    const qTod = params.get('tod');
+    if (qTod) setTimeOfDay(qTod);
+    const qDate = params.get('date');
+    if (qDate && dateOptions.some((d) => d.iso === qDate)) setDateIso(qDate);
+    const qMovie = params.get('movie');
+    if (qMovie && movies.length) {
+      const matched = movies.find((m) => m.slug === qMovie || m.id === qMovie);
+      if (matched) setActiveMovie(matched);
+    }
+  }, [movies.length]);
+
+  useEffect(() => {
+    const params = new URLSearchParams();
+    params.set('city', city.toLowerCase());
+    if (activeMovie?.slug) params.set('movie', activeMovie.slug);
+    params.set('date', dateIso);
+    if (format !== 'Any picture') params.set('format', format);
+    if (sound !== 'Any sound') params.set('sound', sound);
+    if (timeOfDay !== 'all') params.set('tod', timeOfDay);
+    window.history.replaceState({}, '', `/showtimes?${params.toString()}`);
+  }, [city, activeMovie?.slug, dateIso, format, sound, timeOfDay]);
+
+  const visibleTheatres = useMemo(() => {
+    return theatres
+      .map((theatre) => {
+        const showsByTime = timeOfDay === 'all' ? theatre.shows : theatre.shows.filter((s) => timeOfDayBucket(s.startsAt || s.time) === timeOfDay);
+        return { ...theatre, shows: showsByTime };
+      })
+      .filter((theatre) =>
+        (format === 'Any picture' || theatre.formats.includes(format) || theatre.shows.some((s) => s.format === format)) &&
+        (sound === 'Any sound' || (theatre.soundSystems ?? []).includes(sound) || theatre.shows.some((s) => s.soundSystem === sound)) &&
+        (timeOfDay === 'all' || theatre.shows.length > 0)
+      );
+  }, [theatres, format, sound, timeOfDay]);
+
+  const showCount = visibleTheatres.reduce((sum, t) => sum + (t.shows?.length ?? 0), 0);
+
+  return (
+    <div className={`app stitch-page showtimes-screen ${theme}`}>
+      <SiteHeader path="/showtimes" navigate={navigate} city={city} onOpenLocation={onOpenLocation} onOpenSearch={onOpenSearch} resolved={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
+      <main className="stitch-main">
+        <section className="stitch-shell">
+          <div className="stitch-hero">
+            <div className="stitch-hero-content">
+              <span className="editorial-kicker">Shareable schedule view</span>
+              <h1>Showtimes in <em>{city}.</em></h1>
+              <p>Compare dates, formats, time bands, and ticket prices for {activeMovie?.title ?? 'films across Kerala'} with shareable filter URLs.</p>
+            </div>
+          </div>
+        </section>
+
+        <section className="stitch-section">
+          <div className="goal-gradient-bar" aria-label="Selection progress">
+            <span className="goal-step is-done"><span className="goal-step-num"><Check size={12} /></span> 1. City: {city}</span>
+            <span className={`goal-step ${activeMovie ? 'is-done' : 'is-active'}`}><span className="goal-step-num">{activeMovie ? <Check size={12} /> : '2'}</span> 2. Film: {activeMovie?.title ?? 'Any film'}</span>
+            <span className="goal-step is-active"><span className="goal-step-num">3</span> 3. Showtime</span>
+            <span className="goal-count" role="status" aria-live="polite">{visibleTheatres.length} theatres · {showCount} showtimes</span>
+          </div>
+
+          <div className="section-head">
+            <div className="filter-scroll">
+              <button type="button" className="secondary-button" onClick={onOpenLocation}><MapPin size={15} /> {city}</button>
+              <select
+                aria-label="Select film"
+                value={activeMovie?.slug ?? ''}
+                onChange={(e) => {
+                  const next = movies.find((m) => (m.slug ?? m.id) === e.target.value);
+                  if (next) setActiveMovie(next);
+                }}
+              >
+                {movies.map((m) => <option key={m.id} value={m.slug ?? m.id}>{m.title}</option>)}
+              </select>
+            </div>
+            <div className="view-switcher" role="group" aria-label="View mode">
+              <button type="button" className={view === 'cards' ? 'active' : ''} aria-pressed={view === 'cards'} onClick={() => setView('cards')}><LayoutGrid size={14} /> Cards</button>
+              <button type="button" className={view === 'list' ? 'active' : ''} aria-pressed={view === 'list'} onClick={() => setView('list')}><List size={14} /> List</button>
+              <button type="button" className={view === 'map' ? 'active' : ''} aria-pressed={view === 'map'} onClick={() => setView('map')}><Map size={14} /> Map</button>
+            </div>
+          </div>
+
+          <div className="date-strip" role="group" aria-label="Choose date">
+            {dateOptions.map((item) => (
+              <button key={item.iso} type="button" className={dateIso === item.iso ? 'active' : ''} aria-pressed={dateIso === item.iso} onClick={() => setDateIso(item.iso)}>
+                <b className="tabular-nums">{item.dayNum}</b><span>{item.label}</span>
+              </button>
+            ))}
+          </div>
+
+          <div className="filter-bar">
+            <div className="filter-scroll">
+              <select value={format} onChange={(e) => setFormat(e.target.value)} aria-label="Picture format">
+                <option>Any picture</option>
+                {PICTURE_FORMATS.map((f) => <option key={f}>{f}</option>)}
+              </select>
+              <select value={sound} onChange={(e) => setSound(e.target.value)} aria-label="Sound system">
+                <option>Any sound</option>
+                {SOUND_SYSTEMS.map((s) => <option key={s}>{s}</option>)}
+              </select>
+              <select value={timeOfDay} onChange={(e) => setTimeOfDay(e.target.value)} aria-label="Time of day">
+                {TIME_OF_DAY_GROUPS.map((g) => <option key={g.key} value={g.key}>{g.label}{g.range ? ` (${g.range})` : ''}</option>)}
+              </select>
+            </div>
+            <label className="sort-control">Sort by <select value={sort} onChange={(e) => setSort(e.target.value)}><option>Best value</option><option>Lowest price</option><option>Nearest</option></select></label>
+          </div>
+
+          {view === 'map' ? (
+            <MapView theatres={visibleTheatres} city={city} theme={theme} onSelect={(theatre) => onSelectShow(theatre, theatre.shows[0] ?? { time: 'Directory only', price: null, source: theatre.source, availability: 'Plenty' })} />
+          ) : (
+            <div className={`theatre-list ${view === 'list' ? 'list-view' : 'cards-view'}`} style={{ marginTop: 18 }}>
+              {visibleTheatres.map((theatre) => (
+                <TheatreCard key={theatre.id} theatre={theatre} liked={liked.has(theatre.id)} onLike={() => onLike(theatre.id)} onSelect={(show) => onSelectShow(theatre, show)} />
+              ))}
+            </div>
+          )}
+
+          {visibleTheatres.length === 0 && (
+            <div className="empty-state">
+              <Search size={22} />
+              <h3>No matching showtimes</h3>
+              <p>Reset your format or time-of-day filters to see all available screens in {city}.</p>
+              <button type="button" className="primary-button" onClick={() => { setFormat('Any picture'); setSound('Any sound'); setTimeOfDay('all'); }}>Reset filters</button>
+            </div>
+          )}
+
+          <div className="transparency-bar">
+            <Info size={15} />
+            <span>Source: {dataState.source} · {dataState.quality === 'demo' ? 'Demo fallback data where live feed is absent' : 'Verified catalogue'}</span>
+            <a href="/data-transparency" onClick={localLink(navigate, '/data-transparency')}>Data sources <ArrowRight size={14} /></a>
+          </div>
+        </section>
+      </main>
+      <SiteFooter navigate={navigate} />
+    </div>
+  );
+}
+
+function SearchResultsPage({ navigate, theme, city, movies, theatres, onSelectCity, onOpenLocation, onOpenSearch, resolved, mobileMenu, setMobileMenu }) {
+  const initialQ = new URLSearchParams(window.location.search).get('q') ?? '';
+  const [term, setTerm] = useState(initialQ);
+  const q = term.trim().toLowerCase();
+  const matchedDistricts = PUBLIC_CITIES.filter((c) => !q || `${c.name} ${c.district}`.toLowerCase().includes(q) || resolveDistrictQuery(q) === c.district);
+  const matchedMovies = movies.filter((m) => !q || `${m.title} ${(m.languages ?? []).join(' ')} ${(m.genres ?? []).join(' ')}`.toLowerCase().includes(q));
+  const matchedTheatres = theatres.filter((t) => !q || `${t.name} ${t.area ?? t.address ?? ''}`.toLowerCase().includes(q));
+  const matchedFormats = PUBLIC_FORMATS.filter((f) => !q || f.name.toLowerCase().includes(q));
+  const totalCount = matchedMovies.length + matchedTheatres.length + matchedFormats.length + matchedDistricts.length;
+
+  return (
+    <div className={`app stitch-page search-results-screen ${theme}`}>
+      <SiteHeader path="/search" navigate={navigate} city={city} onOpenLocation={onOpenLocation} onOpenSearch={onOpenSearch} resolved={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
+      <main className="stitch-main">
+        <section className="stitch-shell">
+          <div className="stitch-hero">
+            <div className="stitch-hero-content">
+              <span className="editorial-kicker">Search ShowScout</span>
+              <h1>Results {term.trim() ? <>for <em>&ldquo;{term.trim()}&rdquo;</em></> : 'across Kerala'}</h1>
+              <label className="stitch-search" style={{ marginTop: 18 }}>
+                <Search size={18} />
+                <input value={term} onChange={(e) => setTerm(e.target.value)} placeholder="Filter movies, theatres, formats or districts..." aria-label="Filter search results" />
+                {term && <button type="button" className="clear-inline-btn" onClick={() => setTerm('')} aria-label="Clear query"><X size={15} /></button>}
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <section className="stitch-section">
+          {matchedMovies.length > 0 && (
+            <div style={{ marginBottom: 40 }}>
+              <div className="section-head"><div><span className="editorial-kicker">Films</span><h2>Movies ({matchedMovies.length})</h2></div></div>
+              <div className="stitch-movie-grid">
+                {matchedMovies.map((item) => (
+                  <a className="stitch-movie-card" key={item.id} href={`/movies/${encodeURIComponent(item.slug ?? item.id)}`} onClick={localLink(navigate, `/movies/${encodeURIComponent(item.slug ?? item.id)}`)}>
+                    <Poster movie={item} />
+                    <div className="stitch-movie-meta">
+                      <span className="movie-title-line">{item.title}</span>
+                      <strong>{item.language ?? item.languages?.[0] ?? 'Film'}</strong>
+                    </div>
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {matchedTheatres.length > 0 && (
+            <div style={{ marginBottom: 40 }}>
+              <div className="section-head"><div><span className="editorial-kicker">Cinemas in {city}</span><h2>Theatres ({matchedTheatres.length})</h2></div></div>
+              <div className="stitch-theatre-grid">
+                {matchedTheatres.map((t) => (
+                  <article className="stitch-venue-card" key={t.id}>
+                    <div className="stitch-venue-body">
+                      <h3>{t.name}</h3>
+                      <p>{t.area || t.address}</p>
+                      <div className="stitch-venue-actions">
+                        <a href={googleMapsUrl(t)} target="_blank" rel="noreferrer"><MapPin size={14} /> Map</a>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {matchedFormats.length > 0 && (
+            <div style={{ marginBottom: 40 }}>
+              <div className="section-head"><div><span className="editorial-kicker">Technology</span><h2>Formats ({matchedFormats.length})</h2></div></div>
+              <div className="stitch-format-grid">
+                {matchedFormats.map((f) => (
+                  <a key={f.slug} className="stitch-format-card" href={`/formats/${f.slug}`} onClick={localLink(navigate, `/formats/${f.slug}`)}>
+                    <h3>{f.name}</h3>
+                    <p>Explore Kerala cinemas equipped with {f.name}.</p>
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {totalCount === 0 && (
+            <div className="empty-state">
+              <Search size={22} />
+              <h3>Nothing matched &ldquo;{term}&rdquo;</h3>
+              <p>Try searching a Kerala city like Kochi or Kozhikode, or browse all movies.</p>
+              <a className="primary-button" href="/movies" onClick={localLink(navigate, '/movies')}>Browse all movies <ArrowRight size={15} /></a>
+            </div>
+          )}
+        </section>
+      </main>
+      <SiteFooter navigate={navigate} />
+    </div>
+  );
+}
+
+function MapPage({ navigate, theme, city, theatres, onOpenLocation, onOpenSearch, mobileMenu, setMobileMenu, onSelect }) {
   return (
     <div className={`app stitch-page map-screen ${theme}`}>
-      <SiteHeader path="/map" navigate={navigate} city={city} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
+      <SiteHeader path="/map" navigate={navigate} city={city} onOpenLocation={onOpenLocation} onOpenSearch={onOpenSearch} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
       <main className="stitch-main"><section className="stitch-shell">
-        <div className="stitch-section-heading"><div><span className="stitch-kicker">SHOWSCOUT / THEATRE LOCATIONS</span><h1>Theatre map</h1><p>Venue pins use verified coordinates in {city}. Unverified locations stay unpinned.</p></div></div>
+        <div className="stitch-section-heading"><div><span className="editorial-kicker">Theatre locations</span><h1>Theatre map</h1><p>Venue pins use verified coordinates in {city}. Unverified locations stay unpinned.</p></div></div>
         <MapView theatres={theatres} city={city} theme={theme} actionLabel="Compare showtimes" onSelect={onSelect} />
       </section></main>
       <SiteFooter navigate={navigate} />
@@ -908,10 +1524,11 @@ function MapPage({ navigate, theme, city, theatres, mobileMenu, setMobileMenu, o
   );
 }
 
-function ShowDrawer({ selected, onClose, onNotify }) {
+function ShowDrawer({ selected, activeMovie, onClose, onNotify }) {
   const { theatre, show } = selected;
   const [email, setEmail] = useState('');
   const [saving, setSaving] = useState(false);
+  const [invalidShake, setInvalidShake] = useState(false);
 
   useEffect(() => {
     const onKey = (event) => { if (event.key === 'Escape') onClose(); };
@@ -929,7 +1546,11 @@ function ShowDrawer({ selected, onClose, onNotify }) {
 
   async function handleAlert(event) {
     event.preventDefault();
-    if (!email.trim()) return;
+    if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setInvalidShake(true);
+      window.setTimeout(() => setInvalidShake(false), 300);
+      return;
+    }
     setSaving(true);
     try {
       await createAlert({ email: email.trim(), showId: show.id ?? `${theatre.id}-${show.time}`, kind: 'reminder' });
@@ -945,14 +1566,15 @@ function ShowDrawer({ selected, onClose, onNotify }) {
   return (
     <div className="drawer-backdrop" onClick={onClose}>
       <aside className="drawer" role="dialog" aria-modal="true" aria-label={`${theatre.name} show details`} onClick={(event) => event.stopPropagation()}>
-        <button className="drawer-close" onClick={onClose} aria-label="Close show details"><X size={18} /></button>
-        <span className="eyebrow">SHOW DETAILS</span>
+        <button type="button" className="drawer-close" onClick={onClose} aria-label="Close show details"><X size={18} /></button>
+        <span className="editorial-kicker">Showtime summary</span>
         <h2>{theatre.name}</h2>
-        <p className="drawer-sub"><MapPin size={14} /> {theatre.area} · {show.time}</p>
+        <p className="drawer-sub"><MapPin size={14} /> {theatre.area || theatre.address}</p>
+        {activeMovie?.title && <p style={{ margin: '6px 0 0', fontWeight: 600 }}>{activeMovie.title} · {show.time}</p>}
         <div className="drawer-price">
           <div>
-            <small>Price from</small>
-            <strong>{show.priceFromPaise != null ? rupees(show.priceFromPaise) : show.price != null ? rupees(show.price * 100) : 'Not provided'}</strong>
+            <small>Indicative price from</small>
+            <strong className="tabular-nums">{show.priceFromPaise != null ? rupees(show.priceFromPaise) : show.price != null ? rupees(show.price * 100) : 'Not provided'}</strong>
             <span>Source: {show.source ?? theatre.source ?? 'Not provided'}</span>
           </div>
           <Availability value={show.availability ?? 'Plenty'} />
@@ -960,11 +1582,23 @@ function ShowDrawer({ selected, onClose, onNotify }) {
         <div className="spec-grid">
           {details.map(([label, value]) => <div key={label}><small>{label}</small><b>{value || 'Not provided'}</b></div>)}
         </div>
-        <form className="drawer-alert-form" onSubmit={handleAlert}>
-          <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com for show reminder" aria-label="Email for show reminder" />
-          <button type="submit" className="reminder-button" disabled={saving}><CalendarDays size={15} /> {saving ? 'Saving…' : 'Add reminder'}</button>
+        <div style={{ display: 'flex', gap: 10, marginTop: 18 }}>
+          <a className="primary-button" style={{ flex: 1 }} href={googleMapsUrl(theatre)} target="_blank" rel="noreferrer">
+            <MapPin size={15} /> Open in Google Maps
+          </a>
+        </div>
+        <form className="drawer-alert-form" noValidate onSubmit={handleAlert}>
+          <input
+            type="email"
+            className={invalidShake ? 'is-invalid-shake' : ''}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@example.com for show reminder"
+            aria-label="Email for show reminder"
+          />
+          <button type="submit" className="reminder-button" disabled={saving}><CalendarDays size={15} /> {saving ? 'Saving…' : 'Set reminder'}</button>
         </form>
-        <p className="outbound"><Info size={13} /> ShowScout never holds seats or adds hidden fees.</p>
+        <p className="outbound"><Info size={13} /> ShowScout does not reserve seats. Confirm final pricing and availability directly with {theatre.name}.</p>
       </aside>
     </div>
   );
@@ -1126,15 +1760,14 @@ const LEGAL_SECTIONS = {
   },
 };
 
-function SimplePage({ path, navigate, theme = 'light', mobileMenu, setMobileMenu }) {
+function SimplePage({ path, navigate, city, onOpenLocation, onOpenSearch, theme = 'light', mobileMenu, setMobileMenu }) {
   const [toast, setToast] = useState('');
   const page = path.slice(1) || 'about';
   const doc = LEGAL_SECTIONS[page];
-  function action(message) { setToast(message); setTimeout(() => setToast(''), 2000); }
 
   return (
     <div className={`app stitch-page legal-screen ${theme}`}>
-      <SiteHeader path={path} navigate={navigate} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
+      <SiteHeader path={path} navigate={navigate} city={city} onOpenLocation={onOpenLocation} onOpenSearch={onOpenSearch} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
       <main className="stitch-main">
         <section className="stitch-shell"><div className="stitch-hero legal-hero"><div className="stitch-hero-content">
           <span className="stitch-kicker">{doc ? doc.eyebrow.replace('SHOWSCOUT / ', '') : `ShowScout / ${page}`}</span>
@@ -1170,7 +1803,7 @@ function SimplePage({ path, navigate, theme = 'light', mobileMenu, setMobileMenu
   );
 }
 
-function FormatsPage({ navigate, theme = 'light', mobileMenu, setMobileMenu }) {
+function FormatsPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 'light', mobileMenu, setMobileMenu }) {
   const [formats, setFormats] = useState([]);
   useEffect(() => {
     let active = true;
@@ -1208,7 +1841,7 @@ function FormatsPage({ navigate, theme = 'light', mobileMenu, setMobileMenu }) {
   };
   return (
     <div className={`app stitch-page formats-screen ${theme}`}>
-      <SiteHeader path="/formats" navigate={navigate} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
+      <SiteHeader path="/formats" navigate={navigate} city={city} onOpenLocation={onOpenLocation} onOpenSearch={onOpenSearch} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
       <main className="stitch-main">
         <section className="stitch-shell">
           <div className="stitch-hero formats-hero"><div className="stitch-hero-content formats-hero-content">
@@ -1232,7 +1865,7 @@ function FormatsPage({ navigate, theme = 'light', mobileMenu, setMobileMenu }) {
   );
 }
 
-function FormatDetailPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, formatSlug }) {
+function FormatDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 'light', mobileMenu, setMobileMenu, formatSlug }) {
   const [format, setFormat] = useState(() => PUBLIC_FORMATS.find((item) => item.slug === formatSlug) ?? null);
   useEffect(() => {
     let active = true;
@@ -1244,15 +1877,21 @@ function FormatDetailPage({ navigate, theme = 'light', mobileMenu, setMobileMenu
   }, [formatSlug]);
   const name = format?.name ?? formatSlug.replace(/-/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase());
   useEffect(() => { updateSeoMetadata(`/formats/${formatSlug}`, format ?? { name }); }, [formatSlug, format, name]);
+  const filterParam = format?.kind === 'sound' ? `sound=${encodeURIComponent(name)}` : `format=${encodeURIComponent(name)}`;
   return (
     <div className={`app stitch-page format-detail-screen ${theme}`}>
-      <SiteHeader path="/formats" navigate={navigate} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
+      <SiteHeader path="/formats" navigate={navigate} city={city} onOpenLocation={onOpenLocation} onOpenSearch={onOpenSearch} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
       <main className="stitch-main">
         <section className="stitch-shell"><div className="stitch-hero formats-hero"><div className="stitch-hero-content formats-hero-content">
+          <span className="editorial-kicker">{format?.kind === 'sound' ? 'Sound system' : 'Picture format'}</span>
           <h1>{name}</h1>
           <p>{format?.bestFor || `Explore ${name} information listed in the ShowScout format catalogue.`}</p>
-          <p>{format?.verified ? 'This catalogue entry is marked verified.' : 'This catalogue entry is not marked verified. Confirm screen specifications with the cinema.'}</p>
-          <a className="primary-button" href="/formats" onClick={localLink(navigate, '/formats')}>Browse all formats <ArrowRight size={15} /></a>
+          <div className="movie-detail-actions" style={{ marginTop: 20 }}>
+            <a className="primary-button" href={`/showtimes?${filterParam}`} onClick={localLink(navigate, `/showtimes?${filterParam}`)}>
+              Find theatres with {name} <ArrowRight size={15} />
+            </a>
+            <a className="secondary-button" href="/formats" onClick={localLink(navigate, '/formats')}>All formats</a>
+          </div>
         </div></div></section>
       </main>
       <SiteFooter navigate={navigate} />
@@ -1260,7 +1899,7 @@ function FormatDetailPage({ navigate, theme = 'light', mobileMenu, setMobileMenu
   );
 }
 
-function AlertsPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, theatres, notify, toast }) {
+function AlertsPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 'light', mobileMenu, setMobileMenu, theatres, notify, toast }) {
   const [email, setEmail] = useState('');
   const [showId, setShowId] = useState(theatres[0]?.shows[0]?.id ?? 'show-0-0-0');
   const [kind, setKind] = useState('availability');
@@ -1278,7 +1917,7 @@ function AlertsPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, thea
   }
   return (
     <div className={`app stitch-page alerts-screen ${theme}`}>
-      <SiteHeader path="/alerts" navigate={navigate} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
+      <SiteHeader path="/alerts" navigate={navigate} city={city} onOpenLocation={onOpenLocation} onOpenSearch={onOpenSearch} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
       <main className="stitch-main">
         <section className="stitch-shell"><div className="stitch-hero alerts-hero"><div className="stitch-hero-content">
           <span className="stitch-kicker">Your seat, your timing</span>
@@ -1308,7 +1947,7 @@ function AlertsPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, thea
   );
 }
 
-function PortalPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, notify, toast }) {
+function PortalPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 'light', mobileMenu, setMobileMenu, notify, toast }) {
   const [mode, setMode] = useState('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -1349,7 +1988,7 @@ function PortalPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, noti
 
   return (
     <div className={`app stitch-page portal-screen ${theme}`}>
-      <SiteHeader path="/portal" navigate={navigate} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
+      <SiteHeader path="/portal" navigate={navigate} city={city} onOpenLocation={onOpenLocation} onOpenSearch={onOpenSearch} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
       <main className="stitch-main">
         <section className="stitch-shell"><div className="stitch-two-column portal-layout">
           <div className="portal-intro">
@@ -1389,11 +2028,15 @@ function PortalPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, noti
   );
 }
 
-function MoviesPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, liveMovies = [], moviesLoading = false, onSelectMovie }) {
+function MoviesPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 'light', mobileMenu, setMobileMenu, liveMovies = [], moviesLoading = false, onSelectMovie }) {
   const [items, setItems] = useState(() => (liveMovies.length ? liveMovies : readCachedLiveMovies() ?? []));
   const [loading, setLoading] = useState(() => (liveMovies.length ? false : moviesLoading));
   const [query, setQuery] = useState(() => new URLSearchParams(window.location.search).get('q') ?? '');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [langFilter, setLangFilter] = useState('All');
+  const [genreFilter, setGenreFilter] = useState('All');
+  const [sortBy, setSortBy] = useState('featured');
+
   useEffect(() => {
     if (liveMovies.length) {
       setItems(liveMovies);
@@ -1422,51 +2065,119 @@ function MoviesPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, live
       ...trimFive(rawList.filter((item) => (item.status ?? 'now_showing') === 'upcoming')),
     ];
   }, [items, loading]);
+
+  const availableLanguages = useMemo(() => {
+    const set = new Set();
+    for (const m of sourceMovies) {
+      for (const lang of m.languages ?? (m.language ? [m.language] : [])) if (lang) set.add(lang);
+    }
+    return ['All', ...[...set].sort()];
+  }, [sourceMovies]);
+
+  const availableGenres = useMemo(() => {
+    const set = new Set();
+    for (const m of sourceMovies) {
+      for (const g of m.genres ?? []) if (g) set.add(g);
+    }
+    return ['All', ...[...set].sort()];
+  }, [sourceMovies]);
+
   const nowShowingCount = sourceMovies.filter((item) => (item.status ?? 'now_showing') === 'now_showing').length;
   const upcomingCount = sourceMovies.filter((item) => (item.status ?? 'now_showing') === 'upcoming').length;
-  const visibleMovies = sourceMovies.filter((item) => {
-    const matchesQuery = `${item.title} ${(item.languages ?? []).join(' ')} ${(item.genres ?? []).join(' ')}`.toLowerCase().includes(query.trim().toLowerCase());
-    const matchesStatus = statusFilter === 'all' || (item.status ?? 'now_showing') === statusFilter;
-    return matchesQuery && matchesStatus;
-  });
+
+  const visibleMovies = useMemo(() => {
+    return sourceMovies
+      .filter((item) => {
+        const matchesQuery = `${item.title} ${(item.languages ?? []).join(' ')} ${(item.genres ?? []).join(' ')}`.toLowerCase().includes(query.trim().toLowerCase());
+        const matchesStatus = statusFilter === 'all' || (item.status ?? 'now_showing') === statusFilter;
+        const langs = item.languages ?? (item.language ? [item.language] : []);
+        const matchesLang = langFilter === 'All' || langs.includes(langFilter);
+        const matchesGenre = genreFilter === 'All' || (item.genres ?? []).includes(genreFilter);
+        return matchesQuery && matchesStatus && matchesLang && matchesGenre;
+      })
+      .sort((a, b) => {
+        if (sortBy === 'rating') return (Number(b.voteAverage) || 0) - (Number(a.voteAverage) || 0);
+        if (sortBy === 'title') return a.title.localeCompare(b.title);
+        return 0;
+      });
+  }, [sourceMovies, query, statusFilter, langFilter, genreFilter, sortBy]);
+
   return (
     <div className={`app stitch-page movies-screen ${theme}`}>
-      <SiteHeader path="/movies" navigate={navigate} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
+      <SiteHeader path="/movies" navigate={navigate} city={city} onOpenLocation={onOpenLocation} onOpenSearch={onOpenSearch} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
       <main className="stitch-main">
         <section className="stitch-shell">
           <div className="stitch-hero movies-hero"><div className="stitch-hero-content movies-hero-content">
+            <span className="editorial-kicker">Film directory</span>
             <h1>Movies in <em>Kerala.</em></h1>
             <p>Browse films now showing and coming soon across Kerala. Choose a title to compare theatres, showtimes, and ticket prices.</p>
-            <label className="stitch-search movies-search"><Search size={19} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search movies, languages, or formats..." aria-label="Search movies, languages, or formats" /><button type="button" aria-label="Clear movie search" onClick={() => setQuery('')}><X size={17} /></button></label>
+            <label className="stitch-search movies-search" style={{ marginTop: 20 }}>
+              <Search size={18} />
+              <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search movies, languages, or genres..." aria-label="Search movies, languages, or genres" />
+              {query && <button type="button" className="clear-inline-btn" aria-label="Clear movie search" onClick={() => setQuery('')}><X size={16} /></button>}
+            </label>
           </div></div>
         </section>
         <section className="stitch-section movies-results">
-          <div className="stitch-filter-row" role="group" aria-label="Filter movie release status">
-            <button className={statusFilter === 'all' ? 'active' : ''} onClick={() => setStatusFilter('all')}>All movies <span>{sourceMovies.length}</span></button>
-            <button className={statusFilter === 'now_showing' ? 'active' : ''} onClick={() => setStatusFilter('now_showing')}>Now showing <span>{nowShowingCount}</span></button>
-            <button className={statusFilter === 'upcoming' ? 'active' : ''} onClick={() => setStatusFilter('upcoming')}>Coming soon <span>{upcomingCount}</span></button>
+          <div className="filter-bar">
+            <div className="stitch-filter-row" role="group" aria-label="Filter movies">
+              <button type="button" className={statusFilter === 'all' ? 'active' : ''} aria-pressed={statusFilter === 'all'} onClick={() => setStatusFilter('all')}>All ({sourceMovies.length})</button>
+              <button type="button" className={statusFilter === 'now_showing' ? 'active' : ''} aria-pressed={statusFilter === 'now_showing'} onClick={() => setStatusFilter('now_showing')}>Now showing ({nowShowingCount})</button>
+              <button type="button" className={statusFilter === 'upcoming' ? 'active' : ''} aria-pressed={statusFilter === 'upcoming'} onClick={() => setStatusFilter('upcoming')}>Coming soon ({upcomingCount})</button>
+              <select aria-label="Filter by language" value={langFilter} onChange={(e) => setLangFilter(e.target.value)}>
+                {availableLanguages.map((lang) => <option key={lang} value={lang}>{lang === 'All' ? 'All languages' : lang}</option>)}
+              </select>
+              <select aria-label="Filter by genre" value={genreFilter} onChange={(e) => setGenreFilter(e.target.value)}>
+                {availableGenres.map((genre) => <option key={genre} value={genre}>{genre === 'All' ? 'All genres' : genre}</option>)}
+              </select>
+            </div>
+            <label className="sort-control">Sort by
+              <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+                <option value="featured">Featured</option>
+                <option value="rating">Highest rated</option>
+                <option value="title">A–Z</option>
+              </select>
+            </label>
           </div>
-          <div className="stitch-section-heading"><div><h2>On screen across Kerala</h2><p>{visibleMovies.length} movies in the current catalogue</p></div></div>
+
+          {(langFilter !== 'All' || genreFilter !== 'All' || statusFilter !== 'all' || query.trim()) && (
+            <div className="active-filters-bar">
+              {query.trim() && <button type="button" className="active-filter-chip" onClick={() => setQuery('')}>&ldquo;{query.trim()}&rdquo; <X size={13} /></button>}
+              {statusFilter !== 'all' && <button type="button" className="active-filter-chip" onClick={() => setStatusFilter('all')}>{statusFilter === 'upcoming' ? 'Coming soon' : 'Now showing'} <X size={13} /></button>}
+              {langFilter !== 'All' && <button type="button" className="active-filter-chip" onClick={() => setLangFilter('All')}>{langFilter} <X size={13} /></button>}
+              {genreFilter !== 'All' && <button type="button" className="active-filter-chip" onClick={() => setGenreFilter('All')}>{genreFilter} <X size={13} /></button>}
+            </div>
+          )}
+
+          <div className="stitch-section-heading"><div><h2>On screen across Kerala</h2><p>{visibleMovies.length} movies listed</p></div></div>
           <div className="stitch-movie-grid">
             {loading && !visibleMovies.length ? (
               Array.from({ length: 10 }, (_, idx) => <div className="stitch-movie-card movie-card-skeleton" key={`m-skel-${idx}`} aria-hidden="true" />)
             ) : (
-              visibleMovies.map((item, index) => {
+              visibleMovies.map((item) => {
                 const slug = item.slug ?? item.id;
                 const detailUrl = `/movies/${encodeURIComponent(slug)}`;
                 return (
                   <a className="stitch-movie-card" id={`movie-${slug}`} key={item.id ?? item.title} href={detailUrl} onClick={localLink(navigate, detailUrl)}>
-                    <div className="stitch-movie-art" style={{ '--tile': [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum][index % 4] }}>
-                      {item.posterUrl ? <img src={item.posterUrl} alt={`${item.title} poster`} width="300" height="450" loading="lazy" /> : <Film size={26} />}
-                      <div className="stitch-art-copy"><b>{item.title}</b><span>{item.source === 'demo' ? 'Demo catalogue' : item.status === 'upcoming' ? 'Coming soon' : 'Now showing'}</span></div>
+                    <Poster movie={item} />
+                    <div className="stitch-movie-meta">
+                      <span className="movie-title-line">{item.title}</span>
+                      <strong>{item.source === 'demo' ? `${item.languages?.[0] ?? item.language ?? 'English'} · Demo` : item.status === 'upcoming' ? `${item.languages?.[0] ?? item.language ?? 'English'} · ${item.releaseDate ? formatDateDDMMYY(item.releaseDate) : 'Upcoming'}` : formatMovieCardMeta(item.languages?.[0] ?? item.language ?? 'English', item.genres, item.genre || 'In theatres')}</strong>
+                      <span><span className="rating"><Star size={12} fill="currentColor" /> {item.voteAverage ? Number(item.voteAverage).toFixed(1) : '—'}</span><span>{item.status === 'upcoming' ? 'Preview →' : 'Showtimes →'}</span></span>
                     </div>
-                    <div className="stitch-movie-meta"><strong>{item.source === 'demo' ? `${item.languages?.[0] ?? item.language ?? 'English'} · Demo catalogue` : item.status === 'upcoming' ? `${item.languages?.[0] ?? item.language ?? 'English'} · Releasing ${item.releaseDate ? formatDateDDMMYY(item.releaseDate) : 'soon'}` : formatMovieCardMeta(item.languages?.[0] ?? item.language ?? 'English', item.genres, item.genre || 'In theatres')}</strong><span><span>★ {item.voteAverage ? Number(item.voteAverage).toFixed(1) : '—'}</span><span>{item.source === 'demo' ? 'Details →' : item.status === 'upcoming' ? 'Preview →' : 'Showtimes →'}</span></span></div>
                   </a>
                 );
               })
             )}
           </div>
-          {!loading && !visibleMovies.length && <p className="directory-note">No movies match your search. Try another title or language.</p>}
+          {!loading && !visibleMovies.length && (
+            <div className="empty-state">
+              <Film size={22} />
+              <h3>No matching movies</h3>
+              <p>Clear your filters or search for another film title.</p>
+              <button type="button" className="primary-button" onClick={() => { setQuery(''); setStatusFilter('all'); setLangFilter('All'); setGenreFilter('All'); }}>Reset filters</button>
+            </div>
+          )}
         </section>
       </main>
       <SiteFooter navigate={navigate} />
@@ -1482,7 +2193,7 @@ function formatDateChipLabel(isoDate) {
   return `${weekday} · ${formatDateDDMMYY(isoDate)}`;
 }
 
-function MovieDetailPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, movieSlug, liveMovies = [] }) {
+function MovieDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 'light', mobileMenu, setMobileMenu, movieSlug, liveMovies = [] }) {
   const [movie, setMovie] = useState(() => liveMovies.find((item) => item.slug === movieSlug || item.id === movieSlug) ?? null);
   const [details, setDetails] = useState(null);
   const [dates, setDates] = useState([]);
@@ -1490,9 +2201,20 @@ function MovieDetailPage({ navigate, theme = 'light', mobileMenu, setMobileMenu,
   const [selectedDate, setSelectedDate] = useState('all');
   const [selectedDistrict, setSelectedDistrict] = useState('All');
   const [viewMode, setViewMode] = useState('list');
+  const [trailerOpen, setTrailerOpen] = useState(false);
+  const [posterTilt, setPosterTilt] = useState({ rx: 0, ry: 0 });
   const [selectedShow, setSelectedShow] = useState(null);
   const [toast, setToast] = useState('');
   const [status, setStatus] = useState('loading');
+
+  function handlePosterMove(event) {
+    if (typeof window === 'undefined' || !window.matchMedia?.('(hover: hover) and (pointer: fine)').matches) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width - 0.5;
+    const y = (event.clientY - rect.top) / rect.height - 0.5;
+    setPosterTilt({ rx: +(y * -8).toFixed(2), ry: +(x * 8).toFixed(2) });
+  }
 
   function notify(message) {
     setToast(message);
@@ -1580,17 +2302,22 @@ function MovieDetailPage({ navigate, theme = 'light', mobileMenu, setMobileMenu,
 
   return (
     <div className={`app stitch-page movie-detail-screen ${theme}`}>
-      <SiteHeader path="/movies" navigate={navigate} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
+      <SiteHeader path="/movies" navigate={navigate} city={city} onOpenLocation={onOpenLocation} onOpenSearch={onOpenSearch} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
       <main className="stitch-main">
         <section className="stitch-shell">
           <div className="movie-detail-hero">
             {backdrop && <div className="movie-detail-backdrop" style={{ backgroundImage: `url(${backdrop})` }} aria-hidden="true" />}
             <div className="movie-detail-hero-grid">
-              <div className="movie-detail-poster-wrap">
+              <div
+                className="movie-detail-poster-wrap detail-poster-tilt"
+                style={{ transform: `perspective(700px) rotateX(${posterTilt.rx}deg) rotateY(${posterTilt.ry}deg)` }}
+                onMouseMove={handlePosterMove}
+                onMouseLeave={() => setPosterTilt({ rx: 0, ry: 0 })}
+              >
                 {poster ? (
-                  <img className="movie-detail-poster" src={poster} alt={`${movie?.title ?? 'Movie'} poster`} width="300" height="450" loading="eager" />
+                  <img className="movie-detail-poster" src={poster} alt={`Poster for ${movie?.title ?? 'movie'}`} width="300" height="450" loading="eager" />
                 ) : (
-                  <div className="movie-detail-poster-fallback"><Film size={40} /></div>
+                  <div className="poster-typographic-fallback"><span>Kerala cinema</span><strong>{movie?.title ?? 'Film'}</strong></div>
                 )}
               </div>
               <div className="movie-detail-summary">
@@ -1633,19 +2360,30 @@ function MovieDetailPage({ navigate, theme = 'light', mobileMenu, setMobileMenu,
                   {theatres.length > 0 && (
                     <a className="movie-detail-primary-btn" href="#running-theatres">
                       <CalendarDays size={16} />
-                      <span>{theatres.length} {theatres.length === 1 ? 'theatre' : 'theatres'} running</span>
+                      <span>See showtimes ({theatres.length})</span>
                     </a>
                   )}
                   {details?.trailerUrl && (
-                    <a className="movie-detail-secondary-btn" href={details.trailerUrl} target="_blank" rel="noopener noreferrer">
-                      <span>Watch trailer</span>
-                      <ArrowRight size={15} />
-                    </a>
+                    <button type="button" className="movie-detail-secondary-btn" onClick={() => setTrailerOpen((v) => !v)} aria-expanded={trailerOpen}>
+                      <Play size={15} />
+                      <span>{trailerOpen ? 'Hide trailer' : 'Trailer'}</span>
+                    </button>
                   )}
                   <a className="movie-detail-secondary-btn" href="/theatres" onClick={localLink(navigate, '/theatres')}>
                     <span>All Kerala theatres</span>
                   </a>
                 </div>
+                {trailerOpen && details?.trailerUrl && (
+                  <div className="continue-banner" style={{ marginTop: 14 }}>
+                    <div className="continue-banner-copy">
+                      <Play size={15} />
+                      <span>Trailer link ready from film metadata source.</span>
+                    </div>
+                    <a className="primary-button" href={details.trailerUrl} target="_blank" rel="noopener noreferrer">
+                      Watch trailer <ArrowRight size={14} />
+                    </a>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -1812,17 +2550,18 @@ function MovieDetailPage({ navigate, theme = 'light', mobileMenu, setMobileMenu,
                         {[...showsByDate.entries()].map(([dateKey, shows]) => (
                           <div key={dateKey} className="movie-detail-date-group">
                             {selectedDate === 'all' && <div className="movie-detail-date-label">{formatDateChipLabel(dateKey)}</div>}
-                            <div className="movie-detail-showtime-grid">
+                            <div className="ticket-stub-grid">
                               {shows.map((show) => {
                                 const timeLabel = formatShowTime(show.startsAt);
-                                const priceLabel = show.priceFromPaise != null ? rupees(show.priceFromPaise) : null;
-                                const availClass = show.status === 'fast_filling' ? 'is-filling' : show.status === 'sold_out' ? 'is-sold' : '';
-                                const availabilityLabel = show.status === 'fast_filling' ? 'Filling fast' : show.status === 'sold_out' ? 'Sold out' : show.status === 'cancelled' ? 'Cancelled' : show.availableSeats != null ? `${show.availableSeats} seats shown` : 'Availability not provided';
                                 return (
-                                  <button
+                                  <ShowtimeTile
                                     key={show.id}
-                                    type="button"
-                                    className={`movie-detail-showtime-btn ${availClass}`}
+                                    time={timeLabel}
+                                    format={show.format}
+                                    language={show.language}
+                                    priceFromPaise={show.priceFromPaise}
+                                    status={show.status}
+                                    selected={Boolean(selectedShow?.show?.id === show.id)}
                                     onClick={() => setSelectedShow({
                                       theatre: { ...theatre, area: theatre.address },
                                       show: {
@@ -1832,10 +2571,7 @@ function MovieDetailPage({ navigate, theme = 'light', mobileMenu, setMobileMenu,
                                         availability: mapStatusToAvailability(show.status),
                                       },
                                     })}
-                                  >
-                                    <strong>{timeLabel}</strong>
-                                    <span>{[show.format, show.language, priceLabel, availabilityLabel].filter(Boolean).join(' · ')}</span>
-                                  </button>
+                                  />
                                 );
                               })}
                             </div>
@@ -1850,7 +2586,15 @@ function MovieDetailPage({ navigate, theme = 'light', mobileMenu, setMobileMenu,
           </section>
         )}
       </main>
-      {selectedShow && <ShowDrawer selected={selectedShow} onClose={() => setSelectedShow(null)} onNotify={notify} />}
+      {theatres.length > 0 && (
+        <div className="mobile-sticky-cta">
+          <a className="primary-button" href="#running-theatres">
+            <Ticket size={16} />
+            <span>See showtimes ({theatres.length} theatres)</span>
+          </a>
+        </div>
+      )}
+      {selectedShow && <ShowDrawer selected={selectedShow} activeMovie={movie} onClose={() => setSelectedShow(null)} onNotify={notify} />}
       {toast && <div className="toast" role="status">{toast}</div>}
       <SiteFooter navigate={navigate} />
     </div>
@@ -1861,7 +2605,7 @@ function theatreInitials(name) {
   return (name ?? 'SC').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? '').join('');
 }
 
-function TheatresPage({ navigate, theme = 'light', city = 'Ernakulam', onCityChange, onCompareTheatre, mobileMenu, setMobileMenu }) {
+function TheatresPage({ navigate, theme = 'light', city = 'Ernakulam', onCityChange, onOpenLocation, onOpenSearch, onCompareTheatre, mobileMenu, setMobileMenu }) {
   const [selectedCity, setSelectedCity] = useState(city === 'Kochi' ? 'Ernakulam' : city);
   const [searchTerm, setSearchTerm] = useState('');
   const [viewMode, setViewMode] = useState('list');
@@ -1896,7 +2640,7 @@ function TheatresPage({ navigate, theme = 'light', city = 'Ernakulam', onCityCha
 
   return (
     <div className={`app stitch-page theatres-screen ${theme}`}>
-      <SiteHeader path="/theatres" navigate={navigate} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
+      <SiteHeader path="/theatres" navigate={navigate} city={selectedCity} onOpenLocation={onOpenLocation} onOpenSearch={onOpenSearch} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
       <main className="stitch-main">
         <section className="stitch-shell">
           <div className="stitch-hero theatres-hero"><div className="stitch-hero-content theatres-hero-content">
@@ -1987,12 +2731,13 @@ function TheatresPage({ navigate, theme = 'light', city = 'Ernakulam', onCityCha
   );
 }
 
-function TheatreDetailPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, theatreSlug }) {
+function TheatreDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 'light', mobileMenu, setMobileMenu, theatreSlug }) {
   const [theatre, setTheatre] = useState(null);
+  const [selectedFormat, setSelectedFormat] = useState('All');
   const [status, setStatus] = useState('loading');
   useEffect(() => {
     let active = true;
-    Promise.all(PUBLIC_CITIES.map((city) => getTheatres(city.district).catch(() => ({ data: [] }))))
+    Promise.all(PUBLIC_CITIES.map((cityItem) => getTheatres(cityItem.district).catch(() => ({ data: [] }))))
       .then((responses) => {
         const found = responses.flatMap((response) => response.data ?? []).find((item) => item.slug === theatreSlug && item.source !== 'demo' && item.dataQuality !== 'demo');
         if (active) { setTheatre(found ?? null); setStatus(found ? 'ready' : 'missing'); }
@@ -2001,22 +2746,71 @@ function TheatreDetailPage({ navigate, theme = 'light', mobileMenu, setMobileMen
   }, [theatreSlug]);
   useEffect(() => { updateSeoMetadata(`/theatres/${theatreSlug}`, theatre); }, [theatreSlug, theatre]);
   if (status === 'missing') return <NotFoundPage navigate={navigate} />;
+
+  const formats = [...new Set([...(theatre?.formats ?? []), ...(theatre?.soundSystems ?? [])])];
+  const visibleShows = (theatre?.shows ?? []).filter(
+    (s) => selectedFormat === 'All' || s.format === selectedFormat || s.soundSystem === selectedFormat,
+  );
+  const matchedImg = theatre?.imageUrl
+    ? { src: theatre.imageUrl, isLogo: theatre.imageUrl.endsWith('.svg') || theatre.imageUrl.includes('-logo.') }
+    : resolveRealTheatreImage(theatre?.name);
+
   return (
     <div className={`app stitch-page theatre-detail-screen ${theme}`}>
-      <SiteHeader path="/theatres" navigate={navigate} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
+      <SiteHeader path="/theatres" navigate={navigate} city={city} onOpenLocation={onOpenLocation} onOpenSearch={onOpenSearch} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
       <main className="stitch-main">
         <section className="stitch-shell"><div className="stitch-hero theatres-hero"><div className="stitch-hero-content">
-          <span className="stitch-kicker">Kerala cinema directory</span>
+          <span className="editorial-kicker">Venue details</span>
           <h1>{theatre?.name ?? 'Loading cinema details…'}</h1>
           {theatre?.address && <p>{theatre.address}</p>}
+          {theatre && (
+            <div className="movie-detail-actions" style={{ marginTop: 18 }}>
+              <a className="primary-button" href={googleMapsUrl(theatre)} target="_blank" rel="noreferrer">
+                <MapPin size={15} /> Open in Google Maps
+              </a>
+              <a className="secondary-button" href="/theatres" onClick={localLink(navigate, '/theatres')}>All theatres</a>
+            </div>
+          )}
         </div></div></section>
         {theatre && <section className="stitch-section">
-          <h2>Venue information</h2>
-          <p>{theatre.address || 'Address not provided'}</p>
-          {theatre.formats?.length > 0 && <p>Picture formats: {theatre.formats.join(', ')}</p>}
-          {theatre.soundSystems?.length > 0 && <p>Sound systems: {theatre.soundSystems.join(', ')}</p>}
-          <p>Source: {theatre.source}{theatre.lastUpdatedAt ? ` · Updated ${theatre.lastUpdatedAt}` : ''}.</p>
-          <p>Schedules and ticket information appear when supplied by a source. Confirm the current details with the cinema.</p>
+          <div className="movie-detail-panel" style={{ marginBottom: 22 }}>
+            {matchedImg && (
+              <div className="stitch-venue-art" style={{ maxWidth: 420, borderRadius: 12, marginBottom: 16 }}>
+                <img className={matchedImg.isLogo ? 'venue-logo' : ''} src={matchedImg.src} alt={`${theatre.name} cinema`} width="420" height="236" />
+              </div>
+            )}
+            <h2>Venue information</h2>
+            <p>{theatre.address || 'Address not provided'}</p>
+            {theatre.formats?.length > 0 && <p>Picture formats: {theatre.formats.join(', ')}</p>}
+            {theatre.soundSystems?.length > 0 && <p>Sound systems: {theatre.soundSystems.join(', ')}</p>}
+            <p className="directory-note">Source: {theatre.source}{theatre.lastUpdatedAt ? ` · Updated ${minutesAgo(theatre.lastUpdatedAt)}` : ''}. Confirm schedules and pricing directly with the cinema.</p>
+          </div>
+
+          {formats.length > 0 && (
+            <div className="stitch-filter-row" role="group" aria-label="Filter shows by format">
+              <button type="button" className={selectedFormat === 'All' ? 'active' : ''} aria-pressed={selectedFormat === 'All'} onClick={() => setSelectedFormat('All')}>All formats</button>
+              {formats.map((fmt) => (
+                <button key={fmt} type="button" className={selectedFormat === fmt ? 'active' : ''} aria-pressed={selectedFormat === fmt} onClick={() => setSelectedFormat(fmt)}>{fmt}</button>
+              ))}
+            </div>
+          )}
+
+          {visibleShows.length > 0 && (
+            <div className="ticket-stub-grid" style={{ marginTop: 16 }}>
+              {visibleShows.slice(0, 24).map((show) => (
+                <ShowtimeTile
+                  key={show.id}
+                  time={formatShowTime(show.startsAt)}
+                  format={show.format}
+                  language={show.language}
+                  priceFromPaise={show.priceFromPaise}
+                  status={show.status}
+                  href={`/shows/${encodeURIComponent(show.id)}`}
+                  onNavigate={navigate}
+                />
+              ))}
+            </div>
+          )}
         </section>}
       </main>
       <SiteFooter navigate={navigate} />
@@ -2024,7 +2818,7 @@ function TheatreDetailPage({ navigate, theme = 'light', mobileMenu, setMobileMen
   );
 }
 
-function CityMoviesPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, citySlug }) {
+function CityMoviesPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 'light', mobileMenu, setMobileMenu, citySlug }) {
   const [items, setItems] = useState([]);
   const [status, setStatus] = useState('loading');
   const [cityName, setCityName] = useState(citySlug);
@@ -2041,7 +2835,7 @@ function CityMoviesPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, 
   const displayName = cityName.charAt(0).toUpperCase() + cityName.slice(1);
   return (
     <div className={`app stitch-page city-movies-screen ${theme}`}>
-      <SiteHeader path="/cities" navigate={navigate} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
+      <SiteHeader path="/cities" navigate={navigate} city={city} onOpenLocation={onOpenLocation} onOpenSearch={onOpenSearch} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
       <main className="stitch-main">
         <section className="stitch-shell"><div className="stitch-hero city-movies-hero"><div className="stitch-hero-content">
           <span className="stitch-kicker">Kerala cinema directory · {displayName}</span>
@@ -2073,7 +2867,7 @@ function formatTimeHM(iso) {
   } catch { return iso; }
 }
 
-function CityMovieTheatresPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, citySlug, movieSlug }) {
+function CityMovieTheatresPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 'light', mobileMenu, setMobileMenu, citySlug, movieSlug }) {
   const [items, setItems] = useState([]);
   const [status, setStatus] = useState('loading');
   const [date, setDate] = useState(new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()));
@@ -2101,7 +2895,7 @@ function CityMovieTheatresPage({ navigate, theme = 'light', mobileMenu, setMobil
   const cityDisplay = citySlug.charAt(0).toUpperCase() + citySlug.slice(1).replace(/-/g, ' ');
   return (
     <div className={`app stitch-page city-showtimes-screen ${theme}`}>
-      <SiteHeader path="/cities" navigate={navigate} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
+      <SiteHeader path="/cities" navigate={navigate} city={city} onOpenLocation={onOpenLocation} onOpenSearch={onOpenSearch} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
       <main className="stitch-main">
         <section className="stitch-shell"><div className="stitch-hero city-showtimes-hero"><div className="stitch-hero-content">
           <span className="stitch-kicker">{cityDisplay} · Kerala showtimes</span>
@@ -2131,19 +2925,21 @@ function CityMovieTheatresPage({ navigate, theme = 'light', mobileMenu, setMobil
                   </div>
                   <div className="shows">
                     <div className="show-header"><Freshness theatre={{ updated: theatre.lastUpdatedAt, source: theatre.source }} /></div>
-                    <div className="show-chips">
+                    <div className="ticket-stub-grid">
                       {(theatre.shows ?? []).filter((s) => s.status !== 'cancelled').map((show) => {
                         const minPrice = show.prices?.length ? Math.min(...show.prices.map((p) => p.price)) : (show.priceFromPaise != null ? show.priceFromPaise / 100 : null);
                         const href = `/shows/${encodeURIComponent(show.id)}`;
-                        const content = <>
-                          <b>{formatTimeHM(show.startsAt)}</b>
-                          {show.screen && <span> · {show.screen}</span>}
-                          <strong>{minPrice != null ? `₹${minPrice}` : '—'}</strong>
-                          <Availability value={show.status === 'selling' ? 'Plenty' : show.status === 'fast_filling' ? 'Filling fast' : 'Almost full'} />
-                        </>;
-                        return theatre.source !== 'demo' && show.source !== 'demo'
-                          ? <a className="show-chip" key={show.id} href={href} onClick={localLink(navigate, href)}>{content}</a>
-                          : <button className="show-chip" key={show.id} onClick={() => navigate(href)}>{content}</button>;
+                        return (
+                          <ShowtimeTile
+                            key={show.id}
+                            time={formatTimeHM(show.startsAt)}
+                            format={show.screen || 'Screen'}
+                            price={minPrice}
+                            status={show.status}
+                            href={href}
+                            onNavigate={navigate}
+                          />
+                        );
                       })}
                     </div>
                   </div>
@@ -2163,7 +2959,7 @@ function CityMovieTheatresPage({ navigate, theme = 'light', mobileMenu, setMobil
   );
 }
 
-function ShowDetailPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, showId }) {
+function ShowDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 'light', mobileMenu, setMobileMenu, showId }) {
   const [item, setItem] = useState(null);
   const [status, setStatus] = useState('loading');
   const data = item?.data ?? item;
@@ -2180,22 +2976,22 @@ function ShowDetailPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, 
   }, [showId]);
   if (status === 'loading') return (
     <div className={`app stitch-page show-detail-screen ${theme}`}>
-      <SiteHeader path="/shows" navigate={navigate} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
-      <main className="stitch-main"><section className="stitch-shell"><div className="stitch-hero show-detail-hero"><div className="stitch-hero-content"><span className="stitch-kicker">ShowScout / show details</span><h1>Loading show details…</h1></div></div></section></main>
+      <SiteHeader path="/shows" navigate={navigate} city={city} onOpenLocation={onOpenLocation} onOpenSearch={onOpenSearch} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
+      <main className="stitch-main"><section className="stitch-shell"><div className="stitch-hero show-detail-hero"><div className="stitch-hero-content"><span className="editorial-kicker">Show details</span><h1>Loading show details…</h1></div></div></section></main>
       <SiteFooter navigate={navigate} />
     </div>
   );
   if (status === 'error' || !item) return (
     <div className={`app stitch-page show-detail-screen ${theme}`}>
-      <SiteHeader path="/shows" navigate={navigate} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
-      <main className="stitch-main"><section className="stitch-shell"><div className="stitch-hero show-detail-hero"><div className="stitch-hero-content"><span className="stitch-kicker">ShowScout / show details</span><h1>Show not found.</h1><p>The showtime you requested is not available.</p><button className="primary-button" onClick={() => navigate('/theatres')}>Browse theatres <ArrowRight size={15} /></button></div></div></section></main>
+      <SiteHeader path="/shows" navigate={navigate} city={city} onOpenLocation={onOpenLocation} onOpenSearch={onOpenSearch} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
+      <main className="stitch-main"><section className="stitch-shell"><div className="stitch-hero show-detail-hero"><div className="stitch-hero-content"><span className="editorial-kicker">Show details</span><h1>Show not found.</h1><p>The showtime you requested is not available.</p><button className="primary-button" onClick={() => navigate('/theatres')}>Browse theatres <ArrowRight size={15} /></button></div></div></section></main>
       <SiteFooter navigate={navigate} />
     </div>
   );
   const bestPrice = data.prices?.length ? Math.min(...data.prices.map((p) => p.price ?? p.total)) : null;
   return (
     <div className={`app stitch-page show-detail-screen ${theme}`}>
-      <SiteHeader path="/shows" navigate={navigate} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
+      <SiteHeader path="/shows" navigate={navigate} city={city} onOpenLocation={onOpenLocation} onOpenSearch={onOpenSearch} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
       <main className="stitch-main">
         <section className="stitch-shell"><div className="stitch-hero show-detail-hero"><div className="stitch-hero-content">
           <span className="stitch-kicker">{data.theatre?.name ?? 'Theatre'} · {data.screen ?? 'Screen 1'}</span>

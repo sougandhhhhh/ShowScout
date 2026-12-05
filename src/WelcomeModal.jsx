@@ -2,35 +2,27 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, Compass, MapPin, Moon, Search, Sun, X } from 'lucide-react';
 import { Logo } from './Logo.jsx';
 import { DISTRICT_ICONS } from './districtIcons.js';
+import { DISTRICT_SEARCH_HINTS } from './regions.js';
 import { setThemeMode, useTheme } from './theme.js';
 
 const CITY_ACCENT = {
-  Alappuzha: 'var(--teal)',
+  Alappuzha: 'var(--brand)',
   Ernakulam: 'var(--accent)',
-  Idukki: 'var(--teal)',
+  Idukki: 'var(--brand)',
   Kannur: 'var(--accent)',
-  Kasaragod: 'var(--teal)',
+  Kasaragod: 'var(--brand)',
   Kollam: 'var(--accent)',
-  Kottayam: 'var(--teal)',
+  Kottayam: 'var(--brand)',
   Kozhikode: 'var(--accent)',
-  Malappuram: 'var(--teal)',
+  Malappuram: 'var(--brand)',
   Palakkad: 'var(--accent)',
-  Pathanamthitta: 'var(--teal)',
+  Pathanamthitta: 'var(--brand)',
   Thiruvananthapuram: 'var(--accent)',
-  Thrissur: 'var(--teal)',
+  Thrissur: 'var(--brand)',
   Wayanad: 'var(--accent)',
 };
 
-const CITY_ALIASES = {
-  Ernakulam: 'kochi cochin',
-  Kozhikode: 'calicut',
-  Thiruvananthapuram: 'trivandrum',
-  Alappuzha: 'alleppey',
-  Kannur: 'cannanore',
-  Palakkad: 'palghat',
-  Kollam: 'quilon',
-  Kottayam: 'kottyam',
-};
+const CITY_ALIASES = DISTRICT_SEARCH_HINTS;
 
 const accentFor = (district) => CITY_ACCENT[district] ?? 'var(--accent)';
 

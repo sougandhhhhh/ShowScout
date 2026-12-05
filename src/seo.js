@@ -53,6 +53,19 @@ export const SEO_ROUTES = {
     heading: 'Find cinema theatres in Kerala',
     intro: 'Explore theatre locations and compare the screen formats and showtime information available for each cinema.',
   },
+  '/showtimes': {
+    title: 'Compare Kerala Movie Showtimes & Ticket Prices | ShowScout',
+    description: 'Compare movie showtimes, ticket prices, projection formats and theatre locations across Kerala districts on ShowScout.',
+    heading: 'Compare showtimes across Kerala',
+    intro: 'Filter showtimes by district, movie, date, format and time of day.',
+  },
+  '/search': {
+    title: 'Search Movies, Theatres & Formats in Kerala | ShowScout',
+    description: 'Search movies, theatres, screen formats and districts across Kerala on ShowScout.',
+    heading: 'Search ShowScout',
+    intro: 'Find films, cinema venues, screen formats and district listings across Kerala.',
+    robots: 'noindex,follow',
+  },
   '/formats': {
     title: 'Kerala Cinema Formats: IMAX, 4DX & Laser | ShowScout',
     description: 'Learn about picture and sound formats listed by Kerala cinemas, including IMAX, 4DX, Dolby Atmos and 4K laser projection.',
