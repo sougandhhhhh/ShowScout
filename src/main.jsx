@@ -416,10 +416,10 @@ function App() {
     if (['/about', '/privacy', '/terms', '/data-transparency'].includes(path)) return <SimplePage path={path} navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />;
     return null;
   }
-  function notify(message) {
+  function notify(message, durationMs = 1500) {
     setToast(message);
     window.clearTimeout(window.__showScoutToast);
-    window.__showScoutToast = window.setTimeout(() => setToast(''), 2600);
+    window.__showScoutToast = window.setTimeout(() => setToast(''), durationMs);
   }
   function toggleLike(id) {
     setLiked((current) => {
