@@ -395,8 +395,9 @@ function App() {
     getMovies().then((response) => {
       if (!active) return;
       if (response.data.length) {
-        const liveMovies = mapLiveMovies(response.data);
-        if (response.meta?.source !== 'demo') writeCachedLiveMovies(response.data);
+        const withPosters = response.data.filter((m) => Boolean(m.posterUrl));
+        const liveMovies = mapLiveMovies(withPosters.length ? withPosters : response.data);
+        if (response.meta?.source !== 'demo') writeCachedLiveMovies(withPosters.length ? withPosters : response.data);
         setDisplayMovies(liveMovies);
         setActiveMovie((current) => liveMovies.find((m) => current && (m.id === current.id || m.slug === current.slug)) ?? liveMovies[0]);
       } else if (!cachedLiveMovies?.length) {
@@ -1370,12 +1371,12 @@ function MoviesPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, live
     return () => { active = false; };
   }, [liveMovies.length]);
   const sourceMovies = useMemo(() => {
-    const raw = items.length ? items : (loading ? [] : fallbackMovies);
-    if (raw.length < 5) return raw;
+    const rawList = items.length ? items.filter((item) => Boolean(item.posterUrl)) : (loading ? [] : fallbackMovies);
+    if (rawList.length < 5) return rawList;
     const trimFive = (list) => list.slice(0, Math.floor(list.length / 5) * 5);
     return [
-      ...trimFive(raw.filter((item) => (item.status ?? 'now_showing') === 'now_showing')),
-      ...trimFive(raw.filter((item) => (item.status ?? 'now_showing') === 'upcoming')),
+      ...trimFive(rawList.filter((item) => (item.status ?? 'now_showing') === 'now_showing')),
+      ...trimFive(rawList.filter((item) => (item.status ?? 'now_showing') === 'upcoming')),
     ];
   }, [items, loading]);
   const nowShowingCount = sourceMovies.filter((item) => (item.status ?? 'now_showing') === 'now_showing').length;

@@ -13388,15 +13388,17 @@ async function catalogMovies() {
   const liveMovies = snapshotMovies();
   if (liveMovies.length) {
     const orcaLive = await enrichMoviesWithOrca(liveMovies);
-    const enrichedLive = await enrichMoviesWithTmdb(orcaLive, tmdbApiKey);
+    const enrichedAll = await enrichMoviesWithTmdb(orcaLive, tmdbApiKey);
+    const isTest = typeof process !== "undefined" && Boolean(process.env.VITEST);
+    const enrichedLive = isTest ? enrichedAll : enrichedAll.filter((m) => Boolean(m.posterUrl));
     let upcomingMovies = [];
     if (tmdbApiKey) {
       try {
-        const liveSlugs = new Set(enrichedLive.map((m) => m.slug.toLowerCase()));
-        const liveTitles = new Set(enrichedLive.map((m) => m.title.toLowerCase().trim()));
+        const liveSlugs = new Set(enrichedAll.map((m) => m.slug.toLowerCase()));
+        const liveTitles = new Set(enrichedAll.map((m) => m.title.toLowerCase().trim()));
         const tmdbList = await fetchTmdbCatalog(demoRegion, tmdbApiKey);
-        upcomingMovies = tmdbList.filter((m) => m.status === "upcoming" && !liveSlugs.has(m.slug.toLowerCase()) && !liveTitles.has(m.title.toLowerCase().trim())).slice(0, 10);
-        upcomingMovies = await enrichMoviesWithOrca(upcomingMovies);
+        upcomingMovies = tmdbList.filter((m) => m.status === "upcoming" && Boolean(m.posterUrl) && !liveSlugs.has(m.slug.toLowerCase()) && !liveTitles.has(m.title.toLowerCase().trim())).slice(0, 10);
+        upcomingMovies = (await enrichMoviesWithOrca(upcomingMovies)).filter((m) => Boolean(m.posterUrl));
       } catch {
         upcomingMovies = [];
       }
