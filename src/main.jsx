@@ -27,7 +27,7 @@ function localLink(navigate, url) {
 }
 
 function SiteFooter({ navigate }) {
-  const links = [['/movies', 'Movies'], ['/theatres', 'Theatres'], ['/formats', 'Formats'], ['/about', 'About'], ['/data-transparency', 'Data sources'], ['/terms', 'Terms'], ['/privacy', 'Privacy']];
+  const links = [['/about', 'About'], ['/terms', 'Terms'], ['/privacy', 'Privacy']];
   return (
     <footer>
       <Logo /><span>Kerala's showtimes, in one place.</span>
