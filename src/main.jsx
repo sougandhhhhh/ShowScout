@@ -318,7 +318,6 @@ function App() {
   const [availableOnly, setAvailableOnly] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
-  const [city, setCity] = useState('Ernakulam');
   const [city, setCity] = useState(() => {
     try {
       const saved = localStorage.getItem('showscout-city');
