@@ -12222,6 +12222,7 @@ function snapshotTheatresForMovie(movieSlugOrId) {
   if (!hasDistrictSnapshot()) return { dates: [], theatres: [] };
   const movie = snapshot.movies.find((entry) => entry.slug === movieSlugOrId || entry.id === movieSlugOrId);
   if (!movie) return { dates: [], theatres: [] };
+  const districtBySlug = new Map(snapshot.cities.map((city) => [city.slug, city.district]));
   const dateSet = /* @__PURE__ */ new Set();
   const theatres = snapshot.theatres.map((theatre) => {
     const shows = theatre.shows.filter((show) => show.movieId === movie.id).sort((left, right) => left.startsAt.localeCompare(right.startsAt));
@@ -12229,7 +12230,8 @@ function snapshotTheatresForMovie(movieSlugOrId) {
     for (const show of shows) {
       if (show.startsAt) dateSet.add(show.startsAt.slice(0, 10));
     }
-    return toTheatre(theatre, shows);
+    const district = districtBySlug.get(theatre.districtSlug) ?? (theatre.districtSlug ? theatre.districtSlug.charAt(0).toUpperCase() + theatre.districtSlug.slice(1) : "Kerala");
+    return { ...toTheatre(theatre, shows), district };
   }).filter((theatre) => Boolean(theatre)).sort((left, right) => left.district.localeCompare(right.district) || left.name.localeCompare(right.name));
   return {
     dates: [...dateSet].sort(),
@@ -13529,8 +13531,8 @@ app.get("/movies/:slug", async (c) => {
   if (!movie) return jsonError(c, "NOT_FOUND", "Movie not found", 404);
   const year = movie.releaseDate ? Number.parseInt(String(movie.releaseDate).slice(0, 4), 10) : null;
   const [details, screening] = await Promise.all([
-    fetchOrcaMovieDetails(movie.title, Number.isFinite(year) ? year : null),
-    Promise.resolve(snapshotTheatresForMovie(movie.slug || movie.id))
+    fetchOrcaMovieDetails(movie.title, Number.isFinite(year) ? year : null).catch(() => null),
+    Promise.resolve().then(() => snapshotTheatresForMovie(movie.slug || movie.id)).catch(() => ({ dates: [], theatres: [] }))
   ]);
   return c.json({
     data: movie,

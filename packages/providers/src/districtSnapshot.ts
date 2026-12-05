@@ -252,11 +252,15 @@ export function snapshotTheatreBySlug(slug: string): Theatre | null {
 }
 
 /** All theatres across Kerala showing one movie, with all scheduled dates and shows. */
-export function snapshotTheatresForMovie(movieSlugOrId: string): { dates: string[]; theatres: Theatre[] } {
+export function snapshotTheatresForMovie(movieSlugOrId: string): {
+  dates: string[];
+  theatres: Array<Theatre & { district: string }>;
+} {
   if (!hasDistrictSnapshot()) return { dates: [], theatres: [] };
   const movie = snapshot.movies.find((entry) => entry.slug === movieSlugOrId || entry.id === movieSlugOrId);
   if (!movie) return { dates: [], theatres: [] };
 
+  const districtBySlug = new Map(snapshot.cities.map((city) => [city.slug, city.district]));
   const dateSet = new Set<string>();
   const theatres = snapshot.theatres
     .map((theatre) => {
@@ -267,9 +271,12 @@ export function snapshotTheatresForMovie(movieSlugOrId: string): { dates: string
       for (const show of shows) {
         if (show.startsAt) dateSet.add(show.startsAt.slice(0, 10));
       }
-      return toTheatre(theatre, shows);
+      const district =
+        districtBySlug.get(theatre.districtSlug) ??
+        (theatre.districtSlug ? theatre.districtSlug.charAt(0).toUpperCase() + theatre.districtSlug.slice(1) : 'Kerala');
+      return { ...toTheatre(theatre, shows), district };
     })
-    .filter((theatre): theatre is Theatre => Boolean(theatre))
+    .filter((theatre): theatre is Theatre & { district: string } => Boolean(theatre))
     .sort((left, right) => left.district.localeCompare(right.district) || left.name.localeCompare(right.name));
 
   return {

@@ -462,7 +462,7 @@ function App() {
     const showMatch = path.match(/^\/shows\/([^/]+)$/);
     if (showMatch) return <ShowDetailPage navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} showId={showMatch[1]} />;
     const movieMatch = path.match(/^\/movies\/([^/]+)$/);
-    if (movieMatch) return <MovieDetailPage navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} movieSlug={movieMatch[1]} />;
+    if (movieMatch) return <MovieDetailPage navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} movieSlug={decodeURIComponent(movieMatch[1])} liveMovies={displayMovies} />;
     const formatMatch = path.match(/^\/formats\/([^/]+)$/);
     if (formatMatch) return <FormatDetailPage navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} formatSlug={formatMatch[1]} />;
     if (path === '/movies') return <MoviesPage navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} liveMovies={displayMovies} moviesLoading={moviesLoading} onSelectMovie={(movie) => { setActiveMovie(movie); navigate('/'); notify(`${movie.title} selected`); }} />;
@@ -1487,8 +1487,8 @@ function formatDateChipLabel(isoDate) {
   return `${weekday} · ${formatDateDDMMYY(isoDate)}`;
 }
 
-function MovieDetailPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, movieSlug }) {
-  const [movie, setMovie] = useState(null);
+function MovieDetailPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, movieSlug, liveMovies = [] }) {
+  const [movie, setMovie] = useState(() => liveMovies.find((item) => item.slug === movieSlug || item.id === movieSlug) ?? null);
   const [details, setDetails] = useState(null);
   const [dates, setDates] = useState([]);
   const [theatres, setTheatres] = useState([]);
@@ -1507,24 +1507,26 @@ function MovieDetailPage({ navigate, theme = 'light', mobileMenu, setMobileMenu,
 
   useEffect(() => {
     let active = true;
-    setStatus('loading');
+    const preloaded = liveMovies.find((item) => item.slug === movieSlug || item.id === movieSlug) ?? null;
+    if (preloaded) setMovie(preloaded);
+    setStatus(preloaded ? 'ready' : 'loading');
     setSelectedDistrict('All');
     getMovieDetail(movieSlug)
       .then((response) => {
         if (!active) return;
-        setMovie(response.data ?? null);
+        setMovie(response.data ?? preloaded ?? null);
         setDetails(response.details ?? null);
         const nextDates = response.dates ?? [];
         setDates(nextDates);
         setSelectedDate(nextDates[0] ?? 'all');
         setTheatres(response.theatres ?? []);
-        setStatus(response.data ? 'ready' : 'missing');
+        setStatus(response.data || preloaded ? 'ready' : 'missing');
       })
       .catch(() => {
         getMovies()
           .then((fallback) => {
             if (!active) return;
-            const found = fallback.data.find((item) => item.slug === movieSlug || item.id === movieSlug) ?? null;
+            const found = fallback.data.find((item) => item.slug === movieSlug || item.id === movieSlug) ?? preloaded ?? null;
             setMovie(found);
             setDetails(null);
             setDates([]);
@@ -1532,7 +1534,7 @@ function MovieDetailPage({ navigate, theme = 'light', mobileMenu, setMobileMenu,
             setStatus(found ? 'ready' : 'missing');
           })
           .catch(() => {
-            if (active) setStatus('missing');
+            if (active) setStatus(preloaded ? 'ready' : 'missing');
           });
       });
     return () => { active = false; };

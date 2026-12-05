@@ -144,8 +144,8 @@ app.get('/movies/:slug', async (c) => {
   if (!movie) return jsonError(c, 'NOT_FOUND', 'Movie not found', 404);
   const year = movie.releaseDate ? Number.parseInt(String(movie.releaseDate).slice(0, 4), 10) : null;
   const [details, screening] = await Promise.all([
-    fetchOrcaMovieDetails(movie.title, Number.isFinite(year) ? year : null),
-    Promise.resolve(snapshotTheatresForMovie(movie.slug || movie.id)),
+    fetchOrcaMovieDetails(movie.title, Number.isFinite(year) ? year : null).catch(() => null),
+    Promise.resolve().then(() => snapshotTheatresForMovie(movie.slug || movie.id)).catch(() => ({ dates: [], theatres: [] })),
   ]);
   return c.json({
     data: movie,

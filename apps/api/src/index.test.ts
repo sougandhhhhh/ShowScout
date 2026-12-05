@@ -21,6 +21,20 @@ describe('public API', () => {
     expect(login.status).toBe(200);
     expect(csv.status).toBe(403);
   });
+  it('returns movie detail with theatres and dates', async () => {
+    const listRes = await app.request('http://localhost/api/v1/movies');
+    expect(listRes.status).toBe(200);
+    const listBody = await listRes.json() as { data: Array<{ slug: string }> };
+    const firstSlug = listBody.data[0]?.slug;
+    expect(firstSlug).toBeTruthy();
+
+    const detailRes = await app.request(`http://localhost/api/v1/movies/${encodeURIComponent(firstSlug)}`);
+    expect(detailRes.status).toBe(200);
+    const detailBody = await detailRes.json() as { data: { slug: string }; dates: string[]; theatres: Array<{ district: string }> };
+    expect(detailBody.data.slug).toBe(firstSlug);
+    expect(Array.isArray(detailBody.dates)).toBe(true);
+    expect(Array.isArray(detailBody.theatres)).toBe(true);
+  });
   it('returns validation and not-found errors', async () => {
     const invalid = await app.request('http://localhost/api/v1/compare?sort=invalid');
     const missing = await app.request('http://localhost/api/v1/compare?movie=missing-movie');
