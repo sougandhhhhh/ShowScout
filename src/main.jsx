@@ -1443,7 +1443,6 @@ function TheatresPage({ navigate, theme = 'light', city = 'Ernakulam', onCityCha
             <div className="stitch-kpi-strip">
               <div className="stitch-kpi"><strong>{visibleTheatres.length}</strong><span>Venues listed</span></div>
               <div className="stitch-kpi"><strong>14</strong><span>Districts</span></div>
-              <div className="stitch-kpi"><strong>{visibleTheatres.filter((venue) => venue.verified).length}</strong><span>Verified venues</span></div>
             </div>
           </div></div>
         </section>
