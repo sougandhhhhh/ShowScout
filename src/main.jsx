@@ -53,9 +53,14 @@ function resolveDistrictQuery(value) {
   return DISTRICT_ALIASES[clean] ?? districts.find((d) => d.toLowerCase() === clean) ?? null;
 }
 
-const DARK_INK_LOGOS = ['cinepolis-logo.svg', 'dolby-vision.svg', 'dolby-atmos.svg', 'dolby-digital.svg', 'dolby-surround.png', 'dts.svg', '4dx.svg', '2k-digital.svg'];
+const DARK_INK_LOGOS = ['cinepolis-logo.svg', 'dolby-vision.svg', 'dolby-atmos.svg', 'dolby-digital.svg', 'dolby-surround-7-1.svg', 'dts.svg', '4dx.svg', '2k-digital.svg'];
+// White or pale artwork that needs a dark plaque to stay legible on the light theme.
+const LIGHT_INK_LOGOS = ['auro-11-1.png'];
 function isDarkInkAsset(src) {
   return Boolean(src && DARK_INK_LOGOS.some((name) => src.includes(name)));
+}
+function isLightInkAsset(src) {
+  return Boolean(src && LIGHT_INK_LOGOS.some((name) => src.includes(name)));
 }
 const PICTURE_FORMATS = ['IMAX', 'Dolby Vision', 'EPIQ', '4DX', '4K RGB Laser', '3D', '2K Digital'];
 const SOUND_SYSTEMS = ['Dolby Atmos', 'DTS:X', 'Auro 11.1', 'Dolby 7.1', 'Dolby 5.1'];
@@ -1078,7 +1083,7 @@ function FormatsPage({ navigate, theme = 'light', mobileMenu, setMobileMenu }) {
     { key: 'dolby-atmos', kind: 'sound', name: 'Dolby Atmos', verified: true, imageUrl: '/formats/dolby-atmos.svg', bestFor: 'Object-based 3D surround · PVR, Cinepolis, Ariesplex, EVM' },
     { key: 'dts-x', kind: 'sound', name: 'DTS:X', verified: true, imageUrl: '/formats/dts-x.png', bestFor: 'Multi-dimensional object audio · Padma, Vanitha Screen 4' },
     { key: 'auro-11-1', kind: 'sound', name: 'Auro 11.1', verified: true, imageUrl: '/formats/auro-11-1.png', bestFor: 'Barco 3-tier height surround · SP Cinemas, Dhanya' },
-    { key: 'dolby-7-1', kind: 'sound', name: 'Dolby 7.1', verified: true, imageUrl: '/formats/dolby-surround.png', bestFor: '8-channel surround · standard modern & regional halls' },
+    { key: 'dolby-7-1', kind: 'sound', name: 'Dolby 7.1', verified: true, imageUrl: '/formats/dolby-surround-7-1.svg', bestFor: '8-channel surround · standard modern & regional halls' },
     { key: 'dolby-5-1', kind: 'sound', name: 'Dolby 5.1', verified: true, imageUrl: '/formats/dolby-digital.svg', bestFor: '6-channel digital surround · classic single screens' },
   ];
   const list = formats.length ? formats : fallback;
@@ -1089,7 +1094,7 @@ function FormatsPage({ navigate, theme = 'light', mobileMenu, setMobileMenu }) {
     return (
       <a className="stitch-format-card" key={fmt.key} id={fmt.key} href={`/formats/${encodeURIComponent(fmt.key)}`} onClick={localLink(navigate, `/formats/${encodeURIComponent(fmt.key)}`)}>
         <div className="stitch-format-logo" style={{ '--tile': palette[idx % 4] }}>
-          {fmt.imageUrl ? <img className={`${isDarkInkAsset(fmt.imageUrl) ? 'is-dark-ink' : ''}`} src={fmt.imageUrl} alt={`${fmt.name} format`} width="128" height="128" loading="lazy" /> : <Sparkles size={26} />}
+          {fmt.imageUrl ? <img className={[isDarkInkAsset(fmt.imageUrl) && 'is-dark-ink', isLightInkAsset(fmt.imageUrl) && 'is-light-ink'].filter(Boolean).join(' ')} src={fmt.imageUrl} alt={`${fmt.name} format`} width="128" height="128" loading="lazy" /> : <Sparkles size={26} />}
         </div>
         <h3>{fmt.name}</h3>
         <p>{fmt.bestFor}</p>

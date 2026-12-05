@@ -316,7 +316,10 @@ footer { max-width: 1360px; padding-inline: 72px; }
 .formats-overview p { margin: 0; color: var(--text-muted); font-size: 13px; }
 .formats-overview > span { border: 1px solid var(--border); border-radius: 999px; padding: 8px 12px; color: var(--text-subtle); font: 10px 'DM Mono', monospace; white-space: nowrap; }
 .sound-overview { border-top: 1px solid var(--divider); margin-top: 44px; padding-top: 36px; }
-.stitch-format-logo img.is-dark-ink { filter: invert(1); }
+/* Dark-ink artwork only needs flipping for the dark theme; in the light theme it is already legible. */
+:root[data-theme="dark"] .stitch-format-logo img.is-dark-ink { filter: brightness(0) invert(1); }
+/* Pale artwork (AURO) sits on a dark plaque so it reads in the light theme too. */
+.stitch-format-logo img.is-light-ink { box-sizing: content-box; max-height: 44px; padding: 11px 15px; border-radius: 10px; background: #101012; border: 1px solid rgba(255,255,255,.14); }
 .stitch-format-logo img { transition: transform .2s ease; }
 .stitch-format-card:hover .stitch-format-logo img { transform: translateY(-2px) scale(1.03); }
 .legal-hero .stitch-hero-content { padding-block: clamp(30px, 5vw, 60px); }

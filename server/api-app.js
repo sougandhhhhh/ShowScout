@@ -12955,11 +12955,13 @@ var app = new Hono3().basePath("/api/v1");
 app.route("/ingest", ingest_default);
 app.route("/catalog", catalog_default);
 var configuredOrigins = (typeof process !== "undefined" ? process.env.ALLOWED_ORIGINS : "")?.split(",").map((value) => value.trim()).filter(Boolean) ?? [];
-app.use("*", cors({ origin: (origin) => {
-  if (!origin) return "*";
-  if (configuredOrigins.length > 0) return configuredOrigins.includes(origin) ? origin : configuredOrigins[0];
-  return origin;
-} }));
+app.use("*", cors({
+  origin: (origin) => {
+    if (!origin) return "*";
+    if (configuredOrigins.length > 0) return configuredOrigins.includes(origin) ? origin : configuredOrigins[0];
+    return origin;
+  }
+}));
 app.use("*", bodyLimit({ maxSize: 2e6 }));
 app.use("*", async (c, next) => {
   await next();
@@ -13376,7 +13378,7 @@ app.get("/formats", (c) => c.json({
     { key: "dolby-atmos", kind: "sound", name: "Dolby Atmos", verified: true, imageUrl: "/formats/dolby-atmos.svg", bestFor: "Object-based 3D surround sound \xB7 PVR, Cinepolis, Ariesplex, EVM" },
     { key: "dts-x", kind: "sound", name: "DTS:X", verified: true, imageUrl: "/formats/dts-x.png", bestFor: "Multi-dimensional object audio \xB7 Padma, Vanitha Screen 4, Seema" },
     { key: "auro-11-1", kind: "sound", name: "Auro 11.1", verified: true, imageUrl: "/formats/auro-11-1.png", bestFor: "Barco 3-tier height surround \xB7 SP Cinemas, Dhanya, Ann Cinemas" },
-    { key: "dolby-7-1", kind: "sound", name: "Dolby 7.1", verified: true, imageUrl: "/formats/dolby-surround.png", bestFor: "8-channel directional surround \xB7 standard modern & regional halls" },
+    { key: "dolby-7-1", kind: "sound", name: "Dolby 7.1", verified: true, imageUrl: "/formats/dolby-surround-7-1.svg", bestFor: "8-channel directional surround \xB7 standard modern & regional halls" },
     { key: "dolby-5-1", kind: "sound", name: "Dolby 5.1", verified: true, imageUrl: "/formats/dolby-digital.svg", bestFor: "6-channel digital surround \xB7 classic single screens" }
   ]
 }));
