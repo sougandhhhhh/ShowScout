@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Thrissur">
+<path fill="#2CE6C5" d="M18 50h28V38H18z"/>
+<g fill="none" stroke="#474B54" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M10 54h44"/>
+<path d="M14 54v-4h36v4"/>
+<path d="M18 50V38a14 14 0 0 1 28 0v12"/>
+<path d="M16 38h32"/>
+<path d="M32 24v-6"/>
+<circle cx="32" cy="15" r="3"/>
+<path d="M28 50v-6a4 4 0 0 1 8 0v6"/>
+</g>
+</svg>

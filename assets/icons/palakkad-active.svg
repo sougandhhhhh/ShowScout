@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Palakkad">
+<path fill="#2CE6C5" d="M14 54V32h10v22zM40 54V32h10v22zM24 54V42h16v12z"/>
+<g fill="none" stroke="#474B54" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M8 54h48"/>
+<path d="M14 54V32h10v22"/>
+<path d="M40 54V32h10v22"/>
+<path d="M14 32l5-8 5 8M40 32l5-8 5 8"/>
+<path d="M24 54V42h16v12"/>
+<path d="M29 54v-5a3 3 0 0 1 6 0v5"/>
+<path d="M17 42h4M43 42h4"/>
+</g>
+</svg>

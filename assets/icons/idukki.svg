@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Idukki">
+<style>.fill{fill:transparent}</style>
+<path class="fill" d="M18 54h28V36H18z"/>
+<g fill="none" stroke="#474B54" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M8 54h48"/>
+<path d="M12 54V34a20 20 0 0 1 40 0v20"/>
+<path d="M18 54V36a14 14 0 0 1 28 0v18"/>
+<path d="M8 30l8-8 6 8M56 30l-8-8-6 8"/>
+<path d="M20 48h6M38 48h6"/>
+</g>
+</svg>

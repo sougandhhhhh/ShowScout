@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Wayanad">
+<path fill="#2CE6C5" d="M26 54h12V42H26z"/>
+<g fill="none" stroke="#474B54" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M8 54h48"/>
+<path d="M6 48l12-14 8 14M58 48L46 34l-8 14"/>
+<path d="M20 54V40a12 12 0 0 1 24 0v14"/>
+<path d="M26 54V42a6 6 0 0 1 12 0v12"/>
+<path d="M14 54v-6M50 54v-6"/>
+</g>
+</svg>
