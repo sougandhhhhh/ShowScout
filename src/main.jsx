@@ -143,7 +143,7 @@ function approxDistanceKm(lat1, lng1, lat2, lng2) {
 function adaptApiTheatre(theatre, index, region) {
   const accentList = [PALETTE.cyan, PALETTE.magenta, PALETTE.pink, PALETTE.plum];
   const distKm = region ? approxDistanceKm(region.lat, region.lng, theatre.lat, theatre.lng) : 2.5 + index * 0.9;
-  const mapLocationVerified = theatre.mapLocationVerified ?? true;
+  const mapLocationVerified = hasValidCoords(theatre);
   const shows = (theatre.shows ?? []).map((show) => ({
     id: show.id,
     time: formatShowTime(show.startsAt),
@@ -447,12 +447,15 @@ function App() {
 
   const knownPaths = ['/', '/movies', '/theatres', '/formats', '/about', '/privacy', '/terms', '/data-transparency', '/for-theatres', '/portal', '/alerts'];
   function navigate(url) {
-    window.history.pushState({}, '', url);
-    setPath(url);
+    const target = new URL(url, window.location.origin);
+    window.history.pushState({}, '', `${target.pathname}${target.search}${target.hash}`);
+    setPath(target.pathname);
     setMobileMenu(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (target.hash) window.requestAnimationFrame(() => document.getElementById(decodeURIComponent(target.hash.slice(1)))?.scrollIntoView({ behavior: 'smooth' }));
+    else window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   function routePage(path) {
+    if (path === '/map') return <MapPage navigate={navigate} theme={resolved} city={city} theatres={filtered} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} onSelect={(theatre) => { setSelected({ theatre, show: theatre.shows[0] ?? { time: 'Directory only', price: null, source: theatre.source, availability: 'Plenty' } }); navigate('/'); }} />;
     const cityMatch = path.match(/^\/cities\/([^/]+)$/);
     if (cityMatch) return <CityMoviesPage navigate={navigate} theme={resolved} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} citySlug={cityMatch[1]} />;
     const theatreMatch = path.match(/^\/cities\/([^/]+)\/movies\/([^/]+)$/);
@@ -586,7 +589,7 @@ function App() {
             <div className="view-switcher" role="group" aria-label="Comparison view mode">
               <button type="button" aria-pressed={view === 'cards'} className={view === 'cards' ? 'active' : ''} onClick={() => setView('cards')}><LayoutGrid size={15} /> Cards</button>
               <button type="button" aria-pressed={view === 'list'} className={view === 'list' ? 'active' : ''} onClick={() => setView('list')}><List size={15} /> List</button>
-              <button type="button" aria-pressed={view === 'map'} className={view === 'map' ? 'active' : ''} onClick={() => setView('map')}><Map size={15} /> Map</button>
+              <button type="button" aria-pressed={view === 'map'} className={view === 'map' ? 'active' : ''} onClick={() => { setView('map'); navigate('/map'); }}><Map size={15} /> Map</button>
             </div>
           </div>
 
@@ -731,15 +734,11 @@ function TheatreCard({ theatre, liked, onLike, onSelect }) {
 }
 
 function hasValidCoords(theatre) {
-  return (
-    theatre?.mapLocationVerified !== false &&
-    Number.isFinite(Number(theatre?.lat)) &&
-    Number(theatre.lat) >= -90 &&
-    Number(theatre.lat) <= 90 &&
-    Number.isFinite(Number(theatre?.lng)) &&
-    Number(theatre.lng) >= -180 &&
-    Number(theatre.lng) <= 180
-  );
+  const lat = theatre?.lat;
+  const lng = theatre?.lng;
+  return lat != null && lng != null && theatre?.mapLocationVerified !== false &&
+    Number.isFinite(Number(lat)) && Number(lat) >= 7 && Number(lat) <= 13.5 &&
+    Number.isFinite(Number(lng)) && Number(lng) >= 74 && Number(lng) <= 78.5;
 }
 
 function googleMapsUrl(theatre) {
@@ -748,25 +747,6 @@ function googleMapsUrl(theatre) {
   }
   const label = [theatre?.name, theatre?.address || theatre?.area || theatre?.district, 'Kerala'].filter(Boolean).join(', ');
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(label)}`;
-}
-
-function spreadOverlappingCoords(theatres) {
-  const buckets = new Map();
-  return theatres.map((theatre) => {
-    const lat = Number(theatre.lat);
-    const lng = Number(theatre.lng);
-    const key = `${lat.toFixed(4)},${lng.toFixed(4)}`;
-    const idx = buckets.get(key) ?? 0;
-    buckets.set(key, idx + 1);
-    if (idx === 0) return { theatre, lat, lng };
-    const angle = (idx * 2 * Math.PI) / 6;
-    const radius = 0.00028 * Math.ceil(idx / 6);
-    return {
-      theatre,
-      lat: lat + radius * Math.sin(angle),
-      lng: lng + radius * Math.cos(angle),
-    };
-  });
 }
 
 function MapView({ theatres, city, theme, onSelect, actionLabel = 'Showtimes' }) {
@@ -818,8 +798,10 @@ function MapView({ theatres, city, theme, onSelect, actionLabel = 'Showtimes' })
     const layer = layerRef.current;
     if (!map || !layer) return;
     layer.clearLayers();
-    const valid = spreadOverlappingCoords(theatres.filter(hasExactLocation));
-    valid.forEach(({ theatre, lat, lng }) => {
+    const valid = theatres.filter(hasExactLocation);
+    valid.forEach((theatre) => {
+      const lat = Number(theatre.lat);
+      const lng = Number(theatre.lng);
       const shortName = theatre.name.replace(/[,–-].*$/, '').trim().slice(0, 14);
       const label = theatre.price != null ? `₹${theatre.price}` : shortName || theatre.name.slice(0, 12);
       const safeLabel = label.replace(/[<>&"]/g, '');
@@ -909,6 +891,19 @@ function MapView({ theatres, city, theme, onSelect, actionLabel = 'Showtimes' })
           </button>
         ))}
       </div>
+    </div>
+  );
+}
+
+function MapPage({ navigate, theme, city, theatres, mobileMenu, setMobileMenu, onSelect }) {
+  return (
+    <div className={`app stitch-page map-screen ${theme}`}>
+      <SiteHeader path="/map" navigate={navigate} city={city} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
+      <main className="stitch-main"><section className="stitch-shell">
+        <div className="stitch-section-heading"><div><span className="stitch-kicker">SHOWSCOUT / THEATRE LOCATIONS</span><h1>Theatre map</h1><p>Venue pins use verified coordinates in {city}. Unverified locations stay unpinned.</p></div></div>
+        <MapView theatres={theatres} city={city} theme={theme} actionLabel="Compare showtimes" onSelect={onSelect} />
+      </section></main>
+      <SiteFooter navigate={navigate} />
     </div>
   );
 }
@@ -1458,7 +1453,7 @@ function MoviesPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, live
             ) : (
               visibleMovies.map((item, index) => {
                 const slug = item.slug ?? item.id;
-                const detailUrl = item.source === 'demo' ? `/movies#movie-${encodeURIComponent(slug)}` : `/movies/${encodeURIComponent(slug)}`;
+                const detailUrl = `/movies/${encodeURIComponent(slug)}`;
                 return (
                   <a className="stitch-movie-card" id={`movie-${slug}`} key={item.id ?? item.title} href={detailUrl} onClick={localLink(navigate, detailUrl)}>
                     <div className="stitch-movie-art" style={{ '--tile': [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum][index % 4] }}>
@@ -1811,6 +1806,7 @@ function MovieDetailPage({ navigate, theme = 'light', mobileMenu, setMobileMenu,
                           </a>
                         </div>
                       </div>
+                      <p className="movie-detail-data-note">Show data: {theatre.source ?? 'Provider'}{theatre.lastUpdatedAt ? ` · Updated ${minutesAgo(theatre.lastUpdatedAt)}` : ''}</p>
 
                       <div className="movie-detail-date-groups">
                         {[...showsByDate.entries()].map(([dateKey, shows]) => (
@@ -1821,6 +1817,7 @@ function MovieDetailPage({ navigate, theme = 'light', mobileMenu, setMobileMenu,
                                 const timeLabel = formatShowTime(show.startsAt);
                                 const priceLabel = show.priceFromPaise != null ? rupees(show.priceFromPaise) : null;
                                 const availClass = show.status === 'fast_filling' ? 'is-filling' : show.status === 'sold_out' ? 'is-sold' : '';
+                                const availabilityLabel = show.status === 'fast_filling' ? 'Filling fast' : show.status === 'sold_out' ? 'Sold out' : show.status === 'cancelled' ? 'Cancelled' : show.availableSeats != null ? `${show.availableSeats} seats shown` : 'Availability not provided';
                                 return (
                                   <button
                                     key={show.id}
@@ -1837,7 +1834,7 @@ function MovieDetailPage({ navigate, theme = 'light', mobileMenu, setMobileMenu,
                                     })}
                                   >
                                     <strong>{timeLabel}</strong>
-                                    <span>{[show.format, show.language, priceLabel].filter(Boolean).join(' · ')}</span>
+                                    <span>{[show.format, show.language, priceLabel, availabilityLabel].filter(Boolean).join(' · ')}</span>
                                   </button>
                                 );
                               })}
