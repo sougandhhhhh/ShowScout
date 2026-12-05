@@ -15,7 +15,7 @@ import { createDistrictTheatres, getDistrictMapCenter } from '@showscout/provide
 import { PUBLIC_CITIES, PUBLIC_FORMATS, updateSeoMetadata } from './seo.js';
 
 const PALETTE = { cyan: 'var(--teal)', pink: 'var(--accent)', magenta: 'var(--accent-text)', plum: 'var(--plum)', gray: 'var(--text-subtle)' };
-const districts = PUBLIC_CITIES.map((city) => city.district);
+const districts = PUBLIC_CITIES.map((city) => city.district).sort((a, b) => a.localeCompare(b));
 
 function localLink(navigate, url) {
   return (event) => {
@@ -345,7 +345,7 @@ function App() {
       }));
       setDisplayMovies(liveMovies);
       setActiveMovie((current) => liveMovies.find((m) => m.id === current.id || m.slug === current.slug) ?? liveMovies[0]);
-    }).catch(() => {});
+    }).catch(() => { });
     return () => { active = false; };
   }, []);
 
@@ -603,39 +603,6 @@ function resolveRealTheatreImage(name) {
   if (n.includes('lulu')) return { src: '/theatres/lulu-mall-real.jpg', isLogo: false };
   if (n.includes('vanitha')) return { src: '/theatres/vanitha-badge.svg', isLogo: true };
   if (n.includes('evm') || n.includes('dolby')) return { src: '/theatres/evm-dolby-badge.svg', isLogo: true };
-  if (n.includes('carnival')) return { src: '/theatres/carnival-cinemas-logo.svg', isLogo: true };
-  if (n.includes('dhanya') && n.includes('remya') && n.includes('kottayam')) return { src: '/theatres/dhanya-remya-kottayam-logo.svg', isLogo: true };
-  if (n.includes('dhanya') && n.includes('remya')) return { src: '/theatres/dhanya-remya-logo.svg', isLogo: true };
-  if (n.includes('seema')) return { src: '/theatres/seema-cineplex-logo.svg', isLogo: true };
-  if (n.includes('gmax')) return { src: '/theatres/gmax-cinemas-logo.svg', isLogo: true };
-  if (n.includes('ariesplex')) return { src: '/theatres/ariesplex-logo.svg', isLogo: true };
-  if (n.includes('new theatre')) return { src: '/theatres/new-theatre-logo.svg', isLogo: true };
-  if (n.includes('sp cinemas')) return { src: '/theatres/sp-cinemas-logo.svg', isLogo: true };
-  if (n.includes('e max') || n.includes('emax')) return { src: '/theatres/e-max-cinemas-logo.svg', isLogo: true };
-  if (n.includes('crown theatre')) return { src: '/theatres/crown-theatre-logo.svg', isLogo: true };
-  if (n.includes('jos theatre')) return { src: '/theatres/jos-theatre-logo.svg', isLogo: true };
-  if (n.includes('shivadam')) return { src: '/theatres/shivadam-cinemas-logo.svg', isLogo: true };
-  if (n.includes('anaswara') || n.includes('abhilash')) return { src: '/theatres/anaswara-abhilash-logo.svg', isLogo: true };
-  if (n.includes('aasha')) return { src: '/theatres/aasha-cinemas-logo.svg', isLogo: true };
-  if (n.includes('pan cinemas')) return { src: '/theatres/pan-cinemas-logo.svg', isLogo: true };
-  if (n.includes('kairali sree') && n.includes('manjeri')) return { src: '/theatres/kairali-sree-manjeri-logo.svg', isLogo: true };
-  if (n.includes('kairali sree')) return { src: '/theatres/kairali-sree-logo.svg', isLogo: true };
-  if (n.includes('raiban')) return { src: '/theatres/raiban-cine-house-logo.svg', isLogo: true };
-  if (n.includes('savitha')) return { src: '/theatres/savitha-film-city-logo.svg', isLogo: true };
-  if (n.includes('sagara')) return { src: '/theatres/sagara-cinemas-logo.svg', isLogo: true };
-  if (n.includes('sathya')) return { src: '/theatres/sathya-movie-house-logo.svg', isLogo: true };
-  if (n.includes('priya') || n.includes('priyadarshini')) return { src: '/theatres/priya-priyadarshini-logo.svg', isLogo: true };
-  if (n.includes('aroma')) return { src: '/theatres/aroma-cinemas-logo.svg', isLogo: true };
-  if (n.includes('mall of joy')) return { src: '/theatres/mall-of-joy-cineplex-logo.svg', isLogo: true };
-  if (n.includes('naveen')) return { src: '/theatres/naveen-cinemas-logo.svg', isLogo: true };
-  if (n.includes('kaveri')) return { src: '/theatres/kaveri-cineplex-logo.svg', isLogo: true };
-  if (n.includes('mehboob')) return { src: '/theatres/mehboob-theatre-logo.svg', isLogo: true };
-  if (n.includes('aishwarya')) return { src: '/theatres/aishwarya-cineplex-logo.svg', isLogo: true };
-  if (n.includes('aashirvad')) return { src: '/theatres/aashirvad-cineplexx-logo.svg', isLogo: true };
-  if (n.includes('trinity')) return { src: '/theatres/trinity-movie-magic-logo.svg', isLogo: true };
-  if (n.includes('jacobs')) return { src: '/theatres/jacobs-multiplex-logo.svg', isLogo: true };
-  if (n.includes('mint mall')) return { src: '/theatres/mint-mall-cineplex-logo.svg', isLogo: true };
-  if (n.includes('jaithra')) return { src: '/theatres/jaithra-theatre-logo.svg', isLogo: true };
   return null;
 }
 
@@ -1097,7 +1064,7 @@ function FormatsPage({ navigate, theme = 'light', mobileMenu, setMobileMenu }) {
   const [formats, setFormats] = useState([]);
   useEffect(() => {
     let active = true;
-    getFormats().then((res) => { if (active) setFormats(res.data); }).catch(() => {});
+    getFormats().then((res) => { if (active) setFormats(res.data); }).catch(() => { });
     return () => { active = false; };
   }, []);
   const fallback = [
@@ -1143,14 +1110,14 @@ function FormatsPage({ navigate, theme = 'light', mobileMenu, setMobileMenu }) {
           </div></div>
         </section>
         <section className="stitch-section formats-content">
-        <div className="formats-overview"><div><span className="stitch-kicker">Projection technology</span><h2>Picture formats</h2><p>Explore the screen technologies available across the state.</p></div><span>{pictureFormats.length} formats</span></div>
-        <div className="stitch-format-grid">
-          {pictureFormats.map((fmt, idx) => renderFormatCard(fmt, idx, [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum]))}
-        </div>
-        <div className="formats-overview sound-overview"><div><span className="stitch-kicker">Immersive audio</span><h2>Sound systems</h2><p>Compare channel layouts and object-based theatre sound.</p></div><span>{soundSystems.length} systems</span></div>
-        <div className="stitch-format-grid">
-          {soundSystems.map((fmt, idx) => renderFormatCard(fmt, idx, [PALETTE.magenta, PALETTE.cyan, PALETTE.plum, PALETTE.pink]))}
-        </div>
+          <div className="formats-overview"><div><span className="stitch-kicker">Projection technology</span><h2>Picture formats</h2><p>Explore the screen technologies available across the state.</p></div><span>{pictureFormats.length} formats</span></div>
+          <div className="stitch-format-grid">
+            {pictureFormats.map((fmt, idx) => renderFormatCard(fmt, idx, [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum]))}
+          </div>
+          <div className="formats-overview sound-overview"><div><span className="stitch-kicker">Immersive audio</span><h2>Sound systems</h2><p>Compare channel layouts and object-based theatre sound.</p></div><span>{soundSystems.length} systems</span></div>
+          <div className="stitch-format-grid">
+            {soundSystems.map((fmt, idx) => renderFormatCard(fmt, idx, [PALETTE.magenta, PALETTE.cyan, PALETTE.plum, PALETTE.pink]))}
+          </div>
         </section>
       </main>
       <SiteFooter navigate={navigate} />
@@ -1165,7 +1132,7 @@ function FormatDetailPage({ navigate, theme = 'light', mobileMenu, setMobileMenu
     getFormats().then((response) => {
       const found = response.data.find((item) => item.key === formatSlug);
       if (active && found) setFormat(found);
-    }).catch(() => {});
+    }).catch(() => { });
     return () => { active = false; };
   }, [formatSlug]);
   const name = format?.name ?? formatSlug.replace(/-/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase());
@@ -1219,14 +1186,14 @@ function AlertsPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, thea
             <p>Choose a show, an alert type, and the email where you want updates. You can create a separate alert for every movie night.</p>
             <div className="alerts-feature-list"><article><Bell size={18} /><div><b>Availability updates</b><span>Know when seats open up.</span></div></article><article><Zap size={18} /><div><b>Price drops</b><span>Get notified when ticket prices move.</span></div></article><article><CalendarDays size={18} /><div><b>Show reminders</b><span>A gentle reminder before showtime.</span></div></article></div>
           </div>
-        <form className="stitch-panel portal-form alert-form" onSubmit={handleSubmit}>
-          <h2>Register a show alert</h2>
-          <label>Email address<input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" /></label>
-          <label>Showtime<select value={showId} onChange={(e) => setShowId(e.target.value)}>{theatres.flatMap((t) => t.shows.map((s) => <option key={s.id} value={s.id}>{t.name} · {s.time} (₹{s.price})</option>))}</select></label>
-          <label>Alert type<select value={kind} onChange={(e) => setKind(e.target.value)}><option value="availability">Availability update</option><option value="price_drop">Price drop</option><option value="reminder">Show reminder</option></select></label>
-          <button type="submit" className="primary-button">Subscribe to alert <ArrowRight size={15} /></button>
-          {statusMsg && <p className="directory-note">{statusMsg}</p>}
-        </form>
+          <form className="stitch-panel portal-form alert-form" onSubmit={handleSubmit}>
+            <h2>Register a show alert</h2>
+            <label>Email address<input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" /></label>
+            <label>Showtime<select value={showId} onChange={(e) => setShowId(e.target.value)}>{theatres.flatMap((t) => t.shows.map((s) => <option key={s.id} value={s.id}>{t.name} · {s.time} (₹{s.price})</option>))}</select></label>
+            <label>Alert type<select value={kind} onChange={(e) => setKind(e.target.value)}><option value="availability">Availability update</option><option value="price_drop">Price drop</option><option value="reminder">Show reminder</option></select></label>
+            <button type="submit" className="primary-button">Subscribe to alert <ArrowRight size={15} /></button>
+            {statusMsg && <p className="directory-note">{statusMsg}</p>}
+          </form>
         </section>
         {toast && <div className="toast"><Check size={15} /> {toast}</div>}
       </main>
@@ -1250,7 +1217,7 @@ function PortalPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, noti
       if (mode === 'signup') {
         const res = await operatorSignup({ email, password, theatreId });
         setMessage(res.message);
-        await submitClaim({ theatreId, operatorName: email.split('@')[0], email }).catch(() => {});
+        await submitClaim({ theatreId, operatorName: email.split('@')[0], email }).catch(() => { });
         setMode('login');
       } else {
         const res = await operatorLogin({ email, password });
@@ -1286,28 +1253,28 @@ function PortalPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, noti
             <div className="portal-benefits"><div><Check size={16} /><span>Publish with CSV or JSON feeds</span></div><div><Check size={16} /><span>Update showtimes and prices directly</span></div><div><Check size={16} /><span>Reach local audiences without commission</span></div></div>
             <div className="stitch-kpi-strip"><div className="stitch-kpi"><strong>₹0</strong><span>Commission</span></div><div className="stitch-kpi"><strong>CSV</strong><span>Easy updates</span></div></div>
           </div>
-        <div className="stitch-panel portal-panel">
-          <span className="stitch-kicker">Operator access</span>
-          <h2>Manage your listings</h2>
-          <div className="portal-tabs">
-            <button type="button" className={mode === 'login' ? 'active' : ''} onClick={() => setMode('login')}>Sign in</button>
-            <button type="button" className={mode === 'signup' ? 'active' : ''} onClick={() => setMode('signup')}>Claim & sign up</button>
+          <div className="stitch-panel portal-panel">
+            <span className="stitch-kicker">Operator access</span>
+            <h2>Manage your listings</h2>
+            <div className="portal-tabs">
+              <button type="button" className={mode === 'login' ? 'active' : ''} onClick={() => setMode('login')}>Sign in</button>
+              <button type="button" className={mode === 'signup' ? 'active' : ''} onClick={() => setMode('signup')}>Claim & sign up</button>
+            </div>
+            {!token ? (
+              <form onSubmit={handleAuth} className="portal-form">
+                <label>Operator email<input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="ops@theatre.in" /></label>
+                <label>Password<input type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Minimum 8 characters" /></label>
+                {mode === 'signup' && <label>Theatre ID<input value={theatreId} onChange={(e) => setTheatreId(e.target.value)} placeholder="thr-1" /></label>}
+                <button type="submit" className="primary-button">{mode === 'signup' ? 'Create operator account' : 'Sign in to portal'} <ArrowRight size={15} /></button>
+              </form>
+            ) : (
+              <form onSubmit={handleCsv} className="portal-form">
+                <label>CSV show schedule<textarea rows={4} value={csv} onChange={(e) => setCsv(e.target.value)} /></label>
+                <button type="submit" className="primary-button">Upload CSV feed <ArrowRight size={15} /></button>
+              </form>
+            )}
+            {message && <p className="directory-note">{message}</p>}
           </div>
-          {!token ? (
-            <form onSubmit={handleAuth} className="portal-form">
-              <label>Operator email<input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="ops@theatre.in" /></label>
-              <label>Password<input type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Minimum 8 characters" /></label>
-              {mode === 'signup' && <label>Theatre ID<input value={theatreId} onChange={(e) => setTheatreId(e.target.value)} placeholder="thr-1" /></label>}
-              <button type="submit" className="primary-button">{mode === 'signup' ? 'Create operator account' : 'Sign in to portal'} <ArrowRight size={15} /></button>
-            </form>
-          ) : (
-            <form onSubmit={handleCsv} className="portal-form">
-              <label>CSV show schedule<textarea rows={4} value={csv} onChange={(e) => setCsv(e.target.value)} /></label>
-              <button type="submit" className="primary-button">Upload CSV feed <ArrowRight size={15} /></button>
-            </form>
-          )}
-          {message && <p className="directory-note">{message}</p>}
-        </div>
         </div></section>
         {toast && <div className="toast"><Check size={15} /> {toast}</div>}
       </main>
@@ -1320,7 +1287,7 @@ function MoviesPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, onSe
   const [items, setItems] = useState([]);
   const [query, setQuery] = useState(() => new URLSearchParams(window.location.search).get('q') ?? '');
   const [statusFilter, setStatusFilter] = useState('all');
-  useEffect(() => { let active = true; getMovies().then((response) => { if (active) setItems(response.data); }).catch(() => {}); return () => { active = false; }; }, []);
+  useEffect(() => { let active = true; getMovies().then((response) => { if (active) setItems(response.data); }).catch(() => { }); return () => { active = false; }; }, []);
   const sourceMovies = useMemo(() => {
     const raw = items.length ? items : fallbackMovies;
     if (raw.length < 5) return raw;
@@ -1358,18 +1325,19 @@ function MoviesPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, onSe
           </div>
           <div className="stitch-section-heading"><div><h2>On screen across Kerala</h2><p>{visibleMovies.length} movies in the current catalogue</p></div></div>
           <div className="stitch-movie-grid">
-          {visibleMovies.map((item, index) => {
-            const slug = item.slug ?? item.id;
-            const detailUrl = item.source === 'demo' ? `/movies#movie-${encodeURIComponent(slug)}` : `/movies/${encodeURIComponent(slug)}`;
-            return (
-            <a className="stitch-movie-card" id={`movie-${slug}`} key={item.id ?? item.title} href={detailUrl} onClick={localLink(navigate, detailUrl)}>
-              <div className="stitch-movie-art" style={{ '--tile': [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum][index % 4] }}>
-                {item.posterUrl ? <img src={item.posterUrl} alt={`${item.title} poster`} width="300" height="450" loading="lazy" /> : <Film size={26} />}
-                <div className="stitch-art-copy"><b>{item.title}</b><span>{item.source === 'demo' ? 'Demo catalogue' : item.status === 'upcoming' ? 'Coming soon' : 'Now showing'}</span></div>
-              </div>
-              <div className="stitch-movie-meta"><strong>{item.languages?.[0] ?? item.language ?? 'English'} · {item.source === 'demo' ? 'Demo catalogue' : item.status === 'upcoming' ? `Releasing ${item.releaseDate ? formatDateDDMMYY(item.releaseDate) : 'soon'}` : (item.genres?.join(' · ') || item.genre || 'In theatres')}</strong><span><span>★ {item.voteAverage ? Number(item.voteAverage).toFixed(1) : '—'}</span><span>{item.source === 'demo' ? 'Details →' : item.status === 'upcoming' ? 'Preview →' : 'Showtimes →'}</span></span></div>
-            </a>
-          );})}
+            {visibleMovies.map((item, index) => {
+              const slug = item.slug ?? item.id;
+              const detailUrl = item.source === 'demo' ? `/movies#movie-${encodeURIComponent(slug)}` : `/movies/${encodeURIComponent(slug)}`;
+              return (
+                <a className="stitch-movie-card" id={`movie-${slug}`} key={item.id ?? item.title} href={detailUrl} onClick={localLink(navigate, detailUrl)}>
+                  <div className="stitch-movie-art" style={{ '--tile': [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum][index % 4] }}>
+                    {item.posterUrl ? <img src={item.posterUrl} alt={`${item.title} poster`} width="300" height="450" loading="lazy" /> : <Film size={26} />}
+                    <div className="stitch-art-copy"><b>{item.title}</b><span>{item.source === 'demo' ? 'Demo catalogue' : item.status === 'upcoming' ? 'Coming soon' : 'Now showing'}</span></div>
+                  </div>
+                  <div className="stitch-movie-meta"><strong>{item.languages?.[0] ?? item.language ?? 'English'} · {item.source === 'demo' ? 'Demo catalogue' : item.status === 'upcoming' ? `Releasing ${item.releaseDate ? formatDateDDMMYY(item.releaseDate) : 'soon'}` : (item.genres?.join(' · ') || item.genre || 'In theatres')}</strong><span><span>★ {item.voteAverage ? Number(item.voteAverage).toFixed(1) : '—'}</span><span>{item.source === 'demo' ? 'Details →' : item.status === 'upcoming' ? 'Preview →' : 'Showtimes →'}</span></span></div>
+                </a>
+              );
+            })}
           </div>
           {!visibleMovies.length && <p className="directory-note">No movies match your search. Try another title or language.</p>}
         </section>
@@ -1470,57 +1438,57 @@ function TheatresPage({ navigate, theme = 'light', city = 'Ernakulam', onCityCha
         </section>
         <section className="stitch-section theatres-results">
           <div className="theatre-dir-controls stitch-theatre-controls">
-          <label className="directory-select">District
-            <select value={selectedCity} onChange={(event) => { const next = event.target.value; setSelectedCity(next); onCityChange?.(next); }}>
-              {districts.map((district) => <option key={district} value={district}>{district}</option>)}
-            </select>
-          </label>
-          <label className="theatre-dir-search stitch-search">
-            <Search size={15} />
-            <input value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="Filter by theatre, format or sound..." aria-label="Filter theatres" />
-          </label>
-          <span className="theatre-results-count">{visibleTheatres.length} screens in {selectedCity}</span>
+            <label className="directory-select">District
+              <select value={selectedCity} onChange={(event) => { const next = event.target.value; setSelectedCity(next); onCityChange?.(next); }}>
+                {districts.map((district) => <option key={district} value={district}>{district}</option>)}
+              </select>
+            </label>
+            <label className="theatre-dir-search stitch-search">
+              <Search size={15} />
+              <input value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="Filter by theatre, format or sound..." aria-label="Filter theatres" />
+            </label>
+            <span className="theatre-results-count">{visibleTheatres.length} screens in {selectedCity}</span>
           </div>
-        {status === 'loading' && <p className="directory-note">Finding cinemas in {selectedCity}…</p>}
-        {status === 'error' && <p className="directory-note">The directory is temporarily unavailable. Try again shortly.</p>}
-        {status === 'ready' && !visibleTheatres.length && <p className="directory-note">No theatres match your filter in {selectedCity}.</p>}
-        <div className="stitch-theatre-grid">
-          {visibleTheatres.map((item, index) => {
-            const matched = item.imageUrl ? { src: item.imageUrl, isLogo: item.imageUrl.endsWith('.svg') || item.imageUrl.includes('-logo.') } : resolveRealTheatreImage(item.name);
-            const minPaise = item.shows?.length ? Math.min(...item.shows.map((s) => s.priceFromPaise ?? (s.price ?? 0) * 100)) : null;
-            return (
-              <article className="stitch-venue-card" key={item.id}>
-                <div className="stitch-venue-art" style={{ '--tile': [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum][index % 4] }}>
-                  {matched ? (
-                    <img className={matched.isLogo ? 'venue-logo' : ''} src={matched.src} alt={`${item.name} cinema`} width="320" height="210" loading="lazy" />
-                  ) : (
-                    <span className="theatre-monogram">{theatreInitials(item.name)}</span>
-                  )}
-                  <span className="stitch-venue-badge">{item.verified ? '✓ VERIFIED LISTING' : 'KERALA CINEMA'}</span>
-                </div>
-                <div className="stitch-venue-body">
-                <h3>{item.source && item.source !== 'demo' && item.slug ? <a href={`/theatres/${encodeURIComponent(item.slug)}`} onClick={localLink(navigate, `/theatres/${encodeURIComponent(item.slug)}`)}>{item.name}</a> : item.name}</h3>
-                <p>{item.address ?? item.area}</p>
-                {((item.formats?.length ?? 0) > 0 || (item.soundSystems?.length ?? 0) > 0) && (
-                  <div className="stitch-venue-stats">
-                    {(item.formats ?? []).slice(0, 3).map((fmt) => <span key={fmt}>{fmt}</span>)}
-                    {(item.soundSystems ?? []).slice(0, 2).map((snd) => <span className="sound-tag" key={snd}>{snd}</span>)}
+          {status === 'loading' && <p className="directory-note">Finding cinemas in {selectedCity}…</p>}
+          {status === 'error' && <p className="directory-note">The directory is temporarily unavailable. Try again shortly.</p>}
+          {status === 'ready' && !visibleTheatres.length && <p className="directory-note">No theatres match your filter in {selectedCity}.</p>}
+          <div className="stitch-theatre-grid">
+            {visibleTheatres.map((item, index) => {
+              const matched = item.imageUrl ? { src: item.imageUrl, isLogo: item.imageUrl.endsWith('.svg') || item.imageUrl.includes('-logo.') } : resolveRealTheatreImage(item.name);
+              const minPaise = item.shows?.length ? Math.min(...item.shows.map((s) => s.priceFromPaise ?? (s.price ?? 0) * 100)) : null;
+              return (
+                <article className="stitch-venue-card" key={item.id}>
+                  <div className="stitch-venue-art" style={{ '--tile': [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum][index % 4] }}>
+                    {matched ? (
+                      <img className={matched.isLogo ? 'venue-logo' : ''} src={matched.src} alt={`${item.name} cinema`} width="320" height="210" loading="lazy" />
+                    ) : (
+                      <span className="theatre-monogram">{theatreInitials(item.name)}</span>
+                    )}
+                    <span className="stitch-venue-badge">{item.verified ? '✓ VERIFIED LISTING' : 'KERALA CINEMA'}</span>
                   </div>
-                )}
-                <div className="stitch-venue-actions">
-                  <button type="button" onClick={() => onCompareTheatre(item, selectedCity)}>
-                    {minPaise ? `From ${rupees(minPaise)}` : 'Compare shows'} <ArrowRight size={14} />
-                  </button>
-                  <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.address && item.address !== 'Address not provided' ? `${item.name}, ${item.address}` : `${item.lat},${item.lng}`)}`} target="_blank" rel="noreferrer">
-                    <MapPin size={13} /> Map
-                  </a>
-                </div>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-        <p className="directory-attribution">© OpenStreetMap contributors · Curated + directory listings</p>
+                  <div className="stitch-venue-body">
+                    <h3>{item.source && item.source !== 'demo' && item.slug ? <a href={`/theatres/${encodeURIComponent(item.slug)}`} onClick={localLink(navigate, `/theatres/${encodeURIComponent(item.slug)}`)}>{item.name}</a> : item.name}</h3>
+                    <p>{item.address ?? item.area}</p>
+                    {((item.formats?.length ?? 0) > 0 || (item.soundSystems?.length ?? 0) > 0) && (
+                      <div className="stitch-venue-stats">
+                        {(item.formats ?? []).slice(0, 3).map((fmt) => <span key={fmt}>{fmt}</span>)}
+                        {(item.soundSystems ?? []).slice(0, 2).map((snd) => <span className="sound-tag" key={snd}>{snd}</span>)}
+                      </div>
+                    )}
+                    <div className="stitch-venue-actions">
+                      <button type="button" onClick={() => onCompareTheatre(item, selectedCity)}>
+                        {minPaise ? `From ${rupees(minPaise)}` : 'Compare shows'} <ArrowRight size={14} />
+                      </button>
+                      <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.address && item.address !== 'Address not provided' ? `${item.name}, ${item.address}` : `${item.lat},${item.lng}`)}`} target="_blank" rel="noreferrer">
+                        <MapPin size={13} /> Map
+                      </a>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+          <p className="directory-attribution">© OpenStreetMap contributors · Curated + directory listings</p>
         </section>
       </main>
       <SiteFooter navigate={navigate} />
@@ -1656,47 +1624,47 @@ function CityMovieTheatresPage({ navigate, theme = 'light', mobileMenu, setMobil
             </button>
           ))}
         </div>
-        {status === 'loading' && <p className="directory-note">Loading theatres for {displayName}…</p>}
-        <div className="stitch-theatre-grid">
-          {items.map((theatre, index) => (
-            <article className="stitch-venue-card city-show-card" key={theatre.id}>
-              <div className="stitch-venue-art" style={{ '--tile': [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum][index % 4] }}>
-                <span className="theatre-monogram">{theatreInitials(theatre.name)}</span>
-                <span className="stitch-venue-badge">{theatre.shows?.length ?? 0} SHOWTIMES</span>
-              </div>
-              <div className="stitch-venue-body">
-              <h3>{theatre.name}</h3>
-              <p>{theatre.address ?? theatre.area}</p>
-              <div className="theatre-dir-tags">
-                {(theatre.formats ?? []).slice(0, 3).map((fmt) => <span key={fmt}>{fmt}</span>)}
-              </div>
-              <div className="shows">
-                <div className="show-header"><Freshness theatre={{ updated: theatre.lastUpdatedAt, source: theatre.source }} /></div>
-                <div className="show-chips">
-                  {(theatre.shows ?? []).filter((s) => s.status !== 'cancelled').map((show) => {
-                    const minPrice = show.prices?.length ? Math.min(...show.prices.map((p) => p.price)) : (show.priceFromPaise != null ? show.priceFromPaise / 100 : null);
-                    const href = `/shows/${encodeURIComponent(show.id)}`;
-                    const content = <>
-                        <b>{formatTimeHM(show.startsAt)}</b>
-                        {show.screen && <span> · {show.screen}</span>}
-                        <strong>{minPrice != null ? `₹${minPrice}` : '—'}</strong>
-                        <Availability value={show.status === 'selling' ? 'Plenty' : show.status === 'fast_filling' ? 'Filling fast' : 'Almost full'} />
-                    </>;
-                    return theatre.source !== 'demo' && show.source !== 'demo'
-                      ? <a className="show-chip" key={show.id} href={href} onClick={localLink(navigate, href)}>{content}</a>
-                      : <button className="show-chip" key={show.id} onClick={() => navigate(href)}>{content}</button>;
-                  })}
+          {status === 'loading' && <p className="directory-note">Loading theatres for {displayName}…</p>}
+          <div className="stitch-theatre-grid">
+            {items.map((theatre, index) => (
+              <article className="stitch-venue-card city-show-card" key={theatre.id}>
+                <div className="stitch-venue-art" style={{ '--tile': [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum][index % 4] }}>
+                  <span className="theatre-monogram">{theatreInitials(theatre.name)}</span>
+                  <span className="stitch-venue-badge">{theatre.shows?.length ?? 0} SHOWTIMES</span>
                 </div>
-              </div>
-              <div className="transparency-bar" style={{ marginTop: 10 }}>
-                <Info size={14} />
-                <span style={{ fontSize: 9 }}>{theatre.source} · {minutesAgo(theatre.lastUpdatedAt)}</span>
-              </div>
-              </div>
-            </article>
-          ))}
-        </div>
-        {status === 'ready' && !items.length && <p className="directory-note">No theatres showing {displayName} in {cityDisplay} on {date}.</p>}
+                <div className="stitch-venue-body">
+                  <h3>{theatre.name}</h3>
+                  <p>{theatre.address ?? theatre.area}</p>
+                  <div className="theatre-dir-tags">
+                    {(theatre.formats ?? []).slice(0, 3).map((fmt) => <span key={fmt}>{fmt}</span>)}
+                  </div>
+                  <div className="shows">
+                    <div className="show-header"><Freshness theatre={{ updated: theatre.lastUpdatedAt, source: theatre.source }} /></div>
+                    <div className="show-chips">
+                      {(theatre.shows ?? []).filter((s) => s.status !== 'cancelled').map((show) => {
+                        const minPrice = show.prices?.length ? Math.min(...show.prices.map((p) => p.price)) : (show.priceFromPaise != null ? show.priceFromPaise / 100 : null);
+                        const href = `/shows/${encodeURIComponent(show.id)}`;
+                        const content = <>
+                          <b>{formatTimeHM(show.startsAt)}</b>
+                          {show.screen && <span> · {show.screen}</span>}
+                          <strong>{minPrice != null ? `₹${minPrice}` : '—'}</strong>
+                          <Availability value={show.status === 'selling' ? 'Plenty' : show.status === 'fast_filling' ? 'Filling fast' : 'Almost full'} />
+                        </>;
+                        return theatre.source !== 'demo' && show.source !== 'demo'
+                          ? <a className="show-chip" key={show.id} href={href} onClick={localLink(navigate, href)}>{content}</a>
+                          : <button className="show-chip" key={show.id} onClick={() => navigate(href)}>{content}</button>;
+                      })}
+                    </div>
+                  </div>
+                  <div className="transparency-bar" style={{ marginTop: 10 }}>
+                    <Info size={14} />
+                    <span style={{ fontSize: 9 }}>{theatre.source} · {minutesAgo(theatre.lastUpdatedAt)}</span>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+          {status === 'ready' && !items.length && <p className="directory-note">No theatres showing {displayName} in {cityDisplay} on {date}.</p>}
         </section>
       </main>
       <SiteFooter navigate={navigate} />
@@ -1746,31 +1714,31 @@ function ShowDetailPage({ navigate, theme = 'light', mobileMenu, setMobileMenu, 
         <section className="stitch-section show-detail-prices">
           <div className="stitch-section-heading"><div><h2>Seat categories & prices</h2><p>Choose the ticket type that works for you</p></div>{bestPrice != null && <span className="show-detail-best-price">From ₹{bestPrice}</span>}</div>
           <div className="stitch-panel portal-form">
-          <div className="directory-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))' }}>
-            {(data.prices ?? []).map((price, index) => (
-              <article className="directory-card" key={price.id}>
-                <div className="directory-art" style={{ '--tile': [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum][index % 4] }}>
-                  <Armchair size={26} />
-                </div>
-                <b>{price.category}</b>
-                <strong>₹{price.price}</strong>
-                {price.total != null && price.total !== price.price && <small>incl. taxes & fees</small>}
-                {price.fetchedAt && <span style={{ fontSize: 9, color: 'var(--text-subtle)' }}>{minutesAgo(price.fetchedAt)}</span>}
-                {data.booking_url && (
-                  <button type="button" className="primary-button" style={{ marginTop: 10 }} onClick={() => { navigate(data.booking_url); }}>
-                    Book <ArrowRight size={14} />
-                  </button>
-                )}
-              </article>
-            ))}
-            {!data.prices?.length && <p className="directory-note">No seat categories published for this show yet.</p>}
+            <div className="directory-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))' }}>
+              {(data.prices ?? []).map((price, index) => (
+                <article className="directory-card" key={price.id}>
+                  <div className="directory-art" style={{ '--tile': [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum][index % 4] }}>
+                    <Armchair size={26} />
+                  </div>
+                  <b>{price.category}</b>
+                  <strong>₹{price.price}</strong>
+                  {price.total != null && price.total !== price.price && <small>incl. taxes & fees</small>}
+                  {price.fetchedAt && <span style={{ fontSize: 9, color: 'var(--text-subtle)' }}>{minutesAgo(price.fetchedAt)}</span>}
+                  {data.booking_url && (
+                    <button type="button" className="primary-button" style={{ marginTop: 10 }} onClick={() => { navigate(data.booking_url); }}>
+                      Book <ArrowRight size={14} />
+                    </button>
+                  )}
+                </article>
+              ))}
+              {!data.prices?.length && <p className="directory-note">No seat categories published for this show yet.</p>}
+            </div>
+            <div className="transparency-bar" style={{ marginTop: 16 }}>
+              <Info size={14} />
+              <span style={{ fontSize: 9 }}>Source: {data.source ?? 'Not provided'} · Updated {minutesAgo(data.lastUpdatedAt ?? '')} · Status: {data.status ?? '—'}</span>
+            </div>
           </div>
-          <div className="transparency-bar" style={{ marginTop: 16 }}>
-            <Info size={14} />
-            <span style={{ fontSize: 9 }}>Source: {data.source ?? 'Not provided'} · Updated {minutesAgo(data.lastUpdatedAt ?? '')} · Status: {data.status ?? '—'}</span>
-          </div>
-          </div>
-        <button className="primary-button" onClick={() => navigate('/theatres')}>Browse all theatres <ArrowRight size={15} /></button>
+          <button className="primary-button" onClick={() => navigate('/theatres')}>Browse all theatres <ArrowRight size={15} /></button>
         </section>
       </main>
       <SiteFooter navigate={navigate} />
