@@ -67,10 +67,7 @@ export function WelcomeModal({ districts, onBrowse, onSelectCity }) {
     if (chosenCity) return;
     setChosenCity(district);
     window.setTimeout(() => {
-      setExiting(true);
-      window.setTimeout(() => {
-        onSelectCity(district);
-      }, 280);
+      onSelectCity(district);
     }, 1000);
   }
 
