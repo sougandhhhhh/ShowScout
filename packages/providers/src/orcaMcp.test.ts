@@ -87,10 +87,75 @@ describe('enrichMoviesWithOrca', () => {
     expect(enriched.voteAverage).toBe(9);
   });
 
+  it('does not take the rating of an older film matched through an alias', async () => {
+    const fetcher = vi.fn<typeof fetch>(async (_input, init) => {
+      const body = JSON.parse(String(init?.body ?? '{}'));
+      if (body.params?.name === 'movies_search') {
+        return sseResponse({ items: [{ id: 15310694, title: 'Mayan', year: 2024, rating: 8.6 }] });
+      }
+      return sseResponse({
+        id: 15310694,
+        title: 'Mayan',
+        year: 2024,
+        rating: 8.6,
+        imdb_id: 'tt15310694',
+        imdb_rating: 8.6,
+        poster: 'https://image.tmdb.org/t/p/w500/mayan.jpg',
+      });
+    });
+
+    const [enriched] = await enrichMoviesWithOrca([movie({ title: 'Mayan: Beyond the Shadows' })], fetcher);
+
+    expect(enriched.voteAverage).toBeUndefined();
+    expect(enriched.voteCount).toBeUndefined();
+    // The poster is still useful, and does not come with a borrowed score.
+    expect(enriched.posterUrl).toBe('https://image.tmdb.org/t/p/w500/mayan.jpg');
+  });
+
+  it('uses the Cinemeta IMDb record when Orca has no match for the title', async () => {
+    const fetcher = vi.fn<typeof fetch>(async (input) => {
+      const url = String(input);
+      if (url.includes('/api/') || url.endsWith('/mcp')) {
+        return sseResponse({ items: [] });
+      }
+      if (url.includes('/catalog/movie/top/search=')) {
+        return new Response(JSON.stringify({
+          metas: [
+            { id: 'tt1111111', name: 'Cosmic Samson Returns', releaseInfo: '2026' },
+            { id: 'tt43580360', name: 'Chitukurinji', releaseInfo: '2026' },
+          ],
+        }), { status: 200 });
+      }
+      return new Response(JSON.stringify({ meta: { id: 'tt43580360', name: 'Chitukurinji', releaseInfo: '2026', imdbRating: '9.6' } }), { status: 200 });
+    });
+
+    const [enriched] = await enrichMoviesWithOrca([movie({ title: 'Chitukurinji' })], fetcher);
+
+    expect(enriched.voteAverage).toBe(9.6);
+    expect(enriched.posterUrl).toBeUndefined();
+  });
+
+  it('never takes a Cinemeta rating from a different title', async () => {
+    const fetcher = vi.fn<typeof fetch>(async (input) => {
+      const url = String(input);
+      if (url.endsWith('/mcp')) return sseResponse({ items: [] });
+      if (url.includes('/catalog/movie/top/search=')) {
+        return new Response(JSON.stringify({
+          metas: [{ id: 'tt7654321', name: 'Ramayana: The Legend of Prince Rama', releaseInfo: '1992', imdbRating: '8.6' }],
+        }), { status: 200 });
+      }
+      return new Response(JSON.stringify({ meta: { imdbRating: '8.6' } }), { status: 200 });
+    });
+
+    const [enriched] = await enrichMoviesWithOrca([movie({ title: 'Ramayanam' })], fetcher);
+
+    expect(enriched.voteAverage).toBeUndefined();
+  });
+
   it('falls back to Cinemeta IMDb rating when Orca imdb_rating is null', async () => {
     const fetcher = vi.fn<typeof fetch>(async (input, init) => {
       const url = String(input);
-      if (url.includes('v3-cinemeta.strem.io')) {
+      if (url.includes('cinemeta')) {
         return new Response(JSON.stringify({ meta: { imdbRating: '8.4' } }), { status: 200 });
       }
       const body = JSON.parse(String(init?.body ?? '{}'));

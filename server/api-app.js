@@ -12518,8 +12518,9 @@ async function enrichMoviesWithTmdb(movies, apiKey, fetcher = fetch) {
 
 // packages/providers/src/orcaMcp.ts
 var DEFAULT_ORCA_MCP_URL = "https://orca-mcp.mmdju.workers.dev/mcp";
+var CINEMETA_BASE = "https://cinemeta-live.strem.io";
 var CACHE_TTL_MS2 = 24 * 36e5;
-var LOOKUP_CONCURRENCY2 = 5;
+var LOOKUP_CONCURRENCY2 = 10;
 var orcaCache = /* @__PURE__ */ new Map();
 var orcaInFlight = /* @__PURE__ */ new Map();
 function getOrcaUrl() {
@@ -12557,17 +12558,72 @@ async function callOrcaTool(name, args, fetcher) {
 }
 async function fetchImdbFallbackRating(imdbId, fetcher) {
   if (!imdbId || !/^tt\d+$/i.test(imdbId)) return null;
-  try {
-    const res = await fetcher(`https://v3-cinemeta.strem.io/meta/movie/${encodeURIComponent(imdbId)}.json`, {
-      signal: AbortSignal.timeout(2500)
-    });
-    if (!res.ok) return null;
-    const data = await res.json();
-    const parsed = Number.parseFloat(String(data?.meta?.imdbRating ?? ""));
-    return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
-  } catch {
-    return null;
+  return cinemetaRating(await fetchCinemetaMeta(imdbId, fetcher));
+}
+function cinemetaYear(meta) {
+  const parsed = Number.parseInt(String(meta.releaseInfo ?? "").slice(0, 4), 10);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+function cinemetaRating(meta) {
+  const parsed = Number.parseFloat(String(meta?.imdbRating ?? ""));
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+}
+async function fetchCinemetaMeta(imdbId, fetcher, attempts = 2) {
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    try {
+      const res = await fetcher(`${CINEMETA_BASE}/meta/movie/${encodeURIComponent(imdbId)}.json`, {
+        signal: AbortSignal.timeout(4e3)
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.meta) return data.meta;
+      }
+    } catch {
+    }
   }
+  return null;
+}
+function cinemetaYearAcceptable(year, targetYear, currentYear) {
+  if (!year) return false;
+  if (targetYear) return Math.abs(year - targetYear) <= 2;
+  return year >= currentYear - 3;
+}
+async function searchCinemeta(title, fetcher, targetYear = null, exactOnly = false) {
+  const queries = exactOnly ? [title] : candidateTitles(title);
+  const wanted = queries.map((query) => normalizeTitle(query));
+  const currentYear = (/* @__PURE__ */ new Date()).getUTCFullYear();
+  for (const query of queries) {
+    try {
+      let metas = [];
+      for (let attempt = 0; attempt < 3 && !metas.length; attempt += 1) {
+        const res = await fetcher(`${CINEMETA_BASE}/catalog/movie/top/search=${encodeURIComponent(query)}.json`, {
+          signal: AbortSignal.timeout(4e3)
+        });
+        if (res.ok) {
+          metas = (await res.json())?.metas ?? [];
+        }
+        if (!metas.length) await new Promise((resolve) => setTimeout(resolve, 500 * (attempt + 1)));
+      }
+      if (!metas.length) continue;
+      const exact = metas.filter(
+        (meta) => wanted.includes(normalizeTitle(meta.name)) && cinemetaYearAcceptable(cinemetaYear(meta), targetYear, currentYear)
+      ).sort((left, right) => (cinemetaYear(right) ?? 0) - (cinemetaYear(left) ?? 0));
+      for (const meta of exact) {
+        const rating = cinemetaRating(meta);
+        if (rating) return { rating, year: cinemetaYear(meta) };
+      }
+      for (const meta of exact) {
+        if (!meta.id || !/^tt\d+$/i.test(meta.id)) continue;
+        const detail = await fetchCinemetaMeta(meta.id, fetcher);
+        const rating = cinemetaRating(detail);
+        if (rating && cinemetaYearAcceptable(cinemetaYear(detail ?? meta), targetYear, currentYear)) {
+          return { rating, year: cinemetaYear(detail ?? meta) };
+        }
+      }
+    } catch {
+    }
+  }
+  return null;
 }
 function scoreOrcaItem(item, wanted, currentYear) {
   const norm = normalizeTitle(item.title);
@@ -12578,8 +12634,12 @@ function scoreOrcaItem(item, wanted, currentYear) {
   const ratingBonus = typeof item.rating === "number" && item.rating > 0 ? 50 : 0;
   return exactBonus + recencyBonus + posterBonus + ratingBonus + (Number(item.votes) || 0) * 0.01;
 }
-async function lookupOrca(title, fetcher) {
-  const candidates = candidateTitles(title);
+function releaseYearOf(movie) {
+  const parsed = Number.parseInt(String(movie.releaseDate ?? "").slice(0, 4), 10);
+  return Number.isFinite(parsed) && parsed > 1900 ? parsed : null;
+}
+async function lookupOrca(title, fetcher, targetYear = null, exactOnly = false) {
+  const candidates = exactOnly ? [title] : candidateTitles(title);
   if (!candidates.length) return null;
   const currentYear = (/* @__PURE__ */ new Date()).getUTCFullYear();
   let matched = [];
@@ -12604,7 +12664,20 @@ async function lookupOrca(title, fetcher) {
       break;
     }
   }
-  if (!matched.length) return null;
+  if (!matched.length) {
+    const cinemeta = await searchCinemeta(title, fetcher, targetYear, exactOnly);
+    if (!cinemeta) return null;
+    return {
+      tmdbId: 0,
+      posterUrl: null,
+      rating: cinemeta.rating,
+      voteCount: null,
+      synopsis: "",
+      genres: [],
+      runtimeMinutes: null,
+      releaseYear: cinemeta.year
+    };
+  }
   const best = matched.sort(
     (left, right) => scoreOrcaItem(right, matchedWanted, currentYear) - scoreOrcaItem(left, matchedWanted, currentYear)
   )[0];
@@ -12613,13 +12686,15 @@ async function lookupOrca(title, fetcher) {
     { id: best.id, media: "movie", language: "en-IN" },
     fetcher
   ).catch(() => null);
+  const bestYear = typeof best.year === "number" ? best.year : null;
+  const recentMatch = bestYear !== null && bestYear >= currentYear - 1;
   const orcaImdbRating = typeof details?.imdb_rating === "number" && details.imdb_rating > 0 ? details.imdb_rating : null;
-  const imdbRating = orcaImdbRating ?? await fetchImdbFallbackRating(details?.imdb_id, fetcher);
+  const imdbRating = orcaImdbRating ?? await fetchImdbFallbackRating(details?.imdb_id, fetcher) ?? (await searchCinemeta(title, fetcher, targetYear, exactOnly))?.rating ?? null;
   const tmdbRating = typeof details?.rating === "number" && details.rating > 0 ? details.rating : typeof best.rating === "number" && best.rating > 0 ? best.rating : null;
   return {
     tmdbId: best.id,
     posterUrl: details?.poster ?? best.poster ?? null,
-    rating: imdbRating ?? tmdbRating,
+    rating: recentMatch ? imdbRating ?? tmdbRating : null,
     voteCount: details?.imdb_votes ?? details?.votes ?? best.votes ?? null,
     synopsis: details?.overview || best.overview || "",
     genres: details?.genres ?? [],
@@ -12627,13 +12702,13 @@ async function lookupOrca(title, fetcher) {
     releaseYear: details?.year ?? best.year ?? null
   };
 }
-function cachedOrcaLookup(title, fetcher) {
-  const key = normalizeTitle(title);
+function cachedOrcaLookup(title, fetcher, targetYear = null) {
+  const key = `${normalizeTitle(title)}|${targetYear ?? ""}`;
   const hit = orcaCache.get(key);
   if (hit && hit.expiresAt > Date.now()) return Promise.resolve(hit.value);
   const pending = orcaInFlight.get(key);
   if (pending) return pending;
-  const request = lookupOrca(title, fetcher).catch(() => null).then((value) => {
+  const request = lookupOrca(title, fetcher, targetYear).catch(() => null).then((value) => {
     orcaCache.set(key, { value, expiresAt: Date.now() + CACHE_TTL_MS2 });
     orcaInFlight.delete(key);
     return value;
@@ -12648,21 +12723,19 @@ function mergeOrcaMovie(movie, info) {
     ...info.synopsis && !movie.synopsis ? { synopsis: info.synopsis } : {},
     ...info.genres.length && !movie.genres.length ? { genres: info.genres } : {},
     ...info.runtimeMinutes && !movie.runtimeMinutes ? { runtimeMinutes: info.runtimeMinutes } : {},
-    ...typeof info.rating === "number" && info.rating > 0 ? { voteAverage: info.rating } : {},
-    ...typeof info.voteCount === "number" && info.voteCount > 0 ? { voteCount: info.voteCount } : {},
+    ...typeof info.rating === "number" && info.rating > 0 ? { voteAverage: info.rating, ...typeof info.voteCount === "number" && info.voteCount > 0 ? { voteCount: info.voteCount } : {} } : {},
     ...!movie.releaseDate && info.releaseYear ? { releaseDate: String(info.releaseYear) } : {}
   };
 }
 async function enrichMoviesWithOrca(movies, fetcher = fetch) {
   if (!movies.length) return movies;
   if (fetcher === fetch && typeof process !== "undefined" && process.env.VITEST) return movies;
-  const targets = movies.filter((movie) => !movie.posterUrl || !movie.voteAverage || movie.voteAverage <= 0);
-  if (!targets.length) return movies;
+  const targets = movies;
   const info = /* @__PURE__ */ new Map();
   for (let index = 0; index < targets.length; index += LOOKUP_CONCURRENCY2) {
     const chunk = targets.slice(index, index + LOOKUP_CONCURRENCY2);
     const settled = await Promise.all(
-      chunk.map(async (movie) => [movie.id, await cachedOrcaLookup(movie.title, fetcher)])
+      chunk.map(async (movie) => [movie.id, await cachedOrcaLookup(movie.title, fetcher, releaseYearOf(movie))])
     );
     for (const [id, value] of settled) info.set(id, value);
   }
