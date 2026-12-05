@@ -71,7 +71,7 @@ export function WelcomeModal({ districts, onBrowse, onSelectCity }) {
       window.setTimeout(() => {
         onSelectCity(district);
       }, 280);
-    }, 2000);
+    }, 1000);
   }
 
   const chosenIcon = chosenCity ? DISTRICT_ICONS[chosenCity] : null;
