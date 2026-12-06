@@ -1392,10 +1392,19 @@ footer {
   min-width: 0;
   min-height: 44px;
   border: 0;
-  outline: 0;
+  outline: none;
+  box-shadow: none;
+  caret-color: var(--text);
   background: transparent;
   color: var(--text);
   font-size: 16px;
+}
+
+.search-overlay-form input:focus,
+.search-overlay-form input:focus-visible {
+  outline: none;
+  box-shadow: none;
+  caret-color: var(--text);
 }
 
 .search-overlay-body {
