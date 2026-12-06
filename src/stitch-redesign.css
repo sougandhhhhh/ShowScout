@@ -1716,14 +1716,17 @@ footer {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: 16px 24px;
-  font-size: 14px;
+  font-size: 13px;
   color: var(--text-muted);
 }
 
 footer nav {
   display: flex;
+  flex: 0 0 auto;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 10px 18px;
   margin-left: auto;
 }
@@ -1732,6 +1735,7 @@ footer nav a {
   min-height: 44px;
   display: inline-flex;
   align-items: center;
+  font-size: 13px;
   color: var(--text-muted);
   text-decoration: none;
 }
