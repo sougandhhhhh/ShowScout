@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Clock, Film, MapPin, Search, Sparkles, X } from 'lucide-react';
+import { ArrowRight, CalendarDays, Clock, Film, MapPin, Search, Sparkles, X } from 'lucide-react';
 import { getSuggestions } from '../api.ts';
 import { ALL_DISTRICTS, DISTRICT_SEARCH_HINTS, resolveDistrictQuery } from '../regions.js';
 
@@ -209,10 +209,10 @@ export function SearchOverlay({ open, onClose, navigate, movies = [], theatres =
             <div className="search-group">
               <span className="search-group-label">Quick explore</span>
               <div className="search-quick-links">
-                <a href="/showtimes" onClick={(e) => { e.preventDefault(); onClose(); navigate('/showtimes'); }}>Compare showtimes</a>
-                <a href="/movies" onClick={(e) => { e.preventDefault(); onClose(); navigate('/movies'); }}>All Kerala movies</a>
-                <a href="/theatres" onClick={(e) => { e.preventDefault(); onClose(); navigate('/theatres'); }}>Find theatres</a>
-                <a href="/formats" onClick={(e) => { e.preventDefault(); onClose(); navigate('/formats'); }}>Screen formats</a>
+                <a href="/showtimes" onClick={(e) => { e.preventDefault(); onClose(); navigate('/showtimes'); }}><span className="search-quick-icon" aria-hidden="true"><CalendarDays size={16} /></span><span>Compare showtimes</span></a>
+                <a href="/movies" onClick={(e) => { e.preventDefault(); onClose(); navigate('/movies'); }}><span className="search-quick-icon" aria-hidden="true"><Film size={16} /></span><span>All Kerala movies</span></a>
+                <a href="/theatres" onClick={(e) => { e.preventDefault(); onClose(); navigate('/theatres'); }}><span className="search-quick-icon" aria-hidden="true"><MapPin size={16} /></span><span>Find theatres</span></a>
+                <a href="/formats" onClick={(e) => { e.preventDefault(); onClose(); navigate('/formats'); }}><span className="search-quick-icon" aria-hidden="true"><Sparkles size={16} /></span><span>Screen formats</span></a>
               </div>
             </div>
           )}

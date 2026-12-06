@@ -1551,6 +1551,34 @@ footer {
   gap: 6px;
 }
 
+.search-quick-links a {
+  gap: 9px;
+  text-decoration: none;
+}
+
+.search-quick-icon {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.search-quick-icon svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+}
+
+.search-quick-links a:hover .search-quick-icon {
+  background: var(--accent);
+  color: var(--text-on-accent);
+}
+
 .search-results-list {
   display: grid;
   gap: 6px;
