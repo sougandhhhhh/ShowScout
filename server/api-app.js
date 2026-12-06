@@ -600,9 +600,9 @@ var district_snapshot_default = {
       address: "AEC Cinemas, AVJ Junction, Erezha, Mullakkal, Alappuzha, Kerala 688011, India",
       districtSlug: "alappuzha",
       cityName: "Alappuzha",
-      lat: 9.498639,
-      lng: 76.343108,
-      mapLocationVerified: false,
+      lat: 9.4983465,
+      lng: 76.3430765,
+      mapLocationVerified: true,
       formats: [
         "2D",
         "3D"
@@ -726,7 +726,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "needs_review"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "Google Maps place listing: AEC CINEMAS, Alappuzha (2026-12-06)"
     },
     {
       id: "dist-thr-1049289",
@@ -737,7 +739,7 @@ var district_snapshot_default = {
       cityName: "Alappuzha",
       lat: 9.514114,
       lng: 76.33888,
-      mapLocationVerified: false,
+      mapLocationVerified: true,
       formats: [
         "2D",
         "3D"
@@ -939,7 +941,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "needs_review"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "District snapshot coordinates cross-checked against Google Maps place listing (venue and locality matched, 2026-12-06)"
     },
     {
       id: "dist-thr-122",
@@ -950,7 +954,7 @@ var district_snapshot_default = {
       cityName: "Kochi",
       lat: 9.977872,
       lng: 76.283164,
-      mapLocationVerified: false,
+      mapLocationVerified: true,
       formats: [
         "2D",
         "3D",
@@ -1491,7 +1495,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "unverified"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "District snapshot coordinates cross-checked against Google Maps place listing (venue and locality matched, 2026-12-06)"
     },
     {
       id: "dist-thr-119",
@@ -1502,7 +1508,7 @@ var district_snapshot_default = {
       cityName: "Kochi",
       lat: 9.977862,
       lng: 76.2831,
-      mapLocationVerified: false,
+      mapLocationVerified: true,
       formats: [
         "2D",
         "3D"
@@ -1665,7 +1671,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "unverified"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "District snapshot coordinates cross-checked against Google Maps place listing (venue and locality matched, 2026-12-06)"
     },
     {
       id: "dist-thr-1102417",
@@ -1674,9 +1682,9 @@ var district_snapshot_default = {
       address: "Nilampathinjamugal Rajagiri Valley Road, Kakkanad, Kochi, Kerala 682039, India",
       districtSlug: "ernakulam",
       cityName: "Kochi",
-      lat: 10.007555,
-      lng: 76.354524,
-      mapLocationVerified: false,
+      lat: 10.0068351,
+      lng: 76.3547853,
+      mapLocationVerified: true,
       formats: [
         "2D",
         "3D"
@@ -1930,7 +1938,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "needs_review"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "OpenStreetMap Nominatim node/13820564821 (amenity=cinema); Google Maps cross-check: Magic Frames Cinemas, Kakkanad (2026-12-06)"
     },
     {
       id: "dist-thr-1049288",
@@ -1941,7 +1951,7 @@ var district_snapshot_default = {
       cityName: "Kochi",
       lat: 9.886467,
       lng: 76.427152,
-      mapLocationVerified: false,
+      mapLocationVerified: true,
       formats: [
         "2D",
         "3D"
@@ -2078,7 +2088,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "unverified"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "District snapshot coordinates cross-checked against Google Maps place listing (venue and locality matched, 2026-12-06)"
     },
     {
       id: "dist-thr-1025902",
@@ -2087,9 +2099,9 @@ var district_snapshot_default = {
       address: "3rd Floor, Forum Mall, NH-47, Vytilla Aroor Bypass, Near Kundannur Junction, Maradu, Kochi, Kerala 682304, India",
       districtSlug: "ernakulam",
       cityName: "Kochi",
-      lat: 9.944912,
-      lng: 76.31759,
-      mapLocationVerified: false,
+      lat: 9.9440607,
+      lng: 76.3167851,
+      mapLocationVerified: true,
       formats: [
         "2D",
         "3D"
@@ -2629,18 +2641,20 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "needs_review"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "OpenStreetMap Nominatim way/1206084829 (shop=mall, Forum Thomsun Mall); Google Maps cross-check: PVR Cinemas Forum Mall Kochi (2026-12-06)"
     },
     {
       id: "dist-thr-1022294",
       name: "PVR Lulu, Kochi (Audi 4, 9-All New 3D Projection)",
       slug: "pvr-lulu-kochi-audi-4-9-all-new-3d-projection",
-      address: "Lulu International Shopping Mall, Kochi, Kerala 682025, India",
+      address: "Lulu International Shopping Mall, Kochi, Kerala 682024, India",
       districtSlug: "ernakulam",
       cityName: "Kochi",
       lat: 10.0279,
       lng: 76.308103,
-      mapLocationVerified: false,
+      mapLocationVerified: true,
       formats: [
         "2D",
         "3D",
@@ -3116,7 +3130,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "unverified"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "District snapshot coordinates cross-checked against Google Maps place listing (venue and locality matched, 2026-12-06)"
     },
     {
       id: "dist-thr-1102521",
@@ -3127,7 +3143,7 @@ var district_snapshot_default = {
       cityName: "Kochi",
       lat: 9.983541,
       lng: 76.283732,
-      mapLocationVerified: false,
+      mapLocationVerified: true,
       formats: [
         "2D",
         "3D"
@@ -3446,7 +3462,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "needs_review"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "District snapshot coordinates cross-checked against Google Maps place listing (venue and locality matched, 2026-12-06)"
     },
     {
       id: "dist-thr-1020743",
@@ -3457,7 +3475,7 @@ var district_snapshot_default = {
       cityName: "Kochi",
       lat: 10.014328,
       lng: 76.31232,
-      mapLocationVerified: false,
+      mapLocationVerified: true,
       formats: [
         "2D",
         "3D"
@@ -3711,7 +3729,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "unverified"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "District snapshot coordinates cross-checked against Google Maps place listing (venue and locality matched, 2026-12-06)"
     },
     {
       id: "dist-thr-1053807",
@@ -3722,7 +3742,7 @@ var district_snapshot_default = {
       cityName: "Kannur",
       lat: 11.864988,
       lng: 75.409128,
-      mapLocationVerified: false,
+      mapLocationVerified: true,
       formats: [
         "2D",
         "3D"
@@ -4028,7 +4048,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "needs_review"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "District snapshot coordinates cross-checked against Google Maps place listing (venue and locality matched, 2026-12-06)"
     },
     {
       id: "dist-thr-1102329",
@@ -4037,9 +4059,9 @@ var district_snapshot_default = {
       address: "Mattannur-Iritty Road, Mattannur, Kerala 670702, India",
       districtSlug: "kannur",
       cityName: "Kannur",
-      lat: 11.931619,
-      lng: 75.582097,
-      mapLocationVerified: false,
+      lat: 11.931348,
+      lng: 75.5811754,
+      mapLocationVerified: true,
       formats: [
         "2D",
         "3D"
@@ -4176,7 +4198,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "needs_review"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "OpenStreetMap Nominatim way/755486228 (amenity=cinema); Google Maps cross-check: Sahina Cinemas, Mattannur (2026-12-06)"
     },
     {
       id: "dist-thr-1102458",
@@ -4185,9 +4209,9 @@ var district_snapshot_default = {
       address: "119G/4, Sahakeri Arena, Chakkarakkal, Paduvilayi, Kannur, Kerala 670611, India",
       districtSlug: "kannur",
       cityName: "Kannur",
-      lat: 11.888877,
-      lng: 75.475065,
-      mapLocationVerified: false,
+      lat: 11.8894348,
+      lng: 75.4751636,
+      mapLocationVerified: true,
       formats: [
         "2D",
         "3D"
@@ -4324,7 +4348,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "needs_review"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "Google Maps place listing: Movie Max Chakkarakkal, Kannur (2026-12-06)"
     },
     {
       id: "dist-thr-3906",
@@ -4335,7 +4361,7 @@ var district_snapshot_default = {
       cityName: "Kollam",
       lat: 9.004342,
       lng: 76.773273,
-      mapLocationVerified: false,
+      mapLocationVerified: true,
       formats: [
         "2D",
         "3D"
@@ -4472,7 +4498,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "needs_review"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "District snapshot coordinates cross-checked against Google Maps place listing (venue and locality matched, 2026-12-06)"
     },
     {
       id: "dist-thr-30524",
@@ -4483,7 +4511,7 @@ var district_snapshot_default = {
       cityName: "Kozhikode",
       lat: 11.32282,
       lng: 75.99538,
-      mapLocationVerified: false,
+      mapLocationVerified: true,
       formats: [
         "2D"
       ],
@@ -4593,7 +4621,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "unverified"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "District snapshot coordinates cross-checked against Google Maps place listing (venue and locality matched, 2026-12-06)"
     },
     {
       id: "dist-thr-31788",
@@ -4604,7 +4634,7 @@ var district_snapshot_default = {
       cityName: "Kozhikode",
       lat: 11.32967,
       lng: 75.9883,
-      mapLocationVerified: false,
+      mapLocationVerified: true,
       formats: [
         "2D"
       ],
@@ -4766,18 +4796,20 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "unverified"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "District snapshot coordinates cross-checked against Google Maps place listing (venue and locality matched, 2026-12-06)"
     },
     {
       id: "dist-thr-56333",
       name: "Cinepolis Gokulam Galleria Mall, Arayidathupalam, Kozhikode",
       slug: "cinepolis-gokulam-galleria-mall-arayidathupalam-kozhikode",
-      address: "97, Mavoor Rd, Near Federal Tower, Arayidathupalam, Kozhikode, Kerala 673016, India",
+      address: "97, Mavoor Road, Near Federal Tower, Arayidathupalam, Kozhikode, Kerala 673004, India",
       districtSlug: "kozhikode",
       cityName: "Kozhikode",
       lat: 11.258574,
       lng: 75.793072,
-      mapLocationVerified: false,
+      mapLocationVerified: true,
       formats: [
         "2D",
         "3D"
@@ -5096,7 +5128,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "needs_review"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "District snapshot coordinates cross-checked against Google Maps place listing (venue and locality matched, 2026-12-06)"
     },
     {
       id: "dist-thr-1054725",
@@ -5165,9 +5199,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationSource: "OpenStreetMap Nominatim way/798807575 (amenity=cinema)",
+      locationSource: "OpenStreetMap Nominatim way/798807575 (amenity=cinema); Google Maps cross-check (venue and locality matched, 2026-12-06)",
       locationVerificationStatus: "verified",
-      lastLocationVerifiedAt: "2026-12-06T12:15:18.260Z"
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z"
     },
     {
       id: "dist-thr-1054730",
@@ -5178,7 +5212,7 @@ var district_snapshot_default = {
       cityName: "Kozhikode",
       lat: 11.304327,
       lng: 75.876132,
-      mapLocationVerified: false,
+      mapLocationVerified: true,
       formats: [
         "2D",
         "3D"
@@ -5367,7 +5401,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "needs_review"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "District snapshot coordinates cross-checked against Google Maps place listing (venue and locality matched, 2026-12-06)"
     },
     {
       id: "dist-thr-1054742",
@@ -5376,9 +5412,9 @@ var district_snapshot_default = {
       address: "SM Street, Mananchira, Palayam, Calicut, Kerala 673001, India",
       districtSlug: "kozhikode",
       cityName: "Kozhikode",
-      lat: 11.251317,
-      lng: 75.782624,
-      mapLocationVerified: false,
+      lat: 11.2515946,
+      lng: 75.7821465,
+      mapLocationVerified: true,
       formats: [
         "2D"
       ],
@@ -5436,7 +5472,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "unverified"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "OpenStreetMap Nominatim node/564311009 (amenity=cinema); Google Maps cross-check: Magic Frames Radha, Kozhikode (2026-12-06)"
     },
     {
       id: "dist-thr-31792",
@@ -5445,9 +5483,9 @@ var district_snapshot_default = {
       address: "Near Feroke, Old bridge, Cheruvannur, Kerala 673631, India",
       districtSlug: "kozhikode",
       cityName: "Kozhikode",
-      lat: 11.182591,
-      lng: 75.829735,
-      mapLocationVerified: false,
+      lat: 11.1824643,
+      lng: 75.8292845,
+      mapLocationVerified: true,
       formats: [
         "2D",
         "3D"
@@ -5662,7 +5700,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "unverified"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "Google Maps place listing: Mallika Plex 4K 3D, Cheruvannur (2026-12-06)"
     },
     {
       id: "dist-thr-1022927",
@@ -5673,7 +5713,7 @@ var district_snapshot_default = {
       cityName: "Kozhikode",
       lat: 11.25989,
       lng: 75.786985,
-      mapLocationVerified: false,
+      mapLocationVerified: true,
       formats: [
         "2D",
         "3D"
@@ -5875,7 +5915,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "unverified"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "District snapshot coordinates cross-checked against Google Maps place listing (venue and locality matched, 2026-12-06)"
     },
     {
       id: "dist-thr-1032344",
@@ -5884,9 +5926,9 @@ var district_snapshot_default = {
       address: "PEE CEE Road, Mukkam, Kerala 673602, India",
       districtSlug: "kozhikode",
       cityName: "Kozhikode",
-      lat: 11.321762,
-      lng: 75.996731,
-      mapLocationVerified: false,
+      lat: 11.3211345,
+      lng: 75.9942576,
+      mapLocationVerified: true,
       formats: [
         "2D",
         "3D"
@@ -5997,7 +6039,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "needs_review"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "OpenStreetMap Nominatim node/7537131208 (amenity=theatre, unnamed); Google Maps cross-check: Pee Cee Talkies Theater Mukkam (2026-12-06)"
     },
     {
       id: "dist-thr-3064",
@@ -6008,7 +6052,7 @@ var district_snapshot_default = {
       cityName: "Kozhikode",
       lat: 11.178179,
       lng: 75.865891,
-      mapLocationVerified: false,
+      mapLocationVerified: true,
       formats: [
         "2D",
         "3D"
@@ -6132,7 +6176,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "needs_review"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "District snapshot coordinates cross-checked against Google Maps place listing (venue and locality matched, 2026-12-06)"
     },
     {
       id: "dist-thr-1088219",
@@ -6143,7 +6189,7 @@ var district_snapshot_default = {
       cityName: "Malappuram",
       lat: 10.888251,
       lng: 75.933192,
-      mapLocationVerified: false,
+      mapLocationVerified: true,
       formats: [
         "2D",
         "3D"
@@ -6319,7 +6365,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "needs_review"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "District snapshot coordinates cross-checked against Google Maps place listing (venue and locality matched, 2026-12-06)"
     },
     {
       id: "dist-thr-1004634",
@@ -6328,9 +6376,9 @@ var district_snapshot_default = {
       address: "Chembakassery Rimi Cinemas, Manjeri - Melattur Road, Near Obeera Tourist Home,  Melattur, Kerala 679326, India",
       districtSlug: "malappuram",
       cityName: "Malappuram",
-      lat: 11.06269,
-      lng: 76.269922,
-      mapLocationVerified: false,
+      lat: 11.0625954,
+      lng: 76.2704051,
+      mapLocationVerified: true,
       formats: [
         "2D"
       ],
@@ -6388,7 +6436,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "needs_review"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "Google Maps place listing: Chembakassery Rimi Cinemas, Melattur (2026-12-06)"
     },
     {
       id: "dist-thr-1006492",
@@ -6399,7 +6449,7 @@ var district_snapshot_default = {
       cityName: "Malappuram",
       lat: 11.123166,
       lng: 76.117547,
-      mapLocationVerified: false,
+      mapLocationVerified: true,
       formats: [
         "2D"
       ],
@@ -6457,7 +6507,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "needs_review"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "District snapshot coordinates cross-checked against Google Maps place listing (venue and locality matched, 2026-12-06)"
     },
     {
       id: "dist-thr-4976",
@@ -6468,7 +6520,7 @@ var district_snapshot_default = {
       cityName: "Malappuram",
       lat: 11.088983,
       lng: 76.224228,
-      mapLocationVerified: false,
+      mapLocationVerified: true,
       formats: [
         "2D",
         "3D"
@@ -6592,7 +6644,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "needs_review"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "District snapshot coordinates cross-checked against Google Maps place listing (venue and locality matched, 2026-12-06)"
     },
     {
       id: "dist-thr-13772",
@@ -6714,9 +6768,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationSource: "OpenStreetMap Nominatim way/437247201 (amenity=cinema)",
+      locationSource: "OpenStreetMap Nominatim way/437247201 (amenity=cinema); Google Maps cross-check (venue and locality matched, 2026-12-06)",
       locationVerificationStatus: "verified",
-      lastLocationVerifiedAt: "2026-12-06T12:15:18.260Z"
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z"
     },
     {
       id: "dist-thr-4175",
@@ -6727,7 +6781,7 @@ var district_snapshot_default = {
       cityName: "Malappuram",
       lat: 10.88383,
       lng: 76.076588,
-      mapLocationVerified: false,
+      mapLocationVerified: true,
       formats: [
         "2D"
       ],
@@ -6889,7 +6943,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "needs_review"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "District snapshot coordinates cross-checked against Google Maps place listing (venue and locality matched, 2026-12-06)"
     },
     {
       id: "dist-thr-27908",
@@ -7011,9 +7067,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationSource: "OpenStreetMap Nominatim way/804326819 (amenity=cinema)",
+      locationSource: "OpenStreetMap Nominatim way/804326819 (amenity=cinema); Google Maps cross-check (venue and locality matched, 2026-12-06)",
       locationVerificationStatus: "verified",
-      lastLocationVerifiedAt: "2026-12-06T12:15:18.260Z"
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z"
     },
     {
       id: "dist-thr-1092638",
@@ -7022,9 +7078,9 @@ var district_snapshot_default = {
       address: "Tirur, Malappuram, Kerala 676104, India",
       districtSlug: "malappuram",
       cityName: "Malappuram",
-      lat: 10.909718,
-      lng: 75.923026,
-      mapLocationVerified: false,
+      lat: 10.9095886,
+      lng: 75.9225039,
+      mapLocationVerified: true,
       formats: [
         "2D",
         "3D"
@@ -7083,7 +7139,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "needs_review"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "OpenStreetMap Nominatim way/958340954 (amenity=theatre, ANUGRAHA THEATER); Google Maps cross-check: Anugraha Cinemas, Tirur (2026-12-06)"
     },
     {
       id: "dist-thr-1092639",
@@ -7092,9 +7150,9 @@ var district_snapshot_default = {
       address: "Tirur, Malappuram, Kerala 676101, India",
       districtSlug: "malappuram",
       cityName: "Malappuram",
-      lat: 10.909272,
-      lng: 75.919778,
-      mapLocationVerified: false,
+      lat: 10.9089618,
+      lng: 75.9191617,
+      mapLocationVerified: true,
       formats: [
         "2D"
       ],
@@ -7165,7 +7223,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "needs_review"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "Google Maps place listing: Magic Frames Khayaam, Tirur (2026-12-06)"
     },
     {
       id: "dist-thr-1056846",
@@ -7176,7 +7236,7 @@ var district_snapshot_default = {
       cityName: "Malappuram",
       lat: 10.976499,
       lng: 76.200377,
-      mapLocationVerified: false,
+      mapLocationVerified: true,
       formats: [
         "2D"
       ],
@@ -7286,7 +7346,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "unverified"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "District snapshot coordinates cross-checked against Google Maps place listing (venue and locality matched, 2026-12-06)"
     },
     {
       id: "dist-thr-1056839",
@@ -7297,7 +7359,7 @@ var district_snapshot_default = {
       cityName: "Malappuram",
       lat: 11.038143,
       lng: 76.070177,
-      mapLocationVerified: false,
+      mapLocationVerified: true,
       formats: [
         "2D"
       ],
@@ -7420,7 +7482,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "unverified"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "District snapshot coordinates cross-checked against Google Maps place listing (venue and locality matched, 2026-12-06)"
     },
     {
       id: "dist-thr-1101222",
@@ -7431,7 +7495,7 @@ var district_snapshot_default = {
       cityName: "Malappuram",
       lat: 10.897335,
       lng: 76.075608,
-      mapLocationVerified: false,
+      mapLocationVerified: true,
       formats: [
         "2D",
         "3D"
@@ -7594,7 +7658,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "unverified"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "District snapshot coordinates cross-checked against Google Maps place listing (venue and locality matched, 2026-12-06)"
     },
     {
       id: "dist-thr-6121",
@@ -7605,7 +7671,7 @@ var district_snapshot_default = {
       cityName: "Malappuram",
       lat: 11.0475,
       lng: 76.075203,
-      mapLocationVerified: false,
+      mapLocationVerified: true,
       formats: [
         "2D"
       ],
@@ -7676,7 +7742,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "unverified"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "District snapshot coordinates cross-checked against Google Maps place listing (venue and locality matched, 2026-12-06)"
     },
     {
       id: "dist-thr-24246",
@@ -7687,7 +7755,7 @@ var district_snapshot_default = {
       cityName: "Malappuram",
       lat: 10.998315,
       lng: 76.002884,
-      mapLocationVerified: false,
+      mapLocationVerified: true,
       formats: [
         "2D"
       ],
@@ -7823,13 +7891,15 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "unverified"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "District snapshot coordinates cross-checked against Google Maps place listing (venue and locality matched, 2026-12-06)"
     },
     {
       id: "dist-thr-1010571",
       name: "Sreedevi Cine Palace 4K RGB Laser Dolby Atmos, Karuvambram, Manjeri",
       slug: "sreedevi-cine-palace-4k-rgb-laser-dolby-atmos-karuvambram-manjeri",
-      address: "Kozhikode - Nilmbur - Gudallur Road, Malappuram, Kerala, 676500, India",
+      address: "Nelliparambu Road, Karuvambram, Manjeri, Malappuram, Kerala 676123, India",
       districtSlug: "malappuram",
       cityName: "Malappuram",
       lat: 11.1303331,
@@ -7945,9 +8015,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationSource: "OpenStreetMap Nominatim way/803426678 (amenity=cinema)",
+      locationSource: "OpenStreetMap Nominatim way/803426678 (amenity=cinema); Google Maps cross-check (venue and locality matched, 2026-12-06)",
       locationVerificationStatus: "verified",
-      lastLocationVerifiedAt: "2026-12-06T12:15:18.260Z"
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z"
     },
     {
       id: "dist-thr-4174",
@@ -7958,7 +8028,7 @@ var district_snapshot_default = {
       cityName: "Malappuram",
       lat: 10.885342,
       lng: 76.073644,
-      mapLocationVerified: false,
+      mapLocationVerified: true,
       formats: [
         "2D"
       ],
@@ -8068,7 +8138,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "unverified"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "District snapshot coordinates cross-checked against Google Maps place listing (venue and locality matched, 2026-12-06)"
     },
     {
       id: "dist-thr-1102075",
@@ -8079,7 +8151,7 @@ var district_snapshot_default = {
       cityName: "Malappuram",
       lat: 10.978027,
       lng: 75.880015,
-      mapLocationVerified: false,
+      mapLocationVerified: true,
       formats: [
         "2D"
       ],
@@ -8150,7 +8222,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "needs_review"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "District snapshot coordinates cross-checked against Google Maps place listing (venue and locality matched, 2026-12-06)"
     },
     {
       id: "dist-thr-4124",
@@ -8415,9 +8489,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationSource: "OpenStreetMap Nominatim way/404452455 (amenity=cinema)",
+      locationSource: "OpenStreetMap Nominatim way/404452455 (amenity=cinema); Google Maps cross-check (venue and locality matched, 2026-12-06)",
       locationVerificationStatus: "verified",
-      lastLocationVerifiedAt: "2026-12-06T12:15:18.260Z"
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z"
     },
     {
       id: "dist-thr-1019179",
@@ -8426,9 +8500,9 @@ var district_snapshot_default = {
       address: "Cinepolis MOT Thiruvananthapuram, 2nd floor, Mall of travancore,International Airport Rd, Next to Ananthapuri Hospital, Eanchakkal, Thiruvananthapuram, Kerala 695024, India",
       districtSlug: "thiruvananthapuram",
       cityName: "Thiruvananthapuram",
-      lat: 8.487148,
-      lng: 76.925592,
-      mapLocationVerified: false,
+      lat: 8.4872408,
+      lng: 76.9259163,
+      mapLocationVerified: true,
       formats: [
         "2D",
         "3D"
@@ -8825,7 +8899,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "unverified"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "OpenStreetMap Nominatim way/582892382 (shop=mall, Mall Of Travancore); Google Maps cross-check: Cinepolis Mall of Travancore (2026-12-06)"
     },
     {
       id: "dist-thr-1020787",
@@ -8836,7 +8912,7 @@ var district_snapshot_default = {
       cityName: "Thiruvananthapuram",
       lat: 8.487153,
       lng: 76.948592,
-      mapLocationVerified: false,
+      mapLocationVerified: true,
       formats: [
         "2D"
       ],
@@ -8972,7 +9048,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "unverified"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "District snapshot coordinates cross-checked against Google Maps place listing (venue and locality matched, 2026-12-06)"
     },
     {
       id: "dist-thr-1022295",
@@ -8981,9 +9059,9 @@ var district_snapshot_default = {
       address: "2nd floor, Lulu International Shopping Mall, Akkulm Bridge, Anayara Post, Thiruvananthapuram, Kerala 695029, India",
       districtSlug: "thiruvananthapuram",
       cityName: "Thiruvananthapuram",
-      lat: 8.5153,
-      lng: 76.8976,
-      mapLocationVerified: false,
+      lat: 8.5152288,
+      lng: 76.8978603,
+      mapLocationVerified: true,
       formats: [
         "2D",
         "3D",
@@ -9694,7 +9772,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "unverified"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "OpenStreetMap Nominatim way/1018189928 (shop=mall, Lulu Mall); Google Maps cross-check: PVR Superplex Lulu Mall Trivandrum (2026-12-06)"
     },
     {
       id: "dist-thr-1102561",
@@ -9705,7 +9785,7 @@ var district_snapshot_default = {
       cityName: "Thiruvananthapuram",
       lat: 8.765943,
       lng: 76.87641,
-      mapLocationVerified: false,
+      mapLocationVerified: true,
       formats: [
         "2D",
         "3D"
@@ -9816,7 +9896,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "needs_review"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "District snapshot coordinates cross-checked against Google Maps place listing (venue and locality matched, 2026-12-06)"
     },
     {
       id: "dist-thr-4038",
@@ -9827,7 +9909,7 @@ var district_snapshot_default = {
       cityName: "Thrissur",
       lat: 10.59378,
       lng: 76.036432,
-      mapLocationVerified: false,
+      mapLocationVerified: true,
       formats: [
         "2D"
       ],
@@ -9885,7 +9967,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "needs_review"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "District snapshot coordinates cross-checked against Google Maps place listing (venue and locality matched, 2026-12-06)"
     },
     {
       id: "dist-thr-1024041",
@@ -9896,7 +9980,7 @@ var district_snapshot_default = {
       cityName: "Thrissur",
       lat: 10.651568,
       lng: 76.067273,
-      mapLocationVerified: false,
+      mapLocationVerified: true,
       formats: [
         "2D"
       ],
@@ -9980,7 +10064,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "unverified"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "District snapshot coordinates cross-checked against Google Maps place listing (venue and locality matched, 2026-12-06)"
     },
     {
       id: "dist-thr-6035",
@@ -10089,20 +10175,20 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationSource: "OpenStreetMap Nominatim way/951929869 (amenity=cinema)",
+      locationSource: "OpenStreetMap Nominatim way/951929869 (amenity=cinema); Google Maps cross-check (venue and locality matched, 2026-12-06)",
       locationVerificationStatus: "verified",
-      lastLocationVerifiedAt: "2026-12-06T12:15:18.260Z"
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z"
     },
     {
       id: "dist-thr-1004633",
       name: "Chembakassery Cinemas RGB 4K Lazer Dolby Atmos 3D, Irinjalakuda",
       slug: "chembakassery-cinemas-rgb-4k-lazer-dolby-atmos-3d-irinjalakuda",
-      address: "Temple Rd, Irinjalakuda, Kerala 680121, India",
+      address: "Chembakassery Multi Mall, Kattoor Bypass Road, Irinjalakuda, Thrissur, Kerala 680121, India",
       districtSlug: "thrissur",
       cityName: "Thrissur",
-      lat: 10.350318,
-      lng: 76.212745,
-      mapLocationVerified: false,
+      lat: 10.3497966,
+      lng: 76.2126396,
+      mapLocationVerified: true,
       formats: [
         "2D",
         "3D"
@@ -10317,7 +10403,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "unverified"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "OpenStreetMap Nominatim way/531409773 (amenity=cinema, Chembakassery Multi Mall); Google Maps cross-check: Chembakassery Cinemas (2026-12-06)"
     },
     {
       id: "dist-thr-1035939",
@@ -10328,7 +10416,7 @@ var district_snapshot_default = {
       cityName: "Thrissur",
       lat: 10.296093,
       lng: 76.336785,
-      mapLocationVerified: false,
+      mapLocationVerified: true,
       formats: [
         "2D",
         "3D"
@@ -10478,7 +10566,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "needs_review"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "District snapshot coordinates cross-checked against Google Maps place listing (venue and locality matched, 2026-12-06)"
     },
     {
       id: "dist-thr-1102477",
@@ -10487,9 +10577,9 @@ var district_snapshot_default = {
       address: "2nd Floor, KAM Plaza, Main Road, Vadakkencherry, Kerala 678683, India",
       districtSlug: "thrissur",
       cityName: "Thrissur",
-      lat: 10.590046,
-      lng: 76.482107,
-      mapLocationVerified: false,
+      lat: 10.5897816,
+      lng: 76.4814715,
+      mapLocationVerified: true,
       formats: [
         "2D"
       ],
@@ -10547,7 +10637,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "unverified"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "OpenStreetMap Nominatim way/485461852 (amenity=cinema, KAM Movie); Google Maps cross-check: Dreambig K A M Movies (2026-12-06)"
     },
     {
       id: "dist-thr-1102476",
@@ -10558,7 +10650,7 @@ var district_snapshot_default = {
       cityName: "Thrissur",
       lat: 10.590343,
       lng: 76.47639,
-      mapLocationVerified: false,
+      mapLocationVerified: true,
       formats: [
         "2D"
       ],
@@ -10616,7 +10708,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "needs_review"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "District snapshot coordinates cross-checked against Google Maps place listing (venue and locality matched, 2026-12-06)"
     },
     {
       id: "dist-thr-1102370",
@@ -10627,7 +10721,7 @@ var district_snapshot_default = {
       cityName: "Thrissur",
       lat: 10.541351,
       lng: 76.212184,
-      mapLocationVerified: false,
+      mapLocationVerified: true,
       formats: [
         "2D"
       ],
@@ -10685,7 +10779,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "unverified"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "District snapshot coordinates cross-checked against Google Maps place listing (venue and locality matched, 2026-12-06)"
     },
     {
       id: "dist-thr-1030142",
@@ -10696,7 +10792,7 @@ var district_snapshot_default = {
       cityName: "Thrissur",
       lat: 10.550423,
       lng: 76.183839,
-      mapLocationVerified: false,
+      mapLocationVerified: true,
       formats: [
         "2D",
         "3D"
@@ -11080,7 +11176,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "unverified"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "District snapshot coordinates cross-checked against Google Maps place listing (venue and locality matched, 2026-12-06)"
     },
     {
       id: "dist-thr-51501",
@@ -11091,7 +11189,7 @@ var district_snapshot_default = {
       cityName: "Thrissur",
       lat: 10.59769,
       lng: 76.48135,
-      mapLocationVerified: false,
+      mapLocationVerified: true,
       formats: [
         "2D",
         "3D"
@@ -11254,7 +11352,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "needs_review"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "District snapshot coordinates cross-checked against Google Maps place listing (venue and locality matched, 2026-12-06)"
     },
     {
       id: "dist-thr-1054735",
@@ -11265,7 +11365,7 @@ var district_snapshot_default = {
       cityName: "Thrissur",
       lat: 10.6302,
       lng: 76.090646,
-      mapLocationVerified: false,
+      mapLocationVerified: true,
       formats: [
         "2D",
         "3D"
@@ -11402,7 +11502,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "unverified"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "District snapshot coordinates cross-checked against Google Maps place listing (venue and locality matched, 2026-12-06)"
     },
     {
       id: "dist-thr-1102311",
@@ -11413,7 +11515,7 @@ var district_snapshot_default = {
       cityName: "Thrissur",
       lat: 10.698636,
       lng: 76.093006,
-      mapLocationVerified: false,
+      mapLocationVerified: true,
       formats: [
         "2D",
         "3D"
@@ -11615,7 +11717,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "needs_review"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "District snapshot coordinates cross-checked against Google Maps place listing (venue and locality matched, 2026-12-06)"
     },
     {
       id: "dist-thr-1054741",
@@ -11624,9 +11728,9 @@ var district_snapshot_default = {
       address: "Sh62, West Nada, Guruvayur, Kerala 680101, India",
       districtSlug: "thrissur",
       cityName: "Thrissur",
-      lat: 10.594643,
-      lng: 76.037854,
-      mapLocationVerified: false,
+      lat: 10.5939262,
+      lng: 76.0378974,
+      mapLocationVerified: true,
       formats: [
         "2D"
       ],
@@ -11697,7 +11801,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "needs_review"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "Google Maps place listing: Magic Frames Jayashree, Guruvayur (2026-12-06)"
     },
     {
       id: "dist-thr-1019544",
@@ -11706,9 +11812,9 @@ var district_snapshot_default = {
       address: "SH51, Ashtamichira, Kerala 680731, India",
       districtSlug: "thrissur",
       cityName: "Thrissur",
-      lat: 10.268819,
-      lng: 76.278151,
-      mapLocationVerified: false,
+      lat: 10.268672,
+      lng: 76.2787048,
+      mapLocationVerified: true,
       formats: [
         "2D"
       ],
@@ -11818,7 +11924,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "needs_review"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "OpenStreetMap Nominatim way/953908671 (amenity=cinema, Mahalakshmi Theatre); Google Maps cross-check: Dreambig Mahalakshmi Cinemas (2026-12-06)"
     },
     {
       id: "dist-thr-1028879",
@@ -11829,7 +11937,7 @@ var district_snapshot_default = {
       cityName: "Thrissur",
       lat: 10.647434,
       lng: 76.0729,
-      mapLocationVerified: false,
+      mapLocationVerified: true,
       formats: [
         "2D"
       ],
@@ -11913,7 +12021,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "unverified"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "District snapshot coordinates cross-checked against Google Maps place listing (venue and locality matched, 2026-12-06)"
     },
     {
       id: "dist-thr-26294",
@@ -11924,7 +12034,7 @@ var district_snapshot_default = {
       cityName: "Thrissur",
       lat: 10.759663,
       lng: 76.127034,
-      mapLocationVerified: false,
+      mapLocationVerified: true,
       formats: [
         "2D"
       ],
@@ -11982,18 +12092,20 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "unverified"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "District snapshot coordinates cross-checked against Google Maps place listing (venue and locality matched, 2026-12-06)"
     },
     {
       id: "dist-thr-9557",
       name: "Savitha Movie Magic, Church Road, Thrissur",
       slug: "savitha-movie-magic-church-road-thrissur",
-      address: "Church Road, Kechery, Eranellur, Pallivazhi Kechery, Thrissur, Kerala 680501, India",
+      address: "SH76, Kechery, Eranellur, Thrissur, Kerala 680501, India",
       districtSlug: "thrissur",
       cityName: "Thrissur",
-      lat: 10.618293,
-      lng: 76.125951,
-      mapLocationVerified: false,
+      lat: 10.6192101,
+      lng: 76.1242727,
+      mapLocationVerified: true,
       formats: [
         "2D",
         "3D"
@@ -12039,18 +12151,20 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "needs_review"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "Google Maps place listing: Savitha Theatre 2K 3D, Kechery (2026-12-06)"
     },
     {
       id: "dist-thr-3976",
       name: "Surabhi Movies 70 mm 4K RGB Laser 3D DOLBY, South Junction, Chalakudy",
       slug: "surabhi-movies-70-mm-4k-rgb-laser-3d-dolby-south-junction-chalakudy",
-      address: "South Junction, Thrissur,Chalakudy,Kerala,68037",
+      address: "South Junction, South Chalakudy, Chalakudy, Thrissur, Kerala 680307, India",
       districtSlug: "thrissur",
       cityName: "Thrissur",
       lat: 10.301864,
       lng: 76.336328,
-      mapLocationVerified: false,
+      mapLocationVerified: true,
       formats: [
         "2D"
       ],
@@ -12160,7 +12274,9 @@ var district_snapshot_default = {
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
       ],
-      locationVerificationStatus: "needs_review"
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:31:38Z",
+      locationSource: "District snapshot coordinates cross-checked against Google Maps place listing (venue and locality matched, 2026-12-06)"
     }
   ],
   stats: {
@@ -12170,7 +12286,7 @@ var district_snapshot_default = {
     shows: 802,
     pricedShows: 802
   },
-  locationAttribution: "Location data \xA9 OpenStreetMap contributors; unverified locations are not pinned."
+  locationAttribution: "Location data \xA9 OpenStreetMap contributors; Google Maps sources are cited per theatre where used."
 };
 
 // packages/providers/src/districtSnapshot.ts

@@ -222,7 +222,8 @@ function applyAudit(snapshot: Snapshot, auditRows: ReturnType<typeof makeAuditRo
     const alreadyVerified = oldLocationIsVerified(theatre);
     if (alreadyVerified) {
       const distance = row.candidate?.distanceMeters;
-      const conflictingEvidence = isRoad(row.reverse) ||
+      const hasMapsCrossCheck = theatre.locationSource?.includes('Google Maps') ?? false;
+      const conflictingEvidence = (!hasMapsCrossCheck && isRoad(row.reverse)) ||
         (distance != null && distance > MAX_POINT_DISTANCE_METERS);
       if (conflictingEvidence) {
         theatre.locationVerificationStatus = 'needs_review';
