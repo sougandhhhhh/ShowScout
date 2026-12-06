@@ -40,10 +40,10 @@ export function dailyRankedDemoMovies(now = new Date()) {
     .map((entry) => entry.movie);
 }
 const theatreSpecs = [
-  { name: 'PVR Lulu Mall', area: 'Edappally, Kochi, Kerala', lat: 10.02556, lng: 76.30778, imageUrl: '/theatres/pvr-logo.jpg', formats: ['4DX', '4K RGB Laser', '3D', '2K Digital'], soundSystems: ['Dolby Atmos', 'Dolby 7.1'] },
-  { name: 'Cinepolis Centre Square', area: 'MG Road, Kochi, Kerala', lat: 9.97798, lng: 76.28346, imageUrl: '/theatres/cinepolis-logo.jpg', formats: ['IMAX', '4K RGB Laser', '3D', '2K Digital'], soundSystems: ['Dolby Atmos', 'Dolby 7.1'] },
-  { name: 'Shenoys Theatre', area: 'MG Road, Kochi, Kerala', lat: 9.97845, lng: 76.28467, imageUrl: '/theatres/shenoys-real.jpg', formats: ['4K RGB Laser', '2K Digital'], soundSystems: ['Dolby Atmos', 'Dolby 7.1'] },
-  { name: 'Vanitha Vineetha', area: 'Edappally, Kochi, Kerala', lat: 10.0383, lng: 76.3064, imageUrl: '/theatres/vanitha-badge.svg', formats: ['4K RGB Laser', '3D', '2K Digital'], soundSystems: ['Dolby Atmos', 'DTS:X'] },
+  { name: 'PVR Lulu Mall', area: 'Edappally, Kochi, Kerala', lat: 10.027913, lng: 76.3081097, imageUrl: '/theatres/pvr-logo.jpg', formats: ['4DX', '4K RGB Laser', '3D', '2K Digital'], soundSystems: ['Dolby Atmos', 'Dolby 7.1'] },
+  { name: 'Cinepolis Centre Square', area: 'MG Road, Kochi, Kerala', lat: 9.9778722, lng: 76.2831639, imageUrl: '/theatres/cinepolis-logo.jpg', formats: ['IMAX', '4K RGB Laser', '3D', '2K Digital'], soundSystems: ['Dolby Atmos', 'Dolby 7.1'] },
+  { name: 'Shenoys Theatre', area: 'MG Road, Kochi, Kerala', lat: 9.9774835, lng: 76.2841154, imageUrl: '/theatres/shenoys-real.jpg', formats: ['4K RGB Laser', '2K Digital'], soundSystems: ['Dolby Atmos', 'Dolby 7.1'] },
+  { name: 'Vanitha Vineetha', area: 'Edappally, Kochi, Kerala', lat: 10.0308958484, lng: 76.3098943102, imageUrl: '/theatres/vanitha-badge.svg', formats: ['4K RGB Laser', '3D', '2K Digital'], soundSystems: ['Dolby Atmos', 'DTS:X'] },
   { name: 'EVM Dolby Cinema', area: 'Fort Kochi, Kochi, Kerala', lat: 9.9658, lng: 76.2421, imageUrl: '/theatres/evm-dolby-badge.svg', formats: ['Dolby Vision', '4K RGB Laser'], soundSystems: ['Dolby Atmos'] },
   { name: 'Padma & Sangeetha', area: 'MG Road, Kochi, Kerala', lat: 9.9817, lng: 76.2825, imageUrl: '/theatres/padma-real.jpg', formats: ['4K RGB Laser', 'EPIQ', '2K Digital'], soundSystems: ['DTS:X', 'Auro 11.1', 'Dolby 5.1'] },
 ];
