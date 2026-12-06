@@ -185,7 +185,7 @@ footer{padding:24px clamp(16px,5vw,72px)}
 }
 .map-canvas{background:var(--surface-2);background-image:linear-gradient(38deg,transparent 47%,var(--teal-soft) 48%,var(--teal-soft) 51%,transparent 52%),linear-gradient(125deg,transparent 47%,var(--accent-soft) 48%,var(--accent-soft) 51%,transparent 52%);background-size:160px 120px,230px 180px}
 .mini-mark{color:var(--text-on-accent);flex:none}
-.map-canvas-wrap{position:relative;height:480px;border-radius:14px;overflow:hidden;border:1px solid var(--border);background:var(--surface-2);box-shadow:var(--shadow-sm)}
+.map-canvas-wrap{position:relative;z-index:0;isolation:isolate;height:480px;border-radius:14px;overflow:hidden;border:1px solid var(--border);background:var(--surface-2);box-shadow:var(--shadow-sm)}
 .map-leaflet-host{width:100%;height:100%;z-index:1}
 .leaflet-container{font-family:Manrope,system-ui,sans-serif;background:var(--surface-2)}
 .map-dark-tiles .leaflet-tile-pane{filter:invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%)}
