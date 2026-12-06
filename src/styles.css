@@ -251,19 +251,6 @@ footer{padding:24px clamp(16px,5vw,72px)}
 .mobile-bottom-nav a.active{color:var(--accent-text);background:var(--accent-soft)}
 .show-chip{display:flex;align-items:center;gap:8px}
 @media(max-width:650px){.topbar nav a{padding:13px 14px;text-align:left;min-height:44px;font-size:14px;font-weight:600}.topbar nav a.nav-active{background:var(--accent-soft);color:var(--accent-text)}}
-.location-emblem-card .welcome-city-text b.district-name-long {
-  max-width: 100%;
-  padding-inline: 2px;
-  font-size: 11px;
-  line-height: 1.25;
-  text-align: center;
-  white-space: nowrap;
-  overflow: visible;
-  overflow-wrap: normal;
-  word-break: keep-all;
-  text-overflow: clip;
-}
-
 .location-grid .location-emblem-card {
   min-height: 116px;
 }

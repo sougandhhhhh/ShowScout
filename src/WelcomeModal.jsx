@@ -149,6 +149,7 @@ export function WelcomeModal({ districts, onBrowse, onSelectCity }) {
             <div className="welcome-city-grid">
               {visibleDistricts.map((district, index) => {
                 const icon = DISTRICT_ICONS[district];
+                const displayName = district === 'Thiruvananthapuram' ? 'Trivandrum' : district;
                 const isChosen = chosenCity === district;
                 return (
                   <button
@@ -165,7 +166,7 @@ export function WelcomeModal({ districts, onBrowse, onSelectCity }) {
                         ? <span className="welcome-city-icon" dangerouslySetInnerHTML={{ __html: icon }} />
                         : <MapPin size={24} />}
                     </span>
-                    <span className="welcome-city-text"><b>{district}</b></span>
+                    <span className="welcome-city-text"><b>{displayName}</b></span>
                     <ArrowRight size={14} className="welcome-city-arrow" />
                   </button>
                 );
@@ -193,7 +194,7 @@ export function WelcomeModal({ districts, onBrowse, onSelectCity }) {
                   </div>
                 </div>
                 <span className="welcome-eyebrow">DESTINATION LOCKED</span>
-                <h2>Welcome to <em>{chosenCity}</em></h2>
+                <h2>Welcome to <em>{chosenCity === 'Thiruvananthapuram' ? 'Trivandrum' : chosenCity}</em></h2>
                 <p>Loading theatres, screen formats &amp; live showtimes…</p>
                 <div className="welcome-progress-track"><span className="welcome-progress-bar" /></div>
               </div>
