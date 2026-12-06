@@ -226,7 +226,7 @@ async function readPage(url, { limiter, robots, timeoutMs, userAgent }) {
  * @returns {Promise<{items: object[], source: string, collectedAt: string, isDemo: boolean, warnings: string[], stats: object}>}
  */
 export async function collectDistrictLive({
-  cities,
+  cities = /** @type {string[]} */ ([]),
   maxCinemasPerCity = districtConfig.liveMaxCinemasPerCity,
   dateWindowDays = districtConfig.liveDateWindowDays,
   timeoutMs = districtConfig.requestTimeoutMs,

@@ -1,0 +1,69 @@
+name: Daily city data sync
+
+# Refreshes public/data/<city>.json from District's public cinema pages.
+# Kerala cities only. BookMyShow is not a source here: its CDN refuses
+# non-browser clients, and working around that would mean evading their bot
+# protection.
+
+on:
+  schedule:
+    # 01:00 UTC = 06:30 IST
+    - cron: '0 1 * * *'
+  workflow_dispatch:
+    inputs:
+      cities:
+        description: 'Comma separated Kerala city slugs'
+        required: false
+        default: 'kochi,kozhikode'
+      max_cinemas:
+        description: 'Cinemas per city'
+        required: false
+        default: '12'
+      days:
+        description: 'Days ahead to collect'
+        required: false
+        default: '3'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: city-data-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install app dependencies
+        run: npm ci
+
+      - name: Install collector dependencies
+        run: npm ci --prefix kerala-movie-comparison/backend
+
+      - name: Collect showtimes
+        env:
+          SYNC_CITIES: ${{ inputs.cities || 'kochi,kozhikode' }}
+          SYNC_MAX_CINEMAS: ${{ inputs.max_cinemas || '12' }}
+          SYNC_DATE_WINDOW_DAYS: ${{ inputs.days || '3' }}
+        run: npx tsx scripts/sync-city-data.ts
+
+      - name: Commit refreshed data
+        run: |
+          git config user.name "showscout-data-bot"
+          git config user.email "data-bot@users.noreply.github.com"
+          git add public/data
+          if git diff --staged --quiet; then
+            echo "No changes in public/data"
+            exit 0
+          fi
+          git commit -m "chore(data): refresh city showtimes $(date -u +%Y-%m-%d)"
+          git push

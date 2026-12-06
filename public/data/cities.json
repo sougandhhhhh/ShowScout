@@ -1,0 +1,28 @@
+{
+  "lastUpdated": "2026-12-06T11:06:08.049Z",
+  "generatedAt": "2026-12-06T11:05:32.499Z",
+  "cities": [
+    {
+      "slug": "kochi",
+      "name": "Kochi",
+      "district": "Ernakulam",
+      "state": "Kerala",
+      "file": "/data/kochi.json",
+      "lastUpdated": "2026-12-06T11:05:49.434Z",
+      "movies": 19,
+      "theatres": 9,
+      "shows": 109
+    },
+    {
+      "slug": "kozhikode",
+      "name": "Kozhikode",
+      "district": "Kozhikode",
+      "state": "Kerala",
+      "file": "/data/kozhikode.json",
+      "lastUpdated": "2026-12-06T11:06:08.048Z",
+      "movies": 11,
+      "theatres": 11,
+      "shows": 60
+    }
+  ]
+}

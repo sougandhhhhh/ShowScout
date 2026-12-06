@@ -1,0 +1,880 @@
+{
+  "city": "kozhikode",
+  "name": "Kozhikode",
+  "district": "Kozhikode",
+  "state": "Kerala",
+  "lastUpdated": "2026-12-06T11:06:08.048Z",
+  "source": "district",
+  "sourceUrl": "https://www.district.in/movies",
+  "attribution": "Showtimes and prices from District (district.in). Prices are the lowest listed seat class.",
+  "priceNote": "Convenience fees are not included; a missing price means District published none for that show.",
+  "stats": {
+    "movies": 11,
+    "theatres": 11,
+    "shows": 60
+  },
+  "movies": [
+    {
+      "title": "AOT",
+      "movieId": "239967",
+      "languages": [
+        "Malayalam"
+      ],
+      "formats": [
+        "2D"
+      ],
+      "dates": [
+        "2026-12-06"
+      ],
+      "theatres": [
+        {
+          "id": "31788",
+          "name": "ARC Rose Cine Palace Triple Beam 3D, Agastiamuzhi, Mukkam",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "17:45",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 129.8,
+              "bookingUrl": "https://www.district.in/movies/arc-rose-cine-palace-triple-beam-3d-agastiamuzhi-mukkam-CD31788"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "21:00",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 129.8,
+              "bookingUrl": "https://www.district.in/movies/arc-rose-cine-palace-triple-beam-3d-agastiamuzhi-mukkam-CD31788"
+            }
+          ]
+        },
+        {
+          "id": "1054730",
+          "name": "Magic Frames Cinemas 4K Dolby Atmos, Wayanad Road, Kunnamangalam",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "19:45",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 180,
+              "bookingUrl": "https://www.district.in/movies/magic-frames-cinemas-4k-dolby-atmos-wayanad-road-kunnamangalam-CD1054730"
+            }
+          ]
+        },
+        {
+          "id": "31792",
+          "name": "Mallika Plex Dolby Atmos, Near Feroke Old Bridge, Calicut",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "19:30",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 129.8,
+              "bookingUrl": "https://www.district.in/movies/mallika-plex-dolby-atmos-near-feroke-old-bridge-calicut-CD31792"
+            }
+          ]
+        },
+        {
+          "id": "3064",
+          "name": "Surabhi Cinemas 4K Dolby Atmos, Surabhi Mall, Kozhikode",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "22:00",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 180,
+              "bookingUrl": "https://www.district.in/movies/surabhi-cinemas-4k-dolby-atmos-surabhi-mall-kozhikode-CD3064"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Cosmic Samson",
+      "movieId": "231860",
+      "languages": [
+        "Malayalam"
+      ],
+      "formats": [
+        "2D"
+      ],
+      "dates": [
+        "2026-12-06"
+      ],
+      "theatres": [
+        {
+          "id": "31788",
+          "name": "ARC Rose Cine Palace Triple Beam 3D, Agastiamuzhi, Mukkam",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "18:15",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 129.8,
+              "bookingUrl": "https://www.district.in/movies/arc-rose-cine-palace-triple-beam-3d-agastiamuzhi-mukkam-CD31788"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "21:30",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 129.8,
+              "bookingUrl": "https://www.district.in/movies/arc-rose-cine-palace-triple-beam-3d-agastiamuzhi-mukkam-CD31788"
+            }
+          ]
+        },
+        {
+          "id": "1054730",
+          "name": "Magic Frames Cinemas 4K Dolby Atmos, Wayanad Road, Kunnamangalam",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "20:00",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 180,
+              "bookingUrl": "https://www.district.in/movies/magic-frames-cinemas-4k-dolby-atmos-wayanad-road-kunnamangalam-CD1054730"
+            }
+          ]
+        },
+        {
+          "id": "31792",
+          "name": "Mallika Plex Dolby Atmos, Near Feroke Old Bridge, Calicut",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "20:30",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 129.8,
+              "bookingUrl": "https://www.district.in/movies/mallika-plex-dolby-atmos-near-feroke-old-bridge-calicut-CD31792"
+            }
+          ]
+        },
+        {
+          "id": "1022927",
+          "name": "Miraj Cinemas : Blue Diamond Mall, Calicut",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "17:10",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 260,
+              "bookingUrl": "https://www.district.in/movies/miraj-cinemas-blue-diamond-mall-calicut-CD1022927"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Eetha",
+      "movieId": "224797",
+      "languages": [
+        "Hindi"
+      ],
+      "formats": [
+        "2D"
+      ],
+      "dates": [
+        "2026-12-06"
+      ],
+      "theatres": [
+        {
+          "id": "56333",
+          "name": "Cinepolis Gokulam Galleria Mall, Arayidathupalam, Kozhikode",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "19:20",
+              "format": "2D",
+              "language": "Hindi",
+              "price": 220,
+              "bookingUrl": "https://www.district.in/movies/cinepolis-gokulam-galleria-mall-arayidathupalam-kozhikode-CD56333"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Hail Mary",
+      "movieId": "238848",
+      "languages": [
+        "Malayalam"
+      ],
+      "formats": [
+        "2D"
+      ],
+      "dates": [
+        "2026-12-06"
+      ],
+      "theatres": [
+        {
+          "id": "31788",
+          "name": "ARC Rose Cine Palace Triple Beam 3D, Agastiamuzhi, Mukkam",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "17:45",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 129.8,
+              "bookingUrl": "https://www.district.in/movies/arc-rose-cine-palace-triple-beam-3d-agastiamuzhi-mukkam-CD31788"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "21:00",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 129.8,
+              "bookingUrl": "https://www.district.in/movies/arc-rose-cine-palace-triple-beam-3d-agastiamuzhi-mukkam-CD31788"
+            }
+          ]
+        },
+        {
+          "id": "56333",
+          "name": "Cinepolis Gokulam Galleria Mall, Arayidathupalam, Kozhikode",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "20:20",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 220,
+              "bookingUrl": "https://www.district.in/movies/cinepolis-gokulam-galleria-mall-arayidathupalam-kozhikode-CD56333"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "23:20",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 220,
+              "bookingUrl": "https://www.district.in/movies/cinepolis-gokulam-galleria-mall-arayidathupalam-kozhikode-CD56333"
+            }
+          ]
+        },
+        {
+          "id": "25008",
+          "name": "Kalpaka Theatre, Kondotty",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "18:15",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 105,
+              "bookingUrl": "https://www.district.in/movies/kalpaka-theatre-kondotty-CD25008"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "21:30",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 105,
+              "bookingUrl": "https://www.district.in/movies/kalpaka-theatre-kondotty-CD25008"
+            }
+          ]
+        },
+        {
+          "id": "1054730",
+          "name": "Magic Frames Cinemas 4K Dolby Atmos, Wayanad Road, Kunnamangalam",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "22:45",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 180,
+              "bookingUrl": "https://www.district.in/movies/magic-frames-cinemas-4k-dolby-atmos-wayanad-road-kunnamangalam-CD1054730"
+            }
+          ]
+        },
+        {
+          "id": "1054742",
+          "name": "Magic Frames Radha 4K 3D Dolby 7.1 Ultra Bass, SM Street, Calicut",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "18:00",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 129.78,
+              "bookingUrl": "https://www.district.in/movies/magic-frames-radha-4k-3d-dolby-7-1-ultra-bass-sm-street-calicut-CD1054742"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "21:00",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 129.78,
+              "bookingUrl": "https://www.district.in/movies/magic-frames-radha-4k-3d-dolby-7-1-ultra-bass-sm-street-calicut-CD1054742"
+            }
+          ]
+        },
+        {
+          "id": "31792",
+          "name": "Mallika Plex Dolby Atmos, Near Feroke Old Bridge, Calicut",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "22:45",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 129.8,
+              "bookingUrl": "https://www.district.in/movies/mallika-plex-dolby-atmos-near-feroke-old-bridge-calicut-CD31792"
+            }
+          ]
+        },
+        {
+          "id": "1022927",
+          "name": "Miraj Cinemas : Blue Diamond Mall, Calicut",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "20:00",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 260,
+              "bookingUrl": "https://www.district.in/movies/miraj-cinemas-blue-diamond-mall-calicut-CD1022927"
+            }
+          ]
+        },
+        {
+          "id": "3064",
+          "name": "Surabhi Cinemas 4K Dolby Atmos, Surabhi Mall, Kozhikode",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "22:30",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 180,
+              "bookingUrl": "https://www.district.in/movies/surabhi-cinemas-4k-dolby-atmos-surabhi-mall-kozhikode-CD3064"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Maatrubhumi: May War Rest in Peace",
+      "movieId": "201390",
+      "languages": [
+        "Hindi"
+      ],
+      "formats": [
+        "2D"
+      ],
+      "dates": [
+        "2026-12-06"
+      ],
+      "theatres": [
+        {
+          "id": "56333",
+          "name": "Cinepolis Gokulam Galleria Mall, Arayidathupalam, Kozhikode",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "23:00",
+              "format": "2D",
+              "language": "Hindi",
+              "price": 220,
+              "bookingUrl": "https://www.district.in/movies/cinepolis-gokulam-galleria-mall-arayidathupalam-kozhikode-CD56333"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Makkal Kaavalan",
+      "movieId": "235146",
+      "languages": [
+        "Tamil"
+      ],
+      "formats": [
+        "2D"
+      ],
+      "dates": [
+        "2026-12-06"
+      ],
+      "theatres": [
+        {
+          "id": "1022927",
+          "name": "Miraj Cinemas : Blue Diamond Mall, Calicut",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "23:00",
+              "format": "2D",
+              "language": "Tamil",
+              "price": 260,
+              "bookingUrl": "https://www.district.in/movies/miraj-cinemas-blue-diamond-mall-calicut-CD1022927"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Many Many Happy Returns",
+      "movieId": "232856",
+      "languages": [
+        "Malayalam"
+      ],
+      "formats": [
+        "2D"
+      ],
+      "dates": [
+        "2026-12-06"
+      ],
+      "theatres": [
+        {
+          "id": "30524",
+          "name": "ARC Abhilash Cinemas 4K, Mukkam",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "17:45",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 129.8,
+              "bookingUrl": "https://www.district.in/movies/arc-abhilash-cinemas-4k-mukkam-CD30524"
+            }
+          ]
+        },
+        {
+          "id": "1022927",
+          "name": "Miraj Cinemas : Blue Diamond Mall, Calicut",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "16:55",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 260,
+              "bookingUrl": "https://www.district.in/movies/miraj-cinemas-blue-diamond-mall-calicut-CD1022927"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mayan: Beyond the Shadows",
+      "movieId": "237240",
+      "languages": [
+        "Malayalam"
+      ],
+      "formats": [
+        "2D"
+      ],
+      "dates": [
+        "2026-12-06"
+      ],
+      "theatres": [
+        {
+          "id": "30524",
+          "name": "ARC Abhilash Cinemas 4K, Mukkam",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "18:00",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 129.8,
+              "bookingUrl": "https://www.district.in/movies/arc-abhilash-cinemas-4k-mukkam-CD30524"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "21:15",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 129.8,
+              "bookingUrl": "https://www.district.in/movies/arc-abhilash-cinemas-4k-mukkam-CD30524"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "21:15",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 129.8,
+              "bookingUrl": "https://www.district.in/movies/arc-abhilash-cinemas-4k-mukkam-CD30524"
+            }
+          ]
+        },
+        {
+          "id": "56333",
+          "name": "Cinepolis Gokulam Galleria Mall, Arayidathupalam, Kozhikode",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "17:00",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 240,
+              "bookingUrl": "https://www.district.in/movies/cinepolis-gokulam-galleria-mall-arayidathupalam-kozhikode-CD56333"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "18:00",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 240,
+              "bookingUrl": "https://www.district.in/movies/cinepolis-gokulam-galleria-mall-arayidathupalam-kozhikode-CD56333"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "19:40",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 240,
+              "bookingUrl": "https://www.district.in/movies/cinepolis-gokulam-galleria-mall-arayidathupalam-kozhikode-CD56333"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "21:00",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 240,
+              "bookingUrl": "https://www.district.in/movies/cinepolis-gokulam-galleria-mall-arayidathupalam-kozhikode-CD56333"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "22:40",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 240,
+              "bookingUrl": "https://www.district.in/movies/cinepolis-gokulam-galleria-mall-arayidathupalam-kozhikode-CD56333"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "23:30",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 220,
+              "bookingUrl": "https://www.district.in/movies/cinepolis-gokulam-galleria-mall-arayidathupalam-kozhikode-CD56333"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "23:50",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 220,
+              "bookingUrl": "https://www.district.in/movies/cinepolis-gokulam-galleria-mall-arayidathupalam-kozhikode-CD56333"
+            }
+          ]
+        },
+        {
+          "id": "1054725",
+          "name": "Magic Frames Apsara 70 MM 4K 3D Dolby Atmos, Railway Station Link Road, Calicut",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "18:00",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 160,
+              "bookingUrl": "https://www.district.in/movies/magic-frames-apsara-70-mm-4k-3d-dolby-atmos-railway-station-link-road-calicut-CD1054725"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "21:00",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 160,
+              "bookingUrl": "https://www.district.in/movies/magic-frames-apsara-70-mm-4k-3d-dolby-atmos-railway-station-link-road-calicut-CD1054725"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "23:55",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 160,
+              "bookingUrl": "https://www.district.in/movies/magic-frames-apsara-70-mm-4k-3d-dolby-atmos-railway-station-link-road-calicut-CD1054725"
+            }
+          ]
+        },
+        {
+          "id": "1054730",
+          "name": "Magic Frames Cinemas 4K Dolby Atmos, Wayanad Road, Kunnamangalam",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "21:20",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 180,
+              "bookingUrl": "https://www.district.in/movies/magic-frames-cinemas-4k-dolby-atmos-wayanad-road-kunnamangalam-CD1054730"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "23:55",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 180,
+              "bookingUrl": "https://www.district.in/movies/magic-frames-cinemas-4k-dolby-atmos-wayanad-road-kunnamangalam-CD1054730"
+            }
+          ]
+        },
+        {
+          "id": "31792",
+          "name": "Mallika Plex Dolby Atmos, Near Feroke Old Bridge, Calicut",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "18:00",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 129.8,
+              "bookingUrl": "https://www.district.in/movies/mallika-plex-dolby-atmos-near-feroke-old-bridge-calicut-CD31792"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "22:30",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 129.8,
+              "bookingUrl": "https://www.district.in/movies/mallika-plex-dolby-atmos-near-feroke-old-bridge-calicut-CD31792"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "22:45",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 129.8,
+              "bookingUrl": "https://www.district.in/movies/mallika-plex-dolby-atmos-near-feroke-old-bridge-calicut-CD31792"
+            }
+          ]
+        },
+        {
+          "id": "1022927",
+          "name": "Miraj Cinemas : Blue Diamond Mall, Calicut",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "16:35",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 280,
+              "bookingUrl": "https://www.district.in/movies/miraj-cinemas-blue-diamond-mall-calicut-CD1022927"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "19:25",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 280,
+              "bookingUrl": "https://www.district.in/movies/miraj-cinemas-blue-diamond-mall-calicut-CD1022927"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "20:05",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 280,
+              "bookingUrl": "https://www.district.in/movies/miraj-cinemas-blue-diamond-mall-calicut-CD1022927"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "22:30",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 260,
+              "bookingUrl": "https://www.district.in/movies/miraj-cinemas-blue-diamond-mall-calicut-CD1022927"
+            }
+          ]
+        },
+        {
+          "id": "3064",
+          "name": "Surabhi Cinemas 4K Dolby Atmos, Surabhi Mall, Kozhikode",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "19:15",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 180,
+              "bookingUrl": "https://www.district.in/movies/surabhi-cinemas-4k-dolby-atmos-surabhi-mall-kozhikode-CD3064"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "O.M: Operation Mole",
+      "movieId": "225928",
+      "languages": [
+        "Tamil"
+      ],
+      "formats": [
+        "2D"
+      ],
+      "dates": [
+        "2026-12-06"
+      ],
+      "theatres": [
+        {
+          "id": "1032344",
+          "name": "Pee Cee Talkies 4K Atmos, Mukkam",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "18:00",
+              "format": "2D",
+              "language": "Tamil",
+              "price": 129.8,
+              "bookingUrl": "https://www.district.in/movies/pee-cee-talkies-4k-atmos-mukkam-CD1032344"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "21:30",
+              "format": "2D",
+              "language": "Tamil",
+              "price": 129.8,
+              "bookingUrl": "https://www.district.in/movies/pee-cee-talkies-4k-atmos-mukkam-CD1032344"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Ramayana",
+      "movieId": "176276",
+      "languages": [
+        "Hindi",
+        "Malayalam"
+      ],
+      "formats": [
+        "3D"
+      ],
+      "dates": [
+        "2026-12-06"
+      ],
+      "theatres": [
+        {
+          "id": "56333",
+          "name": "Cinepolis Gokulam Galleria Mall, Arayidathupalam, Kozhikode",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "16:30",
+              "format": "3D",
+              "language": "Hindi",
+              "price": 300,
+              "bookingUrl": "https://www.district.in/movies/cinepolis-gokulam-galleria-mall-arayidathupalam-kozhikode-CD56333"
+            }
+          ]
+        },
+        {
+          "id": "1054730",
+          "name": "Magic Frames Cinemas 4K Dolby Atmos, Wayanad Road, Kunnamangalam",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "22:30",
+              "format": "3D",
+              "language": "Malayalam",
+              "price": 180,
+              "bookingUrl": "https://www.district.in/movies/magic-frames-cinemas-4k-dolby-atmos-wayanad-road-kunnamangalam-CD1054730"
+            }
+          ]
+        },
+        {
+          "id": "31792",
+          "name": "Mallika Plex Dolby Atmos, Near Feroke Old Bridge, Calicut",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "19:15",
+              "format": "3D",
+              "language": "Malayalam",
+              "price": 159.8,
+              "bookingUrl": "https://www.district.in/movies/mallika-plex-dolby-atmos-near-feroke-old-bridge-calicut-CD31792"
+            }
+          ]
+        },
+        {
+          "id": "1032344",
+          "name": "Pee Cee Talkies 4K Atmos, Mukkam",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "17:45",
+              "format": "3D",
+              "language": "Malayalam",
+              "price": 149.8,
+              "bookingUrl": "https://www.district.in/movies/pee-cee-talkies-4k-atmos-mukkam-CD1032344"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "21:15",
+              "format": "3D",
+              "language": "Malayalam",
+              "price": 149.8,
+              "bookingUrl": "https://www.district.in/movies/pee-cee-talkies-4k-atmos-mukkam-CD1032344"
+            }
+          ]
+        },
+        {
+          "id": "3064",
+          "name": "Surabhi Cinemas 4K Dolby Atmos, Surabhi Mall, Kozhikode",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "19:00",
+              "format": "3D",
+              "language": "Malayalam",
+              "price": 210,
+              "bookingUrl": "https://www.district.in/movies/surabhi-cinemas-4k-dolby-atmos-surabhi-mall-kozhikode-CD3064"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Train",
+      "movieId": "168832",
+      "languages": [
+        "Tamil"
+      ],
+      "formats": [
+        "2D"
+      ],
+      "dates": [
+        "2026-12-06"
+      ],
+      "theatres": [
+        {
+          "id": "56333",
+          "name": "Cinepolis Gokulam Galleria Mall, Arayidathupalam, Kozhikode",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "20:10",
+              "format": "2D",
+              "language": "Tamil",
+              "price": 200,
+              "bookingUrl": "https://www.district.in/movies/cinepolis-gokulam-galleria-mall-arayidathupalam-kozhikode-CD56333"
+            }
+          ]
+        },
+        {
+          "id": "1022927",
+          "name": "Miraj Cinemas : Blue Diamond Mall, Calicut",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "22:45",
+              "format": "2D",
+              "language": "Tamil",
+              "price": 260,
+              "bookingUrl": "https://www.district.in/movies/miraj-cinemas-blue-diamond-mall-calicut-CD1022927"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

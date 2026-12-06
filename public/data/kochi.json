@@ -1,0 +1,1606 @@
+{
+  "city": "kochi",
+  "name": "Kochi",
+  "district": "Ernakulam",
+  "state": "Kerala",
+  "lastUpdated": "2026-12-06T11:05:49.434Z",
+  "source": "district",
+  "sourceUrl": "https://www.district.in/movies",
+  "attribution": "Showtimes and prices from District (district.in). Prices are the lowest listed seat class.",
+  "priceNote": "Convenience fees are not included; a missing price means District published none for that show.",
+  "stats": {
+    "movies": 19,
+    "theatres": 9,
+    "shows": 109
+  },
+  "movies": [
+    {
+      "title": "Alias Rukmini",
+      "movieId": "229981",
+      "languages": [
+        "Telugu"
+      ],
+      "formats": [
+        "2D"
+      ],
+      "dates": [
+        "2026-12-06"
+      ],
+      "theatres": [
+        {
+          "id": "122",
+          "name": "Cinepolis Centre Square Mall, Ernakulam, Kochi",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "19:45",
+              "format": "2D",
+              "language": "Telugu",
+              "price": 180,
+              "bookingUrl": "https://www.district.in/movies/cinepolis-centre-square-mall-ernakulam-kochi-CD122"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "AOT",
+      "movieId": "239967",
+      "languages": [
+        "Malayalam"
+      ],
+      "formats": [
+        "2D"
+      ],
+      "dates": [
+        "2026-12-06"
+      ],
+      "theatres": [
+        {
+          "id": "119",
+          "name": "Joyalukkas Cinepolis VIP: Centre Square Mall, Kochi",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "16:30",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 550,
+              "bookingUrl": "https://www.district.in/movies/joyalukkas-cinepolis-vip-centre-square-mall-kochi-CD119"
+            }
+          ]
+        },
+        {
+          "id": "1102417",
+          "name": "Magic Frames Cinemas – LED, HDR 4K Dolby Atmos, Kakkanad",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "19:30",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 150,
+              "bookingUrl": "https://www.district.in/movies/magic-frames-cinemas-led-hdr-4k-dolby-atmos-kakkanad-CD1102417"
+            }
+          ]
+        },
+        {
+          "id": "1025902",
+          "name": "PVR Forum Mall, NH 47, Kochi",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "19:45",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 190,
+              "bookingUrl": "https://www.district.in/movies/pvr-forum-mall-nh-47-kochi-CD1025902"
+            }
+          ]
+        },
+        {
+          "id": "1022294",
+          "name": "PVR Lulu, Kochi (Audi 4, 9-All New 3D Projection)",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "16:20",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 220,
+              "bookingUrl": "https://www.district.in/movies/pvr-lulu-kochi-audi-4-9-all-new-3d-projection-CD1022294"
+            }
+          ]
+        },
+        {
+          "id": "1020743",
+          "name": "PVR Oberon, Kochi (Audi 2-All New 3D Projection)",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "19:20",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 170,
+              "bookingUrl": "https://www.district.in/movies/pvr-oberon-kochi-audi-2-all-new-3d-projection-CD1020743"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Bokshi",
+      "movieId": "232105",
+      "languages": [
+        "English"
+      ],
+      "formats": [
+        "2D"
+      ],
+      "dates": [
+        "2026-12-06"
+      ],
+      "theatres": [
+        {
+          "id": "122",
+          "name": "Cinepolis Centre Square Mall, Ernakulam, Kochi",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "22:40",
+              "format": "2D",
+              "language": "English",
+              "price": 200,
+              "bookingUrl": "https://www.district.in/movies/cinepolis-centre-square-mall-ernakulam-kochi-CD122"
+            }
+          ]
+        },
+        {
+          "id": "1025902",
+          "name": "PVR Forum Mall, NH 47, Kochi",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "16:10",
+              "format": "2D",
+              "language": "English",
+              "price": 190,
+              "bookingUrl": "https://www.district.in/movies/pvr-forum-mall-nh-47-kochi-CD1025902"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Cosmic Samson",
+      "movieId": "231860",
+      "languages": [
+        "Malayalam"
+      ],
+      "formats": [
+        "2D"
+      ],
+      "dates": [
+        "2026-12-06"
+      ],
+      "theatres": [
+        {
+          "id": "122",
+          "name": "Cinepolis Centre Square Mall, Ernakulam, Kochi",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "19:30",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 180,
+              "bookingUrl": "https://www.district.in/movies/cinepolis-centre-square-mall-ernakulam-kochi-CD122"
+            }
+          ]
+        },
+        {
+          "id": "1102417",
+          "name": "Magic Frames Cinemas – LED, HDR 4K Dolby Atmos, Kakkanad",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "19:45",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 150,
+              "bookingUrl": "https://www.district.in/movies/magic-frames-cinemas-led-hdr-4k-dolby-atmos-kakkanad-CD1102417"
+            }
+          ]
+        },
+        {
+          "id": "1025902",
+          "name": "PVR Forum Mall, NH 47, Kochi",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "19:10",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 190,
+              "bookingUrl": "https://www.district.in/movies/pvr-forum-mall-nh-47-kochi-CD1025902"
+            }
+          ]
+        },
+        {
+          "id": "1022294",
+          "name": "PVR Lulu, Kochi (Audi 4, 9-All New 3D Projection)",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "18:55",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 200,
+              "bookingUrl": "https://www.district.in/movies/pvr-lulu-kochi-audi-4-9-all-new-3d-projection-CD1022294"
+            }
+          ]
+        },
+        {
+          "id": "1020743",
+          "name": "PVR Oberon, Kochi (Audi 2-All New 3D Projection)",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "22:35",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 170,
+              "bookingUrl": "https://www.district.in/movies/pvr-oberon-kochi-audi-2-all-new-3d-projection-CD1020743"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Dune: Part Two (2024)",
+      "movieId": "158908",
+      "languages": [
+        "English"
+      ],
+      "formats": [
+        "2D"
+      ],
+      "dates": [
+        "2026-12-06"
+      ],
+      "theatres": [
+        {
+          "id": "122",
+          "name": "Cinepolis Centre Square Mall, Ernakulam, Kochi",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "22:45",
+              "format": "2D",
+              "language": "English",
+              "price": 220,
+              "bookingUrl": "https://www.district.in/movies/cinepolis-centre-square-mall-ernakulam-kochi-CD122"
+            }
+          ]
+        },
+        {
+          "id": "1025902",
+          "name": "PVR Forum Mall, NH 47, Kochi",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "18:20",
+              "format": "2D",
+              "language": "English",
+              "price": 210,
+              "bookingUrl": "https://www.district.in/movies/pvr-forum-mall-nh-47-kochi-CD1025902"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Eetha",
+      "movieId": "224797",
+      "languages": [
+        "Hindi"
+      ],
+      "formats": [
+        "2D"
+      ],
+      "dates": [
+        "2026-12-06"
+      ],
+      "theatres": [
+        {
+          "id": "122",
+          "name": "Cinepolis Centre Square Mall, Ernakulam, Kochi",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "22:35",
+              "format": "2D",
+              "language": "Hindi",
+              "price": 200,
+              "bookingUrl": "https://www.district.in/movies/cinepolis-centre-square-mall-ernakulam-kochi-CD122"
+            }
+          ]
+        },
+        {
+          "id": "1025902",
+          "name": "PVR Forum Mall, NH 47, Kochi",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "19:05",
+              "format": "2D",
+              "language": "Hindi",
+              "price": 190,
+              "bookingUrl": "https://www.district.in/movies/pvr-forum-mall-nh-47-kochi-CD1025902"
+            }
+          ]
+        },
+        {
+          "id": "1102521",
+          "name": "PVR Mymoon, Kochi",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "19:00",
+              "format": "2D",
+              "language": "Hindi",
+              "price": 250,
+              "bookingUrl": "https://www.district.in/movies/pvr-mymoon-kochi-CD1102521"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Godzilla Minus Zero",
+      "movieId": "219297",
+      "languages": [
+        "Japanese"
+      ],
+      "formats": [
+        "4DX-2D",
+        "IMAX 2D"
+      ],
+      "dates": [
+        "2026-12-06"
+      ],
+      "theatres": [
+        {
+          "id": "122",
+          "name": "Cinepolis Centre Square Mall, Ernakulam, Kochi",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "20:20",
+              "format": "IMAX 2D",
+              "language": "Japanese",
+              "price": 400,
+              "bookingUrl": "https://www.district.in/movies/cinepolis-centre-square-mall-ernakulam-kochi-CD122"
+            }
+          ]
+        },
+        {
+          "id": "1022294",
+          "name": "PVR Lulu, Kochi (Audi 4, 9-All New 3D Projection)",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "16:45",
+              "format": "4DX-2D",
+              "language": "Japanese",
+              "price": 400,
+              "bookingUrl": "https://www.district.in/movies/pvr-lulu-kochi-audi-4-9-all-new-3d-projection-CD1022294"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Hail Mary",
+      "movieId": "238848",
+      "languages": [
+        "Malayalam"
+      ],
+      "formats": [
+        "2D"
+      ],
+      "dates": [
+        "2026-12-06"
+      ],
+      "theatres": [
+        {
+          "id": "122",
+          "name": "Cinepolis Centre Square Mall, Ernakulam, Kochi",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "19:30",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 220,
+              "bookingUrl": "https://www.district.in/movies/cinepolis-centre-square-mall-ernakulam-kochi-CD122"
+            }
+          ]
+        },
+        {
+          "id": "1102417",
+          "name": "Magic Frames Cinemas – LED, HDR 4K Dolby Atmos, Kakkanad",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "23:15",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 150,
+              "bookingUrl": "https://www.district.in/movies/magic-frames-cinemas-led-hdr-4k-dolby-atmos-kakkanad-CD1102417"
+            }
+          ]
+        },
+        {
+          "id": "1049288",
+          "name": "PAN CINEMAS 4K ATMOS, Arakkunnam",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "19:10",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 170,
+              "bookingUrl": "https://www.district.in/movies/pan-cinemas-4k-atmos-arakkunnam-CD1049288"
+            }
+          ]
+        },
+        {
+          "id": "1025902",
+          "name": "PVR Forum Mall, NH 47, Kochi",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "16:00",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 650,
+              "bookingUrl": "https://www.district.in/movies/pvr-forum-mall-nh-47-kochi-CD1025902"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "19:20",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 230,
+              "bookingUrl": "https://www.district.in/movies/pvr-forum-mall-nh-47-kochi-CD1025902"
+            }
+          ]
+        },
+        {
+          "id": "1022294",
+          "name": "PVR Lulu, Kochi (Audi 4, 9-All New 3D Projection)",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "18:15",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 550,
+              "bookingUrl": "https://www.district.in/movies/pvr-lulu-kochi-audi-4-9-all-new-3d-projection-CD1022294"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "22:00",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 180,
+              "bookingUrl": "https://www.district.in/movies/pvr-lulu-kochi-audi-4-9-all-new-3d-projection-CD1022294"
+            }
+          ]
+        },
+        {
+          "id": "1102521",
+          "name": "PVR Mymoon, Kochi",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "19:40",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 200,
+              "bookingUrl": "https://www.district.in/movies/pvr-mymoon-kochi-CD1102521"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "22:50",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 240,
+              "bookingUrl": "https://www.district.in/movies/pvr-mymoon-kochi-CD1102521"
+            }
+          ]
+        },
+        {
+          "id": "1020743",
+          "name": "PVR Oberon, Kochi (Audi 2-All New 3D Projection)",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "19:40",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 180,
+              "bookingUrl": "https://www.district.in/movies/pvr-oberon-kochi-audi-2-all-new-3d-projection-CD1020743"
+            }
+          ]
+        },
+        {
+          "id": "4430",
+          "name": "Sarita Cinemas, Kacheripady, Kochi",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "21:15",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 250,
+              "bookingUrl": "https://www.district.in/movies/sarita-cinemas-kacheripady-kochi-CD4430"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Maatrubhumi: May War Rest in Peace",
+      "movieId": "201390",
+      "languages": [
+        "Hindi"
+      ],
+      "formats": [
+        "2D"
+      ],
+      "dates": [
+        "2026-12-06"
+      ],
+      "theatres": [
+        {
+          "id": "122",
+          "name": "Cinepolis Centre Square Mall, Ernakulam, Kochi",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "19:20",
+              "format": "2D",
+              "language": "Hindi",
+              "price": 220,
+              "bookingUrl": "https://www.district.in/movies/cinepolis-centre-square-mall-ernakulam-kochi-CD122"
+            }
+          ]
+        },
+        {
+          "id": "1025902",
+          "name": "PVR Forum Mall, NH 47, Kochi",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "16:45",
+              "format": "2D",
+              "language": "Hindi",
+              "price": 500,
+              "bookingUrl": "https://www.district.in/movies/pvr-forum-mall-nh-47-kochi-CD1025902"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "22:40",
+              "format": "2D",
+              "language": "Hindi",
+              "price": 190,
+              "bookingUrl": "https://www.district.in/movies/pvr-forum-mall-nh-47-kochi-CD1025902"
+            }
+          ]
+        },
+        {
+          "id": "1022294",
+          "name": "PVR Lulu, Kochi (Audi 4, 9-All New 3D Projection)",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "19:40",
+              "format": "2D",
+              "language": "Hindi",
+              "price": 200,
+              "bookingUrl": "https://www.district.in/movies/pvr-lulu-kochi-audi-4-9-all-new-3d-projection-CD1022294"
+            }
+          ]
+        },
+        {
+          "id": "1102521",
+          "name": "PVR Mymoon, Kochi",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "21:45",
+              "format": "2D",
+              "language": "Hindi",
+              "price": 210,
+              "bookingUrl": "https://www.district.in/movies/pvr-mymoon-kochi-CD1102521"
+            }
+          ]
+        },
+        {
+          "id": "1020743",
+          "name": "PVR Oberon, Kochi (Audi 2-All New 3D Projection)",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "22:40",
+              "format": "2D",
+              "language": "Hindi",
+              "price": 180,
+              "bookingUrl": "https://www.district.in/movies/pvr-oberon-kochi-audi-2-all-new-3d-projection-CD1020743"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Makkal Kaavalan",
+      "movieId": "235146",
+      "languages": [
+        "Tamil"
+      ],
+      "formats": [
+        "2D"
+      ],
+      "dates": [
+        "2026-12-06"
+      ],
+      "theatres": [
+        {
+          "id": "1025902",
+          "name": "PVR Forum Mall, NH 47, Kochi",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "16:25",
+              "format": "2D",
+              "language": "Tamil",
+              "price": 190,
+              "bookingUrl": "https://www.district.in/movies/pvr-forum-mall-nh-47-kochi-CD1025902"
+            }
+          ]
+        },
+        {
+          "id": "1022294",
+          "name": "PVR Lulu, Kochi (Audi 4, 9-All New 3D Projection)",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "21:40",
+              "format": "2D",
+              "language": "Tamil",
+              "price": 180,
+              "bookingUrl": "https://www.district.in/movies/pvr-lulu-kochi-audi-4-9-all-new-3d-projection-CD1022294"
+            }
+          ]
+        },
+        {
+          "id": "1102521",
+          "name": "PVR Mymoon, Kochi",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "18:30",
+              "format": "2D",
+              "language": "Tamil",
+              "price": 210,
+              "bookingUrl": "https://www.district.in/movies/pvr-mymoon-kochi-CD1102521"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Many Many Happy Returns",
+      "movieId": "232856",
+      "languages": [
+        "Malayalam"
+      ],
+      "formats": [
+        "2D"
+      ],
+      "dates": [
+        "2026-12-06"
+      ],
+      "theatres": [
+        {
+          "id": "122",
+          "name": "Cinepolis Centre Square Mall, Ernakulam, Kochi",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "22:10",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 200,
+              "bookingUrl": "https://www.district.in/movies/cinepolis-centre-square-mall-ernakulam-kochi-CD122"
+            }
+          ]
+        },
+        {
+          "id": "119",
+          "name": "Joyalukkas Cinepolis VIP: Centre Square Mall, Kochi",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "19:10",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 500,
+              "bookingUrl": "https://www.district.in/movies/joyalukkas-cinepolis-vip-centre-square-mall-kochi-CD119"
+            }
+          ]
+        },
+        {
+          "id": "1102417",
+          "name": "Magic Frames Cinemas – LED, HDR 4K Dolby Atmos, Kakkanad",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "23:00",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 150,
+              "bookingUrl": "https://www.district.in/movies/magic-frames-cinemas-led-hdr-4k-dolby-atmos-kakkanad-CD1102417"
+            }
+          ]
+        },
+        {
+          "id": "1025902",
+          "name": "PVR Forum Mall, NH 47, Kochi",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "16:25",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 190,
+              "bookingUrl": "https://www.district.in/movies/pvr-forum-mall-nh-47-kochi-CD1025902"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "19:15",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 550,
+              "bookingUrl": "https://www.district.in/movies/pvr-forum-mall-nh-47-kochi-CD1025902"
+            }
+          ]
+        },
+        {
+          "id": "1022294",
+          "name": "PVR Lulu, Kochi (Audi 4, 9-All New 3D Projection)",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "16:05",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 500,
+              "bookingUrl": "https://www.district.in/movies/pvr-lulu-kochi-audi-4-9-all-new-3d-projection-CD1022294"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "18:45",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 180,
+              "bookingUrl": "https://www.district.in/movies/pvr-lulu-kochi-audi-4-9-all-new-3d-projection-CD1022294"
+            }
+          ]
+        },
+        {
+          "id": "1102521",
+          "name": "PVR Mymoon, Kochi",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "16:00",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 240,
+              "bookingUrl": "https://www.district.in/movies/pvr-mymoon-kochi-CD1102521"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "19:25",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 240,
+              "bookingUrl": "https://www.district.in/movies/pvr-mymoon-kochi-CD1102521"
+            }
+          ]
+        },
+        {
+          "id": "1020743",
+          "name": "PVR Oberon, Kochi (Audi 2-All New 3D Projection)",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "18:25",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 180,
+              "bookingUrl": "https://www.district.in/movies/pvr-oberon-kochi-audi-2-all-new-3d-projection-CD1020743"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mayan: Beyond the Shadows",
+      "movieId": "237240",
+      "languages": [
+        "Malayalam"
+      ],
+      "formats": [
+        "2D"
+      ],
+      "dates": [
+        "2026-12-06"
+      ],
+      "theatres": [
+        {
+          "id": "122",
+          "name": "Cinepolis Centre Square Mall, Ernakulam, Kochi",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "16:25",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 240,
+              "bookingUrl": "https://www.district.in/movies/cinepolis-centre-square-mall-ernakulam-kochi-CD122"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "16:30",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 280,
+              "bookingUrl": "https://www.district.in/movies/cinepolis-centre-square-mall-ernakulam-kochi-CD122"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "16:35",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 200,
+              "bookingUrl": "https://www.district.in/movies/cinepolis-centre-square-mall-ernakulam-kochi-CD122"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "16:45",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 300,
+              "bookingUrl": "https://www.district.in/movies/cinepolis-centre-square-mall-ernakulam-kochi-CD122"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "19:20",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 200,
+              "bookingUrl": "https://www.district.in/movies/cinepolis-centre-square-mall-ernakulam-kochi-CD122"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "19:35",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 200,
+              "bookingUrl": "https://www.district.in/movies/cinepolis-centre-square-mall-ernakulam-kochi-CD122"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "22:35",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 200,
+              "bookingUrl": "https://www.district.in/movies/cinepolis-centre-square-mall-ernakulam-kochi-CD122"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "22:50",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 240,
+              "bookingUrl": "https://www.district.in/movies/cinepolis-centre-square-mall-ernakulam-kochi-CD122"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "22:55",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 230,
+              "bookingUrl": "https://www.district.in/movies/cinepolis-centre-square-mall-ernakulam-kochi-CD122"
+            }
+          ]
+        },
+        {
+          "id": "119",
+          "name": "Joyalukkas Cinepolis VIP: Centre Square Mall, Kochi",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "16:35",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 700,
+              "bookingUrl": "https://www.district.in/movies/joyalukkas-cinepolis-vip-centre-square-mall-kochi-CD119"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "19:30",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 650,
+              "bookingUrl": "https://www.district.in/movies/joyalukkas-cinepolis-vip-centre-square-mall-kochi-CD119"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "19:55",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 650,
+              "bookingUrl": "https://www.district.in/movies/joyalukkas-cinepolis-vip-centre-square-mall-kochi-CD119"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "22:30",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 550,
+              "bookingUrl": "https://www.district.in/movies/joyalukkas-cinepolis-vip-centre-square-mall-kochi-CD119"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "22:55",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 500,
+              "bookingUrl": "https://www.district.in/movies/joyalukkas-cinepolis-vip-centre-square-mall-kochi-CD119"
+            }
+          ]
+        },
+        {
+          "id": "1102417",
+          "name": "Magic Frames Cinemas – LED, HDR 4K Dolby Atmos, Kakkanad",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "20:00",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 150,
+              "bookingUrl": "https://www.district.in/movies/magic-frames-cinemas-led-hdr-4k-dolby-atmos-kakkanad-CD1102417"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "22:30",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 190,
+              "bookingUrl": "https://www.district.in/movies/magic-frames-cinemas-led-hdr-4k-dolby-atmos-kakkanad-CD1102417"
+            }
+          ]
+        },
+        {
+          "id": "1049288",
+          "name": "PAN CINEMAS 4K ATMOS, Arakkunnam",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "17:00",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 170,
+              "bookingUrl": "https://www.district.in/movies/pan-cinemas-4k-atmos-arakkunnam-CD1049288"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "19:40",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 170,
+              "bookingUrl": "https://www.district.in/movies/pan-cinemas-4k-atmos-arakkunnam-CD1049288"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "22:00",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 170,
+              "bookingUrl": "https://www.district.in/movies/pan-cinemas-4k-atmos-arakkunnam-CD1049288"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "22:20",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 170,
+              "bookingUrl": "https://www.district.in/movies/pan-cinemas-4k-atmos-arakkunnam-CD1049288"
+            }
+          ]
+        },
+        {
+          "id": "1025902",
+          "name": "PVR Forum Mall, NH 47, Kochi",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "16:20",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 210,
+              "bookingUrl": "https://www.district.in/movies/pvr-forum-mall-nh-47-kochi-CD1025902"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "19:55",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 600,
+              "bookingUrl": "https://www.district.in/movies/pvr-forum-mall-nh-47-kochi-CD1025902"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "21:50",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 190,
+              "bookingUrl": "https://www.district.in/movies/pvr-forum-mall-nh-47-kochi-CD1025902"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "22:30",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 210,
+              "bookingUrl": "https://www.district.in/movies/pvr-forum-mall-nh-47-kochi-CD1025902"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "22:30",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 500,
+              "bookingUrl": "https://www.district.in/movies/pvr-forum-mall-nh-47-kochi-CD1025902"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "23:00",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 190,
+              "bookingUrl": "https://www.district.in/movies/pvr-forum-mall-nh-47-kochi-CD1025902"
+            }
+          ]
+        },
+        {
+          "id": "1022294",
+          "name": "PVR Lulu, Kochi (Audi 4, 9-All New 3D Projection)",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "16:30",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 220,
+              "bookingUrl": "https://www.district.in/movies/pvr-lulu-kochi-audi-4-9-all-new-3d-projection-CD1022294"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "19:30",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 220,
+              "bookingUrl": "https://www.district.in/movies/pvr-lulu-kochi-audi-4-9-all-new-3d-projection-CD1022294"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "22:50",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 220,
+              "bookingUrl": "https://www.district.in/movies/pvr-lulu-kochi-audi-4-9-all-new-3d-projection-CD1022294"
+            }
+          ]
+        },
+        {
+          "id": "1102521",
+          "name": "PVR Mymoon, Kochi",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "16:10",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 250,
+              "bookingUrl": "https://www.district.in/movies/pvr-mymoon-kochi-CD1102521"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "16:40",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 220,
+              "bookingUrl": "https://www.district.in/movies/pvr-mymoon-kochi-CD1102521"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "22:30",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 250,
+              "bookingUrl": "https://www.district.in/movies/pvr-mymoon-kochi-CD1102521"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "23:00",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 220,
+              "bookingUrl": "https://www.district.in/movies/pvr-mymoon-kochi-CD1102521"
+            }
+          ]
+        },
+        {
+          "id": "1020743",
+          "name": "PVR Oberon, Kochi (Audi 2-All New 3D Projection)",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "22:50",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 180,
+              "bookingUrl": "https://www.district.in/movies/pvr-oberon-kochi-audi-2-all-new-3d-projection-CD1020743"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "O.M: Operation Mole",
+      "movieId": "225928",
+      "languages": [
+        "Tamil"
+      ],
+      "formats": [
+        "2D"
+      ],
+      "dates": [
+        "2026-12-06"
+      ],
+      "theatres": [
+        {
+          "id": "1102417",
+          "name": "Magic Frames Cinemas – LED, HDR 4K Dolby Atmos, Kakkanad",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "23:00",
+              "format": "2D",
+              "language": "Tamil",
+              "price": 150,
+              "bookingUrl": "https://www.district.in/movies/magic-frames-cinemas-led-hdr-4k-dolby-atmos-kakkanad-CD1102417"
+            }
+          ]
+        },
+        {
+          "id": "1022294",
+          "name": "PVR Lulu, Kochi (Audi 4, 9-All New 3D Projection)",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "19:20",
+              "format": "2D",
+              "language": "Tamil",
+              "price": 500,
+              "bookingUrl": "https://www.district.in/movies/pvr-lulu-kochi-audi-4-9-all-new-3d-projection-CD1022294"
+            }
+          ]
+        },
+        {
+          "id": "1020743",
+          "name": "PVR Oberon, Kochi (Audi 2-All New 3D Projection)",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "15:55",
+              "format": "2D",
+              "language": "Tamil",
+              "price": 170,
+              "bookingUrl": "https://www.district.in/movies/pvr-oberon-kochi-audi-2-all-new-3d-projection-CD1020743"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Prempaatta",
+      "movieId": "233253",
+      "languages": [
+        "Malayalam"
+      ],
+      "formats": [
+        "2D"
+      ],
+      "dates": [
+        "2026-12-06"
+      ],
+      "theatres": [
+        {
+          "id": "1025902",
+          "name": "PVR Forum Mall, NH 47, Kochi",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "19:30",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 170,
+              "bookingUrl": "https://www.district.in/movies/pvr-forum-mall-nh-47-kochi-CD1025902"
+            }
+          ]
+        },
+        {
+          "id": "1022294",
+          "name": "PVR Lulu, Kochi (Audi 4, 9-All New 3D Projection)",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "16:10",
+              "format": "2D",
+              "language": "Malayalam",
+              "price": 180,
+              "bookingUrl": "https://www.district.in/movies/pvr-lulu-kochi-audi-4-9-all-new-3d-projection-CD1022294"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Ramayana",
+      "movieId": "176276",
+      "languages": [
+        "Hindi",
+        "Malayalam"
+      ],
+      "formats": [
+        "3D",
+        "4DX-3D",
+        "IMAX 3D"
+      ],
+      "dates": [
+        "2026-12-06"
+      ],
+      "theatres": [
+        {
+          "id": "122",
+          "name": "Cinepolis Centre Square Mall, Ernakulam, Kochi",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "16:25",
+              "format": "IMAX 3D",
+              "language": "Hindi",
+              "price": 600,
+              "bookingUrl": "https://www.district.in/movies/cinepolis-centre-square-mall-ernakulam-kochi-CD122"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "18:55",
+              "format": "3D",
+              "language": "Hindi",
+              "price": 220,
+              "bookingUrl": "https://www.district.in/movies/cinepolis-centre-square-mall-ernakulam-kochi-CD122"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "23:20",
+              "format": "IMAX 3D",
+              "language": "Hindi",
+              "price": 400,
+              "bookingUrl": "https://www.district.in/movies/cinepolis-centre-square-mall-ernakulam-kochi-CD122"
+            }
+          ]
+        },
+        {
+          "id": "1102417",
+          "name": "Magic Frames Cinemas – LED, HDR 4K Dolby Atmos, Kakkanad",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "18:00",
+              "format": "3D",
+              "language": "Malayalam",
+              "price": 190,
+              "bookingUrl": "https://www.district.in/movies/magic-frames-cinemas-led-hdr-4k-dolby-atmos-kakkanad-CD1102417"
+            }
+          ]
+        },
+        {
+          "id": "1025902",
+          "name": "PVR Forum Mall, NH 47, Kochi",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "18:15",
+              "format": "3D",
+              "language": "Malayalam",
+              "price": 250,
+              "bookingUrl": "https://www.district.in/movies/pvr-forum-mall-nh-47-kochi-CD1025902"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "22:50",
+              "format": "3D",
+              "language": "Hindi",
+              "price": 530,
+              "bookingUrl": "https://www.district.in/movies/pvr-forum-mall-nh-47-kochi-CD1025902"
+            }
+          ]
+        },
+        {
+          "id": "1022294",
+          "name": "PVR Lulu, Kochi (Audi 4, 9-All New 3D Projection)",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "21:50",
+              "format": "4DX-3D",
+              "language": "Hindi",
+              "price": 530,
+              "bookingUrl": "https://www.district.in/movies/pvr-lulu-kochi-audi-4-9-all-new-3d-projection-CD1022294"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "22:30",
+              "format": "3D",
+              "language": "Malayalam",
+              "price": 200,
+              "bookingUrl": "https://www.district.in/movies/pvr-lulu-kochi-audi-4-9-all-new-3d-projection-CD1022294"
+            }
+          ]
+        },
+        {
+          "id": "1102521",
+          "name": "PVR Mymoon, Kochi",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "21:40",
+              "format": "3D",
+              "language": "Malayalam",
+              "price": 210,
+              "bookingUrl": "https://www.district.in/movies/pvr-mymoon-kochi-CD1102521"
+            }
+          ]
+        },
+        {
+          "id": "1020743",
+          "name": "PVR Oberon, Kochi (Audi 2-All New 3D Projection)",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "21:40",
+              "format": "3D",
+              "language": "Malayalam",
+              "price": 185,
+              "bookingUrl": "https://www.district.in/movies/pvr-oberon-kochi-audi-2-all-new-3d-projection-CD1020743"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Train",
+      "movieId": "168832",
+      "languages": [
+        "Tamil"
+      ],
+      "formats": [
+        "2D"
+      ],
+      "dates": [
+        "2026-12-06"
+      ],
+      "theatres": [
+        {
+          "id": "1025902",
+          "name": "PVR Forum Mall, NH 47, Kochi",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "21:40",
+              "format": "2D",
+              "language": "Tamil",
+              "price": 190,
+              "bookingUrl": "https://www.district.in/movies/pvr-forum-mall-nh-47-kochi-CD1025902"
+            }
+          ]
+        },
+        {
+          "id": "1022294",
+          "name": "PVR Lulu, Kochi (Audi 4, 9-All New 3D Projection)",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "23:00",
+              "format": "2D",
+              "language": "Tamil",
+              "price": 500,
+              "bookingUrl": "https://www.district.in/movies/pvr-lulu-kochi-audi-4-9-all-new-3d-projection-CD1022294"
+            }
+          ]
+        },
+        {
+          "id": "1102521",
+          "name": "PVR Mymoon, Kochi",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "18:35",
+              "format": "2D",
+              "language": "Tamil",
+              "price": 190,
+              "bookingUrl": "https://www.district.in/movies/pvr-mymoon-kochi-CD1102521"
+            }
+          ]
+        },
+        {
+          "id": "1020743",
+          "name": "PVR Oberon, Kochi (Audi 2-All New 3D Projection)",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "19:30",
+              "format": "2D",
+              "language": "Tamil",
+              "price": 180,
+              "bookingUrl": "https://www.district.in/movies/pvr-oberon-kochi-audi-2-all-new-3d-projection-CD1020743"
+            }
+          ]
+        },
+        {
+          "id": "4430",
+          "name": "Sarita Cinemas, Kacheripady, Kochi",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "18:00",
+              "format": "2D",
+              "language": "Tamil",
+              "price": 170,
+              "bookingUrl": "https://www.district.in/movies/sarita-cinemas-kacheripady-kochi-CD4430"
+            },
+            {
+              "date": "2026-12-06",
+              "time": "21:00",
+              "format": "2D",
+              "language": "Tamil",
+              "price": 170,
+              "bookingUrl": "https://www.district.in/movies/sarita-cinemas-kacheripady-kochi-CD4430"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Violent Night 2",
+      "movieId": "203156",
+      "languages": [
+        "English"
+      ],
+      "formats": [
+        "4DX-2D"
+      ],
+      "dates": [
+        "2026-12-06"
+      ],
+      "theatres": [
+        {
+          "id": "1022294",
+          "name": "PVR Lulu, Kochi (Audi 4, 9-All New 3D Projection)",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "19:30",
+              "format": "4DX-2D",
+              "language": "English",
+              "price": 450,
+              "bookingUrl": "https://www.district.in/movies/pvr-lulu-kochi-audi-4-9-all-new-3d-projection-CD1022294"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Vrushakarma",
+      "movieId": "210428",
+      "languages": [
+        "Tamil",
+        "Telugu"
+      ],
+      "formats": [
+        "2D"
+      ],
+      "dates": [
+        "2026-12-06"
+      ],
+      "theatres": [
+        {
+          "id": "1025902",
+          "name": "PVR Forum Mall, NH 47, Kochi",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "22:10",
+              "format": "2D",
+              "language": "Tamil",
+              "price": 190,
+              "bookingUrl": "https://www.district.in/movies/pvr-forum-mall-nh-47-kochi-CD1025902"
+            }
+          ]
+        },
+        {
+          "id": "1022294",
+          "name": "PVR Lulu, Kochi (Audi 4, 9-All New 3D Projection)",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "21:30",
+              "format": "2D",
+              "language": "Telugu",
+              "price": 500,
+              "bookingUrl": "https://www.district.in/movies/pvr-lulu-kochi-audi-4-9-all-new-3d-projection-CD1022294"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "You Can See Everything",
+      "movieId": "239208",
+      "languages": [
+        "English"
+      ],
+      "formats": [
+        "2D"
+      ],
+      "dates": [
+        "2026-12-06"
+      ],
+      "theatres": [
+        {
+          "id": "1025902",
+          "name": "PVR Forum Mall, NH 47, Kochi",
+          "shows": [
+            {
+              "date": "2026-12-06",
+              "time": "22:20",
+              "format": "2D",
+              "language": "English",
+              "price": 190,
+              "bookingUrl": "https://www.district.in/movies/pvr-forum-mall-nh-47-kochi-CD1025902"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
