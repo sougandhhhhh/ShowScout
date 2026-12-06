@@ -11,7 +11,11 @@ var ShowStatus = z.enum(["scheduled", "selling", "fast_filling", "sold_out", "ca
 var RegionSchema = z.object({ id: z.string(), state: z.string(), district: z.string(), city: z.string(), slug: z.string(), lat: z.number(), lng: z.number(), isActive: z.boolean() });
 var MovieSchema = z.object({ id: z.string(), title: z.string(), slug: z.string(), synopsis: z.string(), runtimeMinutes: z.number().int().positive().nullable().optional(), certification: z.enum(["U", "UA", "A"]).optional(), languages: z.array(z.string()), genres: z.array(z.string()), posterUrl: z.string().optional(), releaseDate: z.string().optional(), popularity: z.number().nonnegative().optional(), voteAverage: z.number().min(0).max(10).optional(), voteCount: z.number().int().nonnegative().optional(), ratingSource: z.enum(["imdb", "tmdb"]).optional(), status: z.enum(["now_showing", "upcoming", "ended"]), dataQuality: DataQuality, source: z.string(), lastUpdatedAt: z.string() });
 var ShowSchema = z.object({ id: z.string(), movieId: z.string(), theatreId: z.string(), startsAt: z.string(), format: z.string(), soundSystem: z.string().optional(), language: z.string(), status: ShowStatus, priceFromPaise: z.number().int().nonnegative(), availableSeats: z.number().int().nonnegative().nullable(), source: z.string(), lastUpdatedAt: z.string(), dataQuality: DataQuality });
-var TheatreSchema = z.object({ id: z.string(), name: z.string(), slug: z.string(), address: z.string(), regionId: z.string(), lat: z.number(), lng: z.number(), mapLocationVerified: z.boolean().optional(), rating: z.number().min(0).max(5).optional(), imageUrl: z.string().optional(), formats: z.array(z.string()), soundSystems: z.array(z.string()).optional(), facilities: z.array(z.string()), verified: z.boolean(), dataQuality: DataQuality, source: z.string(), lastUpdatedAt: z.string(), shows: z.array(ShowSchema) });
+var LocationVerificationStatus = z.enum(["unverified", "needs_review", "verified"]);
+var TheatreSchema = z.object({ id: z.string(), name: z.string(), slug: z.string(), address: z.string(), regionId: z.string(), lat: z.number(), lng: z.number(), mapLocationVerified: z.boolean().optional(), locationSource: z.string().nullable().optional(), locationVerificationStatus: LocationVerificationStatus.optional(), lastLocationVerifiedAt: z.string().datetime().nullable().optional(), rating: z.number().min(0).max(5).optional(), imageUrl: z.string().optional(), formats: z.array(z.string()), soundSystems: z.array(z.string()).optional(), facilities: z.array(z.string()), verified: z.boolean(), dataQuality: DataQuality, source: z.string(), lastUpdatedAt: z.string(), shows: z.array(ShowSchema) });
+function hasVerifiedTheatreLocation(theatre) {
+  return theatre.locationVerificationStatus === "verified" && Boolean(theatre.locationSource?.trim()) && Boolean(theatre.lastLocationVerifiedAt && Number.isFinite(Date.parse(theatre.lastLocationVerifiedAt))) && Number.isFinite(theatre.lat) && theatre.lat >= -90 && theatre.lat <= 90 && Number.isFinite(theatre.lng) && theatre.lng >= -180 && theatre.lng <= 180;
+}
 var CompareQuerySchema = z.object({ movie: z.string().default("rekhachithram"), region: z.string().default("kochi"), date: z.string().optional(), sort: z.enum(["best_value", "lowest_price", "nearest", "earliest", "most_available"]).default("best_value"), language: z.string().optional(), format: z.string().optional(), sound: z.string().optional(), maxPrice: z.coerce.number().optional(), lat: z.coerce.number().optional(), lng: z.coerce.number().optional() });
 var OperatorShowInputSchema = z.object({ movieId: z.string(), startsAt: z.string().datetime(), format: z.string().min(1), language: z.string().min(1), priceFromPaise: z.number().int().nonnegative(), availableSeats: z.number().int().nonnegative().nullable().default(null) });
 var OperatorFeedSchema = z.object({ shows: z.array(OperatorShowInputSchema).min(1).max(500) });
@@ -598,7 +602,7 @@ var district_snapshot_default = {
       cityName: "Alappuzha",
       lat: 9.498639,
       lng: 76.343108,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D",
         "3D"
@@ -721,7 +725,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "needs_review"
     },
     {
       id: "dist-thr-1049289",
@@ -732,7 +737,7 @@ var district_snapshot_default = {
       cityName: "Alappuzha",
       lat: 9.514114,
       lng: 76.33888,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D",
         "3D"
@@ -933,7 +938,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "needs_review"
     },
     {
       id: "dist-thr-122",
@@ -944,7 +950,7 @@ var district_snapshot_default = {
       cityName: "Kochi",
       lat: 9.977872,
       lng: 76.283164,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D",
         "3D",
@@ -1484,7 +1490,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "unverified"
     },
     {
       id: "dist-thr-119",
@@ -1495,7 +1502,7 @@ var district_snapshot_default = {
       cityName: "Kochi",
       lat: 9.977862,
       lng: 76.2831,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D",
         "3D"
@@ -1657,7 +1664,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "unverified"
     },
     {
       id: "dist-thr-1102417",
@@ -1668,7 +1676,7 @@ var district_snapshot_default = {
       cityName: "Kochi",
       lat: 10.007555,
       lng: 76.354524,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D",
         "3D"
@@ -1921,7 +1929,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "needs_review"
     },
     {
       id: "dist-thr-1049288",
@@ -1932,7 +1941,7 @@ var district_snapshot_default = {
       cityName: "Kochi",
       lat: 9.886467,
       lng: 76.427152,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D",
         "3D"
@@ -2068,7 +2077,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "unverified"
     },
     {
       id: "dist-thr-1025902",
@@ -2079,7 +2089,7 @@ var district_snapshot_default = {
       cityName: "Kochi",
       lat: 9.944912,
       lng: 76.31759,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D",
         "3D"
@@ -2618,7 +2628,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "needs_review"
     },
     {
       id: "dist-thr-1022294",
@@ -2629,7 +2640,7 @@ var district_snapshot_default = {
       cityName: "Kochi",
       lat: 10.0279,
       lng: 76.308103,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D",
         "3D",
@@ -3104,7 +3115,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "unverified"
     },
     {
       id: "dist-thr-1102521",
@@ -3115,7 +3127,7 @@ var district_snapshot_default = {
       cityName: "Kochi",
       lat: 9.983541,
       lng: 76.283732,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D",
         "3D"
@@ -3433,7 +3445,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "needs_review"
     },
     {
       id: "dist-thr-1020743",
@@ -3444,7 +3457,7 @@ var district_snapshot_default = {
       cityName: "Kochi",
       lat: 10.014328,
       lng: 76.31232,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D",
         "3D"
@@ -3697,7 +3710,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "unverified"
     },
     {
       id: "dist-thr-1053807",
@@ -3708,7 +3722,7 @@ var district_snapshot_default = {
       cityName: "Kannur",
       lat: 11.864988,
       lng: 75.409128,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D",
         "3D"
@@ -4013,7 +4027,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "needs_review"
     },
     {
       id: "dist-thr-1102329",
@@ -4024,7 +4039,7 @@ var district_snapshot_default = {
       cityName: "Kannur",
       lat: 11.931619,
       lng: 75.582097,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D",
         "3D"
@@ -4160,7 +4175,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "needs_review"
     },
     {
       id: "dist-thr-1102458",
@@ -4171,7 +4187,7 @@ var district_snapshot_default = {
       cityName: "Kannur",
       lat: 11.888877,
       lng: 75.475065,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D",
         "3D"
@@ -4307,7 +4323,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "needs_review"
     },
     {
       id: "dist-thr-3906",
@@ -4318,7 +4335,7 @@ var district_snapshot_default = {
       cityName: "Kollam",
       lat: 9.004342,
       lng: 76.773273,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D",
         "3D"
@@ -4454,7 +4471,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "needs_review"
     },
     {
       id: "dist-thr-30524",
@@ -4465,7 +4483,7 @@ var district_snapshot_default = {
       cityName: "Kozhikode",
       lat: 11.32282,
       lng: 75.99538,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D"
       ],
@@ -4574,7 +4592,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "unverified"
     },
     {
       id: "dist-thr-31788",
@@ -4585,7 +4604,7 @@ var district_snapshot_default = {
       cityName: "Kozhikode",
       lat: 11.32967,
       lng: 75.9883,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D"
       ],
@@ -4746,7 +4765,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "unverified"
     },
     {
       id: "dist-thr-56333",
@@ -4757,7 +4777,7 @@ var district_snapshot_default = {
       cityName: "Kozhikode",
       lat: 11.258574,
       lng: 75.793072,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D",
         "3D"
@@ -5075,17 +5095,18 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "needs_review"
     },
     {
       id: "dist-thr-1054725",
       name: "Magic Frames Apsara 70 MM 4K 3D Dolby Atmos, Railway Station Link Road, Calicut",
       slug: "magic-frames-apsara-70-mm-4k-3d-dolby-atmos-railway-station-link-road-calicut",
-      address: "Railway Station Link Road, Kozhikode, Kerala 673001, India",
+      address: "Railway Station Link Road, Markazudaawa, Palayam, Kozhikode, Kerala, 673001, India",
       districtSlug: "kozhikode",
       cityName: "Kozhikode",
-      lat: 11.248182,
-      lng: 75.785297,
+      lat: 11.2470412,
+      lng: 75.7837173,
       mapLocationVerified: true,
       formats: [
         "2D"
@@ -5143,7 +5164,10 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationSource: "OpenStreetMap Nominatim way/798807575 (amenity=cinema)",
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:15:18.260Z"
     },
     {
       id: "dist-thr-1054730",
@@ -5154,7 +5178,7 @@ var district_snapshot_default = {
       cityName: "Kozhikode",
       lat: 11.304327,
       lng: 75.876132,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D",
         "3D"
@@ -5342,7 +5366,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "needs_review"
     },
     {
       id: "dist-thr-1054742",
@@ -5353,7 +5378,7 @@ var district_snapshot_default = {
       cityName: "Kozhikode",
       lat: 11.251317,
       lng: 75.782624,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D"
       ],
@@ -5410,7 +5435,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "unverified"
     },
     {
       id: "dist-thr-31792",
@@ -5421,7 +5447,7 @@ var district_snapshot_default = {
       cityName: "Kozhikode",
       lat: 11.182591,
       lng: 75.829735,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D",
         "3D"
@@ -5635,7 +5661,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "unverified"
     },
     {
       id: "dist-thr-1022927",
@@ -5646,7 +5673,7 @@ var district_snapshot_default = {
       cityName: "Kozhikode",
       lat: 11.25989,
       lng: 75.786985,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D",
         "3D"
@@ -5847,7 +5874,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "unverified"
     },
     {
       id: "dist-thr-1032344",
@@ -5858,7 +5886,7 @@ var district_snapshot_default = {
       cityName: "Kozhikode",
       lat: 11.321762,
       lng: 75.996731,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D",
         "3D"
@@ -5968,7 +5996,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "needs_review"
     },
     {
       id: "dist-thr-3064",
@@ -5979,7 +6008,7 @@ var district_snapshot_default = {
       cityName: "Kozhikode",
       lat: 11.178179,
       lng: 75.865891,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D",
         "3D"
@@ -6102,7 +6131,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "needs_review"
     },
     {
       id: "dist-thr-1088219",
@@ -6113,7 +6143,7 @@ var district_snapshot_default = {
       cityName: "Malappuram",
       lat: 10.888251,
       lng: 75.933192,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D",
         "3D"
@@ -6288,7 +6318,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "needs_review"
     },
     {
       id: "dist-thr-1004634",
@@ -6299,7 +6330,7 @@ var district_snapshot_default = {
       cityName: "Malappuram",
       lat: 11.06269,
       lng: 76.269922,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D"
       ],
@@ -6356,7 +6387,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "needs_review"
     },
     {
       id: "dist-thr-1006492",
@@ -6367,7 +6399,7 @@ var district_snapshot_default = {
       cityName: "Malappuram",
       lat: 11.123166,
       lng: 76.117547,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D"
       ],
@@ -6424,7 +6456,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "needs_review"
     },
     {
       id: "dist-thr-4976",
@@ -6435,7 +6468,7 @@ var district_snapshot_default = {
       cityName: "Malappuram",
       lat: 11.088983,
       lng: 76.224228,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D",
         "3D"
@@ -6558,17 +6591,18 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "needs_review"
     },
     {
       id: "dist-thr-13772",
       name: "Kairali Cinemas 4K Dolby Atmos, Calicut Road, Manjeri",
       slug: "kairali-cinemas-4k-dolby-atmos-calicut-road-manjeri",
-      address: "Calicut Road, Manjeri, Kerala 676121, India",
+      address: "Kozhikode Road, Manjeri, Kerala, 676121, India",
       districtSlug: "malappuram",
       cityName: "Malappuram",
-      lat: 11.120615,
-      lng: 76.113973,
+      lat: 11.1203904,
+      lng: 76.1139639,
       mapLocationVerified: true,
       formats: [
         "2D",
@@ -6679,7 +6713,10 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationSource: "OpenStreetMap Nominatim way/437247201 (amenity=cinema)",
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:15:18.260Z"
     },
     {
       id: "dist-thr-4175",
@@ -6690,7 +6727,7 @@ var district_snapshot_default = {
       cityName: "Malappuram",
       lat: 10.88383,
       lng: 76.076588,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D"
       ],
@@ -6851,17 +6888,18 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "needs_review"
     },
     {
       id: "dist-thr-27908",
       name: "Leena Theatre 4K 3D Dolby Atmos, Post Office Road, Kottakkal",
       slug: "leena-theatre-4k-3d-dolby-atmos-post-office-road-kottakkal",
-      address: "Post Office Rd, Kottakkal, Kerala 676503, India",
+      address: "Kottakkal Arya Vydya Sala Road, Kottakkal, Kerala, 676503, India",
       districtSlug: "malappuram",
       cityName: "Malappuram",
-      lat: 11.00022,
-      lng: 76.00795,
+      lat: 11.0003618,
+      lng: 76.0081541,
       mapLocationVerified: true,
       formats: [
         "2D",
@@ -6972,7 +7010,10 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationSource: "OpenStreetMap Nominatim way/804326819 (amenity=cinema)",
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:15:18.260Z"
     },
     {
       id: "dist-thr-1092638",
@@ -6983,7 +7024,7 @@ var district_snapshot_default = {
       cityName: "Malappuram",
       lat: 10.909718,
       lng: 75.923026,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D",
         "3D"
@@ -7041,7 +7082,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "needs_review"
     },
     {
       id: "dist-thr-1092639",
@@ -7052,7 +7094,7 @@ var district_snapshot_default = {
       cityName: "Malappuram",
       lat: 10.909272,
       lng: 75.919778,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D"
       ],
@@ -7122,7 +7164,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "needs_review"
     },
     {
       id: "dist-thr-1056846",
@@ -7133,7 +7176,7 @@ var district_snapshot_default = {
       cityName: "Malappuram",
       lat: 10.976499,
       lng: 76.200377,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D"
       ],
@@ -7242,7 +7285,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "unverified"
     },
     {
       id: "dist-thr-1056839",
@@ -7253,7 +7297,7 @@ var district_snapshot_default = {
       cityName: "Malappuram",
       lat: 11.038143,
       lng: 76.070177,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D"
       ],
@@ -7375,7 +7419,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "unverified"
     },
     {
       id: "dist-thr-1101222",
@@ -7386,7 +7431,7 @@ var district_snapshot_default = {
       cityName: "Malappuram",
       lat: 10.897335,
       lng: 76.075608,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D",
         "3D"
@@ -7548,7 +7593,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "unverified"
     },
     {
       id: "dist-thr-6121",
@@ -7559,7 +7605,7 @@ var district_snapshot_default = {
       cityName: "Malappuram",
       lat: 11.0475,
       lng: 76.075203,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D"
       ],
@@ -7629,7 +7675,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "unverified"
     },
     {
       id: "dist-thr-24246",
@@ -7640,7 +7687,7 @@ var district_snapshot_default = {
       cityName: "Malappuram",
       lat: 10.998315,
       lng: 76.002884,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D"
       ],
@@ -7775,17 +7822,18 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "unverified"
     },
     {
       id: "dist-thr-1010571",
       name: "Sreedevi Cine Palace 4K RGB Laser Dolby Atmos, Karuvambram, Manjeri",
       slug: "sreedevi-cine-palace-4k-rgb-laser-dolby-atmos-karuvambram-manjeri",
-      address: "Nelliparambu Rd, Karuvambram, Manjeri, Kerala, 676123, India",
+      address: "Kozhikode - Nilmbur - Gudallur Road, Malappuram, Kerala, 676500, India",
       districtSlug: "malappuram",
       cityName: "Malappuram",
-      lat: 11.130397,
-      lng: 76.114972,
+      lat: 11.1303331,
+      lng: 76.1149998,
       mapLocationVerified: true,
       formats: [
         "2D",
@@ -7896,7 +7944,10 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationSource: "OpenStreetMap Nominatim way/803426678 (amenity=cinema)",
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:15:18.260Z"
     },
     {
       id: "dist-thr-4174",
@@ -7907,7 +7958,7 @@ var district_snapshot_default = {
       cityName: "Malappuram",
       lat: 10.885342,
       lng: 76.073644,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D"
       ],
@@ -8016,7 +8067,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "unverified"
     },
     {
       id: "dist-thr-1102075",
@@ -8027,7 +8079,7 @@ var district_snapshot_default = {
       cityName: "Malappuram",
       lat: 10.978027,
       lng: 75.880015,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D"
       ],
@@ -8097,17 +8149,18 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "needs_review"
     },
     {
       id: "dist-thr-4124",
       name: "Vismaya Cinemas 4K Dolby Atmos, LIC Road, Perinthalmanna",
       slug: "vismaya-cinemas-4k-dolby-atmos-lic-road-perinthalmanna",
-      address: "Lic road, Malappuram (Dist),Perinthalmanna,Kerala,679322",
+      address: "NH966, Perinthalmanna, Kerala, 679322, India",
       districtSlug: "malappuram",
       cityName: "Malappuram",
-      lat: 10.978327,
-      lng: 76.217337,
+      lat: 10.9782365,
+      lng: 76.2173173,
       mapLocationVerified: true,
       formats: [
         "2D",
@@ -8361,7 +8414,10 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationSource: "OpenStreetMap Nominatim way/404452455 (amenity=cinema)",
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:15:18.260Z"
     },
     {
       id: "dist-thr-1019179",
@@ -8372,7 +8428,7 @@ var district_snapshot_default = {
       cityName: "Thiruvananthapuram",
       lat: 8.487148,
       lng: 76.925592,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D",
         "3D"
@@ -8768,7 +8824,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "unverified"
     },
     {
       id: "dist-thr-1020787",
@@ -8779,7 +8836,7 @@ var district_snapshot_default = {
       cityName: "Thiruvananthapuram",
       lat: 8.487153,
       lng: 76.948592,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D"
       ],
@@ -8914,7 +8971,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "unverified"
     },
     {
       id: "dist-thr-1022295",
@@ -8925,7 +8983,7 @@ var district_snapshot_default = {
       cityName: "Thiruvananthapuram",
       lat: 8.5153,
       lng: 76.8976,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D",
         "3D",
@@ -9635,7 +9693,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "unverified"
     },
     {
       id: "dist-thr-1102561",
@@ -9646,7 +9705,7 @@ var district_snapshot_default = {
       cityName: "Thiruvananthapuram",
       lat: 8.765943,
       lng: 76.87641,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D",
         "3D"
@@ -9756,7 +9815,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "needs_review"
     },
     {
       id: "dist-thr-4038",
@@ -9767,7 +9827,7 @@ var district_snapshot_default = {
       cityName: "Thrissur",
       lat: 10.59378,
       lng: 76.036432,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D"
       ],
@@ -9824,7 +9884,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "needs_review"
     },
     {
       id: "dist-thr-1024041",
@@ -9835,7 +9896,7 @@ var district_snapshot_default = {
       cityName: "Thrissur",
       lat: 10.651568,
       lng: 76.067273,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D"
       ],
@@ -9918,17 +9979,18 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "unverified"
     },
     {
       id: "dist-thr-6035",
       name: "Chand V Sreerama Movies, Pudukkad, Amballur",
       slug: "chand-v-sreerama-movies-pudukkad-amballur",
-      address: "Pudukkad, P.O, Thrissur, Amballur, Kerala 680301, India",
+      address: "Theatre road, Amballur, Kerala, 680302, India",
       districtSlug: "thrissur",
       cityName: "Thrissur",
-      lat: 10.434,
-      lng: 76.265602,
+      lat: 10.4340461,
+      lng: 76.2654944,
       mapLocationVerified: true,
       formats: [
         "2D",
@@ -10026,7 +10088,10 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationSource: "OpenStreetMap Nominatim way/951929869 (amenity=cinema)",
+      locationVerificationStatus: "verified",
+      lastLocationVerifiedAt: "2026-12-06T12:15:18.260Z"
     },
     {
       id: "dist-thr-1004633",
@@ -10037,7 +10102,7 @@ var district_snapshot_default = {
       cityName: "Thrissur",
       lat: 10.350318,
       lng: 76.212745,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D",
         "3D"
@@ -10251,7 +10316,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "unverified"
     },
     {
       id: "dist-thr-1035939",
@@ -10262,7 +10328,7 @@ var district_snapshot_default = {
       cityName: "Thrissur",
       lat: 10.296093,
       lng: 76.336785,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D",
         "3D"
@@ -10411,7 +10477,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "needs_review"
     },
     {
       id: "dist-thr-1102477",
@@ -10422,7 +10489,7 @@ var district_snapshot_default = {
       cityName: "Thrissur",
       lat: 10.590046,
       lng: 76.482107,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D"
       ],
@@ -10479,7 +10546,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "unverified"
     },
     {
       id: "dist-thr-1102476",
@@ -10490,7 +10558,7 @@ var district_snapshot_default = {
       cityName: "Thrissur",
       lat: 10.590343,
       lng: 76.47639,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D"
       ],
@@ -10547,7 +10615,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "needs_review"
     },
     {
       id: "dist-thr-1102370",
@@ -10558,7 +10627,7 @@ var district_snapshot_default = {
       cityName: "Thrissur",
       lat: 10.541351,
       lng: 76.212184,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D"
       ],
@@ -10615,7 +10684,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "unverified"
     },
     {
       id: "dist-thr-1030142",
@@ -10626,7 +10696,7 @@ var district_snapshot_default = {
       cityName: "Thrissur",
       lat: 10.550423,
       lng: 76.183839,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D",
         "3D"
@@ -11009,7 +11079,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "unverified"
     },
     {
       id: "dist-thr-51501",
@@ -11020,7 +11091,7 @@ var district_snapshot_default = {
       cityName: "Thrissur",
       lat: 10.59769,
       lng: 76.48135,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D",
         "3D"
@@ -11182,7 +11253,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "needs_review"
     },
     {
       id: "dist-thr-1054735",
@@ -11193,7 +11265,7 @@ var district_snapshot_default = {
       cityName: "Thrissur",
       lat: 10.6302,
       lng: 76.090646,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D",
         "3D"
@@ -11329,7 +11401,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "unverified"
     },
     {
       id: "dist-thr-1102311",
@@ -11340,7 +11413,7 @@ var district_snapshot_default = {
       cityName: "Thrissur",
       lat: 10.698636,
       lng: 76.093006,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D",
         "3D"
@@ -11541,7 +11614,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "needs_review"
     },
     {
       id: "dist-thr-1054741",
@@ -11552,7 +11626,7 @@ var district_snapshot_default = {
       cityName: "Thrissur",
       lat: 10.594643,
       lng: 76.037854,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D"
       ],
@@ -11622,7 +11696,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "needs_review"
     },
     {
       id: "dist-thr-1019544",
@@ -11633,7 +11708,7 @@ var district_snapshot_default = {
       cityName: "Thrissur",
       lat: 10.268819,
       lng: 76.278151,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D"
       ],
@@ -11742,7 +11817,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "needs_review"
     },
     {
       id: "dist-thr-1028879",
@@ -11753,7 +11829,7 @@ var district_snapshot_default = {
       cityName: "Thrissur",
       lat: 10.647434,
       lng: 76.0729,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D"
       ],
@@ -11836,7 +11912,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "unverified"
     },
     {
       id: "dist-thr-26294",
@@ -11847,7 +11924,7 @@ var district_snapshot_default = {
       cityName: "Thrissur",
       lat: 10.759663,
       lng: 76.127034,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D"
       ],
@@ -11904,7 +11981,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "unverified"
     },
     {
       id: "dist-thr-9557",
@@ -11915,7 +11993,7 @@ var district_snapshot_default = {
       cityName: "Thrissur",
       lat: 10.618293,
       lng: 76.125951,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D",
         "3D"
@@ -11960,7 +12038,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "needs_review"
     },
     {
       id: "dist-thr-3976",
@@ -11971,7 +12050,7 @@ var district_snapshot_default = {
       cityName: "Thrissur",
       lat: 10.301864,
       lng: 76.336328,
-      mapLocationVerified: true,
+      mapLocationVerified: false,
       formats: [
         "2D"
       ],
@@ -12080,7 +12159,8 @@ var district_snapshot_default = {
           dataQuality: "live",
           lastUpdatedAt: "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      locationVerificationStatus: "needs_review"
     }
   ],
   stats: {
@@ -12089,7 +12169,8 @@ var district_snapshot_default = {
     theatres: 64,
     shows: 802,
     pricedShows: 802
-  }
+  },
+  locationAttribution: "Location data \xA9 OpenStreetMap contributors; unverified locations are not pinned."
 };
 
 // packages/providers/src/districtSnapshot.ts
@@ -12125,7 +12206,16 @@ function toTheatre(theatre, shows = theatre.shows) {
     regionId: `reg-${theatre.districtSlug}`,
     lat: theatre.lat,
     lng: theatre.lng,
-    mapLocationVerified: theatre.mapLocationVerified,
+    mapLocationVerified: hasVerifiedTheatreLocation({
+      lat: theatre.lat,
+      lng: theatre.lng,
+      locationSource: theatre.locationSource,
+      locationVerificationStatus: theatre.locationVerificationStatus,
+      lastLocationVerifiedAt: theatre.lastLocationVerifiedAt
+    }),
+    locationSource: theatre.locationSource ?? null,
+    locationVerificationStatus: theatre.locationVerificationStatus ?? "unverified",
+    lastLocationVerifiedAt: theatre.lastLocationVerifiedAt ?? null,
     formats: theatre.formats,
     soundSystems: [],
     facilities: [],
@@ -12283,10 +12373,10 @@ function dailyRankedDemoMovies(now = /* @__PURE__ */ new Date()) {
   return demoMovies.map((movie, idx) => ({ movie, score: (movie.popularity ?? 80) + (daySeed + idx * 7) % 15 })).sort((a, b) => b.score - a.score).map((entry) => entry.movie);
 }
 var theatreSpecs = [
-  { name: "PVR Lulu Mall", area: "Edappally, Kochi, Kerala", lat: 10.02556, lng: 76.30778, imageUrl: "/theatres/pvr-logo.jpg", formats: ["4DX", "4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos", "Dolby 7.1"] },
-  { name: "Cinepolis Centre Square", area: "MG Road, Kochi, Kerala", lat: 9.97798, lng: 76.28346, imageUrl: "/theatres/cinepolis-logo.jpg", formats: ["IMAX", "4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos", "Dolby 7.1"] },
-  { name: "Shenoys Theatre", area: "MG Road, Kochi, Kerala", lat: 9.97845, lng: 76.28467, imageUrl: "/theatres/shenoys-real.jpg", formats: ["4K RGB Laser", "2K Digital"], soundSystems: ["Dolby Atmos", "Dolby 7.1"] },
-  { name: "Vanitha Vineetha", area: "Edappally, Kochi, Kerala", lat: 10.0383, lng: 76.3064, imageUrl: "/theatres/vanitha-badge.svg", formats: ["4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos", "DTS:X"] },
+  { name: "PVR Lulu Mall", area: "Edappally, Kochi, Kerala", lat: 10.027913, lng: 76.3081097, imageUrl: "/theatres/pvr-logo.jpg", formats: ["4DX", "4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos", "Dolby 7.1"] },
+  { name: "Cinepolis Centre Square", area: "MG Road, Kochi, Kerala", lat: 9.9778722, lng: 76.2831639, imageUrl: "/theatres/cinepolis-logo.jpg", formats: ["IMAX", "4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos", "Dolby 7.1"] },
+  { name: "Shenoys Theatre", area: "MG Road, Kochi, Kerala", lat: 9.9774835, lng: 76.2841154, imageUrl: "/theatres/shenoys-real.jpg", formats: ["4K RGB Laser", "2K Digital"], soundSystems: ["Dolby Atmos", "Dolby 7.1"] },
+  { name: "Vanitha Vineetha", area: "Edappally, Kochi, Kerala", lat: 10.0308958484, lng: 76.3098943102, imageUrl: "/theatres/vanitha-badge.svg", formats: ["4K RGB Laser", "3D", "2K Digital"], soundSystems: ["Dolby Atmos", "DTS:X"] },
   { name: "EVM Dolby Cinema", area: "Fort Kochi, Kochi, Kerala", lat: 9.9658, lng: 76.2421, imageUrl: "/theatres/evm-dolby-badge.svg", formats: ["Dolby Vision", "4K RGB Laser"], soundSystems: ["Dolby Atmos"] },
   { name: "Padma & Sangeetha", area: "MG Road, Kochi, Kerala", lat: 9.9817, lng: 76.2825, imageUrl: "/theatres/padma-real.jpg", formats: ["4K RGB Laser", "EPIQ", "2K Digital"], soundSystems: ["DTS:X", "Auro 11.1", "Dolby 5.1"] }
 ];
@@ -13026,7 +13116,7 @@ catalog.get("/cities/:slug/movies/:movieSlug/theatres", async (c) => {
   if (db) {
     try {
       const { results } = await db.prepare(
-        `SELECT t.id, t.name, t.slug, t.address, t.lat, t.lng, t.rating, t.formats_json, t.source, t.data_quality, t.last_updated_at,
+        `SELECT t.id, t.name, t.slug, t.address, t.lat, t.lng, t.location_source, t.location_verification_status, t.last_location_verified_at, t.rating, t.formats_json, t.source, t.data_quality, t.last_updated_at,
                  s.id AS show_id, s.starts_at, s.language, s.format, s.screen, s.status, s.last_updated_at AS show_updated_at,
                  p.id AS price_id, p.category, p.price_paise, p.total_paise, p.fetched_at
          FROM theatres t
@@ -13052,6 +13142,16 @@ catalog.get("/cities/:slug/movies/:movieSlug/theatres", async (c) => {
             address: row.address,
             lat: row.lat,
             lng: row.lng,
+            locationSource: row.location_source,
+            locationVerificationStatus: row.location_verification_status,
+            lastLocationVerifiedAt: row.last_location_verified_at,
+            mapLocationVerified: hasVerifiedTheatreLocation({
+              lat: row.lat,
+              lng: row.lng,
+              locationSource: row.location_source,
+              locationVerificationStatus: row.location_verification_status,
+              lastLocationVerifiedAt: row.last_location_verified_at
+            }),
             rating: row.rating,
             formats: JSON.parse(row.formats_json ?? "[]"),
             source: row.source,
@@ -13223,11 +13323,34 @@ async function fetchOsmCinemas(region, fetcher = fetch) {
   const response = await fetcher("https://overpass-api.de/api/interpreter", { method: "POST", body: query, signal, headers: { "content-type": "text/plain", "user-agent": "ShowScout/0.1 (cinema directory; contact via repository)" } });
   if (!response.ok) throw new Error(`OSM Overpass failed: ${response.status}`);
   const payload = await response.json();
+  const verifiedAt = (/* @__PURE__ */ new Date()).toISOString();
   return (payload.elements ?? []).flatMap((element) => {
     const tags = element.tags;
     if (!tags?.name) return [];
-    const hasCoordinates = Number.isFinite(element.lat) && Number.isFinite(element.lon) || Number.isFinite(element.center?.lat) && Number.isFinite(element.center?.lon);
-    const parsed = TheatreSchema.safeParse({ id: `osm-${element.id}`, name: tags.name, slug: tags.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"), address: tags["addr:street"] ?? tags["addr:city"] ?? "Address not provided", regionId: region.id, lat: element.lat ?? element.center?.lat ?? region.lat, lng: element.lon ?? element.center?.lon ?? region.lng, mapLocationVerified: hasCoordinates, rating: 0, formats: [], facilities: [], verified: false, dataQuality: "directory", source: "openstreetmap", lastUpdatedAt: (/* @__PURE__ */ new Date()).toISOString(), shows: [] });
+    const lat = element.lat ?? element.center?.lat;
+    const lng = element.lon ?? element.center?.lon;
+    const hasCoordinates = Number.isFinite(lat) && Number.isFinite(lng);
+    const parsed = TheatreSchema.safeParse({
+      id: `osm-${element.id}`,
+      name: tags.name,
+      slug: tags.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+      address: [tags["addr:housenumber"], tags["addr:street"], tags["addr:city"]].filter(Boolean).join(", ") || "Address not provided",
+      regionId: region.id,
+      lat: hasCoordinates ? lat : region.lat,
+      lng: hasCoordinates ? lng : region.lng,
+      mapLocationVerified: hasCoordinates,
+      locationSource: hasCoordinates ? `OpenStreetMap Overpass ${element.type}/${element.id}` : null,
+      locationVerificationStatus: hasCoordinates ? "verified" : "unverified",
+      lastLocationVerifiedAt: hasCoordinates ? verifiedAt : null,
+      rating: 0,
+      formats: [],
+      facilities: [],
+      verified: false,
+      dataQuality: "directory",
+      source: "openstreetmap",
+      lastUpdatedAt: verifiedAt,
+      shows: []
+    });
     return parsed.success ? [parsed.data] : [];
   });
 }

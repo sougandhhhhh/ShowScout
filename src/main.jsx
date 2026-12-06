@@ -16,7 +16,7 @@ import { ShowtimeTile } from './components/ShowtimeTile.jsx';
 import { DISTRICT_GROUPS, TIME_OF_DAY_GROUPS, resolveDistrictQuery, timeOfDayBucket } from './regions.js';
 import { toggleTheme, useTheme } from './theme.js';
 import { createAlert, getCompare, getCityMovies, getCityMovieTheatres, getFormats, getMovieDetail, getMovies, getShow, getTheatres, importOperatorCsv, operatorLogin, operatorSignup, submitClaim } from './api.ts';
-import { minutesAgo, rupees } from '@showscout/shared';
+import { hasVerifiedTheatreLocation, minutesAgo, rupees } from '@showscout/shared';
 import { createDistrictTheatres, getDistrictMapCenter } from '@showscout/providers/demo';
 import { PUBLIC_CITIES, PUBLIC_FORMATS, updateSeoMetadata } from './seo.js';
 
@@ -1096,17 +1096,21 @@ function TheatreCard({ theatre, liked, onLike, onSelect, selectedShowId }) {
 function hasValidCoords(theatre) {
   const lat = theatre?.lat;
   const lng = theatre?.lng;
-  return lat != null && lng != null && theatre?.mapLocationVerified === true &&
+  return Boolean(theatre && hasVerifiedTheatreLocation(theatre) && theatre.mapLocationVerified === true &&
     Number.isFinite(Number(lat)) && Number(lat) >= 7 && Number(lat) <= 13.5 &&
-    Number.isFinite(Number(lng)) && Number(lng) >= 74 && Number(lng) <= 78.5;
+    Number.isFinite(Number(lng)) && Number(lng) >= 74 && Number(lng) <= 78.5);
 }
 
 function googleMapsUrl(theatre) {
+  if (hasValidCoords(theatre)) {
+    const coordinates = `${Number(theatre.lat)},${Number(theatre.lng)}`;
+    const params = new URLSearchParams({ api: '1', destination: coordinates });
+    return `https://www.google.com/maps/dir/?${params.toString()}`;
+  }
   const address = [theatre?.address, theatre?.area, theatre?.cityName, theatre?.district]
     .find((value) => value && !/^(address not provided|directory only)$/i.test(value));
   const placeQuery = [theatre?.name, address, 'Kerala', 'India'].filter(Boolean).join(', ');
-  const coordinates = hasValidCoords(theatre) ? `${Number(theatre.lat)},${Number(theatre.lng)}` : '';
-  const params = new URLSearchParams({ api: '1', query: placeQuery || coordinates || 'cinema in Kerala, India' });
+  const params = new URLSearchParams({ api: '1', query: placeQuery || 'cinema in Kerala, India' });
   if (theatre?.googlePlaceId) params.set('query_place_id', theatre.googlePlaceId);
   return `https://www.google.com/maps/search/?${params.toString()}`;
 }

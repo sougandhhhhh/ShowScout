@@ -15,6 +15,7 @@
     "build:api": "tsc -p apps/api/tsconfig.json",
     "preview": "vite preview",
     "seed": "tsx scripts/seed.ts",
+    "locations:audit": "tsx scripts/audit-theatre-locations.ts",
     "snapshot:ratings": "tsx scripts/enrich-snapshot-ratings.ts --write",
     "test": "vitest run",
     "contrast": "tsx scripts/check-contrast.ts",

@@ -11,8 +11,17 @@ export const MovieSchema = z.object({ id: z.string(), title: z.string(), slug: z
 export type Movie = z.infer<typeof MovieSchema>;
 export const ShowSchema = z.object({ id: z.string(), movieId: z.string(), theatreId: z.string(), startsAt: z.string(), format: z.string(), soundSystem: z.string().optional(), language: z.string(), status: ShowStatus, priceFromPaise: z.number().int().nonnegative(), availableSeats: z.number().int().nonnegative().nullable(), source: z.string(), lastUpdatedAt: z.string(), dataQuality: DataQuality });
 export type Show = z.infer<typeof ShowSchema>;
-export const TheatreSchema = z.object({ id: z.string(), name: z.string(), slug: z.string(), address: z.string(), regionId: z.string(), lat: z.number(), lng: z.number(), mapLocationVerified: z.boolean().optional(), rating: z.number().min(0).max(5).optional(), imageUrl: z.string().optional(), formats: z.array(z.string()), soundSystems: z.array(z.string()).optional(), facilities: z.array(z.string()), verified: z.boolean(), dataQuality: DataQuality, source: z.string(), lastUpdatedAt: z.string(), shows: z.array(ShowSchema) });
+export const LocationVerificationStatus = z.enum(['unverified', 'needs_review', 'verified']);
+export type LocationVerificationStatus = z.infer<typeof LocationVerificationStatus>;
+export const TheatreSchema = z.object({ id: z.string(), name: z.string(), slug: z.string(), address: z.string(), regionId: z.string(), lat: z.number(), lng: z.number(), mapLocationVerified: z.boolean().optional(), locationSource: z.string().nullable().optional(), locationVerificationStatus: LocationVerificationStatus.optional(), lastLocationVerifiedAt: z.string().datetime().nullable().optional(), rating: z.number().min(0).max(5).optional(), imageUrl: z.string().optional(), formats: z.array(z.string()), soundSystems: z.array(z.string()).optional(), facilities: z.array(z.string()), verified: z.boolean(), dataQuality: DataQuality, source: z.string(), lastUpdatedAt: z.string(), shows: z.array(ShowSchema) });
 export type Theatre = z.infer<typeof TheatreSchema>;
+export function hasVerifiedTheatreLocation(theatre: Pick<Theatre, 'lat' | 'lng' | 'locationSource' | 'locationVerificationStatus' | 'lastLocationVerifiedAt'>): boolean {
+  return theatre.locationVerificationStatus === 'verified' &&
+    Boolean(theatre.locationSource?.trim()) &&
+    Boolean(theatre.lastLocationVerifiedAt && Number.isFinite(Date.parse(theatre.lastLocationVerifiedAt))) &&
+    Number.isFinite(theatre.lat) && theatre.lat >= -90 && theatre.lat <= 90 &&
+    Number.isFinite(theatre.lng) && theatre.lng >= -180 && theatre.lng <= 180;
+}
 export const CompareQuerySchema = z.object({ movie: z.string().default('rekhachithram'), region: z.string().default('kochi'), date: z.string().optional(), sort: z.enum(['best_value', 'lowest_price', 'nearest', 'earliest', 'most_available']).default('best_value'), language: z.string().optional(), format: z.string().optional(), sound: z.string().optional(), maxPrice: z.coerce.number().optional(), lat: z.coerce.number().optional(), lng: z.coerce.number().optional() });
 export type CompareQuery = z.infer<typeof CompareQuerySchema>;
 

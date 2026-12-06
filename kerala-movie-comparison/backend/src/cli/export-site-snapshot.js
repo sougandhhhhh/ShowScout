@@ -10,11 +10,9 @@
  * database, so its live catalogue is served from this committed snapshot. Run
  * this after a collection and commit the regenerated JSON.
  *
- * Cinema coordinates and addresses come from District's public city listing
- * pages (the same pages the collector reads), because the database stores the
- * showtime rows only. A cinema that cannot be matched to its listing page is
- * placed at its district centre and marked `mapLocationVerified: false` rather
- * than being given a made-up position.
+ * District listing coordinates are provisional only. Verified OSM location
+ * records from an earlier snapshot are preserved instead of being overwritten
+ * by a listing refresh.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -191,7 +189,7 @@ function readShows(database) {
     .all();
 }
 
-function buildSnapshot({ shows, directory, generatedAt }) {
+function buildSnapshot({ shows, directory, generatedAt, existingLocations = new Map() }) {
   const cityCentres = new Map();
   for (const entry of DISTRICT_CITIES) {
     const districtSlug = slugify(entry.district);
@@ -248,6 +246,12 @@ function buildSnapshot({ shows, directory, generatedAt }) {
     if (!theatres.has(theatreId)) {
       const listing = directory.get(cinemaKey);
       const centreFallback = { lat: 0, lng: 0 };
+      const previousLocation = existingLocations.get(theatreId);
+      const preserveVerifiedLocation = previousLocation?.locationVerificationStatus === 'verified' &&
+        Boolean(previousLocation.locationSource && previousLocation.lastLocationVerifiedAt) &&
+        Number.isFinite(previousLocation.lat) && previousLocation.lat >= 7 && previousLocation.lat <= 13.5 &&
+        Number.isFinite(previousLocation.lng) && previousLocation.lng >= 74 && previousLocation.lng <= 78.5;
+      const hasListingCoordinates = Number.isFinite(listing?.latitude) && Number.isFinite(listing?.longitude);
       let slug = slugify(row.theatre_name) || `cinema-${cinemaKey}`;
       const collision = usedTheatreSlugs.get(slug);
       if (collision && collision !== theatreId) slug = `${slug}-${cinemaKey}`;
@@ -257,12 +261,19 @@ function buildSnapshot({ shows, directory, generatedAt }) {
         id: theatreId,
         name: listing?.name || row.theatre_name,
         slug,
-        address: listing?.address || `${row.city_name}, ${row.district_name}, Kerala`,
+        address: preserveVerifiedLocation
+          ? previousLocation.address
+          : listing?.address || `${row.city_name}, ${row.district_name}, Kerala`,
         districtSlug,
         cityName: row.city_name,
-        lat: Number.isFinite(listing?.latitude) ? listing.latitude : centreFallback.lat,
-        lng: Number.isFinite(listing?.longitude) ? listing.longitude : centreFallback.lng,
-        mapLocationVerified: Boolean(listing && Number.isFinite(listing.latitude) && Number.isFinite(listing.longitude)),
+        lat: preserveVerifiedLocation ? previousLocation.lat : hasListingCoordinates ? listing.latitude : centreFallback.lat,
+        lng: preserveVerifiedLocation ? previousLocation.lng : hasListingCoordinates ? listing.longitude : centreFallback.lng,
+        mapLocationVerified: preserveVerifiedLocation,
+        locationSource: preserveVerifiedLocation
+          ? previousLocation.locationSource
+          : hasListingCoordinates ? 'District public listing (unverified)' : null,
+        locationVerificationStatus: preserveVerifiedLocation ? 'verified' : 'unverified',
+        lastLocationVerifiedAt: preserveVerifiedLocation ? previousLocation.lastLocationVerifiedAt : null,
         formats: new Set(),
         shows: [],
       });
@@ -307,6 +318,7 @@ function buildSnapshot({ shows, directory, generatedAt }) {
     generatedAt,
     source: 'district',
     attribution: 'Showtimes, formats and prices from District (district.in) public listings.',
+    locationAttribution: 'Location data © OpenStreetMap contributors; unverified locations are not pinned.',
     cities: cityList,
     movies: [...movies.values()],
     theatres: theatreList,
@@ -348,7 +360,9 @@ const directory = await loadCinemaDirectory({
 });
 
 const generatedAt = new Date().toISOString();
-const snapshot = buildSnapshot({ shows, directory, generatedAt });
+const existingSnapshot = fs.existsSync(outPath) ? JSON.parse(fs.readFileSync(outPath, 'utf8')) : null;
+const existingLocations = new Map((existingSnapshot?.theatres ?? []).map((theatre) => [theatre.id, theatre]));
+const snapshot = buildSnapshot({ shows, directory, generatedAt, existingLocations });
 
 const tmdbKey = String(args['tmdb-key'] || process.env.TMDB_API_KEY || '').trim();
 if (args['skip-tmdb']) {

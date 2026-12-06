@@ -380,7 +380,7 @@
       "cityName": "Alappuzha",
       "lat": 9.498639,
       "lng": 76.343108,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D",
         "3D"
@@ -503,7 +503,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "needs_review"
     },
     {
       "id": "dist-thr-1049289",
@@ -514,7 +515,7 @@
       "cityName": "Alappuzha",
       "lat": 9.514114,
       "lng": 76.33888,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D",
         "3D"
@@ -715,7 +716,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "needs_review"
     },
     {
       "id": "dist-thr-122",
@@ -726,7 +728,7 @@
       "cityName": "Kochi",
       "lat": 9.977872,
       "lng": 76.283164,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D",
         "3D",
@@ -1266,7 +1268,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "unverified"
     },
     {
       "id": "dist-thr-119",
@@ -1277,7 +1280,7 @@
       "cityName": "Kochi",
       "lat": 9.977862,
       "lng": 76.2831,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D",
         "3D"
@@ -1439,7 +1442,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "unverified"
     },
     {
       "id": "dist-thr-1102417",
@@ -1450,7 +1454,7 @@
       "cityName": "Kochi",
       "lat": 10.007555,
       "lng": 76.354524,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D",
         "3D"
@@ -1703,7 +1707,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "needs_review"
     },
     {
       "id": "dist-thr-1049288",
@@ -1714,7 +1719,7 @@
       "cityName": "Kochi",
       "lat": 9.886467,
       "lng": 76.427152,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D",
         "3D"
@@ -1850,7 +1855,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "unverified"
     },
     {
       "id": "dist-thr-1025902",
@@ -1861,7 +1867,7 @@
       "cityName": "Kochi",
       "lat": 9.944912,
       "lng": 76.31759,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D",
         "3D"
@@ -2400,7 +2406,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "needs_review"
     },
     {
       "id": "dist-thr-1022294",
@@ -2411,7 +2418,7 @@
       "cityName": "Kochi",
       "lat": 10.0279,
       "lng": 76.308103,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D",
         "3D",
@@ -2886,7 +2893,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "unverified"
     },
     {
       "id": "dist-thr-1102521",
@@ -2897,7 +2905,7 @@
       "cityName": "Kochi",
       "lat": 9.983541,
       "lng": 76.283732,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D",
         "3D"
@@ -3215,7 +3223,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "needs_review"
     },
     {
       "id": "dist-thr-1020743",
@@ -3226,7 +3235,7 @@
       "cityName": "Kochi",
       "lat": 10.014328,
       "lng": 76.31232,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D",
         "3D"
@@ -3479,7 +3488,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "unverified"
     },
     {
       "id": "dist-thr-1053807",
@@ -3490,7 +3500,7 @@
       "cityName": "Kannur",
       "lat": 11.864988,
       "lng": 75.409128,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D",
         "3D"
@@ -3795,7 +3805,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "needs_review"
     },
     {
       "id": "dist-thr-1102329",
@@ -3806,7 +3817,7 @@
       "cityName": "Kannur",
       "lat": 11.931619,
       "lng": 75.582097,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D",
         "3D"
@@ -3942,7 +3953,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "needs_review"
     },
     {
       "id": "dist-thr-1102458",
@@ -3953,7 +3965,7 @@
       "cityName": "Kannur",
       "lat": 11.888877,
       "lng": 75.475065,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D",
         "3D"
@@ -4089,7 +4101,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "needs_review"
     },
     {
       "id": "dist-thr-3906",
@@ -4100,7 +4113,7 @@
       "cityName": "Kollam",
       "lat": 9.004342,
       "lng": 76.773273,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D",
         "3D"
@@ -4236,7 +4249,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "needs_review"
     },
     {
       "id": "dist-thr-30524",
@@ -4247,7 +4261,7 @@
       "cityName": "Kozhikode",
       "lat": 11.32282,
       "lng": 75.99538,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D"
       ],
@@ -4356,7 +4370,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "unverified"
     },
     {
       "id": "dist-thr-31788",
@@ -4367,7 +4382,7 @@
       "cityName": "Kozhikode",
       "lat": 11.32967,
       "lng": 75.9883,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D"
       ],
@@ -4528,7 +4543,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "unverified"
     },
     {
       "id": "dist-thr-56333",
@@ -4539,7 +4555,7 @@
       "cityName": "Kozhikode",
       "lat": 11.258574,
       "lng": 75.793072,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D",
         "3D"
@@ -4857,17 +4873,18 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "needs_review"
     },
     {
       "id": "dist-thr-1054725",
       "name": "Magic Frames Apsara 70 MM 4K 3D Dolby Atmos, Railway Station Link Road, Calicut",
       "slug": "magic-frames-apsara-70-mm-4k-3d-dolby-atmos-railway-station-link-road-calicut",
-      "address": "Railway Station Link Road, Kozhikode, Kerala 673001, India",
+      "address": "Railway Station Link Road, Markazudaawa, Palayam, Kozhikode, Kerala, 673001, India",
       "districtSlug": "kozhikode",
       "cityName": "Kozhikode",
-      "lat": 11.248182,
-      "lng": 75.785297,
+      "lat": 11.2470412,
+      "lng": 75.7837173,
       "mapLocationVerified": true,
       "formats": [
         "2D"
@@ -4925,7 +4942,10 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationSource": "OpenStreetMap Nominatim way/798807575 (amenity=cinema)",
+      "locationVerificationStatus": "verified",
+      "lastLocationVerifiedAt": "2026-12-06T12:15:18.260Z"
     },
     {
       "id": "dist-thr-1054730",
@@ -4936,7 +4956,7 @@
       "cityName": "Kozhikode",
       "lat": 11.304327,
       "lng": 75.876132,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D",
         "3D"
@@ -5124,7 +5144,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "needs_review"
     },
     {
       "id": "dist-thr-1054742",
@@ -5135,7 +5156,7 @@
       "cityName": "Kozhikode",
       "lat": 11.251317,
       "lng": 75.782624,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D"
       ],
@@ -5192,7 +5213,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "unverified"
     },
     {
       "id": "dist-thr-31792",
@@ -5203,7 +5225,7 @@
       "cityName": "Kozhikode",
       "lat": 11.182591,
       "lng": 75.829735,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D",
         "3D"
@@ -5417,7 +5439,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "unverified"
     },
     {
       "id": "dist-thr-1022927",
@@ -5428,7 +5451,7 @@
       "cityName": "Kozhikode",
       "lat": 11.25989,
       "lng": 75.786985,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D",
         "3D"
@@ -5629,7 +5652,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "unverified"
     },
     {
       "id": "dist-thr-1032344",
@@ -5640,7 +5664,7 @@
       "cityName": "Kozhikode",
       "lat": 11.321762,
       "lng": 75.996731,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D",
         "3D"
@@ -5750,7 +5774,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "needs_review"
     },
     {
       "id": "dist-thr-3064",
@@ -5761,7 +5786,7 @@
       "cityName": "Kozhikode",
       "lat": 11.178179,
       "lng": 75.865891,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D",
         "3D"
@@ -5884,7 +5909,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "needs_review"
     },
     {
       "id": "dist-thr-1088219",
@@ -5895,7 +5921,7 @@
       "cityName": "Malappuram",
       "lat": 10.888251,
       "lng": 75.933192,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D",
         "3D"
@@ -6070,7 +6096,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "needs_review"
     },
     {
       "id": "dist-thr-1004634",
@@ -6081,7 +6108,7 @@
       "cityName": "Malappuram",
       "lat": 11.06269,
       "lng": 76.269922,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D"
       ],
@@ -6138,7 +6165,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "needs_review"
     },
     {
       "id": "dist-thr-1006492",
@@ -6149,7 +6177,7 @@
       "cityName": "Malappuram",
       "lat": 11.123166,
       "lng": 76.117547,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D"
       ],
@@ -6206,7 +6234,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "needs_review"
     },
     {
       "id": "dist-thr-4976",
@@ -6217,7 +6246,7 @@
       "cityName": "Malappuram",
       "lat": 11.088983,
       "lng": 76.224228,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D",
         "3D"
@@ -6340,17 +6369,18 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "needs_review"
     },
     {
       "id": "dist-thr-13772",
       "name": "Kairali Cinemas 4K Dolby Atmos, Calicut Road, Manjeri",
       "slug": "kairali-cinemas-4k-dolby-atmos-calicut-road-manjeri",
-      "address": "Calicut Road, Manjeri, Kerala 676121, India",
+      "address": "Kozhikode Road, Manjeri, Kerala, 676121, India",
       "districtSlug": "malappuram",
       "cityName": "Malappuram",
-      "lat": 11.120615,
-      "lng": 76.113973,
+      "lat": 11.1203904,
+      "lng": 76.1139639,
       "mapLocationVerified": true,
       "formats": [
         "2D",
@@ -6461,7 +6491,10 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationSource": "OpenStreetMap Nominatim way/437247201 (amenity=cinema)",
+      "locationVerificationStatus": "verified",
+      "lastLocationVerifiedAt": "2026-12-06T12:15:18.260Z"
     },
     {
       "id": "dist-thr-4175",
@@ -6472,7 +6505,7 @@
       "cityName": "Malappuram",
       "lat": 10.88383,
       "lng": 76.076588,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D"
       ],
@@ -6633,17 +6666,18 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "needs_review"
     },
     {
       "id": "dist-thr-27908",
       "name": "Leena Theatre 4K 3D Dolby Atmos, Post Office Road, Kottakkal",
       "slug": "leena-theatre-4k-3d-dolby-atmos-post-office-road-kottakkal",
-      "address": "Post Office Rd, Kottakkal, Kerala 676503, India",
+      "address": "Kottakkal Arya Vydya Sala Road, Kottakkal, Kerala, 676503, India",
       "districtSlug": "malappuram",
       "cityName": "Malappuram",
-      "lat": 11.00022,
-      "lng": 76.00795,
+      "lat": 11.0003618,
+      "lng": 76.0081541,
       "mapLocationVerified": true,
       "formats": [
         "2D",
@@ -6754,7 +6788,10 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationSource": "OpenStreetMap Nominatim way/804326819 (amenity=cinema)",
+      "locationVerificationStatus": "verified",
+      "lastLocationVerifiedAt": "2026-12-06T12:15:18.260Z"
     },
     {
       "id": "dist-thr-1092638",
@@ -6765,7 +6802,7 @@
       "cityName": "Malappuram",
       "lat": 10.909718,
       "lng": 75.923026,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D",
         "3D"
@@ -6823,7 +6860,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "needs_review"
     },
     {
       "id": "dist-thr-1092639",
@@ -6834,7 +6872,7 @@
       "cityName": "Malappuram",
       "lat": 10.909272,
       "lng": 75.919778,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D"
       ],
@@ -6904,7 +6942,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "needs_review"
     },
     {
       "id": "dist-thr-1056846",
@@ -6915,7 +6954,7 @@
       "cityName": "Malappuram",
       "lat": 10.976499,
       "lng": 76.200377,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D"
       ],
@@ -7024,7 +7063,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "unverified"
     },
     {
       "id": "dist-thr-1056839",
@@ -7035,7 +7075,7 @@
       "cityName": "Malappuram",
       "lat": 11.038143,
       "lng": 76.070177,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D"
       ],
@@ -7157,7 +7197,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "unverified"
     },
     {
       "id": "dist-thr-1101222",
@@ -7168,7 +7209,7 @@
       "cityName": "Malappuram",
       "lat": 10.897335,
       "lng": 76.075608,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D",
         "3D"
@@ -7330,7 +7371,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "unverified"
     },
     {
       "id": "dist-thr-6121",
@@ -7341,7 +7383,7 @@
       "cityName": "Malappuram",
       "lat": 11.0475,
       "lng": 76.075203,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D"
       ],
@@ -7411,7 +7453,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "unverified"
     },
     {
       "id": "dist-thr-24246",
@@ -7422,7 +7465,7 @@
       "cityName": "Malappuram",
       "lat": 10.998315,
       "lng": 76.002884,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D"
       ],
@@ -7557,17 +7600,18 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "unverified"
     },
     {
       "id": "dist-thr-1010571",
       "name": "Sreedevi Cine Palace 4K RGB Laser Dolby Atmos, Karuvambram, Manjeri",
       "slug": "sreedevi-cine-palace-4k-rgb-laser-dolby-atmos-karuvambram-manjeri",
-      "address": "Nelliparambu Rd, Karuvambram, Manjeri, Kerala, 676123, India",
+      "address": "Kozhikode - Nilmbur - Gudallur Road, Malappuram, Kerala, 676500, India",
       "districtSlug": "malappuram",
       "cityName": "Malappuram",
-      "lat": 11.130397,
-      "lng": 76.114972,
+      "lat": 11.1303331,
+      "lng": 76.1149998,
       "mapLocationVerified": true,
       "formats": [
         "2D",
@@ -7678,7 +7722,10 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationSource": "OpenStreetMap Nominatim way/803426678 (amenity=cinema)",
+      "locationVerificationStatus": "verified",
+      "lastLocationVerifiedAt": "2026-12-06T12:15:18.260Z"
     },
     {
       "id": "dist-thr-4174",
@@ -7689,7 +7736,7 @@
       "cityName": "Malappuram",
       "lat": 10.885342,
       "lng": 76.073644,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D"
       ],
@@ -7798,7 +7845,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "unverified"
     },
     {
       "id": "dist-thr-1102075",
@@ -7809,7 +7857,7 @@
       "cityName": "Malappuram",
       "lat": 10.978027,
       "lng": 75.880015,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D"
       ],
@@ -7879,17 +7927,18 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "needs_review"
     },
     {
       "id": "dist-thr-4124",
       "name": "Vismaya Cinemas 4K Dolby Atmos, LIC Road, Perinthalmanna",
       "slug": "vismaya-cinemas-4k-dolby-atmos-lic-road-perinthalmanna",
-      "address": "Lic road, Malappuram (Dist),Perinthalmanna,Kerala,679322",
+      "address": "NH966, Perinthalmanna, Kerala, 679322, India",
       "districtSlug": "malappuram",
       "cityName": "Malappuram",
-      "lat": 10.978327,
-      "lng": 76.217337,
+      "lat": 10.9782365,
+      "lng": 76.2173173,
       "mapLocationVerified": true,
       "formats": [
         "2D",
@@ -8143,7 +8192,10 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationSource": "OpenStreetMap Nominatim way/404452455 (amenity=cinema)",
+      "locationVerificationStatus": "verified",
+      "lastLocationVerifiedAt": "2026-12-06T12:15:18.260Z"
     },
     {
       "id": "dist-thr-1019179",
@@ -8154,7 +8206,7 @@
       "cityName": "Thiruvananthapuram",
       "lat": 8.487148,
       "lng": 76.925592,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D",
         "3D"
@@ -8550,7 +8602,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "unverified"
     },
     {
       "id": "dist-thr-1020787",
@@ -8561,7 +8614,7 @@
       "cityName": "Thiruvananthapuram",
       "lat": 8.487153,
       "lng": 76.948592,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D"
       ],
@@ -8696,7 +8749,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "unverified"
     },
     {
       "id": "dist-thr-1022295",
@@ -8707,7 +8761,7 @@
       "cityName": "Thiruvananthapuram",
       "lat": 8.5153,
       "lng": 76.8976,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D",
         "3D",
@@ -9417,7 +9471,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "unverified"
     },
     {
       "id": "dist-thr-1102561",
@@ -9428,7 +9483,7 @@
       "cityName": "Thiruvananthapuram",
       "lat": 8.765943,
       "lng": 76.87641,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D",
         "3D"
@@ -9538,7 +9593,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "needs_review"
     },
     {
       "id": "dist-thr-4038",
@@ -9549,7 +9605,7 @@
       "cityName": "Thrissur",
       "lat": 10.59378,
       "lng": 76.036432,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D"
       ],
@@ -9606,7 +9662,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "needs_review"
     },
     {
       "id": "dist-thr-1024041",
@@ -9617,7 +9674,7 @@
       "cityName": "Thrissur",
       "lat": 10.651568,
       "lng": 76.067273,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D"
       ],
@@ -9700,17 +9757,18 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "unverified"
     },
     {
       "id": "dist-thr-6035",
       "name": "Chand V Sreerama Movies, Pudukkad, Amballur",
       "slug": "chand-v-sreerama-movies-pudukkad-amballur",
-      "address": "Pudukkad, P.O, Thrissur, Amballur, Kerala 680301, India",
+      "address": "Theatre road, Amballur, Kerala, 680302, India",
       "districtSlug": "thrissur",
       "cityName": "Thrissur",
-      "lat": 10.434,
-      "lng": 76.265602,
+      "lat": 10.4340461,
+      "lng": 76.2654944,
       "mapLocationVerified": true,
       "formats": [
         "2D",
@@ -9808,7 +9866,10 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationSource": "OpenStreetMap Nominatim way/951929869 (amenity=cinema)",
+      "locationVerificationStatus": "verified",
+      "lastLocationVerifiedAt": "2026-12-06T12:15:18.260Z"
     },
     {
       "id": "dist-thr-1004633",
@@ -9819,7 +9880,7 @@
       "cityName": "Thrissur",
       "lat": 10.350318,
       "lng": 76.212745,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D",
         "3D"
@@ -10033,7 +10094,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "unverified"
     },
     {
       "id": "dist-thr-1035939",
@@ -10044,7 +10106,7 @@
       "cityName": "Thrissur",
       "lat": 10.296093,
       "lng": 76.336785,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D",
         "3D"
@@ -10193,7 +10255,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "needs_review"
     },
     {
       "id": "dist-thr-1102477",
@@ -10204,7 +10267,7 @@
       "cityName": "Thrissur",
       "lat": 10.590046,
       "lng": 76.482107,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D"
       ],
@@ -10261,7 +10324,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "unverified"
     },
     {
       "id": "dist-thr-1102476",
@@ -10272,7 +10336,7 @@
       "cityName": "Thrissur",
       "lat": 10.590343,
       "lng": 76.47639,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D"
       ],
@@ -10329,7 +10393,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "needs_review"
     },
     {
       "id": "dist-thr-1102370",
@@ -10340,7 +10405,7 @@
       "cityName": "Thrissur",
       "lat": 10.541351,
       "lng": 76.212184,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D"
       ],
@@ -10397,7 +10462,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "unverified"
     },
     {
       "id": "dist-thr-1030142",
@@ -10408,7 +10474,7 @@
       "cityName": "Thrissur",
       "lat": 10.550423,
       "lng": 76.183839,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D",
         "3D"
@@ -10791,7 +10857,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "unverified"
     },
     {
       "id": "dist-thr-51501",
@@ -10802,7 +10869,7 @@
       "cityName": "Thrissur",
       "lat": 10.59769,
       "lng": 76.48135,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D",
         "3D"
@@ -10964,7 +11031,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "needs_review"
     },
     {
       "id": "dist-thr-1054735",
@@ -10975,7 +11043,7 @@
       "cityName": "Thrissur",
       "lat": 10.6302,
       "lng": 76.090646,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D",
         "3D"
@@ -11111,7 +11179,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "unverified"
     },
     {
       "id": "dist-thr-1102311",
@@ -11122,7 +11191,7 @@
       "cityName": "Thrissur",
       "lat": 10.698636,
       "lng": 76.093006,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D",
         "3D"
@@ -11323,7 +11392,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "needs_review"
     },
     {
       "id": "dist-thr-1054741",
@@ -11334,7 +11404,7 @@
       "cityName": "Thrissur",
       "lat": 10.594643,
       "lng": 76.037854,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D"
       ],
@@ -11404,7 +11474,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "needs_review"
     },
     {
       "id": "dist-thr-1019544",
@@ -11415,7 +11486,7 @@
       "cityName": "Thrissur",
       "lat": 10.268819,
       "lng": 76.278151,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D"
       ],
@@ -11524,7 +11595,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "needs_review"
     },
     {
       "id": "dist-thr-1028879",
@@ -11535,7 +11607,7 @@
       "cityName": "Thrissur",
       "lat": 10.647434,
       "lng": 76.0729,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D"
       ],
@@ -11618,7 +11690,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "unverified"
     },
     {
       "id": "dist-thr-26294",
@@ -11629,7 +11702,7 @@
       "cityName": "Thrissur",
       "lat": 10.759663,
       "lng": 76.127034,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D"
       ],
@@ -11686,7 +11759,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "unverified"
     },
     {
       "id": "dist-thr-9557",
@@ -11697,7 +11771,7 @@
       "cityName": "Thrissur",
       "lat": 10.618293,
       "lng": 76.125951,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D",
         "3D"
@@ -11742,7 +11816,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "needs_review"
     },
     {
       "id": "dist-thr-3976",
@@ -11753,7 +11828,7 @@
       "cityName": "Thrissur",
       "lat": 10.301864,
       "lng": 76.336328,
-      "mapLocationVerified": true,
+      "mapLocationVerified": false,
       "formats": [
         "2D"
       ],
@@ -11862,7 +11937,8 @@
           "dataQuality": "live",
           "lastUpdatedAt": "2026-12-02T19:18:06.673Z"
         }
-      ]
+      ],
+      "locationVerificationStatus": "needs_review"
     }
   ],
   "stats": {
@@ -11871,5 +11947,6 @@
     "theatres": 64,
     "shows": 802,
     "pricedShows": 802
-  }
+  },
+  "locationAttribution": "Location data © OpenStreetMap contributors; unverified locations are not pinned."
 }

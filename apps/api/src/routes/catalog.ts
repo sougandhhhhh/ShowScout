@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import type { Env } from '../../../../packages/db/types';
+import { hasVerifiedTheatreLocation } from '../../../../packages/shared/src/index';
 import { demoMovies, createDistrictTheatres, getDistrictMapCenter } from '../../../../packages/providers/src/demo';
 import { SNAPSHOT_GENERATED_AT, snapshotCities, snapshotMovieById, snapshotMoviesForCity, snapshotShowById, snapshotTheatresForCityMovie } from '../../../../packages/providers/src/districtSnapshot';
 import { enrichMoviesWithOrca } from '../../../../packages/providers/src/orcaMcp';
@@ -129,7 +130,7 @@ catalog.get('/cities/:slug/movies/:movieSlug/theatres', async (c) => {
   if (db) {
     try {
       const { results } = await db.prepare(
-        `SELECT t.id, t.name, t.slug, t.address, t.lat, t.lng, t.rating, t.formats_json, t.source, t.data_quality, t.last_updated_at,
+        `SELECT t.id, t.name, t.slug, t.address, t.lat, t.lng, t.location_source, t.location_verification_status, t.last_location_verified_at, t.rating, t.formats_json, t.source, t.data_quality, t.last_updated_at,
                  s.id AS show_id, s.starts_at, s.language, s.format, s.screen, s.status, s.last_updated_at AS show_updated_at,
                  p.id AS price_id, p.category, p.price_paise, p.total_paise, p.fetched_at
          FROM theatres t
@@ -158,6 +159,16 @@ catalog.get('/cities/:slug/movies/:movieSlug/theatres', async (c) => {
             address: row.address,
             lat: row.lat,
             lng: row.lng,
+            locationSource: row.location_source,
+            locationVerificationStatus: row.location_verification_status,
+            lastLocationVerifiedAt: row.last_location_verified_at,
+            mapLocationVerified: hasVerifiedTheatreLocation({
+              lat: row.lat,
+              lng: row.lng,
+              locationSource: row.location_source,
+              locationVerificationStatus: row.location_verification_status,
+              lastLocationVerifiedAt: row.last_location_verified_at,
+            }),
             rating: row.rating,
             formats: JSON.parse(row.formats_json ?? '[]'),
             source: row.source,
