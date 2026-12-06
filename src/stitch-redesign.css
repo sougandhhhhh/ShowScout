@@ -1711,6 +1711,8 @@ footer {
 
 /* Footer */
 footer {
+  width: min(var(--max-width), 100%);
+  margin-inline: auto;
   padding: 28px clamp(16px, 4vw, 48px);
   border-top: 1px solid var(--border);
   display: flex;
@@ -1720,6 +1722,13 @@ footer {
   gap: 16px 24px;
   font-size: 13px;
   color: var(--text-muted);
+}
+
+footer > div {
+  margin-left: 0;
+  display: grid;
+  gap: 4px;
+  text-align: left;
 }
 
 footer nav {
