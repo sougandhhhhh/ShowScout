@@ -2,20 +2,21 @@ import { fetchWithTimeout } from '../lib/http.js';
 import logger from '../lib/logger.js';
 
 /**
- * Minimal robots.txt support for the live collectors.
+ * Robots.txt parser, preflight verifier, and URL guard for live collectors.
  *
- * A collection run first reads the provider's robots.txt and refuses any URL
- * that its group disallows. Nothing is cached beyond an hour, and a robots.txt
- * that cannot be read is treated as "no rules" but is flagged on the run so the
- * operator can see it.
+ * A collection run re-reads the target origin's robots.txt fresh at the start
+ * of every run (never trusting an old cache for preflight). If robots.txt
+ * cannot be verified (non-200 or unreadable), preflight fails so the caller
+ * stops and reports rather than scraping blind.
  */
 
 const CACHE_TTL_MS = 60 * 60 * 1000;
 const cache = new Map();
 
-/** Parses robots.txt into groups of { agents, rules }. */
+/** Parses robots.txt into groups of { agents, rules } plus sitemaps and crawlDelay. */
 export function parseRobots(text) {
   const groups = [];
+  const sitemaps = [];
   let current = null;
   let expectAgents = true;
 
@@ -28,9 +29,14 @@ export function parseRobots(text) {
     const directive = line.slice(0, separator).trim().toLowerCase();
     const value = line.slice(separator + 1).trim();
 
+    if (directive === 'sitemap') {
+      if (value) sitemaps.push(value);
+      continue;
+    }
+
     if (directive === 'user-agent') {
       if (!current || !expectAgents) {
-        current = { agents: [], rules: [] };
+        current = { agents: [], rules: [], crawlDelay: null };
         groups.push(current);
         expectAgents = true;
       }
@@ -43,10 +49,31 @@ export function parseRobots(text) {
     if (directive === 'allow' || directive === 'disallow') {
       if (!value) continue;
       current.rules.push({ allow: directive === 'allow', path: value });
+    } else if (directive === 'crawl-delay') {
+      const parsed = Number.parseFloat(value);
+      if (Number.isFinite(parsed) && parsed >= 0) current.crawlDelay = parsed;
     }
   }
 
+  // Attach sitemaps non-enumerably on array for callers, plus return helper metadata via extractRobotsMeta.
+  Object.defineProperty(groups, 'sitemaps', { value: sitemaps, enumerable: false });
   return groups;
+}
+
+export function extractRobotsMetadata(text, userAgent = '*') {
+  const groups = parseRobots(text);
+  const ua = String(userAgent || '*').toLowerCase();
+  const exact = groups.filter((group) => group.agents.some((agent) => agent !== '*' && ua.includes(agent)));
+  const chosen = exact.length ? exact : groups.filter((group) => group.agents.includes('*'));
+  const rules = chosen.flatMap((group) => group.rules);
+  const crawlDelays = chosen.map((g) => g.crawlDelay).filter((v) => v !== null && Number.isFinite(v));
+  const crawlDelay = crawlDelays.length ? Math.max(...crawlDelays) : null;
+  return {
+    groups,
+    rules,
+    sitemaps: groups.sitemaps || [],
+    crawlDelay,
+  };
 }
 
 /** Rules that apply to a specific user agent (exact group wins, else `*`). */
@@ -87,27 +114,34 @@ export function isPathAllowed(target, rules) {
 
 /**
  * Loads and caches robots.txt for an origin.
- * @returns {Promise<{origin: string, url: string, status: number|null, rules: object[], error: string|null, fetchedAt: string}>}
+ * @returns {Promise<{origin: string, url: string, status: number|null, rules: object[], sitemaps: string[], crawlDelay: number|null, error: string|null, fetchedAt: string, rawText: string}>}
  */
-export async function loadRobots(origin, { timeoutMs = 10000, userAgent = '' } = {}) {
+export async function loadRobots(origin, { timeoutMs = 10000, userAgent = '', forceRefresh = false, fetcher } = {}) {
   const key = String(origin);
-  const cached = cache.get(key);
-  if (cached && Date.now() - cached.cachedAt < CACHE_TTL_MS) return cached.entry;
+  if (!forceRefresh) {
+    const cached = cache.get(key);
+    if (cached && Date.now() - cached.cachedAt < CACHE_TTL_MS) return cached.entry;
+  }
 
   const url = new URL('/robots.txt', key).toString();
   let entry;
   try {
-    const response = await fetchWithTimeout(url, {
-      timeoutMs,
-      headers: userAgent ? { 'user-agent': userAgent } : {},
-    });
+    const response = fetcher
+      ? await fetcher(url, { headers: userAgent ? { 'user-agent': userAgent } : {} })
+      : await fetchWithTimeout(url, {
+          timeoutMs,
+          headers: userAgent ? { 'user-agent': userAgent } : {},
+        });
     const text = response.ok ? await response.text() : '';
-    const groups = parseRobots(text);
+    const meta = extractRobotsMetadata(text, userAgent || '*');
     entry = {
       origin: key,
       url,
       status: response.status,
-      rules: rulesForUserAgent(groups, userAgent || '*'),
+      rules: meta.rules,
+      sitemaps: meta.sitemaps,
+      crawlDelay: meta.crawlDelay,
+      rawText: text,
       error: response.ok ? null : `robots.txt responded ${response.status}`,
       fetchedAt: new Date().toISOString(),
     };
@@ -118,6 +152,9 @@ export async function loadRobots(origin, { timeoutMs = 10000, userAgent = '' } =
       url,
       status: null,
       rules: [],
+      sitemaps: [],
+      crawlDelay: null,
+      rawText: '',
       error: error.message,
       fetchedAt: new Date().toISOString(),
     };
@@ -128,11 +165,45 @@ export async function loadRobots(origin, { timeoutMs = 10000, userAgent = '' } =
   return entry;
 }
 
+/**
+ * Mandatory preflight check for District collection.
+ * Always fetches robots.txt fresh, verifies HTTP 200, and verifies public listing paths are allowed.
+ */
+export async function preflightRobots(
+  origin,
+  { timeoutMs = 15000, userAgent = '', probePaths = ['/movies/cinemas-in-kochi'], fetcher } = {},
+) {
+  const entry = await loadRobots(origin, { timeoutMs, userAgent, forceRefresh: true, fetcher });
+  if (entry.error || entry.status !== 200 || !entry.rawText) {
+    return {
+      ok: false,
+      ...entry,
+      reason: entry.error || `robots.txt preflight failed (status ${entry.status ?? 'none'})`,
+    };
+  }
+
+  const blockedProbe = probePaths.find((p) => !isPathAllowed(new URL(p, origin).toString(), entry.rules));
+  if (blockedProbe) {
+    return {
+      ok: false,
+      ...entry,
+      reason: `robots.txt disallows required public path ${blockedProbe}`,
+    };
+  }
+
+  return {
+    ok: true,
+    ...entry,
+    reason: 'robots.txt verified (HTTP 200, public /movies paths allowed)',
+  };
+}
+
 /** Throws when robots.txt disallows the URL. */
 export function assertRobotsAllowed(url, robots) {
   if (!robots) return;
   if (!isPathAllowed(url, robots.rules || [])) {
-    throw new Error(`robots.txt disallows ${new URL(url).pathname} for this user agent`);
+    const parsed = new URL(url, 'https://example.invalid');
+    throw new Error(`robots.txt disallows ${parsed.pathname}${parsed.search} for this user agent`);
   }
 }
 

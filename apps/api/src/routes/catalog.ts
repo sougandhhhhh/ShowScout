@@ -2,7 +2,17 @@ import { Hono } from 'hono';
 import type { Env } from '../../../../packages/db/types';
 import { hasVerifiedTheatreLocation } from '../../../../packages/shared/src/index';
 import { demoMovies, createDistrictTheatres, getDistrictMapCenter } from '../../../../packages/providers/src/demo';
-import { SNAPSHOT_GENERATED_AT, snapshotCities, snapshotMovieById, snapshotMoviesForCity, snapshotShowById, snapshotTheatresForCityMovie } from '../../../../packages/providers/src/districtSnapshot';
+import {
+  SNAPSHOT_GENERATED_AT,
+  hasDistrictSnapshot,
+  snapshotCities,
+  snapshotCoverage,
+  snapshotDistrictPage,
+  snapshotMovieById,
+  snapshotMoviesForCity,
+  snapshotShowById,
+  snapshotTheatresForCityMovie,
+} from '../../../../packages/providers/src/districtSnapshot';
 import { enrichMoviesWithOrca } from '../../../../packages/providers/src/orcaMcp';
 import { enrichMoviesWithTmdb, resolveTmdbKey } from '../../../../packages/providers/src/tmdbPosters';
 import { memoryIngestStore } from './ingest';
@@ -85,15 +95,20 @@ catalog.get('/cities/:slug/movies', async (c) => {
 
   // Live District listings for the cities the collector covers, with TMDB artwork.
   const liveMovies = snapshotMoviesForCity(slug);
-  if (liveMovies && liveMovies.length) {
-    const orcaEnriched = await enrichMoviesWithOrca(liveMovies);
-    const enriched = await enrichMoviesWithTmdb(orcaEnriched, resolveTmdbKey(c.env as unknown as Record<string, unknown>));
+  if (liveMovies !== null) {
+    const orcaEnriched = liveMovies.length ? await enrichMoviesWithOrca(liveMovies) : [];
+    const enriched = orcaEnriched.length
+      ? await enrichMoviesWithTmdb(orcaEnriched, resolveTmdbKey(c.env as unknown as Record<string, unknown>))
+      : [];
+    const districtView = snapshotDistrictPage(slug);
     return c.json({
       data: enriched.map((movie) => ({
         id: movie.id,
         title: movie.title,
+        rawTitles: movie.rawTitles ?? [movie.title],
         slug: movie.slug,
         language: movie.languages[0] ?? 'Not provided',
+        languages: movie.languages,
         status: movie.status,
         genres: movie.genres ?? [],
         posterUrl: movie.posterUrl,
@@ -104,6 +119,7 @@ catalog.get('/cities/:slug/movies', async (c) => {
         dataQuality: movie.dataQuality,
         lastUpdatedAt: movie.lastUpdatedAt,
       })),
+      district: districtView,
       source: 'district',
       lastUpdatedAt: SNAPSHOT_GENERATED_AT,
     });

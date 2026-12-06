@@ -40,6 +40,16 @@ CREATE TABLE IF NOT EXISTS movies (
   normalized_name  TEXT NOT NULL,
   language         TEXT,
   canonical_key    TEXT UNIQUE,
+  raw_titles_json  TEXT NOT NULL DEFAULT '[]',
+  release_year     INTEGER,
+  tmdb_id          INTEGER,
+  poster_url       TEXT,
+  synopsis         TEXT,
+  genres_json      TEXT NOT NULL DEFAULT '[]',
+  certification    TEXT,
+  runtime_minutes  INTEGER,
+  cast_json        TEXT NOT NULL DEFAULT '[]',
+  last_seen        TEXT,
   is_active        INTEGER NOT NULL DEFAULT 1,
   first_seen_at    TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
   updated_at       TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
@@ -73,16 +83,28 @@ CREATE INDEX IF NOT EXISTS idx_movie_aliases_platform_ext ON movie_aliases(platf
 CREATE INDEX IF NOT EXISTS idx_movie_aliases_suggestion ON movie_aliases(suggested_movie_id);
 
 CREATE TABLE IF NOT EXISTS theatres (
-  id               INTEGER PRIMARY KEY AUTOINCREMENT,
-  name             TEXT NOT NULL,
-  normalized_name  TEXT NOT NULL,
-  city_id          INTEGER NOT NULL REFERENCES cities(id) ON DELETE RESTRICT,
-  district_id      INTEGER NOT NULL REFERENCES districts(id) ON DELETE RESTRICT,
-  address          TEXT,
-  chain            TEXT,
-  is_active        INTEGER NOT NULL DEFAULT 1,
-  created_at       TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
-  updated_at       TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  id                  INTEGER PRIMARY KEY AUTOINCREMENT,
+  name                TEXT NOT NULL,
+  normalized_name     TEXT NOT NULL,
+  city_id             INTEGER NOT NULL REFERENCES cities(id) ON DELETE RESTRICT,
+  district_id         INTEGER NOT NULL REFERENCES districts(id) ON DELETE RESTRICT,
+  address             TEXT,
+  pin                 TEXT,
+  lat                 REAL,
+  lng                 REAL,
+  district_confidence TEXT,
+  source_hub          TEXT,
+  source_hubs_json    TEXT NOT NULL DEFAULT '[]',
+  source_url          TEXT,
+  screens_count       INTEGER,
+  screens_json        TEXT NOT NULL DEFAULT '[]',
+  formats_json        TEXT NOT NULL DEFAULT '[]',
+  session_dates_json  TEXT NOT NULL DEFAULT '[]',
+  last_seen           TEXT,
+  chain               TEXT,
+  is_active           INTEGER NOT NULL DEFAULT 1,
+  created_at          TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  updated_at          TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
   UNIQUE (normalized_name, city_id)
 );
 
@@ -133,7 +155,12 @@ CREATE TABLE IF NOT EXISTS collection_runs (
   snapshot_hash    TEXT,
   error_summary    TEXT,
   -- Free-text provenance, e.g. "Manual CSV import"; null for automated runs.
-  note             TEXT
+  note             TEXT,
+  hubs_json        TEXT,
+  counts_json      TEXT,
+  warnings_json    TEXT,
+  report_json      TEXT,
+  gates_passed     INTEGER
 );
 
 CREATE INDEX IF NOT EXISTS idx_runs_platform_started ON collection_runs(platform_id, started_at DESC);
@@ -167,11 +194,16 @@ CREATE TABLE IF NOT EXISTS showtimes (
   show_time          TEXT NOT NULL,
   language           TEXT,
   format             TEXT,
+  format_raw         TEXT,
+  format_slug        TEXT,
+  screen             TEXT,
   price              REAL,
   currency           TEXT NOT NULL DEFAULT 'INR',
   seat_availability  TEXT,
   booking_url        TEXT,
   external_show_id   TEXT,
+  status             TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'stale')),
+  fetched_at         TEXT,
   first_seen_at      TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
   last_seen_at       TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
   last_run_id        INTEGER REFERENCES collection_runs(id) ON DELETE SET NULL

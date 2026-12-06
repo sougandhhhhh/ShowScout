@@ -25,11 +25,15 @@ export function keralaGeography() {
  * Returns null when the location is outside Kerala - callers record an error
  * instead of storing a guessed location.
  */
-export function resolveGeography({ city, district, state } = {}) {
+export function resolveGeography({ city, district, state, sourceHub } = {}) {
   const geo = keralaGeography();
   const normalizedCity = String(city ?? '').trim();
   const normalizedDistrict = String(district ?? '').trim();
   if (!normalizedCity) return null;
+
+  if (normalizedDistrict.toLowerCase() === 'unassigned' && sourceHub) {
+    return { city: normalizedCity, district: 'unassigned', state: state || geo.state };
+  }
 
   const knownDistrict = geo.districts.get(normalizedDistrict.toLowerCase());
   const inferredDistrict = geo.cityToDistrict.get(normalizedCity.toLowerCase());

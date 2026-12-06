@@ -11,3 +11,7 @@ coverage/
 *.log
 
 .vercel
+kerala-movie-comparison/data/cache/
+*.sqlite-shm
+*.sqlite-wal
+*.tmp

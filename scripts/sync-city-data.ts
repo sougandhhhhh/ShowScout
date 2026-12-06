@@ -1,29 +1,20 @@
 /**
- * Builds the static city data files the web app reads.
+ * Builds the static city data files in `public/data/` from the discovered
+ * Kerala District hubs (uncapped by default).
  *
- *   npx tsx scripts/sync-city-data.ts                       # kochi, kozhikode
- *   npx tsx scripts/sync-city-data.ts --cities kochi --days 2 --max-cinemas 8
+ *   npx tsx scripts/sync-city-data.ts
+ *   npx tsx scripts/sync-city-data.ts --cities kochi,calicut --max-cinemas 0 --days 0
  *
- * Source: District's public server-rendered cinema pages (see
- * kerala-movie-comparison/backend/src/crawlers/districtLive.js). One page per
- * cinema, spaced by DISTRICT_LIVE_DELAY_MS, robots.txt checked. BookMyShow is
- * deliberately not a source: its CDN refuses non-browser clients and working
- * around that would mean evading their bot protection.
- *
- * Writes public/data/<city>.json plus public/data/cities.json. A city whose
- * collection fails keeps its previous file (nothing is overwritten with empty
- * data) and the run exits non-zero so the workflow shows the failure.
+ * Writes `public/data/<hub>.json` plus `public/data/cities.json`. A hub whose
+ * collection fails keeps its previous file (nothing is overwritten with empty data).
  */
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
-import {
-  collectDistrictLive,
-  DISTRICT_CITIES,
-} from '../kerala-movie-comparison/backend/src/crawlers/districtLive.js';
+import { collectDistrictLive } from '../kerala-movie-comparison/backend/src/crawlers/districtLive.js';
 
-type Show = { date: string; time: string; format: string | null; language: string | null; price: number | null; bookingUrl: string | null };
-type Theatre = { id: string | null; name: string; shows: Show[] };
-type MovieEntry = { title: string; movieId: string | null; languages: string[]; formats: string[]; dates: string[]; theatres: Theatre[] };
+type Show = { date: string; time: string; format: string | null; formatSlug: string | null; language: string | null; price: number | null; bookingUrl: string | null };
+type Theatre = { id: string | null; name: string; district: string; sourceHub: string | null; shows: Show[] };
+type MovieEntry = { title: string; rawTitle?: string; movieId: string | null; languages: string[]; formats: string[]; dates: string[]; theatres: Theatre[] };
 
 function parseArgs(argv: string[]): Record<string, string> {
   const args: Record<string, string> = {};
@@ -51,22 +42,24 @@ function groupMovies(items: Array<Record<string, any>>): MovieEntry[] {
   for (const item of items) {
     const title = String(item.movie ?? '').trim();
     if (!title) continue;
-    const key = item.movieId ? String(item.movieId) : title.toLowerCase();
+    const lang = String(item.language ?? '').trim().toLowerCase();
+    const key = `${item.movieId ? String(item.movieId) : title.toLowerCase()}|${lang}`;
     if (!movies.has(key)) {
-      movies.set(key, { title, movieId: item.movieId ?? null, languages: [], formats: [], dates: [], theatres: [] });
+      movies.set(key, { title, rawTitle: item.rawTitle ?? title, movieId: item.movieId ?? null, languages: [], formats: [], dates: [], theatres: [] });
     }
     const movie = movies.get(key) as MovieEntry;
     const theatreKey = item.theatreId ? String(item.theatreId) : String(item.theatre);
     let theatre = movie.theatres.find((entry) => (entry.id ?? entry.name) === theatreKey);
     if (!theatre) {
-      theatre = { id: item.theatreId ?? null, name: String(item.theatre), shows: [] };
+      theatre = { id: item.theatreId ?? null, name: String(item.theatre), district: String(item.district ?? 'unassigned'), sourceHub: item.sourceHub ?? null, shows: [] };
       movie.theatres.push(theatre);
     }
     for (const slot of item.showtimes ?? []) {
       theatre.shows.push({
         date: String(item.date),
         time: String(slot.time),
-        format: item.format ?? null,
+        format: item.formatRaw ?? item.format ?? null,
+        formatSlug: item.formatSlug ?? null,
         language: item.language ?? null,
         price: typeof slot.price === 'number' ? slot.price : null,
         bookingUrl: slot.bookingUrl ?? null,
@@ -89,12 +82,12 @@ function groupMovies(items: Array<Record<string, any>>): MovieEntry[] {
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
-  const requested = (args.cities ?? process.env.SYNC_CITIES ?? 'kochi,kozhikode')
+  const requested = (args.cities ?? process.env.SYNC_CITIES ?? '')
     .split(',')
     .map((value) => value.trim().toLowerCase())
     .filter(Boolean);
-  const maxCinemas = Number(args['max-cinemas'] ?? process.env.SYNC_MAX_CINEMAS ?? 12);
-  const days = Number(args.days ?? process.env.SYNC_DATE_WINDOW_DAYS ?? 3);
+  const maxCinemas = Number(args['max-cinemas'] ?? process.env.SYNC_MAX_CINEMAS ?? 0);
+  const days = Number(args.days ?? process.env.SYNC_DATE_WINDOW_DAYS ?? 0);
   const outDir = path.resolve(args.out ?? 'public/data');
 
   mkdirSync(outDir, { recursive: true });
@@ -104,39 +97,38 @@ async function main() {
     : { cities: [] };
   const indexEntries = new Map<string, any>((previousIndex.cities ?? []).map((entry: any) => [entry.slug, entry]));
 
-  const failures: string[] = [];
   const startedAt = new Date().toISOString();
+  process.stdout.write(`[sync] collecting District Kerala hubs (cities=${requested.length ? requested.join(',') : 'auto-discovered'}, maxCinemas=${maxCinemas || 'unlimited'}, days=${days || 'unlimited'})\n`);
 
-  for (const slug of requested) {
-    const entry = DISTRICT_CITIES.find((candidate) => candidate.slug === slug);
-    if (!entry) {
-      failures.push(`${slug}: not a District city (known: ${DISTRICT_CITIES.map((c) => c.slug).join(', ')})`);
-      continue;
-    }
+  const result = await collectDistrictLive({
+    cities: requested,
+    maxCinemasPerCity: maxCinemas,
+    dateWindowDays: days,
+  });
 
-    process.stdout.write(`[sync] ${slug} (max ${maxCinemas} cinemas, ${days + 1} days)\n`);
-    let result;
-    try {
-      result = await collectDistrictLive({ cities: [slug], maxCinemasPerCity: maxCinemas, dateWindowDays: days });
-    } catch (error) {
-      failures.push(`${slug}: ${(error as Error).message}`);
-      process.stderr.write(`[sync] ${slug} failed: ${(error as Error).message}\n`);
-      continue;
-    }
+  // Group items by resolved Kerala district slug so every district page has static fallback JSON
+  const itemsByDistrict = new Map<string, Array<Record<string, any>>>();
+  for (const item of result.items as Array<Record<string, any>>) {
+    const slug = String(item.district ?? 'unassigned').toLowerCase().replace(/\s+/g, '-');
+    if (!itemsByDistrict.has(slug)) itemsByDistrict.set(slug, []);
+    itemsByDistrict.get(slug)!.push(item);
+  }
 
-    const movies = groupMovies(result.items as Array<Record<string, any>>);
-    const theatreCount = new Set(result.items.map((item: any) => item.theatreId || item.theatre)).size;
-    const showCount = result.items.reduce((total: number, item: any) => total + (item.showtimes?.length ?? 0), 0);
+  for (const [slug, items] of itemsByDistrict) {
+    const movies = groupMovies(items);
+    const theatreCount = new Set(items.map((item) => item.theatreId || item.theatre)).size;
+    const showCount = items.reduce((total, item) => total + (item.showtimes?.length ?? 0), 0);
+    const districtName = String(items[0]?.district ?? slug);
 
     const payload = {
       city: slug,
-      name: entry.city,
-      district: entry.district,
+      name: districtName,
+      district: districtName,
       state: 'Kerala',
-      lastUpdated: new Date().toISOString(),
+      lastUpdated: result.collectedAt,
       source: 'district',
       sourceUrl: 'https://www.district.in/movies',
-      attribution: 'Showtimes and prices from District (district.in). Prices are the lowest listed seat class.',
+      attribution: 'Showtimes and lowest listed prices from District by Zomato public listings.',
       priceNote: 'Convenience fees are not included; a missing price means District published none for that show.',
       stats: { movies: movies.length, theatres: theatreCount, shows: showCount },
       movies,
@@ -145,8 +137,8 @@ async function main() {
     writeFileSync(path.join(outDir, `${slug}.json`), `${JSON.stringify(payload, null, 2)}\n`);
     indexEntries.set(slug, {
       slug,
-      name: entry.city,
-      district: entry.district,
+      name: districtName,
+      district: districtName,
       state: 'Kerala',
       file: `/data/${slug}.json`,
       lastUpdated: payload.lastUpdated,
@@ -155,7 +147,6 @@ async function main() {
       shows: showCount,
     });
     process.stdout.write(`[sync] ${slug}: ${movies.length} movies, ${theatreCount} theatres, ${showCount} shows\n`);
-    for (const warning of (result.warnings ?? []).slice(0, 3)) process.stdout.write(`[sync] ${slug} warning: ${warning}\n`);
   }
 
   writeFileSync(
@@ -171,9 +162,8 @@ async function main() {
     )}\n`,
   );
 
-  if (failures.length) {
-    process.stderr.write(`[sync] ${failures.length} city failure(s):\n${failures.map((line) => ` - ${line}`).join('\n')}\n`);
-    process.exitCode = 1;
+  for (const warning of result.warnings ?? []) {
+    process.stdout.write(`[sync] warning: ${warning}\n`);
   }
 }
 

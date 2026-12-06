@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { Armchair, ArrowRight, Bell, CalendarDays, Check, ChevronDown, Clock, Film, Heart, Info, LayoutGrid, List, Map, MapPin, Menu, Moon, Play, Search, SlidersHorizontal, Sparkles, Star, Sun, Ticket, X, Zap } from 'lucide-react';
+import { Armchair, ArrowRight, ArrowUpRight, Bell, CalendarDays, Check, ChevronDown, Clock, Film, Heart, Info, LayoutGrid, List, Map, MapPin, Menu, Moon, Play, Search, SlidersHorizontal, Sparkles, Star, Sun, Ticket, X, Zap } from 'lucide-react';
 import './styles.css';
 import './stitch-redesign.css';
 import './logo.css';
@@ -15,7 +15,7 @@ import { SearchOverlay } from './components/SearchOverlay.jsx';
 import { ShowtimeTile } from './components/ShowtimeTile.jsx';
 import { DISTRICT_GROUPS, TIME_OF_DAY_GROUPS, resolveDistrictQuery, timeOfDayBucket } from './regions.js';
 import { toggleTheme, useTheme } from './theme.js';
-import { createAlert, getCompare, getCityMovies, getCityMovieTheatres, getFormats, getMovieDetail, getMovies, getShow, getTheatres, importOperatorCsv, operatorLogin, operatorSignup, submitClaim } from './api.ts';
+import { createAlert, getCompare, getCityMovies, getCityMovieTheatres, getCoverage, getDistrictOverview, getFormats, getMovieDetail, getMovies, getShow, getTheatres, importOperatorCsv, operatorLogin, operatorSignup, submitClaim } from './api.ts';
 import { hasVerifiedTheatreLocation, minutesAgo, rupees } from '@showscout/shared';
 import { createDistrictTheatres, getDistrictMapCenter } from '@showscout/providers/demo';
 import { PUBLIC_CITIES, PUBLIC_FORMATS, updateSeoMetadata } from './seo.js';
@@ -159,6 +159,13 @@ function approxDistanceKm(lat1, lng1, lat2, lng2) {
   return Math.max(0.4, Math.hypot(dLat, dLng));
 }
 
+function formatSourceLabel(source) {
+  if (source === 'district') return 'District by Zomato';
+  if (source === 'operator' || source === 'operator_csv') return 'Operator Reported';
+  if (source === 'openstreetmap' || source === 'curated+openstreetmap') return 'OpenStreetMap';
+  return 'Demo';
+}
+
 function adaptApiTheatre(theatre, index, region) {
   const accentList = [PALETTE.cyan, PALETTE.magenta, PALETTE.pink, PALETTE.plum];
   const distKm = region ? approxDistanceKm(region.lat, region.lng, theatre.lat, theatre.lng) : 2.5 + index * 0.9;
@@ -166,21 +173,32 @@ function adaptApiTheatre(theatre, index, region) {
   const shows = (theatre.shows ?? []).map((show) => ({
     id: show.id,
     time: formatShowTime(show.startsAt),
-    price: Math.round((show.priceFromPaise ?? 0) / 100),
+    price: show.priceFromPaise > 0 ? Math.round(show.priceFromPaise / 100) : null,
     priceFromPaise: show.priceFromPaise,
-    format: show.format,
+    currency: show.currency ?? 'INR',
+    format: show.formatRaw || show.format,
+    formatRaw: show.formatRaw ?? show.format ?? null,
+    formatSlug: show.formatSlug ?? null,
     soundSystem: show.soundSystem,
     language: show.language,
     availableSeats: show.availableSeats,
+    bookingUrl: show.bookingUrl ?? theatre.sourceUrl ?? null,
+    listingStatus: show.listingStatus ?? (show.status === 'stale' ? 'stale' : 'active'),
+    fetchedAt: show.fetchedAt ?? show.lastUpdatedAt,
     source: show.source,
     dataQuality: show.dataQuality,
     availability: mapStatusToAvailability(show.status),
   }));
-  const minPrice = shows.length ? Math.min(...shows.map((s) => s.price)) : null;
+  const priced = shows.map((s) => s.price).filter((p) => p != null && p > 0);
+  const minPrice = priced.length ? Math.min(...priced) : null;
   return {
     id: theatre.id,
+    slug: theatre.slug,
     name: theatre.name,
     area: theatre.address,
+    pin: theatre.pin ?? null,
+    sourceHub: theatre.sourceHub ?? null,
+    sourceUrl: theatre.sourceUrl ?? null,
     imageUrl: theatre.imageUrl,
     lat: theatre.lat,
     lng: theatre.lng,
@@ -192,8 +210,9 @@ function adaptApiTheatre(theatre, index, region) {
     formats: theatre.formats?.length ? theatre.formats : ['2K Digital'],
     soundSystems: theatre.soundSystems ?? [],
     price: minPrice,
-    source: theatre.source === 'operator' || theatre.source === 'operator_csv' ? 'Operator' : theatre.source === 'openstreetmap' ? 'OpenStreetMap' : 'Demo',
+    source: formatSourceLabel(theatre.source),
     updated: minutesAgo(theatre.lastUpdatedAt),
+    lastUpdatedAt: theatre.lastUpdatedAt,
     verified: Boolean(theatre.verified),
     accent: accentList[index % accentList.length],
     shows,
@@ -218,7 +237,7 @@ function Poster({ movie }) {
 }
 
 function Freshness({ theatre }) {
-  return <span className="freshness">{theatre.updated} · {theatre.source}</span>;
+  return <span className="freshness">Source: {theatre.source} · Updated {theatre.updated}</span>;
 }
 
 function Availability({ value }) {
@@ -459,10 +478,13 @@ function App() {
   const [liked, setLiked] = useState(new Set());
   const [selected, setSelected] = useState(null);
   const [toast, setToast] = useState('');
-  const [dataState, setDataState] = useState({ status: 'loading', quality: 'demo', source: 'demo' });
+  const [dataState, setDataState] = useState({ status: 'loading', quality: 'demo', source: 'demo', lastUpdatedAt: null });
+  const [coverageData, setCoverageData] = useState(null);
+  const [nearestTheatres, setNearestTheatres] = useState([]);
+  const [showAllFeaturedMovies, setShowAllFeaturedMovies] = useState(false);
   const [displayMovies, setDisplayMovies] = useState(() => cachedLiveMovies ?? []);
   const [moviesLoading, setMoviesLoading] = useState(() => !cachedLiveMovies?.length);
-  const [apiTheatres, setApiTheatres] = useState(fallbackTheatres);
+  const [apiTheatres, setApiTheatres] = useState([]);
 
   useEffect(() => {
     const handler = () => setPath(window.location.pathname);
@@ -495,12 +517,14 @@ function App() {
 
   useEffect(() => {
     let active = true;
+    getCoverage().then((res) => {
+      if (active && res?.data) setCoverageData(res.data);
+    }).catch(() => {});
     getMovies().then((response) => {
       if (!active) return;
       if (response.data.length) {
-        const withPosters = response.data.filter((m) => Boolean(m.posterUrl));
-        const liveMovies = mapLiveMovies(withPosters.length ? withPosters : response.data);
-        if (response.meta?.source !== 'demo') writeCachedLiveMovies(withPosters.length ? withPosters : response.data);
+        const liveMovies = mapLiveMovies(response.data);
+        if (response.meta?.source !== 'demo') writeCachedLiveMovies(response.data);
         setDisplayMovies(liveMovies);
         setActiveMovie((current) => liveMovies.find((m) => current && (m.id === current.id || m.slug === current.slug)) ?? liveMovies[0]);
       } else if (!cachedLiveMovies?.length) {
@@ -529,16 +553,14 @@ function App() {
         if (!active) return;
         const adapted = response.data.theatres.map((theatre, index) => adaptApiTheatre(theatre, index, response.data.region));
         setApiTheatres(adapted);
-        setDataState({ status: 'ready', quality: response.meta?.dataQuality ?? 'demo', source: response.meta?.source ?? 'demo' });
+        setNearestTheatres(response.data.nearestTheatres ?? []);
+        setDataState({ status: 'ready', quality: response.meta?.dataQuality ?? 'demo', source: response.meta?.source ?? 'demo', lastUpdatedAt: response.meta?.lastUpdatedAt ?? null });
       })
       .catch(() => {
         if (!active) return;
-        const slug = city.toLowerCase().replaceAll(' ', '-');
-        const [lat, lng] = getDistrictMapCenter(city);
-        const districtRegion = { id: `reg-${slug}`, state: 'Kerala', district: city, city, slug, lat, lng, isActive: true };
-        const fallbackList = createDistrictTheatres(districtRegion).map((theatre, index) => adaptApiTheatre(theatre, index, districtRegion));
-        setApiTheatres(fallbackList.length ? fallbackList : fallbackTheatres);
-        setDataState({ status: 'offline', quality: 'demo', source: 'offline' });
+        setApiTheatres([]);
+        setNearestTheatres([]);
+        setDataState({ status: 'offline', quality: 'demo', source: 'offline', lastUpdatedAt: null });
       });
     return () => { active = false; };
   }, [activeMovie?.id, activeMovie?.slug, city, dateIso, sort]);
@@ -711,7 +733,7 @@ function App() {
               <div className="discover-hero-copy">
                 <span className="editorial-kicker">14 Kerala districts</span>
                 <h1>Find your next <em>cinematic</em> experience.</h1>
-                <p className="hero-coverage-line">Compare movie showtimes, projection formats, and ticket prices across Kerala with source labels you can verify.</p>
+                <p className="hero-coverage-line">Compare theatres listed by District by Zomato across Kerala with showtimes, screen formats, and lowest ticket prices alongside TMDB film details.</p>
                 <form className="discover-search-row" onSubmit={(event) => {
                   event.preventDefault();
                   const matchedDistrict = resolveDistrictQuery(query);
@@ -794,13 +816,13 @@ function App() {
               <span className="editorial-kicker">Featured catalogue</span>
               <h2>What are you watching?</h2>
             </div>
-            <a className="link-button" href="/movies" onClick={localLink(navigate, '/movies')}>See all movies <ArrowRight size={15} /></a>
+            <a className="link-button" href="/movies" onClick={localLink(navigate, '/movies')}>See all {displayMovies.length || ''} movies <ArrowRight size={15} /></a>
           </div>
           <div className="movie-rail">
             {moviesLoading && !displayMovies.length ? (
               Array.from({ length: 4 }, (_, idx) => <div className="movie-card movie-card-skeleton" key={`skel-${idx}`} aria-hidden="true" />)
             ) : (
-              displayMovies.slice(0, 4).map((movie) => {
+              (showAllFeaturedMovies ? displayMovies : displayMovies.slice(0, 8)).map((movie) => {
                 const isSelected = activeMovie?.id === movie.id;
                 return (
                   <button
@@ -828,6 +850,13 @@ function App() {
               })
             )}
           </div>
+          {displayMovies.length > 8 && (
+            <div style={{ marginTop: 14, display: 'flex', justifyContent: 'center' }}>
+              <button type="button" className="secondary-button" onClick={() => setShowAllFeaturedMovies((v) => !v)}>
+                {showAllFeaturedMovies ? 'Show fewer films' : `Show all ${displayMovies.length} listed films`}
+              </button>
+            </div>
+          )}
         </section>
 
         <section id="compare-section" className="compare-section">
@@ -911,16 +940,45 @@ function App() {
           {filtered.length === 0 && (
             <div className="empty-state">
               <Search size={22} />
-              <h3>No theatres match those filters</h3>
-              <p>Try clearing a filter or switching to another Kerala district.</p>
-              <button type="button" className="primary-button" onClick={() => { setFormat('Any picture'); setSound('Any sound'); setTimeOfDay('all'); setAvailableOnly(false); setVerifiedOnly(false); setSubmittedQuery(''); setQuery(''); }}>Clear all filters</button>
+              {apiTheatres.length === 0 && dataState.source === 'district' ? (
+                <>
+                  <h3>No theatre in {cityDisplay} is listed by District</h3>
+                  <p>
+                    No theatre in this district is listed by District{nearestTheatres.length ? '. Nearest listed theatres:' : ' for the selected date.'}
+                  </p>
+                  {nearestTheatres.length > 0 && (
+                    <div className="nearest-theatres-list">
+                      {nearestTheatres.map((nt) => (
+                        <a key={nt.id} className="nearest-theatre-pill" href={`/cities/${encodeURIComponent(nt.districtSlug)}`} onClick={localLink(navigate, `/cities/${encodeURIComponent(nt.districtSlug)}`)}>
+                          <strong>{nt.name}</strong>
+                          <span>{nt.district}{nt.distanceKm != null ? ` · ${nt.distanceKm} km` : ''}</span>
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                  <a className="primary-button" href={`/cities/${encodeURIComponent(cityDisplay.toLowerCase())}`} onClick={localLink(navigate, `/cities/${encodeURIComponent(cityDisplay.toLowerCase())}`)}>
+                    Open {cityDisplay} district page <ArrowRight size={15} />
+                  </a>
+                </>
+              ) : (
+                <>
+                  <h3>No theatres match those filters</h3>
+                  <p>Try clearing a filter or switching to another Kerala district.</p>
+                  <button type="button" className="primary-button" onClick={() => { setFormat('Any picture'); setSound('Any sound'); setTimeOfDay('all'); setAvailableOnly(false); setVerifiedOnly(false); setSubmittedQuery(''); setQuery(''); }}>Clear all filters</button>
+                </>
+              )}
             </div>
           )}
 
-          <div className="transparency-bar">
+          <div className="transparency-bar district-coverage-banner">
             <Info size={15} />
-            <span>Source: {dataState.source} ({dataState.quality === 'demo' ? 'Demo fallback where live operator feed is absent' : 'Verified catalogue snapshot'})</span>
-            <a href="/data-transparency" onClick={localLink(navigate, '/data-transparency')}>How data works <ArrowRight size={14} /></a>
+            <span>
+              Source: {dataState.source === 'district' ? 'District by Zomato' : dataState.source}
+              {dataState.lastUpdatedAt ? ` · Updated ${minutesAgo(dataState.lastUpdatedAt)}` : ''}
+              {coverageData?.coverage ? ` · Last run: ${coverageData.coverage.hubsRead} hubs, ${coverageData.coverage.theatres} theatres listed by District, ${coverageData.coverage.films} films, ${coverageData.coverage.shows} shows` : ''}
+              {' — District lists selected chains & multiplexes, not every theatre in Kerala.'}
+            </span>
+            <a href="/data-transparency" onClick={localLink(navigate, '/data-transparency')}>Coverage &amp; sources <ArrowRight size={14} /></a>
           </div>
         </section>
 
@@ -1074,12 +1132,15 @@ function TheatreCard({ theatre, liked, onLike, onSelect, selectedShowId }) {
                 <ShowtimeTile
                   key={show.id ?? show.time}
                   time={show.time}
-                  format={show.format}
+                  format={show.formatRaw || show.format}
                   language={show.language}
                   priceFromPaise={show.priceFromPaise}
                   price={show.price}
+                  currency={show.currency}
                   status={show.status}
+                  listingStatus={show.listingStatus}
                   availability={show.availability}
+                  bookingUrl={show.bookingUrl}
                   selected={Boolean(selectedShowId && show.id === selectedShowId)}
                   onClick={() => onSelect(show)}
                 />
@@ -1568,17 +1629,23 @@ function ShowDrawer({ selected, activeMovie, onClose, onNotify }) {
         {activeMovie?.title && <p style={{ margin: '6px 0 0', fontWeight: 600 }}>{activeMovie.title} · {show.time}</p>}
         <div className="drawer-price">
           <div>
-            <small>Indicative price from</small>
-            <strong className="tabular-nums">{show.priceFromPaise != null ? rupees(show.priceFromPaise) : show.price != null ? rupees(show.price * 100) : 'Not provided'}</strong>
-            <span>Source: {show.source ?? theatre.source ?? 'Not provided'}</span>
+            <small>Lowest listed price</small>
+            <strong className="tabular-nums">{show.priceFromPaise != null && show.priceFromPaise > 0 ? `From ${rupees(show.priceFromPaise)}` : show.price != null && show.price > 0 ? `From ${rupees(show.price * 100)}` : 'Price not listed'}</strong>
+            <span>Source: {formatSourceLabel(show.source ?? theatre.source)}{(show.fetchedAt || show.lastUpdatedAt) ? ` · Updated ${minutesAgo(show.fetchedAt || show.lastUpdatedAt)}` : ''}</span>
+            {show.listingStatus === 'stale' && <span className="stub-stale-note">Not seen in the latest update</span>}
           </div>
           <Availability value={show.availability ?? 'Plenty'} />
         </div>
         <div className="spec-grid">
           {details.map(([label, value]) => <div key={label}><small>{label}</small><b>{value || 'Not provided'}</b></div>)}
         </div>
-        <div style={{ display: 'flex', gap: 10, marginTop: 18 }}>
-          <a className="primary-button" style={{ flex: 1 }} href={googleMapsUrl(theatre)} target="_blank" rel="noreferrer">
+        <div style={{ display: 'flex', gap: 10, marginTop: 18, flexWrap: 'wrap' }}>
+          {(show.bookingUrl || theatre.sourceUrl) && (
+            <a className="primary-button" style={{ flex: 1 }} href={show.bookingUrl || theatre.sourceUrl} target="_blank" rel="noopener noreferrer">
+              <Ticket size={15} /> Book on District <ArrowUpRight size={14} />
+            </a>
+          )}
+          <a className="secondary-button" style={{ flex: 1 }} href={googleMapsUrl(theatre)} target="_blank" rel="noreferrer">
             <MapPin size={15} /> Open in Google Maps
           </a>
         </div>
@@ -1692,37 +1759,32 @@ const LEGAL_SECTIONS = {
   'data-transparency': {
     eyebrow: 'SHOWSCOUT / DATA TRANSPARENCY',
     title: 'Know exactly what you\'re looking at.',
-    lede: 'Every price, showtime and seat figure on ShowScout includes its source, freshness label, and data-quality rating. We never mix demo inventory with live operator feeds without clearly marking them.',
+    lede: 'ShowScout shows theatres listed by District by Zomato across Kerala alongside TMDB film details. Every price, showtime, and venue displays its source, update time, and coverage limits.',
     sections: [
       {
-        heading: 'Source Labels',
-        body: 'Every theatre card and show chip displays its data source:',
+        heading: 'Coverage Limits: Theatres Listed by District',
+        body: 'District by Zomato primarily covers multiplexes and major chains in Kerala. Standalone single-screen or local halls not published by District are not collected from it — so ShowScout presents theatres listed by District rather than claiming every theatre in the state.',
+      },
+      {
+        heading: 'Source Labels & What Comes From Where',
+        body: 'Every theatre, film, and showtime clearly labels its origin:',
         bullets: [
-          'Operator Reported — a verified theatre has published this price or showtime directly via CSV or JSON feed.',
-          'TMDB — movie metadata (title, poster, genre, popularity, release date) is sourced from The Movie Database (tmdb.org) under their API terms.',
-          'OpenStreetMap — cinema directory listings (name, address, GPS) are from OpenStreetMap contributors under ODbL.',
-          'Demo — synthetic fallback data used when no live feed is connected; clearly distinguishable by the DEMO DATA badge at the top of the Live Comparison section.',
+          'District by Zomato — cinema names, addresses, PIN codes, coordinates, show dates/times, raw format labels, lowest listed ticket price, and the outbound "Book on District" link.',
+          'TMDB — film posters, synopses, genres, runtimes, certifications, cast credits, and ratings. District descriptions, imagery, and user reviews are never copied.',
+          'Operator Reported / Demo — only used when verified operators submit schedules directly or when live data is unavailable.',
         ],
       },
       {
-        heading: 'Freshness Indicators',
-        body: 'Each theatre card shows how recently its data was ingested. Live operator feeds update every time a schedule is published. TMDB catalog refreshes once per day at midnight IST. OpenStreetMap directory data is cached for 24 hours per district.',
+        heading: 'Freshness & Stale Show Handling',
+        body: 'Every listing shows its update time from fetched_at. Shows not seen in the latest collection run are marked "Not seen in the latest update" in muted text and hidden from the default view after 24 hours.',
       },
       {
-        heading: 'Price Accuracy',
-        body: 'Displayed prices reflect the base ticket price as reported by the operator or demo data. They exclude dynamic surge charges, booking convenience fees, and GST applied at checkout. Always verify the final price on the ticketing platform.',
+        heading: 'Price Accuracy & Booking',
+        body: 'Displayed prices reflect the lowest listed seat-class price published by District ("From ₹...") excluding convenience fees or checkout taxes. ShowScout does not sell tickets or hold seats; clicking "Book on District" opens District in a new tab.',
       },
       {
-        heading: 'Availability Signals',
-        body: 'Seat availability labels (Plenty / Filling fast / Almost full) are derived from the available_seats count in operator feeds or estimated proportionally for demo data. ShowScout never holds seats, confirms bookings, or guarantees availability.',
-      },
-      {
-        heading: 'No Scraping, No Guessing',
-        body: 'ShowScout does not scrape BookMyShow, District, TicketNew, or any other ticketing platform. All live data comes from operator-submitted feeds, the TMDB public API, or the OpenStreetMap Overpass API. We only display data that is either openly licensed or directly provided by an authorised operator.',
-      },
-      {
-        heading: 'Requesting Corrections',
-        body: 'If you spot an incorrect price, missing format, or wrong show time, use the Operator Portal to submit updated data or contact us. We take data accuracy seriously and act on corrections quickly.',
+        heading: 'Polite Collection & Robots.txt',
+        body: 'The collector re-reads District\'s robots.txt at the start of every run, avoids disallowed paths (including query strings and booking/checkout endpoints), runs with concurrency <= 2 and >= 1s jittered delays, caches via conditional requests, and verifies publish gates before updating the snapshot.',
       },
     ],
   },
@@ -1757,8 +1819,16 @@ const LEGAL_SECTIONS = {
 
 function SimplePage({ path, navigate, city, onOpenLocation, onOpenSearch, theme = 'light', mobileMenu, setMobileMenu }) {
   const [toast, setToast] = useState('');
+  const [coverage, setCoverage] = useState(null);
   const page = path.slice(1) || 'about';
   const doc = LEGAL_SECTIONS[page];
+
+  useEffect(() => {
+    if (page !== 'data-transparency') return undefined;
+    let active = true;
+    getCoverage().then((res) => { if (active && res?.data) setCoverage(res.data); }).catch(() => {});
+    return () => { active = false; };
+  }, [page]);
 
   return (
     <div className={`app stitch-page legal-screen ${theme}`}>
@@ -1769,6 +1839,40 @@ function SimplePage({ path, navigate, city, onOpenLocation, onOpenSearch, theme 
           <h1>{doc ? doc.title : 'Know what you’re looking at.'}</h1>
           <p>{doc ? doc.lede : 'Every price, showtime and seat figure on ShowScout includes its source, last-updated time and data-quality label.'}</p>
         </div></div></section>
+
+        {page === 'data-transparency' && coverage?.coverage && (
+          <section className="stitch-section">
+            <div className="movie-detail-panel" style={{ marginBottom: 20 }}>
+              <h2>Latest District Collection Snapshot</h2>
+              <p>
+                District by Zomato lists only selected chains and multiplexes, so ShowScout shows <strong>theatres listed by District</strong> (not every theatre in Kerala).
+                Last run read <strong>{coverage.coverage.hubsRead}</strong> Kerala hubs (of {coverage.coverage.hubsDiscovered} discovered),{' '}
+                <strong>{coverage.coverage.theatres}</strong> theatres, <strong>{coverage.coverage.films}</strong> films, and{' '}
+                <strong>{coverage.coverage.shows}</strong> shows ({coverage.coverage.activeShows} active, {coverage.coverage.staleShows} stale).
+                Updated {minutesAgo(coverage.coverage.lastRunAt)} ({coverage.coverage.lastRunAt}).
+              </p>
+              {Array.isArray(coverage.districts) && (
+                <div className="district-coverage-table-wrap">
+                  <table className="district-coverage-table">
+                    <thead>
+                      <tr><th>District</th><th>Theatres</th><th>Films</th><th>Active shows</th></tr>
+                    </thead>
+                    <tbody>
+                      {coverage.districts.map((d) => (
+                        <tr key={d.slug}>
+                          <td><a href={`/cities/${d.slug}`} onClick={localLink(navigate, `/cities/${d.slug}`)}>{d.district}</a></td>
+                          <td className="tabular-nums">{d.theatresCount}</td>
+                          <td className="tabular-nums">{d.filmsCount}</td>
+                          <td className="tabular-nums">{d.activeShowsCount}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </section>
+        )}
 
         {doc ? (
           <div className="stitch-section stitch-legal-grid">
@@ -2195,6 +2299,7 @@ function MovieDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme =
   const [theatres, setTheatres] = useState([]);
   const [selectedDate, setSelectedDate] = useState('all');
   const [selectedDistrict, setSelectedDistrict] = useState('All');
+  const [selectedLanguage, setSelectedLanguage] = useState('All');
   const [viewMode, setViewMode] = useState('list');
   const [trailerOpen, setTrailerOpen] = useState(false);
   const [posterTilt, setPosterTilt] = useState({ rx: 0, ry: 0 });
@@ -2223,6 +2328,7 @@ function MovieDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme =
     if (preloaded) setMovie(preloaded);
     setStatus(preloaded ? 'ready' : 'loading');
     setSelectedDistrict('All');
+    setSelectedLanguage('All');
     getMovieDetail(movieSlug)
       .then((response) => {
         if (!active) return;
@@ -2254,16 +2360,28 @@ function MovieDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme =
 
   useEffect(() => { updateSeoMetadata(`/movies/${movieSlug}`, movie); }, [movieSlug, movie]);
 
+  const availableLanguages = useMemo(() => {
+    const langs = new Set();
+    for (const theatre of theatres) {
+      for (const show of theatre.shows ?? []) {
+        if (show.language) langs.add(show.language);
+      }
+    }
+    return [...langs].sort((a, b) => a.localeCompare(b));
+  }, [theatres]);
+
   const dateFilteredTheatres = useMemo(() => {
     return theatres
       .map((theatre) => {
         const shows = (theatre.shows ?? []).filter(
-          (show) => selectedDate === 'all' || String(show.startsAt ?? '').slice(0, 10) === selectedDate,
+          (show) =>
+            (selectedDate === 'all' || String(show.startsAt ?? '').slice(0, 10) === selectedDate) &&
+            (selectedLanguage === 'All' || show.language === selectedLanguage),
         );
         return shows.length ? { ...theatre, shows } : null;
       })
       .filter(Boolean);
-  }, [theatres, selectedDate]);
+  }, [theatres, selectedDate, selectedLanguage]);
 
   const availableDistricts = useMemo(() => {
     const counts = new Map();
@@ -2452,6 +2570,28 @@ function MovieDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme =
               </div>
             )}
 
+            {availableLanguages.length > 1 && (
+              <div className="movie-detail-filter-bar" role="group" aria-label="Filter by language">
+                <button
+                  type="button"
+                  className={`movie-detail-filter-pill ${selectedLanguage === 'All' ? 'is-active' : ''}`}
+                  onClick={() => setSelectedLanguage('All')}
+                >
+                  All languages ({availableLanguages.length})
+                </button>
+                {availableLanguages.map((lang) => (
+                  <button
+                    key={lang}
+                    type="button"
+                    className={`movie-detail-filter-pill ${selectedLanguage === lang ? 'is-active' : ''}`}
+                    onClick={() => setSelectedLanguage(lang)}
+                  >
+                    {lang}
+                  </button>
+                ))}
+              </div>
+            )}
+
             {availableDistricts.length > 1 && (
               <div className="movie-detail-filter-bar is-districts" role="group" aria-label="Filter by district">
                 <button
@@ -2539,7 +2679,11 @@ function MovieDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme =
                           </a>
                         </div>
                       </div>
-                      <p className="movie-detail-data-note">Show data: {theatre.source ?? 'Provider'}{theatre.lastUpdatedAt ? ` · Updated ${minutesAgo(theatre.lastUpdatedAt)}` : ''}</p>
+                      <p className="movie-detail-data-note">
+                        Source: {formatSourceLabel(theatre.source)}
+                        {theatre.sourceHub ? ` (${theatre.sourceHub} hub)` : ''}
+                        {theatre.lastUpdatedAt ? ` · Updated ${minutesAgo(theatre.lastUpdatedAt)}` : ''}
+                      </p>
 
                       <div className="movie-detail-date-groups">
                         {[...showsByDate.entries()].map(([dateKey, shows]) => (
@@ -2552,17 +2696,20 @@ function MovieDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme =
                                   <ShowtimeTile
                                     key={show.id}
                                     time={timeLabel}
-                                    format={show.format}
+                                    format={show.formatRaw || show.format}
                                     language={show.language}
                                     priceFromPaise={show.priceFromPaise}
+                                    currency={show.currency}
                                     status={show.status}
+                                    listingStatus={show.listingStatus}
+                                    bookingUrl={show.bookingUrl ?? theatre.sourceUrl}
                                     selected={Boolean(selectedShow?.show?.id === show.id)}
                                     onClick={() => setSelectedShow({
                                       theatre: { ...theatre, area: theatre.address },
                                       show: {
                                         ...show,
                                         time: timeLabel,
-                                        price: show.priceFromPaise != null ? Math.round(show.priceFromPaise / 100) : null,
+                                        price: show.priceFromPaise != null && show.priceFromPaise > 0 ? Math.round(show.priceFromPaise / 100) : null,
                                         availability: mapStatusToAvailability(show.status),
                                       },
                                     })}
@@ -2605,21 +2752,26 @@ function TheatresPage({ navigate, theme = 'light', city = 'Ernakulam', onCityCha
   const [searchTerm, setSearchTerm] = useState('');
   const [viewMode, setViewMode] = useState('list');
   const [items, setItems] = useState([]);
+  const [nearestTheatres, setNearestTheatres] = useState([]);
+  const [meta, setMeta] = useState(null);
   const [status, setStatus] = useState('loading');
 
   useEffect(() => {
     let active = true;
-    const slug = selectedCity.toLowerCase().replaceAll(' ', '-');
-    const [lat, lng] = getDistrictMapCenter(selectedCity);
-    const localCurated = createDistrictTheatres({ id: `reg-${slug}`, state: 'Kerala', district: selectedCity, city: selectedCity, slug, lat, lng, isActive: true });
-    setItems(localCurated);
-    setStatus('ready');
+    setStatus('loading');
     getTheatres(selectedCity)
       .then((response) => {
-        if (active && response.data?.length) { setItems(response.data); setStatus('ready'); }
+        if (!active) return;
+        setItems(response.data ?? []);
+        setNearestTheatres(response.nearestTheatres ?? []);
+        setMeta(response.meta ?? null);
+        setStatus('ready');
       })
       .catch(() => {
-        if (active) { setItems(localCurated); setStatus('ready'); }
+        if (!active) return;
+        setItems([]);
+        setNearestTheatres([]);
+        setStatus('error');
       });
     return () => { active = false; };
   }, [selectedCity]);
@@ -2670,7 +2822,29 @@ function TheatresPage({ navigate, theme = 'light', city = 'Ernakulam', onCityCha
           </div>
           {status === 'loading' && <p className="directory-note">Finding cinemas in {selectedCity}…</p>}
           {status === 'error' && <p className="directory-note">The directory is temporarily unavailable. Try again shortly.</p>}
-          {status === 'ready' && !visibleTheatres.length && <p className="directory-note">No theatres match your filter in {selectedCity}.</p>}
+          {status === 'ready' && !visibleTheatres.length && (
+            <div className="empty-state">
+              <Search size={22} />
+              {meta?.emptyReason === 'no_district_listing' ? (
+                <>
+                  <h3>No theatre in {selectedCity} is listed by District</h3>
+                  <p>No theatre in this district is listed by District. Nearest listed theatres:</p>
+                  {nearestTheatres.length > 0 && (
+                    <div className="nearest-theatres-list">
+                      {nearestTheatres.map((nt) => (
+                        <a key={nt.id} className="nearest-theatre-pill" href={`/cities/${encodeURIComponent(nt.districtSlug)}`} onClick={localLink(navigate, `/cities/${encodeURIComponent(nt.districtSlug)}`)}>
+                          <strong>{nt.name}</strong>
+                          <span>{nt.district}{nt.distanceKm != null ? ` · ${nt.distanceKm} km` : ''}</span>
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                </>
+              ) : (
+                <p>No theatres match your filter in {selectedCity}.</p>
+              )}
+            </div>
+          )}
           {viewMode === 'map' ? (
             <MapView
               theatres={visibleTheatres.map((item, idx) => {
@@ -2729,9 +2903,11 @@ function TheatresPage({ navigate, theme = 'light', city = 'Ernakulam', onCityCha
 function TheatreDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 'light', mobileMenu, setMobileMenu, theatreSlug }) {
   const [theatre, setTheatre] = useState(null);
   const [selectedFormat, setSelectedFormat] = useState('All');
+  const [showPage, setShowPage] = useState(1);
   const [status, setStatus] = useState('loading');
   useEffect(() => {
     let active = true;
+    setShowPage(1);
     Promise.all(PUBLIC_CITIES.map((cityItem) => getTheatres(cityItem.district).catch(() => ({ data: [] }))))
       .then((responses) => {
         const found = responses.flatMap((response) => response.data ?? []).find((item) => item.slug === theatreSlug && item.source !== 'demo' && item.dataQuality !== 'demo');
@@ -2744,8 +2920,11 @@ function TheatreDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme
 
   const formats = [...new Set([...(theatre?.formats ?? []), ...(theatre?.soundSystems ?? [])])];
   const visibleShows = (theatre?.shows ?? []).filter(
-    (s) => selectedFormat === 'All' || s.format === selectedFormat || s.soundSystem === selectedFormat,
+    (s) => selectedFormat === 'All' || s.format === selectedFormat || s.formatRaw === selectedFormat || s.formatSlug === selectedFormat || s.soundSystem === selectedFormat,
   );
+  const SHOWS_PER_PAGE = 24;
+  const totalPages = Math.max(1, Math.ceil(visibleShows.length / SHOWS_PER_PAGE));
+  const pagedShows = visibleShows.slice((showPage - 1) * SHOWS_PER_PAGE, showPage * SHOWS_PER_PAGE);
   const matchedImg = theatre?.imageUrl
     ? { src: theatre.imageUrl, isLogo: theatre.imageUrl.endsWith('.svg') || theatre.imageUrl.includes('-logo.') }
     : resolveRealTheatreImage(theatre?.name);
@@ -2760,7 +2939,12 @@ function TheatreDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme
           {theatre?.address && <p>{theatre.address}</p>}
           {theatre && (
             <div className="movie-detail-actions" style={{ marginTop: 18 }}>
-              <a className="primary-button" href={googleMapsUrl(theatre)} target="_blank" rel="noreferrer">
+              {theatre.sourceUrl && (
+                <a className="primary-button" href={theatre.sourceUrl} target="_blank" rel="noopener noreferrer">
+                  <Ticket size={15} /> Book on District <ArrowUpRight size={14} />
+                </a>
+              )}
+              <a className="secondary-button" href={googleMapsUrl(theatre)} target="_blank" rel="noreferrer">
                 <MapPin size={15} /> Open in Google Maps
               </a>
               <a className="secondary-button" href="/theatres" onClick={localLink(navigate, '/theatres')}>All theatres</a>
@@ -2776,35 +2960,50 @@ function TheatreDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme
             )}
             <h2>Venue information</h2>
             <p>{theatre.address || 'Address not provided'}</p>
+            {theatre.pin && <p>PIN: {theatre.pin}</p>}
+            {theatre.sourceHub && <p>District hub: {theatre.sourceHub}</p>}
+            {theatre.screensCount != null && <p>Screens listed: {theatre.screensCount}</p>}
             {theatre.formats?.length > 0 && <p>Picture formats: {theatre.formats.join(', ')}</p>}
             {theatre.soundSystems?.length > 0 && <p>Sound systems: {theatre.soundSystems.join(', ')}</p>}
-            <p className="directory-note">Source: {theatre.source}{theatre.lastUpdatedAt ? ` · Updated ${minutesAgo(theatre.lastUpdatedAt)}` : ''}. Confirm schedules and pricing directly with the cinema.</p>
+            <p className="directory-note">Source: {formatSourceLabel(theatre.source)}{theatre.lastUpdatedAt ? ` · Updated ${minutesAgo(theatre.lastUpdatedAt)}` : ''}. Confirm schedules and pricing directly on District or with the cinema.</p>
           </div>
 
           {formats.length > 0 && (
             <div className="stitch-filter-row" role="group" aria-label="Filter shows by format">
-              <button type="button" className={selectedFormat === 'All' ? 'active' : ''} aria-pressed={selectedFormat === 'All'} onClick={() => setSelectedFormat('All')}>All formats</button>
+              <button type="button" className={selectedFormat === 'All' ? 'active' : ''} aria-pressed={selectedFormat === 'All'} onClick={() => { setSelectedFormat('All'); setShowPage(1); }}>All formats</button>
               {formats.map((fmt) => (
-                <button key={fmt} type="button" className={selectedFormat === fmt ? 'active' : ''} aria-pressed={selectedFormat === fmt} onClick={() => setSelectedFormat(fmt)}>{fmt}</button>
+                <button key={fmt} type="button" className={selectedFormat === fmt ? 'active' : ''} aria-pressed={selectedFormat === fmt} onClick={() => { setSelectedFormat(fmt); setShowPage(1); }}>{fmt}</button>
               ))}
             </div>
           )}
 
-          {visibleShows.length > 0 && (
-            <div className="ticket-stub-grid" style={{ marginTop: 16 }}>
-              {visibleShows.slice(0, 24).map((show) => (
-                <ShowtimeTile
-                  key={show.id}
-                  time={formatShowTime(show.startsAt)}
-                  format={show.format}
-                  language={show.language}
-                  priceFromPaise={show.priceFromPaise}
-                  status={show.status}
-                  href={`/shows/${encodeURIComponent(show.id)}`}
-                  onNavigate={navigate}
-                />
-              ))}
-            </div>
+          {pagedShows.length > 0 && (
+            <>
+              <div className="ticket-stub-grid" style={{ marginTop: 16 }}>
+                {pagedShows.map((show) => (
+                  <ShowtimeTile
+                    key={show.id}
+                    time={formatShowTime(show.startsAt)}
+                    format={show.formatRaw || show.format}
+                    language={show.language}
+                    priceFromPaise={show.priceFromPaise}
+                    currency={show.currency}
+                    status={show.status}
+                    listingStatus={show.listingStatus}
+                    bookingUrl={show.bookingUrl ?? theatre.sourceUrl}
+                    href={`/shows/${encodeURIComponent(show.id)}`}
+                    onNavigate={navigate}
+                  />
+                ))}
+              </div>
+              {totalPages > 1 && (
+                <div className="pagination-bar">
+                  <button type="button" className="secondary-button" disabled={showPage <= 1} onClick={() => setShowPage((p) => p - 1)}>Previous</button>
+                  <span>Page {showPage} of {totalPages} ({visibleShows.length} shows)</span>
+                  <button type="button" className="secondary-button" disabled={showPage >= totalPages} onClick={() => setShowPage((p) => p + 1)}>Next</button>
+                </div>
+              )}
+            </>
           )}
         </section>}
       </main>
@@ -2814,42 +3013,241 @@ function TheatreDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme
 }
 
 function CityMoviesPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 'light', mobileMenu, setMobileMenu, citySlug }) {
-  const [items, setItems] = useState([]);
+  const [districtData, setDistrictData] = useState(null);
   const [status, setStatus] = useState('loading');
-  const [cityName, setCityName] = useState(citySlug);
+  const [selectedDate, setSelectedDate] = useState('all');
+  const [selectedLanguage, setSelectedLanguage] = useState('All');
+  const [selectedFormat, setSelectedFormat] = useState('All');
+  const [theatrePage, setTheatrePage] = useState(1);
+
   useEffect(() => {
     let active = true;
     setStatus('loading');
-    getCityMovies(citySlug).then((response) => {
-      if (active) { setItems(response.data.filter((item) => item.source !== 'demo' && item.dataQuality !== 'demo')); setStatus('ready'); }
-    }).catch(() => {
-      if (active) { setItems([]); setStatus('ready'); };
-    });
+    setSelectedDate('all');
+    setSelectedLanguage('All');
+    setSelectedFormat('All');
+    setTheatrePage(1);
+    getDistrictOverview(citySlug)
+      .then((response) => {
+        if (!active) return;
+        const payload = response.data;
+        setDistrictData(payload);
+        if (payload?.dates?.length === 1) setSelectedDate(payload.dates[0]);
+        setStatus('ready');
+      })
+      .catch(() => {
+        if (!active) return;
+        setDistrictData(null);
+        setStatus('ready');
+      });
     return () => { active = false; };
   }, [citySlug]);
-  const displayName = cityName.charAt(0).toUpperCase() + cityName.slice(1);
+
+  const displayName = districtData?.district || (citySlug.charAt(0).toUpperCase() + citySlug.slice(1).replace(/-/g, ' '));
+  const moviesById = useMemo(
+    () => new Map((districtData?.movies ?? []).map((m) => [m.id, m])),
+    [districtData],
+  );
+
+  const filteredTheatres = useMemo(() => {
+    const list = districtData?.theatres ?? [];
+    return list
+      .map((theatre) => {
+        const shows = (theatre.shows ?? []).filter(
+          (show) =>
+            (selectedDate === 'all' || String(show.startsAt ?? '').slice(0, 10) === selectedDate) &&
+            (selectedLanguage === 'All' || show.language === selectedLanguage) &&
+            (selectedFormat === 'All' || (show.formatRaw || show.format) === selectedFormat || show.formatSlug === selectedFormat),
+        );
+        if (!shows.length && (selectedDate !== 'all' || selectedLanguage !== 'All' || selectedFormat !== 'All')) {
+          return null;
+        }
+        const byFilm = new Map();
+        for (const show of shows) {
+          if (!byFilm.has(show.movieId)) {
+            byFilm.set(show.movieId, {
+              movie: moviesById.get(show.movieId) ?? { id: show.movieId, title: show.movieId, slug: show.movieId, languages: [show.language] },
+              shows: [],
+            });
+          }
+          byFilm.get(show.movieId).shows.push(show);
+        }
+        return {
+          ...theatre,
+          filteredShows: shows,
+          filmGroups: [...byFilm.values()].sort((a, b) => a.movie.title.localeCompare(b.movie.title)),
+        };
+      })
+      .filter(Boolean);
+  }, [districtData, moviesById, selectedDate, selectedLanguage, selectedFormat]);
+
+  const THEATRES_PER_PAGE = 20;
+  const totalTheatrePages = Math.max(1, Math.ceil(filteredTheatres.length / THEATRES_PER_PAGE));
+  const pagedTheatres = filteredTheatres.slice((theatrePage - 1) * THEATRES_PER_PAGE, theatrePage * THEATRES_PER_PAGE);
+  const totalFilmsInView = new Set(filteredTheatres.flatMap((t) => t.filmGroups.map((g) => g.movie.id))).size;
+
   return (
     <div className={`app stitch-page city-movies-screen ${theme}`}>
       <SiteHeader path="/cities" navigate={navigate} city={city} onOpenLocation={onOpenLocation} onOpenSearch={onOpenSearch} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
       <main className="stitch-main">
         <section className="stitch-shell"><div className="stitch-hero city-movies-hero"><div className="stitch-hero-content">
-          <span className="stitch-kicker">Kerala cinema directory · {displayName}</span>
-          <h1>Movies in <em>{displayName}.</em></h1>
-          <p>Choose a film to see local theatres, showtimes, ticket prices, and available formats.</p>
+          <span className="stitch-kicker">Source: District by Zomato · {displayName}{districtData?.generatedAt ? ` · Updated ${minutesAgo(districtData.generatedAt)}` : ''}</span>
+          <h1>Theatres &amp; shows in <em>{displayName}.</em></h1>
+          <p>
+            {districtData?.hasListedTheatres
+              ? `${filteredTheatres.length} ${filteredTheatres.length === 1 ? 'theatre' : 'theatres'}, ${totalFilmsInView} ${totalFilmsInView === 1 ? 'film' : 'films'} listed by District by Zomato.`
+              : 'Showing theatres listed by District by Zomato in Kerala.'}
+          </p>
         </div></div></section>
-        {status === 'loading' && <p className="directory-note">Loading movies in {displayName}…</p>}
-        <section className="stitch-section"><div className="stitch-section-heading"><div><h2>Playing in {displayName}</h2><p>Select a movie to compare your screens</p></div></div><div className="stitch-movie-grid">
-          {items.map((item, index) => (
-            <a className="stitch-movie-card" key={item.id} href={`/cities/${encodeURIComponent(citySlug)}/movies/${encodeURIComponent(item.slug)}`} onClick={localLink(navigate, `/cities/${encodeURIComponent(citySlug)}/movies/${encodeURIComponent(item.slug)}`)}>
-              <div className="stitch-movie-art" style={{ '--tile': [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum][index % 4] }}>
-                {item.posterUrl ? <img src={item.posterUrl} alt={`${item.title} poster`} width="300" height="450" loading="lazy" /> : <Film size={26} />}
-                <div className="stitch-art-copy"><b>{item.title}</b><span>{item.status ?? 'Now showing'}</span></div>
+
+        {status === 'loading' && <section className="stitch-section"><p className="directory-note">Loading theatres and showtimes in {displayName}…</p></section>}
+
+        {status === 'ready' && districtData && districtData.hasListedTheatres && (
+          <section className="stitch-section">
+            {districtData.dates?.length > 0 && (
+              <div className="movie-detail-filter-bar" role="group" aria-label="Filter by date">
+                {districtData.dates.length > 1 && (
+                  <button type="button" className={`movie-detail-filter-pill ${selectedDate === 'all' ? 'is-active' : ''}`} onClick={() => { setSelectedDate('all'); setTheatrePage(1); }}>All dates</button>
+                )}
+                {districtData.dates.map((d) => (
+                  <button key={d} type="button" className={`movie-detail-filter-pill ${selectedDate === d ? 'is-active' : ''}`} onClick={() => { setSelectedDate(d); setTheatrePage(1); }}>{formatDateChipLabel(d)}</button>
+                ))}
               </div>
-              <div className="stitch-movie-meta"><strong>{item.language ?? 'Not provided'} · {item.releaseDate ? formatDateDDMMYY(item.releaseDate) : 'In theatres'}</strong><span><span>{item.status ?? 'Now showing'}</span><span>See theatres →</span></span></div>
-            </a>
-          ))}
-        </div></section>
-        {status === 'ready' && !items.length && <p className="directory-note">No movies found in {displayName}. Check back after a feed is ingested.</p>}
+            )}
+
+            <div className="filter-bar" style={{ marginBottom: 18 }}>
+              <div className="filter-scroll">
+                <select value={selectedLanguage} onChange={(e) => { setSelectedLanguage(e.target.value); setTheatrePage(1); }} aria-label="Filter by language">
+                  <option value="All">All languages ({districtData.languages?.length ?? 0})</option>
+                  {(districtData.languages ?? []).map((lang) => <option key={lang} value={lang}>{lang}</option>)}
+                </select>
+                <select value={selectedFormat} onChange={(e) => { setSelectedFormat(e.target.value); setTheatrePage(1); }} aria-label="Filter by format">
+                  <option value="All">All formats ({districtData.formats?.length ?? 0})</option>
+                  {(districtData.formats ?? []).map((fmt) => <option key={fmt} value={fmt}>{fmt}</option>)}
+                </select>
+              </div>
+              <span className="theatre-results-count">{filteredTheatres.length} theatres, {totalFilmsInView} films</span>
+            </div>
+
+            <div className="district-theatre-stack">
+              {pagedTheatres.map((theatre) => (
+                <article className="movie-detail-theatre-card" key={theatre.id}>
+                  <div className="movie-detail-theatre-head">
+                    <div>
+                      <div className="movie-detail-theatre-district">
+                        <MapPin size={14} />
+                        <span>{displayName}{theatre.sourceHub ? ` · Hub: ${theatre.sourceHub}` : ''}</span>
+                      </div>
+                      <h3>
+                        <a href={`/theatres/${encodeURIComponent(theatre.slug)}`} onClick={localLink(navigate, `/theatres/${encodeURIComponent(theatre.slug)}`)}>
+                          {theatre.name}
+                        </a>
+                      </h3>
+                      <p className="movie-detail-theatre-address">{theatre.address}{theatre.pin ? ` · PIN ${theatre.pin}` : ''}</p>
+                    </div>
+                    <div className="movie-detail-theatre-meta">
+                      {(theatre.formats ?? []).map((fmt) => (
+                        <span key={fmt} className="movie-detail-spec-chip">{fmt}</span>
+                      ))}
+                      <a className="movie-detail-map-link" href={googleMapsUrl(theatre)} target="_blank" rel="noopener noreferrer">
+                        Map <ArrowRight size={13} />
+                      </a>
+                    </div>
+                  </div>
+                  <p className="movie-detail-data-note">
+                    Source: District by Zomato · Updated {minutesAgo(theatre.lastUpdatedAt)}
+                  </p>
+                  {theatre.filmGroups.length === 0 ? (
+                    <p className="directory-note">No active sessions listed on this date.</p>
+                  ) : (
+                    <div className="movie-detail-date-groups">
+                      {theatre.filmGroups.map(({ movie, shows }) => (
+                        <div key={movie.id} className="district-theatre-film-group">
+                          <div className="district-theatre-film-head">
+                            <a href={`/movies/${encodeURIComponent(movie.slug)}`} onClick={localLink(navigate, `/movies/${encodeURIComponent(movie.slug)}`)}>
+                              <strong>{movie.title}</strong>
+                            </a>
+                            <span>{(movie.languages ?? []).join(', ')}</span>
+                          </div>
+                          <div className="ticket-stub-grid">
+                            {shows.map((show) => (
+                              <ShowtimeTile
+                                key={show.id}
+                                time={formatTimeHM(show.startsAt)}
+                                format={show.formatRaw || show.format}
+                                language={show.language}
+                                priceFromPaise={show.priceFromPaise}
+                                currency={show.currency}
+                                status={show.status}
+                                listingStatus={show.listingStatus}
+                                bookingUrl={show.bookingUrl ?? theatre.sourceUrl}
+                                href={`/shows/${encodeURIComponent(show.id)}`}
+                                onNavigate={navigate}
+                              />
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </article>
+              ))}
+            </div>
+
+            {totalTheatrePages > 1 && (
+              <div className="pagination-bar">
+                <button type="button" className="secondary-button" disabled={theatrePage <= 1} onClick={() => setTheatrePage((p) => p - 1)}>Previous</button>
+                <span>Page {theatrePage} of {totalTheatrePages} ({filteredTheatres.length} theatres)</span>
+                <button type="button" className="secondary-button" disabled={theatrePage >= totalTheatrePages} onClick={() => setTheatrePage((p) => p + 1)}>Next</button>
+              </div>
+            )}
+
+            {filteredTheatres.length === 0 && (
+              <div className="empty-state">
+                <Search size={22} />
+                <h3>No matching shows</h3>
+                <p>Clear your date, language, or format filters to see all {districtData.theatres.length} theatres in {displayName}.</p>
+                <button type="button" className="primary-button" onClick={() => { setSelectedDate('all'); setSelectedLanguage('All'); setSelectedFormat('All'); }}>Reset filters</button>
+              </div>
+            )}
+          </section>
+        )}
+
+        {status === 'ready' && (!districtData || !districtData.hasListedTheatres) && (
+          <section className="stitch-section">
+            <div className="movie-detail-panel nearest-theatres-panel">
+              <h2>No theatre in this district is listed by District.</h2>
+              <p>District by Zomato carries selected multiplexes and chains. Nearest listed theatres:</p>
+              {districtData?.nearestTheatres?.length > 0 ? (
+                <div className="nearest-theatres-grid">
+                  {districtData.nearestTheatres.map((nt) => (
+                    <article key={nt.id} className="nearest-theatre-card">
+                      <span className="editorial-kicker">{nt.district}{nt.distanceKm != null ? ` · ${nt.distanceKm} km away` : ''}</span>
+                      <h3>
+                        <a href={`/theatres/${encodeURIComponent(nt.slug)}`} onClick={localLink(navigate, `/theatres/${encodeURIComponent(nt.slug)}`)}>
+                          {nt.name}
+                        </a>
+                      </h3>
+                      <p>{nt.address}</p>
+                      <div className="nearest-theatre-actions">
+                        <a className="secondary-button" href={`/cities/${encodeURIComponent(nt.districtSlug)}`} onClick={localLink(navigate, `/cities/${encodeURIComponent(nt.districtSlug)}`)}>
+                          View {nt.district} <ArrowRight size={14} />
+                        </a>
+                        {nt.sourceUrl && (
+                          <a className="link-button" href={nt.sourceUrl} target="_blank" rel="noopener noreferrer">
+                            Book on District <ArrowUpRight size={14} />
+                          </a>
+                        )}
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              ) : (
+                <p className="directory-note">No District listings are currently available near {displayName}.</p>
+              )}
+            </div>
+          </section>
+        )}
       </main>
       <SiteFooter navigate={navigate} />
     </div>
@@ -2994,7 +3392,7 @@ function ShowDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 
           <p>{formatTimeHM(data.startsAt ?? '')} · {data.language ?? 'Language not provided'} · {data.format ?? 'Format not provided'}</p>
         </div></div></section>
         <section className="stitch-section show-detail-prices">
-          <div className="stitch-section-heading"><div><h2>Seat categories & prices</h2><p>Choose the ticket type that works for you</p></div>{bestPrice != null && <span className="show-detail-best-price">From ₹{bestPrice}</span>}</div>
+          <div className="stitch-section-heading"><div><h2>Lowest listed ticket price</h2><p>Lowest seat-class price published by {formatSourceLabel(data.source)} (excludes convenience fees)</p></div>{bestPrice != null && <span className="show-detail-best-price">From ₹{bestPrice}</span>}</div>
           <div className="stitch-panel portal-form">
             <div className="directory-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))' }}>
               {(data.prices ?? []).map((price, index) => (
@@ -3003,21 +3401,20 @@ function ShowDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 
                     <Armchair size={26} />
                   </div>
                   <b>{price.category}</b>
-                  <strong>₹{price.price}</strong>
-                  {price.total != null && price.total !== price.price && <small>incl. taxes & fees</small>}
-                  {price.fetchedAt && <span style={{ fontSize: 9, color: 'var(--text-subtle)' }}>{minutesAgo(price.fetchedAt)}</span>}
-                  {data.booking_url && (
-                    <button type="button" className="primary-button" style={{ marginTop: 10 }} onClick={() => { navigate(data.booking_url); }}>
-                      Book <ArrowRight size={14} />
-                    </button>
+                  <strong>From ₹{price.price}</strong>
+                  {price.fetchedAt && <span style={{ fontSize: 11, color: 'var(--text-subtle)' }}>Updated {minutesAgo(price.fetchedAt)}</span>}
+                  {(data.bookingUrl || data.booking_url || data.theatre?.sourceUrl) && (
+                    <a className="primary-button" style={{ marginTop: 10 }} href={data.bookingUrl || data.booking_url || data.theatre?.sourceUrl} target="_blank" rel="noopener noreferrer">
+                      Book on District <ArrowUpRight size={14} />
+                    </a>
                   )}
                 </article>
               ))}
-              {!data.prices?.length && <p className="directory-note">No seat categories published for this show yet.</p>}
+              {!data.prices?.length && <p className="directory-note">No price published for this show.</p>}
             </div>
             <div className="transparency-bar" style={{ marginTop: 16 }}>
               <Info size={14} />
-              <span style={{ fontSize: 9 }}>Source: {data.source ?? 'Not provided'} · Updated {minutesAgo(data.lastUpdatedAt ?? '')} · Status: {data.status ?? '—'}</span>
+              <span style={{ fontSize: 12 }}>Source: {formatSourceLabel(data.source)} · Updated {minutesAgo(data.fetchedAt || data.lastUpdatedAt || '')}{data.listingStatus === 'stale' ? ' · Not seen in the latest update' : ''}</span>
             </div>
           </div>
           <button className="primary-button" onClick={() => navigate('/theatres')}>Browse all theatres <ArrowRight size={15} /></button>

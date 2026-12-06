@@ -2,6 +2,7 @@ import { getDb, platformIdByCode } from '../database/index.js';
 import { BmsConnector } from '../connectors/bms/index.js';
 import { DistrictConnector } from '../connectors/district/index.js';
 import { hashSnapshot, ingestShows } from './ingest.js';
+import { buildRunReport, evaluatePublishGates, writeRunReportFiles } from './report.js';
 import { connectorMethod } from './settings.js';
 import config from '../config/index.js';
 import logger from '../lib/logger.js';
@@ -33,17 +34,33 @@ function finishRun(database, runId, values) {
          records_skipped = @records_skipped,
          records_failed = @records_failed,
          snapshot_hash = @snapshot_hash,
-         error_summary = @error_summary
+         error_summary = @error_summary,
+         hubs_json = @hubs_json,
+         counts_json = @counts_json,
+         warnings_json = @warnings_json,
+         report_json = @report_json,
+         gates_passed = @gates_passed
        WHERE id = @id`,
     )
-    .run({ id: runId, ...values });
+    .run({
+      id: runId,
+      hubs_json: null,
+      counts_json: null,
+      warnings_json: null,
+      report_json: null,
+      gates_passed: null,
+      ...values,
+    });
 }
 
 /**
  * Runs one platform's collection in isolation. A failure here never prevents
  * the other platform from collecting, and never throws to the caller.
  */
-export async function runPlatformCollection(platformCode, { trigger = 'manual', database = getDb(), method = null } = {}) {
+export async function runPlatformCollection(
+  platformCode,
+  { trigger = 'manual', database = getDb(), method = null, dropExplanation = null, writeReport = true } = {},
+) {
   if (!['bms', 'district'].includes(platformCode)) {
     return { platform: platformCode, status: 'failed', error: `Unknown platform "${platformCode}". Use bms or district.` };
   }
@@ -55,9 +72,11 @@ export async function runPlatformCollection(platformCode, { trigger = 'manual', 
   const platformId = platformIdByCode(platformCode, database);
   const connector = createConnector(platformCode, database, method);
   const startedAt = new Date().toISOString();
-  // The run is labelled from its own source, not from a global toggle: a live
-  // read of a public page is never recorded as DEMO DATA (and vice versa).
   const dataMode = connector.isDemo ? 'demo' : 'live';
+
+  const previousActiveShows = database
+    .prepare(`SELECT COUNT(*) AS count FROM showtimes WHERE platform_id = ? AND status = 'active'`)
+    .get(platformId).count;
 
   const runInsert = database
     .prepare('INSERT INTO collection_runs (platform_id, trigger, status, data_mode, started_at) VALUES (?, ?, ?, ?, ?)')
@@ -83,7 +102,8 @@ export async function runPlatformCollection(platformCode, { trigger = 'manual', 
       )
       .get(platformId, snapshotHash, runId);
 
-    if (previous) {
+    // Non-live (demo/fixture) runs preserve short-circuit duplicate detection.
+    if (previous && dataMode !== 'live') {
       finishRun(database, runId, {
         status: 'duplicate',
         finished_at: new Date().toISOString(),
@@ -110,7 +130,18 @@ export async function runPlatformCollection(platformCode, { trigger = 'manual', 
       };
     }
 
-    const counts = ingestShows(database, { platformId, shows: result.shows, runId });
+    const failedHubSlugs = (result.hubResults || [])
+      .filter((h) => h.status === 'failed')
+      .map((h) => h.slug);
+
+    const counts = ingestShows(database, {
+      platformId,
+      shows: result.shows,
+      theatres: result.theatres || [],
+      failedHubSlugs,
+      runId,
+      markStaleMissing: dataMode === 'live' && platformCode === 'district',
+    });
 
     for (const entry of [...result.errors, ...counts.errors].slice(0, 50)) {
       recordError(database, { runId, platformId, ...entry });
@@ -118,6 +149,31 @@ export async function runPlatformCollection(platformCode, { trigger = 'manual', 
 
     const failedEverything = counts.failed > 0 && counts.inserted + counts.updated + counts.skipped === 0;
     const status = failedEverything ? 'failed' : result.errors.length || counts.failed ? 'partial' : 'success';
+
+    let gatesResult = null;
+    let report = null;
+    let reportFiles = null;
+
+    if (dataMode === 'live' && platformCode === 'district') {
+      gatesResult = evaluatePublishGates({
+        collectionResult: result,
+        database,
+        platformId,
+        previousShowCount: previousActiveShows || null,
+        dropExplanation,
+      });
+      report = buildRunReport({
+        runId,
+        collectionResult: result,
+        ingestCounts: counts,
+        database,
+        platformId,
+        gatesResult,
+      });
+      if (writeReport && config.paths?.reportsDir) {
+        reportFiles = writeRunReportFiles({ report, reportsDir: config.paths.reportsDir });
+      }
+    }
 
     finishRun(database, runId, {
       status,
@@ -128,11 +184,16 @@ export async function runPlatformCollection(platformCode, { trigger = 'manual', 
       records_updated: counts.updated,
       records_skipped: counts.skipped,
       records_failed: counts.failed + result.errors.length,
-      snapshot_hash: status === 'failed' ? null : snapshotHash,
+      snapshot_hash: status === 'failed' || previous ? null : snapshotHash,
       error_summary:
         status === 'success'
           ? null
           : `${result.errors.length} retrieval/validation error(s), ${counts.failed} ingestion error(s).`,
+      hubs_json: result.hubResults?.length ? JSON.stringify(result.hubResults) : null,
+      counts_json: JSON.stringify(counts),
+      warnings_json: result.warnings?.length ? JSON.stringify(result.warnings) : null,
+      report_json: report ? JSON.stringify(report) : null,
+      gates_passed: gatesResult ? (gatesResult.passed ? 1 : 0) : null,
     });
 
     logger.info('collection.done', {
@@ -143,7 +204,9 @@ export async function runPlatformCollection(platformCode, { trigger = 'manual', 
       inserted: counts.inserted,
       updated: counts.updated,
       skipped: counts.skipped,
+      markedStale: counts.markedStale,
       failed: counts.failed,
+      gatesPassed: gatesResult?.passed ?? null,
     });
 
     return {
@@ -154,9 +217,13 @@ export async function runPlatformCollection(platformCode, { trigger = 'manual', 
       inserted: counts.inserted,
       updated: counts.updated,
       skipped: counts.skipped,
+      markedStale: counts.markedStale,
       failed: counts.failed,
       priceObservations: counts.observed,
       dataMode,
+      gatesPassed: gatesResult?.passed ?? null,
+      reportFiles,
+      report,
     };
   } catch (error) {
     const message = error.message || String(error);

@@ -45,6 +45,41 @@ export function seedPlatforms(database = getDb()) {
 /** Adds columns that were introduced after a database was first created. */
 export function applyMigrations(database) {
   ensureColumn(database, 'collection_runs', 'note', 'TEXT');
+  ensureColumn(database, 'collection_runs', 'hubs_json', 'TEXT');
+  ensureColumn(database, 'collection_runs', 'counts_json', 'TEXT');
+  ensureColumn(database, 'collection_runs', 'warnings_json', 'TEXT');
+  ensureColumn(database, 'collection_runs', 'report_json', 'TEXT');
+  ensureColumn(database, 'collection_runs', 'gates_passed', 'INTEGER');
+
+  ensureColumn(database, 'movies', 'raw_titles_json', "TEXT NOT NULL DEFAULT '[]'");
+  ensureColumn(database, 'movies', 'release_year', 'INTEGER');
+  ensureColumn(database, 'movies', 'tmdb_id', 'INTEGER');
+  ensureColumn(database, 'movies', 'poster_url', 'TEXT');
+  ensureColumn(database, 'movies', 'synopsis', 'TEXT');
+  ensureColumn(database, 'movies', 'genres_json', "TEXT NOT NULL DEFAULT '[]'");
+  ensureColumn(database, 'movies', 'certification', 'TEXT');
+  ensureColumn(database, 'movies', 'runtime_minutes', 'INTEGER');
+  ensureColumn(database, 'movies', 'cast_json', "TEXT NOT NULL DEFAULT '[]'");
+  ensureColumn(database, 'movies', 'last_seen', 'TEXT');
+
+  ensureColumn(database, 'theatres', 'pin', 'TEXT');
+  ensureColumn(database, 'theatres', 'lat', 'REAL');
+  ensureColumn(database, 'theatres', 'lng', 'REAL');
+  ensureColumn(database, 'theatres', 'district_confidence', 'TEXT');
+  ensureColumn(database, 'theatres', 'source_hub', 'TEXT');
+  ensureColumn(database, 'theatres', 'source_hubs_json', "TEXT NOT NULL DEFAULT '[]'");
+  ensureColumn(database, 'theatres', 'source_url', 'TEXT');
+  ensureColumn(database, 'theatres', 'screens_count', 'INTEGER');
+  ensureColumn(database, 'theatres', 'screens_json', "TEXT NOT NULL DEFAULT '[]'");
+  ensureColumn(database, 'theatres', 'formats_json', "TEXT NOT NULL DEFAULT '[]'");
+  ensureColumn(database, 'theatres', 'session_dates_json', "TEXT NOT NULL DEFAULT '[]'");
+  ensureColumn(database, 'theatres', 'last_seen', 'TEXT');
+
+  ensureColumn(database, 'showtimes', 'format_raw', 'TEXT');
+  ensureColumn(database, 'showtimes', 'format_slug', 'TEXT');
+  ensureColumn(database, 'showtimes', 'screen', 'TEXT');
+  ensureColumn(database, 'showtimes', 'status', "TEXT NOT NULL DEFAULT 'active'");
+  ensureColumn(database, 'showtimes', 'fetched_at', 'TEXT');
 }
 
 function ensureColumn(database, table, column, definition) {

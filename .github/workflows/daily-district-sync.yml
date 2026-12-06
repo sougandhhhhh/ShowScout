@@ -1,28 +1,22 @@
-name: Daily city data sync
+name: Daily District Kerala sync
 
-# Refreshes public/data/<city>.json from District's public cinema pages.
-# Kerala cities only. BookMyShow is not a source here: its CDN refuses
-# non-browser clients, and working around that would mean evading their bot
-# protection.
+# Discovers Kerala cinema hubs from District's public sitemaps, collects all
+# public cinema showtimes with no coverage caps, verifies publish gates, and
+# refreshes packages/providers/src/data/district-snapshot.json + reports.
+#
+# Runs at most twice daily (06:30 and 18:30 IST). BookMyShow is not collected:
+# its CDN refuses non-browser clients.
 
 on:
   schedule:
-    # 01:00 UTC = 06:30 IST
-    - cron: '0 1 * * *'
+    # 01:00 UTC (06:30 IST) and 13:00 UTC (18:30 IST)
+    - cron: '0 1,13 * * *'
   workflow_dispatch:
     inputs:
       cities:
-        description: 'Comma separated Kerala city slugs'
+        description: 'Optional comma-separated hub slugs (leave blank for full Kerala hub discovery)'
         required: false
-        default: 'kochi,kozhikode'
-      max_cinemas:
-        description: 'Cinemas per city'
-        required: false
-        default: '12'
-      days:
-        description: 'Days ahead to collect'
-        required: false
-        default: '3'
+        default: ''
 
 permissions:
   contents: write
@@ -34,7 +28,7 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
@@ -49,21 +43,37 @@ jobs:
       - name: Install collector dependencies
         run: npm ci --prefix kerala-movie-comparison/backend
 
-      - name: Collect showtimes
+      - name: Run database migrations
+        run: npm --prefix kerala-movie-comparison/backend run migrate
+
+      - name: Collect Kerala showtimes from District (uncapped)
         env:
-          SYNC_CITIES: ${{ inputs.cities || 'kochi,kozhikode' }}
-          SYNC_MAX_CINEMAS: ${{ inputs.max_cinemas || '12' }}
-          SYNC_DATE_WINDOW_DAYS: ${{ inputs.days || '3' }}
+          DISTRICT_CITIES: ${{ inputs.cities || '' }}
+          DISTRICT_MAX_CINEMAS_PER_CITY: '0'
+          DISTRICT_DATE_WINDOW_DAYS: '0'
+          DISTRICT_MAX_CONCURRENCY: '2'
+          DISTRICT_LIVE_DELAY_MS: '1100'
+        run: npm --prefix kerala-movie-comparison/backend run collect -- --platform district --method live
+
+      - name: Export verified snapshot and write run report
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: npm --prefix kerala-movie-comparison/backend run snapshot:site
+
+      - name: Refresh static city files
+        env:
+          SYNC_MAX_CINEMAS: '0'
+          SYNC_DATE_WINDOW_DAYS: '0'
         run: npx tsx scripts/sync-city-data.ts
 
-      - name: Commit refreshed data
+      - name: Commit refreshed snapshot, hubs, and reports
         run: |
           git config user.name "showscout-data-bot"
           git config user.email "data-bot@users.noreply.github.com"
-          git add public/data
+          git add packages/providers/src/data/district-snapshot.json kerala-movie-comparison/data/kerala_hubs.json kerala-movie-comparison/data/district-hub-classification.json kerala-movie-comparison/data/reports public/data
           if git diff --staged --quiet; then
-            echo "No changes in public/data"
+            echo "No changes in collected data"
             exit 0
           fi
-          git commit -m "chore(data): refresh city showtimes $(date -u +%Y-%m-%d)"
+          git commit -m "chore(data): refresh Kerala District showtimes $(date -u +%Y-%m-%d)"
           git push

@@ -2833,3 +2833,193 @@ footer nav a:hover {
   }
   .movie-detail-summary h1 { font-size: clamp(2rem, 10vw, 3.2rem); }
 }
+
+/* District listings, outbound booking links, stale tags & nearest-theatres fallback */
+.ticket-stub-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stub-book-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--teal-text);
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
+}
+
+.stub-book-link:hover {
+  border-color: var(--accent);
+  background: var(--hover-bg);
+}
+
+.ticket-stub-tile.is-stale {
+  opacity: 0.72;
+  border-style: dashed;
+}
+
+.stub-status.is-stale-text,
+.stub-stale-note {
+  display: block;
+  font-size: 11px;
+  color: var(--text-subtle);
+}
+
+.district-theatre-stack {
+  display: grid;
+  gap: 18px;
+}
+
+.district-theatre-film-group {
+  display: grid;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.district-theatre-film-group:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.district-theatre-film-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.district-theatre-film-head a {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.district-theatre-film-head a:hover {
+  color: var(--accent-text);
+  text-decoration: underline;
+}
+
+.district-theatre-film-head span {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.nearest-theatres-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 10px 0 6px;
+}
+
+.nearest-theatre-pill {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+  text-align: left;
+}
+
+.nearest-theatre-pill span {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.nearest-theatre-pill:hover {
+  border-color: var(--accent);
+}
+
+.nearest-theatres-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.nearest-theatre-card {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  background: var(--bg-subtle);
+  display: grid;
+  gap: 8px;
+}
+
+.nearest-theatre-card h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.nearest-theatre-card p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.nearest-theatre-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.pagination-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 20px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.district-coverage-table-wrap {
+  overflow-x: auto;
+  margin-top: 14px;
+}
+
+.district-coverage-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.district-coverage-table th,
+.district-coverage-table td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+.district-coverage-table th {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.district-coverage-table td a {
+  color: var(--teal-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.district-coverage-table td a:hover {
+  text-decoration: underline;
+}

@@ -9,7 +9,19 @@ import ingestRoute from './routes/ingest';
 import catalogRoute from './routes/catalog';
 import { createDemoTheatres, createDistrictTheatres, dailyRankedDemoMovies, demoMovies, demoRegion } from '../../../packages/providers/src/demo';
 import { fetchOsmCinemas, fetchTmdbCatalog } from '../../../packages/providers/src/index';
-import { snapshotMovies, snapshotShowById, snapshotTheatreBySlug, snapshotTheatresForMovie, snapshotTheatresForRegion } from '../../../packages/providers/src/districtSnapshot';
+import {
+  SNAPSHOT_ATTRIBUTION,
+  SNAPSHOT_GENERATED_AT,
+  hasDistrictSnapshot,
+  snapshotAllTheatres,
+  snapshotCoverage,
+  snapshotDistrictPage,
+  snapshotMovies,
+  snapshotShowById,
+  snapshotTheatreBySlug,
+  snapshotTheatresForMovie,
+  snapshotTheatresForRegion,
+} from '../../../packages/providers/src/districtSnapshot';
 import { enrichMoviesWithOrca, fetchOrcaMovieDetails } from '../../../packages/providers/src/orcaMcp';
 import { enrichMoviesWithTmdb } from '../../../packages/providers/src/tmdbPosters';
 import { sortTheatres, valueScore } from '../../../packages/scoring/src/index';
@@ -58,8 +70,7 @@ async function catalogMovies() {
   if (liveMovies.length) {
     const orcaLive = await enrichMoviesWithOrca(liveMovies);
     const enrichedAll = await enrichMoviesWithTmdb(orcaLive, tmdbApiKey);
-    const isTest = typeof process !== 'undefined' && Boolean(process.env.VITEST);
-    const enrichedLive = isTest ? enrichedAll : enrichedAll.filter((m) => Boolean(m.posterUrl));
+    const enrichedLive = enrichedAll;
     let upcomingMovies: typeof demoMovies = [];
     if (tmdbApiKey) {
       try {
@@ -135,8 +146,18 @@ function session(c: any) { const token = (c.req.header('Authorization') ?? '').r
 app.onError((error, c) => { const isValidation = error instanceof SyntaxError || error.name === 'ZodError'; return jsonError(c, isValidation ? 'VALIDATION_ERROR' : 'INTERNAL_ERROR', isValidation ? 'Request payload is invalid' : 'Unexpected server error', isValidation ? 400 : 500); });
 app.notFound((c) => jsonError(c, 'NOT_FOUND', 'Route not found', 404));
 app.get('/health', (c) => c.json({ ok: true, service: 'showscout-api', timestamp: new Date().toISOString() }));
+app.get('/coverage', (c) => c.json({ data: snapshotCoverage() }));
+app.get('/districts/:slug', async (c) => {
+  const districtData = snapshotDistrictPage(c.req.param('slug'));
+  if (!districtData) return jsonError(c, 'NOT_FOUND', 'District not found', 404);
+  if (districtData.movies.length) {
+    const orcaEnriched = await enrichMoviesWithOrca(districtData.movies);
+    districtData.movies = await enrichMoviesWithTmdb(orcaEnriched, tmdbApiKey);
+  }
+  return c.json({ data: districtData, meta: { source: 'district', dataQuality: 'live', lastUpdatedAt: SNAPSHOT_GENERATED_AT } });
+});
 app.get('/regions', (c) => c.json({ data: keralaRegions, attribution: '© OpenStreetMap contributors' }));
-app.get('/movies', async (c) => { const catalog = await catalogMovies(); return c.json({ data: catalog.movies, meta: { dataQuality: catalog.dataQuality, source: catalog.source, lastUpdatedAt: new Date().toISOString() } }); });
+app.get('/movies', async (c) => { const catalog = await catalogMovies(); return c.json({ data: catalog.movies, meta: { dataQuality: catalog.dataQuality, source: catalog.source, lastUpdatedAt: SNAPSHOT_GENERATED_AT || new Date().toISOString(), attribution: SNAPSHOT_ATTRIBUTION } }); });
 app.get('/movies/:slug', async (c) => {
   const catalog = await catalogMovies();
   const slug = c.req.param('slug');
@@ -145,17 +166,35 @@ app.get('/movies/:slug', async (c) => {
   const year = movie.releaseDate ? Number.parseInt(String(movie.releaseDate).slice(0, 4), 10) : null;
   const [details, screening] = await Promise.all([
     fetchOrcaMovieDetails(movie.title, Number.isFinite(year) ? year : null).catch(() => null),
-    Promise.resolve().then(() => snapshotTheatresForMovie(movie.slug || movie.id)).catch(() => ({ dates: [], theatres: [] })),
+    Promise.resolve().then(() => snapshotTheatresForMovie(movie.slug || movie.id)).catch(() => ({ dates: [], languages: [], theatres: [] })),
   ]);
   return c.json({
     data: movie,
     details,
     dates: screening.dates,
+    languages: screening.languages,
     theatres: screening.theatres,
+    meta: { source: movie.source, lastUpdatedAt: movie.lastUpdatedAt, attribution: SNAPSHOT_ATTRIBUTION },
   });
 });
 app.get('/theatres', async (c) => {
   const region = regionFor(c.req.query('region') ?? c.req.query('district'));
+  if (hasDistrictSnapshot()) {
+    const districtPage = snapshotDistrictPage(region.slug);
+    const liveTheatres = districtPage?.theatres ?? [];
+    return c.json({
+      data: liveTheatres,
+      region,
+      nearestTheatres: districtPage?.nearestTheatres ?? [],
+      meta: {
+        dataQuality: 'live',
+        source: 'district',
+        lastUpdatedAt: SNAPSHOT_GENERATED_AT,
+        emptyReason: liveTheatres.length === 0 ? 'no_district_listing' : undefined,
+      },
+      attribution: SNAPSHOT_ATTRIBUTION,
+    });
+  }
   const curated = createDistrictTheatres(region);
   const osmTheatres = await Promise.race([
     directoryTheatres(region),
@@ -164,13 +203,12 @@ app.get('/theatres', async (c) => {
   const seen = new Set(curated.map((t) => t.name.toLowerCase().replace(/[^a-z0-9]/g, '')));
   const extraOsm = osmTheatres.filter((t) => !seen.has(t.name.toLowerCase().replace(/[^a-z0-9]/g, '')));
   const theatres = [...curated, ...extraOsm];
-  const liveRegion = Boolean(snapshotTheatresForRegion(region.slug)?.length);
   return c.json({
     data: theatres,
     region,
     meta: {
-      dataQuality: liveRegion ? 'live' : extraOsm.length ? 'directory' : 'demo',
-      source: liveRegion ? 'district' : extraOsm.length ? 'curated+openstreetmap' : 'demo',
+      dataQuality: extraOsm.length ? 'directory' : 'demo',
+      source: extraOsm.length ? 'curated+openstreetmap' : 'demo',
       lastUpdatedAt: new Date().toISOString(),
     },
     attribution: '© OpenStreetMap contributors',
@@ -183,7 +221,9 @@ app.get('/compare', async (c) => {
   const catalog = await catalogMovies();
   const movie = catalog.movies.find((item) => item.slug === query.movie || item.id === query.movie) ?? demoMovies.find((item) => item.slug === query.movie || item.id === query.movie);
   if (!movie) return jsonError(c, 'NOT_FOUND', 'Movie not found', 404);
-  const baseTheatres = createDistrictTheatres(region);
+  const liveSnapshotTheatres = movie.source === 'district' && hasDistrictSnapshot() ? snapshotTheatresForRegion(region.slug) : null;
+  const baseTheatres = liveSnapshotTheatres !== null ? liveSnapshotTheatres : createDistrictTheatres(region);
+  const districtView = movie.source === 'district' ? snapshotDistrictPage(region.slug) : null;
   const theatres = sortTheatres(baseTheatres.map((theatre) => {
     const extraShows = operatorShows.get(theatre.id) ?? [];
     const combinedShows = [...theatre.shows, ...extraShows];
@@ -195,23 +235,32 @@ app.get('/compare', async (c) => {
         show.movieId === targetMovieId &&
         (!query.date || show.startsAt.slice(0, 10) === query.date) &&
         (!query.language || show.language === query.language) &&
-        (!query.format || show.format === query.format) &&
+        (!query.format || show.format === query.format || ('formatRaw' in show && show.formatRaw === query.format) || ('formatSlug' in show && show.formatSlug === query.format)) &&
         (!query.sound || show.soundSystem === query.sound) &&
         (!query.maxPrice || show.priceFromPaise <= query.maxPrice)
       ),
     };
-  }), query.sort, query.lat != null && query.lng != null ? { lat: query.lat, lng: query.lng } : undefined).map((theatre) => ({ ...theatre, valueScore: valueScore(theatre) }));
+  }).filter((theatre) => liveSnapshotTheatres === null || theatre.shows.length > 0), query.sort, query.lat != null && query.lng != null ? { lat: query.lat, lng: query.lng } : undefined).map((theatre) => ({ ...theatre, valueScore: valueScore(theatre) }));
   const hasOperatorData = theatres.some((t) => t.shows.some((s) => s.dataQuality === 'operator_reported'));
-  const hasLiveData = theatres.some((t) => t.shows.some((s) => s.dataQuality === 'live'));
+  const hasLiveData = liveSnapshotTheatres !== null || theatres.some((t) => t.shows.some((s) => s.dataQuality === 'live'));
   const dataQuality = hasOperatorData ? 'operator_reported' : hasLiveData ? 'live' : 'demo';
   const source = hasOperatorData ? 'operator' : hasLiveData ? 'district' : 'demo';
-  return c.json({ data: { movie, region, theatres }, meta: { dataQuality, source, lastUpdatedAt: new Date().toISOString() } });
+  return c.json({
+    data: {
+      movie,
+      region,
+      theatres,
+      nearestTheatres: districtView && !districtView.hasListedTheatres ? districtView.nearestTheatres : [],
+    },
+    meta: { dataQuality, source, lastUpdatedAt: hasLiveData ? SNAPSHOT_GENERATED_AT : new Date().toISOString() },
+  });
 });
 app.get('/search/suggest', async (c) => {
   const q = (c.req.query('q') ?? '').trim().toLowerCase();
   const catalog = await catalogMovies();
   const movies = catalog.movies.filter((movie) => movie.title.toLowerCase().includes(q)).map((movie) => ({ type: 'movie', title: movie.title, slug: movie.slug }));
-  const theatres = createDemoTheatres().filter((theatre) => theatre.name.toLowerCase().includes(q)).map((theatre) => ({ type: 'theatre', title: theatre.name, slug: theatre.slug }));
+  const theatrePool = hasDistrictSnapshot() ? snapshotAllTheatres() : createDemoTheatres();
+  const theatres = theatrePool.filter((theatre) => theatre.name.toLowerCase().includes(q)).map((theatre) => ({ type: 'theatre', title: theatre.name, slug: theatre.slug }));
   return c.json({ data: [...movies, ...theatres].slice(0, 8) });
 });
 app.get('/shows/:id', (c) => {

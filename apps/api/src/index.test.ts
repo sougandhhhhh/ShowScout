@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import app from './index';
+import { isDefaultVisibleShow } from '../../../packages/providers/src/districtSnapshot';
 
 describe('public API', () => {
   it('serves health and compare data', async () => {
@@ -7,6 +8,32 @@ describe('public API', () => {
     const compare = await app.request('http://localhost/api/v1/compare?movie=rekhachithram');
     expect(health.status).toBe(200);
     expect((await compare.json() as { data: { theatres: unknown[] } }).data.theatres.length).toBeGreaterThan(0);
+  });
+  it('serves District coverage stats for all 14 districts and district endpoints', async () => {
+    const covRes = await app.request('http://localhost/api/v1/coverage');
+    expect(covRes.status).toBe(200);
+    const covBody = await covRes.json() as { data: { source: string; districts: Array<{ slug: string; theatresCount: number }> } };
+    expect(covBody.data.source).toBe('district');
+    expect(covBody.data.districts.length).toBe(14);
+
+    const ktmRes = await app.request('http://localhost/api/v1/districts/kottayam');
+    expect(ktmRes.status).toBe(200);
+    const ktmBody = await ktmRes.json() as { data: { district: string; hasListedTheatres: boolean; nearestTheatres: Array<{ district: string }> } };
+    expect(ktmBody.data.district).toBe('Kottayam');
+    expect(ktmBody.data.hasListedTheatres).toBe(false);
+    expect(ktmBody.data.nearestTheatres.length).toBeGreaterThan(0);
+
+    const ekmRes = await app.request('http://localhost/api/v1/districts/ernakulam');
+    expect(ekmRes.status).toBe(200);
+    const ekmBody = await ekmRes.json() as { data: { hasListedTheatres: boolean; theatres: unknown[] } };
+    expect(ekmBody.data.hasListedTheatres).toBe(true);
+    expect(ekmBody.data.theatres.length).toBeGreaterThan(0);
+  });
+  it('hides stale shows older than 24 hours from the default view', () => {
+    const now = Date.parse('2026-12-06T12:00:00Z');
+    expect(isDefaultVisibleShow({ listingStatus: 'active', status: 'selling', fetchedAt: '2026-12-01T00:00:00Z', lastUpdatedAt: '2026-12-01T00:00:00Z' }, now)).toBe(true);
+    expect(isDefaultVisibleShow({ listingStatus: 'stale', status: 'stale', fetchedAt: '2026-12-06T00:00:00Z', lastUpdatedAt: '2026-12-06T00:00:00Z' }, now)).toBe(true);
+    expect(isDefaultVisibleShow({ listingStatus: 'stale', status: 'stale', fetchedAt: '2026-12-05T11:00:00Z', lastUpdatedAt: '2026-12-05T11:00:00Z' }, now)).toBe(false);
   });
   it('requires operator authentication before validating feeds', async () => {
     const response = await app.request('http://localhost/api/v1/feeds/thr-1/shows', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ shows: [] }) });

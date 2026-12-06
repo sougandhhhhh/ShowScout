@@ -37,7 +37,7 @@ export const dataDir = fromRoot(process.env.DATA_DIR, path.join(APP_ROOT, 'data'
 
 /** Identifies this collector to the sites it reads (no browser impersonation). */
 const DEFAULT_USER_AGENT =
-  process.env.COLLECTOR_USER_AGENT || 'ShowScoutKerala/1.0 (public showtime comparison; contact: site owner)';
+  process.env.COLLECTOR_USER_AGENT || 'ShowScout/1.0 (+https://showscoutindia.vercel.app; contact: hello@showscoutindia.vercel.app)';
 
 const config = {
   env: process.env.NODE_ENV || 'development',
@@ -58,6 +58,10 @@ const config = {
     feedDir: fromRoot(process.env.FEED_DIR, path.join(dataDir, 'feeds')),
     databaseDir: fromRoot(process.env.DATABASE_DIR, path.join(dataDir, 'database')),
     backupDir: fromRoot(process.env.BACKUP_DIR, path.join(dataDir, 'backups')),
+    cacheDir: fromRoot(process.env.CACHE_DIR, path.join(dataDir, 'cache')),
+    reportsDir: fromRoot(process.env.REPORTS_DIR, path.join(dataDir, 'reports')),
+    hubsFile: fromRoot(process.env.KERALA_HUBS_FILE, path.join(dataDir, 'kerala_hubs.json')),
+    hubClassificationFile: fromRoot(process.env.HUB_CLASSIFICATION_FILE, path.join(dataDir, 'district-hub-classification.json')),
   },
 
   database: {
@@ -130,10 +134,11 @@ const config = {
         .split(',')
         .map((value) => value.trim().toLowerCase())
         .filter(Boolean),
-      liveMaxCinemasPerCity: toInt(process.env.DISTRICT_MAX_CINEMAS_PER_CITY, 40),
-      liveDateWindowDays: toInt(process.env.DISTRICT_DATE_WINDOW_DAYS, 7),
-      /** Delay between District page requests, so the run stays gentle. */
-      liveDelayMs: toInt(process.env.DISTRICT_LIVE_DELAY_MS, 1200),
+      liveMaxCinemasPerCity: toInt(process.env.DISTRICT_MAX_CINEMAS_PER_CITY, 0),
+      liveDateWindowDays: toInt(process.env.DISTRICT_DATE_WINDOW_DAYS, 0),
+      /** Delay between District page requests (>= 1s with jitter) and concurrency <= 2. */
+      liveDelayMs: Math.max(1000, toInt(process.env.DISTRICT_LIVE_DELAY_MS, 1100)),
+      liveMaxConcurrency: Math.min(2, Math.max(1, toInt(process.env.DISTRICT_MAX_CONCURRENCY, 2))),
       isDemo: true,
     },
   },

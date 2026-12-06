@@ -3,7 +3,7 @@ import type { Movie, Region, Theatre } from '@showscout/shared';
 const baseUrl = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') ?? '/api/v1';
 
 export type CompareResponse = {
-  data: { movie: Movie; region: Region; theatres: Array<Theatre & { valueScore: number }> };
+  data: { movie: Movie; region: Region; theatres: Array<Theatre & { valueScore: number }>; nearestTheatres?: any[] };
   meta?: { dataQuality: string; source: string; lastUpdatedAt: string };
 };
 
@@ -56,11 +56,14 @@ export type MovieDetailResponse = {
     tmdbRating?: number | null;
   } | null;
   dates: string[];
+  languages?: string[];
   theatres: Theatre[];
 };
 
 export const getMovieDetail = (slug: string) => request<MovieDetailResponse>(`/movies/${encodeURIComponent(slug)}`);
-export const getTheatres = (region = 'Ernakulam') => request<{ data: Theatre[]; meta?: { dataQuality: string; source: string; lastUpdatedAt: string }; attribution?: string }>(`/theatres?region=${encodeURIComponent(region)}`);
+export const getCoverage = () => request<{ data: any }>('/coverage');
+export const getDistrictOverview = (slug: string) => request<{ data: any; meta?: { source: string; dataQuality: string; lastUpdatedAt: string } }>(`/districts/${encodeURIComponent(slug)}`);
+export const getTheatres = (region = 'Ernakulam') => request<{ data: Theatre[]; nearestTheatres?: any[]; meta?: { dataQuality: string; source: string; lastUpdatedAt: string; emptyReason?: string }; attribution?: string }>(`/theatres?region=${encodeURIComponent(region)}`);
 export const getSuggestions = (query: string) => request<{ data: Array<{ type: string; title: string; slug: string }> }>(`/search/suggest?q=${encodeURIComponent(query)}`);
 export const getFormats = () => request<{ data: FormatInfo[] }>('/formats');
 export const getCities = () => request<{ data: any[]; meta?: { dataQuality: string; source: string; lastUpdatedAt: string } }>('/catalog/cities');

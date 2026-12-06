@@ -32,31 +32,45 @@ const url = z
   .max(2000)
   .refine((value) => value.startsWith('https://') || value.startsWith('http://'), 'Expected an http(s) URL');
 
-export const feedShowtimeSchema = z.object({
-  time: timeSchema,
-  price: z.number().finite().min(0).max(100000).optional().nullable(),
-  availability: optionalString,
-  bookingUrl: url.optional().nullable(),
-});
+export const feedShowtimeSchema = z
+  .object({
+    time: timeSchema,
+    price: z.number().finite().min(0).max(100000).optional().nullable(),
+    currency: optionalString,
+    screen: optionalString,
+    availability: optionalString,
+    bookingUrl: url.optional().nullable(),
+  })
+  .passthrough();
 
 export const feedItemSchema = z
   .object({
     movie: z.string().trim().min(1).max(200),
+    rawTitle: optionalString,
     movieId: optionalString,
+    releaseYear: z.number().int().min(1900).max(2100).optional().nullable(),
     theatre: z.string().trim().min(1).max(200),
     theatreId: optionalString,
     city: z.string().trim().min(1).max(120),
     district: z.string().trim().min(1).max(120),
+    districtConfidence: optionalString,
+    sourceHub: optionalString,
+    sourceUrl: url.optional().nullable(),
     state: z.string().trim().min(1).max(120).optional().default('Kerala'),
     language: optionalString,
     format: optionalString,
+    formatRaw: optionalString,
+    formatSlug: optionalString,
+    formatMapped: z.boolean().optional(),
     date: isoDate,
-    showtimes: z.array(feedShowtimeSchema).min(1).max(60).optional(),
+    fetchedAt: optionalString,
+    showtimes: z.array(feedShowtimeSchema).min(1).max(500).optional(),
     time: timeSchema.optional(),
     price: z.number().finite().min(0).max(100000).optional().nullable(),
     availability: optionalString,
     bookingUrl: url.optional().nullable(),
   })
+  .passthrough()
   .refine((item) => Boolean(item.showtimes?.length || item.time), {
     message: 'Each feed item needs either showtimes[] or a flat time field',
   });
@@ -65,7 +79,7 @@ export const feedSchema = z.object({
   platform: z.enum(['bms', 'district']).optional(),
   source: z.string().trim().max(200).optional(),
   collectedAt: z.string().trim().max(60).optional(),
-  items: z.array(feedItemSchema).min(1).max(20000),
+  items: z.array(feedItemSchema).min(1).max(200000),
 });
 
 export const normalizedShowSchema = z.object({

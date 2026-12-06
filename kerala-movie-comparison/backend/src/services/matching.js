@@ -11,10 +11,32 @@ import { getSettings } from './settings.js';
  *  - Anything uncertain creates a separate canonical record plus an unconfirmed
  *    alias suggestion, which a human confirms in the alias management UI.
  *  - Theatres only match inside the same city; movies only within the same
- *    language (an unspecified language never overrides a known one).
+ *    language (and year when both are known).
  */
 
+function mergeJsonArray(existingJson, additions = []) {
+  let current = [];
+  try {
+    current = JSON.parse(existingJson || '[]');
+    if (!Array.isArray(current)) current = [];
+  } catch {
+    current = [];
+  }
+  const set = new Set(current.filter(Boolean));
+  for (const item of additions) {
+    if (item !== null && item !== undefined && String(item).trim()) {
+      set.add(typeof item === 'string' ? item.trim() : item);
+    }
+  }
+  return JSON.stringify([...set]);
+}
+
 function getOrCreateCity(database, { city, district }) {
+  if (String(district || '').toLowerCase() === 'unassigned') {
+    database
+      .prepare("INSERT INTO districts (name, slug, state) VALUES ('unassigned', 'unassigned', 'Kerala') ON CONFLICT(name) DO NOTHING")
+      .run();
+  }
   const districtRow = database.prepare('SELECT id FROM districts WHERE name = ?').get(district);
   if (!districtRow) throw new Error(`Unknown district "${district}" - add it to the Kerala configuration first.`);
 
@@ -23,28 +45,33 @@ function getOrCreateCity(database, { city, district }) {
     .get(city, districtRow.id);
   if (existing) return existing.id;
 
-  const slug = normalizeName(city).replace(/\s+/g, '-');
+  const slug = normalizeName(city).replace(/\s+/g, '-') || 'city';
   const inserted = database
     .prepare('INSERT INTO cities (name, slug, district_id) VALUES (?, ?, ?)')
     .run(city, slug, districtRow.id);
   return Number(inserted.lastInsertRowid);
 }
 
-function findMovieAlias(database, platformId, { rawName, externalId, language }) {
+function findMovieAlias(database, platformId, { rawName, externalId, language, releaseYear }) {
   if (externalId) {
     const byExternal = database
       .prepare('SELECT * FROM movie_aliases WHERE platform_id = ? AND external_id = ?')
       .get(platformId, externalId);
-    if (byExternal) return byExternal;
+    if (byExternal) {
+      if (!language) return byExternal;
+      const movieRow = database.prepare('SELECT language FROM movies WHERE id = ?').get(byExternal.movie_id);
+      if (!movieRow?.language || movieRow.language === language) return byExternal;
+    }
   }
-  // The alias only applies when its canonical movie matches the declared
-  // language - a same-title movie in another language is a different record.
   const sql = `SELECT ma.* FROM movie_aliases ma
     JOIN movies m ON m.id = ma.movie_id
     WHERE ma.platform_id = ? AND ma.normalized_name = ?
     ${language ? 'AND (m.language IS NULL OR m.language = ?)' : ''}
+    ${releaseYear ? 'AND (m.release_year IS NULL OR m.release_year = ?)' : ''}
     ORDER BY m.language IS NULL ASC LIMIT 1`;
-  const params = language ? [platformId, normalizeName(rawName), language] : [platformId, normalizeName(rawName)];
+  const params = [platformId, normalizeName(rawName)];
+  if (language) params.push(language);
+  if (releaseYear) params.push(releaseYear);
   return database.prepare(sql).get(...params);
 }
 
@@ -59,23 +86,50 @@ function createMovieAlias(database, values) {
     .run(values);
 }
 
-/** Resolves (or creates) the canonical movie for a platform listing. */
-export function ensureMovie(database, platformId, { name, language, externalId }, settings = getSettings(database)) {
+/** Resolves (or creates) the canonical movie for a platform listing. Never merges across languages. */
+export function ensureMovie(
+  database,
+  platformId,
+  { name, rawTitle = null, language, releaseYear = null, externalId, lastSeen = null },
+  settings = getSettings(database),
+) {
   const rawName = name.trim();
   const normalized = normalizeName(rawName);
-  const alias = findMovieAlias(database, platformId, { rawName, externalId, language });
+  const now = lastSeen || new Date().toISOString();
+  const titlesToKeep = [rawName, rawTitle].filter(Boolean);
+
+  const updateMovieMeta = (movieId, existingRow = null) => {
+    const row =
+      existingRow ||
+      database.prepare('SELECT raw_titles_json, release_year, language FROM movies WHERE id = ?').get(movieId);
+    if (!row) return;
+    const mergedRaw = mergeJsonArray(row.raw_titles_json, titlesToKeep);
+    const nextYear = row.release_year || releaseYear || null;
+    const nextLang = row.language || language || null;
+    database
+      .prepare('UPDATE movies SET raw_titles_json = ?, release_year = ?, language = ?, last_seen = ?, updated_at = ? WHERE id = ?')
+      .run(mergedRaw, nextYear, nextLang, now, now, movieId);
+  };
+
+  const alias = findMovieAlias(database, platformId, { rawName, externalId, language, releaseYear });
   if (alias) {
     if (externalId && !alias.external_id) {
       database.prepare('UPDATE movie_aliases SET external_id = ? WHERE id = ?').run(externalId, alias.id);
     }
+    updateMovieMeta(alias.movie_id);
     return alias.movie_id;
   }
 
   const exact = language
     ? database
-        .prepare('SELECT id, language FROM movies WHERE normalized_name = ? AND (language = ? OR language IS NULL) ORDER BY language IS NULL LIMIT 1')
-        .get(normalized, language)
-    : database.prepare('SELECT id, language FROM movies WHERE normalized_name = ? LIMIT 1').get(normalized);
+        .prepare(
+          `SELECT id, language, raw_titles_json, release_year FROM movies
+           WHERE normalized_name = ? AND (language = ? OR language IS NULL)
+           ${releaseYear ? 'AND (release_year IS NULL OR release_year = ?)' : ''}
+           ORDER BY language IS NULL LIMIT 1`,
+        )
+        .get(...(releaseYear ? [normalized, language, releaseYear] : [normalized, language]))
+    : database.prepare('SELECT id, language, raw_titles_json, release_year FROM movies WHERE normalized_name = ? LIMIT 1').get(normalized);
 
   if (exact) {
     createMovieAlias(database, {
@@ -89,19 +143,18 @@ export function ensureMovie(database, platformId, { name, language, externalId }
       confidence: 1,
       confirmed: 1,
     });
-    if (!exact.language && language) {
-      database.prepare('UPDATE movies SET language = ? WHERE id = ?').run(language, exact.id);
-    }
+    updateMovieMeta(exact.id, exact);
     return exact.id;
   }
 
-  // Fuzzy candidates: same language when known, never cross-language.
+  // Fuzzy candidates: same language when known, never cross-language, never different release years.
   const candidates = language
-    ? database.prepare('SELECT id, name, language FROM movies WHERE language = ? OR language IS NULL').all(language)
-    : database.prepare('SELECT id, name, language FROM movies').all();
+    ? database.prepare('SELECT id, name, language, release_year, raw_titles_json FROM movies WHERE language = ? OR language IS NULL').all(language)
+    : database.prepare('SELECT id, name, language, release_year, raw_titles_json FROM movies').all();
 
   let best = null;
   for (const candidate of candidates) {
+    if (releaseYear && candidate.release_year && candidate.release_year !== releaseYear) continue;
     const score = similarity(rawName, candidate.name);
     if (!best || score > best.score) best = { ...candidate, score };
   }
@@ -119,13 +172,23 @@ export function ensureMovie(database, platformId, { name, language, externalId }
       confidence: roundConfidence(best.score),
       confirmed: 1,
     });
+    updateMovieMeta(movieId, best);
     return movieId;
   }
 
-  const canonicalKey = `${normalized}|${(language || '').toLowerCase()}`;
+  const baseKey = `${normalized}|${(language || '').toLowerCase()}`;
+  const canonicalKey = releaseYear ? `${baseKey}|${releaseYear}` : baseKey;
+  const existingKeyRow = database.prepare('SELECT id, raw_titles_json, release_year, language FROM movies WHERE canonical_key = ?').get(canonicalKey);
+  if (existingKeyRow) {
+    updateMovieMeta(existingKeyRow.id, existingKeyRow);
+    return existingKeyRow.id;
+  }
+
   const insert = database
-    .prepare('INSERT INTO movies (name, normalized_name, language, canonical_key) VALUES (?, ?, ?, ?)')
-    .run(rawName, normalized, language || null, canonicalKey);
+    .prepare(
+      'INSERT INTO movies (name, normalized_name, language, canonical_key, raw_titles_json, release_year, last_seen) VALUES (?, ?, ?, ?, ?, ?, ?)',
+    )
+    .run(rawName, normalized, language || null, canonicalKey, mergeJsonArray('[]', titlesToKeep), releaseYear || null, now);
   const movieId = Number(insert.lastInsertRowid);
 
   const suggestion =
@@ -148,7 +211,75 @@ export function ensureMovie(database, platformId, { name, language, externalId }
   return movieId;
 }
 
-export function ensureTheatre(database, platformId, { name, cityId, districtId, externalId }, settings = getSettings(database)) {
+function updateTheatreRecord(database, theatreId, { cityId, districtId, metadata }) {
+  if (!metadata) return;
+  const existing = database
+    .prepare(
+      'SELECT address, pin, lat, lng, district_confidence, source_hub, source_hubs_json, source_url, screens_count, screens_json, formats_json, session_dates_json FROM theatres WHERE id = ?',
+    )
+    .get(theatreId);
+  if (!existing) return;
+
+  const now = metadata.lastSeen || new Date().toISOString();
+  const nextHubs = mergeJsonArray(existing.source_hubs_json, metadata.sourceHubs || (metadata.sourceHub ? [metadata.sourceHub] : []));
+  const nextScreens = metadata.screensList?.length
+    ? mergeJsonArray(existing.screens_json, metadata.screensList)
+    : existing.screens_json || '[]';
+  const nextFormats = metadata.formats?.length
+    ? mergeJsonArray('[]', metadata.formats)
+    : existing.formats_json || '[]';
+  const nextDates = metadata.sessionDates?.length
+    ? mergeJsonArray('[]', metadata.sessionDates)
+    : existing.session_dates_json || '[]';
+
+  database
+    .prepare(
+      `UPDATE theatres SET
+         city_id = COALESCE(?, city_id),
+         district_id = COALESCE(?, district_id),
+         address = COALESCE(?, address),
+         pin = COALESCE(?, pin),
+         lat = COALESCE(?, lat),
+         lng = COALESCE(?, lng),
+         district_confidence = COALESCE(?, district_confidence),
+         source_hub = COALESCE(?, source_hub),
+         source_hubs_json = ?,
+         source_url = COALESCE(?, source_url),
+         screens_count = COALESCE(?, screens_count),
+         screens_json = ?,
+         formats_json = ?,
+         session_dates_json = ?,
+         last_seen = ?,
+         updated_at = ?
+       WHERE id = ?`,
+    )
+    .run(
+      cityId ?? null,
+      districtId ?? null,
+      metadata.address || null,
+      metadata.pin || null,
+      Number.isFinite(metadata.lat) ? metadata.lat : null,
+      Number.isFinite(metadata.lng) ? metadata.lng : null,
+      metadata.districtConfidence || null,
+      metadata.sourceHub || null,
+      nextHubs,
+      metadata.sourceUrl || null,
+      metadata.screensCount ?? null,
+      nextScreens,
+      nextFormats,
+      nextDates,
+      now,
+      now,
+      theatreId,
+    );
+}
+
+export function ensureTheatre(
+  database,
+  platformId,
+  { name, cityId, districtId, externalId, metadata = null },
+  settings = getSettings(database),
+) {
   const rawName = name.trim();
   const normalized = normalizeName(rawName);
 
@@ -156,7 +287,10 @@ export function ensureTheatre(database, platformId, { name, cityId, districtId, 
     const byExternal = database
       .prepare('SELECT * FROM theatre_aliases WHERE platform_id = ? AND external_id = ?')
       .get(platformId, externalId);
-    if (byExternal) return byExternal.theatre_id;
+    if (byExternal) {
+      updateTheatreRecord(database, byExternal.theatre_id, { cityId, districtId, metadata });
+      return byExternal.theatre_id;
+    }
   }
   // Aliases are city-scoped: the same brand name can exist in several cities.
   const byName = database
@@ -166,6 +300,7 @@ export function ensureTheatre(database, platformId, { name, cityId, districtId, 
     if (externalId && !byName.external_id) {
       database.prepare('UPDATE theatre_aliases SET external_id = ? WHERE id = ?').run(externalId, byName.id);
     }
+    updateTheatreRecord(database, byName.theatre_id, { cityId, districtId, metadata });
     return byName.theatre_id;
   }
 
@@ -181,6 +316,7 @@ export function ensureTheatre(database, platformId, { name, cityId, districtId, 
          ON CONFLICT DO NOTHING`,
       )
       .run(exact.id, platformId, externalId || null, rawName, normalized, cityId);
+    updateTheatreRecord(database, exact.id, { cityId, districtId, metadata });
     return exact.id;
   }
 
@@ -201,12 +337,38 @@ export function ensureTheatre(database, platformId, { name, cityId, districtId, 
          VALUES (?, ?, ?, ?, ?, ?, 'fuzzy', ?, 1)`,
       )
       .run(best.id, platformId, externalId || null, rawName, normalized, cityId, roundConfidence(best.score));
+    updateTheatreRecord(database, best.id, { cityId, districtId, metadata });
     return best.id;
   }
 
+  const now = metadata?.lastSeen || new Date().toISOString();
   const insert = database
-    .prepare('INSERT INTO theatres (name, normalized_name, city_id, district_id) VALUES (?, ?, ?, ?)')
-    .run(rawName, normalized, cityId, districtId);
+    .prepare(
+      `INSERT INTO theatres
+        (name, normalized_name, city_id, district_id, address, pin, lat, lng,
+         district_confidence, source_hub, source_hubs_json, source_url,
+         screens_count, screens_json, formats_json, session_dates_json, last_seen)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
+    .run(
+      rawName,
+      normalized,
+      cityId,
+      districtId,
+      metadata?.address || null,
+      metadata?.pin || null,
+      Number.isFinite(metadata?.lat) ? metadata.lat : null,
+      Number.isFinite(metadata?.lng) ? metadata.lng : null,
+      metadata?.districtConfidence || null,
+      metadata?.sourceHub || null,
+      JSON.stringify(metadata?.sourceHubs || (metadata?.sourceHub ? [metadata.sourceHub] : [])),
+      metadata?.sourceUrl || null,
+      metadata?.screensCount ?? null,
+      JSON.stringify(metadata?.screensList || []),
+      JSON.stringify(metadata?.formats || []),
+      JSON.stringify(metadata?.sessionDates || []),
+      now,
+    );
   const theatreId = Number(insert.lastInsertRowid);
 
   const suggestion =

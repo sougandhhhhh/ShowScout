@@ -4,10 +4,8 @@
  *
  *   npm run collect -- --platform district --method live
  *   npm run collect -- --platform district --method live --cities kochi --max-cinemas 3
+ *   npm run collect -- --platform district --method live --full-rescan
  *   npm run collect -- --platform bms --method live
- *
- * Flags are applied as environment overrides before the config module loads, so
- * a single run can be scoped without editing backend/.env.
  */
 function parseArgs(argv) {
   const args = {};
@@ -31,19 +29,26 @@ const platform = String(args.platform || 'district').toLowerCase();
 const method = args.method ? String(args.method).toLowerCase() : 'live';
 
 if (args.cities) process.env.DISTRICT_CITIES = String(args.cities);
-if (args['max-cinemas']) process.env.DISTRICT_MAX_CINEMAS_PER_CITY = String(args['max-cinemas']);
-if (args.days) process.env.DISTRICT_DATE_WINDOW_DAYS = String(args.days);
-if (args.delay) process.env.DISTRICT_LIVE_DELAY_MS = String(args.delay);
+if (args['max-cinemas'] !== undefined) process.env.DISTRICT_MAX_CINEMAS_PER_CITY = String(args['max-cinemas']);
+if (args.days !== undefined) process.env.DISTRICT_DATE_WINDOW_DAYS = String(args.days);
+if (args.delay !== undefined) process.env.DISTRICT_LIVE_DELAY_MS = String(args.delay);
 
-// Imported only after the env overrides are in place: config reads process.env
-// at module load, and ESM hoists static imports ahead of this code.
 const { runPlatformCollection } = await import('../services/collection.js');
-const { closeDb } = await import('../database/index.js');
+const { syncKeralaGeography } = await import('../lib/logger.js');
+const { getDb, closeDb } = await import('../database/index.js');
+
+const db = getDb();
+syncKeralaGeography(db);
 
 console.log(`[collect] platform=${platform} method=${method}`);
 let result;
 try {
-  result = await runPlatformCollection(platform, { trigger: 'manual', method });
+  result = await runPlatformCollection(platform, {
+    trigger: 'manual',
+    method,
+    database: db,
+    dropExplanation: args['drop-reason'] ? String(args['drop-reason']) : null,
+  });
 } catch (error) {
   console.error(`[collect] failed: ${error.message}`);
   closeDb();
@@ -52,5 +57,9 @@ try {
   closeDb();
 }
 
-console.log(JSON.stringify(result, null, 2));
+const summary = {
+  ...result,
+  report: result?.report ? { publishGates: result.report.publishGates, shows: result.report.shows, hubs: { discovered: result.report.hubs.discovered, read: result.report.hubs.read, failed: result.report.hubs.failed }, cinemas: { listedUnique: result.report.cinemas.listedUnique, stored: result.report.cinemas.stored, warned: result.report.cinemas.warned } } : undefined,
+};
+console.log(JSON.stringify(summary, null, 2));
 process.exit(result?.status === 'failed' ? 1 : 0);

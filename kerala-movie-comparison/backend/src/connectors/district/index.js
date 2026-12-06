@@ -29,18 +29,20 @@ export class DistrictConnector extends BaseConnector {
   }
 
   async retrieveRaw() {
+    if (this.method === 'live') {
+      return collectDistrictLive({
+        cities: districtConfig.liveCities,
+        maxCinemasPerCity: districtConfig.liveMaxCinemasPerCity,
+        dateWindowDays: districtConfig.liveDateWindowDays,
+        maxConcurrency: districtConfig.liveMaxConcurrency,
+        timeoutMs: districtConfig.requestTimeoutMs,
+        rateLimitMs: districtConfig.liveDelayMs,
+        userAgent: districtConfig.userAgent,
+      });
+    }
     switch (this.method) {
       case 'demo':
         return loadDemoFeed({ file: districtConfig.feedFile, platform: 'district' });
-      case 'live':
-        return collectDistrictLive({
-          cities: districtConfig.liveCities,
-          maxCinemasPerCity: districtConfig.liveMaxCinemasPerCity,
-          dateWindowDays: districtConfig.liveDateWindowDays,
-          timeoutMs: districtConfig.requestTimeoutMs,
-          rateLimitMs: districtConfig.liveDelayMs,
-          userAgent: districtConfig.userAgent,
-        });
       case 'json':
         return loadJsonFeed({
           feedUrl: districtConfig.feedUrl,

@@ -126,6 +126,17 @@ export class BaseConnector {
       source: raw.source,
       collectedAt: raw.collectedAt,
       isDemo: Boolean(raw.isDemo),
+      theatres: raw.theatres || [],
+      warnings: raw.warnings || [],
+      structuredWarnings: raw.structuredWarnings || [],
+      unmappedFormats: raw.unmappedFormats || [],
+      unassignedDistricts: raw.unassignedDistricts || [],
+      hubResults: raw.hubResults || [],
+      hubsReport: raw.hubsReport || null,
+      robotsPreflight: raw.robotsPreflight || null,
+      httpStats: raw.httpStats || null,
+      timing: raw.timing || null,
+      stats: raw.stats || null,
     };
   }
 }

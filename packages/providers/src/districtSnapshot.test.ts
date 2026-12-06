@@ -9,7 +9,9 @@ import {
 describe('district snapshot theatre locations', () => {
   it('serves Apsara at its verified OSM footprint without changing its show association', () => {
     const theatre = snapshotTheatresForRegion('kozhikode')?.find((item) => item.id === 'dist-thr-1054725');
-    const show = snapshotShowById('dist-show-1517');
+    const firstShowId = theatre?.shows[0]?.id;
+    expect(firstShowId).toBeTruthy();
+    const show = firstShowId ? snapshotShowById(firstShowId) : null;
 
     expect(theatre).toMatchObject({
       id: 'dist-thr-1054725',
@@ -21,18 +23,24 @@ describe('district snapshot theatre locations', () => {
       locationVerificationStatus: 'verified',
     });
     expect(show?.theatre.id).toBe('dist-thr-1054725');
-    expect(theatre?.shows.map((item) => item.id)).toContain('dist-show-1517');
+    expect(theatre?.shows.map((item) => item.id)).toContain(firstShowId);
   });
 
-  it('serves every theatre with a cross-checked, verified location', () => {
+  it('preserves cross-checked verified locations and keeps unverified theatres unpinned', () => {
     const theatres = snapshotCities().flatMap(({ slug }) => snapshotTheatresForRegion(slug) ?? []);
+    const verified = theatres.filter((theatre) => theatre.mapLocationVerified);
+    const unverified = theatres.filter((theatre) => !theatre.mapLocationVerified);
 
-    expect(theatres).toHaveLength(64);
-    expect(theatres.every((theatre) =>
-      theatre.mapLocationVerified &&
+    expect(theatres.length).toBeGreaterThanOrEqual(64);
+    expect(verified.length).toBeGreaterThanOrEqual(64);
+    expect(verified.every((theatre) =>
       theatre.locationVerificationStatus === 'verified' &&
       Boolean(theatre.locationSource) &&
       Boolean(theatre.lastLocationVerifiedAt),
+    )).toBe(true);
+    expect(unverified.every((theatre) =>
+      theatre.mapLocationVerified === false &&
+      theatre.locationVerificationStatus !== 'verified',
     )).toBe(true);
   });
 

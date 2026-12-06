@@ -29,19 +29,32 @@ export function buildShows({ platform, item, source }) {
     }
 
     const language = normalizeLanguage(item.language);
-    const format = normalizeFormat(item.format);
+    const formatRaw = item.formatRaw?.trim() || item.format?.trim() || null;
+    const format = normalizeFormat(item.format ?? formatRaw);
 
     return {
       platform,
       movieName: item.movie.trim(),
+      rawTitle: item.rawTitle?.trim() || item.movie.trim(),
+      releaseYear: Number.isFinite(Number(item.releaseYear)) ? Number(item.releaseYear) : null,
       movieExternalId: item.movieId?.trim() || null,
       theatreName: item.theatre.trim(),
       theatreExternalId: item.theatreId?.trim() || null,
       city: geo.city,
       district: geo.district,
+      districtConfidence: item.districtConfidence ?? item.theatreMeta?.districtConfidence ?? null,
+      sourceHub: item.sourceHub ?? item.theatreMeta?.sourceHub ?? null,
+      sourceUrl: item.sourceUrl ?? item.theatreMeta?.sourceUrl ?? slot.bookingUrl?.trim() ?? null,
+      theatreMeta: item.theatreMeta ?? null,
       state: geo.state,
       language,
       format,
+      formatRaw,
+      formatSlug: item.formatSlug ?? null,
+      formatMapped: item.formatMapped ?? true,
+      screen: slot.screen?.trim() || null,
+      currency: slot.currency?.trim() || 'INR',
+      fetchedAt: item.fetchedAt || new Date().toISOString(),
       showDate: item.date,
       showTime,
       price,

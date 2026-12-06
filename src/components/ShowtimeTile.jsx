@@ -1,10 +1,11 @@
 import React from 'react';
-import { Check } from 'lucide-react';
+import { ArrowUpRight, Check } from 'lucide-react';
 import { rupees } from '@showscout/shared';
 
 /**
  * Ticket-stub showtime tile used consistently across Discover, Showtimes, Movie detail,
- * and City showtime listings. Pairs every status and selected state with explicit icons/text.
+ * and District/City showtime listings. Pairs price ("From ₹..."), format, stale label,
+ * and an outbound "Book on District" link without claiming ShowScout sells tickets.
  */
 export function ShowtimeTile({
   time,
@@ -12,8 +13,11 @@ export function ShowtimeTile({
   language,
   priceFromPaise,
   price,
+  currency = 'INR',
   status,
+  listingStatus,
   availability,
+  bookingUrl,
   selected = false,
   justSelected = false,
   onClick,
@@ -21,16 +25,23 @@ export function ShowtimeTile({
   onNavigate,
   disabled = false,
 }) {
+  const isStale = listingStatus === 'stale' || status === 'stale';
   const isSoldOut = status === 'sold_out' || status === 'cancelled' || availability === 'Sold out';
   const isFilling = status === 'fast_filling' || availability === 'Filling fast';
-  const priceLabel =
+  const formattedPrice =
     priceFromPaise != null && priceFromPaise > 0
-      ? rupees(priceFromPaise)
+      ? `From ${rupees(priceFromPaise)}`
       : price != null && price > 0
-        ? `₹${price}`
+        ? `From ${currency === 'INR' || !currency ? '₹' : `${currency} `}${price}`
         : null;
   const subLabel = [format, language].filter(Boolean).join(' · ') || 'Standard';
-  const statusText = isSoldOut ? 'Sold out' : isFilling ? 'Filling fast' : 'Available';
+  const statusText = isStale
+    ? 'Not seen in the latest update'
+    : isSoldOut
+      ? 'Sold out'
+      : isFilling
+        ? 'Filling fast'
+        : 'Available';
 
   const classes = [
     'ticket-stub-tile',
@@ -38,6 +49,7 @@ export function ShowtimeTile({
     justSelected ? 'is-popping' : '',
     isFilling ? 'is-filling' : '',
     isSoldOut ? 'is-sold-out' : '',
+    isStale ? 'is-stale' : '',
   ]
     .filter(Boolean)
     .join(' ');
@@ -55,39 +67,53 @@ export function ShowtimeTile({
       <span className="stub-format">{subLabel}</span>
       <span className="stub-divider" aria-hidden="true" />
       <span className="stub-bottom">
-        <span className="stub-price tabular-nums">{priceLabel ?? 'Info'}</span>
-        <span className="stub-status">{statusText}</span>
+        <span className="stub-price tabular-nums">{formattedPrice ?? 'Price N/A'}</span>
+        <span className={`stub-status ${isStale ? 'is-stale-text' : ''}`}>{statusText}</span>
       </span>
     </>
   );
 
-  if (href && onNavigate) {
-    return (
-      <a
-        className={classes}
-        href={href}
-        onClick={(event) => {
-          if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-          event.preventDefault();
-          onNavigate(href);
-        }}
-        aria-label={`${time}, ${subLabel}${priceLabel ? `, ${priceLabel}` : ''}, ${statusText}`}
-      >
-        {inner}
-      </a>
-    );
-  }
-
-  return (
+  const mainTrigger = href && onNavigate ? (
+    <a
+      className={classes}
+      href={href}
+      onClick={(event) => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        onNavigate(href);
+      }}
+      aria-label={`${time}, ${subLabel}${formattedPrice ? `, ${formattedPrice}` : ''}, ${statusText}`}
+    >
+      {inner}
+    </a>
+  ) : (
     <button
       type="button"
       className={classes}
       onClick={onClick}
       disabled={disabled}
       aria-pressed={selected}
-      aria-label={`${time}, ${subLabel}${priceLabel ? `, ${priceLabel}` : ''}, ${statusText}`}
+      aria-label={`${time}, ${subLabel}${formattedPrice ? `, ${formattedPrice}` : ''}, ${statusText}`}
     >
       {inner}
     </button>
+  );
+
+  if (!bookingUrl) return mainTrigger;
+
+  return (
+    <div className="ticket-stub-wrap">
+      {mainTrigger}
+      <a
+        className="stub-book-link"
+        href={bookingUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`Book on District for ${time} (${subLabel})`}
+      >
+        <span>Book on District</span>
+        <ArrowUpRight size={12} />
+      </a>
+    </div>
   );
 }

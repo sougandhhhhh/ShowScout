@@ -1,30 +1,26 @@
-import { fetchWithTimeout, HttpError, RateLimiter } from '../lib/http.js';
-import { assertRobotsAllowed, isPathAllowed, loadRobots } from './robots.js';
+import path from 'node:path';
+import { PoliteHttpClient, fetchWithTimeout, HttpError, RateLimiter } from '../lib/http.js';
+import { assertRobotsAllowed, isPathAllowed, loadRobots, preflightRobots } from './robots.js';
 import { normalizeTime } from '../lib/normalize.js';
-import { resolveGeography } from '../models/geography.js';
-import { keralaToday } from './demoFeed.js';
+import { resolveFormatSlug } from '../models/formats.js';
+import { deriveDistrict, extractPinCode, isKeralaEvidence, isNonKeralaLocation } from '../models/keralaDistrictMap.js';
+import {
+  DISTRICT_ORIGIN,
+  DISTRICT_CINEMA_SITEMAP,
+  discoverKeralaHubs,
+  extractHubCinemas,
+  extractNextData,
+} from './districtHubs.js';
 import districtConfig from '../connectors/district/config.js';
+import config from '../config/index.js';
 import logger from '../lib/logger.js';
 
+export { DISTRICT_ORIGIN, DISTRICT_CINEMA_SITEMAP };
+
 /**
- * Live District (district.in) collector.
- *
- * District serves its movie/cinema pages as server-rendered HTML with a
- * `__NEXT_DATA__` payload, and its robots.txt allows these paths for `*`
- * (it disallows query strings, which this collector never sends). The pages are
- * read once each, with a configurable delay between requests, and nothing is
- * brute-forced, retried aggressively or authenticated.
- *
- * Flow per city:
- *   1. /movies/cinemas-in-<city>        -> cinema ids listed for that city
- *   2. cinema-detail sitemap            -> public slug for each cinema id
- *   3. /movies/<cinema-slug>-CD<id>     -> sessions, prices, formats, seats
+ * Fallback reference list kept only for backwards compatibility; live collection
+ * discovers hubs dynamically from District's public sitemaps into kerala_hubs.json.
  */
-
-export const DISTRICT_ORIGIN = 'https://www.district.in';
-export const DISTRICT_CINEMA_SITEMAP = 'https://cdn.district.in/sitemap/sitemap-cinema-detail-pages.xml';
-
-/** Kerala cities District publishes a movie hub for, with the district mapping. */
 export const DISTRICT_CITIES = [
   { slug: 'kochi', city: 'Kochi', district: 'Ernakulam' },
   { slug: 'trivandrum', city: 'Thiruvananthapuram', district: 'Thiruvananthapuram' },
@@ -36,47 +32,14 @@ export const DISTRICT_CITIES = [
   { slug: 'malappuram', city: 'Malappuram', district: 'Malappuram' },
 ];
 
-export function cityEntries(slugs) {
-  const requested = (slugs || []).map((value) => String(value).trim().toLowerCase()).filter(Boolean);
-  if (!requested.length) return DISTRICT_CITIES;
-  return DISTRICT_CITIES.filter((entry) => requested.includes(entry.slug) || requested.includes(entry.city.toLowerCase()));
-}
-
 /** Extracts and parses the Next.js data payload embedded in the page. */
 export function parseNextData(html) {
-  const match = /<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/.exec(String(html ?? ''));
-  if (!match) return null;
-  try {
-    return JSON.parse(match[1]);
-  } catch {
-    return null;
-  }
+  return extractNextData(html);
 }
 
-/** Cinema ids + names from a city cinema-listing page. */
+/** Cinema ids + names from a hub listing page. */
 export function extractCinemas(nextData) {
-  const rails = nextData?.props?.pageProps?.data?.serverState?.EDSResponse?.rails;
-  if (!Array.isArray(rails)) return [];
-
-  const byId = new Map();
-  for (const rail of rails) {
-    for (const item of rail?.items || []) {
-      const cinema = item?.ItemDetails?.CinemaData;
-      if (!cinema?.cinema_id) continue;
-      const id = String(cinema.cinema_id);
-      if (byId.has(id)) continue;
-      byId.set(id, {
-        id,
-        name: String(cinema.cinema_name || '').trim(),
-        address: cinema.address ? String(cinema.address).trim() : null,
-        chain: cinema.chain ? String(cinema.chain).trim() : null,
-        cityId: cinema.p_city_id ?? null,
-        latitude: Number.isFinite(Number(cinema.lat)) ? Number(cinema.lat) : null,
-        longitude: Number.isFinite(Number(cinema.lon)) ? Number(cinema.lon) : null,
-      });
-    }
-  }
-  return [...byId.values()];
+  return extractHubCinemas(nextData);
 }
 
 /** Finds the session-bearing section of a cinema detail page. */
@@ -130,11 +93,95 @@ export function seatAvailability(session) {
 }
 
 /**
- * Converts one cinema page into feed items (one per movie/date/format/language),
- * dropping sessions outside the date window. Nothing is inferred: missing prices
- * or seat counts stay null.
+ * Extracts factual cinema metadata from a cinema detail page + hub listing,
+ * excluding any District descriptions, ratings, or imagery.
  */
-export function cinemaPageToFeedItems({ page, cinema, city, district, sourceUrl, today, maxDate }) {
+export function extractTheatreDetails({ page, cinema, sourceHub, sourceHubs = [], sourceUrl, fetchedAt }) {
+  const venue = page?.cinema || cinema || {};
+  const id = venue.id ? String(venue.id) : cinema?.id ? String(cinema.id) : null;
+  const name = String(venue.name || venue.label || cinema?.name || '').trim();
+  const address = String(venue.address || cinema?.address || '').trim();
+  const pin = extractPinCode(address);
+  const lat = Number.isFinite(Number(venue.lat))
+    ? Number(venue.lat)
+    : Number.isFinite(Number(cinema?.latitude))
+      ? Number(cinema.latitude)
+      : null;
+  const lng = Number.isFinite(Number(venue.lon))
+    ? Number(venue.lon)
+    : Number.isFinite(Number(cinema?.longitude))
+      ? Number(cinema.longitude)
+      : null;
+
+  const districtInfo = deriveDistrict({
+    address,
+    name,
+    state: venue.state || '',
+    pin,
+    lat,
+    lng,
+  });
+
+  const screenSet = new Set();
+  const rawFormatSet = new Set();
+  const formatSlugSet = new Set();
+  for (const arrangement of page?.arrangements || []) {
+    for (const fmt of arrangement?.data?.scrnFmt || []) {
+      if (fmt) rawFormatSet.add(String(fmt).trim());
+    }
+    for (const session of arrangement?.sessions || []) {
+      if (session?.audi) screenSet.add(String(session.audi).trim());
+      if (session?.scrnFmt) rawFormatSet.add(String(session.scrnFmt).trim());
+    }
+  }
+  for (const rawFmt of rawFormatSet) {
+    const resolved = resolveFormatSlug(rawFmt);
+    if (resolved.formatSlug) formatSlugSet.add(resolved.formatSlug);
+  }
+
+  return {
+    externalId: id,
+    name,
+    address: address || null,
+    pin,
+    lat,
+    lng,
+    state: venue.state ? String(venue.state).trim() : null,
+    district: districtInfo.district,
+    districtSlug: districtInfo.districtSlug,
+    districtConfidence: districtInfo.confidence,
+    districtReason: districtInfo.reason,
+    city: String(venue.city || districtInfo.district || sourceHub || '').trim() || 'Kerala',
+    sourceHub: sourceHub || null,
+    sourceHubs: sourceHubs.length ? sourceHubs : sourceHub ? [sourceHub] : [],
+    sourceUrl: sourceUrl || null,
+    screensCount: screenSet.size || null,
+    screensList: [...screenSet].sort(),
+    formatsRaw: [...rawFormatSet].sort(),
+    formats: [...formatSlugSet].sort(),
+    sessionDates: Array.isArray(page?.sessionDates) ? [...page.sessionDates] : [],
+    lastSeen: fetchedAt || new Date().toISOString(),
+  };
+}
+
+/**
+ * Converts one cinema page into feed items (one per movie/date/format/language).
+ * When `today` and `maxDate` are omitted/null, every date offered on the page is kept.
+ * Nothing is inferred: missing prices or seat counts stay null.
+ */
+export function cinemaPageToFeedItems({
+  page,
+  cinema,
+  city,
+  district,
+  districtConfidence = null,
+  sourceHub = null,
+  theatreMeta = null,
+  sourceUrl,
+  today = null,
+  maxDate = null,
+  fetchedAt = null,
+}) {
   if (!page || !Array.isArray(page.arrangements)) return [];
   const venue = page.cinema || cinema || {};
   const theatreName = String(venue.name || venue.label || cinema?.name || '').trim();
@@ -144,9 +191,16 @@ export function cinemaPageToFeedItems({ page, cinema, city, district, sourceUrl,
   const groups = new Map();
   for (const arrangement of page.arrangements) {
     const movie = arrangement?.data || {};
-    const movieName = String(movie.name || arrangement?.entityName || '').trim();
-    if (!movieName) continue;
-    const movieId = movie.contentId ? String(movie.contentId) : arrangement?.entityCode ? String(arrangement.entityCode) : null;
+    const rawMovieName = String(movie.name || arrangement?.entityName || '').trim();
+    const labelMovieName = movie.label ? String(movie.label).trim() : rawMovieName;
+    if (!rawMovieName) continue;
+    const movieId = movie.contentId
+      ? String(movie.contentId)
+      : arrangement?.entityCode
+        ? String(arrangement.entityCode)
+        : null;
+    const releaseYearMatch = /^(\d{4})/.exec(String(movie.releaseDate || ''));
+    const releaseYear = releaseYearMatch ? Number.parseInt(releaseYearMatch[1], 10) : null;
 
     for (const session of arrangement?.sessions || []) {
       const date = String(session?.showDate || '').trim();
@@ -157,21 +211,33 @@ export function cinemaPageToFeedItems({ page, cinema, city, district, sourceUrl,
       const time = sessionTime(session);
       if (!time) continue;
 
-      const format = session?.scrnFmt || (Array.isArray(movie.scrnFmt) ? movie.scrnFmt[0] : null) || null;
+      const rawFormat = session?.scrnFmt || (Array.isArray(movie.scrnFmt) ? movie.scrnFmt[0] : null) || null;
+      const formatInfo = resolveFormatSlug(rawFormat);
       const language = session?.lang || movie.lang || null;
-      const key = [movieId || movieName, format || '', language || '', date].join('|');
+      const screen = session?.audi ? String(session.audi).trim() : null;
+      const key = [movieId || rawMovieName, formatInfo.formatRaw || '', language || '', date].join('|');
 
       if (!groups.has(key)) {
         groups.set(key, {
-          movie: movieName,
+          movie: rawMovieName,
+          rawTitle: labelMovieName || rawMovieName,
           movieId,
+          releaseYear,
           theatre: theatreName,
           theatreId,
           city,
           district,
+          districtConfidence,
+          sourceHub,
+          sourceUrl: sourceUrl || null,
+          theatreMeta,
           language,
-          format,
+          format: formatInfo.formatRaw,
+          formatRaw: formatInfo.formatRaw,
+          formatSlug: formatInfo.formatSlug,
+          formatMapped: formatInfo.mapped,
           date,
+          fetchedAt: fetchedAt || new Date().toISOString(),
           showtimes: [],
         });
       }
@@ -179,7 +245,9 @@ export function cinemaPageToFeedItems({ page, cinema, city, district, sourceUrl,
       groups.get(key).showtimes.push({
         time,
         price: lowestPrice(session),
+        currency: session?.currencyCode || 'INR',
         availability: seatAvailability(session),
+        screen,
         bookingUrl: sourceUrl || null,
       });
     }
@@ -203,125 +271,338 @@ function addDays(date, days) {
   return value.toISOString().slice(0, 10);
 }
 
-async function readPage(url, { limiter, robots, timeoutMs, userAgent }) {
-  return limiter.schedule(async () => {
-    assertRobotsAllowed(url, robots);
-    const response = await fetchWithTimeout(url, {
-      timeoutMs,
-      headers: {
-        accept: 'text/html,application/xhtml+xml',
-        'accept-language': 'en-IN,en;q=0.9',
-        'user-agent': userAgent,
-      },
-    });
-    if (!response.ok) {
-      throw new HttpError(`Page responded ${response.status}`, { status: response.status, url, retryable: false });
-    }
-    return response.text();
-  });
-}
-
 /**
- * Collects every public showtime District serves for the configured cities.
- * @returns {Promise<{items: object[], source: string, collectedAt: string, isDemo: boolean, warnings: string[], stats: object}>}
+ * Collects every public showtime District serves for Kerala across all discovered hubs.
+ * Uncapped by default (`maxCinemasPerCity = 0`, `dateWindowDays = 0`).
  */
 export async function collectDistrictLive({
   cities = /** @type {string[]} */ ([]),
-  maxCinemasPerCity = districtConfig.liveMaxCinemasPerCity,
-  dateWindowDays = districtConfig.liveDateWindowDays,
+  maxCinemasPerCity = districtConfig.liveMaxCinemasPerCity ?? 0,
+  dateWindowDays = districtConfig.liveDateWindowDays ?? 0,
   timeoutMs = districtConfig.requestTimeoutMs,
   rateLimitMs = districtConfig.liveDelayMs,
+  maxConcurrency = districtConfig.liveMaxConcurrency ?? 2,
   userAgent = districtConfig.userAgent,
-  today = keralaToday(),
+  today = null,
+  fullRescan = false,
+  cacheDir = config.paths?.cacheDir ? path.join(config.paths.cacheDir, 'http') : null,
+  hubsFile = config.paths?.hubsFile || path.join(config.paths.dataDir, 'kerala_hubs.json'),
+  classificationCacheFile = config.paths?.hubClassificationFile ||
+    path.join(config.paths.dataDir, 'district-hub-classification.json'),
+  fetcher = null,
+  enforceMinLiveDelay = true,
 } = {}) {
-  const entries = cityEntries(cities);
-  const maxDate = addDays(today, Math.max(0, Number(dateWindowDays) || 0));
+  const startedAt = new Date().toISOString();
   const warnings = [];
-  const stats = { cities: 0, cinemasListed: 0, cinemasRead: 0, sessions: 0, items: 0 };
+  const errors = [];
+  const unmappedFormats = new Set();
+  const unassignedDistricts = [];
+  const hubResults = [];
+  const cinemasMetadata = [];
 
-  const robots = await loadRobots(DISTRICT_ORIGIN, { timeoutMs, userAgent });
-  const limiter = new RateLimiter(rateLimitMs || 0);
-
-  let cinemaUrls = new Map();
-  try {
-    const sitemapRobots = await loadRobots(new URL(DISTRICT_CINEMA_SITEMAP).origin, { timeoutMs, userAgent });
-    cinemaUrls = extractCinemaUrlsFromSitemap(
-      await readPage(DISTRICT_CINEMA_SITEMAP, { limiter, robots: sitemapRobots, timeoutMs, userAgent }),
-    );
-  } catch (error) {
-    warnings.push(`Cinema sitemap unavailable: ${error.message}`);
-    logger.warn('district.live.sitemap.failed', { message: error.message });
+  // Step 1: Mandatory fresh robots.txt preflight
+  const robots = await preflightRobots(DISTRICT_ORIGIN, { timeoutMs, userAgent, fetcher });
+  if (!robots.ok) {
+    throw new Error(`District preflight aborted: ${robots.reason}`);
   }
 
-  const items = [];
-  for (const entry of entries) {
-    const listingUrl = `${DISTRICT_ORIGIN}/movies/cinemas-in-${entry.slug}`;
-    let cinemas;
-    try {
-      const listing = parseNextData(await readPage(listingUrl, { limiter, robots, timeoutMs, userAgent }));
-      cinemas = extractCinemas(listing);
-    } catch (error) {
-      warnings.push(`${entry.city}: ${error.message}`);
-      logger.warn('district.live.city.failed', { city: entry.city, message: error.message });
-      continue;
-    }
+  const http = new PoliteHttpClient({
+    cacheDir,
+    userAgent,
+    timeoutMs,
+    minDelayMs: rateLimitMs || 1000,
+    jitterMs: enforceMinLiveDelay ? 350 : 0,
+    maxConcurrency: Math.min(2, Math.max(1, Number(maxConcurrency) || 2)),
+    maxRetries: config.collection?.maxRetries ?? 3,
+    retryBaseMs: config.collection?.retryBaseMs ?? 1200,
+    enforceMinLiveDelay,
+    fetcher,
+  });
 
-    stats.cities += 1;
-    stats.cinemasListed += cinemas.length;
-    const geo = resolveGeography({ city: entry.city }) || { city: entry.city, district: entry.district, state: 'Kerala' };
-    const limited = maxCinemasPerCity > 0 ? cinemas.slice(0, maxCinemasPerCity) : cinemas;
+  // Step 2: Discover all Kerala hubs from hubs.xml + sitemap-movies.xml
+  const onlySlugs = (cities || []).map((c) => String(c).trim().toLowerCase()).filter(Boolean);
+  const discovery = await discoverKeralaHubs({
+    http,
+    robots,
+    hubsFile,
+    classificationCacheFile,
+    onlySlugs,
+    fullRescan,
+  });
 
-    for (const cinema of limited) {
-      const url = cinemaUrls.get(cinema.id);
-      if (!url) {
-        warnings.push(`${entry.city}: no public page found for cinema ${cinema.id} (${cinema.name})`);
-        continue;
-      }
-      try {
-        const page = extractCinemaPage(parseNextData(await readPage(url, { limiter, robots, timeoutMs, userAgent })));
-        if (!page) {
-          warnings.push(`${cinema.name}: page had no session payload`);
-          continue;
-        }
-        const cinemaItems = cinemaPageToFeedItems({
-          page,
+  for (const failedHub of discovery.failedHubs) {
+    warnings.push({
+      type: 'hub_failed',
+      hubSlug: failedHub.slug,
+      url: failedHub.url,
+      message: `${failedHub.slug}: ${failedHub.error}`,
+    });
+    hubResults.push({
+      slug: failedHub.slug,
+      url: failedHub.url,
+      status: 'failed',
+      error: failedHub.error,
+      cinemasListed: 0,
+      cinemasStored: 0,
+      cinemasWarned: 0,
+    });
+  }
+
+  // Deduplicate cinemas across all Kerala hubs while retaining all `source_hubs`
+  const cinemaQueue = new Map(); // cinemaId -> { cinema, sourceHubs: Set, hubUrls: Set }
+  const hubStatsMap = new Map();
+
+  for (const hub of discovery.keralaHubs) {
+    const cap = maxCinemasPerCity > 0 ? Number(maxCinemasPerCity) : 0;
+    const listedCinemas = cap > 0 ? hub.cinemas.slice(0, cap) : hub.cinemas;
+    hubStatsMap.set(hub.slug, {
+      slug: hub.slug,
+      name: hub.name,
+      url: hub.url,
+      status: 'ok',
+      cinemasListed: listedCinemas.length,
+      cinemasStored: 0,
+      cinemasWarned: 0,
+    });
+
+    for (const cinema of listedCinemas) {
+      if (!cinemaQueue.has(cinema.id)) {
+        cinemaQueue.set(cinema.id, {
           cinema,
-          city: geo.city,
-          district: geo.district,
-          sourceUrl: url,
-          today,
-          maxDate,
+          primaryHub: hub.slug,
+          sourceHubs: new Set([hub.slug]),
+          hubUrls: new Set([hub.url]),
         });
-        stats.cinemasRead += 1;
-        stats.sessions += (page.arrangements || []).reduce((total, entry) => total + (entry.sessions?.length || 0), 0);
-        items.push(...cinemaItems);
-      } catch (error) {
-        warnings.push(`${cinema.name}: ${error.message}`);
-        logger.warn('district.live.cinema.failed', { cinema: cinema.name, message: error.message });
+      } else {
+        const existing = cinemaQueue.get(cinema.id);
+        existing.sourceHubs.add(hub.slug);
+        existing.hubUrls.add(hub.url);
       }
     }
   }
 
-  stats.items = items.length;
-
-  if (!items.length) {
-    const detail = warnings.slice(0, 5).join('; ');
-    throw new Error(
-      `District live collection returned no showtimes. It may have changed its page structure, or the date window is empty.${
-        detail ? ` Details: ${detail}` : ''
-      }`,
-    );
+  // Include extra Kerala-slug cinemas directly from sitemap-cinema-detail-pages.xml if not covered by any hub
+  for (const extra of discovery.extraSitemapCinemaUrls || []) {
+    if (!cinemaQueue.has(extra.cinemaId)) {
+      cinemaQueue.set(extra.cinemaId, {
+        cinema: { id: extra.cinemaId, name: '', address: null, latitude: null, longitude: null },
+        primaryHub: 'sitemap-cinema-detail',
+        sourceHubs: new Set(['sitemap-cinema-detail']),
+        hubUrls: new Set([extra.url]),
+      });
+    }
   }
 
-  if (warnings.length) logger.warn('district.live.warnings', { count: warnings.length, sample: warnings.slice(0, 3) });
+  const maxDate = today && dateWindowDays > 0 ? addDays(today, Number(dateWindowDays)) : null;
+  const items = [];
+  let cinemasRead = 0;
+  let cinemasStored = 0;
+  let cinemasWarned = 0;
+  let sessionsTotal = 0;
+
+  const tasks = [...cinemaQueue.entries()];
+
+  // Process with bounded concurrency <= 2 inside PoliteHttpClient
+  const worker = async ([cinemaId, entry]) => {
+    const url = discovery.cinemaUrls.get(cinemaId);
+    const hubStat = hubStatsMap.get(entry.primaryHub);
+    if (!url) {
+      cinemasWarned += 1;
+      if (hubStat) hubStat.cinemasWarned += 1;
+      const msg = `${entry.primaryHub}: no public sitemap page found for cinema ${cinemaId} (${entry.cinema.name})`;
+      warnings.push({
+        type: 'missing_cinema_page',
+        cinemaId,
+        cinemaName: entry.cinema.name,
+        hubSlug: entry.primaryHub,
+        hubUrl: [...entry.hubUrls][0],
+        message: msg,
+      });
+      return;
+    }
+
+    try {
+      assertRobotsAllowed(url, robots);
+      const res = await http.fetchText(url, {
+        beforeRequest: (u) => assertRobotsAllowed(u, robots),
+      });
+      const fetchedAt = new Date().toISOString();
+      const page = extractCinemaPage(parseNextData(res.text));
+      if (!page) {
+        cinemasWarned += 1;
+        if (hubStat) hubStat.cinemasWarned += 1;
+        const msg = `${entry.cinema.name || cinemaId}: page had no session payload (${url})`;
+        warnings.push({
+          type: 'empty_cinema_payload',
+          cinemaId,
+          cinemaName: entry.cinema.name,
+          url,
+          hubSlug: entry.primaryHub,
+          message: msg,
+        });
+        return;
+      }
+
+      const theatreMeta = extractTheatreDetails({
+        page,
+        cinema: entry.cinema,
+        sourceHub: entry.primaryHub,
+        sourceHubs: [...entry.sourceHubs],
+        sourceUrl: url,
+        fetchedAt,
+      });
+
+      // Skip cinemas outside Kerala (border spillover from hubs near TN/Karnataka)
+      if (isNonKeralaLocation({
+        address: theatreMeta.address,
+        state: theatreMeta.state,
+        pin: theatreMeta.pin,
+        lat: theatreMeta.lat,
+        lng: theatreMeta.lng,
+      }) || (!isKeralaEvidence({
+        address: theatreMeta.address,
+        state: theatreMeta.state,
+        pin: theatreMeta.pin,
+        lat: theatreMeta.lat,
+        lng: theatreMeta.lng,
+      }) && theatreMeta.district === 'unassigned')) {
+        warnings.push({
+          type: 'non_kerala_cinema_skipped',
+          cinemaId,
+          cinemaName: theatreMeta.name,
+          address: theatreMeta.address,
+          state: theatreMeta.state,
+          hubSlug: entry.primaryHub,
+          url,
+          message: `Skipped non-Kerala venue listed near hub ${entry.primaryHub}: ${theatreMeta.name} (${theatreMeta.address || theatreMeta.state || 'unknown state'})`,
+        });
+        return;
+      }
+
+      if (theatreMeta.district === 'unassigned') {
+        unassignedDistricts.push({
+          cinemaId,
+          name: theatreMeta.name,
+          address: theatreMeta.address,
+          pin: theatreMeta.pin,
+          lat: theatreMeta.lat,
+          lng: theatreMeta.lng,
+          sourceHub: theatreMeta.sourceHub,
+          sourceUrl: url,
+          reason: theatreMeta.districtReason,
+        });
+        warnings.push({
+          type: 'unassigned_district',
+          cinemaId,
+          cinemaName: theatreMeta.name,
+          url,
+          hubSlug: entry.primaryHub,
+          message: `${theatreMeta.name}: could not assign Kerala district cleanly (${theatreMeta.districtReason})`,
+        });
+      }
+
+      cinemasMetadata.push(theatreMeta);
+      cinemasRead += 1;
+
+      const cinemaItems = cinemaPageToFeedItems({
+        page,
+        cinema: entry.cinema,
+        city: theatreMeta.city,
+        district: theatreMeta.district,
+        districtConfidence: theatreMeta.districtConfidence,
+        sourceHub: theatreMeta.sourceHub,
+        theatreMeta,
+        sourceUrl: url,
+        today,
+        maxDate,
+        fetchedAt,
+      });
+
+      for (const item of cinemaItems) {
+        if (!item.formatMapped && item.formatRaw) {
+          unmappedFormats.add(item.formatRaw);
+        }
+      }
+
+      const showCount = cinemaItems.reduce((sum, item) => sum + item.showtimes.length, 0);
+      sessionsTotal += showCount;
+      cinemasStored += 1;
+      if (hubStat) hubStat.cinemasStored += 1;
+      items.push(...cinemaItems);
+    } catch (error) {
+      if (error?.name === 'RepeatedBlockError') throw error;
+      cinemasWarned += 1;
+      if (hubStat) hubStat.cinemasWarned += 1;
+      const msg = `${entry.cinema.name || cinemaId} (${url}): ${error.message}`;
+      errors.push({ stage: 'cinema_fetch', url, cinemaId, message: msg });
+      warnings.push({ type: 'cinema_fetch_failed', cinemaId, cinemaName: entry.cinema.name, url, message: msg });
+      logger.warn('district.live.cinema.failed', { cinema: entry.cinema.name || cinemaId, url, message: error.message });
+    }
+  };
+
+  // Run with max concurrency 2 (PoliteHttpClient enforces concurrency <= 2 as well)
+  const queueCopy = [...tasks];
+  const poolSize = Math.min(2, Math.max(1, Number(maxConcurrency) || 2));
+  await Promise.all(
+    Array.from({ length: poolSize }, async () => {
+      while (queueCopy.length > 0) {
+        const nextTask = queueCopy.shift();
+        if (!nextTask) break;
+        await worker(nextTask);
+      }
+    }),
+  );
+
+  for (const stat of hubStatsMap.values()) hubResults.push(stat);
+  const finishedAt = new Date().toISOString();
+
+  if (!items.length && !cinemasMetadata.length) {
+    const detail = warnings.slice(0, 5).map((w) => w.message || w).join('; ');
+    throw new Error(
+      `District live collection returned no cinemas or showtimes.${detail ? ` Details: ${detail}` : ''}`,
+    );
+  }
 
   return {
     items,
-    source: `${DISTRICT_ORIGIN}/movies (${entries.length} Kerala cities, server-rendered pages)`,
-    collectedAt: new Date().toISOString(),
+    theatres: cinemasMetadata,
+    source: `${DISTRICT_ORIGIN}/movies (${discovery.keralaHubs.length} discovered Kerala hubs, server-rendered pages)`,
+    collectedAt: finishedAt,
     isDemo: false,
-    warnings,
-    stats,
+    warnings: warnings.map((w) => (typeof w === 'string' ? w : w.message)),
+    structuredWarnings: warnings,
+    errors,
+    unmappedFormats: [...unmappedFormats].sort(),
+    unassignedDistricts,
+    hubResults,
+    hubsReport: discovery.hubsReport,
+    robotsPreflight: {
+      ok: robots.ok,
+      url: robots.url,
+      status: robots.status,
+      fetchedAt: robots.fetchedAt,
+      sitemaps: robots.sitemaps,
+    },
+    httpStats: http.stats,
+    timing: {
+      startedAt,
+      finishedAt,
+      requestsMade: http.stats.requestsMade,
+      cacheHits: http.stats.cacheHits,
+      conditional304s: http.stats.conditional304s,
+      retries: http.stats.retries,
+      blocks: http.stats.blocks,
+    },
+    stats: {
+      hubsDiscovered: discovery.keralaHubs.length,
+      hubsFailed: discovery.failedHubs.length,
+      cinemasListedUnique: cinemaQueue.size,
+      cinemasRead,
+      cinemasStored,
+      cinemasWarned,
+      sessions: sessionsTotal,
+      items: items.length,
+    },
   };
 }
 

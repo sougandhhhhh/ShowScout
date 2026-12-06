@@ -1,0 +1,1541 @@
+{
+  "runId": 13,
+  "generatedAt": "2026-12-06T12:29:21.506Z",
+  "source": "District by Zomato",
+  "robotsPreflight": {
+    "ok": true,
+    "url": "https://www.district.in/robots.txt",
+    "status": 200,
+    "fetchedAt": "2026-12-06T12:24:14.036Z",
+    "sitemaps": [
+      "https://cdn.district.in/sitemap/sitemap-movies.xml",
+      "https://cdn.district.in/sitemap/sitemap-events.xml",
+      "https://cdn.district.in/sitemap/sitemap-dining.xml",
+      "https://cdn.district.in/sitemap/sitemap-dining-listing.xml",
+      "https://cdn.district.in/sitemap/sitemap-dining-tags.xml",
+      "https://cdn.district.in/sitemap/sitemap-activities.xml",
+      "https://cdn.district.in/sitemap/sitemap-play.xml",
+      "https://cdn.district.in/sitemap/sitemap-stores.xml",
+      "https://cdn.district.in/sitemap/blogs.xml",
+      "https://cdn.district.in/sitemap/hubs.xml"
+    ]
+  },
+  "hubs": {
+    "discovered": 69,
+    "read": 69,
+    "failed": 0,
+    "items": [
+      {
+        "slug": "adoor",
+        "name": "Adoor",
+        "url": "https://www.district.in/movies/cinemas-in-adoor",
+        "status": "ok",
+        "cinemasListed": 3,
+        "cinemasStored": 3,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "alappuzha",
+        "name": "Alappuzha",
+        "url": "https://www.district.in/movies/cinemas-in-alappuzha",
+        "status": "ok",
+        "cinemasListed": 2,
+        "cinemasStored": 2,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "amballur",
+        "name": "Amballur",
+        "url": "https://www.district.in/movies/cinemas-in-amballur",
+        "status": "ok",
+        "cinemasListed": 15,
+        "cinemasStored": 15,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "angamaly",
+        "name": "Angamaly",
+        "url": "https://www.district.in/movies/cinemas-in-angamaly",
+        "status": "ok",
+        "cinemasListed": 17,
+        "cinemasStored": 10,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "arakkunnam",
+        "name": "Arakkunnam",
+        "url": "https://www.district.in/movies/cinemas-in-arakkunnam",
+        "status": "ok",
+        "cinemasListed": 10,
+        "cinemasStored": 2,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "ashtamichira",
+        "name": "Ashtamichira",
+        "url": "https://www.district.in/movies/cinemas-in-ashtamichira",
+        "status": "ok",
+        "cinemasListed": 12,
+        "cinemasStored": 0,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "chalakudy",
+        "name": "Chalakudy",
+        "url": "https://www.district.in/movies/cinemas-in-chalakudy",
+        "status": "ok",
+        "cinemasListed": 11,
+        "cinemasStored": 0,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "cherthala",
+        "name": "Cherthala",
+        "url": "https://www.district.in/movies/cinemas-in-cherthala",
+        "status": "ok",
+        "cinemasListed": 3,
+        "cinemasStored": 0,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "cheruvathur",
+        "name": "Cheruvathur",
+        "url": "https://www.district.in/movies/cinemas-in-cheruvathur",
+        "status": "ok",
+        "cinemasListed": 3,
+        "cinemasStored": 2,
+        "cinemasWarned": 1
+      },
+      {
+        "slug": "choondal",
+        "name": "Choondal",
+        "url": "https://www.district.in/movies/cinemas-in-choondal",
+        "status": "ok",
+        "cinemasListed": 18,
+        "cinemasStored": 13,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "edappal",
+        "name": "Edappal",
+        "url": "https://www.district.in/movies/cinemas-in-edappal",
+        "status": "ok",
+        "cinemasListed": 23,
+        "cinemasStored": 8,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "erattupetta",
+        "name": "Erattupetta",
+        "url": "https://www.district.in/movies/cinemas-in-erattupetta",
+        "status": "ok",
+        "cinemasListed": 2,
+        "cinemasStored": 0,
+        "cinemasWarned": 1
+      },
+      {
+        "slug": "ettumanoor",
+        "name": "Ettumanoor",
+        "url": "https://www.district.in/movies/cinemas-in-ettumanoor",
+        "status": "ok",
+        "cinemasListed": 3,
+        "cinemasStored": 0,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "guruvayur",
+        "name": "Guruvayur",
+        "url": "https://www.district.in/movies/cinemas-in-guruvayur",
+        "status": "ok",
+        "cinemasListed": 15,
+        "cinemasStored": 0,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "irinjalakuda",
+        "name": "Irinjalakuda",
+        "url": "https://www.district.in/movies/cinemas-in-irinjalakuda",
+        "status": "ok",
+        "cinemasListed": 10,
+        "cinemasStored": 0,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "kakkattil",
+        "name": "Kakkattil",
+        "url": "https://www.district.in/movies/cinemas-in-kakkattil",
+        "status": "ok",
+        "cinemasListed": 5,
+        "cinemasStored": 4,
+        "cinemasWarned": 1
+      },
+      {
+        "slug": "kalady",
+        "name": "Kalady",
+        "url": "https://www.district.in/movies/cinemas-in-kalady",
+        "status": "ok",
+        "cinemasListed": 16,
+        "cinemasStored": 0,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "kalpetta",
+        "name": "Kalpetta",
+        "url": "https://www.district.in/movies/cinemas-in-kalpetta",
+        "status": "ok",
+        "cinemasListed": 1,
+        "cinemasStored": 1,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "kanhangad",
+        "name": "Kanhangad",
+        "url": "https://www.district.in/movies/cinemas-in-kanhangad",
+        "status": "ok",
+        "cinemasListed": 3,
+        "cinemasStored": 0,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "kannur",
+        "name": "Kannur",
+        "url": "https://www.district.in/movies/cinemas-in-kannur",
+        "status": "ok",
+        "cinemasListed": 3,
+        "cinemasStored": 3,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "kayamkulam",
+        "name": "Kayamkulam",
+        "url": "https://www.district.in/movies/cinemas-in-kayamkulam",
+        "status": "ok",
+        "cinemasListed": 2,
+        "cinemasStored": 0,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "kochi",
+        "name": "Kochi",
+        "url": "https://www.district.in/movies/cinemas-in-kochi",
+        "status": "ok",
+        "cinemasListed": 9,
+        "cinemasStored": 0,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "kodungallur",
+        "name": "kodungallur",
+        "url": "https://www.district.in/movies/cinemas-in-kodungallur",
+        "status": "ok",
+        "cinemasListed": 17,
+        "cinemasStored": 0,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "kollam",
+        "name": "Kollam",
+        "url": "https://www.district.in/movies/cinemas-in-kollam",
+        "status": "ok",
+        "cinemasListed": 1,
+        "cinemasStored": 0,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "kollengode",
+        "name": "Kollengode",
+        "url": "https://www.district.in/movies/cinemas-in-kollengode",
+        "status": "ok",
+        "cinemasListed": 8,
+        "cinemasStored": 4,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "kondotty",
+        "name": "Kondotty",
+        "url": "https://www.district.in/movies/cinemas-in-kondotty",
+        "status": "ok",
+        "cinemasListed": 25,
+        "cinemasStored": 16,
+        "cinemasWarned": 2
+      },
+      {
+        "slug": "koothattukulam",
+        "name": "Koothattukulam",
+        "url": "https://www.district.in/movies/cinemas-in-koothattukulam",
+        "status": "ok",
+        "cinemasListed": 2,
+        "cinemasStored": 0,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "kothamangalam",
+        "name": "Kothamangalam",
+        "url": "https://www.district.in/movies/cinemas-in-kothamangalam",
+        "status": "ok",
+        "cinemasListed": 5,
+        "cinemasStored": 0,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "kottakkal",
+        "name": "Kottakkal",
+        "url": "https://www.district.in/movies/cinemas-in-kottakkal",
+        "status": "ok",
+        "cinemasListed": 26,
+        "cinemasStored": 2,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "kottarakara",
+        "name": "Kottarakara",
+        "url": "https://www.district.in/movies/cinemas-in-kottarakara",
+        "status": "ok",
+        "cinemasListed": 4,
+        "cinemasStored": 2,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "kozhikode",
+        "name": "Kozhikode",
+        "url": "https://www.district.in/movies/cinemas-in-kozhikode",
+        "status": "ok",
+        "cinemasListed": 13,
+        "cinemasStored": 0,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "kozhinjampara",
+        "name": "Kozhinjampara",
+        "url": "https://www.district.in/movies/cinemas-in-kozhinjampara",
+        "status": "ok",
+        "cinemasListed": 9,
+        "cinemasStored": 0,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "kunnamangalam",
+        "name": "Kunnamangalam",
+        "url": "https://www.district.in/movies/cinemas-in-kunnamangalam",
+        "status": "ok",
+        "cinemasListed": 13,
+        "cinemasStored": 0,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "kunnamkulam",
+        "name": "Kunnamkulam",
+        "url": "https://www.district.in/movies/cinemas-in-kunnamkulam",
+        "status": "ok",
+        "cinemasListed": 18,
+        "cinemasStored": 0,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "mala",
+        "name": "Mala",
+        "url": "https://www.district.in/movies/cinemas-in-mala",
+        "status": "ok",
+        "cinemasListed": 17,
+        "cinemasStored": 0,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "malappuram",
+        "name": "Malappuram",
+        "url": "https://www.district.in/movies/cinemas-in-malappuram",
+        "status": "ok",
+        "cinemasListed": 23,
+        "cinemasStored": 1,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "mananthavady",
+        "name": "Mananthavady",
+        "url": "https://www.district.in/movies/cinemas-in-mananthavady",
+        "status": "ok",
+        "cinemasListed": 2,
+        "cinemasStored": 0,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "manjeri",
+        "name": "Manjeri",
+        "url": "https://www.district.in/movies/cinemas-in-manjeri",
+        "status": "ok",
+        "cinemasListed": 22,
+        "cinemasStored": 0,
+        "cinemasWarned": 1
+      },
+      {
+        "slug": "mannarkkad",
+        "name": "Mannarkkad",
+        "url": "https://www.district.in/movies/cinemas-in-mannarkkad",
+        "status": "ok",
+        "cinemasListed": 7,
+        "cinemasStored": 3,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "marayoor",
+        "name": "Marayoor",
+        "url": "https://www.district.in/movies/cinemas-in-marayoor",
+        "status": "ok",
+        "cinemasListed": 1,
+        "cinemasStored": 1,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "mattanur",
+        "name": "Mattanur",
+        "url": "https://www.district.in/movies/cinemas-in-mattanur",
+        "status": "ok",
+        "cinemasListed": 4,
+        "cinemasStored": 0,
+        "cinemasWarned": 1
+      },
+      {
+        "slug": "mavelikara",
+        "name": "Mavelikara",
+        "url": "https://www.district.in/movies/cinemas-in-mavelikara",
+        "status": "ok",
+        "cinemasListed": 2,
+        "cinemasStored": 0,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "melattur",
+        "name": "Melattur",
+        "url": "https://www.district.in/movies/cinemas-in-melattur",
+        "status": "ok",
+        "cinemasListed": 18,
+        "cinemasStored": 0,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "mukkam",
+        "name": "Mukkam",
+        "url": "https://www.district.in/movies/cinemas-in-mukkam",
+        "status": "ok",
+        "cinemasListed": 14,
+        "cinemasStored": 0,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "muvattupuzha",
+        "name": "Muvattupuzha",
+        "url": "https://www.district.in/movies/cinemas-in-muvattupuzha",
+        "status": "ok",
+        "cinemasListed": 6,
+        "cinemasStored": 0,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "north-paravur",
+        "name": "North Paravur",
+        "url": "https://www.district.in/movies/cinemas-in-north-paravur",
+        "status": "ok",
+        "cinemasListed": 17,
+        "cinemasStored": 0,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "ottapalam",
+        "name": "Ottapalam",
+        "url": "https://www.district.in/movies/cinemas-in-ottapalam",
+        "status": "ok",
+        "cinemasListed": 11,
+        "cinemasStored": 0,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "pala",
+        "name": "Pala",
+        "url": "https://www.district.in/movies/cinemas-in-pala",
+        "status": "ok",
+        "cinemasListed": 2,
+        "cinemasStored": 0,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "palakkad",
+        "name": "Palakkad",
+        "url": "https://www.district.in/movies/cinemas-in-palakkad",
+        "status": "ok",
+        "cinemasListed": 7,
+        "cinemasStored": 0,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "pandalam",
+        "name": "Pandalam",
+        "url": "https://www.district.in/movies/cinemas-in-pandalam",
+        "status": "ok",
+        "cinemasListed": 3,
+        "cinemasStored": 0,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "pandikkad",
+        "name": "Pandikkad",
+        "url": "https://www.district.in/movies/cinemas-in-pandikkad",
+        "status": "ok",
+        "cinemasListed": 19,
+        "cinemasStored": 0,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "pattambi",
+        "name": "Pattambi",
+        "url": "https://www.district.in/movies/cinemas-in-pattambi",
+        "status": "ok",
+        "cinemasListed": 26,
+        "cinemasStored": 0,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "payyanur",
+        "name": "Payyanur",
+        "url": "https://www.district.in/movies/cinemas-in-payyanur",
+        "status": "ok",
+        "cinemasListed": 3,
+        "cinemasStored": 0,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "perambra",
+        "name": "Perambra",
+        "url": "https://www.district.in/movies/cinemas-in-perambra",
+        "status": "ok",
+        "cinemasListed": 5,
+        "cinemasStored": 0,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "perinthalmanna",
+        "name": "Perinthalmanna",
+        "url": "https://www.district.in/movies/cinemas-in-perinthalmanna",
+        "status": "ok",
+        "cinemasListed": 2,
+        "cinemasStored": 0,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "ponnani",
+        "name": "Ponnani",
+        "url": "https://www.district.in/movies/cinemas-in-ponnani",
+        "status": "ok",
+        "cinemasListed": 22,
+        "cinemasStored": 0,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "punalur",
+        "name": "Punalur",
+        "url": "https://www.district.in/movies/cinemas-in-punalur",
+        "status": "ok",
+        "cinemasListed": 3,
+        "cinemasStored": 0,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "sultan-bathery",
+        "name": "Sultan Bathery",
+        "url": "https://www.district.in/movies/cinemas-in-sultan-bathery",
+        "status": "ok",
+        "cinemasListed": 1,
+        "cinemasStored": 0,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "thalassery",
+        "name": "Thalassery",
+        "url": "https://www.district.in/movies/cinemas-in-thalassery",
+        "status": "ok",
+        "cinemasListed": 7,
+        "cinemasStored": 0,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "thiruvalla",
+        "name": "Thiruvalla",
+        "url": "https://www.district.in/movies/cinemas-in-thiruvalla",
+        "status": "ok",
+        "cinemasListed": 5,
+        "cinemasStored": 0,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "thiruvananthapuram",
+        "name": "Thiruvananthapuram",
+        "url": "https://www.district.in/movies/cinemas-in-thiruvananthapuram",
+        "status": "ok",
+        "cinemasListed": 4,
+        "cinemasStored": 3,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "thrissur",
+        "name": "Thrissur",
+        "url": "https://www.district.in/movies/cinemas-in-thrissur",
+        "status": "ok",
+        "cinemasListed": 19,
+        "cinemasStored": 0,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "tirur",
+        "name": "Tirur",
+        "url": "https://www.district.in/movies/cinemas-in-tirur",
+        "status": "ok",
+        "cinemasListed": 20,
+        "cinemasStored": 0,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "trivandrum",
+        "name": "Trivandrum",
+        "url": "https://www.district.in/movies/cinemas-in-trivandrum",
+        "status": "ok",
+        "cinemasListed": 4,
+        "cinemasStored": 0,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "vadakara",
+        "name": "Vadakara",
+        "url": "https://www.district.in/movies/cinemas-in-vadakara",
+        "status": "ok",
+        "cinemasListed": 5,
+        "cinemasStored": 0,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "vadakkencherry",
+        "name": "Vadakkencherry",
+        "url": "https://www.district.in/movies/cinemas-in-vadakkencherry",
+        "status": "ok",
+        "cinemasListed": 6,
+        "cinemasStored": 0,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "valanchery",
+        "name": "Valanchery",
+        "url": "https://www.district.in/movies/cinemas-in-valanchery",
+        "status": "ok",
+        "cinemasListed": 30,
+        "cinemasStored": 0,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "varkala",
+        "name": "Varkala",
+        "url": "https://www.district.in/movies/cinemas-in-varkala",
+        "status": "ok",
+        "cinemasListed": 3,
+        "cinemasStored": 0,
+        "cinemasWarned": 0
+      },
+      {
+        "slug": "wayanad",
+        "name": "Wayanad",
+        "url": "https://www.district.in/movies/cinemas-in-wayanad",
+        "status": "ok",
+        "cinemasListed": 3,
+        "cinemasStored": 0,
+        "cinemasWarned": 0
+      }
+    ]
+  },
+  "cinemas": {
+    "listedUnique": 124,
+    "read": 110,
+    "stored": 110,
+    "warned": 7,
+    "perHub": [
+      {
+        "hub": "adoor",
+        "url": "https://www.district.in/movies/cinemas-in-adoor",
+        "status": "ok",
+        "listed": 3,
+        "stored": 3,
+        "warned": 0
+      },
+      {
+        "hub": "alappuzha",
+        "url": "https://www.district.in/movies/cinemas-in-alappuzha",
+        "status": "ok",
+        "listed": 2,
+        "stored": 2,
+        "warned": 0
+      },
+      {
+        "hub": "amballur",
+        "url": "https://www.district.in/movies/cinemas-in-amballur",
+        "status": "ok",
+        "listed": 15,
+        "stored": 15,
+        "warned": 0
+      },
+      {
+        "hub": "angamaly",
+        "url": "https://www.district.in/movies/cinemas-in-angamaly",
+        "status": "ok",
+        "listed": 17,
+        "stored": 10,
+        "warned": 0
+      },
+      {
+        "hub": "arakkunnam",
+        "url": "https://www.district.in/movies/cinemas-in-arakkunnam",
+        "status": "ok",
+        "listed": 10,
+        "stored": 2,
+        "warned": 0
+      },
+      {
+        "hub": "ashtamichira",
+        "url": "https://www.district.in/movies/cinemas-in-ashtamichira",
+        "status": "ok",
+        "listed": 12,
+        "stored": 0,
+        "warned": 0
+      },
+      {
+        "hub": "chalakudy",
+        "url": "https://www.district.in/movies/cinemas-in-chalakudy",
+        "status": "ok",
+        "listed": 11,
+        "stored": 0,
+        "warned": 0
+      },
+      {
+        "hub": "cherthala",
+        "url": "https://www.district.in/movies/cinemas-in-cherthala",
+        "status": "ok",
+        "listed": 3,
+        "stored": 0,
+        "warned": 0
+      },
+      {
+        "hub": "cheruvathur",
+        "url": "https://www.district.in/movies/cinemas-in-cheruvathur",
+        "status": "ok",
+        "listed": 3,
+        "stored": 2,
+        "warned": 1
+      },
+      {
+        "hub": "choondal",
+        "url": "https://www.district.in/movies/cinemas-in-choondal",
+        "status": "ok",
+        "listed": 18,
+        "stored": 13,
+        "warned": 0
+      },
+      {
+        "hub": "edappal",
+        "url": "https://www.district.in/movies/cinemas-in-edappal",
+        "status": "ok",
+        "listed": 23,
+        "stored": 8,
+        "warned": 0
+      },
+      {
+        "hub": "erattupetta",
+        "url": "https://www.district.in/movies/cinemas-in-erattupetta",
+        "status": "ok",
+        "listed": 2,
+        "stored": 0,
+        "warned": 1
+      },
+      {
+        "hub": "ettumanoor",
+        "url": "https://www.district.in/movies/cinemas-in-ettumanoor",
+        "status": "ok",
+        "listed": 3,
+        "stored": 0,
+        "warned": 0
+      },
+      {
+        "hub": "guruvayur",
+        "url": "https://www.district.in/movies/cinemas-in-guruvayur",
+        "status": "ok",
+        "listed": 15,
+        "stored": 0,
+        "warned": 0
+      },
+      {
+        "hub": "irinjalakuda",
+        "url": "https://www.district.in/movies/cinemas-in-irinjalakuda",
+        "status": "ok",
+        "listed": 10,
+        "stored": 0,
+        "warned": 0
+      },
+      {
+        "hub": "kakkattil",
+        "url": "https://www.district.in/movies/cinemas-in-kakkattil",
+        "status": "ok",
+        "listed": 5,
+        "stored": 4,
+        "warned": 1
+      },
+      {
+        "hub": "kalady",
+        "url": "https://www.district.in/movies/cinemas-in-kalady",
+        "status": "ok",
+        "listed": 16,
+        "stored": 0,
+        "warned": 0
+      },
+      {
+        "hub": "kalpetta",
+        "url": "https://www.district.in/movies/cinemas-in-kalpetta",
+        "status": "ok",
+        "listed": 1,
+        "stored": 1,
+        "warned": 0
+      },
+      {
+        "hub": "kanhangad",
+        "url": "https://www.district.in/movies/cinemas-in-kanhangad",
+        "status": "ok",
+        "listed": 3,
+        "stored": 0,
+        "warned": 0
+      },
+      {
+        "hub": "kannur",
+        "url": "https://www.district.in/movies/cinemas-in-kannur",
+        "status": "ok",
+        "listed": 3,
+        "stored": 3,
+        "warned": 0
+      },
+      {
+        "hub": "kayamkulam",
+        "url": "https://www.district.in/movies/cinemas-in-kayamkulam",
+        "status": "ok",
+        "listed": 2,
+        "stored": 0,
+        "warned": 0
+      },
+      {
+        "hub": "kochi",
+        "url": "https://www.district.in/movies/cinemas-in-kochi",
+        "status": "ok",
+        "listed": 9,
+        "stored": 0,
+        "warned": 0
+      },
+      {
+        "hub": "kodungallur",
+        "url": "https://www.district.in/movies/cinemas-in-kodungallur",
+        "status": "ok",
+        "listed": 17,
+        "stored": 0,
+        "warned": 0
+      },
+      {
+        "hub": "kollam",
+        "url": "https://www.district.in/movies/cinemas-in-kollam",
+        "status": "ok",
+        "listed": 1,
+        "stored": 0,
+        "warned": 0
+      },
+      {
+        "hub": "kollengode",
+        "url": "https://www.district.in/movies/cinemas-in-kollengode",
+        "status": "ok",
+        "listed": 8,
+        "stored": 4,
+        "warned": 0
+      },
+      {
+        "hub": "kondotty",
+        "url": "https://www.district.in/movies/cinemas-in-kondotty",
+        "status": "ok",
+        "listed": 25,
+        "stored": 16,
+        "warned": 2
+      },
+      {
+        "hub": "koothattukulam",
+        "url": "https://www.district.in/movies/cinemas-in-koothattukulam",
+        "status": "ok",
+        "listed": 2,
+        "stored": 0,
+        "warned": 0
+      },
+      {
+        "hub": "kothamangalam",
+        "url": "https://www.district.in/movies/cinemas-in-kothamangalam",
+        "status": "ok",
+        "listed": 5,
+        "stored": 0,
+        "warned": 0
+      },
+      {
+        "hub": "kottakkal",
+        "url": "https://www.district.in/movies/cinemas-in-kottakkal",
+        "status": "ok",
+        "listed": 26,
+        "stored": 2,
+        "warned": 0
+      },
+      {
+        "hub": "kottarakara",
+        "url": "https://www.district.in/movies/cinemas-in-kottarakara",
+        "status": "ok",
+        "listed": 4,
+        "stored": 2,
+        "warned": 0
+      },
+      {
+        "hub": "kozhikode",
+        "url": "https://www.district.in/movies/cinemas-in-kozhikode",
+        "status": "ok",
+        "listed": 13,
+        "stored": 0,
+        "warned": 0
+      },
+      {
+        "hub": "kozhinjampara",
+        "url": "https://www.district.in/movies/cinemas-in-kozhinjampara",
+        "status": "ok",
+        "listed": 9,
+        "stored": 0,
+        "warned": 0
+      },
+      {
+        "hub": "kunnamangalam",
+        "url": "https://www.district.in/movies/cinemas-in-kunnamangalam",
+        "status": "ok",
+        "listed": 13,
+        "stored": 0,
+        "warned": 0
+      },
+      {
+        "hub": "kunnamkulam",
+        "url": "https://www.district.in/movies/cinemas-in-kunnamkulam",
+        "status": "ok",
+        "listed": 18,
+        "stored": 0,
+        "warned": 0
+      },
+      {
+        "hub": "mala",
+        "url": "https://www.district.in/movies/cinemas-in-mala",
+        "status": "ok",
+        "listed": 17,
+        "stored": 0,
+        "warned": 0
+      },
+      {
+        "hub": "malappuram",
+        "url": "https://www.district.in/movies/cinemas-in-malappuram",
+        "status": "ok",
+        "listed": 23,
+        "stored": 1,
+        "warned": 0
+      },
+      {
+        "hub": "mananthavady",
+        "url": "https://www.district.in/movies/cinemas-in-mananthavady",
+        "status": "ok",
+        "listed": 2,
+        "stored": 0,
+        "warned": 0
+      },
+      {
+        "hub": "manjeri",
+        "url": "https://www.district.in/movies/cinemas-in-manjeri",
+        "status": "ok",
+        "listed": 22,
+        "stored": 0,
+        "warned": 1
+      },
+      {
+        "hub": "mannarkkad",
+        "url": "https://www.district.in/movies/cinemas-in-mannarkkad",
+        "status": "ok",
+        "listed": 7,
+        "stored": 3,
+        "warned": 0
+      },
+      {
+        "hub": "marayoor",
+        "url": "https://www.district.in/movies/cinemas-in-marayoor",
+        "status": "ok",
+        "listed": 1,
+        "stored": 1,
+        "warned": 0
+      },
+      {
+        "hub": "mattanur",
+        "url": "https://www.district.in/movies/cinemas-in-mattanur",
+        "status": "ok",
+        "listed": 4,
+        "stored": 0,
+        "warned": 1
+      },
+      {
+        "hub": "mavelikara",
+        "url": "https://www.district.in/movies/cinemas-in-mavelikara",
+        "status": "ok",
+        "listed": 2,
+        "stored": 0,
+        "warned": 0
+      },
+      {
+        "hub": "melattur",
+        "url": "https://www.district.in/movies/cinemas-in-melattur",
+        "status": "ok",
+        "listed": 18,
+        "stored": 0,
+        "warned": 0
+      },
+      {
+        "hub": "mukkam",
+        "url": "https://www.district.in/movies/cinemas-in-mukkam",
+        "status": "ok",
+        "listed": 14,
+        "stored": 0,
+        "warned": 0
+      },
+      {
+        "hub": "muvattupuzha",
+        "url": "https://www.district.in/movies/cinemas-in-muvattupuzha",
+        "status": "ok",
+        "listed": 6,
+        "stored": 0,
+        "warned": 0
+      },
+      {
+        "hub": "north-paravur",
+        "url": "https://www.district.in/movies/cinemas-in-north-paravur",
+        "status": "ok",
+        "listed": 17,
+        "stored": 0,
+        "warned": 0
+      },
+      {
+        "hub": "ottapalam",
+        "url": "https://www.district.in/movies/cinemas-in-ottapalam",
+        "status": "ok",
+        "listed": 11,
+        "stored": 0,
+        "warned": 0
+      },
+      {
+        "hub": "pala",
+        "url": "https://www.district.in/movies/cinemas-in-pala",
+        "status": "ok",
+        "listed": 2,
+        "stored": 0,
+        "warned": 0
+      },
+      {
+        "hub": "palakkad",
+        "url": "https://www.district.in/movies/cinemas-in-palakkad",
+        "status": "ok",
+        "listed": 7,
+        "stored": 0,
+        "warned": 0
+      },
+      {
+        "hub": "pandalam",
+        "url": "https://www.district.in/movies/cinemas-in-pandalam",
+        "status": "ok",
+        "listed": 3,
+        "stored": 0,
+        "warned": 0
+      },
+      {
+        "hub": "pandikkad",
+        "url": "https://www.district.in/movies/cinemas-in-pandikkad",
+        "status": "ok",
+        "listed": 19,
+        "stored": 0,
+        "warned": 0
+      },
+      {
+        "hub": "pattambi",
+        "url": "https://www.district.in/movies/cinemas-in-pattambi",
+        "status": "ok",
+        "listed": 26,
+        "stored": 0,
+        "warned": 0
+      },
+      {
+        "hub": "payyanur",
+        "url": "https://www.district.in/movies/cinemas-in-payyanur",
+        "status": "ok",
+        "listed": 3,
+        "stored": 0,
+        "warned": 0
+      },
+      {
+        "hub": "perambra",
+        "url": "https://www.district.in/movies/cinemas-in-perambra",
+        "status": "ok",
+        "listed": 5,
+        "stored": 0,
+        "warned": 0
+      },
+      {
+        "hub": "perinthalmanna",
+        "url": "https://www.district.in/movies/cinemas-in-perinthalmanna",
+        "status": "ok",
+        "listed": 2,
+        "stored": 0,
+        "warned": 0
+      },
+      {
+        "hub": "ponnani",
+        "url": "https://www.district.in/movies/cinemas-in-ponnani",
+        "status": "ok",
+        "listed": 22,
+        "stored": 0,
+        "warned": 0
+      },
+      {
+        "hub": "punalur",
+        "url": "https://www.district.in/movies/cinemas-in-punalur",
+        "status": "ok",
+        "listed": 3,
+        "stored": 0,
+        "warned": 0
+      },
+      {
+        "hub": "sultan-bathery",
+        "url": "https://www.district.in/movies/cinemas-in-sultan-bathery",
+        "status": "ok",
+        "listed": 1,
+        "stored": 0,
+        "warned": 0
+      },
+      {
+        "hub": "thalassery",
+        "url": "https://www.district.in/movies/cinemas-in-thalassery",
+        "status": "ok",
+        "listed": 7,
+        "stored": 0,
+        "warned": 0
+      },
+      {
+        "hub": "thiruvalla",
+        "url": "https://www.district.in/movies/cinemas-in-thiruvalla",
+        "status": "ok",
+        "listed": 5,
+        "stored": 0,
+        "warned": 0
+      },
+      {
+        "hub": "thiruvananthapuram",
+        "url": "https://www.district.in/movies/cinemas-in-thiruvananthapuram",
+        "status": "ok",
+        "listed": 4,
+        "stored": 3,
+        "warned": 0
+      },
+      {
+        "hub": "thrissur",
+        "url": "https://www.district.in/movies/cinemas-in-thrissur",
+        "status": "ok",
+        "listed": 19,
+        "stored": 0,
+        "warned": 0
+      },
+      {
+        "hub": "tirur",
+        "url": "https://www.district.in/movies/cinemas-in-tirur",
+        "status": "ok",
+        "listed": 20,
+        "stored": 0,
+        "warned": 0
+      },
+      {
+        "hub": "trivandrum",
+        "url": "https://www.district.in/movies/cinemas-in-trivandrum",
+        "status": "ok",
+        "listed": 4,
+        "stored": 0,
+        "warned": 0
+      },
+      {
+        "hub": "vadakara",
+        "url": "https://www.district.in/movies/cinemas-in-vadakara",
+        "status": "ok",
+        "listed": 5,
+        "stored": 0,
+        "warned": 0
+      },
+      {
+        "hub": "vadakkencherry",
+        "url": "https://www.district.in/movies/cinemas-in-vadakkencherry",
+        "status": "ok",
+        "listed": 6,
+        "stored": 0,
+        "warned": 0
+      },
+      {
+        "hub": "valanchery",
+        "url": "https://www.district.in/movies/cinemas-in-valanchery",
+        "status": "ok",
+        "listed": 30,
+        "stored": 0,
+        "warned": 0
+      },
+      {
+        "hub": "varkala",
+        "url": "https://www.district.in/movies/cinemas-in-varkala",
+        "status": "ok",
+        "listed": 3,
+        "stored": 0,
+        "warned": 0
+      },
+      {
+        "hub": "wayanad",
+        "url": "https://www.district.in/movies/cinemas-in-wayanad",
+        "status": "ok",
+        "listed": 3,
+        "stored": 0,
+        "warned": 0
+      }
+    ]
+  },
+  "districts": [
+    {
+      "district": "Thiruvananthapuram",
+      "slug": "thiruvananthapuram",
+      "theatres": 5,
+      "films": 17,
+      "activeShows": 44,
+      "staleShows": 105
+    },
+    {
+      "district": "Kollam",
+      "slug": "kollam",
+      "theatres": 3,
+      "films": 4,
+      "activeShows": 7,
+      "staleShows": 10
+    },
+    {
+      "district": "Pathanamthitta",
+      "slug": "pathanamthitta",
+      "theatres": 1,
+      "films": 3,
+      "activeShows": 4,
+      "staleShows": 0
+    },
+    {
+      "district": "Alappuzha",
+      "slug": "alappuzha",
+      "theatres": 3,
+      "films": 5,
+      "activeShows": 12,
+      "staleShows": 25
+    },
+    {
+      "district": "Kottayam",
+      "slug": "kottayam",
+      "theatres": 0,
+      "films": 0,
+      "activeShows": 0,
+      "staleShows": 0
+    },
+    {
+      "district": "Idukki",
+      "slug": "idukki",
+      "theatres": 1,
+      "films": 1,
+      "activeShows": 1,
+      "staleShows": 0
+    },
+    {
+      "district": "Ernakulam",
+      "slug": "ernakulam",
+      "theatres": 14,
+      "films": 20,
+      "activeShows": 99,
+      "staleShows": 202
+    },
+    {
+      "district": "Thrissur",
+      "slug": "thrissur",
+      "theatres": 19,
+      "films": 9,
+      "activeShows": 65,
+      "staleShows": 157
+    },
+    {
+      "district": "Palakkad",
+      "slug": "palakkad",
+      "theatres": 20,
+      "films": 9,
+      "activeShows": 40,
+      "staleShows": 4
+    },
+    {
+      "district": "Malappuram",
+      "slug": "malappuram",
+      "theatres": 20,
+      "films": 10,
+      "activeShows": 59,
+      "staleShows": 153
+    },
+    {
+      "district": "Kozhikode",
+      "slug": "kozhikode",
+      "theatres": 15,
+      "films": 11,
+      "activeShows": 58,
+      "staleShows": 115
+    },
+    {
+      "district": "Wayanad",
+      "slug": "wayanad",
+      "theatres": 3,
+      "films": 3,
+      "activeShows": 3,
+      "staleShows": 0
+    },
+    {
+      "district": "Kannur",
+      "slug": "kannur",
+      "theatres": 4,
+      "films": 5,
+      "activeShows": 18,
+      "staleShows": 43
+    },
+    {
+      "district": "Kasaragod",
+      "slug": "kasaragod",
+      "theatres": 3,
+      "films": 4,
+      "activeShows": 6,
+      "staleShows": 0
+    }
+  ],
+  "unassignedSummary": {
+    "theatres": 0,
+    "films": 0,
+    "activeShows": 0,
+    "staleShows": 0,
+    "items": []
+  },
+  "shows": {
+    "totalInDb": 1230,
+    "active": 416,
+    "stale": 814,
+    "newThisRun": 1,
+    "changedThisRun": 135,
+    "unchangedThisRun": 284,
+    "markedStaleThisRun": 12
+  },
+  "problems": {
+    "warnings": [
+      "cheruvathur: no public sitemap page found for cinema 1102330 (Magic Frames Cinemas, Parappa)",
+      "erattupetta: no public sitemap page found for cinema 1102227 (Magic Frames Cinemas, Karukachal)",
+      "kakkattil: no public sitemap page found for cinema 1094680 (New BM Cinemas, Thottilpalam)",
+      "Skipped non-Kerala venue listed near hub kollengode: Abirami Vishal Cinemas 4K Laser, Vettaikaran Pudur - Pollachi (25, Alukkusamiyar KovilStreet, Anaimalai, Vettaikaranpudur, Coimbatore, Tamil Nadu 642129, India)",
+      "kondotty: no public sitemap page found for cinema 1102228 (Jaya Kerala Theatre, Parappanangadi)",
+      "kondotty: no public sitemap page found for cinema 1059680 (Magic Frames Prayag Cinemas 4K Laser Dolby Atmos, Parappanangadi)",
+      "Skipped non-Kerala venue listed near hub kozhinjampara: Sri Sakthi Cinemas, Pollachi (24, Municipal Office Road, Pollachi, Coimbatore, Tamil Nadu 642001, India)",
+      "Skipped non-Kerala venue listed near hub kozhinjampara: Dorais Movie Land A/C 3D Barco 4K Rgb Laser Dolby Atmos, Mahalingapuram, Pollachi (Building No. 54, Ward No. 5, National Highway 209, Coimbatore - Pollachi Main Road, Mahalingapuram, Pollachi, Tamil Nadu 642002, India)",
+      "Skipped non-Kerala venue listed near hub kozhinjampara: Murukalaya Vishal Cinemas 4K Dolby Atmos, Pollachi (19/1, Market Road, Theppakulam St, Vinayagar Kovil, Pollachi, Tamil Nadu 642001, India)",
+      "Skipped non-Kerala venue listed near hub kozhinjampara: Thangam Cinemas A/C 4K 3D Dolby Atmos, Pollachi (78, Suleeswaranpatti, Pollachi, Tamil Nadu 642001, India)",
+      "Skipped non-Kerala venue listed near hub kozhinjampara: APA Cinemas 4K Dolby Atmos 64 Channel A/C, Kinathukadavu, Coimbatore (No. 21, Pollachi Main Road, Kinathukadavu, Coimbatore, Tamil Nadu 642109, India)",
+      "manjeri: no public sitemap page found for cinema 1101523 (Galaxy Cinemas 4K Atmos Triple Beam 3D, Pookkottumpadam)",
+      "mattanur: no public sitemap page found for cinema 1088548 (Magic Frames Kalpana Cinemas 4K Laser Atmos, Iritty)",
+      "Skipped non-Kerala venue listed near hub sitemap-cinema-detail: Bharath Theatre A/C Dolby Atmos, Kollam Theni HighWay, Chinnamanur (Kollam -Theni HighWay, Chinnamanur,TamilNadu 625515, India)"
+    ],
+    "structuredWarnings": [
+      {
+        "type": "missing_cinema_page",
+        "cinemaId": "1102330",
+        "cinemaName": "Magic Frames Cinemas, Parappa",
+        "hubSlug": "cheruvathur",
+        "hubUrl": "https://www.district.in/movies/cinemas-in-cheruvathur",
+        "message": "cheruvathur: no public sitemap page found for cinema 1102330 (Magic Frames Cinemas, Parappa)"
+      },
+      {
+        "type": "missing_cinema_page",
+        "cinemaId": "1102227",
+        "cinemaName": "Magic Frames Cinemas, Karukachal",
+        "hubSlug": "erattupetta",
+        "hubUrl": "https://www.district.in/movies/cinemas-in-erattupetta",
+        "message": "erattupetta: no public sitemap page found for cinema 1102227 (Magic Frames Cinemas, Karukachal)"
+      },
+      {
+        "type": "missing_cinema_page",
+        "cinemaId": "1094680",
+        "cinemaName": "New BM Cinemas, Thottilpalam",
+        "hubSlug": "kakkattil",
+        "hubUrl": "https://www.district.in/movies/cinemas-in-kakkattil",
+        "message": "kakkattil: no public sitemap page found for cinema 1094680 (New BM Cinemas, Thottilpalam)"
+      },
+      {
+        "type": "non_kerala_cinema_skipped",
+        "cinemaId": "1102380",
+        "cinemaName": "Abirami Vishal Cinemas 4K Laser, Vettaikaran Pudur - Pollachi",
+        "address": "25, Alukkusamiyar KovilStreet, Anaimalai, Vettaikaranpudur, Coimbatore, Tamil Nadu 642129, India",
+        "state": "Tamil Nadu",
+        "hubSlug": "kollengode",
+        "url": "https://www.district.in/movies/abirami-vishal-cinemas-4k-laser-vettaikaran-pudur-pollachi-CD1102380",
+        "message": "Skipped non-Kerala venue listed near hub kollengode: Abirami Vishal Cinemas 4K Laser, Vettaikaran Pudur - Pollachi (25, Alukkusamiyar KovilStreet, Anaimalai, Vettaikaranpudur, Coimbatore, Tamil Nadu 642129, India)"
+      },
+      {
+        "type": "missing_cinema_page",
+        "cinemaId": "1102228",
+        "cinemaName": "Jaya Kerala Theatre, Parappanangadi",
+        "hubSlug": "kondotty",
+        "hubUrl": "https://www.district.in/movies/cinemas-in-kondotty",
+        "message": "kondotty: no public sitemap page found for cinema 1102228 (Jaya Kerala Theatre, Parappanangadi)"
+      },
+      {
+        "type": "missing_cinema_page",
+        "cinemaId": "1059680",
+        "cinemaName": "Magic Frames Prayag Cinemas 4K Laser Dolby Atmos, Parappanangadi",
+        "hubSlug": "kondotty",
+        "hubUrl": "https://www.district.in/movies/cinemas-in-kondotty",
+        "message": "kondotty: no public sitemap page found for cinema 1059680 (Magic Frames Prayag Cinemas 4K Laser Dolby Atmos, Parappanangadi)"
+      },
+      {
+        "type": "non_kerala_cinema_skipped",
+        "cinemaId": "1102137",
+        "cinemaName": "Sri Sakthi Cinemas, Pollachi",
+        "address": "24, Municipal Office Road, Pollachi, Coimbatore, Tamil Nadu 642001, India",
+        "state": "Tamil Nadu",
+        "hubSlug": "kozhinjampara",
+        "url": "https://www.district.in/movies/sri-sakthi-cinemas-pollachi-CD1102137",
+        "message": "Skipped non-Kerala venue listed near hub kozhinjampara: Sri Sakthi Cinemas, Pollachi (24, Municipal Office Road, Pollachi, Coimbatore, Tamil Nadu 642001, India)"
+      },
+      {
+        "type": "non_kerala_cinema_skipped",
+        "cinemaId": "4733",
+        "cinemaName": "Dorais Movie Land A/C 3D Barco 4K Rgb Laser Dolby Atmos, Mahalingapuram, Pollachi",
+        "address": "Building No. 54, Ward No. 5, National Highway 209, Coimbatore - Pollachi Main Road, Mahalingapuram, Pollachi, Tamil Nadu 642002, India",
+        "state": "Tamil Nadu",
+        "hubSlug": "kozhinjampara",
+        "url": "https://www.district.in/movies/dorais-movie-land-a-c-3d-barco-4k-rgb-laser-dolby-atmos-mahalingapuram-pollachi-CD4733",
+        "message": "Skipped non-Kerala venue listed near hub kozhinjampara: Dorais Movie Land A/C 3D Barco 4K Rgb Laser Dolby Atmos, Mahalingapuram, Pollachi (Building No. 54, Ward No. 5, National Highway 209, Coimbatore - Pollachi Main Road, Mahalingapuram, Pollachi, Tamil Nadu 642002, India)"
+      },
+      {
+        "type": "non_kerala_cinema_skipped",
+        "cinemaId": "1102383",
+        "cinemaName": "Murukalaya Vishal Cinemas 4K Dolby Atmos, Pollachi",
+        "address": "19/1, Market Road, Theppakulam St, Vinayagar Kovil, Pollachi, Tamil Nadu 642001, India",
+        "state": "Tamil Nadu",
+        "hubSlug": "kozhinjampara",
+        "url": "https://www.district.in/movies/murukalaya-vishal-cinemas-4k-dolby-atmos-pollachi-CD1102383",
+        "message": "Skipped non-Kerala venue listed near hub kozhinjampara: Murukalaya Vishal Cinemas 4K Dolby Atmos, Pollachi (19/1, Market Road, Theppakulam St, Vinayagar Kovil, Pollachi, Tamil Nadu 642001, India)"
+      },
+      {
+        "type": "non_kerala_cinema_skipped",
+        "cinemaId": "1037509",
+        "cinemaName": "Thangam Cinemas A/C 4K 3D Dolby Atmos, Pollachi",
+        "address": "78, Suleeswaranpatti, Pollachi, Tamil Nadu 642001, India",
+        "state": "Tamil Nadu",
+        "hubSlug": "kozhinjampara",
+        "url": "https://www.district.in/movies/thangam-cinemas-a-c-4k-3d-dolby-atmos-pollachi-CD1037509",
+        "message": "Skipped non-Kerala venue listed near hub kozhinjampara: Thangam Cinemas A/C 4K 3D Dolby Atmos, Pollachi (78, Suleeswaranpatti, Pollachi, Tamil Nadu 642001, India)"
+      },
+      {
+        "type": "non_kerala_cinema_skipped",
+        "cinemaId": "7534",
+        "cinemaName": "APA Cinemas 4K Dolby Atmos 64 Channel A/C, Kinathukadavu, Coimbatore",
+        "address": "No. 21, Pollachi Main Road, Kinathukadavu, Coimbatore, Tamil Nadu 642109, India",
+        "state": "Tamil Nadu",
+        "hubSlug": "kozhinjampara",
+        "url": "https://www.district.in/movies/apa-cinemas-4k-dolby-atmos-64-channel-a-c-kinathukadavu-coimbatore-CD7534",
+        "message": "Skipped non-Kerala venue listed near hub kozhinjampara: APA Cinemas 4K Dolby Atmos 64 Channel A/C, Kinathukadavu, Coimbatore (No. 21, Pollachi Main Road, Kinathukadavu, Coimbatore, Tamil Nadu 642109, India)"
+      },
+      {
+        "type": "missing_cinema_page",
+        "cinemaId": "1101523",
+        "cinemaName": "Galaxy Cinemas 4K Atmos Triple Beam 3D, Pookkottumpadam",
+        "hubSlug": "manjeri",
+        "hubUrl": "https://www.district.in/movies/cinemas-in-manjeri",
+        "message": "manjeri: no public sitemap page found for cinema 1101523 (Galaxy Cinemas 4K Atmos Triple Beam 3D, Pookkottumpadam)"
+      },
+      {
+        "type": "missing_cinema_page",
+        "cinemaId": "1088548",
+        "cinemaName": "Magic Frames Kalpana Cinemas 4K Laser Atmos, Iritty",
+        "hubSlug": "mattanur",
+        "hubUrl": "https://www.district.in/movies/cinemas-in-mattanur",
+        "message": "mattanur: no public sitemap page found for cinema 1088548 (Magic Frames Kalpana Cinemas 4K Laser Atmos, Iritty)"
+      },
+      {
+        "type": "non_kerala_cinema_skipped",
+        "cinemaId": "6044",
+        "cinemaName": "Bharath Theatre A/C Dolby Atmos, Kollam Theni HighWay, Chinnamanur",
+        "address": "Kollam -Theni HighWay, Chinnamanur,TamilNadu 625515, India",
+        "state": "Tamil Nadu",
+        "hubSlug": "sitemap-cinema-detail",
+        "url": "https://www.district.in/movies/bharath-theatre-a-c-dolby-atmos-kollam-theni-highway-chinnamanur-CD6044",
+        "message": "Skipped non-Kerala venue listed near hub sitemap-cinema-detail: Bharath Theatre A/C Dolby Atmos, Kollam Theni HighWay, Chinnamanur (Kollam -Theni HighWay, Chinnamanur,TamilNadu 625515, India)"
+      }
+    ],
+    "errors": [],
+    "unmappedFormats": [],
+    "unassignedDistricts": [],
+    "retries": 0,
+    "blocks": 0
+  },
+  "timing": {
+    "start": "2026-12-06T12:24:13.736Z",
+    "end": "2026-12-06T12:29:21.335Z",
+    "durationMs": 307599,
+    "requestsMade": 197,
+    "cacheHits": 0,
+    "conditional304s": 7
+  },
+  "publishGates": {
+    "passed": true,
+    "gates": [
+      {
+        "key": "all_hubs_attempted",
+        "passed": true,
+        "detail": "discovered=69, attempted=69, failedListed=0"
+      },
+      {
+        "key": "cinemas_stored_or_warned",
+        "passed": true,
+        "detail": "listedUnique=124, stored=110, warned=7, nonKeralaSkipped=7"
+      },
+      {
+        "key": "source_urls_present",
+        "passed": true,
+        "detail": "theatresWithoutSourceUrl=0, activeShowsWithoutBookingUrl=0"
+      },
+      {
+        "key": "shows_have_required_fields",
+        "passed": true,
+        "detail": "incompleteShows=0"
+      },
+      {
+        "key": "robots_txt_respected",
+        "passed": true,
+        "detail": "preflightOk=true, robotsViolations=0"
+      },
+      {
+        "key": "show_count_drop_guard",
+        "passed": true,
+        "detail": "activeShows=416, previousShows=427, changePct=-2.6%"
+      },
+      {
+        "key": "unmapped_and_unassigned_listed",
+        "passed": true,
+        "detail": "unmappedFormats=0, unassignedDistricts=0"
+      }
+    ],
+    "activeShows": 416
+  }
+}
