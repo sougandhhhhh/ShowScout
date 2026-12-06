@@ -150,7 +150,7 @@ export function LocationModal({ open, currentCity, onSelectCity, onClose }) {
                           ? <span className="welcome-city-icon" dangerouslySetInnerHTML={{ __html: icon }} />
                           : <MapPin size={24} />}
                       </span>
-                      <span className="welcome-city-text"><b>{district.name}</b></span>
+                      <span className="welcome-city-text"><b className={district.name === 'Thiruvananthapuram' ? 'district-name-long' : undefined}>{district.name}</b></span>
                       {selected && <Check size={14} className="location-chip-check" />}
                     </button>
                   );
