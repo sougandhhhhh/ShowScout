@@ -357,9 +357,6 @@ function SiteHeader({ path, navigate, city = 'Ernakulam', onOpenLocation, onOpen
             </button>
           )}
           <ThemeControl resolved={resolved} />
-          <button className="menu-button" onClick={() => setMobileMenu(!mobileMenu)} aria-label="Toggle navigation menu" aria-expanded={mobileMenu}>
-            {mobileMenu ? <X size={20} /> : <Menu size={20} />}
-          </button>
         </div>
       </header>
       <nav className="mobile-bottom-nav" aria-label="Mobile navigation">

@@ -1,6 +1,6 @@
 export const DISTRICT_GROUPS = [
   {
-    region: 'North Kerala',
+    region: 'Northern Kerala',
     districts: [
       { name: 'Kasaragod', slug: 'kasaragod', lat: 12.4996, lng: 74.9869 },
       { name: 'Kannur', slug: 'kannur', lat: 11.8745, lng: 75.3704 },
