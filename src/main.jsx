@@ -41,7 +41,7 @@ function SiteFooter({ navigate }) {
     <footer>
       <div>
         <Logo compact />
-        <p style={{ margin: '6px 0 0', fontSize: 13 }}>Find shows. Compare theatres. Decide better.</p>
+        <p style={{ margin: 0, fontSize: 13 }}>Find shows. Compare theatres. Decide better.</p>
       </div>
       <nav aria-label="Footer">
         {links.map(([url, label]) => (
