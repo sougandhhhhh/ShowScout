@@ -1311,10 +1311,23 @@ footer {
   flex: 1;
   min-width: 0;
   border: 0;
-  outline: 0;
+  outline: none;
+  box-shadow: none;
+  caret-color: var(--text);
   background: transparent;
   color: var(--text);
   font-size: 16px;
+}
+
+.location-search-input input:focus,
+.location-search-input input:focus-visible,
+.stitch-search input:focus,
+.stitch-search input:focus-visible,
+.theatre-dir-search input:focus,
+.theatre-dir-search input:focus-visible {
+  outline: none;
+  box-shadow: none;
+  caret-color: var(--text);
 }
 
 .geo-detect-btn {
@@ -1346,8 +1359,30 @@ footer {
 
 .location-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 10px;
+}
+
+.location-emblem-card {
+  width: 100%;
+  flex: none;
+}
+
+.location-emblem-card.is-selected {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--text-on-accent);
+}
+
+.location-emblem-card.is-selected .welcome-city-text b,
+.location-emblem-card.is-selected .location-chip-check {
+  color: var(--text-on-accent);
+}
+
+.location-emblem-card.is-selected .welcome-city-emblem {
+  background: rgba(16, 27, 28, 0.14);
+  border-color: rgba(16, 27, 28, 0.25);
+  color: var(--text-on-accent);
 }
 
 .location-chip {
@@ -2050,8 +2085,16 @@ footer nav a:hover {
   background: transparent;
   border: 0;
   outline: none;
+  box-shadow: none;
+  caret-color: var(--text);
   color: var(--text);
   font-size: 13px;
+}
+.welcome-city-search input:focus,
+.welcome-city-search input:focus-visible {
+  outline: none;
+  box-shadow: none;
+  caret-color: var(--text);
 }
 .welcome-city-grid {
   display: flex;

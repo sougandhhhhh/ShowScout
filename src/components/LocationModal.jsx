@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, LocateFixed, MapPin, Search, X } from 'lucide-react';
 import { DISTRICT_GROUPS, DISTRICT_SEARCH_HINTS, nearestDistrict } from '../regions.js';
+import { DISTRICT_ICONS } from '../districtIcons.js';
 
 export function LocationModal({ open, currentCity, onSelectCity, onClose }) {
   const [query, setQuery] = useState('');
@@ -131,19 +132,25 @@ export function LocationModal({ open, currentCity, onSelectCity, onClose }) {
               <div className="location-grid">
                 {group.districts.map((district) => {
                   const selected = district.name === currentCity;
+                  const icon = DISTRICT_ICONS[district.name];
                   return (
                     <button
                       type="button"
                       key={district.name}
-                      className={`location-chip ${selected ? 'is-selected' : ''}`}
+                      className={`welcome-city-card location-emblem-card ${selected ? 'is-selected is-chosen' : ''}`}
+                      style={{ '--city-accent': selected ? 'var(--accent)' : 'var(--brand)' }}
                       aria-pressed={selected}
                       onClick={() => {
                         onSelectCity(district.name);
                         onClose();
                       }}
                     >
-                      <MapPin size={14} />
-                      <span>{district.name}</span>
+                      <span className="welcome-city-emblem" aria-hidden="true">
+                        {icon
+                          ? <span className="welcome-city-icon" dangerouslySetInnerHTML={{ __html: icon }} />
+                          : <MapPin size={24} />}
+                      </span>
+                      <span className="welcome-city-text"><b>{district.name}</b></span>
                       {selected && <Check size={14} className="location-chip-check" />}
                     </button>
                   );
