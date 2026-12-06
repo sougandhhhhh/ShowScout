@@ -33,21 +33,15 @@ function localLink(navigate, url) {
 
 function SiteFooter({ navigate }) {
   const links = [
-    ['/', 'Home'],
-    ['/movies', 'Movies'],
-    ['/theatres', 'Theatres'],
-    ['/showtimes', 'Showtimes'],
-    ['/formats', 'Formats'],
     ['/about', 'About'],
-    ['/data-transparency', 'Data sources'],
-    ['/privacy', 'Privacy'],
     ['/terms', 'Terms'],
+    ['/privacy', 'Privacy'],
   ];
   return (
     <footer>
       <div>
         <Logo compact />
-        <p style={{ margin: '6px 0 0', fontSize: 13 }}>Compare Kerala cinema showtimes, formats and venues with honest source labels.</p>
+        <p style={{ margin: '6px 0 0', fontSize: 13 }}>Find shows. Compare theatres. Decide better.</p>
       </div>
       <nav aria-label="Footer">
         {links.map(([url, label]) => (
@@ -338,8 +332,6 @@ function SiteHeader({ path, navigate, city = 'Ernakulam', onOpenLocation, onOpen
     ['/theatres', 'Theatres'],
     ['/showtimes', 'Showtimes'],
     ['/formats', 'Formats'],
-    ['/about', 'About'],
-    ['/data-transparency', 'Data sources'],
   ];
   return (
     <>
