@@ -138,7 +138,7 @@ export function LocationModal({ open, currentCity, onSelectCity, onClose }) {
                       type="button"
                       key={district.name}
                       className={`welcome-city-card location-emblem-card ${selected ? 'is-selected is-chosen' : ''}`}
-                      style={{ '--city-accent': selected ? 'var(--accent)' : 'var(--brand)' }}
+                      style={{ '--city-accent': 'var(--accent)' }}
                       aria-pressed={selected}
                       onClick={() => {
                         onSelectCity(district.name);

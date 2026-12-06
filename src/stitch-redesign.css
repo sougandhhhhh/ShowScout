@@ -1349,23 +1349,73 @@ footer {
   gap: 18px;
 }
 
+.location-modal {
+  width: min(860px, 100%);
+}
+
+.location-groups {
+  display: grid;
+  gap: 24px;
+}
+
 .location-group h3 {
-  margin: 0 0 10px;
-  font-size: 13px;
+  margin: 0 0 12px;
+  font-size: 12px;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   color: var(--accent-text);
+  text-align: center;
 }
 
 .location-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
-  gap: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
 }
 
 .location-emblem-card {
-  width: 100%;
-  flex: none;
+  flex: 0 1 146px;
+  min-width: 130px;
+  min-height: 126px;
+  padding: 18px 12px 14px;
+  gap: 10px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.location-emblem-card .welcome-city-emblem {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.location-emblem-card .welcome-city-emblem svg {
+  width: 34px;
+  height: 34px;
+}
+
+.location-emblem-card:hover .welcome-city-emblem {
+  border-color: var(--accent);
+  color: var(--accent-text);
+  transform: scale(1.04);
+}
+
+.location-emblem-card .welcome-city-text b {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.location-emblem-card .location-chip-check {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  margin-left: 0;
 }
 
 .location-emblem-card.is-selected {
@@ -1380,9 +1430,21 @@ footer {
 }
 
 .location-emblem-card.is-selected .welcome-city-emblem {
-  background: rgba(16, 27, 28, 0.14);
-  border-color: rgba(16, 27, 28, 0.25);
+  background: rgba(16, 27, 28, 0.12);
+  border-color: rgba(16, 27, 28, 0.24);
   color: var(--text-on-accent);
+}
+
+@media (max-width: 600px) {
+  .location-grid {
+    gap: 10px;
+  }
+  .location-emblem-card {
+    flex: 0 1 calc((100% - 10px) / 2);
+    min-width: 0;
+    min-height: 112px;
+    padding: 14px 10px 12px;
+  }
 }
 
 .location-chip {
