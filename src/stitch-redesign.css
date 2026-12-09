@@ -916,6 +916,39 @@ footer {
   align-items: center;
 }
 
+/* Movie filters: three buttons plus three selects, with room to breathe. */
+.stitch-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.stitch-filter-row select {
+  min-width: 158px;
+  padding-right: 32px;
+  text-overflow: ellipsis;
+}
+
+.stitch-filter-row button {
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .stitch-filter-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .stitch-filter-row select,
+  .stitch-filter-row button {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
 .filter-bar button,
 .filter-bar select,
 .stitch-filter-row button,
