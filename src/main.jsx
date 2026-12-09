@@ -2770,7 +2770,6 @@ function MoviesPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 'lig
   const [genreFilter, setGenreFilter] = useState('All');
   const districtFilter = resolveDistrictQuery(city) || resolveDistrictQuery(new URLSearchParams(window.location.search).get('city')) || 'All';
   const districtHeading = districtFilter === 'All' ? 'Kerala' : districtFilter;
-  const [districtMovieIds, setDistrictMovieIds] = useState(null);
   const [sortBy, setSortBy] = useState('featured');
 
   useEffect(() => {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   DISTRICT_GROUPS,
+  districtLabel,
   extractHourIST,
   nearestDistrict,
   resolveDistrictQuery,
@@ -27,6 +28,7 @@ describe('Kerala districts & Postel alias resolution', () => {
     expect(resolveDistrictQuery('Vadakara')).toBe('Kozhikode');
     expect(resolveDistrictQuery('Badagara')).toBe('Kozhikode');
     expect(resolveDistrictQuery('Kozhikode District')).toBe('Kozhikode');
+    expect(districtLabel('Kochi')).toBe('Ernakulam');
     expect(resolveDistrictQuery('trichur')).toBe('Thrissur');
     expect(resolveDistrictQuery('Palghat')).toBe('Palakkad');
     expect(resolveDistrictQuery('unknown-city')).toBeNull();

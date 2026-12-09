@@ -97,6 +97,10 @@ export function resolveDistrictQuery(value) {
   return partial ? partial.name : null;
 }
 
+export function districtLabel(value) {
+  return resolveDistrictQuery(value) ?? String(value ?? '');
+}
+
 export function nearestDistrict(lat, lng) {
   const latitude = Number(lat);
   const longitude = Number(lng);
