@@ -2963,8 +2963,8 @@ function MoviesPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 'lig
 
           <div className="stitch-section-heading"><div><h2>On screen in {districtHeading}</h2><p role="status" aria-live="polite">{visibleMovies.length} movies in {districtHeading}</p></div></div>
           <div className="stitch-movie-grid">
-            {loading && !visibleMovies.length ? (
-              Array.from({ length: 10 }, (_, idx) => <div className="stitch-movie-card movie-card-skeleton" key={`m-skel-${idx}`} aria-hidden="true" />)
+            {loading ? (
+              Array.from({ length: 10 }, (_, idx) => <MovieCardSkeleton key={`m-skel-${idx}`} />)
             ) : (
               visibleMovies.map((item) => {
                 const slug = item.slug ?? item.id;
@@ -3052,6 +3052,7 @@ function MovieDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme =
   const [toast, setToast] = useState('');
   const [status, setStatus] = useState('loading');
   const [showtimeError, setShowtimeError] = useState('');
+  const [showtimesLoading, setShowtimesLoading] = useState(true);
   const selectedDistrict = resolveDistrictQuery(city);
 
   function handlePosterMove(event) {
@@ -3081,6 +3082,7 @@ function MovieDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme =
     setShowtimeError('');
     setSelectedLanguage('All');
     setSelectedFormat('All');
+    setShowtimesLoading(true);
     async function loadMovie() {
       const [legacyResponse, movieCatalog] = await Promise.all([
         getMovieDetail(movieSlug).catch(() => null),
@@ -3101,6 +3103,7 @@ function MovieDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme =
       if (!active) return;
       if (!movieData) {
         setStatus('missing');
+        setShowtimesLoading(false);
         return;
       }
       setMovie(movieData);
@@ -3111,6 +3114,7 @@ function MovieDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme =
           if (!active) return;
           setShowtimeError('Live showtimes could not be loaded. Please try again shortly.');
           setStatus('ready');
+          setShowtimesLoading(false);
           return;
         }
         const matchedMovies = findKeralaMovieRecords(movieCatalog?.data ?? [], movieData);
@@ -3118,6 +3122,7 @@ function MovieDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme =
           if (!active) return;
           setShowtimeError('Live showtimes are not available for this title yet.');
           setStatus('ready');
+          setShowtimesLoading(false);
           return;
         }
 
@@ -3144,10 +3149,12 @@ function MovieDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme =
         setSelectedDate(mapped.dates[0] ?? 'all');
         setTheatres(mapped.theatres);
         setStatus('ready');
+        setShowtimesLoading(false);
       } catch {
         if (!active) return;
         setShowtimeError('Live showtimes could not be loaded. Please try again shortly.');
         setStatus('ready');
+        setShowtimesLoading(false);
       }
     }
 
@@ -3337,14 +3344,16 @@ function MovieDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme =
               <div>
                 <h2>Running in Kerala theatres</h2>
                 <p role="status" aria-live="polite">
-                  {showtimeError
+                  {showtimesLoading
+                    ? 'Loading showtimes…'
+                    : showtimeError
                     ? showtimeError
                     : visibleTheatres.length > 0
                     ? `${visibleTheatres.length} ${visibleTheatres.length === 1 ? 'theatre' : 'theatres'} with scheduled shows`
                     : 'No active theatre showtimes are listed for this title right now.'}
                 </p>
               </div>
-              {visibleTheatres.length > 0 && (
+              {!showtimesLoading && visibleTheatres.length > 0 && (
                 <div className="view-toggle" role="tablist" aria-label="Theatre view mode">
                   <button type="button" role="tab" aria-selected={viewMode === 'list'} className={viewMode === 'list' ? 'active' : ''} onClick={() => setViewMode('list')}>
                     <List size={14} /> List
@@ -3356,160 +3365,166 @@ function MovieDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme =
               )}
             </div>
 
-            {dates.length > 0 && (
-              <div className="movie-detail-filter-bar" role="group" aria-label="Filter by date">
-                {dates.length > 1 && (
-                  <button
-                    type="button"
-                    className={`movie-detail-filter-pill ${selectedDate === 'all' ? 'is-active' : ''}`}
-                    onClick={() => setSelectedDate('all')}
-                  >
-                    All dates
-                  </button>
+            {showtimesLoading ? (
+              <div className="stitch-theatre-grid" role="status" aria-label="Loading theatre showtimes">
+                {Array.from({ length: 6 }, (_, idx) => <VenueCardSkeleton key={idx} />)}
+              </div>
+            ) : (
+              <>
+                {dates.length > 0 && (
+                  <div className="movie-detail-filter-bar" role="group" aria-label="Filter by date">
+                    {dates.length > 1 && (
+                      <button
+                        type="button"
+                        className={`movie-detail-filter-pill ${selectedDate === 'all' ? 'is-active' : ''}`}
+                        onClick={() => setSelectedDate('all')}
+                      >
+                        All dates
+                      </button>
+                    )}
+                    {dates.map((date) => (
+                      <button
+                        key={date}
+                        type="button"
+                        className={`movie-detail-filter-pill ${selectedDate === date ? 'is-active' : ''}`}
+                        onClick={() => { setSelectedDate(date); setSelectedDistrict('All'); }}
+                      >
+                        {formatDateChipLabel(date)}
+                      </button>
+                    ))}
+                  </div>
                 )}
-                {dates.map((date) => (
-                  <button
-                    key={date}
-                    type="button"
-                    className={`movie-detail-filter-pill ${selectedDate === date ? 'is-active' : ''}`}
-                    onClick={() => { setSelectedDate(date); setSelectedDistrict('All'); }}
-                  >
-                    {formatDateChipLabel(date)}
-                  </button>
-                ))}
-              </div>
-            )}
 
-            {availableLanguages.length > 1 && (
-              <div className="movie-detail-filter-bar" role="group" aria-label="Filter by language">
-                <button
-                  type="button"
-                  className={`movie-detail-filter-pill ${selectedLanguage === 'All' ? 'is-active' : ''}`}
-                  onClick={() => setSelectedLanguage('All')}
-                >
-                  All languages ({availableLanguages.length})
-                </button>
-                {availableLanguages.map((lang) => (
-                  <button
-                    key={lang}
-                    type="button"
-                    className={`movie-detail-filter-pill ${selectedLanguage === lang ? 'is-active' : ''}`}
-                    onClick={() => setSelectedLanguage(lang)}
-                  >
-                    {lang}
-                  </button>
-                ))}
-              </div>
-            )}
+                {availableLanguages.length > 1 && (
+                  <div className="movie-detail-filter-bar" role="group" aria-label="Filter by language">
+                    <button
+                      type="button"
+                      className={`movie-detail-filter-pill ${selectedLanguage === 'All' ? 'is-active' : ''}`}
+                      onClick={() => setSelectedLanguage('All')}
+                    >
+                      All languages ({availableLanguages.length})
+                    </button>
+                    {availableLanguages.map((lang) => (
+                      <button
+                        key={lang}
+                        type="button"
+                        className={`movie-detail-filter-pill ${selectedLanguage === lang ? 'is-active' : ''}`}
+                        onClick={() => setSelectedLanguage(lang)}
+                      >
+                        {lang}
+                      </button>
+                    ))}
+                  </div>
+                )}
 
-            {availableFormats.length > 1 && (
-              <div className="movie-detail-filter-bar" role="group" aria-label="Filter by format">
-                <button
-                  type="button"
-                  className={`movie-detail-filter-pill ${selectedFormat === 'All' ? 'is-active' : ''}`}
-                  onClick={() => setSelectedFormat('All')}
-                >
-                  All formats ({availableFormats.length})
-                </button>
-                {availableFormats.map((fmt) => (
-                  <button
-                    key={fmt}
-                    type="button"
-                    className={`movie-detail-filter-pill ${selectedFormat === fmt ? 'is-active' : ''}`}
-                    onClick={() => setSelectedFormat(fmt)}
-                  >
-                    {fmt}
-                  </button>
-                ))}
-              </div>
-            )}
+                {availableFormats.length > 1 && (
+                  <div className="movie-detail-filter-bar" role="group" aria-label="Filter by format">
+                    <button
+                      type="button"
+                      className={`movie-detail-filter-pill ${selectedFormat === 'All' ? 'is-active' : ''}`}
+                      onClick={() => setSelectedFormat('All')}
+                    >
+                      All formats ({availableFormats.length})
+                    </button>
+                    {availableFormats.map((fmt) => (
+                      <button
+                        key={fmt}
+                        type="button"
+                        className={`movie-detail-filter-pill ${selectedFormat === fmt ? 'is-active' : ''}`}
+                        onClick={() => setSelectedFormat(fmt)}
+                      >
+                        {fmt}
+                      </button>
+                    ))}
+                  </div>
+                )}
 
-            {visibleTheatres.length > 0 && viewMode === 'map' && (
-              <MapView
-                theatres={visibleTheatres.map((theatre) => {
-                  const priced = (theatre.shows ?? []).map((s) => s.priceFromPaise).filter((p) => p != null && p > 0);
-                  const minPrice = priced.length ? Math.round(Math.min(...priced) / 100) : null;
-                  return {
-                    ...theatre,
-                    area: theatre.address,
-                    distance: theatre.district,
-                    price: minPrice,
-                    accent: PALETTE.cyan,
-                  };
-                })}
-                city={selectedDistrict ?? city}
-                theme={theme}
-                actionLabel="Open first show"
-                onSelect={(theatre) => {
-                  const firstShow = theatre.shows?.[0];
-                  if (!firstShow) return;
-                  setSelectedShow({
-                    theatre: { ...theatre, area: theatre.address },
-                    show: {
-                      ...firstShow,
-                      time: formatShowTime(firstShow.startsAt),
-                      price: firstShow.priceFromPaise != null ? Math.round(firstShow.priceFromPaise / 100) : null,
-                      availability: mapStatusToAvailability(firstShow.status),
-                    },
-                  });
-                }}
-              />
-            )}
+                {visibleTheatres.length > 0 && viewMode === 'map' && (
+                  <MapView
+                    theatres={visibleTheatres.map((theatre) => {
+                      const priced = (theatre.shows ?? []).map((s) => s.priceFromPaise).filter((p) => p != null && p > 0);
+                      const minPrice = priced.length ? Math.round(Math.min(...priced) / 100) : null;
+                      return {
+                        ...theatre,
+                        area: theatre.address,
+                        distance: theatre.district,
+                        price: minPrice,
+                        accent: PALETTE.cyan,
+                      };
+                    })}
+                    city={selectedDistrict ?? city}
+                    theme={theme}
+                    actionLabel="Open first show"
+                    onSelect={(theatre) => {
+                      const firstShow = theatre.shows?.[0];
+                      if (!firstShow) return;
+                      setSelectedShow({
+                        theatre: { ...theatre, area: theatre.address },
+                        show: {
+                          ...firstShow,
+                          time: formatShowTime(firstShow.startsAt),
+                          price: firstShow.priceFromPaise != null ? Math.round(firstShow.priceFromPaise / 100) : null,
+                          availability: mapStatusToAvailability(firstShow.status),
+                        },
+                      });
+                    }}
+                  />
+                )}
 
-            {visibleTheatres.length > 0 && viewMode === 'list' && (
-              <div className="movie-detail-theatre-list">
-                {visibleTheatres.map((theatre) => {
-                  const showsByDate = new Map();
-                  for (const show of theatre.shows ?? []) {
-                    const key = String(show.startsAt ?? '').slice(0, 10) || 'Upcoming';
-                    if (!showsByDate.has(key)) showsByDate.set(key, []);
-                    showsByDate.get(key).push(show);
-                  }
-                  const mapUrl = googleMapsUrl(theatre);
-                  return (
-                    <article key={theatre.id} className="movie-detail-theatre-card">
-                      <div className="movie-detail-theatre-head">
-                        <div>
-                          <div className="movie-detail-theatre-district">
-                            <MapPin size={14} />
-                            <span>{districtLabel(theatre.district)}</span>
+                {visibleTheatres.length > 0 && viewMode === 'list' && (
+                  <div className="movie-detail-theatre-list">
+                    {visibleTheatres.map((theatre) => {
+                      const showsByDate = new Map();
+                      for (const show of theatre.shows ?? []) {
+                        const key = String(show.startsAt ?? '').slice(0, 10) || 'Upcoming';
+                        if (!showsByDate.has(key)) showsByDate.set(key, []);
+                        showsByDate.get(key).push(show);
+                      }
+                      const mapUrl = googleMapsUrl(theatre);
+                      return (
+                        <article key={theatre.id} className="movie-detail-theatre-card">
+                          <div className="movie-detail-theatre-head">
+                            <div>
+                              <div className="movie-detail-theatre-district">
+                                <MapPin size={14} />
+                                <span>{districtLabel(theatre.district)}</span>
+                              </div>
+                              <h3>{theatre.name}</h3>
+                              {theatre.address && <p className="movie-detail-theatre-address">{theatre.address}</p>}
+                            </div>
+                            <div className="movie-detail-theatre-meta">
+                              {(theatre.formats ?? []).slice(0, 3).map((fmt) => (
+                                <span key={fmt} className="movie-detail-spec-chip">{fmt}</span>
+                              ))}
+                              {(theatre.soundSystems ?? []).slice(0, 2).map((snd) => (
+                                <span key={snd} className="movie-detail-spec-chip">{snd}</span>
+                              ))}
+                              <a className="movie-detail-map-link" href={mapUrl} target="_blank" rel="noopener noreferrer">
+                                Map <ArrowRight size={13} />
+                              </a>
+                            </div>
                           </div>
-                          <h3>{theatre.name}</h3>
-                          {theatre.address && <p className="movie-detail-theatre-address">{theatre.address}</p>}
-                        </div>
-                        <div className="movie-detail-theatre-meta">
-                          {(theatre.formats ?? []).slice(0, 3).map((fmt) => (
-                            <span key={fmt} className="movie-detail-spec-chip">{fmt}</span>
-                          ))}
-                          {(theatre.soundSystems ?? []).slice(0, 2).map((snd) => (
-                            <span key={snd} className="movie-detail-spec-chip">{snd}</span>
-                          ))}
-                          <a className="movie-detail-map-link" href={mapUrl} target="_blank" rel="noopener noreferrer">
-                            Map <ArrowRight size={13} />
-                          </a>
-                        </div>
-                      </div>
-                      <p className="movie-detail-data-note">
-                        Source: {formatSourceLabel(theatre.source)}
-                        {theatre.sourceHub ? ` (${theatre.sourceHub} hub)` : ''}
-                        {theatre.lastUpdatedAt ? ` · Updated ${minutesAgo(theatre.lastUpdatedAt)}` : ''}
-                      </p>
+                          <p className="movie-detail-data-note">
+                            Source: {formatSourceLabel(theatre.source)}
+                            {theatre.sourceHub ? ` (${theatre.sourceHub} hub)` : ''}
+                            {theatre.lastUpdatedAt ? ` · Updated ${minutesAgo(theatre.lastUpdatedAt)}` : ''}
+                          </p>
 
-                      <div className="movie-detail-date-groups">
-                        {[...showsByDate.entries()].map(([dateKey, shows]) => (
-                          <div key={dateKey} className="movie-detail-date-group">
-                            {selectedDate === 'all' && <div className="movie-detail-date-label">{formatDateChipLabel(dateKey)}</div>}
-                            <div className="ticket-stub-grid">
-                              {shows.map((show) => {
-                                const timeLabel = formatShowTime(show.startsAt);
-                                return (
-                                  <ShowtimeTile
-                                    key={show.id}
-                                    time={timeLabel}
-                                    format={show.formatRaw || show.format}
-                                    language={show.language}
-                                    priceFromPaise={show.priceFromPaise}
-                                    currency={show.currency}
+                          <div className="movie-detail-date-groups">
+                            {[...showsByDate.entries()].map(([dateKey, shows]) => (
+                              <div key={dateKey} className="movie-detail-date-group">
+                                {selectedDate === 'all' && <div className="movie-detail-date-label">{formatDateChipLabel(dateKey)}</div>}
+                                <div className="ticket-stub-grid">
+                                  {shows.map((show) => {
+                                    const timeLabel = formatShowTime(show.startsAt);
+                                    return (
+                                      <ShowtimeTile
+                                        key={show.id}
+                                        time={timeLabel}
+                                        format={show.formatRaw || show.format}
+                                        language={show.language}
+                                        priceFromPaise={show.priceFromPaise}
+                                        currency={show.currency}
                                     status={show.status}
                                     listingStatus={show.listingStatus}
                                     bookingUrl={show.bookingUrl ?? theatre.sourceUrl}
@@ -3534,7 +3549,9 @@ function MovieDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme =
                     </article>
                   );
                 })}
-              </div>
+                  </div>
+                )}
+              </>
             )}
           </section>
         )}
@@ -3655,7 +3672,11 @@ function TheatresPage({ navigate, theme = 'light', city = 'Ernakulam', onCityCha
               </button>
             </div>
           </div>
-          {status === 'loading' && <p className="directory-note">Finding cinemas in {selectedCity}…</p>}
+          {status === 'loading' && (
+            <div className="stitch-theatre-grid" role="status" aria-label="Loading theatres">
+              {Array.from({ length: 6 }, (_, idx) => <VenueCardSkeleton key={idx} />)}
+            </div>
+          )}
           {status === 'error' && <p className="directory-note">The directory is temporarily unavailable. Try again shortly.</p>}
           {status === 'ready' && !visibleTheatres.length && (
             <div className="empty-state">
