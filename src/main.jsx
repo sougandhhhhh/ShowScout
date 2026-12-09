@@ -3287,12 +3287,19 @@ function TheatresPage({ navigate, theme = 'light', city = 'Ernakulam', onCityCha
     if (paramCity) return paramCity;
     return city === 'Kochi' ? 'Ernakulam' : city;
   });
+  const previousCity = useRef(city);
   const [searchTerm, setSearchTerm] = useState('');
   const [viewMode, setViewMode] = useState('list');
   const [items, setItems] = useState([]);
   const [nearestTheatres, setNearestTheatres] = useState([]);
   const [meta, setMeta] = useState(null);
   const [status, setStatus] = useState('loading');
+
+  useEffect(() => {
+    if (previousCity.current === city) return;
+    previousCity.current = city;
+    setSelectedCity(city === 'Kochi' ? 'Ernakulam' : city);
+  }, [city]);
 
   useEffect(() => {
     let active = true;
