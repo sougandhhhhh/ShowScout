@@ -2956,7 +2956,6 @@ function MovieDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme =
   const [dates, setDates] = useState([]);
   const [theatres, setTheatres] = useState([]);
   const [selectedDate, setSelectedDate] = useState('all');
-  const [selectedDistrict, setSelectedDistrict] = useState('All');
   const [selectedLanguage, setSelectedLanguage] = useState('All');
   const [selectedFormat, setSelectedFormat] = useState('All');
   const [viewMode, setViewMode] = useState('list');
@@ -2986,7 +2985,6 @@ function MovieDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme =
     const preloaded = liveMovies.find((item) => item.slug === movieSlug || item.id === movieSlug) ?? null;
     if (preloaded) setMovie(preloaded);
     setStatus(preloaded ? 'ready' : 'loading');
-    setSelectedDistrict('All');
     setSelectedLanguage('All');
     setSelectedFormat('All');
     getMovieDetail(movieSlug)
@@ -3020,29 +3018,35 @@ function MovieDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme =
 
   useEffect(() => { updateSeoMetadata(`/movies/${movieSlug}`, movie); }, [movieSlug, movie]);
 
+  const selectedDistrict = resolveDistrictQuery(city);
+  const cityTheatres = useMemo(() => {
+    if (!selectedDistrict) return [];
+    return theatres.filter((theatre) => resolveDistrictQuery(theatre.district) === selectedDistrict);
+  }, [theatres, selectedDistrict]);
+
   const availableLanguages = useMemo(() => {
     const langs = new Set();
-    for (const theatre of theatres) {
+    for (const theatre of cityTheatres) {
       for (const show of theatre.shows ?? []) {
         if (show.language) langs.add(show.language);
       }
     }
     return [...langs].sort((a, b) => a.localeCompare(b));
-  }, [theatres]);
+  }, [cityTheatres]);
 
   const availableFormats = useMemo(() => {
     const fmts = new Set();
-    for (const theatre of theatres) {
+    for (const theatre of cityTheatres) {
       for (const show of theatre.shows ?? []) {
         const label = show.formatRaw || show.format;
         if (label) fmts.add(label);
       }
     }
     return [...fmts].sort((a, b) => a.localeCompare(b));
-  }, [theatres]);
+  }, [cityTheatres]);
 
   const dateFilteredTheatres = useMemo(() => {
-    return theatres
+    return cityTheatres
       .map((theatre) => {
         const shows = (theatre.shows ?? []).filter(
           (show) =>
@@ -3053,20 +3057,9 @@ function MovieDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme =
         return shows.length ? { ...theatre, shows } : null;
       })
       .filter(Boolean);
-  }, [theatres, selectedDate, selectedLanguage, selectedFormat]);
+  }, [cityTheatres, selectedDate, selectedLanguage, selectedFormat]);
 
-  const availableDistricts = useMemo(() => {
-    const counts = new Map();
-    for (const theatre of dateFilteredTheatres) {
-      if (theatre.district) counts.set(theatre.district, (counts.get(theatre.district) ?? 0) + 1);
-    }
-    return [...counts.entries()].sort((a, b) => a[0].localeCompare(b[0]));
-  }, [dateFilteredTheatres]);
-
-  const visibleTheatres = useMemo(() => {
-    if (selectedDistrict === 'All') return dateFilteredTheatres;
-    return dateFilteredTheatres.filter((theatre) => theatre.district === selectedDistrict);
-  }, [dateFilteredTheatres, selectedDistrict]);
+  const visibleTheatres = dateFilteredTheatres;
 
   if (!movie && status === 'missing') return <NotFoundPage navigate={navigate} />;
 
@@ -3287,28 +3280,6 @@ function MovieDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme =
               </div>
             )}
 
-            {availableDistricts.length > 1 && (
-              <div className="movie-detail-filter-bar is-districts" role="group" aria-label="Filter by district">
-                <button
-                  type="button"
-                  className={`movie-detail-filter-pill ${selectedDistrict === 'All' ? 'is-active' : ''}`}
-                  onClick={() => setSelectedDistrict('All')}
-                >
-                  All districts ({dateFilteredTheatres.length})
-                </button>
-                {availableDistricts.map(([district, count]) => (
-                  <button
-                    key={district}
-                    type="button"
-                    className={`movie-detail-filter-pill ${selectedDistrict === district ? 'is-active' : ''}`}
-                    onClick={() => setSelectedDistrict(district)}
-                  >
-                    {district} ({count})
-                  </button>
-                ))}
-              </div>
-            )}
-
             {visibleTheatres.length > 0 && viewMode === 'map' && (
               <MapView
                 theatres={visibleTheatres.map((theatre) => {
@@ -3322,7 +3293,7 @@ function MovieDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme =
                     accent: PALETTE.cyan,
                   };
                 })}
-                city={selectedDistrict !== 'All' ? selectedDistrict : 'Kerala'}
+                city={selectedDistrict ?? city}
                 theme={theme}
                 actionLabel="Open first show"
                 onSelect={(theatre) => {
