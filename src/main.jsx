@@ -865,7 +865,7 @@ function App() {
                 }}>
                   <label className="stitch-search">
                     <Search size={18} />
-                    <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search a movie, theatre or Kerala district..." aria-label="Search a movie, theatre or Kerala district" />
+                    <input id="hero-search-input" name="q" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search a movie, theatre or Kerala district..." aria-label="Search a movie, theatre or Kerala district" />
                     {query && <button type="button" className="clear-inline-btn" onClick={() => { setQuery(''); setSubmittedQuery(''); }} aria-label="Clear search"><X size={15} /></button>}
                   </label>
                   <button type="submit" className="search-submit-btn">
@@ -1749,7 +1749,7 @@ function SearchResultsPage({ navigate, theme, city, movies, theatres, onSelectCi
               <h1>Results {term.trim() ? <>for <em>&ldquo;{term.trim()}&rdquo;</em></> : 'across Kerala'}</h1>
               <label className="stitch-search" style={{ marginTop: 18 }}>
                 <Search size={18} />
-                <input value={term} onChange={(e) => setTerm(e.target.value)} placeholder="Filter movies, theatres, formats or districts..." aria-label="Filter search results" />
+                <input id="search-page-input" name="q" value={term} onChange={(e) => setTerm(e.target.value)} placeholder="Filter movies, theatres, formats or districts..." aria-label="Filter search results" />
                 {term && <button type="button" className="clear-inline-btn" onClick={() => setTerm('')} aria-label="Clear query"><X size={15} /></button>}
               </label>
               <p role="status" aria-live="polite" style={{ marginTop: 12 }}>
@@ -1993,6 +1993,8 @@ function ShowDrawer({ selected, activeMovie, onClose, onNotify }) {
         </div>
         <form className="drawer-alert-form" noValidate onSubmit={handleAlert}>
           <input
+            id="drawer-alert-email"
+            name="email"
             type="email"
             className={invalidShake ? 'is-invalid-shake' : ''}
             value={email}
@@ -2389,7 +2391,7 @@ function AlertsPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 'lig
           </div>
           <form className="stitch-panel portal-form alert-form" onSubmit={handleSubmit}>
             <h2>Register a show alert</h2>
-            <label>Email address<input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" /></label>
+            <label htmlFor="alerts-page-email">Email address<input id="alerts-page-email" name="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" /></label>
             <label>Showtime<select value={showId} onChange={(e) => setShowId(e.target.value)}>{theatres.flatMap((t) => t.shows.map((s) => <option key={s.id} value={s.id}>{t.name} · {s.time} (₹{s.price})</option>))}</select></label>
             <label>Alert type<select value={kind} onChange={(e) => setKind(e.target.value)}><option value="availability">Availability update</option><option value="price_drop">Price drop</option><option value="reminder">Show reminder</option></select></label>
             <button type="submit" className="primary-button">Subscribe to alert <ArrowRight size={15} /></button>
@@ -2463,9 +2465,9 @@ function PortalPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 'lig
             </div>
             {!token ? (
               <form onSubmit={handleAuth} className="portal-form">
-                <label>Operator email<input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="ops@theatre.in" /></label>
-                <label>Password<input type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Minimum 8 characters" /></label>
-                {mode === 'signup' && <label>Theatre ID<input value={theatreId} onChange={(e) => setTheatreId(e.target.value)} placeholder="thr-1" /></label>}
+                <label htmlFor="portal-email">Operator email<input id="portal-email" name="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="ops@theatre.in" /></label>
+                <label htmlFor="portal-password">Password<input id="portal-password" name="password" type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Minimum 8 characters" /></label>
+                {mode === 'signup' && <label htmlFor="portal-theatre-id">Theatre ID<input id="portal-theatre-id" name="theatreId" value={theatreId} onChange={(e) => setTheatreId(e.target.value)} placeholder="thr-1" /></label>}
                 <button type="submit" className="primary-button">{mode === 'signup' ? 'Create operator account' : 'Sign in to portal'} <ArrowRight size={15} /></button>
               </form>
             ) : (
@@ -2973,7 +2975,7 @@ function MoviesPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 'lig
             <p>Browse films now showing and coming soon in {districtHeading}. Choose a title to compare theatres, showtimes, and ticket prices.</p>
             <label className="stitch-search movies-search" style={{ marginTop: 20 }}>
               <Search size={18} />
-              <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search movies, languages, or genres..." aria-label="Search movies, languages, or genres" />
+              <input id="movies-dir-search" name="q" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search movies, languages, or genres..." aria-label="Search movies, languages, or genres" />
               {query && <button type="button" className="clear-inline-btn" aria-label="Clear movie search" onClick={() => setQuery('')}><X size={16} /></button>}
             </label>
           </div></div>
@@ -3711,7 +3713,7 @@ function TheatresPage({ navigate, theme = 'light', city = 'Ernakulam', onCityCha
             </label>
             <label className="theatre-dir-search stitch-search">
               <Search size={15} />
-              <input value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="Filter by theatre, format or sound..." aria-label="Filter theatres" />
+              <input id="theatres-dir-search" name="q" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="Filter by theatre, format or sound..." aria-label="Filter theatres" />
             </label>
             <span className="theatre-results-count" role="status" aria-live="polite">{visibleTheatres.length} screens in {selectedCity}</span>
             <div className="view-toggle" role="tablist" aria-label="Theatres view mode">

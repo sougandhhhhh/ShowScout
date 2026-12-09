@@ -136,6 +136,8 @@ export function WelcomeModal({ districts, onBrowse, onSelectCity }) {
               <label className="welcome-city-search">
                 <Search size={15} />
                 <input
+                  id="welcome-city-filter"
+                  name="districtFilter"
                   value={filter}
                   onChange={(e) => setFilter(e.target.value)}
                   placeholder="Search district..."

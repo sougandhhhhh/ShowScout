@@ -188,6 +188,8 @@ export function SearchOverlay({ open, onClose, navigate, movies = [], theatres =
         <form className="search-overlay-form" onSubmit={submitSearch}>
           <Search size={18} />
           <input
+            id="search-overlay-input"
+            name="q"
             ref={inputRef}
             value={query}
             onChange={(event) => { setQuery(event.target.value); setActiveIndex(-1); }}
