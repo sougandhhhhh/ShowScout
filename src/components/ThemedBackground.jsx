@@ -2,10 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useTheme } from '../theme.js';
 
 const TARGET_FPS_MS = 1000 / 30;
-const DARK_SPACING = 28;
-const LIGHT_SPACING = 20;
-const LIGHT_ANGLE_PRIMARY = (15 * Math.PI) / 180;
-const LIGHT_ANGLE_SECONDARY = (-25 * Math.PI) / 180;
+const GRID_SPACING = 28;
 
 export function isLowEndDevice(nav = typeof navigator !== 'undefined' ? navigator : undefined) {
   if (!nav) return false;
@@ -20,19 +17,21 @@ function readToken(name, fallback) {
   return value || fallback;
 }
 
-function drawDotGridWave(ctx, width, height, t, dotColor, accentColor) {
+function drawDotGridWave(ctx, width, height, t, scrollY, dotColor, accentColor) {
   ctx.clearRect(0, 0, width, height);
-  const cols = Math.ceil(width / DARK_SPACING) + 1;
-  const rows = Math.ceil(height / DARK_SPACING) + 1;
+  const cols = Math.ceil(width / GRID_SPACING) + 1;
+  const rows = Math.ceil(height / GRID_SPACING) + 1;
+  const offsetY = scrollY % GRID_SPACING;
 
-  for (let row = 0; row < rows; row += 1) {
-    const y = row * DARK_SPACING + DARK_SPACING * 0.5;
+  for (let row = -1; row < rows; row += 1) {
+    const y = row * GRID_SPACING + GRID_SPACING * 0.5 - offsetY;
+    const worldY = y + scrollY;
     for (let col = 0; col < cols; col += 1) {
-      const x = col * DARK_SPACING + DARK_SPACING * 0.5;
-      const w1 = Math.sin(x * 0.012 + y * 0.008 - t * 0.75);
-      const w2 = Math.cos(x * 0.007 - y * 0.014 + t * 0.55);
+      const x = col * GRID_SPACING + GRID_SPACING * 0.5;
+      const w1 = Math.sin(x * 0.012 + worldY * 0.008 - t * 0.75);
+      const w2 = Math.cos(x * 0.007 - worldY * 0.014 + t * 0.55);
       const energy = 0.5 + 0.5 * ((w1 + w2) * 0.5);
-      const radius = 0.9 + energy * 1.9;
+      const radius = 0.9 + energy * 1.85;
 
       ctx.globalAlpha = 0.25 + energy * 0.65;
       ctx.fillStyle = energy > 0.72 ? accentColor : dotColor;
@@ -42,44 +41,6 @@ function drawDotGridWave(ctx, width, height, t, dotColor, accentColor) {
     }
   }
   ctx.globalAlpha = 1;
-}
-
-function drawHalftoneField(ctx, width, height, t, color, angle, spacing, maxRadius, alphaScale) {
-  const cos = Math.cos(angle);
-  const sin = Math.sin(angle);
-  const cx = width * 0.5;
-  const cy = height * 0.5;
-  const diag = Math.hypot(width, height);
-  const half = Math.ceil(diag / 2 / spacing) + 1;
-
-  ctx.fillStyle = color;
-  for (let gy = -half; gy <= half; gy += 1) {
-    const ly = gy * spacing;
-    for (let gx = -half; gx <= half; gx += 1) {
-      const lx = gx * spacing;
-      const x = cx + lx * cos - ly * sin;
-      const y = cy + lx * sin + ly * cos;
-      if (x < -spacing || x > width + spacing || y < -spacing || y > height + spacing) continue;
-
-      const f1 = Math.sin(x * 0.0065 + t * 0.38);
-      const f2 = Math.cos(y * 0.0075 - t * 0.31);
-      const f3 = Math.sin((x + y) * 0.0045 + t * 0.24);
-      const lum = Math.max(0.08, Math.min(1, 0.45 + ((f1 + f2 + f3) / 3) * 0.48));
-      const radius = maxRadius * Math.sqrt(lum);
-
-      ctx.globalAlpha = alphaScale * (0.35 + lum * 0.65);
-      ctx.beginPath();
-      ctx.arc(x, y, radius, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-  ctx.globalAlpha = 1;
-}
-
-function drawHalftone(ctx, width, height, t, inkColor, accentColor) {
-  ctx.clearRect(0, 0, width, height);
-  drawHalftoneField(ctx, width, height, t, inkColor, LIGHT_ANGLE_PRIMARY, LIGHT_SPACING, 4.2, 0.72);
-  drawHalftoneField(ctx, width, height, t + 1.4, accentColor, LIGHT_ANGLE_SECONDARY, LIGHT_SPACING * 1.35, 2.5, 0.28);
 }
 
 export function ThemedBackground() {
@@ -109,18 +70,14 @@ export function ThemedBackground() {
     let height = 0;
 
     const colors = {
-      dot: readToken('--bg-dot', '#DCE5E2'),
-      ink: readToken('--bg-ink', '#183335'),
-      accent: readToken('--bg-accent-dot', '#B87352'),
+      dot: readToken('--bg-dot', resolved === 'dark' ? '#DCE5E2' : '#183335'),
+      accent: readToken('--bg-accent-dot', resolved === 'dark' ? '#B87352' : '#8F5338'),
     };
 
     const renderFrame = (timeMs) => {
       const t = reducedMotion ? 0 : timeMs * 0.001;
-      if (resolved === 'dark') {
-        drawDotGridWave(ctx, width, height, t, colors.dot, colors.accent);
-      } else {
-        drawHalftone(ctx, width, height, t, colors.ink, colors.accent);
-      }
+      const scrollY = typeof window !== 'undefined' ? window.scrollY || 0 : 0;
+      drawDotGridWave(ctx, width, height, t, scrollY, colors.dot, colors.accent);
     };
 
     const sizeCanvas = () => {
@@ -163,6 +120,10 @@ export function ThemedBackground() {
       resizeTimer = window.setTimeout(sizeCanvas, 150);
     };
 
+    const onScroll = () => {
+      if (reducedMotion) renderFrame(0);
+    };
+
     const onVisibility = () => {
       isHidden = document.hidden;
       if (isHidden) stopLoop();
@@ -190,6 +151,7 @@ export function ThemedBackground() {
     sizeCanvas();
     observer?.observe(canvas);
     window.addEventListener('resize', onResize);
+    window.addEventListener('scroll', onScroll, { passive: true });
     document.addEventListener('visibilitychange', onVisibility);
     motionQuery?.addEventListener?.('change', onMotionChange);
 
@@ -202,6 +164,7 @@ export function ThemedBackground() {
       window.clearTimeout(resizeTimer);
       observer?.disconnect();
       window.removeEventListener('resize', onResize);
+      window.removeEventListener('scroll', onScroll);
       document.removeEventListener('visibilitychange', onVisibility);
       motionQuery?.removeEventListener?.('change', onMotionChange);
     };
