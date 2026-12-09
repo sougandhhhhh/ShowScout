@@ -41,9 +41,38 @@ body {
   font-family: var(--font-body);
 }
 
+.app-shell {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+}
+
 .app {
   min-height: 100vh;
-  background: var(--hero-gradient), var(--bg);
+  background: var(--hero-gradient);
+}
+
+.themed-bg-canvas,
+.themed-bg-fallback {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  opacity: 0.22;
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.85) 35vh, rgba(0, 0, 0, 0) 70vh);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.85) 35vh, rgba(0, 0, 0, 0) 70vh);
+}
+
+.themed-bg-fallback {
+  background-image: radial-gradient(circle, var(--bg-ink) 1.25px, transparent 1.25px);
+  background-size: 20px 20px;
+}
+
+:root[data-theme=dark] .themed-bg-fallback {
+  background-image: radial-gradient(circle, var(--bg-dot) 1.35px, transparent 1.35px);
+  background-size: 28px 28px;
 }
 
 .topbar {

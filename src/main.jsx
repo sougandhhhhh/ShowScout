@@ -15,6 +15,7 @@ import { MoviePosterImage } from './components/MoviePosterImage.jsx';
 import { SearchOverlay } from './components/SearchOverlay.jsx';
 import { ShowtimeTile } from './components/ShowtimeTile.jsx';
 import { KeralaLiveDashboard } from './components/KeralaLiveDashboard.jsx';
+import { ThemedBackground } from './components/ThemedBackground.jsx';
 import { DISTRICT_GROUPS, TIME_OF_DAY_GROUPS, districtLabel, nearestDistrict, resolveDistrictQuery, timeOfDayBucket } from './regions.js';
 import { toggleTheme, useTheme } from './theme.js';
 import { createAlert, getAllKeralaTheatres, getBmsMonitorStatus, getBmsScraperLogs, getBmsScraperStatus, getCompare, getCityMovies, getCityMovieTheatres, getCoverage, getDistrictOverview, getFormats, getKeralaMovieDetail, getKeralaMovies, getKeralaTheatreDetail, getKeralaTheatres, getLocationTheatres, getMovieDetail, getMovies, getShow, getTheatres, getTheatresNearby, importBmsMonitorFeed, importOperatorCsv, operatorLogin, operatorSignup, runBmsScraper, submitClaim, syncBmsMonitor } from './api.ts';
@@ -877,21 +878,17 @@ function App() {
     </>
   );
 
-  if (path !== '/') {
-    const page = routePage(path);
-    return (
-      <>
-        {page ?? <NotFoundPage navigate={navigate} />}
-        {globalModals}
-      </>
-    );
-  }
-
   const cityDisplay = districtLabel(city);
+  const page = path !== '/' ? routePage(path) : null;
 
   return (
-    <div className="app stitch-page discover-screen">
-      <SiteHeader path={path} navigate={navigate} {...headerProps} />
+    <div className="app-shell">
+      <ThemedBackground />
+      {path !== '/' ? (
+        page ?? <NotFoundPage navigate={navigate} />
+      ) : (
+        <div className="app stitch-page discover-screen">
+          <SiteHeader path={path} navigate={navigate} {...headerProps} />
       <main className="stitch-main discover-main" style={{ paddingTop: 72 }}>
         <section className="stitch-shell">
           <div className="discover-hero-band">
@@ -1277,6 +1274,8 @@ function App() {
             notify(`Now exploring ${nextCity}`);
           }}
         />
+      )}
+        </div>
       )}
       {globalModals}
     </div>
