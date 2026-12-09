@@ -7,6 +7,7 @@ import type { Region } from '../../../packages/shared/src/index';
 import type { Env } from '../../../packages/db/types';
 import ingestRoute from './routes/ingest';
 import catalogRoute from './routes/catalog';
+import keralaRoute from './routes/kerala';
 import { createDemoTheatres, createDistrictTheatres, dailyRankedDemoMovies, demoMovies, demoRegion } from '../../../packages/providers/src/demo';
 import { fetchOsmCinemas, fetchTmdbCatalog } from '../../../packages/providers/src/index';
 import {
@@ -31,6 +32,7 @@ import { getBmsDistrictBrowse, getPythonScraperHealth, getPythonScraperLogs, run
 const app = new Hono<{ Bindings: Env }>().basePath('/api/v1');
 app.route('/ingest', ingestRoute);
 app.route('/catalog', catalogRoute);
+app.route('/kerala', keralaRoute);
 const configuredOrigins = (typeof process !== 'undefined' ? process.env.ALLOWED_ORIGINS : '')?.split(',').map((value: string) => value.trim()).filter(Boolean) ?? [];
 app.use('*', cors({
   origin: (origin) => {
@@ -569,4 +571,16 @@ app.get('/formats', (c) => c.json({
 }));
 app.get('/openapi.json', (c) => c.json({ openapi: '3.0.3', info: { title: 'ShowScout API', version: '0.1.0' }, paths: { '/api/v1/compare': { get: { summary: 'Compare nearby showtimes and prices' } }, '/api/v1/movies': { get: { summary: 'List movies' } }, '/api/v1/theatres': { get: { summary: 'List theatres' } }, '/api/v1/feeds/{theatreId}/shows': { post: { summary: 'Operator show feed' } }, '/api/v1/community/reports': { post: { summary: 'Moderated community report' } } } }));
 
-export default app;
+const rootApp = new Hono<{ Bindings: Env }>();
+rootApp.use('*', cors({
+  origin: (origin) => {
+    if (!origin) return '*';
+    if (configuredOrigins.length > 0) return configuredOrigins.includes(origin) ? origin : configuredOrigins[0];
+    return origin;
+  }
+}));
+rootApp.use('*', async (c, next) => { await next(); c.header('X-Content-Type-Options', 'nosniff'); c.header('Referrer-Policy', 'strict-origin-when-cross-origin'); c.header('Permissions-Policy', 'geolocation=(self), microphone=()'); });
+rootApp.route('/api/kerala', keralaRoute);
+rootApp.route('/', app);
+
+export default rootApp;

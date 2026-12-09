@@ -13,6 +13,7 @@ import { DISTRICT_ICONS } from './districtIcons.js';
 import { LocationModal } from './components/LocationModal.jsx';
 import { SearchOverlay } from './components/SearchOverlay.jsx';
 import { ShowtimeTile } from './components/ShowtimeTile.jsx';
+import { KeralaLiveDashboard } from './components/KeralaLiveDashboard.jsx';
 import { DISTRICT_GROUPS, TIME_OF_DAY_GROUPS, resolveDistrictQuery, timeOfDayBucket } from './regions.js';
 import { toggleTheme, useTheme } from './theme.js';
 import { createAlert, getBmsMonitorStatus, getBmsScraperLogs, getBmsScraperStatus, getCompare, getCityMovies, getCityMovieTheatres, getCoverage, getDistrictOverview, getFormats, getMovieDetail, getMovies, getShow, getTheatres, importBmsMonitorFeed, importOperatorCsv, operatorLogin, operatorSignup, runBmsScraper, submitClaim, syncBmsMonitor } from './api.ts';
@@ -363,6 +364,7 @@ function CityChangeLoading({ city }) {
 
 function SiteHeader({ path, navigate, city = 'Ernakulam', onOpenLocation, onOpenSearch, resolved, mobileMenu, setMobileMenu }) {
   const navItems = [
+    ['/kerala', 'Kerala Live'],
     ['/movies', 'Movies'],
     ['/theatres', 'Theatres'],
     ['/showtimes', 'Showtimes'],
@@ -636,6 +638,7 @@ function App() {
   };
 
   function routePage(currentPath) {
+    if (currentPath === '/kerala') return <div className={`app stitch-page ${resolved}`}><SiteHeader path="/kerala" navigate={navigate} {...headerProps} /><main className="stitch-main"><KeralaLiveDashboard navigate={navigate} /></main><SiteFooter navigate={navigate} /></div>;
     if (currentPath === '/map') return <MapPage navigate={navigate} theme={resolved} city={city} theatres={filtered} {...headerProps} onSelect={(theatre) => { setSelected({ theatre, show: theatre.shows[0] ?? { time: 'Directory only', price: null, source: theatre.source, availability: 'Plenty' } }); navigate('/'); }} />;
     if (currentPath === '/showtimes') return <ShowtimesPage navigate={navigate} theme={resolved} city={city} onSelectCity={selectCityDirect} movies={displayMovies} theatres={apiTheatres} crossPlatform={crossPlatform} activeMovie={activeMovie} setActiveMovie={setActiveMovie} dateOptions={dateOptions} dateIso={dateIso} setDateIso={setDateIso} format={format} setFormat={setFormat} sound={sound} setSound={setSound} timeOfDay={timeOfDay} setTimeOfDay={setTimeOfDay} sort={sort} setSort={setSort} dataState={dataState} liked={liked} onLike={toggleLike} onSelectShow={(theatre, show) => { recordJourney(activeMovie, theatre.name); setSelected({ theatre, show }); }} {...headerProps} />;
     if (currentPath === '/search') return <SearchResultsPage navigate={navigate} theme={resolved} movies={displayMovies} theatres={apiTheatres} onSelectCity={selectCityDirect} {...headerProps} />;
@@ -4029,6 +4032,8 @@ function CityMoviesPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 
             </div>
           </section>
         )}
+
+        <KeralaLiveDashboard initialDistrict={citySlug} embedded navigate={navigate} />
 
         {status === 'ready' && (!districtData || !districtData.hasListedTheatres) && (
           <section className="stitch-section">

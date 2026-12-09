@@ -17,6 +17,7 @@
     "seed": "tsx scripts/seed.ts",
     "locations:audit": "tsx scripts/audit-theatre-locations.ts",
     "snapshot:ratings": "tsx scripts/enrich-snapshot-ratings.ts --write",
+    "snapshot:kerala": "node scripts/export-kerala-snapshot.mjs",
     "test": "vitest run",
     "contrast": "tsx scripts/check-contrast.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit"

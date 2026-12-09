@@ -146,3 +146,44 @@ export const getOperatorMe = (token: string) =>
   request<{ data: { id: string; email: string; theatreId: string; claimStatus: string } }>('/operator/me', { headers: { authorization: `Bearer ${token}` } });
 export const importOperatorCsv = (token: string, csv: string) =>
   request<{ data: { accepted: number; rejected: number } }>('/portal/import', { method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: JSON.stringify({ csv }) });
+
+const keralaBaseUrl = baseUrl.endsWith('/api/v1')
+  ? `${baseUrl.slice(0, -'/api/v1'.length)}/api/kerala`
+  : `${baseUrl}/kerala`;
+
+async function keralaRequest<T>(path: string, init?: RequestInit): Promise<T> {
+  const signal = init?.signal ?? (typeof AbortSignal !== 'undefined' && 'timeout' in AbortSignal ? AbortSignal.timeout(15000) : undefined);
+  const response = await fetch(`${keralaBaseUrl}${path}`, { ...init, signal, headers: { accept: 'application/json', ...init?.headers } });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const message = (payload as { error?: { message?: string } })?.error?.message ?? `Kerala API request failed: ${response.status}`;
+    throw new Error(message);
+  }
+  return payload as T;
+}
+
+function toQueryString(params: Record<string, string | number | boolean | undefined>) {
+  const sp = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) {
+    if (v !== undefined && v !== '' && v !== 'all' && v !== 'All') {
+      sp.set(k, String(v));
+    }
+  }
+  const qs = sp.toString();
+  return qs ? `?${qs}` : '';
+}
+
+export const getKeralaHealth = () => keralaRequest<any>('/health');
+export const getKeralaDistricts = () => keralaRequest<{ data: any[]; meta: any }>('/districts');
+export const getKeralaDistrictDetail = (district: string, params: Record<string, string | number | boolean | undefined> = {}) =>
+  keralaRequest<{ data: any; pagination: any; facets: any; meta: any }>(`/districts/${encodeURIComponent(district)}${toQueryString(params)}`);
+export const getKeralaMovies = (params: Record<string, string | number | boolean | undefined> = {}) =>
+  keralaRequest<{ data: any[]; pagination: any; meta: any }>(`/movies${toQueryString(params)}`);
+export const getKeralaMovieDetail = (movieId: string | number, params: Record<string, string | number | boolean | undefined> = {}) =>
+  keralaRequest<{ data: any; pagination: any; facets: any; meta: any }>(`/movies/${encodeURIComponent(String(movieId))}${toQueryString(params)}`);
+export const getKeralaTheatres = (params: Record<string, string | number | boolean | undefined> = {}) =>
+  keralaRequest<{ data: any[]; pagination: any; meta: any }>(`/theatres${toQueryString(params)}`);
+export const getKeralaTheatreDetail = (theatreId: string | number, params: Record<string, string | number | boolean | undefined> = {}) =>
+  keralaRequest<{ data: any; pagination: any; facets: any; meta: any }>(`/theatres/${encodeURIComponent(String(theatreId))}${toQueryString(params)}`);
+export const getKeralaShowtimes = (params: Record<string, string | number | boolean | undefined> = {}) =>
+  keralaRequest<{ data: any[]; pagination: any; facets: any; meta: any }>(`/showtimes${toQueryString(params)}`);
