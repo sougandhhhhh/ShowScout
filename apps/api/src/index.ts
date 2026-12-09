@@ -25,6 +25,7 @@ import {
 import { enrichMoviesWithOrca, fetchOrcaMovieDetails } from '../../../packages/providers/src/orcaMcp';
 import { enrichMoviesWithTmdb } from '../../../packages/providers/src/tmdbPosters';
 import { sortTheatres, valueScore } from '../../../packages/scoring/src/index';
+import { defaultBmsMonitorService } from '../../../src/providers/bookmyshow-monitor/index';
 
 const app = new Hono<{ Bindings: Env }>().basePath('/api/v1');
 app.route('/ingest', ingestRoute);
@@ -143,10 +144,26 @@ function limited(c: any, key: string, max = 20) {
   return bucket.count > max;
 }
 function session(c: any) { const token = (c.req.header('Authorization') ?? '').replace(/^Bearer\s+/i, ''); const value = sessions.get(token); if (!value || value.expiresAt < Date.now()) { if (value) sessions.delete(token); return null; } return operators.find((operator) => operator.id === value.operatorId) ?? null; }
+function isAdminOrOperatorAuthorized(c: any): boolean {
+  if (session(c)) return true;
+  if (adminSecret && c.req.header('x-admin-secret') === adminSecret) return true;
+  if (!adminSecret) {
+    const host = (c.req.header('host') ?? '').toLowerCase();
+    let reqHostname = '';
+    try {
+      reqHostname = new URL(c.req.url).hostname.toLowerCase();
+    } catch {
+      reqHostname = '';
+    }
+    const checkHost = host || reqHostname;
+    if (checkHost.startsWith('127.0.0.1') || checkHost.startsWith('localhost')) return true;
+  }
+  return false;
+}
 app.onError((error, c) => { const isValidation = error instanceof SyntaxError || error.name === 'ZodError'; return jsonError(c, isValidation ? 'VALIDATION_ERROR' : 'INTERNAL_ERROR', isValidation ? 'Request payload is invalid' : 'Unexpected server error', isValidation ? 400 : 500); });
 app.notFound((c) => jsonError(c, 'NOT_FOUND', 'Route not found', 404));
 app.get('/health', (c) => c.json({ ok: true, service: 'showscout-api', timestamp: new Date().toISOString() }));
-app.get('/coverage', (c) => c.json({ data: snapshotCoverage() }));
+app.get('/coverage', (c) => c.json({ data: { ...snapshotCoverage(), bookmyshow: defaultBmsMonitorService.getStatus() } }));
 app.get('/districts/:slug', async (c) => {
   const districtData = snapshotDistrictPage(c.req.param('slug'));
   if (!districtData) return jsonError(c, 'NOT_FOUND', 'District not found', 404);
@@ -245,14 +262,51 @@ app.get('/compare', async (c) => {
   const hasLiveData = liveSnapshotTheatres !== null || theatres.some((t) => t.shows.some((s) => s.dataQuality === 'live'));
   const dataQuality = hasOperatorData ? 'operator_reported' : hasLiveData ? 'live' : 'demo';
   const source = hasOperatorData ? 'operator' : hasLiveData ? 'district' : 'demo';
+  const districtLastUpdated = hasLiveData ? SNAPSHOT_GENERATED_AT : new Date().toISOString();
+  const bmsActiveShows = defaultBmsMonitorService.getActiveShows();
+  const liveDistrictTheatres =
+    hasLiveData && movie.source !== 'demo'
+      ? theatres.map((t) => ({
+          id: t.id,
+          name: t.name,
+          district: region.district,
+          districtSlug: region.slug,
+          lastUpdatedAt: t.lastUpdatedAt,
+          shows: t.shows,
+        }))
+      : [];
+  const crossPlatform =
+    bmsActiveShows.length > 0
+      ? defaultBmsMonitorService.compareWithDistrict({
+          districtTheatres: liveDistrictTheatres,
+          districtMovies: catalog.movies.map((m) => ({ id: m.id, title: m.title, slug: m.slug })),
+          districtLastUpdatedAt: hasLiveData ? districtLastUpdated : null,
+          movieTitleFilter: movie.title,
+          districtSlugFilter: region.slug,
+        })
+      : null;
+
   return c.json({
     data: {
       movie,
       region,
       theatres,
       nearestTheatres: districtView && !districtView.hasListedTheatres ? districtView.nearestTheatres : [],
+      ...(crossPlatform && bmsActiveShows.length > 0 ? { crossPlatform } : {}),
     },
-    meta: { dataQuality, source, lastUpdatedAt: hasLiveData ? SNAPSHOT_GENERATED_AT : new Date().toISOString() },
+    meta: {
+      dataQuality,
+      source,
+      lastUpdatedAt: districtLastUpdated,
+      providers: {
+        district: { active: theatres.length > 0, lastUpdatedAt: districtLastUpdated },
+        bookmyshow: {
+          active: bmsActiveShows.length > 0,
+          status: defaultBmsMonitorService.getStatus().connectionStatus,
+          lastUpdatedAt: defaultBmsMonitorService.getStatus().lastSuccessAt,
+        },
+      },
+    },
   });
 });
 app.get('/search/suggest', async (c) => {
@@ -327,9 +381,39 @@ app.get('/admin/data-quality', (c) => {
         { provider: 'demo', status: 'healthy', lastRun: new Date().toISOString() },
         { provider: 'osm', status: theatreCache.size > 0 ? 'healthy' : 'ready', lastRun: theatreCache.size > 0 ? new Date().toISOString() : null },
         { provider: 'tmdb', status: tmdbApiKey ? 'healthy' : 'disabled', lastRun: tmdbApiKey ? new Date().toISOString() : null },
+        { provider: 'bookmyshow', status: defaultBmsMonitorService.getStatus().connectionStatus, lastRun: defaultBmsMonitorService.getStatus().lastSuccessAt },
       ],
     },
   });
+});
+app.get('/admin/bms-monitor/status', (c) => {
+  if (!isAdminOrOperatorAuthorized(c)) return jsonError(c, 'UNAUTHORIZED', 'Admin secret or valid operator session required', 401);
+  return c.json({ data: defaultBmsMonitorService.getStatus() });
+});
+app.post('/admin/bms-monitor/sync', async (c) => {
+  if (!isAdminOrOperatorAuthorized(c)) return jsonError(c, 'UNAUTHORIZED', 'Admin secret or valid operator session required', 401);
+  const result = await defaultBmsMonitorService.syncNow();
+  return c.json({ data: defaultBmsMonitorService.getStatus(), sync: result }, result.ok ? 200 : result.status === 'blocked' ? 503 : 200);
+});
+app.post('/admin/bms-monitor/import', async (c) => {
+  if (!isAdminOrOperatorAuthorized(c)) return jsonError(c, 'UNAUTHORIZED', 'Admin secret or valid operator session required', 401);
+  const body = await c.req.json().catch(() => null);
+  if (!body || body.payload === undefined) {
+    return jsonError(c, 'VALIDATION_ERROR', 'Provide { format?: "json" | "csv", payload }', 400);
+  }
+  const format = body.format === 'csv' ? 'csv' : 'json';
+  const snapshot = defaultBmsMonitorService.importAuthorizedPayload(body.payload, { format, sourceType: 'manual_import' });
+  return c.json({
+    data: defaultBmsMonitorService.getStatus(),
+    imported: {
+      movies: snapshot.movies.length,
+      theatres: snapshot.theatres.length,
+      shows: snapshot.shows.length,
+      expiredRemoved: snapshot.expiredRemoved,
+      rejectedCount: snapshot.rejectedCount,
+      rejectedReasons: snapshot.rejectedReasons.slice(0, 10),
+    },
+  }, 202);
 });
 app.post('/admin/claims/:theatreId/verify', (c) => {
   if (!adminSecret || c.req.header('x-admin-secret') !== adminSecret) return jsonError(c, 'FORBIDDEN', 'Admin verification secret required', 403);

@@ -90,7 +90,9 @@ const config = {
     bms: {
       code: 'bms',
       name: 'BookMyShow',
+      enabled: toBool(process.env.BMS_ENABLED, true),
       method: (process.env.BMS_METHOD || 'demo').toLowerCase(),
+      apiUrl: process.env.BMS_API_URL || '',
       feedUrl: process.env.BMS_FEED_URL || '',
       feedFile: fromRoot(process.env.BMS_FEED_FILE, path.join(dataDir, 'feeds', 'bms-demo-feed.json')),
       htmlUrl: process.env.BMS_HTML_URL || '',
@@ -98,6 +100,7 @@ const config = {
       browserUrl: process.env.BMS_BROWSER_URL || '',
       browserWaitSelector: process.env.BMS_BROWSER_WAIT_SELECTOR || '',
       apiKey: process.env.BMS_API_KEY || '',
+      refreshIntervalSec: toInt(process.env.BMS_REFRESH_INTERVAL, 900),
       requestTimeoutMs: toInt(process.env.BMS_TIMEOUT_MS, 20000),
       rateLimitMs: toInt(process.env.BMS_RATE_LIMIT_MS, 1500),
       maxRetries: toInt(process.env.BMS_MAX_RETRIES, 3),

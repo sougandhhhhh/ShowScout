@@ -3288,3 +3288,154 @@ footer nav a:hover {
     overflow-x: auto;
   }
 }
+
+/* Cross-Platform BookMyShow vs District Comparison & Admin Dashboard */
+.cross-platform-panel {
+  margin-top: 24px;
+  padding: 20px;
+  border: 1px solid var(--border-control);
+  border-radius: 14px;
+  background: var(--surface);
+  display: grid;
+  gap: 16px;
+}
+
+.cross-platform-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px 20px;
+}
+
+.cross-platform-head h3 {
+  margin: 4px 0;
+  font: 700 20px/1.2 var(--font-display);
+}
+
+.cross-platform-head p,
+.cross-platform-common-movies {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.cross-platform-kpis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.cross-platform-kpis span {
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.cross-platform-kpis strong {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.platform-compare-list {
+  display: grid;
+  gap: 12px;
+}
+
+.platform-compare-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  background: var(--bg-subtle);
+  display: grid;
+  gap: 10px;
+}
+
+.platform-compare-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.platform-compare-card-head strong {
+  display: block;
+  font: 600 16px/1.2 var(--font-display);
+}
+
+.platform-compare-card-head span {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.platform-presence-badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-control);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.platform-presence-badge.is-common {
+  background: var(--accent-soft);
+  border-color: var(--accent-text);
+  color: var(--accent-text);
+}
+
+.platform-compare-slots {
+  display: grid;
+  gap: 8px;
+}
+
+.compare-slot-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.compare-slot-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.compare-slot-meta span {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.compare-slot-prices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+}
+
+.price-diff-badge {
+  padding: 3px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border-control);
+  background: var(--bg-subtle);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.admin-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}

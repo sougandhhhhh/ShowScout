@@ -6,6 +6,7 @@ import { loadDemoFeed } from '../../crawlers/demoFeed.js';
 import { loadJsonFeed } from '../../crawlers/jsonFeed.js';
 import { feedFromStaticHtml, feedFromBrowser, feedFromCrawlee } from '../support.js';
 import { collectBmsLive } from '../../crawlers/bmsLive.js';
+import { collectBmsMonitor } from '../../crawlers/bmsMonitor.js';
 import logger from '../../lib/logger.js';
 import config from '../../config/index.js';
 
@@ -45,6 +46,13 @@ export class BmsConnector extends BaseConnector {
           rateLimitMs: bmsConfig.liveDelayMs,
           userAgent: bmsConfig.userAgent,
         });
+      case 'monitor_api':
+        return collectBmsMonitor({
+          apiUrl: bmsConfig.apiUrl,
+          apiKey: bmsConfig.apiKey,
+          timeoutMs: bmsConfig.requestTimeoutMs,
+          maxRetries: bmsConfig.maxRetries,
+        });
       case 'json':
         return loadJsonFeed({
           feedUrl: bmsConfig.feedUrl,
@@ -79,7 +87,7 @@ export class BmsConnector extends BaseConnector {
         });
       default:
         throw new Error(
-          `Unsupported BMS_METHOD "${this.method}". Use live, demo, json, html, browser or crawlee.`,
+          `Unsupported BMS_METHOD "${this.method}". Use monitor_api, live, demo, json, html, browser or crawlee.`,
         );
     }
   }

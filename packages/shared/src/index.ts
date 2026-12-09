@@ -56,6 +56,11 @@ export const ShowSchema = z.object({
   fetchedAt: z.string().optional(),
   lastUpdatedAt: z.string(),
   dataQuality: DataQuality,
+  provider: z.string().optional(),
+  sourceType: z.string().optional(),
+  sourceUpdatedAt: z.string().optional(),
+  externalMovieId: z.string().optional(),
+  externalTheatreId: z.string().optional(),
 });
 export type Show = z.infer<typeof ShowSchema>;
 export const LocationVerificationStatus = z.enum(['unverified', 'needs_review', 'verified']);

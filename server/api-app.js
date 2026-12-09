@@ -56,7 +56,12 @@ var ShowSchema = z.object({
   source: z.string(),
   fetchedAt: z.string().optional(),
   lastUpdatedAt: z.string(),
-  dataQuality: DataQuality
+  dataQuality: DataQuality,
+  provider: z.string().optional(),
+  sourceType: z.string().optional(),
+  sourceUpdatedAt: z.string().optional(),
+  externalMovieId: z.string().optional(),
+  externalTheatreId: z.string().optional()
 });
 var LocationVerificationStatus = z.enum(["unverified", "needs_review", "verified"]);
 var TheatreSchema = z.object({
@@ -124,7 +129,12 @@ var FeedItemSchema = z2.object({
   booking_url: z2.string().url().optional().nullable(),
   movie_id: z2.string().max(100).optional(),
   theatre_id: z2.string().max(100).optional(),
-  show_id: z2.string().max(100).optional()
+  show_id: z2.string().max(100).optional(),
+  provider: z2.string().max(60).optional(),
+  source_type: z2.string().max(60).optional(),
+  source_updated_at: z2.string().max(64).optional(),
+  external_movie_id: z2.string().max(100).optional(),
+  external_theatre_id: z2.string().max(100).optional()
 });
 var FeedSchema = z2.object({
   city: z2.string().min(1).max(100),
@@ -218,6 +228,11 @@ ingest.post("/", async (c) => {
         const showId = row.show_id ?? `show-${theatreId}-${row.screen}-${row.starts_at.replace(/[^0-9]/g, "")}`;
         const startsAtIso = (/* @__PURE__ */ new Date(`${row.starts_at.replace(" ", "T")}+05:30`)).toISOString();
         const showStatus = row.status ?? "selling";
+        const providerCode = row.provider ?? (feed.source.toLowerCase().includes("bookmyshow") || feed.source.toLowerCase().includes("bms") ? "bookmyshow" : feed.source);
+        const sourceType = row.source_type ?? "authorized_feed";
+        const sourceUpdatedAt = row.source_updated_at ?? now;
+        const externalMovieId = row.external_movie_id ?? movieId;
+        const externalTheatreId = row.external_theatre_id ?? theatreId;
         const priceId = `price-${showId}-${row.category.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
         const pricePaise = Math.round(row.price * 100);
         if (db) {
@@ -234,17 +249,23 @@ ingest.post("/", async (c) => {
           ).bind(theatreId, row.theatre, theatreSlug, regionId, JSON.stringify([row.format]), feed.source, now, now, now).run();
           theatresInserted += 1;
           await db.prepare(
-            `INSERT INTO shows (id, movie_id, theatre_id, starts_at, ends_at, language, format, status, source, data_quality, last_updated_at, created_at, updated_at, screen)
-             VALUES (?, ?, ?, ?, NULL, ?, ?, ?, ?, 'live', ?, ?, ?, ?)
+            `INSERT INTO shows (id, movie_id, theatre_id, starts_at, ends_at, language, format, status, source, data_quality, provider, source_type, source_updated_at, fetched_at, external_movie_id, external_theatre_id, last_updated_at, created_at, updated_at, screen)
+             VALUES (?, ?, ?, ?, NULL, ?, ?, ?, ?, 'live', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
              ON CONFLICT(theatre_id, screen, starts_at) DO UPDATE SET
                movie_id = excluded.movie_id,
                language = excluded.language,
                format = excluded.format,
                status = excluded.status,
+               provider = excluded.provider,
+               source_type = excluded.source_type,
+               source_updated_at = excluded.source_updated_at,
+               fetched_at = excluded.fetched_at,
+               external_movie_id = excluded.external_movie_id,
+               external_theatre_id = excluded.external_theatre_id,
                last_updated_at = excluded.last_updated_at,
                updated_at = excluded.updated_at,
                screen = excluded.screen`
-          ).bind(showId, movieId, theatreId, startsAtIso, row.language, row.format, showStatus, feed.source, now, now, now, row.screen).run();
+          ).bind(showId, movieId, theatreId, startsAtIso, row.language, row.format, showStatus, feed.source, providerCode, sourceType, sourceUpdatedAt, now, externalMovieId, externalTheatreId, now, now, now, row.screen).run();
           showsInserted += 1;
           await db.prepare(
             `INSERT INTO show_prices (id, show_id, category, price_paise, convenience_fee_paise, tax_paise, total_paise, source, data_quality, fetched_at)
@@ -264,7 +285,26 @@ ingest.post("/", async (c) => {
           const prices = existingShow ? existingShow.prices.filter((p) => p.category !== row.category) : [];
           prices.push({ id: priceId, category: row.category, price: row.price, total: row.price, fetchedAt: now });
           const minPaise = Math.min(...prices.map((p) => Math.round(p.price * 100)));
-          memoryIngestStore.shows.set(showId, { id: showId, movieId, theatreId, startsAt: startsAtIso, language: row.language, format: row.format, screen: row.screen, status: showStatus, priceFromPaise: minPaise, availableSeats: row.available_seats ?? null, lastUpdatedAt: now, prices });
+          memoryIngestStore.shows.set(showId, {
+            id: showId,
+            movieId,
+            theatreId,
+            startsAt: startsAtIso,
+            language: row.language,
+            format: row.format,
+            screen: row.screen,
+            status: showStatus,
+            priceFromPaise: minPaise,
+            availableSeats: row.available_seats ?? null,
+            provider: providerCode,
+            sourceType,
+            sourceUpdatedAt,
+            fetchedAt: now,
+            externalMovieId,
+            externalTheatreId,
+            lastUpdatedAt: now,
+            prices
+          });
           moviesInserted += 1;
           theatresInserted += 1;
           showsInserted += 1;
@@ -17097,6 +17137,1186 @@ function sortTheatres(theatres, sort, origin) {
   return [...theatres].sort((a, b) => sort === "lowest_price" ? cheapest(a) - cheapest(b) : sort === "most_available" ? availability(b) - availability(a) : sort === "earliest" ? earliest(a) - earliest(b) : sort === "nearest" ? distance(a) - distance(b) : valueScore(b) - valueScore(a));
 }
 
+// src/providers/bookmyshow-monitor/client.ts
+var BmsMonitorError = class extends Error {
+  code;
+  status;
+  retryable;
+  constructor(code, message, options = {}) {
+    super(message);
+    this.name = "BmsMonitorError";
+    this.code = code;
+    this.status = options.status;
+    this.retryable = Boolean(options.retryable);
+  }
+};
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+function isCloudflareOrBotChallenge(status, bodyText) {
+  if (status === 403 || status === 503) {
+    return /just a moment|cf-chl|cloudflare|challenge-platform|attention required|you have been blocked/i.test(bodyText);
+  }
+  return false;
+}
+var BmsMonitorClient = class {
+  config;
+  fetchFn;
+  constructor(config, fetchFn = fetch) {
+    this.config = config;
+    this.fetchFn = fetchFn;
+  }
+  headers() {
+    const out = {
+      accept: "application/json",
+      "user-agent": "ShowScout/1.0 (+https://showscoutindia.vercel.app; bms-monitor-client)"
+    };
+    if (this.config.apiKey) {
+      out.authorization = `Bearer ${this.config.apiKey}`;
+    }
+    return out;
+  }
+  async requestJson(url, init = {}) {
+    if (!this.config.enabled || this.config.method === "disabled") {
+      throw new BmsMonitorError("DISABLED", "BookMyShow Monitor integration is disabled (BMS_ENABLED=false).");
+    }
+    if (!url) {
+      throw new BmsMonitorError("CONFIG", "BMS_API_URL is not configured.");
+    }
+    let lastErr;
+    const attempts = Math.max(1, this.config.maxRetries + 1);
+    for (let attempt = 0; attempt < attempts; attempt += 1) {
+      if (attempt > 0) {
+        const jitter = Math.floor(Math.random() * 150);
+        const waitMs = this.config.retryBaseDelayMs * 2 ** (attempt - 1) + jitter;
+        await sleep(waitMs);
+      }
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), this.config.timeoutMs);
+      try {
+        const resp = await this.fetchFn(url, {
+          ...init,
+          headers: { ...this.headers(), ...init.headers },
+          signal: controller.signal
+        });
+        clearTimeout(timeout);
+        const text = await resp.text();
+        if (isCloudflareOrBotChallenge(resp.status, text)) {
+          throw new BmsMonitorError(
+            "BLOCKED",
+            `BookMyShow / Monitor upstream returned HTTP ${resp.status} challenge. Refusing to bypass protections; use an authorized local feed or manual import.`,
+            { status: resp.status, retryable: false }
+          );
+        }
+        if (resp.status === 401 || resp.status === 403) {
+          throw new BmsMonitorError(
+            "UNAUTHORIZED",
+            `BookMyShow Monitor rejected credentials (HTTP ${resp.status}). Check BMS_API_KEY.`,
+            { status: resp.status, retryable: false }
+          );
+        }
+        if (resp.status === 429 || resp.status >= 500) {
+          lastErr = new BmsMonitorError("HTTP", `BookMyShow Monitor HTTP ${resp.status}`, {
+            status: resp.status,
+            retryable: true
+          });
+          continue;
+        }
+        if (!resp.ok) {
+          throw new BmsMonitorError("HTTP", `BookMyShow Monitor HTTP ${resp.status}: ${text.slice(0, 180)}`, {
+            status: resp.status,
+            retryable: false
+          });
+        }
+        try {
+          return JSON.parse(text);
+        } catch {
+          throw new BmsMonitorError("INVALID_RESPONSE", "BookMyShow Monitor returned non-JSON payload.");
+        }
+      } catch (err) {
+        clearTimeout(timeout);
+        if (err instanceof BmsMonitorError && !err.retryable) {
+          throw err;
+        }
+        lastErr = err instanceof BmsMonitorError ? err : new BmsMonitorError("NETWORK", err instanceof Error ? err.message : "Network error connecting to BMS Monitor", {
+          retryable: true
+        });
+      }
+    }
+    throw lastErr instanceof Error ? lastErr : new BmsMonitorError("NETWORK", "Request to BMS Monitor failed.");
+  }
+  async checkHealth() {
+    return this.requestJson(`${this.config.apiUrl}/healthz`);
+  }
+  async fetchDataset() {
+    const raw = await this.requestJson(
+      `${this.config.apiUrl}/api/v1/dataset`
+    );
+    if (Array.isArray(raw)) return raw;
+    if (Array.isArray(raw?.items)) return raw.items;
+    if (Array.isArray(raw?.shows)) return raw.shows;
+    return [];
+  }
+  async fetchWatches() {
+    const raw = await this.requestJson(`${this.config.apiUrl}/api/v1/watches`);
+    return Array.isArray(raw) ? raw : [];
+  }
+  async runOneShotSync(params) {
+    const res = await this.requestJson(`${this.config.apiUrl}/api/v1/run-sync`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(params)
+    });
+    if (res?.status === "blocked") {
+      throw new BmsMonitorError("BLOCKED", res.detail || "BookMyShow-Monitor reported upstream Cloudflare block.");
+    }
+    return res;
+  }
+  /** Reads an authorized ShowScout-compatible JSON feed directly (when BMS_METHOD=feed). */
+  async fetchAuthorizedFeed() {
+    return this.requestJson(this.config.apiUrl);
+  }
+};
+
+// src/providers/bookmyshow-monitor/mappers.ts
+var KERALA_DISTRICT_DEFS = [
+  { district: "Thiruvananthapuram", slug: "thiruvananthapuram", nativeBmsSupport: false, aliases: ["trivandrum", "tvm", "technopark", "kazhakootam", "attingal", "neyyattinkara", "nedumangad"] },
+  { district: "Kollam", slug: "kollam", nativeBmsSupport: false, aliases: ["quilon", "karunagappally", "kottarakkara", "punalur", "paravur"] },
+  { district: "Pathanamthitta", slug: "pathanamthitta", nativeBmsSupport: false, aliases: ["thiruvalla", "adoor", "pandalam", "konni", "ranni"] },
+  { district: "Alappuzha", slug: "alappuzha", nativeBmsSupport: false, aliases: ["alleppey", "cherthala", "kayamkulam", "mavelikkara", "chengannur"] },
+  { district: "Kottayam", slug: "kottayam", nativeBmsSupport: false, aliases: ["changanassery", "pala", "palai", "ettumanoor", "vaikom", "kanjirappally"] },
+  { district: "Idukki", slug: "idukki", nativeBmsSupport: false, aliases: ["thodupuzha", "kattappana", "munnar", "adimali", "kumily"] },
+  { district: "Ernakulam", slug: "ernakulam", nativeBmsSupport: true, aliases: ["kochi", "cochin", "edappally", "kaloor", "fort kochi", "kakkanad", "aluva", "angamaly", "perumbavoor", "muvattupuzha", "tripunithura", "maradu", "vyttila", "kalamassery", "piravom"] },
+  { district: "Thrissur", slug: "thrissur", nativeBmsSupport: false, aliases: ["trichur", "chalakudy", "kodungallur", "irinjalakuda", "guruvayur", "kunnamkulam", "wadakkanchery"] },
+  { district: "Palakkad", slug: "palakkad", nativeBmsSupport: false, aliases: ["palghat", "ottapalam", "shoranur", "chittur", "pattambi", "mannarkkad"] },
+  { district: "Malappuram", slug: "malappuram", nativeBmsSupport: false, aliases: ["manjeri", "tirur", "perinthalmanna", "kottakkal", "ponnani", "nilambur", "valanchery", "edappal", "kondotty"] },
+  { district: "Kozhikode", slug: "kozhikode", nativeBmsSupport: false, aliases: ["calicut", "clt", "vadakara", "koyilandy", "ramanattukara", "feroke", "thamarassery", "balussery", "perambra"] },
+  { district: "Wayanad", slug: "wayanad", nativeBmsSupport: false, aliases: ["kalpetta", "sulthan bathery", "sultan bathery", "mananthavady"] },
+  { district: "Kannur", slug: "kannur", nativeBmsSupport: false, aliases: ["cannanore", "thalassery", "payyannur", "taliparamba", "mattannur", "iritty"] },
+  { district: "Kasaragod", slug: "kasaragod", nativeBmsSupport: false, aliases: ["kanhangad", "nileshwar", "nileshwaram", "cheruvathur", "upppala", "uppala"] }
+];
+var BMS_THEATRE_STOPWORDS = /* @__PURE__ */ new Set([
+  "mall",
+  "the",
+  "cinema",
+  "cinemas",
+  "theatre",
+  "theater",
+  "multiplex",
+  "screen",
+  "screens",
+  "and",
+  "at",
+  "in",
+  "of",
+  "movies",
+  "cineplex",
+  "4k",
+  "atmos",
+  "dolby",
+  "laser",
+  "rgb",
+  "3d",
+  "2d",
+  "imax",
+  "70mm",
+  "kerala",
+  "kochi",
+  "cochin",
+  "edappally",
+  "kakkanad",
+  "ernakulam",
+  "trivandrum",
+  "thiruvananthapuram",
+  "calicut",
+  "kozhikode",
+  "thrissur",
+  "kottayam",
+  "kollam",
+  "palakkad",
+  "alappuzha",
+  "kannur",
+  "malappuram"
+]);
+function slugifyText(value) {
+  return String(value ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}
+function normalizeTheatreName(name) {
+  const raw = String(name ?? "").toLowerCase().replace(/cinépolis/g, "cinepolis").replace(/&/g, " and ").replace(/\([^)]*\)/g, " ").replace(/[^a-z0-9\s]+/g, " ");
+  const tokens = raw.split(/\s+/).filter((t) => t && !BMS_THEATRE_STOPWORDS.has(t));
+  const base = tokens.join(" ").trim();
+  return base || raw.replace(/\s+/g, " ").trim();
+}
+function theatreMatchKey(name, districtSlug) {
+  return `${districtSlug || "unassigned"}::${normalizeTheatreName(name)}`;
+}
+function normalizeMovieTitle(title) {
+  return String(title ?? "").toLowerCase().replace(/\((malayalam|hindi|tamil|telugu|kannada|english|2d|3d|imax|4dx)[^)]*\)/gi, " ").replace(/[:\-–—]/g, " ").replace(/[^a-z0-9\s]+/g, " ").replace(/\s+/g, " ").trim();
+}
+function splitBmsLanguageMetadata(rawLang) {
+  const clean = String(rawLang ?? "").trim();
+  if (!clean) return { language: "Not provided", formatHint: "" };
+  const parts = clean.split(/[•|·]/).map((p) => p.trim()).filter(Boolean);
+  return {
+    language: parts[0] || "Not provided",
+    formatHint: parts.slice(1).join(", ")
+  };
+}
+function mapKeralasDistrict(params) {
+  const rawDistrict = String(params.district ?? "").trim().toLowerCase();
+  const rawCity = String(params.city ?? "").trim().toLowerCase();
+  const rawVenue = String(params.venueName ?? "").trim().toLowerCase();
+  for (const def of KERALA_DISTRICT_DEFS) {
+    if (rawDistrict && (def.district.toLowerCase() === rawDistrict || def.slug === rawDistrict)) {
+      return {
+        district: def.district,
+        districtSlug: def.slug,
+        city: params.city?.trim() || def.district,
+        citySlug: slugifyText(params.city || def.slug),
+        confidence: "exact_city"
+      };
+    }
+  }
+  for (const def of KERALA_DISTRICT_DEFS) {
+    if (rawCity && (def.district.toLowerCase() === rawCity || def.slug === rawCity)) {
+      return {
+        district: def.district,
+        districtSlug: def.slug,
+        city: params.city?.trim() || def.district,
+        citySlug: slugifyText(params.city || def.slug),
+        confidence: "exact_city"
+      };
+    }
+  }
+  for (const def of KERALA_DISTRICT_DEFS) {
+    if (rawCity && def.aliases.some((alias) => rawCity === alias || rawCity.includes(alias))) {
+      return {
+        district: def.district,
+        districtSlug: def.slug,
+        city: params.city?.trim() || def.district,
+        citySlug: slugifyText(params.city || def.slug),
+        confidence: "alias"
+      };
+    }
+  }
+  for (const def of KERALA_DISTRICT_DEFS) {
+    if (rawVenue && (rawVenue.includes(def.district.toLowerCase()) || def.aliases.some((alias) => rawVenue.includes(alias)))) {
+      return {
+        district: def.district,
+        districtSlug: def.slug,
+        city: params.city?.trim() || def.district,
+        citySlug: slugifyText(params.city || def.district),
+        confidence: "venue_hint"
+      };
+    }
+  }
+  const cleanCity = String(params.city ?? "").trim() || "Unknown";
+  return {
+    district: "Unassigned",
+    districtSlug: "unassigned",
+    city: cleanCity,
+    citySlug: slugifyText(cleanCity) || "unknown",
+    confidence: "unassigned"
+  };
+}
+
+// src/providers/bookmyshow-monitor/availabilityParser.ts
+var BMS_AVAIL_MAP = {
+  "0": { status: "sold_out", label: "Sold out" },
+  "1": { status: "fast_filling", label: "Almost full" },
+  "2": { status: "fast_filling", label: "Filling fast" },
+  "3": { status: "selling", label: "Available" }
+};
+function parsePriceRupees(value) {
+  if (value === null || value === void 0 || value === "") return null;
+  const cleaned = String(value).replace(/[^\d.]/g, "");
+  if (!cleaned) return null;
+  const num = Number.parseFloat(cleaned);
+  if (!Number.isFinite(num) || num < 0) return null;
+  return Math.round(num * 100) / 100;
+}
+function mapStatusCode(code, labelHint) {
+  const key = String(code ?? "").trim();
+  if (BMS_AVAIL_MAP[key]) return BMS_AVAIL_MAP[key];
+  const hint = String(labelHint ?? "").trim().toUpperCase();
+  if (hint.includes("SOLD")) return { status: "sold_out", label: "Sold out" };
+  if (hint.includes("ALMOST")) return { status: "fast_filling", label: "Almost full" };
+  if (hint.includes("FILL")) return { status: "fast_filling", label: "Filling fast" };
+  if (hint.includes("AVAIL") || hint.includes("OPEN")) return { status: "selling", label: "Available" };
+  return { status: "selling", label: "Available" };
+}
+function parseAvailability(categoriesRaw, availableFlag) {
+  const categories = (Array.isArray(categoriesRaw) ? categoriesRaw : []).map((cat) => {
+    const mapped = mapStatusCode(cat.status ?? cat.availStatus, cat.label);
+    const priceInr = parsePriceRupees(cat.price ?? cat.curPrice);
+    return {
+      name: String(cat.name ?? cat.priceDesc ?? "Standard").trim() || "Standard",
+      priceInr,
+      pricePaise: priceInr !== null ? Math.round(priceInr * 100) : null,
+      status: mapped.status,
+      label: mapped.label
+    };
+  });
+  if (!categories.length) {
+    const soldOut = availableFlag === false;
+    return {
+      status: soldOut ? "sold_out" : "selling",
+      label: soldOut ? "Sold out" : "Available",
+      available: !soldOut,
+      availableSeats: null,
+      categories: []
+    };
+  }
+  const anyAvailable = categories.some((c) => c.status !== "sold_out");
+  const anySelling = categories.some((c) => c.status === "selling");
+  const anyAlmostFull = categories.some((c) => c.status === "fast_filling" && c.label === "Almost full");
+  const status = !anyAvailable ? "sold_out" : anySelling ? "selling" : "fast_filling";
+  const label = !anyAvailable ? "Sold out" : anySelling ? "Available" : anyAlmostFull ? "Almost full" : "Filling fast";
+  return {
+    status,
+    label,
+    available: anyAvailable,
+    availableSeats: null,
+    categories
+  };
+}
+
+// src/providers/bookmyshow-monitor/showtimeParser.ts
+var FORMAT_PATTERNS = [
+  [/\bimax\s*3d\b/i, "IMAX 3D"],
+  [/\bimax\b/i, "IMAX"],
+  [/\bdolby\s*vision\b/i, "Dolby Vision"],
+  [/\bepiq\b/i, "EPIQ"],
+  [/\b4dx\b/i, "4DX"],
+  [/\b(4k|rgb\s*laser|laser)\b/i, "4K RGB Laser"],
+  [/\b3d\b/i, "3D"],
+  [/\b(dolby\s*)?atmos\b/i, "Dolby Atmos"],
+  [/\bdts[:\s-]*x\b/i, "DTS:X"],
+  [/\bauro\b/i, "Auro 11.1"],
+  [/\b2d\b/i, "2D"]
+];
+function normalizeShowDate(dateRaw) {
+  const clean = String(dateRaw ?? "").trim();
+  if (!clean) return null;
+  const compact = /^(\d{4})(\d{2})(\d{2})$/.exec(clean);
+  if (compact) return `${compact[1]}-${compact[2]}-${compact[3]}`;
+  const iso = /^(\d{4})-(\d{2})-(\d{2})/.exec(clean);
+  if (iso) return `${iso[1]}-${iso[2]}-${iso[3]}`;
+  return null;
+}
+function normalizeShowTime(timeRaw, timeCodeRaw) {
+  const raw = String(timeRaw ?? "").trim();
+  const twelve = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(raw);
+  if (twelve) {
+    let hour = Number.parseInt(twelve[1], 10);
+    const min = Number.parseInt(twelve[2], 10);
+    const mer = twelve[3].toUpperCase();
+    if (hour >= 1 && hour <= 12 && min >= 0 && min <= 59) {
+      if (mer === "PM" && hour !== 12) hour += 12;
+      if (mer === "AM" && hour === 12) hour = 0;
+      const time24 = `${String(hour).padStart(2, "0")}:${String(min).padStart(2, "0")}`;
+      return { time24, displayTime: `${Number(twelve[1])}:${String(min).padStart(2, "0")} ${mer}` };
+    }
+  }
+  const twentyFour = /^(\d{1,2}):(\d{2})(?::\d{2})?$/.exec(raw);
+  if (twentyFour) {
+    const hour = Number.parseInt(twentyFour[1], 10);
+    const min = Number.parseInt(twentyFour[2], 10);
+    if (hour >= 0 && hour <= 23 && min >= 0 && min <= 59) {
+      const mer = hour >= 12 ? "PM" : "AM";
+      const h12 = hour % 12 || 12;
+      return {
+        time24: `${String(hour).padStart(2, "0")}:${String(min).padStart(2, "0")}`,
+        displayTime: `${h12}:${String(min).padStart(2, "0")} ${mer}`
+      };
+    }
+  }
+  const code = /^(\d{2})(\d{2})$/.exec(String(timeCodeRaw ?? "").trim());
+  if (code) {
+    const hour = Number.parseInt(code[1], 10);
+    const min = Number.parseInt(code[2], 10);
+    if (hour >= 0 && hour <= 23 && min >= 0 && min <= 59) {
+      const mer = hour >= 12 ? "PM" : "AM";
+      const h12 = hour % 12 || 12;
+      return {
+        time24: `${String(hour).padStart(2, "0")}:${String(min).padStart(2, "0")}`,
+        displayTime: `${h12}:${String(min).padStart(2, "0")} ${mer}`
+      };
+    }
+  }
+  return null;
+}
+function buildIstStartsAt(showDate, time24) {
+  const iso = `${showDate}T${time24}:00+05:30`;
+  const ms = Date.parse(iso);
+  if (!Number.isFinite(ms)) return null;
+  return { startsAt: iso, ms };
+}
+function normalizeFormatLabel(rawAttr) {
+  const raw = String(rawAttr ?? "").trim();
+  if (!raw) return { format: "2D", formatRaw: "2D" };
+  for (const [pattern, label] of FORMAT_PATTERNS) {
+    if (pattern.test(raw)) {
+      return { format: label, formatRaw: raw };
+    }
+  }
+  return { format: raw, formatRaw: raw };
+}
+function extractLowestPriceInr(categories, explicitPrice) {
+  const prices = categories.map((c) => c.priceInr).filter((p) => p !== null && p > 0);
+  const explicit = parsePriceRupees(explicitPrice);
+  if (explicit !== null && explicit > 0) prices.push(explicit);
+  if (!prices.length) return null;
+  return Math.min(...prices);
+}
+function isExpiredShowtime(startsAtIso, nowMs = Date.now(), graceMs = 30 * 6e4) {
+  const startMs = Date.parse(startsAtIso);
+  if (!Number.isFinite(startMs)) return true;
+  return startMs + graceMs < nowMs;
+}
+
+// src/providers/bookmyshow-monitor/compare.ts
+function hhmmFromIst(startsAt) {
+  const match = /T(\d{2}:\d{2})/.exec(startsAt);
+  if (match) return match[1];
+  try {
+    return new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Kolkata",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false
+    }).format(new Date(startsAt));
+  } catch {
+    return "";
+  }
+}
+function dateFromStartsAt(startsAt) {
+  return String(startsAt || "").slice(0, 10);
+}
+function buildCrossPlatformComparison(params) {
+  const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+  const targetMovieNorm = params.movieTitleFilter ? normalizeMovieTitle(params.movieTitleFilter) : "";
+  const targetDistrictSlug = params.districtSlugFilter ? params.districtSlugFilter.toLowerCase() : "";
+  const districtMovieById = new Map(params.districtMovies.map((m) => [m.id, m]));
+  const distMovieNorms = /* @__PURE__ */ new Map();
+  for (const m of params.districtMovies) {
+    distMovieNorms.set(normalizeMovieTitle(m.title), m);
+  }
+  const bmsMovieNorms = /* @__PURE__ */ new Map();
+  for (const s of params.bmsShows) {
+    if (!bmsMovieNorms.has(s.normalizedMovieTitle)) {
+      bmsMovieNorms.set(s.normalizedMovieTitle, { title: s.movieTitle, eventCode: s.externalMovieId });
+    }
+  }
+  const commonMovies = [];
+  for (const [norm, dm] of distMovieNorms) {
+    const bm = bmsMovieNorms.get(norm);
+    if (bm) {
+      commonMovies.push({
+        title: dm.title,
+        districtMovieId: dm.id,
+        bmsEventCode: bm.eventCode
+      });
+    }
+  }
+  const buckets = /* @__PURE__ */ new Map();
+  for (const dt of params.districtTheatres) {
+    const dSlug = (dt.districtSlug || "ernakulam").toLowerCase();
+    if (targetDistrictSlug && dSlug !== targetDistrictSlug) continue;
+    const normT = normalizeTheatreName(dt.name);
+    const key = `${dSlug}::${normT}`;
+    if (!buckets.has(key)) {
+      buckets.set(key, {
+        canonicalName: dt.name,
+        normalizedName: normT,
+        district: dt.district || dSlug,
+        districtSlug: dSlug,
+        districtTheatreId: dt.id,
+        districtTheatreName: dt.name,
+        bmsTheatreId: null,
+        bmsTheatreName: null,
+        slots: /* @__PURE__ */ new Map()
+      });
+    }
+    const bucket = buckets.get(key);
+    for (const s of dt.shows) {
+      const dm = districtMovieById.get(s.movieId);
+      if (targetMovieNorm && dm && normalizeMovieTitle(dm.title) !== targetMovieNorm) continue;
+      const showDate = dateFromStartsAt(s.startsAt);
+      const showTime = hhmmFromIst(s.startsAt);
+      const fmt = normalizeFormatLabel(s.formatRaw || s.format).format;
+      const slotKey = `${showDate}|${showTime}|${fmt.toLowerCase()}|${s.language.toLowerCase()}`;
+      bucket.slots.set(slotKey, {
+        showDate,
+        showTime,
+        format: fmt,
+        language: s.language,
+        availabilityMode: "district_only",
+        districtShow: {
+          id: s.id,
+          startsAt: s.startsAt,
+          priceFromPaise: s.priceFromPaise,
+          status: s.status,
+          bookingUrl: s.bookingUrl ?? null,
+          lastUpdatedAt: s.lastUpdatedAt
+        },
+        bmsShow: null,
+        priceDiffPaise: null,
+        cheaperProvider: null
+      });
+    }
+  }
+  for (const bs of params.bmsShows) {
+    if (targetDistrictSlug && bs.districtSlug !== targetDistrictSlug) continue;
+    if (targetMovieNorm && bs.normalizedMovieTitle !== targetMovieNorm) continue;
+    const key = `${bs.districtSlug}::${bs.normalizedTheatreName}`;
+    if (!buckets.has(key)) {
+      buckets.set(key, {
+        canonicalName: bs.theatreName,
+        normalizedName: bs.normalizedTheatreName,
+        district: bs.district,
+        districtSlug: bs.districtSlug,
+        districtTheatreId: null,
+        districtTheatreName: null,
+        bmsTheatreId: bs.externalTheatreId,
+        bmsTheatreName: bs.theatreName,
+        slots: /* @__PURE__ */ new Map()
+      });
+    }
+    const bucket = buckets.get(key);
+    bucket.bmsTheatreId = bs.externalTheatreId;
+    bucket.bmsTheatreName = bs.theatreName;
+    const slotKey = `${bs.showDate}|${bs.showTime}|${bs.format.toLowerCase()}|${bs.language.toLowerCase()}`;
+    const existing = bucket.slots.get(slotKey);
+    const bmsEntry = {
+      id: bs.id,
+      startsAt: bs.startsAt,
+      priceFromPaise: bs.priceFromPaise,
+      status: bs.availability.status,
+      availabilityLabel: bs.availability.label,
+      bookingUrl: bs.bookingUrl,
+      sourceUpdatedAt: bs.sourceUpdatedAt,
+      fetchedAt: bs.fetchedAt
+    };
+    if (existing && existing.districtShow) {
+      const distPrice = existing.districtShow.priceFromPaise;
+      const bmsPrice = bs.priceFromPaise;
+      let priceDiffPaise = null;
+      let cheaperProvider = null;
+      if (distPrice > 0 && bmsPrice > 0) {
+        priceDiffPaise = bmsPrice - distPrice;
+        cheaperProvider = priceDiffPaise > 0 ? "district" : priceDiffPaise < 0 ? "bookmyshow" : "same";
+      }
+      existing.availabilityMode = "both";
+      existing.bmsShow = bmsEntry;
+      existing.priceDiffPaise = priceDiffPaise;
+      existing.cheaperProvider = cheaperProvider;
+    } else {
+      bucket.slots.set(slotKey, {
+        showDate: bs.showDate,
+        showTime: bs.showTime,
+        format: bs.format,
+        language: bs.language,
+        availabilityMode: "bookmyshow_only",
+        districtShow: null,
+        bmsShow: bmsEntry,
+        priceDiffPaise: null,
+        cheaperProvider: null
+      });
+    }
+  }
+  const theatres = [];
+  let commonTheatresCount = 0;
+  let districtOnlyTheatresCount = 0;
+  let bmsOnlyTheatresCount = 0;
+  let bothSlotsCount = 0;
+  let districtOnlySlotsCount = 0;
+  let bmsOnlySlotsCount = 0;
+  for (const b of buckets.values()) {
+    const slots = [...b.slots.values()].sort(
+      (a, c) => `${a.showDate}${a.showTime}`.localeCompare(`${c.showDate}${c.showTime}`)
+    );
+    if (!slots.length) continue;
+    const presence = b.districtTheatreId && b.bmsTheatreId ? "common" : b.districtTheatreId ? "district_only" : "bookmyshow_only";
+    if (presence === "common") commonTheatresCount += 1;
+    else if (presence === "district_only") districtOnlyTheatresCount += 1;
+    else bmsOnlyTheatresCount += 1;
+    for (const sl of slots) {
+      if (sl.availabilityMode === "both") bothSlotsCount += 1;
+      else if (sl.availabilityMode === "district_only") districtOnlySlotsCount += 1;
+      else bmsOnlySlotsCount += 1;
+    }
+    theatres.push({
+      canonicalName: b.canonicalName,
+      normalizedName: b.normalizedName,
+      district: b.district,
+      districtSlug: b.districtSlug,
+      presence,
+      districtTheatreId: b.districtTheatreId,
+      districtTheatreName: b.districtTheatreName,
+      bmsTheatreId: b.bmsTheatreId,
+      bmsTheatreName: b.bmsTheatreName,
+      slots
+    });
+  }
+  theatres.sort((a, b) => {
+    const rank = (p) => p === "common" ? 0 : p === "district_only" ? 1 : 2;
+    return rank(a.presence) - rank(b.presence) || a.canonicalName.localeCompare(b.canonicalName);
+  });
+  return {
+    generatedAt: nowIso,
+    providers: {
+      district: {
+        active: params.districtTheatres.length > 0,
+        source: "District by Zomato",
+        lastUpdatedAt: params.districtLastUpdatedAt
+      },
+      bookmyshow: {
+        active: params.bmsShows.length > 0,
+        status: params.bmsStatus,
+        source: "BookMyShow (via BMS Monitor)",
+        lastUpdatedAt: params.bmsLastUpdatedAt
+      }
+    },
+    summary: {
+      commonTheatresCount,
+      districtOnlyTheatresCount,
+      bmsOnlyTheatresCount,
+      commonMoviesCount: commonMovies.length,
+      bothSlotsCount,
+      districtOnlySlotsCount,
+      bmsOnlySlotsCount
+    },
+    commonMovies,
+    theatres
+  };
+}
+
+// src/providers/bookmyshow-monitor/config.ts
+var MIN_REFRESH_INTERVAL_SEC = 60;
+var DEFAULT_REFRESH_INTERVAL_SEC = 900;
+function parseBoolean(value, fallback = false) {
+  if (value === void 0 || value === null || value.trim() === "") return fallback;
+  return ["1", "true", "yes", "on"].includes(value.trim().toLowerCase());
+}
+function parseRefreshIntervalSec(raw, fallback = DEFAULT_REFRESH_INTERVAL_SEC) {
+  if (!raw || !raw.trim()) return fallback;
+  const clean = raw.trim().toLowerCase();
+  const match = /^(\d+(?:\.\d+)?)\s*(ms|s|m|h)?$/.exec(clean);
+  if (!match) return fallback;
+  const num = Number.parseFloat(match[1]);
+  if (!Number.isFinite(num) || num <= 0) return fallback;
+  const unit = match[2] || "s";
+  const seconds = unit === "ms" ? Math.round(num / 1e3) : unit === "m" ? Math.round(num * 60) : unit === "h" ? Math.round(num * 3600) : Math.round(num);
+  return Math.max(MIN_REFRESH_INTERVAL_SEC, seconds);
+}
+function parseMethod(raw, enabled, apiUrl) {
+  if (!enabled) return "disabled";
+  const clean = (raw || "").trim().toLowerCase();
+  if (clean === "monitor_api" || clean === "monitor" || clean === "api") return "monitor_api";
+  if (clean === "feed" || clean === "json") return "feed";
+  if (clean === "manual") return "manual";
+  if (clean === "disabled" || clean === "off") return "disabled";
+  return apiUrl ? "monitor_api" : "manual";
+}
+function loadBmsConfig(env = typeof process !== "undefined" ? process.env : {}) {
+  const enabled = parseBoolean(env.BMS_ENABLED, false);
+  const apiUrl = (env.BMS_API_URL || env.BMS_MONITOR_URL || env.BMS_FEED_URL || "").trim().replace(/\/+$/, "");
+  const apiKey = (env.BMS_API_KEY || env.BMS_API_TOKEN || "").trim();
+  const method = parseMethod(env.BMS_METHOD, enabled, apiUrl);
+  const refreshIntervalSec = parseRefreshIntervalSec(env.BMS_REFRESH_INTERVAL, DEFAULT_REFRESH_INTERVAL_SEC);
+  const timeoutMsRaw = Number.parseInt(env.BMS_TIMEOUT_MS || "", 10);
+  const retriesRaw = Number.parseInt(env.BMS_MAX_RETRIES || "", 10);
+  return {
+    enabled,
+    method,
+    apiUrl,
+    apiKey,
+    refreshIntervalSec,
+    timeoutMs: Number.isFinite(timeoutMsRaw) && timeoutMsRaw >= 1e3 ? timeoutMsRaw : 15e3,
+    maxRetries: Number.isFinite(retriesRaw) && retriesRaw >= 0 ? Math.min(5, retriesRaw) : 3,
+    retryBaseDelayMs: 500
+  };
+}
+
+// src/providers/bookmyshow-monitor/normalizer.ts
+import { createHash } from "node:crypto";
+function stableHash(shows) {
+  const lines = shows.map((s) => `${s.externalMovieId}|${s.externalTheatreId}|${s.showDate}|${s.showTime}|${s.language}|${s.format}|${s.priceFromPaise}|${s.availability.status}`).sort().join("\n");
+  return createHash("sha256").update(lines).digest("hex");
+}
+function defaultBookingUrl(citySlug, eventCode, explicit) {
+  if (explicit && /^https?:\/\//i.test(explicit)) return explicit;
+  if (eventCode && /^ET\d{4,}$/i.test(eventCode)) {
+    const city = citySlug || "kochi";
+    return `https://in.bookmyshow.com/movies/${encodeURIComponent(city)}/buytickets/${encodeURIComponent(eventCode)}`;
+  }
+  return null;
+}
+function extractRawItems(payload) {
+  if (Array.isArray(payload)) {
+    const first = payload[0];
+    if (first && typeof first === "object" && "last_result" in first) {
+      const watchItems = [];
+      let newest = null;
+      for (const w of payload) {
+        const checked = w.last_checked || null;
+        if (checked && (!newest || checked > newest)) newest = checked;
+        const lr = w.last_result;
+        for (const s of lr?.shows ?? []) {
+          watchItems.push({
+            ...s,
+            watch_id: w.id,
+            movie: lr?.movie_name || w.title,
+            event_code: w.event_code,
+            city: w.city,
+            language: s.language || lr?.language,
+            booking_url: s.booking_url || lr?.booking_url,
+            checked_at: checked || void 0
+          });
+        }
+      }
+      return { items: watchItems, sourceUpdatedAtHint: newest };
+    }
+    return { items: payload, sourceUpdatedAtHint: null };
+  }
+  if (payload && typeof payload === "object") {
+    const obj = payload;
+    if (Array.isArray(obj.shows)) {
+      const rs = obj;
+      const movieTitle = rs.movie_name || rs.movie?.title || "";
+      const eventCode = rs.movie?.event_code || "";
+      const city = rs.movie?.city || "";
+      const items = (rs.shows || []).map((s) => ({
+        ...s,
+        movie: s.movie || movieTitle,
+        event_code: s.event_code || eventCode,
+        city: s.city || city,
+        language: s.language || rs.language,
+        booking_url: s.booking_url || rs.booking_url
+      }));
+      return { items, sourceUpdatedAtHint: null };
+    }
+    if (Array.isArray(obj.items)) {
+      return {
+        items: obj.items,
+        sourceUpdatedAtHint: typeof obj.generatedAt === "string" ? obj.generatedAt : null
+      };
+    }
+  }
+  return { items: [], sourceUpdatedAtHint: null };
+}
+function normalizeBmsPayload(payload, options = {}) {
+  const nowMs = options.nowMs ?? Date.now();
+  const fetchedAt = new Date(nowMs).toISOString();
+  const sourceType = options.sourceType ?? "monitor_api";
+  const pruneExpired2 = options.pruneExpired ?? true;
+  const { items, sourceUpdatedAtHint } = extractRawItems(payload);
+  let newestSourceUpdated = sourceUpdatedAtHint || fetchedAt;
+  const dedupedShows = /* @__PURE__ */ new Map();
+  const rejectedReasons = [];
+  let expiredRemoved = 0;
+  for (let i = 0; i < items.length; i += 1) {
+    const raw = items[i];
+    const movieTitle = String(raw.movie ?? raw.movieName ?? "").trim();
+    const theatreName = String(raw.venue_name ?? raw.venueName ?? raw.theatre ?? raw.theatreName ?? "").trim();
+    if (!movieTitle || !theatreName) {
+      rejectedReasons.push(`row[${i}]: missing movie title or venue name`);
+      continue;
+    }
+    const showDate = normalizeShowDate(raw.date_code ?? raw.dateCode ?? raw.date ?? raw.showDate);
+    if (!showDate) {
+      rejectedReasons.push(`row[${i}]: invalid show date`);
+      continue;
+    }
+    const parsedTime = normalizeShowTime(raw.time ?? raw.showTime, raw.time_code);
+    if (!parsedTime) {
+      rejectedReasons.push(`row[${i}]: invalid show time`);
+      continue;
+    }
+    const ist = buildIstStartsAt(showDate, parsedTime.time24);
+    if (!ist) {
+      rejectedReasons.push(`row[${i}]: invalid IST timestamp`);
+      continue;
+    }
+    if (pruneExpired2 && isExpiredShowtime(ist.startsAt, nowMs)) {
+      expiredRemoved += 1;
+      continue;
+    }
+    const geo = mapKeralasDistrict({
+      city: raw.city,
+      district: raw.district,
+      venueName: theatreName
+    });
+    const { language, formatHint } = splitBmsLanguageMetadata(raw.language);
+    const { format, formatRaw } = normalizeFormatLabel(raw.screen_attr ?? raw.format ?? formatHint);
+    const availability = parseAvailability(raw.categories, raw.available);
+    const lowestInr = extractLowestPriceInr(availability.categories, raw.price);
+    const priceFromPaise = lowestInr !== null ? Math.round(lowestInr * 100) : 0;
+    const externalMovieId = String(raw.event_code ?? raw.eventCode ?? slugifyText(movieTitle)).trim();
+    const externalTheatreId = String(raw.venue_code ?? raw.venueCode ?? slugifyText(theatreName)).trim();
+    const externalShowId = String(raw.session_id ?? raw.sessionId ?? `${externalTheatreId}-${showDate}-${parsedTime.time24}`).trim();
+    const sourceUpdatedAt = String(raw.source_updated_at ?? raw.checked_at ?? fetchedAt).trim() || fetchedAt;
+    if (sourceUpdatedAt > newestSourceUpdated) newestSourceUpdated = sourceUpdatedAt;
+    const normMovie = normalizeMovieTitle(movieTitle);
+    const normTheatre = normalizeTheatreName(theatreName);
+    const dedupKey = `${externalTheatreId}|${externalMovieId}|${showDate}|${parsedTime.time24}|${language}|${format}`;
+    const show = {
+      id: `bms-show-${slugifyText(dedupKey) || i}`,
+      provider: "bookmyshow",
+      source: "bookmyshow",
+      sourceType,
+      sourceUpdatedAt,
+      fetchedAt,
+      externalMovieId,
+      externalTheatreId,
+      externalShowId,
+      movieTitle,
+      normalizedMovieTitle: normMovie,
+      language,
+      posterUrl: raw.poster_url || raw.posterUrl || null,
+      theatreName,
+      normalizedTheatreName: normTheatre,
+      city: geo.city,
+      citySlug: geo.citySlug,
+      district: geo.district,
+      districtSlug: geo.districtSlug,
+      districtConfidence: geo.confidence,
+      showDate,
+      showTime: parsedTime.time24,
+      displayTime: parsedTime.displayTime,
+      startsAt: ist.startsAt,
+      format,
+      formatRaw,
+      screen: raw.screen ? String(raw.screen).trim() : null,
+      priceInr: lowestInr,
+      priceFromPaise,
+      currency: "INR",
+      availability,
+      bookingUrl: defaultBookingUrl(geo.citySlug, externalMovieId, raw.booking_url ?? raw.bookingUrl),
+      expiresAtMs: ist.ms
+    };
+    dedupedShows.set(dedupKey, show);
+  }
+  const shows = [...dedupedShows.values()].sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+  const moviesMap = /* @__PURE__ */ new Map();
+  const theatresMap = /* @__PURE__ */ new Map();
+  for (const s of shows) {
+    const movieKey = `${s.normalizedMovieTitle}::${s.externalMovieId}`;
+    if (!moviesMap.has(movieKey)) {
+      moviesMap.set(movieKey, {
+        id: `bms-mov-${slugifyText(s.externalMovieId || s.movieTitle)}`,
+        slug: slugifyText(s.movieTitle) || slugifyText(s.externalMovieId),
+        title: s.movieTitle,
+        externalMovieId: s.externalMovieId,
+        languages: s.language !== "Not provided" ? [s.language] : [],
+        posterUrl: s.posterUrl,
+        formats: [s.format],
+        source: "bookmyshow",
+        sourceUpdatedAt: s.sourceUpdatedAt,
+        fetchedAt: s.fetchedAt
+      });
+    } else {
+      const m = moviesMap.get(movieKey);
+      if (s.language !== "Not provided" && !m.languages.includes(s.language)) m.languages.push(s.language);
+      if (!m.formats.includes(s.format)) m.formats.push(s.format);
+      if (!m.posterUrl && s.posterUrl) m.posterUrl = s.posterUrl;
+    }
+    const tKey = theatreMatchKey(s.theatreName, s.districtSlug);
+    if (!theatresMap.has(tKey)) {
+      theatresMap.set(tKey, {
+        id: `bms-thr-${slugifyText(s.externalTheatreId || tKey)}`,
+        slug: slugifyText(`${s.theatreName}-${s.districtSlug}`),
+        name: s.theatreName,
+        normalizedName: s.normalizedTheatreName,
+        externalTheatreId: s.externalTheatreId,
+        city: s.city,
+        district: s.district,
+        districtSlug: s.districtSlug,
+        formats: [s.format],
+        source: "bookmyshow",
+        sourceUpdatedAt: s.sourceUpdatedAt,
+        lastUpdatedAt: s.sourceUpdatedAt
+      });
+    } else {
+      const t = theatresMap.get(tKey);
+      if (!t.formats.includes(s.format)) t.formats.push(s.format);
+    }
+  }
+  return {
+    provider: "bookmyshow",
+    sourceType,
+    fetchedAt,
+    sourceUpdatedAt: newestSourceUpdated,
+    snapshotHash: stableHash(shows),
+    movies: [...moviesMap.values()],
+    theatres: [...theatresMap.values()],
+    shows,
+    expiredRemoved,
+    rejectedCount: rejectedReasons.length,
+    rejectedReasons
+  };
+}
+
+// src/providers/bookmyshow-monitor/index.ts
+function parseCsvToBmsItems(csvText) {
+  const lines = String(csvText ?? "").trim().split(/\r?\n/).filter((l) => l.trim());
+  if (lines.length < 2) return [];
+  const headers = lines[0].split(",").map((h) => h.trim().toLowerCase());
+  const out = [];
+  for (let i = 1; i < lines.length; i += 1) {
+    const cols = lines[i].split(",").map((c) => c.trim());
+    const row = {};
+    headers.forEach((h, idx) => {
+      row[h] = cols[idx] ?? "";
+    });
+    const movie = row.movie || row.movie_name || row.title || "";
+    const venue = row.theatre || row.venue || row.venue_name || row.theatre_name || "";
+    if (!movie || !venue) continue;
+    out.push({
+      movie,
+      event_code: row.event_code || row.external_movie_id || void 0,
+      venue_name: venue,
+      venue_code: row.venue_code || row.external_theatre_id || void 0,
+      city: row.city || row.district || "",
+      district: row.district || void 0,
+      date_code: row.date || row.show_date || row.date_code || "",
+      time: row.time || row.show_time || "",
+      language: row.language || "",
+      screen_attr: row.format || row.screen_attr || "2D",
+      price: row.price ? Number(row.price) : null,
+      booking_url: row.booking_url || void 0
+    });
+  }
+  return out;
+}
+var BookMyShowMonitorService = class {
+  config;
+  client;
+  snapshot = null;
+  connectionStatus;
+  lastAttemptAt = null;
+  lastSuccessAt = null;
+  failedRequests = 0;
+  consecutiveFailures = 0;
+  duplicateSkips = 0;
+  expiredCleaned = 0;
+  lastError = null;
+  recentErrors = [];
+  syncInProgress = false;
+  timer = null;
+  constructor(options = {}) {
+    this.config = options.config ?? loadBmsConfig();
+    this.client = new BmsMonitorClient(this.config, options.fetchFn);
+    this.connectionStatus = !this.config.enabled || this.config.method === "disabled" ? "disabled" : this.config.method === "manual" ? "manual_only" : this.config.apiUrl ? "configured" : "manual_only";
+  }
+  pushError(stage, message) {
+    const clean = String(message).slice(0, 400);
+    this.lastError = clean;
+    this.recentErrors.unshift({ at: (/* @__PURE__ */ new Date()).toISOString(), stage, message: clean });
+    if (this.recentErrors.length > 20) this.recentErrors.length = 20;
+  }
+  /** Removes expired showtimes from in-memory snapshot without altering valid shows. */
+  pruneExpired(nowMs = Date.now()) {
+    if (!this.snapshot) return 0;
+    const before = this.snapshot.shows.length;
+    const activeShows = this.snapshot.shows.filter((s) => !isExpiredShowtime(s.startsAt, nowMs));
+    const removed = before - activeShows.length;
+    if (removed > 0) {
+      this.expiredCleaned += removed;
+      const activeMovieIds = new Set(activeShows.map((s) => s.externalMovieId));
+      const activeTheatreKeys = new Set(activeShows.map((s) => `${s.districtSlug}::${s.normalizedTheatreName}`));
+      this.snapshot = {
+        ...this.snapshot,
+        shows: activeShows,
+        movies: this.snapshot.movies.filter((m) => activeMovieIds.has(m.externalMovieId)),
+        theatres: this.snapshot.theatres.filter((t) => activeTheatreKeys.has(`${t.districtSlug}::${t.normalizedName}`))
+      };
+    }
+    return removed;
+  }
+  getActiveShows(nowMs = Date.now()) {
+    this.pruneExpired(nowMs);
+    return this.snapshot?.shows ?? [];
+  }
+  getSnapshot(nowMs = Date.now()) {
+    this.pruneExpired(nowMs);
+    return this.snapshot;
+  }
+  async syncNow(options = {}) {
+    if (!this.config.enabled || this.config.method === "disabled") {
+      this.connectionStatus = "disabled";
+      return { ok: false, status: "disabled", fetched: 0, expiredRemoved: 0, error: "BookMyShow Monitor is disabled (BMS_ENABLED=false)." };
+    }
+    if (this.config.method === "manual") {
+      this.connectionStatus = "manual_only";
+      return { ok: false, status: "manual_only", fetched: 0, expiredRemoved: 0, error: "Manual mode active (BMS_METHOD=manual). Use authorized import." };
+    }
+    if (this.syncInProgress) {
+      return { ok: false, status: this.connectionStatus, fetched: 0, expiredRemoved: 0, error: "Synchronization already in progress." };
+    }
+    this.syncInProgress = true;
+    const nowMs = options.nowMs ?? Date.now();
+    this.lastAttemptAt = new Date(nowMs).toISOString();
+    try {
+      let rawPayload;
+      if (this.config.method === "feed") {
+        rawPayload = await this.client.fetchAuthorizedFeed();
+      } else {
+        const dataset = await this.client.fetchDataset();
+        rawPayload = dataset.length ? dataset : await this.client.fetchWatches();
+      }
+      const normalized = normalizeBmsPayload(rawPayload, {
+        sourceType: this.config.method === "feed" ? "authorized_feed" : "monitor_api",
+        nowMs,
+        pruneExpired: true
+      });
+      this.expiredCleaned += normalized.expiredRemoved;
+      this.consecutiveFailures = 0;
+      this.connectionStatus = "connected";
+      this.lastSuccessAt = normalized.fetchedAt;
+      this.lastError = null;
+      if (this.snapshot && this.snapshot.snapshotHash === normalized.snapshotHash && this.snapshot.shows.length > 0) {
+        this.duplicateSkips += 1;
+        this.snapshot = {
+          ...this.snapshot,
+          fetchedAt: normalized.fetchedAt,
+          sourceUpdatedAt: normalized.sourceUpdatedAt
+        };
+        return {
+          ok: true,
+          status: "connected",
+          duplicate: true,
+          fetched: normalized.shows.length,
+          expiredRemoved: normalized.expiredRemoved
+        };
+      }
+      this.snapshot = normalized;
+      return {
+        ok: true,
+        status: "connected",
+        duplicate: false,
+        fetched: normalized.shows.length,
+        expiredRemoved: normalized.expiredRemoved
+      };
+    } catch (err) {
+      this.failedRequests += 1;
+      this.consecutiveFailures += 1;
+      if (err instanceof BmsMonitorError) {
+        this.connectionStatus = err.code === "BLOCKED" ? "blocked" : err.code === "UNAUTHORIZED" ? "unauthorized" : err.code === "DISABLED" ? "disabled" : "error";
+        this.pushError(err.code.toLowerCase(), err.message);
+        return { ok: false, status: this.connectionStatus, fetched: 0, expiredRemoved: 0, error: err.message };
+      }
+      const msg = err instanceof Error ? err.message : "Unknown error syncing BMS Monitor";
+      this.connectionStatus = "error";
+      this.pushError("sync", msg);
+      return { ok: false, status: "error", fetched: 0, expiredRemoved: 0, error: msg };
+    } finally {
+      this.syncInProgress = false;
+    }
+  }
+  /**
+   * Authorized-feed / manual import fallback when direct BMS access is Cloudflare-blocked.
+   * Accepts BMS Monitor /api/v1/dataset JSON, /api/v1/run-sync JSON, watches JSON, or CSV text.
+   */
+  importAuthorizedPayload(input, options = {}) {
+    const nowMs = options.nowMs ?? Date.now();
+    const raw = options.format === "csv" && typeof input === "string" ? parseCsvToBmsItems(input) : typeof input === "string" ? JSON.parse(input) : input;
+    const normalized = normalizeBmsPayload(raw, {
+      sourceType: options.sourceType ?? "manual_import",
+      nowMs,
+      pruneExpired: true
+    });
+    this.expiredCleaned += normalized.expiredRemoved;
+    this.snapshot = normalized;
+    this.lastAttemptAt = normalized.fetchedAt;
+    this.lastSuccessAt = normalized.fetchedAt;
+    if (this.connectionStatus === "disabled" || this.connectionStatus === "error" || this.connectionStatus === "blocked") {
+      this.connectionStatus = "manual_only";
+    }
+    this.lastError = null;
+    return normalized;
+  }
+  compareWithDistrict(params) {
+    const activeShows = this.getActiveShows();
+    return buildCrossPlatformComparison({
+      districtTheatres: params.districtTheatres,
+      districtMovies: params.districtMovies,
+      bmsShows: activeShows,
+      bmsStatus: this.connectionStatus,
+      bmsLastUpdatedAt: this.lastSuccessAt,
+      districtLastUpdatedAt: params.districtLastUpdatedAt,
+      movieTitleFilter: params.movieTitleFilter,
+      districtSlugFilter: params.districtSlugFilter
+    });
+  }
+  getDistrictCoverage() {
+    const shows = this.getActiveShows();
+    return KERALA_DISTRICT_DEFS.map((def) => {
+      const inDist = shows.filter((s) => s.districtSlug === def.slug);
+      return {
+        district: def.district,
+        slug: def.slug,
+        nativeBmsSupport: def.nativeBmsSupport,
+        theatresCount: new Set(inDist.map((s) => s.normalizedTheatreName)).size,
+        moviesCount: new Set(inDist.map((s) => s.normalizedMovieTitle)).size,
+        showtimesCount: inDist.length
+      };
+    });
+  }
+  getStatus(nowMs = Date.now()) {
+    const shows = this.getActiveShows(nowMs);
+    const freshnessMin = this.lastSuccessAt ? Math.max(0, Math.round((nowMs - Date.parse(this.lastSuccessAt)) / 6e4)) : null;
+    return {
+      enabled: this.config.enabled,
+      method: this.config.method,
+      connectionStatus: this.connectionStatus,
+      sourceAttribution: "BookMyShow (via BookMyShow-Monitor)",
+      apiUrlConfigured: Boolean(this.config.apiUrl),
+      apiKeyConfigured: Boolean(this.config.apiKey),
+      refreshIntervalSec: this.config.refreshIntervalSec,
+      lastAttemptAt: this.lastAttemptAt,
+      lastSuccessAt: this.lastSuccessAt,
+      dataFreshnessMinutes: freshnessMin,
+      moviesCount: this.snapshot?.movies.length ?? 0,
+      theatresCount: this.snapshot?.theatres.length ?? 0,
+      showtimesCount: shows.length,
+      failedRequests: this.failedRequests,
+      consecutiveFailures: this.consecutiveFailures,
+      duplicateSkips: this.duplicateSkips,
+      expiredCleaned: this.expiredCleaned,
+      lastError: this.lastError,
+      recentErrors: [...this.recentErrors],
+      districtCoverage: this.getDistrictCoverage(),
+      nativeKeralaCities: KERALA_DISTRICT_DEFS.filter((d) => d.nativeBmsSupport).map((d) => d.district),
+      syncInProgress: this.syncInProgress
+    };
+  }
+  startScheduler(options = {}) {
+    this.stopScheduler();
+    if (!this.config.enabled || this.config.method === "disabled" || this.config.method === "manual") {
+      return false;
+    }
+    if (options.runImmediately) {
+      this.syncNow().catch(() => {
+      });
+    }
+    this.timer = setInterval(() => {
+      this.syncNow().catch(() => {
+      });
+    }, this.config.refreshIntervalSec * 1e3);
+    if (typeof this.timer.unref === "function") this.timer.unref();
+    return true;
+  }
+  stopScheduler() {
+    if (this.timer) {
+      clearInterval(this.timer);
+      this.timer = null;
+    }
+  }
+};
+var defaultBmsMonitorService = new BookMyShowMonitorService();
+
 // apps/api/src/index.ts
 var app = new Hono3().basePath("/api/v1");
 app.route("/ingest", ingest_default);
@@ -17255,13 +18475,29 @@ function session(c) {
   }
   return operators.find((operator) => operator.id === value.operatorId) ?? null;
 }
+function isAdminOrOperatorAuthorized(c) {
+  if (session(c)) return true;
+  if (adminSecret && c.req.header("x-admin-secret") === adminSecret) return true;
+  if (!adminSecret) {
+    const host = (c.req.header("host") ?? "").toLowerCase();
+    let reqHostname = "";
+    try {
+      reqHostname = new URL(c.req.url).hostname.toLowerCase();
+    } catch {
+      reqHostname = "";
+    }
+    const checkHost = host || reqHostname;
+    if (checkHost.startsWith("127.0.0.1") || checkHost.startsWith("localhost")) return true;
+  }
+  return false;
+}
 app.onError((error, c) => {
   const isValidation = error instanceof SyntaxError || error.name === "ZodError";
   return jsonError(c, isValidation ? "VALIDATION_ERROR" : "INTERNAL_ERROR", isValidation ? "Request payload is invalid" : "Unexpected server error", isValidation ? 400 : 500);
 });
 app.notFound((c) => jsonError(c, "NOT_FOUND", "Route not found", 404));
 app.get("/health", (c) => c.json({ ok: true, service: "showscout-api", timestamp: (/* @__PURE__ */ new Date()).toISOString() }));
-app.get("/coverage", (c) => c.json({ data: snapshotCoverage() }));
+app.get("/coverage", (c) => c.json({ data: { ...snapshotCoverage(), bookmyshow: defaultBmsMonitorService.getStatus() } }));
 app.get("/districts/:slug", async (c) => {
   const districtData = snapshotDistrictPage(c.req.param("slug"));
   if (!districtData) return jsonError(c, "NOT_FOUND", "District not found", 404);
@@ -17361,14 +18597,44 @@ app.get("/compare", async (c) => {
   const hasLiveData = liveSnapshotTheatres !== null || theatres.some((t) => t.shows.some((s) => s.dataQuality === "live"));
   const dataQuality = hasOperatorData ? "operator_reported" : hasLiveData ? "live" : "demo";
   const source = hasOperatorData ? "operator" : hasLiveData ? "district" : "demo";
+  const districtLastUpdated = hasLiveData ? SNAPSHOT_GENERATED_AT : (/* @__PURE__ */ new Date()).toISOString();
+  const bmsActiveShows = defaultBmsMonitorService.getActiveShows();
+  const liveDistrictTheatres = hasLiveData && movie.source !== "demo" ? theatres.map((t) => ({
+    id: t.id,
+    name: t.name,
+    district: region.district,
+    districtSlug: region.slug,
+    lastUpdatedAt: t.lastUpdatedAt,
+    shows: t.shows
+  })) : [];
+  const crossPlatform = bmsActiveShows.length > 0 ? defaultBmsMonitorService.compareWithDistrict({
+    districtTheatres: liveDistrictTheatres,
+    districtMovies: catalog2.movies.map((m) => ({ id: m.id, title: m.title, slug: m.slug })),
+    districtLastUpdatedAt: hasLiveData ? districtLastUpdated : null,
+    movieTitleFilter: movie.title,
+    districtSlugFilter: region.slug
+  }) : null;
   return c.json({
     data: {
       movie,
       region,
       theatres,
-      nearestTheatres: districtView && !districtView.hasListedTheatres ? districtView.nearestTheatres : []
+      nearestTheatres: districtView && !districtView.hasListedTheatres ? districtView.nearestTheatres : [],
+      ...crossPlatform && bmsActiveShows.length > 0 ? { crossPlatform } : {}
     },
-    meta: { dataQuality, source, lastUpdatedAt: hasLiveData ? SNAPSHOT_GENERATED_AT : (/* @__PURE__ */ new Date()).toISOString() }
+    meta: {
+      dataQuality,
+      source,
+      lastUpdatedAt: districtLastUpdated,
+      providers: {
+        district: { active: theatres.length > 0, lastUpdatedAt: districtLastUpdated },
+        bookmyshow: {
+          active: bmsActiveShows.length > 0,
+          status: defaultBmsMonitorService.getStatus().connectionStatus,
+          lastUpdatedAt: defaultBmsMonitorService.getStatus().lastSuccessAt
+        }
+      }
+    }
   });
 });
 app.get("/search/suggest", async (c) => {
@@ -17455,10 +18721,40 @@ app.get("/admin/data-quality", (c) => {
       providerHealth: [
         { provider: "demo", status: "healthy", lastRun: (/* @__PURE__ */ new Date()).toISOString() },
         { provider: "osm", status: theatreCache.size > 0 ? "healthy" : "ready", lastRun: theatreCache.size > 0 ? (/* @__PURE__ */ new Date()).toISOString() : null },
-        { provider: "tmdb", status: tmdbApiKey ? "healthy" : "disabled", lastRun: tmdbApiKey ? (/* @__PURE__ */ new Date()).toISOString() : null }
+        { provider: "tmdb", status: tmdbApiKey ? "healthy" : "disabled", lastRun: tmdbApiKey ? (/* @__PURE__ */ new Date()).toISOString() : null },
+        { provider: "bookmyshow", status: defaultBmsMonitorService.getStatus().connectionStatus, lastRun: defaultBmsMonitorService.getStatus().lastSuccessAt }
       ]
     }
   });
+});
+app.get("/admin/bms-monitor/status", (c) => {
+  if (!isAdminOrOperatorAuthorized(c)) return jsonError(c, "UNAUTHORIZED", "Admin secret or valid operator session required", 401);
+  return c.json({ data: defaultBmsMonitorService.getStatus() });
+});
+app.post("/admin/bms-monitor/sync", async (c) => {
+  if (!isAdminOrOperatorAuthorized(c)) return jsonError(c, "UNAUTHORIZED", "Admin secret or valid operator session required", 401);
+  const result = await defaultBmsMonitorService.syncNow();
+  return c.json({ data: defaultBmsMonitorService.getStatus(), sync: result }, result.ok ? 200 : result.status === "blocked" ? 503 : 200);
+});
+app.post("/admin/bms-monitor/import", async (c) => {
+  if (!isAdminOrOperatorAuthorized(c)) return jsonError(c, "UNAUTHORIZED", "Admin secret or valid operator session required", 401);
+  const body = await c.req.json().catch(() => null);
+  if (!body || body.payload === void 0) {
+    return jsonError(c, "VALIDATION_ERROR", 'Provide { format?: "json" | "csv", payload }', 400);
+  }
+  const format = body.format === "csv" ? "csv" : "json";
+  const snapshot2 = defaultBmsMonitorService.importAuthorizedPayload(body.payload, { format, sourceType: "manual_import" });
+  return c.json({
+    data: defaultBmsMonitorService.getStatus(),
+    imported: {
+      movies: snapshot2.movies.length,
+      theatres: snapshot2.theatres.length,
+      shows: snapshot2.shows.length,
+      expiredRemoved: snapshot2.expiredRemoved,
+      rejectedCount: snapshot2.rejectedCount,
+      rejectedReasons: snapshot2.rejectedReasons.slice(0, 10)
+    }
+  }, 202);
 });
 app.post("/admin/claims/:theatreId/verify", (c) => {
   if (!adminSecret || c.req.header("x-admin-secret") !== adminSecret) return jsonError(c, "FORBIDDEN", "Admin verification secret required", 403);

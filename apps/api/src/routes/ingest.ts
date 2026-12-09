@@ -22,6 +22,11 @@ const FeedItemSchema = z.object({
   movie_id: z.string().max(100).optional(),
   theatre_id: z.string().max(100).optional(),
   show_id: z.string().max(100).optional(),
+  provider: z.string().max(60).optional(),
+  source_type: z.string().max(60).optional(),
+  source_updated_at: z.string().max(64).optional(),
+  external_movie_id: z.string().max(100).optional(),
+  external_theatre_id: z.string().max(100).optional(),
 });
 
 export const FeedSchema = z.object({
@@ -50,13 +55,18 @@ type ValidFeedItem = {
   movie_id?: string;
   theatre_id?: string;
   show_id?: string;
+  provider?: string;
+  source_type?: string;
+  source_updated_at?: string;
+  external_movie_id?: string;
+  external_theatre_id?: string;
 };
 
 export const memoryIngestStore = {
   cities: new Map<string, { id: string; name: string; slug: string; state: string; district: string; lat: number; lng: number; isActive: boolean }>(),
   movies: new Map<string, { id: string; title: string; slug: string; language: string; status: string; source: string; dataQuality: string; lastUpdatedAt: string }>(),
   theatres: new Map<string, { id: string; name: string; slug: string; regionSlug: string; address: string; lat: number; lng: number; rating: number; formats: string[]; source: string; dataQuality: string; lastUpdatedAt: string }>(),
-  shows: new Map<string, { id: string; movieId: string; theatreId: string; startsAt: string; language: string; format: string; screen: string; status: string; priceFromPaise: number; availableSeats: number | null; lastUpdatedAt: string; prices: Array<{ id: string; category: string; price: number; total: number; fetchedAt: string }> }>(),
+  shows: new Map<string, { id: string; movieId: string; theatreId: string; startsAt: string; language: string; format: string; screen: string; status: string; priceFromPaise: number; availableSeats: number | null; provider: string; sourceType: string; sourceUpdatedAt: string; fetchedAt: string; externalMovieId: string; externalTheatreId: string; lastUpdatedAt: string; prices: Array<{ id: string; category: string; price: number; total: number; fetchedAt: string }> }>(),
 };
 
 // Strict per-row validation. Returns the normalized item or a rejection reason.
@@ -151,6 +161,11 @@ ingest.post('/', async (c) => {
         const showId = row.show_id ?? `show-${theatreId}-${row.screen}-${row.starts_at.replace(/[^0-9]/g, '')}`;
         const startsAtIso = new Date(`${row.starts_at.replace(' ', 'T')}+05:30`).toISOString();
         const showStatus = row.status ?? 'selling';
+        const providerCode = row.provider ?? (feed.source.toLowerCase().includes('bookmyshow') || feed.source.toLowerCase().includes('bms') ? 'bookmyshow' : feed.source);
+        const sourceType = row.source_type ?? 'authorized_feed';
+        const sourceUpdatedAt = row.source_updated_at ?? now;
+        const externalMovieId = row.external_movie_id ?? movieId;
+        const externalTheatreId = row.external_theatre_id ?? theatreId;
         const priceId = `price-${showId}-${row.category.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
         const pricePaise = Math.round(row.price * 100);
 
@@ -174,18 +189,24 @@ ingest.post('/', async (c) => {
           theatresInserted += 1;
 
           await db.prepare(
-            `INSERT INTO shows (id, movie_id, theatre_id, starts_at, ends_at, language, format, status, source, data_quality, last_updated_at, created_at, updated_at, screen)
-             VALUES (?, ?, ?, ?, NULL, ?, ?, ?, ?, 'live', ?, ?, ?, ?)
+            `INSERT INTO shows (id, movie_id, theatre_id, starts_at, ends_at, language, format, status, source, data_quality, provider, source_type, source_updated_at, fetched_at, external_movie_id, external_theatre_id, last_updated_at, created_at, updated_at, screen)
+             VALUES (?, ?, ?, ?, NULL, ?, ?, ?, ?, 'live', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
              ON CONFLICT(theatre_id, screen, starts_at) DO UPDATE SET
                movie_id = excluded.movie_id,
                language = excluded.language,
                format = excluded.format,
                status = excluded.status,
+               provider = excluded.provider,
+               source_type = excluded.source_type,
+               source_updated_at = excluded.source_updated_at,
+               fetched_at = excluded.fetched_at,
+               external_movie_id = excluded.external_movie_id,
+               external_theatre_id = excluded.external_theatre_id,
                last_updated_at = excluded.last_updated_at,
                updated_at = excluded.updated_at,
                screen = excluded.screen`
           )
-            .bind(showId, movieId, theatreId, startsAtIso, row.language, row.format, showStatus, feed.source, now, now, now, row.screen)
+            .bind(showId, movieId, theatreId, startsAtIso, row.language, row.format, showStatus, feed.source, providerCode, sourceType, sourceUpdatedAt, now, externalMovieId, externalTheatreId, now, now, now, row.screen)
             .run();
           showsInserted += 1;
 
@@ -209,7 +230,26 @@ ingest.post('/', async (c) => {
           const prices = existingShow ? existingShow.prices.filter((p) => p.category !== row.category) : [];
           prices.push({ id: priceId, category: row.category, price: row.price, total: row.price, fetchedAt: now });
           const minPaise = Math.min(...prices.map((p) => Math.round(p.price * 100)));
-          memoryIngestStore.shows.set(showId, { id: showId, movieId, theatreId, startsAt: startsAtIso, language: row.language, format: row.format, screen: row.screen, status: showStatus, priceFromPaise: minPaise, availableSeats: row.available_seats ?? null, lastUpdatedAt: now, prices });
+          memoryIngestStore.shows.set(showId, {
+            id: showId,
+            movieId,
+            theatreId,
+            startsAt: startsAtIso,
+            language: row.language,
+            format: row.format,
+            screen: row.screen,
+            status: showStatus,
+            priceFromPaise: minPaise,
+            availableSeats: row.available_seats ?? null,
+            provider: providerCode,
+            sourceType,
+            sourceUpdatedAt,
+            fetchedAt: now,
+            externalMovieId,
+            externalTheatreId,
+            lastUpdatedAt: now,
+            prices,
+          });
           moviesInserted += 1;
           theatresInserted += 1;
           showsInserted += 1;

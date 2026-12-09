@@ -64,10 +64,12 @@ export function ingestShows(
     `INSERT INTO showtimes
       (platform_id, movie_id, theatre_id, city_id, district_id, show_date, show_time,
        language, format, format_raw, format_slug, screen, price, currency, seat_availability,
-       booking_url, external_show_id, status, fetched_at, first_seen_at, last_seen_at, last_run_id)
+       booking_url, external_show_id, provider, source_type, source_updated_at, external_movie_id, external_theatre_id,
+       status, fetched_at, first_seen_at, last_seen_at, last_run_id)
      VALUES (@platform_id, @movie_id, @theatre_id, @city_id, @district_id, @show_date, @show_time,
        @language, @format, @format_raw, @format_slug, @screen, @price, @currency, @seat_availability,
-       @booking_url, @external_show_id, 'active', @fetched_at, @first_seen_at, @last_seen_at, @last_run_id)`,
+       @booking_url, @external_show_id, @provider, @source_type, @source_updated_at, @external_movie_id, @external_theatre_id,
+       'active', @fetched_at, @first_seen_at, @last_seen_at, @last_run_id)`,
   );
 
   const updateShowtime = database.prepare(
@@ -79,6 +81,11 @@ export function ingestShows(
        format_raw = COALESCE(@format_raw, format_raw),
        format_slug = COALESCE(@format_slug, format_slug),
        screen = COALESCE(@screen, screen),
+       provider = COALESCE(@provider, provider),
+       source_type = COALESCE(@source_type, source_type),
+       source_updated_at = COALESCE(@source_updated_at, source_updated_at),
+       external_movie_id = COALESCE(@external_movie_id, external_movie_id),
+       external_theatre_id = COALESCE(@external_theatre_id, external_theatre_id),
        status = 'active',
        fetched_at = @fetched_at,
        last_seen_at = @last_seen_at,
@@ -227,6 +234,11 @@ export function ingestShows(
         );
 
         const fetchedAt = show.fetchedAt || now;
+        const providerCode = show.provider || (show.platform === 'bms' ? 'bookmyshow' : show.platform || null);
+        const sourceType = show.sourceType || null;
+        const sourceUpdatedAt = show.sourceUpdatedAt || fetchedAt;
+        const externalMovieId = show.movieExternalId || null;
+        const externalTheatreId = show.theatreExternalId || null;
         let showtimeId;
         if (!existing) {
           const result = insertShowtime.run({
@@ -247,6 +259,11 @@ export function ingestShows(
             seat_availability: show.seatAvailability,
             booking_url: show.bookingUrl,
             external_show_id: show.externalShowId,
+            provider: providerCode,
+            source_type: sourceType,
+            source_updated_at: sourceUpdatedAt,
+            external_movie_id: externalMovieId,
+            external_theatre_id: externalTheatreId,
             fetched_at: fetchedAt,
             first_seen_at: now,
             last_seen_at: now,
@@ -271,6 +288,11 @@ export function ingestShows(
             format_raw: show.formatRaw ?? null,
             format_slug: show.formatSlug ?? null,
             screen: show.screen ?? null,
+            provider: providerCode,
+            source_type: sourceType,
+            source_updated_at: sourceUpdatedAt,
+            external_movie_id: externalMovieId,
+            external_theatre_id: externalTheatreId,
             fetched_at: fetchedAt,
             last_seen_at: now,
             last_run_id: runId,

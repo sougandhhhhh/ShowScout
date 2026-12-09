@@ -80,6 +80,11 @@ export function applyMigrations(database) {
   ensureColumn(database, 'showtimes', 'screen', 'TEXT');
   ensureColumn(database, 'showtimes', 'status', "TEXT NOT NULL DEFAULT 'active'");
   ensureColumn(database, 'showtimes', 'fetched_at', 'TEXT');
+  ensureColumn(database, 'showtimes', 'provider', 'TEXT');
+  ensureColumn(database, 'showtimes', 'source_type', 'TEXT');
+  ensureColumn(database, 'showtimes', 'source_updated_at', 'TEXT');
+  ensureColumn(database, 'showtimes', 'external_movie_id', 'TEXT');
+  ensureColumn(database, 'showtimes', 'external_theatre_id', 'TEXT');
 }
 
 function ensureColumn(database, table, column, definition) {

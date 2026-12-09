@@ -56,16 +56,34 @@ router.get(
     const districtMethod = settings.connectorDistrictMethod;
     const bmsMethod = settings.connectorBmsMethod;
 
+    const probeMonitorApi = async () => {
+      if (!config.connectors.bms.apiUrl) {
+        return { available: false, status: null, challenged: false, detail: 'BMS_API_URL not set for monitor_api' };
+      }
+      try {
+        const headers = config.connectors.bms.apiKey ? { authorization: `Bearer ${config.connectors.bms.apiKey}` } : {};
+        const resp = await fetch(`${config.connectors.bms.apiUrl.replace(/\/+$/, '')}/healthz`, {
+          headers,
+          signal: AbortSignal.timeout(5000),
+        });
+        return { available: resp.ok, status: resp.status, challenged: resp.status === 403, detail: `BMS Monitor HTTP ${resp.status}` };
+      } catch (err) {
+        return { available: false, status: null, challenged: false, detail: err.message };
+      }
+    };
+
     const [districtProbe, bmsProbe, districtRobots, bmsRobots] = await Promise.all([
       cachedProbe('district', () => probeDistrictAccess({ timeoutMs: 10000, userAgent: config.connectors.district.userAgent })),
-      cachedProbe('bms', () => probeBmsAccess({ timeoutMs: config.connectors.bms.requestTimeoutMs })),
+      bmsMethod === 'monitor_api'
+        ? cachedProbe('bms-monitor', probeMonitorApi)
+        : cachedProbe('bms', () => probeBmsAccess({ timeoutMs: config.connectors.bms.requestTimeoutMs })),
       loadRobots('https://www.district.in', { userAgent: config.connectors.district.userAgent }),
       loadRobots('https://in.bookmyshow.com', { userAgent: config.connectors.bms.userAgent }),
     ]);
 
     const statusOf = (method, probe) => {
       if (method === 'demo') return 'demo';
-      if (method === 'live') return probe.available ? 'available' : 'blocked';
+      if (method === 'live' || method === 'monitor_api') return probe.available ? 'available' : 'blocked';
       return 'configured';
     };
 

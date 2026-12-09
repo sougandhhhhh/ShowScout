@@ -3,8 +3,14 @@ import type { Movie, Region, Theatre } from '@showscout/shared';
 const baseUrl = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') ?? '/api/v1';
 
 export type CompareResponse = {
-  data: { movie: Movie; region: Region; theatres: Array<Theatre & { valueScore: number }>; nearestTheatres?: any[] };
-  meta?: { dataQuality: string; source: string; lastUpdatedAt: string };
+  data: {
+    movie: Movie;
+    region: Region;
+    theatres: Array<Theatre & { valueScore: number }>;
+    nearestTheatres?: any[];
+    crossPlatform?: any;
+  };
+  meta?: { dataQuality: string; source: string; lastUpdatedAt: string; providers?: any };
 };
 
 export type FormatInfo = { key: string; kind?: 'picture' | 'sound'; name: string; verified: boolean; imageUrl?: string; bestFor: string };
@@ -62,6 +68,34 @@ export type MovieDetailResponse = {
 
 export const getMovieDetail = (slug: string) => request<MovieDetailResponse>(`/movies/${encodeURIComponent(slug)}`);
 export const getCoverage = () => request<{ data: any }>('/coverage');
+export const getBmsMonitorStatus = (options: { token?: string; adminSecret?: string } = {}) =>
+  request<{ data: any }>('/admin/bms-monitor/status', {
+    headers: {
+      ...(options.token ? { authorization: `Bearer ${options.token}` } : {}),
+      ...(options.adminSecret ? { 'x-admin-secret': options.adminSecret } : {}),
+    },
+  });
+export const syncBmsMonitor = (options: { token?: string; adminSecret?: string } = {}) =>
+  request<{ data: any; sync: any }>('/admin/bms-monitor/sync', {
+    method: 'POST',
+    headers: {
+      ...(options.token ? { authorization: `Bearer ${options.token}` } : {}),
+      ...(options.adminSecret ? { 'x-admin-secret': options.adminSecret } : {}),
+    },
+  });
+export const importBmsMonitorFeed = (
+  body: { format?: 'json' | 'csv'; payload: unknown },
+  options: { token?: string; adminSecret?: string } = {},
+) =>
+  request<{ data: any; imported: any }>('/admin/bms-monitor/import', {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      ...(options.token ? { authorization: `Bearer ${options.token}` } : {}),
+      ...(options.adminSecret ? { 'x-admin-secret': options.adminSecret } : {}),
+    },
+    body: JSON.stringify(body),
+  });
 export const getDistrictOverview = (slug: string) => request<{ data: any; meta?: { source: string; dataQuality: string; lastUpdatedAt: string } }>(`/districts/${encodeURIComponent(slug)}`);
 export const getTheatres = (region = 'Ernakulam') => request<{ data: Theatre[]; nearestTheatres?: any[]; meta?: { dataQuality: string; source: string; lastUpdatedAt: string; emptyReason?: string }; attribution?: string }>(`/theatres?region=${encodeURIComponent(region)}`);
 export const getSuggestions = (query: string) => request<{ data: Array<{ type: string; title: string; slug: string }> }>(`/search/suggest?q=${encodeURIComponent(query)}`);

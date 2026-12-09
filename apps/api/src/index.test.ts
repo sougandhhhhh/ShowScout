@@ -69,4 +69,46 @@ describe('public API', () => {
     expect((await invalid.json() as { error: { code: string } }).error.code).toBe('VALIDATION_ERROR');
     expect(missing.status).toBe(404);
   });
+
+  it('exposes BookMyShow Monitor admin endpoints, manual import, and cross-platform comparison', async () => {
+    const statusRes = await app.request('http://localhost/api/v1/admin/bms-monitor/status');
+    expect(statusRes.status).toBe(200);
+    const statusBody = await statusRes.json() as { data: { districtCoverage: unknown[]; nativeKeralaCities: string[] } };
+    expect(statusBody.data.districtCoverage).toHaveLength(14);
+    expect(statusBody.data.nativeKeralaCities).toEqual(['Ernakulam']);
+
+    const importRes = await app.request('http://localhost/api/v1/admin/bms-monitor/import', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        format: 'json',
+        payload: [
+          {
+            movie: 'Rekhachithram',
+            event_code: 'ET00411111',
+            city: 'kochi',
+            venue_name: 'PVR: LuLu Mall, Kochi',
+            venue_code: 'PVRL',
+            date_code: '2099-12-10',
+            time: '18:30',
+            screen_attr: '2D',
+            language: 'Malayalam',
+            categories: [{ name: 'PRIME', price: '260', status: '3' }],
+          },
+        ],
+      }),
+    });
+    expect(importRes.status).toBe(202);
+    const importBody = await importRes.json() as { imported: { shows: number } };
+    expect(importBody.imported.shows).toBe(1);
+
+    const compareRes = await app.request('http://localhost/api/v1/compare?movie=rekhachithram');
+    expect(compareRes.status).toBe(200);
+    const compareBody = await compareRes.json() as {
+      data: { crossPlatform?: { providers: { bookmyshow: { source: string } }; summary: { bmsOnlySlotsCount: number; bothSlotsCount: number } } };
+    };
+    expect(compareBody.data.crossPlatform).toBeDefined();
+    expect(compareBody.data.crossPlatform?.providers.bookmyshow.source).toBe('BookMyShow (via BMS Monitor)');
+    expect(compareBody.data.crossPlatform?.summary.bmsOnlySlotsCount).toBe(1);
+  });
 });

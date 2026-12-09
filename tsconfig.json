@@ -17,5 +17,5 @@
       "@showscout/providers/*": ["./packages/providers/src/*"]
     }
   },
-  "include": ["apps", "packages", "scripts"]
+  "include": ["apps", "packages", "scripts", "src/providers"]
 }
