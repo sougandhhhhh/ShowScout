@@ -364,10 +364,8 @@ function CityChangeLoading({ city }) {
 
 function SiteHeader({ path, navigate, city = 'Ernakulam', onOpenLocation, onOpenSearch, resolved, mobileMenu, setMobileMenu }) {
   const navItems = [
-    ['/kerala', 'Kerala Live'],
     ['/movies', 'Movies'],
     ['/theatres', 'Theatres'],
-    ['/showtimes', 'Showtimes'],
     ['/formats', 'Formats'],
   ];
   const isNavActive = (url) => {
@@ -407,7 +405,6 @@ function SiteHeader({ path, navigate, city = 'Ernakulam', onOpenLocation, onOpen
         <a className={path === '/' ? 'active' : ''} href="/" onClick={localLink(navigate, '/')}><Search size={18} /><span>Home</span></a>
         <a className={path === '/movies' ? 'active' : ''} href="/movies" onClick={localLink(navigate, '/movies')}><Film size={18} /><span>Movies</span></a>
         <a className={path === '/theatres' ? 'active' : ''} href="/theatres" onClick={localLink(navigate, '/theatres')}><MapPin size={18} /><span>Theatres</span></a>
-        <a className={path === '/showtimes' ? 'active' : ''} href="/showtimes" onClick={localLink(navigate, '/showtimes')}><Ticket size={18} /><span>Showtimes</span></a>
         <a className={path === '/formats' ? 'active' : ''} href="/formats" onClick={localLink(navigate, '/formats')}><Sparkles size={18} /><span>Formats</span></a>
       </nav>
     </>
@@ -638,7 +635,6 @@ function App() {
   };
 
   function routePage(currentPath) {
-    if (currentPath === '/kerala') return <div className={`app stitch-page ${resolved}`}><SiteHeader path="/kerala" navigate={navigate} {...headerProps} /><main className="stitch-main"><KeralaLiveDashboard navigate={navigate} /></main><SiteFooter navigate={navigate} /></div>;
     if (currentPath === '/map') return <MapPage navigate={navigate} theme={resolved} city={city} theatres={filtered} {...headerProps} onSelect={(theatre) => { setSelected({ theatre, show: theatre.shows[0] ?? { time: 'Directory only', price: null, source: theatre.source, availability: 'Plenty' } }); navigate('/'); }} />;
     if (currentPath === '/showtimes') return <ShowtimesPage navigate={navigate} theme={resolved} city={city} onSelectCity={selectCityDirect} movies={displayMovies} theatres={apiTheatres} crossPlatform={crossPlatform} activeMovie={activeMovie} setActiveMovie={setActiveMovie} dateOptions={dateOptions} dateIso={dateIso} setDateIso={setDateIso} format={format} setFormat={setFormat} sound={sound} setSound={setSound} timeOfDay={timeOfDay} setTimeOfDay={setTimeOfDay} sort={sort} setSort={setSort} dataState={dataState} liked={liked} onLike={toggleLike} onSelectShow={(theatre, show) => { recordJourney(activeMovie, theatre.name); setSelected({ theatre, show }); }} {...headerProps} />;
     if (currentPath === '/search') return <SearchResultsPage navigate={navigate} theme={resolved} movies={displayMovies} theatres={apiTheatres} onSelectCity={selectCityDirect} {...headerProps} />;
@@ -2934,6 +2930,12 @@ function MoviesPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 'lig
             </div>
           )}
         </section>
+        <KeralaLiveDashboard
+          initialDistrict={districtFilter === 'All' ? '' : (PUBLIC_CITIES.find((item) => item.district === districtFilter)?.slug ?? '')}
+          initialTab="movies"
+          embedded
+          navigate={navigate}
+        />
       </main>
       <SiteFooter navigate={navigate} />
     </div>
@@ -3598,6 +3600,12 @@ function TheatresPage({ navigate, theme = 'light', city = 'Ernakulam', onCityCha
           </div>
           )}
         </section>
+        <KeralaLiveDashboard
+          initialDistrict={PUBLIC_CITIES.find((item) => item.district === selectedCity)?.slug ?? selectedCity.toLowerCase()}
+          initialTab="theatres"
+          embedded
+          navigate={navigate}
+        />
       </main>
       <SiteFooter navigate={navigate} />
     </div>

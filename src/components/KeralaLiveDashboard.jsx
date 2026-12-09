@@ -32,6 +32,7 @@ function formatDateBadge(iso) {
 
 export function KeralaLiveDashboard({
   initialDistrict = '',
+  initialTab = 'showtimes',
   embedded = false,
   navigate,
 }) {
@@ -47,7 +48,7 @@ export function KeralaLiveDashboard({
   const [theatreFilter, setTheatreFilter] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState('earliest');
-  const [activeTab, setActiveTab] = useState('showtimes'); // 'showtimes' | 'movies' | 'theatres'
+  const [activeTab, setActiveTab] = useState(initialTab); // 'showtimes' | 'movies' | 'theatres'
   const [page, setPage] = useState(1);
 
   const [showtimesRes, setShowtimesRes] = useState(null);
@@ -211,7 +212,13 @@ export function KeralaLiveDashboard({
                   : 'Kerala Statewide Live Index (14 Districts)'}
               </span>
               <h2 style={{ margin: '6px 0 4px' }}>
-                {embedded ? 'Unified BookMyShow & District Showtimes' : 'Kerala Live Cinema Overview'}
+                {embedded
+                  ? (initialTab === 'movies'
+                    ? 'Live Kerala Movies'
+                    : initialTab === 'theatres'
+                      ? 'Live Kerala Theatres'
+                      : 'Unified BookMyShow & District Showtimes')
+                  : 'Kerala Live Cinema Overview'}
               </h2>
               <div className="kerala-source-timestamps">
                 <span>
@@ -335,35 +342,37 @@ export function KeralaLiveDashboard({
 
           {/* View Tabs */}
           <div className="kerala-tabs-row">
-            <div className="movie-detail-filter-bar" role="tablist" aria-label="Kerala views">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'showtimes'}
-                className={`movie-detail-filter-pill ${activeTab === 'showtimes' ? 'is-active' : ''}`}
-                onClick={() => setActiveTab('showtimes')}
-              >
-                <Ticket size={14} /> Showtimes ({pagination.total})
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'movies'}
-                className={`movie-detail-filter-pill ${activeTab === 'movies' ? 'is-active' : ''}`}
-                onClick={() => setActiveTab('movies')}
-              >
-                <Film size={14} /> Movies ({moviesRes?.pagination?.total ?? 0})
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'theatres'}
-                className={`movie-detail-filter-pill ${activeTab === 'theatres' ? 'is-active' : ''}`}
-                onClick={() => setActiveTab('theatres')}
-              >
-                <MapPin size={14} /> Theatres ({theatresRes?.pagination?.total ?? 0})
-              </button>
-            </div>
+            {!embedded && (
+              <div className="movie-detail-filter-bar" role="tablist" aria-label="Kerala views">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'showtimes'}
+                  className={`movie-detail-filter-pill ${activeTab === 'showtimes' ? 'is-active' : ''}`}
+                  onClick={() => setActiveTab('showtimes')}
+                >
+                  <Ticket size={14} /> Showtimes ({pagination.total})
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'movies'}
+                  className={`movie-detail-filter-pill ${activeTab === 'movies' ? 'is-active' : ''}`}
+                  onClick={() => setActiveTab('movies')}
+                >
+                  <Film size={14} /> Movies ({moviesRes?.pagination?.total ?? 0})
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'theatres'}
+                  className={`movie-detail-filter-pill ${activeTab === 'theatres' ? 'is-active' : ''}`}
+                  onClick={() => setActiveTab('theatres')}
+                >
+                  <MapPin size={14} /> Theatres ({theatresRes?.pagination?.total ?? 0})
+                </button>
+              </div>
+            )}
 
             {/* F. Today / Tomorrow / Date Selector (IST) */}
             <div className="movie-detail-filter-bar" role="group" aria-label="Date selection (IST)">
