@@ -164,7 +164,7 @@ for (const [route, data] of Object.entries(SEO_ROUTES)) {
   if (route === '/formats') body = `<main class="seo-fallback"><p>ShowScout · Kerala cinema discovery</p><h1>${escapeHtml(seo.heading)}</h1><p>${escapeHtml(seo.intro)}</p><ul>${formats.map((format) => `<li><a href="/formats/${encodeURIComponent(format.key || slugify(format.name))}">${escapeHtml(format.name)}</a></li>`).join('')}</ul><nav aria-label="Explore ShowScout">${navLinks()}</nav></main>`;
   const schema = route === '/' ? {
     '@context': 'https://schema.org', '@graph': [
-      { '@type': 'Organization', name: 'ShowScout', url: `${SITE_URL}/`, logo: { '@type': 'ImageObject', url: ogImage } },
+      { '@type': 'Organization', name: 'ShowScout', url: `${SITE_URL}/`, logo: { '@type': 'ImageObject', url: `${SITE_URL}/showscout-mark.png` } },
       { '@type': 'WebSite', name: 'ShowScout', url: `${SITE_URL}/`, inLanguage: 'en-IN', potentialAction: { '@type': 'SearchAction', target: { '@type': 'EntryPoint', urlTemplate: `${SITE_URL}/movies?q={search_term_string}` }, 'query-input': 'required name=search_term_string' } },
     ],
   } : pageSchema(seo, `${SITE_URL}${route}`);
