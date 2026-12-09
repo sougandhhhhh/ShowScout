@@ -72,7 +72,8 @@ export function candidateTitles(title: string): string[] {
   if (!wanted) return [];
   const aliases = TITLE_SEARCH_ALIASES[wanted];
   if (aliases) return aliases;
-  const list = [title];
+  const withoutYear = title.replace(/\s*\(\d{4}\)\s*$/, '').trim();
+  const list = withoutYear === title ? [title] : [title, withoutYear];
   const colonIdx = title.indexOf(':');
   if (colonIdx > 3) list.push(title.slice(0, colonIdx).trim());
   return [...new Set(list)];

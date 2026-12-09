@@ -108,4 +108,27 @@ describe('enrichMoviesWithTmdb', () => {
     expect(enriched.posterUrl).toBe('https://image.tmdb.org/t/p/w500/chitukurinji.jpg');
     expect(String(vi.mocked(fetcher).mock.calls[0][0])).toContain('/find/tt43580360?external_source=imdb_id');
   });
+
+  it('matches a TMDB title when the catalog adds a parenthesized release year', async () => {
+    const fetcher = vi.fn(async (input: URL | string) => {
+      const url = new URL(String(input));
+      const query = url.searchParams.get('query');
+      const body = url.pathname.endsWith('/search/movie')
+        ? {
+            results: query === 'Avengers: Doomsday'
+              ? [{ id: 1000, title: 'Avengers: Doomsday', original_title: 'Avengers: Doomsday', poster_path: '/doomsday.jpg', release_date: '2026-12-18' }]
+              : [],
+          }
+        : { overview: '', genres: [], runtime: null, release_date: '2026-12-18', vote_average: 0, vote_count: 0 };
+      return { ok: true, json: async () => body } as unknown as Response;
+    }) as unknown as typeof fetch;
+
+    const [enriched] = await enrichMoviesWithTmdb(
+      [movie({ id: 'dist-mov-avengers-doomsday', title: 'Avengers: Doomsday (2026)' })],
+      'test-key',
+      fetcher,
+    );
+
+    expect(enriched.posterUrl).toBe('https://image.tmdb.org/t/p/w500/doomsday.jpg');
+  });
 });
