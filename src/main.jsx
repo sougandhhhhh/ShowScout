@@ -170,6 +170,7 @@ function adaptApiTheatre(theatre, index, region) {
   const accentList = [PALETTE.cyan, PALETTE.magenta, PALETTE.pink, PALETTE.plum];
   const distKm = region ? approxDistanceKm(region.lat, region.lng, theatre.lat, theatre.lng) : 2.5 + index * 0.9;
   const mapLocationVerified = hasValidCoords(theatre);
+  const hasCoords = hasMapCoords(theatre);
   const shows = (theatre.shows ?? []).map((show) => ({
     id: show.id,
     time: formatShowTime(show.startsAt),
@@ -202,10 +203,14 @@ function adaptApiTheatre(theatre, index, region) {
     imageUrl: theatre.imageUrl,
     lat: theatre.lat,
     lng: theatre.lng,
+    // The map re-checks these, so they must survive this mapping.
+    locationSource: theatre.locationSource ?? null,
+    locationVerificationStatus: theatre.locationVerificationStatus ?? null,
+    lastLocationVerifiedAt: theatre.lastLocationVerifiedAt ?? null,
     mapLocationVerified,
-    distance: mapLocationVerified ? `${distKm.toFixed(1)} km` : 'Exact location unavailable',
-    distanceKm: mapLocationVerified ? distKm : Number.POSITIVE_INFINITY,
-    eta: mapLocationVerified ? `${Math.max(5, Math.round(distKm * 3.5))} min` : '—',
+    distance: hasCoords ? `${distKm.toFixed(1)} km` : 'Exact location unavailable',
+    distanceKm: hasCoords ? distKm : Number.POSITIVE_INFINITY,
+    eta: hasCoords ? `${Math.max(5, Math.round(distKm * 3.5))} min` : '—',
     rating: theatre.rating ? theatre.rating.toFixed(1) : '—',
     formats: theatre.formats?.length ? theatre.formats : ['2K Digital'],
     soundSystems: theatre.soundSystems ?? [],
@@ -1153,7 +1158,7 @@ function TheatreCard({ theatre, liked, onLike, onSelect, selectedShowId }) {
         </div>
         <div className="theatre-info">
           <div className="name-row"><h3>{theatre.name}</h3></div>
-          <p><MapPin size={13} /> {theatre.area}{theatre.mapLocationVerified !== false && <> <span>·</span> {theatre.distance} <span>·</span> {theatre.eta}</>}</p>
+          <p><MapPin size={13} /> {theatre.area}{(theatre.distance || theatre.eta) && <> <span>·</span> {theatre.distance} <span>·</span> {theatre.eta}</>}</p>
           <div className="format-tags">
             {theatre.formats.map((fmt) => <span key={fmt}>{fmt}</span>)}
             {(theatre.soundSystems ?? []).map((snd) => <span key={snd}>{snd}</span>)}
@@ -1204,16 +1209,20 @@ function TheatreCard({ theatre, liked, onLike, onSelect, selectedShowId }) {
   );
 }
 
+/** A real Kerala coordinate is enough to drop a pin, verified or not. */
+function hasMapCoords(theatre) {
+  const lat = Number(theatre?.lat);
+  const lng = Number(theatre?.lng);
+  return Boolean(theatre) && Number.isFinite(lat) && lat >= 7 && lat <= 13.5 &&
+    Number.isFinite(lng) && lng >= 74 && lng <= 78.5;
+}
+
 function hasValidCoords(theatre) {
-  const lat = theatre?.lat;
-  const lng = theatre?.lng;
-  return Boolean(theatre && hasVerifiedTheatreLocation(theatre) && theatre.mapLocationVerified === true &&
-    Number.isFinite(Number(lat)) && Number(lat) >= 7 && Number(lat) <= 13.5 &&
-    Number.isFinite(Number(lng)) && Number(lng) >= 74 && Number(lng) <= 78.5);
+  return hasMapCoords(theatre) && hasVerifiedTheatreLocation(theatre) && theatre.mapLocationVerified === true;
 }
 
 function googleMapsUrl(theatre) {
-  if (hasValidCoords(theatre)) {
+  if (hasMapCoords(theatre)) {
     const coordinates = `${Number(theatre.lat)},${Number(theatre.lng)}`;
     const params = new URLSearchParams({ api: '1', destination: coordinates });
     return `https://www.google.com/maps/dir/?${params.toString()}`;
@@ -1232,7 +1241,7 @@ function MapView({ theatres, city, theme, onSelect, actionLabel = 'Showtimes' })
   const tileRef = useRef(null);
   const layerRef = useRef(null);
   const [activeId, setActiveId] = useState(theatres[0]?.id ?? null);
-  const hasExactLocation = hasValidCoords;
+  const hasExactLocation = hasMapCoords;
 
   useEffect(() => {
     setActiveId((prev) => (theatres.some((t) => t.id === prev) ? prev : theatres[0]?.id ?? null));
