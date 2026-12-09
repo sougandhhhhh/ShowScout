@@ -1553,6 +1553,7 @@ function ShowtimesPage({
 }) {
   const [view, setView] = useState('cards');
   const [theatreFilter, setTheatreFilter] = useState(() => new URLSearchParams(window.location.search).get('theatre') ?? 'All');
+  const isInitialLoading = dataState?.status === 'loading' && theatres.length === 0;
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -1677,31 +1678,39 @@ function ShowtimesPage({
                 {TIME_OF_DAY_GROUPS.map((g) => <option key={g.key} value={g.key}>{g.label}{g.range ? ` (${g.range})` : ''}</option>)}
               </select>
             </div>
-            <label className="sort-control">Sort by <select value={sort} onChange={(e) => setSort(e.target.value)}><option>Best value</option><option>Lowest price</option><option>Nearest</option></select></label>
+          <label className="sort-control">Sort by <select value={sort} onChange={(e) => setSort(e.target.value)}><option>Best value</option><option>Lowest price</option><option>Nearest</option></select></label>
+        </div>
+
+        {isInitialLoading ? (
+          <div className="stitch-theatre-grid" role="status" aria-label="Loading showtimes">
+            {Array.from({ length: 6 }, (_, idx) => <VenueCardSkeleton key={idx} />)}
           </div>
+        ) : (
+          <>
+            {view === 'map' ? (
+              <MapView theatres={visibleTheatres} city={city} theme={theme} onSelect={(theatre) => onSelectShow(theatre, theatre.shows[0] ?? { time: 'Directory only', price: null, source: theatre.source, availability: 'Plenty' })} />
+            ) : (
+              <div className={`theatre-list ${view === 'list' ? 'list-view' : 'cards-view'}`} style={{ marginTop: 18 }}>
+                {visibleTheatres.map((theatre) => (
+                  <TheatreCard key={theatre.id} theatre={theatre} liked={liked.has(theatre.id)} onLike={() => onLike(theatre.id)} onSelect={(show) => onSelectShow(theatre, show)} />
+                ))}
+              </div>
+            )}
 
-          {view === 'map' ? (
-            <MapView theatres={visibleTheatres} city={city} theme={theme} onSelect={(theatre) => onSelectShow(theatre, theatre.shows[0] ?? { time: 'Directory only', price: null, source: theatre.source, availability: 'Plenty' })} />
-          ) : (
-            <div className={`theatre-list ${view === 'list' ? 'list-view' : 'cards-view'}`} style={{ marginTop: 18 }}>
-              {visibleTheatres.map((theatre) => (
-                <TheatreCard key={theatre.id} theatre={theatre} liked={liked.has(theatre.id)} onLike={() => onLike(theatre.id)} onSelect={(show) => onSelectShow(theatre, show)} />
-              ))}
-            </div>
-          )}
+            {visibleTheatres.length === 0 && !isInitialLoading && (
+              <div className="empty-state">
+                <Search size={22} />
+                <h3>No matching showtimes</h3>
+                <p>Reset your theatre, format or time-of-day filters to see all available screens in {districtLabel(city)}.</p>
+                <button type="button" className="primary-button" onClick={() => { setTheatreFilter('All'); setFormat('Any picture'); setSound('Any sound'); setTimeOfDay('all'); }}>Reset filters</button>
+              </div>
+            )}
 
-          {visibleTheatres.length === 0 && (
-            <div className="empty-state">
-              <Search size={22} />
-              <h3>No matching showtimes</h3>
-              <p>Reset your theatre, format or time-of-day filters to see all available screens in {districtLabel(city)}.</p>
-              <button type="button" className="primary-button" onClick={() => { setTheatreFilter('All'); setFormat('Any picture'); setSound('Any sound'); setTimeOfDay('all'); }}>Reset filters</button>
-            </div>
-          )}
+            <CrossPlatformComparePanel crossPlatform={crossPlatform} />
+          </>
+        )}
 
-          <CrossPlatformComparePanel crossPlatform={crossPlatform} />
-
-          <div className="transparency-bar">
+        <div className="transparency-bar">
             <Info size={15} />
             <span>Source: {dataState.source} · {dataState.quality === 'demo' ? 'Demo fallback data where live feed is absent' : 'Verified catalogue'}</span>
             <a href="/data-transparency" onClick={localLink(navigate, '/data-transparency')}>Data sources <ArrowRight size={14} /></a>
@@ -2300,17 +2309,31 @@ function FormatsPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 'li
 
 function FormatDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 'light', mobileMenu, setMobileMenu, formatSlug }) {
   const [format, setFormat] = useState(() => PUBLIC_FORMATS.find((item) => item.slug === formatSlug) ?? null);
+  const [loading, setLoading] = useState(!format);
   useEffect(() => {
+    if (format) { setLoading(false); return; }
     let active = true;
     getFormats().then((response) => {
       const found = response.data.find((item) => item.key === formatSlug);
-      if (active && found) setFormat(found);
-    }).catch(() => { });
+      if (active && found) { setFormat(found); setLoading(false); }
+    }).catch(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [formatSlug]);
   const name = format?.name ?? formatSlug.replace(/-/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase());
   useEffect(() => { updateSeoMetadata(`/formats/${formatSlug}`, format ?? { name }); }, [formatSlug, format, name]);
   const filterParam = format?.kind === 'sound' ? `sound=${encodeURIComponent(name)}` : `format=${encodeURIComponent(name)}`;
+  if (loading) {
+    return (
+      <div className={`app stitch-page format-detail-screen ${theme}`}>
+        <SiteHeader path="/formats" navigate={navigate} city={city} onOpenLocation={onOpenLocation} onOpenSearch={onOpenSearch} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
+        <main className="stitch-main"><section className="stitch-shell"><div className="stitch-hero formats-hero"><div className="stitch-hero-content formats-hero-content">
+          <span className="editorial-kicker">Format details</span>
+          <h1>Loading format details…</h1>
+        </div></div></section></main>
+        <SiteFooter navigate={navigate} />
+      </div>
+    );
+  }
   return (
     <div className={`app stitch-page format-detail-screen ${theme}`}>
       <SiteHeader path="/formats" navigate={navigate} city={city} onOpenLocation={onOpenLocation} onOpenSearch={onOpenSearch} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
@@ -3847,6 +3870,25 @@ function TheatreDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme
   }, [theatreSlug]);
   useEffect(() => { updateSeoMetadata(`/theatres/${theatreSlug}`, theatre); }, [theatreSlug, theatre]);
   if (status === 'missing') return <NotFoundPage navigate={navigate} />;
+  if (status === 'loading') {
+    return (
+      <div className={`app stitch-page theatre-detail-screen ${theme}`}>
+        <SiteHeader path="/theatres" navigate={navigate} city={city} onOpenLocation={onOpenLocation} onOpenSearch={onOpenSearch} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
+        <main className="stitch-main">
+          <section className="stitch-shell" role="status" aria-label="Loading cinema details">
+            <div className="stitch-hero theatres-hero"><div className="stitch-hero-content">
+              <span className="editorial-kicker">Venue details</span>
+              <h1>Loading cinema details…</h1>
+            </div></div>
+            <div className="stitch-theatre-grid">
+              {Array.from({ length: 3 }, (_, idx) => <VenueCardSkeleton key={idx} />)}
+            </div>
+          </section>
+        </main>
+        <SiteFooter navigate={navigate} />
+      </div>
+    );
+  }
 
   const formats = [...new Set([...(theatre?.formats ?? []), ...(theatre?.soundSystems ?? [])])];
   const visibleShows = (theatre?.shows ?? []).filter(
@@ -4065,7 +4107,13 @@ function CityMoviesPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 
           </p>
         </div></div></section>
 
-        {status === 'loading' && <section className="stitch-section"><p className="directory-note">Loading theatres and showtimes in {displayName}…</p></section>}
+        {status === 'loading' && (
+          <section className="stitch-section" role="status" aria-label="Loading theatres and showtimes">
+            <div className="stitch-theatre-grid">
+              {Array.from({ length: 6 }, (_, idx) => <VenueCardSkeleton key={idx} />)}
+            </div>
+          </section>
+        )}
 
         {status === 'ready' && districtData && districtData.hasListedTheatres && (
           <section className="stitch-section">
@@ -4353,7 +4401,11 @@ function CityMovieTheatresPage({ navigate, city, onOpenLocation, onOpenSearch, t
             </button>
           ))}
         </div>
-          {status === 'loading' && <p className="directory-note">Loading theatres for {displayName}…</p>}
+          {status === 'loading' && (
+            <div className="stitch-theatre-grid" role="status" aria-label="Loading theatres">
+              {Array.from({ length: 6 }, (_, idx) => <VenueCardSkeleton key={idx} />)}
+            </div>
+          )}
           <div className="stitch-theatre-grid">
             {items.map((theatre, index) => (
               <article className="stitch-venue-card city-show-card" key={theatre.id}>
