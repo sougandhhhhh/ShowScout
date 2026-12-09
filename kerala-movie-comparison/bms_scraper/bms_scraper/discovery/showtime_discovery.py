@@ -21,8 +21,10 @@ from ..core.parser import (
     extract_initial_state,
     extract_language_variant_codes,
     kerala_today_iso,
+    kerala_tomorrow_iso,
     normalize_date_str,
     parse_showtimes,
+    resolve_target_dates,
 )
 from ..core.request_manager import RequestManager
 from ..extractors.showtime_extractor import ValidatedShowtime, validate_and_build_showtime
@@ -141,17 +143,16 @@ def collect_movie_showtimes_for_district(
     """
     code = event_code.upper()
     today_iso = kerala_today_iso()
-    requested_dates: List[str] = []
+    tomorrow_iso = kerala_tomorrow_iso()
     if target_dates:
-        for td in target_dates:
-            norm = normalize_date_str(td)
-            if norm and norm not in requested_dates:
-                requested_dates.append(norm)
-    if not requested_dates:
+        requested_dates = resolve_target_dates(list(target_dates))
+    elif max_dates == 1:
         requested_dates = [today_iso]
+    else:
+        requested_dates = [today_iso, tomorrow_iso]
 
     first_date = requested_dates[0]
-    first_url = build_showtimes_page_url(district, code, first_date.replace("-", "") if target_dates else None)
+    first_url = build_showtimes_page_url(district, code, first_date.replace("-", ""))
     outcome = request_manager.fetch(district, first_url, clear_cookies=True)
     fetched_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
 
@@ -192,9 +193,7 @@ def collect_movie_showtimes_for_district(
     all_errors: List[Dict[str, str]] = []
     total_rejected = 0
     total_contamination = 0
-    seen_fetches: set[tuple[str, str]] = set()
-    if target_dates:
-        seen_fetches.add((code, first_date))
+    seen_fetches: set[tuple[str, str]] = {(code, first_date)}
 
     def _merge(shows: List[ValidatedShowtime], theatres: Dict[str, Dict[str, Any]], errs: List[Dict[str, str]], rej: int, contam: int) -> None:
         nonlocal total_rejected, total_contamination
@@ -208,7 +207,7 @@ def collect_movie_showtimes_for_district(
                 merged_fmts = sorted(set((all_theatres[tid].get("formats") or []) + (tobj.get("formats") or [])))
                 all_theatres[tid]["formats"] = merged_fmts
         for s in shows:
-            key = (s.external_movie_id, s.external_theatre_id, s.show_date, s.show_time, s.language, s.format)
+            key = (s.external_movie_id, s.external_theatre_id, s.show_date, s.show_time, s.language, s.format, s.screen or "")
             all_shows[key] = s
 
     # Parse initial page
@@ -235,7 +234,7 @@ def collect_movie_showtimes_for_district(
                 if vc not in variant_codes:
                     variant_codes.append(vc)
 
-    # Discover all bookable dates exposed in BMS date chips
+    # Discover all bookable dates exposed in BMS date chips while guaranteeing requested target_dates
     chips = extract_bookable_dates(state)
     bookable_isos = [c["iso_date"] for c in chips if c["status"] == "BOOKABLE"]
     if target_dates:

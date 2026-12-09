@@ -45,3 +45,9 @@ export async function getPythonScraperLogs(): Promise<{ jobs: any[]; errors: any
     errors: health.recentErrors ?? [],
   };
 }
+
+export async function getBmsDistrictBrowse(district: string, date?: string): Promise<any | null> {
+  const args = ['browse', '--district', district, '--json'];
+  if (date) args.push('--date', date);
+  return runPythonScraperCli(args);
+}

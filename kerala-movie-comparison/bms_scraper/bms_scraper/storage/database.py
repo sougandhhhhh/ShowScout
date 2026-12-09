@@ -211,7 +211,7 @@ def ensure_schema(conn: sqlite3.Connection, districts: tuple[DistrictConfig, ...
 
         CREATE UNIQUE INDEX IF NOT EXISTS idx_showtimes_natural_key ON showtimes(
           platform_id, theatre_id, movie_id, show_date, show_time,
-          IFNULL(language, ''), IFNULL(format, '')
+          IFNULL(language, ''), IFNULL(format, ''), IFNULL(screen, '')
         );
 
         CREATE TABLE IF NOT EXISTS price_history (
@@ -337,8 +337,23 @@ def ensure_schema(conn: sqlite3.Connection, districts: tuple[DistrictConfig, ...
     )
 
     _ensure_column(conn, "showtimes", "price_max", "REAL")
+    _ensure_column(conn, "showtimes", "sound_format", "TEXT")
+    _ensure_column(conn, "showtimes", "screen_information_status", "TEXT DEFAULT 'unavailable'")
     _ensure_column(conn, "theatres", "facilities_json", "TEXT NOT NULL DEFAULT '[]'")
     _ensure_column(conn, "theatres", "detail_url", "TEXT")
+
+    # Upgrade legacy unique index without IFNULL(screen, '') safely and non-destructively
+    idx_row = conn.execute(
+        "SELECT sql FROM sqlite_master WHERE type = 'index' AND name = 'idx_showtimes_natural_key'"
+    ).fetchone()
+    if idx_row and idx_row[0] and "screen" not in idx_row[0].lower():
+        conn.execute("DROP INDEX IF EXISTS idx_showtimes_natural_key")
+        conn.execute(
+            """CREATE UNIQUE INDEX IF NOT EXISTS idx_showtimes_natural_key ON showtimes(
+                 platform_id, theatre_id, movie_id, show_date, show_time,
+                 IFNULL(language, ''), IFNULL(format, ''), IFNULL(screen, '')
+               )"""
+        )
 
     # Ensure platforms & 14 districts exist without touching existing rows
     conn.execute(

@@ -6,6 +6,7 @@ import time
 from typing import Callable, Dict, Optional
 
 from ..config.settings import ScraperSettings
+from ..core.parser import kerala_today_iso, kerala_tomorrow_iso
 from .collection_jobs import BmsCollectionRunner
 
 
@@ -15,22 +16,33 @@ class BmsBackgroundScheduler:
         self.runner = runner
         self._stop_event = threading.Event()
         self._thread: Optional[threading.Thread] = None
+        self._last_ist_date: str = kerala_today_iso()
         self._last_run: Dict[str, float] = {
             "movies": 0.0,
             "showtimes": 0.0,
+            "tomorrow": 0.0,
             "theatres": 0.0,
             "full": 0.0,
         }
 
-    def run_pending_cycle(self, now_monotonic: Optional[float] = None) -> list[str]:
+    def run_pending_cycle(self, now_monotonic: Optional[float] = None, current_ist_date: Optional[str] = None) -> list[str]:
         now = time.monotonic() if now_monotonic is None else now_monotonic
+        ist_today = current_ist_date or kerala_today_iso()
         executed: list[str] = []
 
+        # Midnight IST rollover: expire yesterday's showtimes & force today/tomorrow refresh
+        if ist_today != self._last_ist_date:
+            self.runner.repo.expire_past_bms_showtimes(ist_today)
+            self._last_ist_date = ist_today
+            self._last_run["showtimes"] = 0.0
+            self._last_run["tomorrow"] = 0.0
+
         if (now - self._last_run["full"]) >= self.settings.reconcile_interval_min * 60:
-            self.runner.run_collection(mode="full")
+            self.runner.run_collection(mode="full", target_dates=[kerala_today_iso(), kerala_tomorrow_iso()])
             self._last_run["full"] = now
             self._last_run["movies"] = now
             self._last_run["showtimes"] = now
+            self._last_run["tomorrow"] = now
             self._last_run["theatres"] = now
             executed.append("full")
             return executed
@@ -41,9 +53,14 @@ class BmsBackgroundScheduler:
             executed.append("movies")
 
         if (now - self._last_run["showtimes"]) >= self.settings.showtime_refresh_interval_min * 60:
-            self.runner.run_collection(mode="showtimes")
+            self.runner.run_collection(mode="showtimes", target_dates=[kerala_today_iso()])
             self._last_run["showtimes"] = now
             executed.append("showtimes")
+
+        if (now - self._last_run["tomorrow"]) >= 30 * 60:
+            self.runner.run_collection(mode="showtimes", target_dates=[kerala_tomorrow_iso()])
+            self._last_run["tomorrow"] = now
+            executed.append("tomorrow")
 
         if (now - self._last_run["theatres"]) >= self.settings.theatre_refresh_interval_min * 60:
             self.runner.run_collection(mode="theatres")

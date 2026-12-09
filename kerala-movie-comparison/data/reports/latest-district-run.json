@@ -1,12 +1,12 @@
 {
-  "runId": 13,
-  "generatedAt": "2026-12-06T12:29:21.506Z",
+  "runId": 18,
+  "generatedAt": "2026-12-09T13:06:03.134Z",
   "source": "District by Zomato",
   "robotsPreflight": {
     "ok": true,
     "url": "https://www.district.in/robots.txt",
     "status": 200,
-    "fetchedAt": "2026-12-06T12:24:14.036Z",
+    "fetchedAt": "2026-12-09T12:44:33.064Z",
     "sitemaps": [
       "https://cdn.district.in/sitemap/sitemap-movies.xml",
       "https://cdn.district.in/sitemap/sitemap-events.xml",
@@ -57,8 +57,8 @@
         "name": "Angamaly",
         "url": "https://www.district.in/movies/cinemas-in-angamaly",
         "status": "ok",
-        "cinemasListed": 17,
-        "cinemasStored": 10,
+        "cinemasListed": 16,
+        "cinemasStored": 9,
         "cinemasWarned": 0
       },
       {
@@ -66,7 +66,7 @@
         "name": "Arakkunnam",
         "url": "https://www.district.in/movies/cinemas-in-arakkunnam",
         "status": "ok",
-        "cinemasListed": 10,
+        "cinemasListed": 9,
         "cinemasStored": 2,
         "cinemasWarned": 0
       },
@@ -174,7 +174,7 @@
         "name": "Kalady",
         "url": "https://www.district.in/movies/cinemas-in-kalady",
         "status": "ok",
-        "cinemasListed": 16,
+        "cinemasListed": 15,
         "cinemasStored": 0,
         "cinemasWarned": 0
       },
@@ -219,16 +219,16 @@
         "name": "Kochi",
         "url": "https://www.district.in/movies/cinemas-in-kochi",
         "status": "ok",
-        "cinemasListed": 9,
+        "cinemasListed": 8,
         "cinemasStored": 0,
         "cinemasWarned": 0
       },
       {
         "slug": "kodungallur",
-        "name": "kodungallur",
+        "name": "Kodungallur",
         "url": "https://www.district.in/movies/cinemas-in-kodungallur",
         "status": "ok",
-        "cinemasListed": 17,
+        "cinemasListed": 16,
         "cinemasStored": 0,
         "cinemasWarned": 0
       },
@@ -315,7 +315,7 @@
       },
       {
         "slug": "kunnamangalam",
-        "name": "Kunnamangalam",
+        "name": "kunnamangalam",
         "url": "https://www.district.in/movies/cinemas-in-kunnamangalam",
         "status": "ok",
         "cinemasListed": 13,
@@ -336,7 +336,7 @@
         "name": "Mala",
         "url": "https://www.district.in/movies/cinemas-in-mala",
         "status": "ok",
-        "cinemasListed": 17,
+        "cinemasListed": 16,
         "cinemasStored": 0,
         "cinemasWarned": 0
       },
@@ -435,7 +435,7 @@
         "name": "North Paravur",
         "url": "https://www.district.in/movies/cinemas-in-north-paravur",
         "status": "ok",
-        "cinemasListed": 17,
+        "cinemasListed": 16,
         "cinemasStored": 0,
         "cinemasWarned": 0
       },
@@ -682,15 +682,15 @@
         "hub": "angamaly",
         "url": "https://www.district.in/movies/cinemas-in-angamaly",
         "status": "ok",
-        "listed": 17,
-        "stored": 10,
+        "listed": 16,
+        "stored": 9,
         "warned": 0
       },
       {
         "hub": "arakkunnam",
         "url": "https://www.district.in/movies/cinemas-in-arakkunnam",
         "status": "ok",
-        "listed": 10,
+        "listed": 9,
         "stored": 2,
         "warned": 0
       },
@@ -786,7 +786,7 @@
         "hub": "kalady",
         "url": "https://www.district.in/movies/cinemas-in-kalady",
         "status": "ok",
-        "listed": 16,
+        "listed": 15,
         "stored": 0,
         "warned": 0
       },
@@ -826,7 +826,7 @@
         "hub": "kochi",
         "url": "https://www.district.in/movies/cinemas-in-kochi",
         "status": "ok",
-        "listed": 9,
+        "listed": 8,
         "stored": 0,
         "warned": 0
       },
@@ -834,7 +834,7 @@
         "hub": "kodungallur",
         "url": "https://www.district.in/movies/cinemas-in-kodungallur",
         "status": "ok",
-        "listed": 17,
+        "listed": 16,
         "stored": 0,
         "warned": 0
       },
@@ -930,7 +930,7 @@
         "hub": "mala",
         "url": "https://www.district.in/movies/cinemas-in-mala",
         "status": "ok",
-        "listed": 17,
+        "listed": 16,
         "stored": 0,
         "warned": 0
       },
@@ -1018,7 +1018,7 @@
         "hub": "north-paravur",
         "url": "https://www.district.in/movies/cinemas-in-north-paravur",
         "status": "ok",
-        "listed": 17,
+        "listed": 16,
         "stored": 0,
         "warned": 0
       },
@@ -1214,32 +1214,32 @@
       "slug": "thiruvananthapuram",
       "theatres": 5,
       "films": 17,
-      "activeShows": 44,
-      "staleShows": 105
+      "activeShows": 39,
+      "staleShows": 149
     },
     {
       "district": "Kollam",
       "slug": "kollam",
       "theatres": 3,
-      "films": 4,
-      "activeShows": 7,
-      "staleShows": 10
+      "films": 2,
+      "activeShows": 3,
+      "staleShows": 17
     },
     {
       "district": "Pathanamthitta",
       "slug": "pathanamthitta",
       "theatres": 1,
-      "films": 3,
-      "activeShows": 4,
-      "staleShows": 0
+      "films": 2,
+      "activeShows": 2,
+      "staleShows": 4
     },
     {
       "district": "Alappuzha",
       "slug": "alappuzha",
       "theatres": 3,
       "films": 5,
-      "activeShows": 12,
-      "staleShows": 25
+      "activeShows": 9,
+      "staleShows": 37
     },
     {
       "district": "Kottayam",
@@ -1255,47 +1255,47 @@
       "theatres": 1,
       "films": 1,
       "activeShows": 1,
-      "staleShows": 0
+      "staleShows": 1
     },
     {
       "district": "Ernakulam",
       "slug": "ernakulam",
       "theatres": 14,
-      "films": 20,
-      "activeShows": 99,
-      "staleShows": 202
+      "films": 17,
+      "activeShows": 89,
+      "staleShows": 301
     },
     {
       "district": "Thrissur",
       "slug": "thrissur",
       "theatres": 19,
-      "films": 9,
-      "activeShows": 65,
-      "staleShows": 157
+      "films": 6,
+      "activeShows": 46,
+      "staleShows": 222
     },
     {
       "district": "Palakkad",
       "slug": "palakkad",
       "theatres": 20,
       "films": 9,
-      "activeShows": 40,
-      "staleShows": 4
+      "activeShows": 23,
+      "staleShows": 44
     },
     {
       "district": "Malappuram",
       "slug": "malappuram",
       "theatres": 20,
-      "films": 10,
-      "activeShows": 59,
-      "staleShows": 153
+      "films": 6,
+      "activeShows": 36,
+      "staleShows": 212
     },
     {
       "district": "Kozhikode",
       "slug": "kozhikode",
       "theatres": 15,
-      "films": 11,
-      "activeShows": 58,
-      "staleShows": 115
+      "films": 9,
+      "activeShows": 49,
+      "staleShows": 173
     },
     {
       "district": "Wayanad",
@@ -1303,23 +1303,23 @@
       "theatres": 3,
       "films": 3,
       "activeShows": 3,
-      "staleShows": 0
+      "staleShows": 3
     },
     {
       "district": "Kannur",
       "slug": "kannur",
       "theatres": 4,
-      "films": 5,
-      "activeShows": 18,
-      "staleShows": 43
+      "films": 6,
+      "activeShows": 16,
+      "staleShows": 61
     },
     {
       "district": "Kasaragod",
       "slug": "kasaragod",
       "theatres": 3,
       "films": 4,
-      "activeShows": 6,
-      "staleShows": 0
+      "activeShows": 5,
+      "staleShows": 6
     }
   ],
   "unassignedSummary": {
@@ -1330,13 +1330,13 @@
     "items": []
   },
   "shows": {
-    "totalInDb": 1230,
-    "active": 416,
-    "stale": 814,
-    "newThisRun": 1,
-    "changedThisRun": 135,
-    "unchangedThisRun": 284,
-    "markedStaleThisRun": 12
+    "totalInDb": 1551,
+    "active": 321,
+    "stale": 1230,
+    "newThisRun": 321,
+    "changedThisRun": 0,
+    "unchangedThisRun": 3,
+    "markedStaleThisRun": 416
   },
   "problems": {
     "warnings": [
@@ -1490,12 +1490,12 @@
     "blocks": 0
   },
   "timing": {
-    "start": "2026-12-06T12:24:13.736Z",
-    "end": "2026-12-06T12:29:21.335Z",
-    "durationMs": 307599,
-    "requestsMade": 197,
+    "start": "2026-12-09T12:44:32.612Z",
+    "end": "2026-12-09T13:06:02.635Z",
+    "durationMs": 1290023,
+    "requestsMade": 927,
     "cacheHits": 0,
-    "conditional304s": 7
+    "conditional304s": 0
   },
   "publishGates": {
     "passed": true,
@@ -1528,7 +1528,7 @@
       {
         "key": "show_count_drop_guard",
         "passed": true,
-        "detail": "activeShows=416, previousShows=427, changePct=-2.6%"
+        "detail": "activeShows=321, previousShows=416, changePct=-22.8%"
       },
       {
         "key": "unmapped_and_unassigned_listed",
@@ -1536,6 +1536,6 @@
         "detail": "unmappedFormats=0, unassignedDistricts=0"
       }
     ],
-    "activeShows": 416
+    "activeShows": 321
   }
 }

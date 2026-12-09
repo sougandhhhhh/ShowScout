@@ -1,11 +1,11 @@
-# District Collection Run Report #13
+# District Collection Run Report #18
 
-- **Generated:** 2026-12-06T12:29:21.506Z
+- **Generated:** 2026-12-09T13:06:03.134Z
 - **Publish gates:** PASSED
-- **Timing:** start=2026-12-06T12:24:13.736Z · end=2026-12-06T12:29:21.335Z · requests=197 · cacheHits=0 · 304s=7
+- **Timing:** start=2026-12-09T12:44:32.612Z · end=2026-12-09T13:06:02.635Z · requests=927 · cacheHits=0 · 304s=0
 - **Hubs:** discovered=69, read=69, failed=0
 - **Cinemas:** listedUnique=124, stored=110, warned=7
-- **Shows:** total=1230, active=416, new=1, changed=135, stale=814
+- **Shows:** total=1551, active=321, new=321, changed=0, stale=1230
 - **Problems:** retries=0, blocks=0, warnings=14, unmappedFormats=0, unassignedDistricts=0
 
 ## Publish Gates
@@ -17,27 +17,27 @@
 | source_urls_present | PASS | theatresWithoutSourceUrl=0, activeShowsWithoutBookingUrl=0 |
 | shows_have_required_fields | PASS | incompleteShows=0 |
 | robots_txt_respected | PASS | preflightOk=true, robotsViolations=0 |
-| show_count_drop_guard | PASS | activeShows=416, previousShows=427, changePct=-2.6% |
+| show_count_drop_guard | PASS | activeShows=321, previousShows=416, changePct=-22.8% |
 | unmapped_and_unassigned_listed | PASS | unmappedFormats=0, unassignedDistricts=0 |
 
 ## All 14 Kerala Districts
 
 | District | Theatres | Films | Active Shows | Stale Shows |
 | --- | ---: | ---: | ---: | ---: |
-| Thiruvananthapuram | 5 | 17 | 44 | 105 |
-| Kollam | 3 | 4 | 7 | 10 |
-| Pathanamthitta | 1 | 3 | 4 | 0 |
-| Alappuzha | 3 | 5 | 12 | 25 |
+| Thiruvananthapuram | 5 | 17 | 39 | 149 |
+| Kollam | 3 | 2 | 3 | 17 |
+| Pathanamthitta | 1 | 2 | 2 | 4 |
+| Alappuzha | 3 | 5 | 9 | 37 |
 | Kottayam | 0 | 0 | 0 | 0 |
-| Idukki | 1 | 1 | 1 | 0 |
-| Ernakulam | 14 | 20 | 99 | 202 |
-| Thrissur | 19 | 9 | 65 | 157 |
-| Palakkad | 20 | 9 | 40 | 4 |
-| Malappuram | 20 | 10 | 59 | 153 |
-| Kozhikode | 15 | 11 | 58 | 115 |
-| Wayanad | 3 | 3 | 3 | 0 |
-| Kannur | 4 | 5 | 18 | 43 |
-| Kasaragod | 3 | 4 | 6 | 0 |
+| Idukki | 1 | 1 | 1 | 1 |
+| Ernakulam | 14 | 17 | 89 | 301 |
+| Thrissur | 19 | 6 | 46 | 222 |
+| Palakkad | 20 | 9 | 23 | 44 |
+| Malappuram | 20 | 6 | 36 | 212 |
+| Kozhikode | 15 | 9 | 49 | 173 |
+| Wayanad | 3 | 3 | 3 | 3 |
+| Kannur | 4 | 6 | 16 | 61 |
+| Kasaragod | 3 | 4 | 5 | 6 |
 | Unassigned | 0 | 0 | 0 | 0 |
 
 ## Hubs
@@ -47,8 +47,8 @@
 | adoor | ok | 3 | 3 | 0 | https://www.district.in/movies/cinemas-in-adoor |
 | alappuzha | ok | 2 | 2 | 0 | https://www.district.in/movies/cinemas-in-alappuzha |
 | amballur | ok | 15 | 15 | 0 | https://www.district.in/movies/cinemas-in-amballur |
-| angamaly | ok | 17 | 10 | 0 | https://www.district.in/movies/cinemas-in-angamaly |
-| arakkunnam | ok | 10 | 2 | 0 | https://www.district.in/movies/cinemas-in-arakkunnam |
+| angamaly | ok | 16 | 9 | 0 | https://www.district.in/movies/cinemas-in-angamaly |
+| arakkunnam | ok | 9 | 2 | 0 | https://www.district.in/movies/cinemas-in-arakkunnam |
 | ashtamichira | ok | 12 | 0 | 0 | https://www.district.in/movies/cinemas-in-ashtamichira |
 | chalakudy | ok | 11 | 0 | 0 | https://www.district.in/movies/cinemas-in-chalakudy |
 | cherthala | ok | 3 | 0 | 0 | https://www.district.in/movies/cinemas-in-cherthala |
@@ -60,13 +60,13 @@
 | guruvayur | ok | 15 | 0 | 0 | https://www.district.in/movies/cinemas-in-guruvayur |
 | irinjalakuda | ok | 10 | 0 | 0 | https://www.district.in/movies/cinemas-in-irinjalakuda |
 | kakkattil | ok | 5 | 4 | 1 | https://www.district.in/movies/cinemas-in-kakkattil |
-| kalady | ok | 16 | 0 | 0 | https://www.district.in/movies/cinemas-in-kalady |
+| kalady | ok | 15 | 0 | 0 | https://www.district.in/movies/cinemas-in-kalady |
 | kalpetta | ok | 1 | 1 | 0 | https://www.district.in/movies/cinemas-in-kalpetta |
 | kanhangad | ok | 3 | 0 | 0 | https://www.district.in/movies/cinemas-in-kanhangad |
 | kannur | ok | 3 | 3 | 0 | https://www.district.in/movies/cinemas-in-kannur |
 | kayamkulam | ok | 2 | 0 | 0 | https://www.district.in/movies/cinemas-in-kayamkulam |
-| kochi | ok | 9 | 0 | 0 | https://www.district.in/movies/cinemas-in-kochi |
-| kodungallur | ok | 17 | 0 | 0 | https://www.district.in/movies/cinemas-in-kodungallur |
+| kochi | ok | 8 | 0 | 0 | https://www.district.in/movies/cinemas-in-kochi |
+| kodungallur | ok | 16 | 0 | 0 | https://www.district.in/movies/cinemas-in-kodungallur |
 | kollam | ok | 1 | 0 | 0 | https://www.district.in/movies/cinemas-in-kollam |
 | kollengode | ok | 8 | 4 | 0 | https://www.district.in/movies/cinemas-in-kollengode |
 | kondotty | ok | 25 | 16 | 2 | https://www.district.in/movies/cinemas-in-kondotty |
@@ -78,7 +78,7 @@
 | kozhinjampara | ok | 9 | 0 | 0 | https://www.district.in/movies/cinemas-in-kozhinjampara |
 | kunnamangalam | ok | 13 | 0 | 0 | https://www.district.in/movies/cinemas-in-kunnamangalam |
 | kunnamkulam | ok | 18 | 0 | 0 | https://www.district.in/movies/cinemas-in-kunnamkulam |
-| mala | ok | 17 | 0 | 0 | https://www.district.in/movies/cinemas-in-mala |
+| mala | ok | 16 | 0 | 0 | https://www.district.in/movies/cinemas-in-mala |
 | malappuram | ok | 23 | 1 | 0 | https://www.district.in/movies/cinemas-in-malappuram |
 | mananthavady | ok | 2 | 0 | 0 | https://www.district.in/movies/cinemas-in-mananthavady |
 | manjeri | ok | 22 | 0 | 1 | https://www.district.in/movies/cinemas-in-manjeri |
@@ -89,7 +89,7 @@
 | melattur | ok | 18 | 0 | 0 | https://www.district.in/movies/cinemas-in-melattur |
 | mukkam | ok | 14 | 0 | 0 | https://www.district.in/movies/cinemas-in-mukkam |
 | muvattupuzha | ok | 6 | 0 | 0 | https://www.district.in/movies/cinemas-in-muvattupuzha |
-| north-paravur | ok | 17 | 0 | 0 | https://www.district.in/movies/cinemas-in-north-paravur |
+| north-paravur | ok | 16 | 0 | 0 | https://www.district.in/movies/cinemas-in-north-paravur |
 | ottapalam | ok | 11 | 0 | 0 | https://www.district.in/movies/cinemas-in-ottapalam |
 | pala | ok | 2 | 0 | 0 | https://www.district.in/movies/cinemas-in-pala |
 | palakkad | ok | 7 | 0 | 0 | https://www.district.in/movies/cinemas-in-palakkad |

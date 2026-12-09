@@ -3720,6 +3720,39 @@ function CityMoviesPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 
   const [selectedLanguage, setSelectedLanguage] = useState('All');
   const [selectedFormat, setSelectedFormat] = useState('All');
   const [theatrePage, setTheatrePage] = useState(1);
+  const [bmsDateTab, setBmsDateTab] = useState('today');
+
+  const bmsData = districtData?.bookmyshow || null;
+  const bmsActiveDateIso = useMemo(() => {
+    if (!bmsData) return '';
+    return bmsDateTab === 'tomorrow' ? bmsData.tomorrowDate : bmsData.todayDate;
+  }, [bmsData, bmsDateTab]);
+
+  const bmsTheatresGrouped = useMemo(() => {
+    if (!bmsData?.showtimes?.length) return [];
+    const byTheatre = new Map();
+    for (const s of bmsData.showtimes) {
+      if (bmsActiveDateIso && s.showDate !== bmsActiveDateIso) continue;
+      if (selectedLanguage !== 'All' && s.language !== selectedLanguage) continue;
+      if (selectedFormat !== 'All' && s.format !== selectedFormat && s.formatRaw !== selectedFormat) continue;
+      if (!byTheatre.has(s.theatreId)) {
+        const thMeta = (bmsData.theatres ?? []).find((t) => t.id === s.theatreId) || {};
+        byTheatre.set(s.theatreId, {
+          id: s.theatreId,
+          name: s.theatreName,
+          address: thMeta.address || null,
+          city: thMeta.city || bmsData.district,
+          movies: new Map(),
+        });
+      }
+      const grp = byTheatre.get(s.theatreId);
+      if (!grp.movies.has(s.movieId)) {
+        grp.movies.set(s.movieId, { id: s.movieId, title: s.movieTitle, shows: [] });
+      }
+      grp.movies.get(s.movieId).shows.push(s);
+    }
+    return [...byTheatre.values()].map((t) => ({ ...t, movieList: [...t.movies.values()] }));
+  }, [bmsData, bmsActiveDateIso, selectedLanguage, selectedFormat]);
 
   useEffect(() => {
     let active = true;
@@ -3911,6 +3944,89 @@ function CityMoviesPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 
                 <button type="button" className="primary-button" onClick={() => { setSelectedDate('all'); setSelectedLanguage('All'); setSelectedFormat('All'); }}>Reset filters</button>
               </div>
             )}
+          </section>
+        )}
+
+        {status === 'ready' && bmsData && (
+          <section className="stitch-section">
+            <div className="movie-detail-panel" style={{ marginTop: 12 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12 }}>
+                <div>
+                  <span className="editorial-kicker">
+                    Source: BookMyShow · {bmsData.district}
+                    {bmsData.lastUpdatedAt ? ` · Updated ${minutesAgo(bmsData.lastUpdatedAt)}` : ''}
+                  </span>
+                  <h2 style={{ marginTop: 6 }}>
+                    BookMyShow Live Theatres &amp; Showtimes ({bmsTheatresGrouped.length} theatres)
+                  </h2>
+                  <p style={{ margin: '4px 0 0', fontSize: 13 }}>
+                    Screen information: <code>{bmsData.screenInformationStatus || 'unavailable'}</code>
+                    {bmsData.withScreenCount > 0 ? ` (${bmsData.withScreenCount} slots with screen details)` : ' (auditorium names not exposed on listed sessions)'}
+                  </p>
+                </div>
+                <div className="movie-detail-filter-bar" role="group" aria-label="BookMyShow Today or Tomorrow">
+                  <button type="button" className={`movie-detail-filter-pill ${bmsDateTab === 'today' ? 'is-active' : ''}`} onClick={() => setBmsDateTab('today')}>
+                    Today ({bmsData.todayDate})
+                  </button>
+                  <button type="button" className={`movie-detail-filter-pill ${bmsDateTab === 'tomorrow' ? 'is-active' : ''}`} onClick={() => setBmsDateTab('tomorrow')}>
+                    Tomorrow ({bmsData.tomorrowDate})
+                  </button>
+                </div>
+              </div>
+
+              {bmsTheatresGrouped.length === 0 ? (
+                <p className="directory-note" style={{ marginTop: 14 }}>
+                  No BookMyShow showtimes listed for {bmsData.district} on {bmsActiveDateIso || bmsDateTab}.
+                </p>
+              ) : (
+                <div className="district-theatre-stack" style={{ marginTop: 16 }}>
+                  {bmsTheatresGrouped.map((th) => (
+                    <article className="movie-detail-theatre-card" key={`bms-${th.id}`}>
+                      <div className="movie-detail-theatre-head">
+                        <div>
+                          <div className="movie-detail-theatre-district">
+                            <MapPin size={14} />
+                            <span>{th.city} · Source: BookMyShow</span>
+                          </div>
+                          <h3>{th.name}</h3>
+                          {th.address && <p className="movie-detail-theatre-address">{th.address}</p>}
+                        </div>
+                      </div>
+                      <div className="movie-detail-date-groups">
+                        {th.movieList.map((mv) => (
+                          <div key={`bms-${th.id}-${mv.id}`} className="district-theatre-film-group">
+                            <div className="district-theatre-film-head">
+                              <strong>{mv.title}</strong>
+                            </div>
+                            <div className="ticket-stub-grid">
+                              {mv.shows.map((s) => (
+                                <a
+                                  key={`bms-show-${s.id}`}
+                                  href={s.bookingUrl || 'https://in.bookmyshow.com/'}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="ticket-stub"
+                                  title={`Book ${mv.title} on BookMyShow`}
+                                >
+                                  <strong>{s.showTime}</strong>
+                                  <span>{s.language} · {s.format}</span>
+                                  <span style={{ fontSize: 11 }}>
+                                    {s.screen ? `Screen: ${s.screen}` : 'Screen unavailable'}
+                                  </span>
+                                  <span style={{ fontSize: 11 }}>
+                                    {s.price != null ? `₹${Math.round(s.price)}` : 'Price N/A'} · Book ↗
+                                  </span>
+                                </a>
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
+            </div>
           </section>
         )}
 

@@ -461,18 +461,20 @@ class ScraperRepository:
                     """SELECT id, price, price_max, seat_availability, booking_url, source_updated_at, status
                        FROM showtimes
                        WHERE platform_id = ? AND theatre_id = ? AND movie_id = ? AND show_date = ? AND show_time = ?
-                         AND IFNULL(language, '') = IFNULL(?, '') AND IFNULL(format, '') = IFNULL(?, '')""",
-                    (bms_id, tid, mid, sh.show_date, sh.show_time, sh.language, sh.format),
+                         AND IFNULL(language, '') = IFNULL(?, '') AND IFNULL(format, '') = IFNULL(?, '')
+                         AND IFNULL(screen, '') = IFNULL(?, '')""",
+                    (bms_id, tid, mid, sh.show_date, sh.show_time, sh.language, sh.format, sh.screen),
                 ).fetchone()
 
                 if not existing:
                     cur = self.conn.execute(
                         """INSERT INTO showtimes
                            (platform_id, movie_id, theatre_id, city_id, district_id, show_date, show_time,
-                            language, format, format_raw, screen, price, price_max, currency, seat_availability,
+                            language, format, format_raw, screen, sound_format, screen_information_status,
+                            price, price_max, currency, seat_availability,
                             booking_url, external_show_id, provider, source_type, source_updated_at,
                             external_movie_id, external_theatre_id, status, fetched_at, first_seen_at, last_seen_at, last_run_id)
-                           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'bookmyshow', 'bms_scraper_v2', ?, ?, ?, 'active', ?, ?, ?, ?)""",
+                           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'bookmyshow', 'bms_scraper_v2', ?, ?, ?, 'active', ?, ?, ?, ?)""",
                         (
                             bms_id,
                             mid,
@@ -485,6 +487,8 @@ class ScraperRepository:
                             sh.format,
                             sh.format_raw,
                             sh.screen,
+                            sh.sound_format,
+                            sh.screen_information_status,
                             sh.price_min,
                             sh.price_max,
                             sh.currency,
@@ -523,6 +527,8 @@ class ScraperRepository:
                            SET price = ?, price_max = ?, seat_availability = ?, booking_url = ?,
                                external_show_id = COALESCE(?, external_show_id),
                                screen = COALESCE(?, screen),
+                               sound_format = COALESCE(?, sound_format),
+                               screen_information_status = ?,
                                provider = 'bookmyshow',
                                source_type = 'bms_scraper_v2',
                                source_updated_at = ?,
@@ -540,6 +546,8 @@ class ScraperRepository:
                             sh.booking_url,
                             sh.external_show_id,
                             sh.screen,
+                            sh.sound_format,
+                            sh.screen_information_status,
                             sh.fetched_at,
                             sh.external_movie_id,
                             sh.external_theatre_id,

@@ -13,7 +13,7 @@ from typing import Any, Dict, Iterable, List, Optional
 
 from ..config.districts import DistrictConfig
 from ..config.settings import ScraperSettings
-from ..core.parser import kerala_today_iso
+from ..core.parser import kerala_today_iso, kerala_tomorrow_iso, resolve_target_dates
 from ..core.rate_limiter import RateLimiter
 from ..core.request_manager import RequestManager
 from ..core.retry_manager import RetryPolicy
@@ -237,6 +237,20 @@ class BmsCollectionRunner:
         last_err_msg = showtime_errors[-1]["message"] if showtime_errors else mv_disc.error
         last_success_at = attempt_at if (all_showtimes or (mode == "movies" and enriched_movies)) else None
 
+        today_iso = kerala_today_iso()
+        tomorrow_iso = kerala_tomorrow_iso()
+        today_count = sum(1 for s in all_showtimes if s.show_date == today_iso)
+        tomorrow_count = sum(1 for s in all_showtimes if s.show_date == tomorrow_iso)
+        with_screen_count = sum(1 for s in all_showtimes if s.screen_information_status == "available")
+        with_pricing_count = sum(1 for s in all_showtimes if s.price_min is not None)
+        parse_errs_count = sum(1 for e in showtime_errors if e.get("error_type") == "parse_error")
+        if all_showtimes and with_screen_count == len(all_showtimes):
+            screen_info_status = "available"
+        elif with_screen_count > 0:
+            screen_info_status = "partially_available"
+        else:
+            screen_info_status = "unavailable"
+
         self.repo.persist_district_collection(
             district=district,
             movies=enriched_movies,
@@ -258,6 +272,12 @@ class BmsCollectionRunner:
             "moviesDiscovered": len(enriched_movies),
             "theatresDiscovered": len(all_theatres),
             "showtimesCollected": len(all_showtimes),
+            "todayShowtimes": today_count,
+            "tomorrowShowtimes": tomorrow_count,
+            "withScreenCount": with_screen_count,
+            "withPricingCount": with_pricing_count,
+            "screenInformationStatus": screen_info_status,
+            "parseErrors": parse_errs_count,
             "requestsOk": max(0, self.request_manager.stats.successful_requests - before_stats["ok"]),
             "requestsFailed": max(0, self.request_manager.stats.failed_requests - before_stats["fail"]),
             "retries": max(0, self.request_manager.stats.retries - before_stats["retries"]),
@@ -285,6 +305,7 @@ class BmsCollectionRunner:
         recovered = self.repo.recover_interrupted_jobs()
         self.request_manager.reset_stats()
         self._enriched_movies_cache.clear()
+        resolved_dates = resolve_target_dates(target_dates) if target_dates is not None else [kerala_today_iso(), kerala_tomorrow_iso()]
         district_list = discover_kerala_districts(districts)
         job_id = self.repo.start_job(mode, district_list[0].district_slug if len(district_list) == 1 else "all")
         log_event(self.log, "info", "bms.job.start", job_id=job_id, mode=mode, districts=len(district_list), recovered=recovered)
@@ -300,7 +321,7 @@ class BmsCollectionRunner:
                         d,
                         job_id=job_id,
                         mode=mode,
-                        target_dates=target_dates,
+                        target_dates=resolved_dates,
                     ): d
                     for d in district_list
                 }

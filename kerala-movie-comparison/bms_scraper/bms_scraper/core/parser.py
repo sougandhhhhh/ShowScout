@@ -29,6 +29,73 @@ def kerala_today_iso() -> str:
     return datetime.now(IST_TZ).strftime("%Y-%m-%d")
 
 
+def kerala_tomorrow_iso() -> str:
+    return (datetime.now(IST_TZ) + timedelta(days=1)).strftime("%Y-%m-%d")
+
+
+def resolve_target_dates(raw_dates: Optional[List[str]]) -> List[str]:
+    """Resolves 'today', 'tomorrow', or ISO/YYYYMMDD strings using Asia/Kolkata timezone."""
+    if not raw_dates:
+        return [kerala_today_iso(), kerala_tomorrow_iso()]
+    resolved: List[str] = []
+    for item in raw_dates:
+        token = str(item or "").strip().lower()
+        if not token:
+            continue
+        if token == "today":
+            iso = kerala_today_iso()
+        elif token == "tomorrow":
+            iso = kerala_tomorrow_iso()
+        else:
+            iso = normalize_date_str(token)
+        if iso and iso not in resolved:
+            resolved.append(iso)
+    return resolved or [kerala_today_iso(), kerala_tomorrow_iso()]
+
+
+_PURE_FORMAT_OR_SOUND_RE = re.compile(
+    r"^(?:2d|3d|4dx|imax(?:\s*3d)?|2k|4k(?:\s*laser|\s*rgb)?|rgb(?:\s*laser)?|dolby(?:\s*atmos|\s*7\.1|\s*5\.1|\s*digital)?|atmos(?:\s*64c?)?|dts[:\s]*x|auro\s*11\.1|7\.1|5\.1|laser|\s|/|-)+$",
+    re.I,
+)
+_SOUND_EXTRACT_PATTERNS = (
+    (re.compile(r"dolby\s*atmos|atmos", re.I), "Dolby Atmos"),
+    (re.compile(r"dts[:\s]*x", re.I), "DTS:X"),
+    (re.compile(r"auro\s*11\.1", re.I), "Auro 11.1"),
+    (re.compile(r"(?:dolby\s*)?7\.1", re.I), "Dolby 7.1"),
+    (re.compile(r"(?:dolby\s*)?5\.1", re.I), "Dolby 5.1"),
+)
+
+
+def extract_screen_and_sound(
+    raw_screen: Optional[str],
+    raw_format: Optional[str],
+    theatre_name: Optional[str] = None,
+) -> tuple[Optional[str], Optional[str], str]:
+    """
+    Distinguishes actual auditorium/screen identity from movie/sound formats and theatre name.
+    Returns (clean_screen, sound_format, screen_information_status).
+    Never uses pure format tokens like '3D', 'IMAX', or 'Dolby Atmos' as a screen number.
+    """
+    combined_for_sound = f"{raw_screen or ''} {raw_format or ''}".strip()
+    sound_format: Optional[str] = None
+    for pat, label in _SOUND_EXTRACT_PATTERNS:
+        if pat.search(combined_for_sound):
+            sound_format = label
+            break
+
+    cand = re.sub(r"\s+", " ", str(raw_screen or "").strip())
+    if not cand:
+        return None, sound_format, "unavailable"
+
+    if _PURE_FORMAT_OR_SOUND_RE.fullmatch(cand):
+        return None, sound_format, "unavailable"
+
+    if theatre_name and cand.lower() == re.sub(r"\s+", " ", theatre_name.strip()).lower():
+        return None, sound_format, "unavailable"
+
+    return cand, sound_format, "available"
+
+
 def normalize_date_str(raw: Optional[str]) -> Optional[str]:
     clean = str(raw or "").strip()
     if not clean:
@@ -438,6 +505,8 @@ class ParsedShowtimeSlot:
     is_m_ticket: bool
     external_show_id: Optional[str] = None
     screen: Optional[str] = None
+    sound_format: Optional[str] = None
+    screen_information_status: str = "unavailable"
 
 
 @dataclass
@@ -582,6 +651,8 @@ def parse_showtimes(
                         ).strip() or "2D"
                         pmin, pmax, cat_avail = _extract_prices_from_slot(slot)
                         raw_avail = slot.get("availability") or s_add.get("availStatus") or cat_avail or "AVAILABLE"
+                        raw_screen = str(s_add.get("audi") or s_add.get("screenName") or "").strip() or None
+                        clean_screen, sound_fmt, screen_status = extract_screen_and_sound(raw_screen, fmt, venue_name)
                         slots.append(
                             ParsedShowtimeSlot(
                                 show_time=str(raw_time).strip(),
@@ -594,7 +665,9 @@ def parse_showtimes(
                                 availability=normalize_availability(str(raw_avail)),
                                 is_m_ticket=is_m_ticket,
                                 external_show_id=str(s_add["sessionId"]) if s_add.get("sessionId") else None,
-                                screen=str(s_add.get("audi") or s_add.get("screenName") or "").strip() or None,
+                                screen=clean_screen,
+                                sound_format=sound_fmt,
+                                screen_information_status=screen_status,
                             )
                         )
 

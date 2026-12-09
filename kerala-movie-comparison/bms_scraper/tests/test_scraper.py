@@ -26,10 +26,14 @@ from bms_scraper.core.error_handler import FetchStatus
 from bms_scraper.core.parser import (
     BASE_URL,
     extract_initial_state,
+    extract_screen_and_sound,
+    kerala_today_iso,
+    kerala_tomorrow_iso,
     parse_explore_movies,
     parse_movie_details,
     parse_showtimes,
     parse_venue_details,
+    resolve_target_dates,
 )
 from bms_scraper.core.rate_limiter import RateLimiter
 from bms_scraper.core.request_manager import RequestManager
@@ -489,7 +493,7 @@ def test_16_to_20_error_handling_403_429_timeout_retry_and_empty_diff():
 
 
 # 21, 22, 23: Interrupted-job recovery, scheduler execution, partial district failure isolation
-def test_21_22_23_interrupted_recovery_scheduler_and_partial_district_failure():
+def test_21_22_23_interrupted_recovery_scheduler_and_partial_district_failure(tmp_path):
     conn = connect_sqlite(":memory:")
     repo = ScraperRepository(conn)
     stalled_id = repo.start_job("full", "all")
@@ -506,7 +510,7 @@ def test_21_22_23_interrupted_recovery_scheduler_and_partial_district_failure():
             return SimpleNamespace(status_code=200, url=url, text=_html_state(_make_showtime_state()))
         return SimpleNamespace(status_code=200, url=url, text="<html></html>")
 
-    settings = ScraperSettings(min_delay_sec=0, jitter_sec=0, max_retries=0, enrich_movie_details=False, enrich_venue_details=False, max_dates_per_movie=1)
+    settings = ScraperSettings(min_delay_sec=0, jitter_sec=0, max_retries=0, enrich_movie_details=False, enrich_venue_details=False, max_dates_per_movie=1, reports_dir=tmp_path)
     sm = DistrictSessionManager(settings.default_headers, session_factory=_fake_session_factory(partial_handler))
     runner = BmsCollectionRunner(settings, repo, session_manager=sm)
     runner.rate_limiter = RateLimiter(0, 0)
@@ -526,9 +530,66 @@ def test_21_22_23_interrupted_recovery_scheduler_and_partial_district_failure():
     assert health["operationalDistrictsCount"] == 1
     assert health["unavailableDistrictsCount"] == 1
 
-    # Scheduler triggers full cycle cleanly
+    # Scheduler triggers full cycle cleanly with today + tomorrow dates
     sched = BmsBackgroundScheduler(settings, runner)
     sched.runner = MagicMock()
     ran = sched.run_pending_cycle(now_monotonic=settings.reconcile_interval_min * 60 + 10)
     assert ran == ["full"]
-    sched.runner.run_collection.assert_called_once_with(mode="full")
+    sched.runner.run_collection.assert_called_once_with(
+        mode="full",
+        target_dates=[kerala_today_iso(), kerala_tomorrow_iso()],
+    )
+
+
+def test_25_screen_extraction_two_day_ist_rollover_and_booking_url():
+    # Reject format/sound strings from being labeled as auditorium names
+    scr1, snd1, st1 = extract_screen_and_sound("3D", "3D", "PVR: Lulu, Kochi")
+    assert scr1 is None and st1 == "unavailable"
+
+    scr2, snd2, st2 = extract_screen_and_sound("DOLBY ATMOS", "4K DOLBY ATMOS", "Ariesplex")
+    assert scr2 is None and snd2 == "Dolby Atmos" and st2 == "unavailable"
+
+    scr3, snd3, st3 = extract_screen_and_sound("SCREEN 2 2K ATMOS", "2K", "Vanitha Cineplex")
+    assert scr3 == "SCREEN 2 2K ATMOS" and snd3 == "Dolby Atmos" and st3 == "available"
+
+    # Two-day IST date resolution
+    dates = resolve_target_dates(["today", "tomorrow"])
+    assert dates == [kerala_today_iso(), kerala_tomorrow_iso()]
+    assert dates[0] != dates[1]
+
+    # Booking URL validation rejects unsafe schemes
+    kochi = resolve_district_by_key("kochi")
+    bad_show, bad_err = validate_and_build_showtime(
+        event_code="ET00526481",
+        movie_title="Test",
+        venue_code="PVRL",
+        venue_name="PVR Lulu",
+        city="Kochi",
+        district=kochi,
+        show_date=dates[0],
+        show_time="10:30 AM",
+        format_raw="3D",
+        language="Malayalam",
+        price_min=200.0,
+        price_max=200.0,
+        availability="AVAILABLE",
+        booking_url="javascript:alert(1)",
+        external_show_id="123",
+        screen="IMAX",
+        fetched_at="2026-12-09T10:00:00Z",
+        allow_past_dates=True,
+    )
+    assert bad_show is None and "Invalid booking URL" in (bad_err or "")
+
+    # Midnight IST rollover expires past showtimes & triggers refresh
+    conn = connect_sqlite(":memory:")
+    repo = ScraperRepository(conn)
+    settings = ScraperSettings(min_delay_sec=0, jitter_sec=0)
+    sched = BmsBackgroundScheduler(settings, BmsCollectionRunner(settings, repo))
+    sched.runner = MagicMock()
+    sched._last_run["full"] = 10_000.0
+    sched._last_run["movies"] = 10_000.0
+    sched._last_run["theatres"] = 10_000.0
+    ran_rollover = sched.run_pending_cycle(now_monotonic=10_010.0, current_ist_date="2099-01-02")
+    assert "showtimes" in ran_rollover and "tomorrow" in ran_rollover
+    sched.runner.repo.expire_past_bms_showtimes.assert_called_once_with("2099-01-02")

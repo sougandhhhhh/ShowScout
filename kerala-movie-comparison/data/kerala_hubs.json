@@ -1,53 +1,119 @@
 {
-  "date": "2026-12-06",
-  "discoveredAt": "2026-12-06T12:24:14.038Z",
+  "date": "2026-12-09",
+  "discoveredAt": "2026-12-09T12:44:33.069Z",
   "sitemapsRead": [
     {
       "url": "https://cdn.district.in/sitemap/hubs.xml",
-      "status": 304,
-      "cached": true
+      "status": 200,
+      "cached": false
     },
     {
       "url": "https://cdn.district.in/sitemap/hub-pages.xml",
-      "status": 304,
-      "cached": true
+      "status": 200,
+      "cached": false
     },
     {
       "url": "https://cdn.district.in/sitemap/sitemap-movies.xml",
-      "status": 304,
-      "cached": true
+      "status": 200,
+      "cached": false
     },
     {
       "url": "https://cdn.district.in/sitemap/sitemap-cinema-city.xml",
-      "status": 304,
-      "cached": true
+      "status": 200,
+      "cached": false
     },
     {
       "url": "https://cdn.district.in/sitemap/sitemap-movies-city.xml",
-      "status": 304,
-      "cached": true
+      "status": 200,
+      "cached": false
     },
     {
       "url": "https://cdn.district.in/sitemap/sitemap-upcoming-city.xml",
-      "status": 304,
-      "cached": true
+      "status": 200,
+      "cached": false
     },
     {
       "url": "https://cdn.district.in/sitemap/sitemap-cinema-detail-pages.xml",
-      "status": 304,
-      "cached": true
+      "status": 200,
+      "cached": false
     }
   ],
-  "totalSitemapSlugs": 828,
-  "cinemaDetailSitemapCount": 2442,
+  "totalSitemapSlugs": 823,
+  "cinemaDetailSitemapCount": 2447,
   "keralaHubCount": 69,
-  "nonKeralaCachedCount": 755,
+  "nonKeralaCachedCount": 20,
   "fourZeroFourProbes": [
+    {
+      "slug": "beguniapada",
+      "url": "https://www.district.in/movies/cinemas-in-beguniapada",
+      "status": 404,
+      "cached": false
+    },
+    {
+      "slug": "bokaro",
+      "url": "https://www.district.in/movies/cinemas-in-bokaro",
+      "status": 404,
+      "cached": false
+    },
+    {
+      "slug": "dammapeta",
+      "url": "https://www.district.in/movies/cinemas-in-dammapeta",
+      "status": 404,
+      "cached": false
+    },
+    {
+      "slug": "dubai",
+      "url": "https://www.district.in/movies/cinemas-in-dubai",
+      "status": 404,
+      "cached": false
+    },
+    {
+      "slug": "fatehpur",
+      "url": "https://www.district.in/movies/cinemas-in-fatehpur",
+      "status": 404,
+      "cached": false
+    },
+    {
+      "slug": "gangtok",
+      "url": "https://www.district.in/movies/cinemas-in-gangtok",
+      "status": 404,
+      "cached": false
+    },
+    {
+      "slug": "hassan",
+      "url": "https://www.district.in/movies/cinemas-in-hassan",
+      "status": 404,
+      "cached": false
+    },
     {
       "slug": "idukki",
       "url": "https://www.district.in/movies/cinemas-in-idukki",
       "status": 404,
       "cached": true
+    },
+    {
+      "slug": "islampur",
+      "url": "https://www.district.in/movies/cinemas-in-islampur",
+      "status": 404,
+      "cached": false
+    },
+    {
+      "slug": "kalyanpur",
+      "url": "https://www.district.in/movies/cinemas-in-kalyanpur",
+      "status": 404,
+      "cached": false
+    },
+    {
+      "slug": "karjat",
+      "url": "https://www.district.in/movies/cinemas-in-karjat",
+      "status": 404,
+      "cached": false
+    },
+    {
+      "slug": "karunagappally",
+      "url": "https://www.district.in/movies/cinemas-in-karunagappally",
+      "status": 404,
+      "cached": false
     },
     {
       "slug": "kasaragod",
@@ -56,20 +122,176 @@
       "cached": true
     },
     {
+      "slug": "kattappana",
+      "url": "https://www.district.in/movies/cinemas-in-kattappana",
+      "status": 404,
+      "cached": false
+    },
+    {
+      "slug": "khajipet",
+      "url": "https://www.district.in/movies/cinemas-in-khajipet",
+      "status": 404,
+      "cached": false
+    },
+    {
+      "slug": "koottanad",
+      "url": "https://www.district.in/movies/cinemas-in-koottanad",
+      "status": 404,
+      "cached": false
+    },
+    {
+      "slug": "kothakota",
+      "url": "https://www.district.in/movies/cinemas-in-kothakota",
+      "status": 404,
+      "cached": false
+    },
+    {
       "slug": "kottayam",
       "url": "https://www.district.in/movies/cinemas-in-kottayam",
       "status": 404,
       "cached": true
     },
     {
+      "slug": "mandi-dabwali",
+      "url": "https://www.district.in/movies/cinemas-in-mandi-dabwali",
+      "status": 404,
+      "cached": false
+    },
+    {
+      "slug": "markapuram",
+      "url": "https://www.district.in/movies/cinemas-in-markapuram",
+      "status": 404,
+      "cached": false
+    },
+    {
+      "slug": "medak",
+      "url": "https://www.district.in/movies/cinemas-in-medak",
+      "status": 404,
+      "cached": false
+    },
+    {
+      "slug": "midnapore",
+      "url": "https://www.district.in/movies/cinemas-in-midnapore",
+      "status": 404,
+      "cached": false
+    },
+    {
+      "slug": "nathdwara",
+      "url": "https://www.district.in/movies/cinemas-in-nathdwara",
+      "status": 404,
+      "cached": false
+    },
+    {
+      "slug": "neyveli",
+      "url": "https://www.district.in/movies/cinemas-in-neyveli",
+      "status": 404,
+      "cached": false
+    },
+    {
+      "slug": "palasa",
+      "url": "https://www.district.in/movies/cinemas-in-palasa",
+      "status": 404,
+      "cached": false
+    },
+    {
+      "slug": "parchur",
+      "url": "https://www.district.in/movies/cinemas-in-parchur",
+      "status": 404,
+      "cached": false
+    },
+    {
       "slug": "pathanamthitta",
       "url": "https://www.district.in/movies/cinemas-in-pathanamthitta",
       "status": 404,
       "cached": true
+    },
+    {
+      "slug": "perumbavoor",
+      "url": "https://www.district.in/movies/cinemas-in-perumbavoor",
+      "status": 404,
+      "cached": false
+    },
+    {
+      "slug": "pilibhit",
+      "url": "https://www.district.in/movies/cinemas-in-pilibhit",
+      "status": 404,
+      "cached": false
+    },
+    {
+      "slug": "pirangut",
+      "url": "https://www.district.in/movies/cinemas-in-pirangut",
+      "status": 404,
+      "cached": false
+    },
+    {
+      "slug": "puri",
+      "url": "https://www.district.in/movies/cinemas-in-puri",
+      "status": 404,
+      "cached": false
+    },
+    {
+      "slug": "rudauli",
+      "url": "https://www.district.in/movies/cinemas-in-rudauli",
+      "status": 404,
+      "cached": false
+    },
+    {
+      "slug": "saraipali",
+      "url": "https://www.district.in/movies/cinemas-in-saraipali",
+      "status": 404,
+      "cached": false
+    },
+    {
+      "slug": "sheoraphuli",
+      "url": "https://www.district.in/movies/cinemas-in-sheoraphuli",
+      "status": 404,
+      "cached": false
+    },
+    {
+      "slug": "solapur",
+      "url": "https://www.district.in/movies/cinemas-in-solapur",
+      "status": 404,
+      "cached": false
+    },
+    {
+      "slug": "tanur",
+      "url": "https://www.district.in/movies/cinemas-in-tanur",
+      "status": 404,
+      "cached": false
+    },
+    {
+      "slug": "tirupattur",
+      "url": "https://www.district.in/movies/cinemas-in-tirupattur",
+      "status": 404,
+      "cached": false
+    },
+    {
+      "slug": "valliyur",
+      "url": "https://www.district.in/movies/cinemas-in-valliyur",
+      "status": 404,
+      "cached": false
+    },
+    {
+      "slug": "vempalle",
+      "url": "https://www.district.in/movies/cinemas-in-vempalle",
+      "status": 404,
+      "cached": false
+    },
+    {
+      "slug": "vetapalem",
+      "url": "https://www.district.in/movies/cinemas-in-vetapalem",
+      "status": 404,
+      "cached": false
+    },
+    {
+      "slug": "vikarabad",
+      "url": "https://www.district.in/movies/cinemas-in-vikarabad",
+      "status": 404,
+      "cached": false
     }
   ],
   "failedHubs": [],
-  "extraSitemapCinemaUrlsCount": 16,
+  "extraSitemapCinemaUrlsCount": 17,
   "hubs": [
     {
       "slug": "adoor",
@@ -357,7 +579,7 @@
         "sitemap-upcoming-city",
         "kerala-district-town-probe"
       ],
-      "cinemasListed": 17,
+      "cinemasListed": 16,
       "cinemas": [
         {
           "id": "1102453",
@@ -492,17 +714,6 @@
           "sourceUrl": "https://www.district.in/movies/pvr-mymoon-kochi-CD1102521"
         },
         {
-          "id": "4430",
-          "name": "Sarita Cinemas, Kacheripady, Kochi",
-          "address": "Banerji Rd, Kacheripady,Kochi,Kerala,682018",
-          "pin": "682018",
-          "lat": 9.984626,
-          "lng": 76.277588,
-          "derivedDistrict": "Ernakulam",
-          "districtConfidence": "address",
-          "sourceUrl": "https://www.district.in/movies/sarita-cinemas-kacheripady-kochi-CD4430"
-        },
-        {
           "id": "122",
           "name": "Cinepolis Centre Square Mall, Ernakulam, Kochi",
           "address": "Central Mall, Mahatma Gandhi Road, Ernakulam, Kerala 682035, India",
@@ -562,7 +773,7 @@
         "sitemap-upcoming-city",
         "kerala-district-town-probe"
       ],
-      "cinemasListed": 10,
+      "cinemasListed": 9,
       "cinemas": [
         {
           "id": "1049288",
@@ -651,17 +862,6 @@
           "derivedDistrict": "Ernakulam",
           "districtConfidence": "address",
           "sourceUrl": "https://www.district.in/movies/pvr-mymoon-kochi-CD1102521"
-        },
-        {
-          "id": "4430",
-          "name": "Sarita Cinemas, Kacheripady, Kochi",
-          "address": "Banerji Rd, Kacheripady,Kochi,Kerala,682018",
-          "pin": "682018",
-          "lat": 9.984626,
-          "lng": 76.277588,
-          "derivedDistrict": "Ernakulam",
-          "districtConfidence": "address",
-          "sourceUrl": "https://www.district.in/movies/sarita-cinemas-kacheripady-kochi-CD4430"
         },
         {
           "id": "1022294",
@@ -2036,7 +2236,7 @@
         "sitemap-upcoming-city",
         "kerala-district-town-probe"
       ],
-      "cinemasListed": 16,
+      "cinemasListed": 15,
       "cinemas": [
         {
           "id": "1033632",
@@ -2169,17 +2369,6 @@
           "derivedDistrict": "Ernakulam",
           "districtConfidence": "address",
           "sourceUrl": "https://www.district.in/movies/pvr-mymoon-kochi-CD1102521"
-        },
-        {
-          "id": "4430",
-          "name": "Sarita Cinemas, Kacheripady, Kochi",
-          "address": "Banerji Rd, Kacheripady,Kochi,Kerala,682018",
-          "pin": "682018",
-          "lat": 9.984626,
-          "lng": 76.277588,
-          "derivedDistrict": "Ernakulam",
-          "districtConfidence": "address",
-          "sourceUrl": "https://www.district.in/movies/sarita-cinemas-kacheripady-kochi-CD4430"
         },
         {
           "id": "122",
@@ -2399,7 +2588,7 @@
         "sitemap-upcoming-city",
         "kerala-district-town-probe"
       ],
-      "cinemasListed": 9,
+      "cinemasListed": 8,
       "cinemas": [
         {
           "id": "1102417",
@@ -2457,17 +2646,6 @@
           "sourceUrl": "https://www.district.in/movies/pvr-mymoon-kochi-CD1102521"
         },
         {
-          "id": "4430",
-          "name": "Sarita Cinemas, Kacheripady, Kochi",
-          "address": "Banerji Rd, Kacheripady,Kochi,Kerala,682018",
-          "pin": "682018",
-          "lat": 9.984626,
-          "lng": 76.277588,
-          "derivedDistrict": "Ernakulam",
-          "districtConfidence": "address",
-          "sourceUrl": "https://www.district.in/movies/sarita-cinemas-kacheripady-kochi-CD4430"
-        },
-        {
           "id": "1020743",
           "name": "PVR Oberon, Kochi (Audi 2-All New 3D Projection)",
           "address": "34/195, Mosque Road, NH Bye Pass, Padivattom, Edappally, Kochi, Kerala 682024, India",
@@ -2504,17 +2682,17 @@
     },
     {
       "slug": "kodungallur",
-      "name": "kodungallur",
-      "cityId": null,
+      "name": "Kodungallur",
+      "cityId": "812",
       "url": "https://www.district.in/movies/cinemas-in-kodungallur",
-      "lat": null,
-      "lng": null,
-      "stateEvidence": "cinema_addresses_majority_kerala",
+      "lat": 10.21920976214833,
+      "lng": 76.2000703012721,
+      "stateEvidence": "coordinates+cinema_addresses",
       "sources": [
         "sitemap-upcoming-city",
         "kerala-district-town-probe"
       ],
-      "cinemasListed": 17,
+      "cinemasListed": 16,
       "cinemas": [
         {
           "id": "1053536",
@@ -2614,17 +2792,6 @@
           "derivedDistrict": "Ernakulam",
           "districtConfidence": "address",
           "sourceUrl": "https://www.district.in/movies/pvr-mymoon-kochi-CD1102521"
-        },
-        {
-          "id": "4430",
-          "name": "Sarita Cinemas, Kacheripady, Kochi",
-          "address": "Banerji Rd, Kacheripady,Kochi,Kerala,682018",
-          "pin": "682018",
-          "lat": 9.984626,
-          "lng": 76.277588,
-          "derivedDistrict": "Ernakulam",
-          "districtConfidence": "address",
-          "sourceUrl": "https://www.district.in/movies/sarita-cinemas-kacheripady-kochi-CD4430"
         },
         {
           "id": "1102453",
@@ -3890,12 +4057,12 @@
     },
     {
       "slug": "kunnamangalam",
-      "name": "Kunnamangalam",
-      "cityId": "1876",
+      "name": "kunnamangalam",
+      "cityId": null,
       "url": "https://www.district.in/movies/cinemas-in-kunnamangalam",
-      "lat": 11.304571450725154,
-      "lng": 75.87511855938867,
-      "stateEvidence": "coordinates+cinema_addresses",
+      "lat": null,
+      "lng": null,
+      "stateEvidence": "cinema_addresses_majority_kerala",
       "sources": [
         "sitemap-cinema-city",
         "sitemap-movies-city"
@@ -4277,7 +4444,7 @@
         "sitemap-upcoming-city",
         "kerala-district-town-probe"
       ],
-      "cinemasListed": 17,
+      "cinemasListed": 16,
       "cinemas": [
         {
           "id": "1053536",
@@ -4432,17 +4599,6 @@
           "derivedDistrict": "Ernakulam",
           "districtConfidence": "address",
           "sourceUrl": "https://www.district.in/movies/pvr-mymoon-kochi-CD1102521"
-        },
-        {
-          "id": "4430",
-          "name": "Sarita Cinemas, Kacheripady, Kochi",
-          "address": "Banerji Rd, Kacheripady,Kochi,Kerala,682018",
-          "pin": "682018",
-          "lat": 9.984626,
-          "lng": 76.277588,
-          "derivedDistrict": "Ernakulam",
-          "districtConfidence": "address",
-          "sourceUrl": "https://www.district.in/movies/sarita-cinemas-kacheripady-kochi-CD4430"
         },
         {
           "id": "122",
@@ -5745,7 +5901,7 @@
         "sitemap-upcoming-city",
         "kerala-district-town-probe"
       ],
-      "cinemasListed": 17,
+      "cinemasListed": 16,
       "cinemas": [
         {
           "id": "1053536",
@@ -5812,17 +5968,6 @@
           "derivedDistrict": "Ernakulam",
           "districtConfidence": "address",
           "sourceUrl": "https://www.district.in/movies/pvr-mymoon-kochi-CD1102521"
-        },
-        {
-          "id": "4430",
-          "name": "Sarita Cinemas, Kacheripady, Kochi",
-          "address": "Banerji Rd, Kacheripady,Kochi,Kerala,682018",
-          "pin": "682018",
-          "lat": 9.984626,
-          "lng": 76.277588,
-          "derivedDistrict": "Ernakulam",
-          "districtConfidence": "address",
-          "sourceUrl": "https://www.district.in/movies/sarita-cinemas-kacheripady-kochi-CD4430"
         },
         {
           "id": "1102453",

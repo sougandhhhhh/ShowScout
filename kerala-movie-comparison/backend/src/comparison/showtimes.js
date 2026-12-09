@@ -2,8 +2,9 @@ import { dateClause, geoClause, orderClause, paginationMeta, parseFilters } from
 import { PAIRED_SHOWTIMES_CTE, pairedFilterClause } from './paired.js';
 
 const RAW_SELECT = `
-  SELECT s.id, s.show_date, s.show_time, s.price, s.language, s.format,
-         s.seat_availability, s.booking_url, s.first_seen_at, s.last_seen_at,
+  SELECT s.id, s.show_date, s.show_time, s.price, s.price_max, s.language, s.format,
+         s.screen, s.sound_format, COALESCE(s.screen_information_status, CASE WHEN s.screen IS NOT NULL THEN 'available' ELSE 'unavailable' END) AS screen_information_status,
+         s.seat_availability, s.booking_url, s.source_updated_at, s.fetched_at, s.first_seen_at, s.last_seen_at,
          p.code AS platform, m.name AS movie, t.name AS theatre, c.name AS city, d.name AS district
   FROM showtimes s
   JOIN platforms p ON p.id = s.platform_id
@@ -77,9 +78,16 @@ export function listShowtimes(database, query = {}) {
       time: row.show_time,
       language: row.language,
       format: row.format,
+      screen: row.screen ?? null,
+      soundFormat: row.sound_format ?? null,
+      screenInformationStatus: row.screen_information_status || (row.screen ? 'available' : 'unavailable'),
       price: row.price,
+      priceMax: row.price_max ?? null,
       seatAvailability: row.seat_availability,
       bookingUrl: row.booking_url,
+      source: row.platform === 'bms' ? 'BookMyShow' : 'District by Zomato',
+      sourceUpdatedAt: row.source_updated_at ?? null,
+      fetchedAt: row.fetched_at ?? null,
       firstSeenAt: row.first_seen_at,
       lastSeenAt: row.last_seen_at,
     })),

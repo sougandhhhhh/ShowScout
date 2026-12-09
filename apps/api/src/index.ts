@@ -26,7 +26,7 @@ import { enrichMoviesWithOrca, fetchOrcaMovieDetails } from '../../../packages/p
 import { enrichMoviesWithTmdb } from '../../../packages/providers/src/tmdbPosters';
 import { sortTheatres, valueScore } from '../../../packages/scoring/src/index';
 import { defaultBmsMonitorService } from '../../../src/providers/bookmyshow-monitor/index';
-import { getPythonScraperHealth, getPythonScraperLogs, runPythonScraperCli } from './routes/bmsScraperBridge';
+import { getBmsDistrictBrowse, getPythonScraperHealth, getPythonScraperLogs, runPythonScraperCli } from './routes/bmsScraperBridge';
 
 const app = new Hono<{ Bindings: Env }>().basePath('/api/v1');
 app.route('/ingest', ingestRoute);
@@ -166,13 +166,68 @@ app.notFound((c) => jsonError(c, 'NOT_FOUND', 'Route not found', 404));
 app.get('/health', (c) => c.json({ ok: true, service: 'showscout-api', timestamp: new Date().toISOString() }));
 app.get('/coverage', (c) => c.json({ data: { ...snapshotCoverage(), bookmyshow: defaultBmsMonitorService.getStatus() } }));
 app.get('/districts/:slug', async (c) => {
-  const districtData = snapshotDistrictPage(c.req.param('slug'));
+  const slug = c.req.param('slug');
+  const districtData = snapshotDistrictPage(slug);
   if (!districtData) return jsonError(c, 'NOT_FOUND', 'District not found', 404);
-  if (districtData.movies.length) {
-    const orcaEnriched = await enrichMoviesWithOrca(districtData.movies);
+  const [orcaEnriched, bmsLive] = await Promise.all([
+    districtData.movies.length ? enrichMoviesWithOrca(districtData.movies) : Promise.resolve([]),
+    getBmsDistrictBrowse(slug, c.req.query('date') || undefined).catch(() => null),
+  ]);
+  if (orcaEnriched.length) {
     districtData.movies = await enrichMoviesWithTmdb(orcaEnriched, tmdbApiKey);
   }
-  return c.json({ data: districtData, meta: { source: 'district', dataQuality: 'live', lastUpdatedAt: SNAPSHOT_GENERATED_AT } });
+  return c.json({
+    data: { ...districtData, ...(bmsLive ? { bookmyshow: bmsLive } : {}) },
+    meta: { source: 'district', dataQuality: 'live', lastUpdatedAt: SNAPSHOT_GENERATED_AT },
+  });
+});
+
+app.get('/bms/showtimes', async (c) => {
+  const district = c.req.query('district') || 'ernakulam';
+  const dateParam = c.req.query('date');
+  if (dateParam && !/^(today|tomorrow|\d{4}-\d{2}-\d{2})$/i.test(dateParam)) {
+    return jsonError(c, 'VALIDATION_ERROR', 'date must be today, tomorrow, or YYYY-MM-DD', 400);
+  }
+  const regionMatch = keralaRegions.find(
+    (r) => r.slug === district.toLowerCase() || r.district.toLowerCase() === district.toLowerCase() || (district.toLowerCase() === 'kochi' && r.slug === 'ernakulam') || (district.toLowerCase() === 'triv' && r.slug === 'thiruvananthapuram') || (district.toLowerCase() === 'thodupuzha' && r.slug === 'idukki'),
+  );
+  if (!regionMatch) {
+    return jsonError(c, 'VALIDATION_ERROR', `Unknown Kerala district: ${district}`, 400);
+  }
+  const bmsLive = await getBmsDistrictBrowse(regionMatch.slug, dateParam || undefined);
+  if (!bmsLive) return jsonError(c, 'UNAVAILABLE', 'Local BMS SQLite bridge unavailable on this host', 503);
+  const theatreFilter = c.req.query('theatre')?.toLowerCase();
+  const filtered = theatreFilter
+    ? bmsLive.showtimes.filter((s: any) => s.theatreName.toLowerCase().includes(theatreFilter))
+    : bmsLive.showtimes;
+  return c.json({
+    data: filtered,
+    theatres: bmsLive.theatres,
+    movies: bmsLive.movies,
+    meta: {
+      source: 'BookMyShow',
+      district: bmsLive.district,
+      districtSlug: bmsLive.districtSlug,
+      todayDate: bmsLive.todayDate,
+      tomorrowDate: bmsLive.tomorrowDate,
+      lastUpdatedAt: bmsLive.lastUpdatedAt,
+      screenInformationStatus: bmsLive.screenInformationStatus,
+    },
+  });
+});
+
+app.get('/bms/theatres', async (c) => {
+  const district = c.req.query('district') || 'ernakulam';
+  const bmsLive = await getBmsDistrictBrowse(district);
+  if (!bmsLive) return jsonError(c, 'UNAVAILABLE', 'Local BMS SQLite bridge unavailable on this host', 503);
+  return c.json({ data: bmsLive.theatres, meta: { source: 'BookMyShow', district: bmsLive.district, lastUpdatedAt: bmsLive.lastUpdatedAt } });
+});
+
+app.get('/bms/movies', async (c) => {
+  const district = c.req.query('district') || 'ernakulam';
+  const bmsLive = await getBmsDistrictBrowse(district);
+  if (!bmsLive) return jsonError(c, 'UNAVAILABLE', 'Local BMS SQLite bridge unavailable on this host', 503);
+  return c.json({ data: bmsLive.movies, meta: { source: 'BookMyShow', district: bmsLive.district, lastUpdatedAt: bmsLive.lastUpdatedAt } });
 });
 app.get('/regions', (c) => c.json({ data: keralaRegions, attribution: '© OpenStreetMap contributors' }));
 app.get('/movies', async (c) => { const catalog = await catalogMovies(); return c.json({ data: catalog.movies, meta: { dataQuality: catalog.dataQuality, source: catalog.source, lastUpdatedAt: SNAPSHOT_GENERATED_AT || new Date().toISOString(), attribution: SNAPSHOT_ATTRIBUTION } }); });

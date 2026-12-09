@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from typing import Optional
 
 from ..config.districts import DistrictConfig
-from ..core.parser import kerala_today_iso, normalize_date_str, normalize_time_24h
+from ..core.parser import extract_screen_and_sound, kerala_today_iso, normalize_date_str, normalize_time_24h
 from .pricing_extractor import normalize_pricing
 
 FORMAT_SLUG_PATTERNS = (
@@ -50,6 +50,8 @@ class ValidatedShowtime:
     external_show_id: Optional[str]
     screen: Optional[str]
     fetched_at: str
+    sound_format: Optional[str] = None
+    screen_information_status: str = "unavailable"
 
 
 def validate_and_build_showtime(
@@ -95,6 +97,10 @@ def validate_and_build_showtime(
     fmt_clean, fmt_raw = canonical_format(format_raw)
     lang_clean = str(language or "").strip() or "Malayalam"
     pricing = normalize_pricing(price_min, price_max, availability)
+    clean_screen, sound_fmt, screen_status = extract_screen_and_sound(screen, fmt_raw, venue_name)
+    b_url = str(booking_url or "").strip()
+    if b_url and not (b_url.startswith("https://") or b_url.startswith("http://")):
+        return None, f"Invalid booking URL scheme: {b_url!r}"
 
     return ValidatedShowtime(
         external_movie_id=code,
@@ -113,8 +119,10 @@ def validate_and_build_showtime(
         price_max=pricing.price_max,
         currency=pricing.currency,
         seat_availability=pricing.availability,
-        booking_url=booking_url,
+        booking_url=b_url,
         external_show_id=external_show_id,
-        screen=screen,
+        screen=clean_screen,
         fetched_at=fetched_at,
+        sound_format=sound_fmt,
+        screen_information_status=screen_status,
     ), None

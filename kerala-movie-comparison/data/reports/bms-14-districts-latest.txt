@@ -1,22 +1,144 @@
-BookMyShow 14-District Collection Report (Job #3)
-Started: 2026-12-09T12:09:57.173212Z | Finished: 2026-12-09T12:10:49.162001Z
-Summary: 2/14 attempted (2 VERIFIED, 0 PARTIAL, 0 FAILED) | Showtimes: 822 | Metadata: 12
+BookMyShow 14-District Collection Report (Job #5)
+Started: 2026-12-09T13:08:06.480362Z | Finished: 2026-12-09T13:11:57.327127Z
+Summary: 14/14 attempted (14 VERIFIED, 0 PARTIAL, 0 FAILED) | Showtimes: 2263 (Today: 468, Tomorrow: 1177) | Screens: 0 | Pricing: 2040 | Metadata: 18
+
+DISTRICT: THIRUVANANTHAPURAM (triv)
+Movie discovery: SUCCESS (7 movies)
+Theatres discovered: 19
+Showtimes collected: 175 (today=14, tomorrow=45, withScreen=0, withPricing=134)
+Screen info status: unavailable
+Requests: ok=125 failed=0 retries=0 blocked=0 parseErrors=0
+Metadata enrichment: 0/7 enriched
+Database persistence: SUCCESS
+Completeness: VERIFIED
+
+DISTRICT: KOLLAM (kollam)
+Movie discovery: SUCCESS (10 movies)
+Theatres discovered: 17
+Showtimes collected: 195 (today=40, tomorrow=106, withScreen=0, withPricing=183)
+Screen info status: unavailable
+Requests: ok=115 failed=0 retries=0 blocked=0 parseErrors=0
+Metadata enrichment: 9/10 enriched
+Database persistence: SUCCESS
+Completeness: VERIFIED
+
+DISTRICT: PATHANAMTHITTA (pathanamthitta)
+Movie discovery: SUCCESS (10 movies)
+Theatres discovered: 5
+Showtimes collected: 46 (today=8, tomorrow=30, withScreen=0, withPricing=46)
+Screen info status: unavailable
+Requests: ok=111 failed=0 retries=0 blocked=0 parseErrors=0
+Metadata enrichment: 9/10 enriched
+Database persistence: SUCCESS
+Completeness: VERIFIED
+
+DISTRICT: ALAPPUZHA (alappuzha)
+Movie discovery: SUCCESS (10 movies)
+Theatres discovered: 13
+Showtimes collected: 141 (today=33, tomorrow=102, withScreen=0, withPricing=133)
+Screen info status: unavailable
+Requests: ok=78 failed=0 retries=0 blocked=0 parseErrors=0
+Metadata enrichment: 9/10 enriched
+Database persistence: SUCCESS
+Completeness: VERIFIED
+
+DISTRICT: KOTTAYAM (kottayam)
+Movie discovery: SUCCESS (10 movies)
+Theatres discovered: 7
+Showtimes collected: 100 (today=13, tomorrow=32, withScreen=0, withPricing=90)
+Screen info status: unavailable
+Requests: ok=87 failed=0 retries=0 blocked=0 parseErrors=0
+Metadata enrichment: 9/10 enriched
+Database persistence: SUCCESS
+Completeness: VERIFIED
+
+DISTRICT: IDUKKI (thodupuzha)
+Movie discovery: SUCCESS (10 movies)
+Theatres discovered: 3
+Showtimes collected: 45 (today=11, tomorrow=26, withScreen=0, withPricing=43)
+Screen info status: unavailable
+Requests: ok=72 failed=0 retries=0 blocked=0 parseErrors=0
+Metadata enrichment: 9/10 enriched
+Database persistence: SUCCESS
+Completeness: VERIFIED
 
 DISTRICT: ERNAKULAM (kochi)
 Movie discovery: SUCCESS (10 movies)
 Theatres discovered: 34
-Showtimes collected: 571
-Requests: ok=99 failed=0 retries=0 blocked=0
-Metadata enrichment: 10/10 enriched
+Showtimes collected: 586 (today=129, tomorrow=293, withScreen=0, withPricing=501)
+Screen info status: unavailable
+Requests: ok=133 failed=0 retries=0 blocked=0 parseErrors=0
+Metadata enrichment: 7/10 enriched
 Database persistence: SUCCESS
 Completeness: VERIFIED
 
 DISTRICT: THRISSUR (thrissur)
 Movie discovery: SUCCESS (10 movies)
 Theatres discovered: 26
-Showtimes collected: 251
-Requests: ok=94 failed=0 retries=0 blocked=0
-Metadata enrichment: 10/10 enriched
+Showtimes collected: 308 (today=66, tomorrow=174, withScreen=0, withPricing=293)
+Screen info status: unavailable
+Requests: ok=96 failed=0 retries=0 blocked=0 parseErrors=0
+Metadata enrichment: 7/10 enriched
 Database persistence: SUCCESS
 Completeness: VERIFIED
 Last error: Rejected contaminated/mismatched venue 'Ladder Cinemas: Ottapalam - 4k Dolby Atmos/2k 7.1' (LCSO) for Thrissur: venue mentions Palakkad ('ottapalam') while querying Thrissur
+
+DISTRICT: PALAKKAD (palakkad)
+Movie discovery: SUCCESS (10 movies)
+Theatres discovered: 22
+Showtimes collected: 165 (today=45, tomorrow=119, withScreen=0, withPricing=165)
+Screen info status: unavailable
+Requests: ok=86 failed=0 retries=0 blocked=0 parseErrors=0
+Metadata enrichment: 9/10 enriched
+Database persistence: SUCCESS
+Completeness: VERIFIED
+
+DISTRICT: MALAPPURAM (malappuram)
+Movie discovery: SUCCESS (10 movies)
+Theatres discovered: 2
+Showtimes collected: 82 (today=17, tomorrow=42, withScreen=0, withPricing=80)
+Screen info status: unavailable
+Requests: ok=75 failed=0 retries=0 blocked=0 parseErrors=0
+Metadata enrichment: 9/10 enriched
+Database persistence: SUCCESS
+Completeness: VERIFIED
+
+DISTRICT: KOZHIKODE (kozhikode)
+Movie discovery: SUCCESS (10 movies)
+Theatres discovered: 12
+Showtimes collected: 275 (today=58, tomorrow=146, withScreen=0, withPricing=242)
+Screen info status: unavailable
+Requests: ok=90 failed=0 retries=0 blocked=0 parseErrors=0
+Metadata enrichment: 7/10 enriched
+Database persistence: SUCCESS
+Completeness: VERIFIED
+
+DISTRICT: WAYANAD (wayanad)
+Movie discovery: SUCCESS (7 movies)
+Theatres discovered: 2
+Showtimes collected: 37 (today=7, tomorrow=12, withScreen=0, withPricing=36)
+Screen info status: unavailable
+Requests: ok=54 failed=0 retries=0 blocked=0 parseErrors=0
+Metadata enrichment: 6/7 enriched
+Database persistence: SUCCESS
+Completeness: VERIFIED
+
+DISTRICT: KANNUR (kannur)
+Movie discovery: SUCCESS (9 movies)
+Theatres discovered: 2
+Showtimes collected: 63 (today=11, tomorrow=30, withScreen=0, withPricing=49)
+Screen info status: unavailable
+Requests: ok=53 failed=0 retries=0 blocked=0 parseErrors=0
+Metadata enrichment: 7/9 enriched
+Database persistence: SUCCESS
+Completeness: VERIFIED
+
+DISTRICT: KASARAGOD (kasaragod)
+Movie discovery: SUCCESS (8 movies)
+Theatres discovered: 3
+Showtimes collected: 45 (today=16, tomorrow=20, withScreen=0, withPricing=45)
+Screen info status: unavailable
+Requests: ok=45 failed=0 retries=0 blocked=0 parseErrors=0
+Metadata enrichment: 7/8 enriched
+Database persistence: SUCCESS
+Completeness: VERIFIED
