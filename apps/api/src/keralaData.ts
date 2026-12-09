@@ -672,6 +672,11 @@ export async function getKeralaMovies(query: {
   const fmtFilter = query.format?.trim().toLowerCase();
   const platFilter = query.platform?.trim().toLowerCase();
   const qFilter = query.q?.trim().toLowerCase();
+  const requiresMatchingShowtime = Boolean(
+    (langFilter && langFilter !== 'all') ||
+    (fmtFilter && fmtFilter !== 'all') ||
+    (platFilter && platFilter !== 'all'),
+  );
 
   const movieStats = new Map<
     number,
@@ -726,12 +731,21 @@ export async function getKeralaMovies(query: {
   const enriched = dataset.movies
     .filter((m) => {
       const st = movieStats.get(m.id);
-      if (!st || st.showtimes === 0) return false;
+      if (requiresMatchingShowtime && (!st || st.showtimes === 0)) return false;
       if (qFilter && !m.title.toLowerCase().includes(qFilter)) return false;
       return true;
     })
     .map((m) => {
-      const st = movieStats.get(m.id)!;
+      const st = movieStats.get(m.id) ?? {
+        districts: new Set<string>(),
+        theatres: new Set<number>(),
+        showtimes: 0,
+        bmsShowtimes: 0,
+        districtShowtimes: 0,
+        formats: new Set<string>(),
+        languages: new Set<string>(),
+        minPrice: null,
+      };
       return {
         ...m,
         languages: Array.from(new Set([...m.languages, ...st.languages])),
@@ -806,6 +820,10 @@ export async function getKeralaTheatres(query: {
   const platFilter = query.platform?.trim().toLowerCase();
   const fmtFilter = query.format?.trim().toLowerCase();
   const qFilter = query.q?.trim().toLowerCase();
+  const requiresMatchingShowtime = Boolean(
+    (platFilter && platFilter !== 'all') ||
+    (fmtFilter && fmtFilter !== 'all'),
+  );
 
   const theatreStats = new Map<
     number,
@@ -839,10 +857,16 @@ export async function getKeralaTheatres(query: {
       if (cityFilter && !t.city.toLowerCase().includes(cityFilter) && !t.districtName.toLowerCase().includes(cityFilter)) return false;
       if (qFilter && !t.name.toLowerCase().includes(qFilter) && !(t.address ?? '').toLowerCase().includes(qFilter)) return false;
       const st = theatreStats.get(t.id);
-      return Boolean(st && st.showtimes > 0);
+      return !requiresMatchingShowtime || Boolean(st && st.showtimes > 0);
     })
     .map((t) => {
-      const st = theatreStats.get(t.id)!;
+      const st = theatreStats.get(t.id) ?? {
+        movies: new Set<number>(),
+        showtimes: 0,
+        bmsShowtimes: 0,
+        districtShowtimes: 0,
+        formats: new Set<string>(),
+      };
       return {
         ...t,
         formats: Array.from(new Set([...t.formats, ...st.formats])).sort(),

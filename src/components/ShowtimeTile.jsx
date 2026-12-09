@@ -5,7 +5,7 @@ import { rupees } from '@showscout/shared';
 /**
  * Ticket-stub showtime tile used consistently across Discover, Showtimes, Movie detail,
  * and District/City showtime listings. Pairs price ("From ₹..."), format, stale label,
- * and an outbound "Book on District" link without claiming ShowScout sells tickets.
+ * and an outbound platform link without claiming ShowScout sells tickets.
  */
 export function ShowtimeTile({
   time,
@@ -18,6 +18,7 @@ export function ShowtimeTile({
   listingStatus,
   availability,
   bookingUrl,
+  bookingLabel = 'Book on District',
   selected = false,
   justSelected = false,
   onClick,
@@ -109,9 +110,9 @@ export function ShowtimeTile({
         href={bookingUrl}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label={`Book on District for ${time} (${subLabel})`}
+        aria-label={`${bookingLabel} for ${time} (${subLabel})`}
       >
-        <span>Book on District</span>
+        <span>{bookingLabel}</span>
         <ArrowUpRight size={12} />
       </a>
     </div>
