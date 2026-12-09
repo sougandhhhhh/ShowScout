@@ -1896,91 +1896,73 @@ function ShowDrawer({ selected, activeMovie, onClose, onNotify }) {
 
 const LEGAL_SECTIONS = {
   privacy: {
-    eyebrow: 'SHOWSCOUT / PRIVACY POLICY',
-    title: 'Privacy, without the mystery.',
-    lede: 'Effective December 1, 2026. This Privacy Policy explains what information ShowScout collects, how it is processed, and your rights under applicable Indian data protection law (including the Digital Personal Data Protection Act, 2023).',
+    eyebrow: 'SHOWSCOUT / PRIVACY',
+    title: 'Your data, clearly explained.',
+    lede: 'Updated December 9, 2026. This page describes the information used by the current ShowScout site and API.',
     sections: [
       {
-        heading: '1. Information We Collect',
-        body: 'ShowScout is designed to work without requiring an account or personal profile to browse movies, theatres, formats, or showtimes.',
+        heading: 'Browsing ShowScout',
+        body: 'You can browse movies, theatres, maps, and showtimes without creating an account. The site stores a few preferences and recent browsing details in your browser so features can work between visits.',
         bullets: [
-          'Show & Price Alerts: If you subscribe to a show reminder or price-drop alert, we collect your email address, selected show ID, and alert preference.',
-          'Theatre Operator Portal: If you register or submit a venue claim, we collect your operator name, email address, theatre identifier, and a PBKDF2-SHA256 hashed password (never stored in plain text).',
-          'Device Preferences: Your Light/Dark theme choice is stored locally in your browser via localStorage under the key showscout-theme.',
-          'Transient Request Metadata: Standard HTTP metadata (such as IP address for abuse rate-limiting and request routing) is processed in memory and not sold or profiled.',
+          'Browser storage can include your theme, selected city, onboarding status, and recent movie or showtime activity.',
+          'The site uses a service worker to cache parts of its app shell. Google Fonts and map tiles may be requested from their providers when those features load.',
+          'Clear site data in your browser settings to remove locally stored preferences and cached files.',
         ],
       },
       {
-        heading: '2. How We Use Information',
-        body: 'We process collected information strictly to operate and protect ShowScout:',
+        heading: 'Alerts and operator accounts',
+        body: 'If you submit an alert request, the request may include your email, selected show, and alert choice. The current API keeps these requests in memory; it does not send alert emails. Operator account and claim features may process the details you submit, including a password stored as a hash. Current API records and sessions are held in memory, and operator sessions expire after 24 hours.',
         bullets: [
-          'Delivering opt-in seat availability, reminder, or price-drop notifications.',
-          'Authenticating verified theatre operators and moderating schedule or CSV feed submissions.',
-          'Preventing spam, automated abuse, and excessive API traffic via rate-limiting.',
-          'Diagnosing service reliability and improving Kerala district coverage.',
+          'Do not submit sensitive information in an alert or operator form.',
+          'Information held in memory can be lost when the service restarts.',
         ],
       },
       {
-        heading: '3. Cookies, Local Storage & Tracking',
-        body: 'ShowScout does not use third-party advertising cookies, behavioral ad pixels, or cross-site tracking networks. We only use browser localStorage for theme persistence and an optional offline-shell Service Worker cache for static assets.',
+        heading: 'Where listings come from',
+        body: 'ShowScout combines information from District by Zomato, BookMyShow, TMDB, OpenStreetMap, theatre submissions, and demo records. Source and freshness labels help explain a listing. When you open a map, provider, or ticket link, that provider may receive information such as your IP address under its own privacy policy.',
       },
       {
-        heading: '4. Third-Party Data Providers & Outbound Links',
-        body: 'ShowScout integrates public metadata and external links to help you complete your movie night:',
-        bullets: [
-          'TMDB (The Movie Database): Provides movie titles, synopses, posters, and popularity metadata.',
-          'OpenStreetMap & Overpass API: Provides cinema directory locations and map tiles.',
-          'Google Maps & Ticketing Partners: Clicking Map or external booking links redirects you to third-party services governed by their own privacy policies.',
-        ],
-      },
-      {
-        heading: '5. Data Retention, Security & Your Rights',
-        body: 'We retain alert subscriptions and operator records only as long as needed to provide the requested service. All traffic is served over HTTPS with strict Content Security Policy (CSP) headers. You may request access to, correction of, or deletion of your email or operator account at any time.',
+        heading: 'Questions',
+        body: 'For a privacy question or a request about information you submitted, contact hello@showscoutindia.vercel.app.',
       },
     ],
   },
   terms: {
-    eyebrow: 'SHOWSCOUT / TERMS OF SERVICE',
-    title: 'Terms that stay readable.',
-    lede: 'Effective December 1, 2026. By accessing or using ShowScout, you agree to these Terms of Service. Please read them carefully before relying on any listing or comparison.',
+    eyebrow: 'SHOWSCOUT / TERMS',
+    title: 'How to use ShowScout.',
+    lede: 'Updated December 9, 2026. These terms cover your use of ShowScout’s movie, theatre, showtime, map, and comparison features.',
     sections: [
       {
-        heading: '1. Nature of Service',
-        body: 'ShowScout is an independent cinema discovery, format comparison, and showtime directory platform focused on Kerala. ShowScout is not a cinema operator, ticket seller, payment gateway, or booking agent, and never holds seats or collects ticket payments.',
+        heading: 'A discovery and comparison service',
+        body: 'ShowScout helps you explore films, theatres, showtimes, formats, and indicative prices. It does not sell tickets, take ticket payments, reserve seats, or act as a cinema or booking agent. When you choose to book, you do so with the linked theatre or ticket provider.',
       },
       {
-        heading: '2. Data Accuracy, Demo Inventory & Pricing',
-        body: 'Every theatre, showtime, format, sound system, and price displayed on ShowScout carries a source and freshness label (such as Demo, OpenStreetMap, TMDB, or Operator Reported).',
+        heading: 'Listings can change',
+        body: 'Showtimes, prices, availability, theatre details, and format information can be incomplete, delayed, or changed by a provider. Source and update labels describe what ShowScout currently knows; they are not a guarantee. Check the provider’s page before travelling or paying.',
         bullets: [
-          'Displayed prices reflect base or indicative ticket pricing and may exclude convenience fees, taxes, or dynamic surge charges applied at checkout by third-party ticketing platforms or theatres.',
-          'Demo inventory is provided for demonstration and fallback where live operator feeds are not yet connected.',
-          'Showtimes, screen formats (e.g., IMAX, 4DX, EPIQ, 4K RGB Laser), and sound systems (e.g., Dolby Atmos, DTS:X, Auro 11.1) are subject to last-minute changes by cinema management.',
+          'Displayed prices may exclude fees or taxes added at checkout.',
+          'Demo listings are examples, not confirmation of a live show.',
         ],
       },
       {
-        heading: '3. Third-Party Bookings & External Links',
-        body: 'When you follow an outbound link to Google Maps or an external ticketing platform, you leave ShowScout. Ticket purchases, seat selection, cancellations, refunds, and customer disputes are governed solely by the terms and policies of the respective theatre or ticketing provider.',
+        heading: 'External services',
+        body: 'Maps and booking links lead to third-party services. Their terms, prices, booking steps, cancellations, and refunds are controlled by those providers. ShowScout cannot change or resolve a booking made with them.',
       },
       {
-        heading: '4. Theatre Operator Portal & Submissions',
-        body: 'Operators submitting schedules, CSV imports, or venue claims represent and warrant that they are authorised representatives of the named theatre and that submitted pricing and showtime data is accurate and lawful. ShowScout reserves the right to verify, suspend, or remove any listing or feed without notice.',
+        heading: 'Information you submit',
+        body: 'If you send a theatre claim, schedule, or other material, you must be allowed to submit it and should make it accurate. ShowScout may review, correct, or remove submissions and listings.',
       },
       {
-        heading: '5. Acceptable Use & Restrictions',
-        body: 'You agree not to misuse ShowScout or interfere with its availability:',
-        bullets: [
-          'Do not run unauthorised automated scrapers, bots, or stress tests against ShowScout APIs.',
-          'Do not submit false community reports, fraudulent theatre claims, or malicious payloads.',
-          'Do not attempt to bypass authentication, rate limits, or security headers.',
-        ],
+        heading: 'Use the service responsibly',
+        body: 'Do not interfere with ShowScout, attempt to access accounts or systems without permission, overload the service, or submit false or harmful information.',
       },
       {
-        heading: '6. Intellectual Property & Attribution',
-        body: 'ShowScout branding, UI, and original software are protected by applicable intellectual property laws. Movie metadata and posters are provided via TMDB; map data and tiles are © OpenStreetMap contributors. All cinema chain logos and format trademarks (including PVR INOX, Cinépolis, Palaxi, IMAX, Dolby, DTS, and 4DX) belong to their respective owners.',
+        heading: 'Content and ownership',
+        body: 'ShowScout’s original branding and software belong to their respective owners. Third-party names, marks, film details, posters, and map information remain with their owners or providers. Their appearance on the site does not imply endorsement.',
       },
       {
-        heading: '7. Disclaimer, Limitation of Liability & Governing Law',
-        body: 'ShowScout is provided on an "AS IS" and "AS AVAILABLE" basis without warranties of any kind, express or implied. To the maximum extent permitted by law, ShowScout shall not be liable for any indirect, incidental, or consequential damages arising from missed shows, price discrepancies, or third-party booking failures. These Terms are governed by the laws of India, with exclusive jurisdiction in the courts of Kerala.',
+        heading: 'Availability and questions',
+        body: 'ShowScout is provided as available and may change or be unavailable at times. Nothing in these terms removes rights that cannot be limited under applicable law. Questions about these terms can be sent to hello@showscoutindia.vercel.app.',
       },
     ],
   },
@@ -2018,28 +2000,28 @@ const LEGAL_SECTIONS = {
   },
   about: {
     eyebrow: 'SHOWSCOUT / ABOUT',
-    title: 'Better movie nights start with clarity.',
-    lede: 'ShowScout is built for moviegoers across all 14 districts of Kerala—bringing every screen, ticket price, projection format, and sound system into one fast, transparent comparison.',
+    title: 'Find a show with less guesswork.',
+    lede: 'ShowScout brings movie listings, theatres, showtimes, maps, and screen details together so you can compare options before you book.',
     sections: [
       {
-        heading: 'Why We Built ShowScout',
-        body: 'Choosing where to watch a film in Kerala often means checking multiple apps, guessing whether a screen actually has 4K RGB Laser or Dolby Atmos, and discovering hidden convenience fees only at checkout. ShowScout puts the full picture—price, showtime, distance, picture format, and sound system—on one screen.',
+        heading: 'What you can do here',
+        body: 'Browse movies and cinemas, compare available showtimes and listed prices, explore map locations, and learn about picture and sound formats. The information shown depends on the source and current coverage.',
       },
       {
-        heading: 'Built for Every District in Kerala',
-        body: 'From Ernakulam and Trivandrum to Kozhikode, Thrissur, Kollam, Kottayam, Alappuzha, Kannur, Palakkad, Malappuram, Kasaragod, Idukki, Pathanamthitta, and Wayanad, ShowScout combines curated local venue data with OpenStreetMap cinema directories and interactive maps.',
+        heading: 'Sources and coverage',
+        body: 'ShowScout uses listings and data from District by Zomato, BookMyShow, TMDB, OpenStreetMap, theatre submissions, and demo records. Coverage differs by source and place. Labels on listings show their source and, when available, when they were updated.',
       },
       {
-        heading: 'Picture & Sound Transparency',
-        body: 'Kerala has one of the richest cinema-projection ecosystems in India—spanning IMAX with Laser, Dolby Vision, EPIQ, 4DX, 4K RGB Laser, Dolby Atmos, DTS:X, and Auro 11.1. ShowScout lets you filter directly by both picture and sound technology so you never pay premium prices for a standard screen.',
+        heading: 'Choose the right screen',
+        body: 'Format details can help you compare picture and sound options where data is available. Treat them as listing information and confirm with the cinema if a particular format matters to your visit.',
       },
       {
-        heading: 'Honest Source Labelling',
-        body: 'Every listing on ShowScout displays its data source and freshness—whether live TMDB release popularity, OpenStreetMap directory data, verified theatre operator feeds, or clearly marked demo inventory. We never disguise demo data as live availability.',
+        heading: 'A guide, not a ticket seller',
+        body: 'ShowScout helps with discovery and comparison. Booking links open a cinema or ticket provider, where you can check final availability, price, fees, and booking terms. ShowScout does not reserve seats or take ticket payments.',
       },
       {
-        heading: 'For Independent & Multiplex Theatres',
-        body: 'Single-screen heritage theatres and regional multiplexes deserve equal visibility alongside national chains. Through the ShowScout Operator Portal, verified theatres can publish schedules and pricing directly via CSV or JSON feed with zero commission.',
+        heading: 'Get in touch',
+        body: 'Questions or corrections? Write to hello@showscoutindia.vercel.app.',
       },
     ],
   },
@@ -2050,6 +2032,7 @@ function SimplePage({ path, navigate, city, onOpenLocation, onOpenSearch, theme 
   const [coverage, setCoverage] = useState(null);
   const page = path.slice(1) || 'about';
   const doc = LEGAL_SECTIONS[page];
+  const isPolicyPage = ['about', 'terms', 'privacy'].includes(page);
 
   useEffect(() => {
     if (page !== 'data-transparency') return undefined;
@@ -2064,6 +2047,7 @@ function SimplePage({ path, navigate, city, onOpenLocation, onOpenSearch, theme 
       <main className="stitch-main">
         <section className="stitch-shell"><div className="stitch-hero legal-hero"><div className="stitch-hero-content">
           <span className="stitch-kicker">{doc ? doc.eyebrow.replace('SHOWSCOUT / ', '') : `ShowScout / ${page}`}</span>
+          {isPolicyPage && <nav className="policy-nav" aria-label="ShowScout information"><a className={page === 'about' ? 'is-current' : ''} aria-current={page === 'about' ? 'page' : undefined} href="/about" onClick={localLink(navigate, '/about')}>About</a><a className={page === 'terms' ? 'is-current' : ''} aria-current={page === 'terms' ? 'page' : undefined} href="/terms" onClick={localLink(navigate, '/terms')}>Terms</a><a className={page === 'privacy' ? 'is-current' : ''} aria-current={page === 'privacy' ? 'page' : undefined} href="/privacy" onClick={localLink(navigate, '/privacy')}>Privacy</a></nav>}
           <h1>{doc ? doc.title : 'Know what you’re looking at.'}</h1>
           <p>{doc ? doc.lede : 'Every price, showtime and seat figure on ShowScout includes its source, last-updated time and data-quality label.'}</p>
         </div></div></section>
@@ -2120,9 +2104,9 @@ function SimplePage({ path, navigate, city, onOpenLocation, onOpenSearch, theme 
         )}
 
         {doc ? (
-          <div className="stitch-section stitch-legal-grid">
+          <div className={`stitch-section stitch-legal-grid ${isPolicyPage ? 'policy-copy' : ''}`}>
             {doc.sections.map((section) => (
-              <section className="legal-card" key={section.heading}>
+              <section className={isPolicyPage ? 'policy-section' : 'legal-card'} key={section.heading}>
                 <h2>{section.heading}</h2>
                 <p>{section.body}</p>
                 {section.bullets && (
@@ -2948,6 +2932,20 @@ function formatDateChipLabel(isoDate) {
   return `${weekday} · ${formatDateDDMMYY(isoDate)}`;
 }
 
+function officialTrailerUrl(value) {
+  if (typeof value !== 'string') return '';
+  try {
+    const url = new URL(value);
+    const supportedHosts = ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be', 'www.youtu.be'];
+    if (url.protocol !== 'https:' || !supportedHosts.includes(url.hostname.toLowerCase())) return '';
+    if (url.hostname.toLowerCase().endsWith('youtu.be')) return url.pathname.length > 1 ? url.href : '';
+    if (url.pathname === '/watch') return url.searchParams.has('v') ? url.href : '';
+    return /^\/(embed|shorts)\/[^/]+/.test(url.pathname) ? url.href : '';
+  } catch {
+    return '';
+  }
+}
+
 function MovieDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 'light', mobileMenu, setMobileMenu, movieSlug, liveMovies = [] }) {
   const [movie, setMovie] = useState(() => liveMovies.find((item) => item.slug === movieSlug || item.id === movieSlug) ?? null);
   const [details, setDetails] = useState(null);
@@ -2957,7 +2955,6 @@ function MovieDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme =
   const [selectedLanguage, setSelectedLanguage] = useState('All');
   const [selectedFormat, setSelectedFormat] = useState('All');
   const [viewMode, setViewMode] = useState('list');
-  const [trailerOpen, setTrailerOpen] = useState(false);
   const [posterTilt, setPosterTilt] = useState({ rx: 0, ry: 0 });
   const [selectedShow, setSelectedShow] = useState(null);
   const [toast, setToast] = useState('');
@@ -3113,6 +3110,7 @@ function MovieDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme =
   if (!movie && status === 'missing') return <NotFoundPage navigate={navigate} />;
 
   const poster = movie?.posterUrl || details?.posterUrl || '';
+  const trailerUrl = officialTrailerUrl(details?.trailerUrl);
   const backdrop = details?.backdropUrl || poster;
   const languages = movie?.languages?.length ? movie.languages : movie?.language ? [movie.language] : [];
   const genres = movie?.genres?.length ? movie.genres : details?.genres ?? [];
@@ -3187,27 +3185,17 @@ function MovieDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme =
                       <span>See showtimes ({theatres.length})</span>
                     </a>
                   )}
-                  {details?.trailerUrl && (
-                    <button type="button" className="movie-detail-secondary-btn" onClick={() => setTrailerOpen((v) => !v)} aria-expanded={trailerOpen}>
+                  {trailerUrl && (
+                    <a className="movie-detail-secondary-btn" href={trailerUrl} target="_blank" rel="noopener noreferrer" aria-label={`Watch the official trailer for ${movie?.title ?? 'this movie'}`}>
                       <Play size={15} />
-                      <span>{trailerOpen ? 'Hide trailer' : 'Trailer'}</span>
-                    </button>
+                      <span>Watch official trailer</span>
+                      <ArrowUpRight size={14} />
+                    </a>
                   )}
                   <a className="movie-detail-secondary-btn" href="/theatres" onClick={localLink(navigate, '/theatres')}>
                     <span>All Kerala theatres</span>
                   </a>
                 </div>
-                {trailerOpen && details?.trailerUrl && (
-                  <div className="continue-banner" style={{ marginTop: 14 }}>
-                    <div className="continue-banner-copy">
-                      <Play size={15} />
-                      <span>Trailer link ready from film metadata source.</span>
-                    </div>
-                    <a className="primary-button" href={details.trailerUrl} target="_blank" rel="noopener noreferrer">
-                      Watch trailer <ArrowRight size={14} />
-                    </a>
-                  </div>
-                )}
               </div>
             </div>
           </div>

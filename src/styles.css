@@ -217,6 +217,22 @@ footer{padding:24px clamp(16px,5vw,72px)}
 .legal-meta{font:500 11px 'DM Mono';color:var(--teal-text);margin-top:10px;display:block}
 @media(max-width:650px){.legal-card{padding:18px}}
 
+/* About, Terms and Privacy use a single readable document column. */
+.policy-copy{display:block;width:min(100% - 40px, 760px);margin:18px auto 76px;padding:0}
+.policy-section{padding:28px 0 32px;border-bottom:1px solid var(--border)}
+.policy-section:first-child{padding-top:8px}
+.policy-section:last-child{border-bottom:0}
+.policy-section h2{font:600 19px/1.35 'Space Grotesk';margin:0 0 12px;color:var(--text)}
+.policy-section p,.policy-section ul{max-width:68ch;font-size:14px;line-height:1.8;color:var(--text-muted)}
+.policy-section p{margin:0}
+.policy-section ul{margin:12px 0 0;padding-left:22px;display:grid;gap:7px}
+.policy-nav{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 22px}
+.policy-nav a{display:inline-flex;align-items:center;min-height:36px;padding:0 13px;border:1px solid var(--border);border-radius:999px;color:var(--text-muted);font-size:12px;text-decoration:none;transition:background .15s ease,color .15s ease,border-color .15s ease}
+.policy-nav a:hover{color:var(--text);border-color:var(--border-strong);background:var(--surface-2)}
+.policy-nav a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.policy-nav a.is-current{color:var(--text);background:var(--surface-2);border-color:var(--border-strong);font-weight:600}
+@media(max-width:650px){.policy-copy{width:calc(100% - 36px);margin-bottom:52px}.policy-section{padding:23px 0 26px}.policy-section h2{font-size:18px}}
+
 @media(max-width:650px){
   .hero{min-height:0}
   .hero-visual{min-height:270px;margin-top:20px}
