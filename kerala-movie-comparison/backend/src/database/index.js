@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import Database from 'better-sqlite3';
 import config, { ensureDirectories } from '../config/index.js';
 import logger from '../lib/logger.js';
+import { BMS_KERALA_DISTRICTS } from '../models/bmsKeralaRegions.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 let db = null;
@@ -28,6 +29,7 @@ export function getDb() {
   db.exec(schema);
   applyMigrations(db);
   seedPlatforms(db);
+  seedBmsDistrictCoverage(db);
 
   logger.info('database.ready', { file });
   return db;
@@ -40,6 +42,21 @@ export function seedPlatforms(database = getDb()) {
   );
   insert.run('bms', 'BookMyShow', config.connectors.bms.method);
   insert.run('district', 'District by Zomato', config.connectors.district.method);
+}
+
+/** Ensures all 14 Kerala districts exist in bms_district_coverage as not_tested until verified. */
+export function seedBmsDistrictCoverage(database = getDb()) {
+  const upsert = database.prepare(
+    `INSERT INTO bms_district_coverage (district_slug, district_name, city_slug, region_codes_json, configured, status)
+     VALUES (?, ?, ?, ?, 1, 'not_tested')
+     ON CONFLICT(district_slug) DO UPDATE SET
+       district_name = excluded.district_name,
+       city_slug = excluded.city_slug,
+       region_codes_json = excluded.region_codes_json`,
+  );
+  for (const entry of BMS_KERALA_DISTRICTS) {
+    upsert.run(entry.districtSlug, entry.district, entry.primarySlug, JSON.stringify(entry.regionCodes));
+  }
 }
 
 /** Adds columns that were introduced after a database was first created. */
@@ -129,6 +146,7 @@ export function createMemoryDb() {
   database.exec(fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8'));
   applyMigrations(database);
   seedPlatforms(database);
+  seedBmsDistrictCoverage(database);
   return database;
 }
 

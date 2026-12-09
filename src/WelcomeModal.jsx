@@ -106,7 +106,7 @@ export function WelcomeModal({ districts, onBrowse, onSelectCity }) {
                   type="button"
                   className={resolved === 'dark' ? 'active' : ''}
                   aria-pressed={resolved === 'dark'}
-                  onClick={() => setThemeMode('dark')}
+                  onClick={(event) => setThemeMode('dark', event.currentTarget)}
                 >
                   <Moon size={13} /> Dark
                 </button>
@@ -114,7 +114,7 @@ export function WelcomeModal({ districts, onBrowse, onSelectCity }) {
                   type="button"
                   className={resolved === 'light' ? 'active' : ''}
                   aria-pressed={resolved === 'light'}
-                  onClick={() => setThemeMode('light')}
+                  onClick={(event) => setThemeMode('light', event.currentTarget)}
                 >
                   <Sun size={13} /> Light
                 </button>

@@ -121,27 +121,26 @@ export async function collectBmsMonitor({
     const rawLang = String(row.language ?? '').split(/[•|·]/)[0].trim() || 'Malayalam';
 
     items.push({
-      platform: 'bms',
       provider: 'bookmyshow',
       sourceType: 'monitor_api',
       sourceUpdatedAt: row.checked_at || nowIso,
       fetchedAt: nowIso,
-      movieName: movie,
-      movieExternalId: row.event_code || null,
-      theatreName: theatre,
-      theatreExternalId: row.venue_code || null,
+      movie,
+      movieId: row.event_code || null,
+      theatre,
+      theatreId: row.venue_code || null,
       city,
       district,
-      showDate,
-      showTime,
+      date: showDate,
+      time: showTime,
       language: rawLang,
       format: fmt.formatSlug || rawFormat,
       formatRaw: rawFormat,
       formatSlug: fmt.formatSlug,
       price: lowestPrice(row.categories, row.price),
-      seatAvailability: formatSeatStatus(row.categories, row.available),
+      availability: formatSeatStatus(row.categories, row.available),
       bookingUrl: row.booking_url || (row.event_code ? `https://in.bookmyshow.com/movies/${city.toLowerCase()}/buytickets/${row.event_code}` : null),
-      externalShowId: row.session_id ? String(row.session_id) : null,
+      showId: row.session_id ? String(row.session_id) : null,
     });
   }
 

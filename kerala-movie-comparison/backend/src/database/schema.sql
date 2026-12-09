@@ -245,3 +245,50 @@ CREATE TABLE IF NOT EXISTS settings (
   value       TEXT NOT NULL,
   updated_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
+
+CREATE TABLE IF NOT EXISTS bms_movie_registry (
+  event_code       TEXT PRIMARY KEY,
+  movie_id         INTEGER REFERENCES movies(id) ON DELETE SET NULL,
+  title            TEXT NOT NULL,
+  slug             TEXT,
+  language         TEXT,
+  formats_json     TEXT NOT NULL DEFAULT '[]',
+  discovery_source TEXT NOT NULL DEFAULT 'unknown',
+  status           TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'removed', 'expired')),
+  first_seen_at    TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  last_seen_at     TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+
+CREATE TABLE IF NOT EXISTS bms_theatre_registry (
+  external_theatre_id TEXT PRIMARY KEY,
+  theatre_id          INTEGER REFERENCES theatres(id) ON DELETE SET NULL,
+  raw_name            TEXT NOT NULL,
+  city                TEXT,
+  district            TEXT,
+  district_slug       TEXT,
+  location_raw        TEXT,
+  discovery_source    TEXT NOT NULL DEFAULT 'unknown',
+  status              TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'missing')),
+  first_seen_at       TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  last_seen_at        TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_bms_theatre_district ON bms_theatre_registry(district_slug, status);
+
+CREATE TABLE IF NOT EXISTS bms_district_coverage (
+  district_slug       TEXT PRIMARY KEY,
+  district_name       TEXT NOT NULL,
+  city_slug           TEXT NOT NULL,
+  region_codes_json   TEXT NOT NULL DEFAULT '[]',
+  configured          INTEGER NOT NULL DEFAULT 1,
+  status              TEXT NOT NULL DEFAULT 'not_tested'
+                      CHECK (status IN ('operational', 'partially_operational', 'no_data', 'source_unavailable', 'not_tested')),
+  movies_discovered   INTEGER NOT NULL DEFAULT 0,
+  theatres_discovered INTEGER NOT NULL DEFAULT 0,
+  showtimes_collected INTEGER NOT NULL DEFAULT 0,
+  last_attempt_at     TEXT,
+  last_success_at     TEXT,
+  source_updated_at   TEXT,
+  last_error          TEXT,
+  run_id              INTEGER REFERENCES collection_runs(id) ON DELETE SET NULL
+);

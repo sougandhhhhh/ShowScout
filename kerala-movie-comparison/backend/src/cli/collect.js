@@ -59,7 +59,14 @@ try {
 
 const summary = {
   ...result,
-  report: result?.report ? { publishGates: result.report.publishGates, shows: result.report.shows, hubs: { discovered: result.report.hubs.discovered, read: result.report.hubs.read, failed: result.report.hubs.failed }, cinemas: { listedUnique: result.report.cinemas.listedUnique, stored: result.report.cinemas.stored, warned: result.report.cinemas.warned } } : undefined,
+  report: result?.report?.hubs
+    ? {
+        publishGates: result.report.publishGates,
+        shows: result.report.shows,
+        hubs: { discovered: result.report.hubs.discovered, read: result.report.hubs.read, failed: result.report.hubs.failed },
+        cinemas: { listedUnique: result.report.cinemas.listedUnique, stored: result.report.cinemas.stored, warned: result.report.cinemas.warned },
+      }
+    : result?.report || undefined,
 };
 console.log(JSON.stringify(summary, null, 2));
 process.exit(result?.status === 'failed' ? 1 : 0);

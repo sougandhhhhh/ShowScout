@@ -6,6 +6,7 @@ import { loadDemoFeed } from '../../crawlers/demoFeed.js';
 import { loadJsonFeed } from '../../crawlers/jsonFeed.js';
 import { feedFromStaticHtml, feedFromBrowser, feedFromCrawlee } from '../support.js';
 import { collectBmsLive } from '../../crawlers/bmsLive.js';
+import { collectBmsKeralaAllDistricts } from '../../crawlers/bmsKeralaScraper.js';
 import { collectBmsMonitor } from '../../crawlers/bmsMonitor.js';
 import logger from '../../lib/logger.js';
 import config from '../../config/index.js';
@@ -35,12 +36,11 @@ export class BmsConnector extends BaseConnector {
       case 'demo':
         return loadDemoFeed({ file: bmsConfig.feedFile, platform: 'bms' });
       case 'live':
-        // Reads the public server-rendered listing and cinema pages; a challenged
-        // page is skipped and reported, never retried or worked around.
-        return collectBmsLive({
-          cities: bmsConfig.liveCities,
-          maxMoviesPerCity: bmsConfig.liveMaxMoviesPerCity,
-          maxCinemasPerCity: bmsConfig.liveMaxCinemasPerCity,
+        // Runs 14-district BMS discovery + theatre/showtime collector cleanly, respecting robots & Cloudflare challenges.
+        return collectBmsKeralaAllDistricts({
+          districts: bmsConfig.liveCities,
+          maxMoviesPerDistrict: bmsConfig.liveMaxMoviesPerCity,
+          maxCinemasPerDistrict: bmsConfig.liveMaxCinemasPerCity,
           dateWindowDays: bmsConfig.liveDateWindowDays,
           timeoutMs: bmsConfig.requestTimeoutMs,
           rateLimitMs: bmsConfig.liveDelayMs,

@@ -251,23 +251,34 @@ function Availability({ value }) {
 }
 
 function ThemeControl({ resolved }) {
+  const buttonRef = useRef(null);
   useEffect(() => {
     const onKey = (event) => {
       const target = event.target;
       const typing = target instanceof HTMLElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);
       if (!typing && event.shiftKey && event.key.toLowerCase() === 'd') {
         event.preventDefault();
-        toggleTheme();
+        toggleTheme(buttonRef.current);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
   const label = resolved === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
+  function handleToggle(event) {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const clicked = event.detail > 0 && (event.clientX || event.clientY);
+    toggleTheme(clicked
+      ? { x: event.clientX, y: event.clientY }
+      : { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
+  }
   return (
     <div className="theme-control">
-      <button className="icon-button theme-arc-toggle" onClick={toggleTheme} aria-label={label} aria-pressed={resolved === 'dark'} title={`${label} · Shift+D`}>
-        <span className="theme-arc-icon">{resolved === 'dark' ? <Sun size={17} /> : <Moon size={17} />}</span>
+      <button ref={buttonRef} type="button" className="icon-button theme-arc-toggle" onClick={handleToggle} aria-label={label} aria-pressed={resolved === 'dark'} title={`${label} · Shift+D`}>
+        <span className="theme-arc-icon" aria-hidden="true">
+          <Sun size={17} className="theme-icon theme-icon-sun" />
+          <Moon size={17} className="theme-icon theme-icon-moon" />
+        </span>
       </button>
       <span className="theme-live" aria-live="polite">{resolved} theme active</span>
     </div>
@@ -2495,35 +2506,47 @@ function AdminDashboardPage({ navigate, city, onOpenLocation, onOpenSearch, them
                   </p>
                 </div>
                 <div className="movie-detail-panel">
-                  <span className="editorial-kicker">Reliability</span>
-                  <h2 className="tabular-nums" style={{ marginTop: 6 }}>{status.failedRequests} failed requests</h2>
+                  <span className="editorial-kicker">Reliability &amp; discovery</span>
+                  <h2 className="tabular-nums" style={{ marginTop: 6 }}>{status.failedRequests} failed attempts</h2>
                   <p className="tabular-nums" style={{ margin: '4px 0 0', fontSize: 13 }}>
-                    Refresh interval: {Math.round((status.refreshIntervalSec || 900) / 60)}m · Duplicate skips: {status.duplicateSkips}
+                    Movie discovery: <code>{status.movieDiscoveryStatus || 'not_tested'}</code> · Theatre discovery: <code>{status.theatreDiscoveryStatus || 'not_tested'}</code> · Interval: {Math.round((status.refreshIntervalSec || 900) / 60)}m
                   </p>
                 </div>
               </div>
 
               <div className="movie-detail-panel" style={{ marginTop: 20 }}>
-                <h2>14 Kerala District Coverage (BookMyShow Monitor)</h2>
+                <h2>14 Kerala District Coverage (Configured vs. Operational)</h2>
                 <p>
-                  BookMyShow-Monitor natively pre-configures Kochi (Ernakulam). Other Kerala districts require an authorized region-code override or authorized feed import.
+                  Configured districts: <strong>{status.districtCoverage?.length ?? 14}</strong> · Operational: <strong>{status.operationalDistrictsCount ?? 0}</strong> · Partial: <strong>{status.partialDistrictsCount ?? 0}</strong> · Source unavailable: <strong>{status.unavailableDistrictsCount ?? 0}</strong> · No data: <strong>{status.noDataDistrictsCount ?? 0}</strong> · Not tested: <strong>{status.notTestedDistrictsCount ?? 0}</strong>
                 </p>
                 <div className="district-coverage-table-wrap">
                   <table className="district-coverage-table">
                     <thead>
-                      <tr><th>District</th><th>Hub Config</th><th>Operational Data</th><th>Theatres</th><th>Movies</th><th>Showtimes</th></tr>
+                      <tr><th>District</th><th>Hub Config</th><th>Operational Status</th><th>Theatres</th><th>Movies</th><th>Showtimes</th></tr>
                     </thead>
                     <tbody>
-                      {(status.districtCoverage ?? []).map((d) => (
-                        <tr key={d.slug}>
-                          <td><a href={`/cities/${d.slug}`} onClick={localLink(navigate, `/cities/${d.slug}`)}>{d.district}</a></td>
-                          <td>{d.nativeBmsSupport ? 'Kochi built-in' : 'Override / feed'}</td>
-                          <td>{d.showtimesCount > 0 ? 'Operational (has data)' : 'No data collected'}</td>
-                          <td className="tabular-nums">{d.theatresCount}</td>
-                          <td className="tabular-nums">{d.moviesCount}</td>
-                          <td className="tabular-nums">{d.showtimesCount}</td>
-                        </tr>
-                      ))}
+                      {(status.districtCoverage ?? []).map((d) => {
+                        const stLabel =
+                          d.operationalStatus === 'operational'
+                            ? 'Operational'
+                            : d.operationalStatus === 'partially_operational'
+                              ? 'Partially operational'
+                              : d.operationalStatus === 'source_unavailable'
+                                ? 'Source unavailable'
+                                : d.operationalStatus === 'no_data'
+                                  ? 'No data'
+                                  : 'Not tested';
+                        return (
+                          <tr key={d.slug}>
+                            <td><a href={`/cities/${d.slug}`} onClick={localLink(navigate, `/cities/${d.slug}`)}>{d.district}</a></td>
+                            <td>{d.nativeBmsSupport ? 'Kochi built-in' : 'Override / feed'}</td>
+                            <td><code>{stLabel}</code></td>
+                            <td className="tabular-nums">{d.theatresCount}</td>
+                            <td className="tabular-nums">{d.moviesCount}</td>
+                            <td className="tabular-nums">{d.showtimesCount}</td>
+                          </tr>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>

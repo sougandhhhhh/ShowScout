@@ -18284,10 +18284,12 @@ var BookMyShowMonitorService = class {
     const shows = this.getActiveShows();
     return KERALA_DISTRICT_DEFS.map((def) => {
       const inDist = shows.filter((s) => s.districtSlug === def.slug);
+      const operationalStatus = inDist.length > 0 ? this.connectionStatus === "blocked" ? "partially_operational" : "operational" : this.connectionStatus === "blocked" || this.connectionStatus === "error" || this.connectionStatus === "unauthorized" ? "source_unavailable" : this.lastAttemptAt !== null ? "no_data" : "not_tested";
       return {
         district: def.district,
         slug: def.slug,
         nativeBmsSupport: def.nativeBmsSupport,
+        operationalStatus,
         theatresCount: new Set(inDist.map((s) => s.normalizedTheatreName)).size,
         moviesCount: new Set(inDist.map((s) => s.normalizedMovieTitle)).size,
         showtimesCount: inDist.length
@@ -18314,7 +18316,13 @@ var BookMyShowMonitorService = class {
       moviesCount: this.snapshot?.movies.length ?? 0,
       theatresCount: this.snapshot?.theatres.length ?? 0,
       showtimesCount: shows.length,
-      operationalDistrictsCount: coverage.filter((d) => d.showtimesCount > 0).length,
+      operationalDistrictsCount: coverage.filter((d) => d.operationalStatus === "operational").length,
+      partialDistrictsCount: coverage.filter((d) => d.operationalStatus === "partially_operational").length,
+      unavailableDistrictsCount: coverage.filter((d) => d.operationalStatus === "source_unavailable").length,
+      noDataDistrictsCount: coverage.filter((d) => d.operationalStatus === "no_data").length,
+      notTestedDistrictsCount: coverage.filter((d) => d.operationalStatus === "not_tested").length,
+      movieDiscoveryStatus: (this.snapshot?.movies.length ?? 0) > 0 ? "operational" : this.connectionStatus === "blocked" ? "source_unavailable" : this.lastAttemptAt ? "no_data" : "not_tested",
+      theatreDiscoveryStatus: (this.snapshot?.theatres.length ?? 0) > 0 ? "operational" : this.connectionStatus === "blocked" ? "source_unavailable" : this.lastAttemptAt ? "no_data" : "not_tested",
       failedRequests: this.failedRequests,
       consecutiveFailures: this.consecutiveFailures,
       duplicateSkips: this.duplicateSkips,

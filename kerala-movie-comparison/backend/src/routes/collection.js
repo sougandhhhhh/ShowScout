@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { getDb } from '../database/index.js';
 import { runPlatformCollection, runAllCollections } from '../services/collection.js';
+import { getBmsOperationalStatus } from '../services/bmsStatus.js';
 import { asyncHandler } from '../middleware/errors.js';
 import { requireAdmin } from '../middleware/security.js';
 import * as scheduler from '../scheduler/index.js';
@@ -133,6 +134,22 @@ router.post(
   requireAdmin,
   asyncHandler((req, res) => {
     res.json({ paused: false, scheduler: scheduler.resumeScheduler() });
+  }),
+);
+
+router.get(
+  '/bms/status',
+  asyncHandler((req, res) => {
+    res.json(getBmsOperationalStatus(getDb()));
+  }),
+);
+
+router.post(
+  '/bms/collect',
+  requireAdmin,
+  asyncHandler(async (req, res) => {
+    const result = await runPlatformCollection('bms', { trigger: 'manual', method: 'live' });
+    res.status(202).json({ result, status: getBmsOperationalStatus(getDb()) });
   }),
 );
 

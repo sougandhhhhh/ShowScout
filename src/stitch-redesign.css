@@ -170,12 +170,42 @@ body {
 }
 
 .theme-arc-icon {
-  display: inline-flex;
+  display: grid;
+  place-items: center;
   transition: transform var(--dur-base) var(--ease-spring);
 }
 
+.theme-arc-icon > .theme-icon {
+  grid-area: 1 / 1;
+  transition:
+    transform 520ms var(--ease-out),
+    opacity 280ms var(--ease-out);
+  will-change: transform, opacity;
+}
+
+/* Both icons stay mounted: the swap is a rotation, never a replacement. */
+.theme-arc-icon .theme-icon-sun {
+  transform: rotate(0deg) scale(1);
+  opacity: 1;
+}
+
+.theme-arc-icon .theme-icon-moon {
+  transform: rotate(-90deg) scale(0.35);
+  opacity: 0;
+}
+
+:root[data-theme="dark"] .theme-arc-icon .theme-icon-sun {
+  transform: rotate(90deg) scale(0.35);
+  opacity: 0;
+}
+
+:root[data-theme="dark"] .theme-arc-icon .theme-icon-moon {
+  transform: rotate(0deg) scale(1);
+  opacity: 1;
+}
+
 .theme-arc-toggle:hover .theme-arc-icon {
-  transform: rotate(-12deg);
+  transform: rotate(-8deg);
 }
 
 .theme-arc-toggle:active .theme-arc-icon {
@@ -3438,4 +3468,34 @@ footer nav a:hover {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 14px;
+}
+
+/* Theme switch: circular reveal of the incoming snapshot (View Transition API). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+}
+
+/* Colour tweens would fight the reveal inside the captured snapshot. */
+:root.theme-vt,
+:root.theme-vt *,
+:root.theme-vt *::before,
+:root.theme-vt *::after {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
 }

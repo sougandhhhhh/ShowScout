@@ -55,13 +55,13 @@ test('collectBmsMonitor fetches /api/v1/dataset with Bearer auth and normalizes 
   const item = res.items[0];
   assert.equal(item.provider, 'bookmyshow');
   assert.equal(item.sourceType, 'monitor_api');
-  assert.equal(item.movieExternalId, 'ET00999999');
-  assert.equal(item.theatreExternalId, 'PVRL');
+  assert.equal(item.movieId, 'ET00999999');
+  assert.equal(item.theatreId, 'PVRL');
   assert.equal(item.district, 'Ernakulam');
-  assert.equal(item.showDate, '2026-12-12');
-  assert.equal(item.showTime, '19:15');
+  assert.equal(item.date, '2026-12-12');
+  assert.equal(item.time, '19:15');
   assert.equal(item.price, 310);
-  assert.equal(item.seatAvailability, 'Available');
+  assert.equal(item.availability, 'Available');
 });
 
 test('collectBmsMonitor stops on HTTP 403 without bypassing access controls', async () => {

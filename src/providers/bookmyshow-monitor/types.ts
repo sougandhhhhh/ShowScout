@@ -208,10 +208,18 @@ export type BmsConfig = {
   retryBaseDelayMs: number;
 };
 
+export type BmsDistrictOperationalStatus =
+  | 'operational'
+  | 'partially_operational'
+  | 'no_data'
+  | 'source_unavailable'
+  | 'not_tested';
+
 export type BmsDistrictCoverageEntry = {
   district: string;
   slug: string;
   nativeBmsSupport: boolean;
+  operationalStatus: BmsDistrictOperationalStatus;
   theatresCount: number;
   moviesCount: number;
   showtimesCount: number;
@@ -234,6 +242,12 @@ export type BmsProviderStatus = {
   theatresCount: number;
   showtimesCount: number;
   operationalDistrictsCount: number;
+  partialDistrictsCount: number;
+  unavailableDistrictsCount: number;
+  noDataDistrictsCount: number;
+  notTestedDistrictsCount: number;
+  movieDiscoveryStatus: string;
+  theatreDiscoveryStatus: string;
   failedRequests: number;
   consecutiveFailures: number;
   duplicateSkips: number;

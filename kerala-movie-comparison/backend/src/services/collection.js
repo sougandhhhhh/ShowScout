@@ -147,11 +147,13 @@ export async function runPlatformCollection(
       recordError(database, { runId, platformId, ...entry });
     }
 
-    const failedEverything = counts.failed > 0 && counts.inserted + counts.updated + counts.skipped === 0;
+    const failedEverything =
+      (counts.failed > 0 && counts.inserted + counts.updated + counts.skipped === 0) ||
+      (platformCode === 'bms' && dataMode === 'live' && fetched === 0);
     const status = failedEverything ? 'failed' : result.errors.length || counts.failed ? 'partial' : 'success';
 
     let gatesResult = null;
-    let report = null;
+    let report = result.report || null;
     let reportFiles = null;
 
     if (dataMode === 'live' && platformCode === 'district') {

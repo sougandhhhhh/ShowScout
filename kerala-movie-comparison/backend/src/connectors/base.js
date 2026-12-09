@@ -76,7 +76,7 @@ export class BaseConnector {
       throw new ConnectorError('fetch', 'Retrieved payload has no items array');
     }
 
-    const errors = [];
+    const errors = Array.isArray(raw.errors) ? [...raw.errors] : [];
     const shows = [];
     let validRows = 0;
 
@@ -137,6 +137,7 @@ export class BaseConnector {
       httpStats: raw.httpStats || null,
       timing: raw.timing || null,
       stats: raw.stats || null,
+      report: raw.report || null,
     };
   }
 }
