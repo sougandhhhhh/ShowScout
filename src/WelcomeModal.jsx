@@ -87,7 +87,7 @@ export function WelcomeModal({ districts, onBrowse, onSelectCity }) {
             <div className="welcome-brand-row">
               <Logo />
             </div>
-            <h1>Kerala&apos;s showtimes,<br /><em>in one place.</em></h1>
+            <h2 className="welcome-hero-heading">Kerala&apos;s showtimes,<br /><em>in one place.</em></h2>
             <p className="welcome-lede">
               Compare live ticket prices, projection formats, and sound systems across all 14 districts before you book.
             </p>

@@ -154,6 +154,20 @@ export function SearchOverlay({ open, onClose, navigate, movies = [], theatres =
       } else if (event.key === 'ArrowUp') {
         event.preventDefault();
         setActiveIndex((prev) => (results.length ? (prev <= 0 ? results.length - 1 : prev - 1) : -1));
+      } else if (event.key === 'Tab' && dialogRef.current) {
+        const focusables = dialogRef.current.querySelectorAll(
+          'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        );
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
       }
     };
     window.addEventListener('keydown', onKey);
@@ -215,6 +229,12 @@ export function SearchOverlay({ open, onClose, navigate, movies = [], theatres =
                 <a href="/formats" onClick={(e) => { e.preventDefault(); onClose(); navigate('/formats'); }}>Screen formats</a>
               </div>
             </div>
+          )}
+
+          {query.trim() && (
+            <span className="sr-only-live" role="status" aria-live="polite">
+              {results.length} {results.length === 1 ? 'result' : 'results'} for {query.trim()}
+            </span>
           )}
 
           {query.trim() && results.length > 0 && (
