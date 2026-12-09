@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import app from '../index';
+import { deriveMovieBookingStatus } from '../keralaData';
 import { getKeralaDataset, isMovieCatalogRecord } from '../keralaData';
 
 describe('/api/kerala/* production endpoints', () => {
@@ -153,5 +154,20 @@ describe('/api/kerala/* production endpoints', () => {
     const theatreDetail = await theatreDetailRes.json() as any;
     expect(theatreDetail.data.id).toBe(firstTheatre.id);
     expect(theatreDetail.data.showtimes.length).toBeGreaterThan(0);
+  });
+
+  it('classifies unreleased movies with open showtimes as advance_booking instead of now_showing', async () => {
+    expect(deriveMovieBookingStatus('2026-12-17', '2026-12-17', 72, '2026-12-09')).toBe('advance_booking');
+    expect(deriveMovieBookingStatus('2026-12-17', null, 0, '2026-12-09')).toBe('upcoming');
+    expect(deriveMovieBookingStatus(null, '2026-12-16', 64, '2026-12-09')).toBe('advance_booking');
+    expect(deriveMovieBookingStatus('2026-12-04', '2026-12-09', 50, '2026-12-09')).toBe('now_showing');
+
+    const res = await app.request('http://localhost/api/kerala/movies?q=Doomsday&includeExpired=true');
+    expect(res.status).toBe(200);
+    const body = await res.json() as any;
+    expect(body.data.length).toBeGreaterThan(0);
+    for (const mv of body.data) {
+      expect(mv.status).toBe('advance_booking');
+    }
   });
 });

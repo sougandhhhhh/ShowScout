@@ -26,6 +26,7 @@ export interface KeralaMovieRecord {
   ratingScore: number | null;
   ratingVotes: number | null;
   releaseYear: number | null;
+  releaseDate?: string | null;
   eventCode: string | null;
   detailUrl: string | null;
 }
@@ -159,6 +160,34 @@ function validHttpUrl(url: unknown): string | null {
   return s.startsWith('https://') || s.startsWith('http://') ? s : null;
 }
 
+const MONTHS_MAP: Record<string, string> = {
+  jan: '01', feb: '02', mar: '03', apr: '04', may: '05', jun: '06',
+  jul: '07', aug: '08', sep: '09', oct: '10', nov: '11', dec: '12',
+};
+
+function normalizeReleaseDate(raw: unknown): string | null {
+  if (!raw) return null;
+  const s = String(raw).trim();
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+  const m = s.match(/^(\d{1,2})\s+([A-Za-z]{3,9}),?\s+(\d{4})$/);
+  if (m) {
+    const mon = MONTHS_MAP[m[2].slice(0, 3).toLowerCase()];
+    if (mon) return `${m[3]}-${mon}-${m[1].padStart(2, '0')}`;
+  }
+  return null;
+}
+
+export function deriveMovieBookingStatus(
+  releaseDate: string | null | undefined,
+  minShowDate: string | null | undefined,
+  activeShowtimesCount: number,
+  todayDate: string,
+): 'now_showing' | 'advance_booking' | 'upcoming' {
+  const isUnreleased = Boolean((releaseDate && releaseDate > todayDate) || (minShowDate && minShowDate > todayDate));
+  if (!isUnreleased) return 'now_showing';
+  return activeShowtimesCount > 0 ? 'advance_booking' : 'upcoming';
+}
+
 export function getIstNow(): { todayDate: string; tomorrowDate: string; currentTimeHHMM: string } {
   const now = new Date();
   const dateFmt = new Intl.DateTimeFormat('en-CA', {
@@ -223,7 +252,7 @@ async function tryLoadFromSqlite(): Promise<KeralaDataset | null> {
                m.release_year,
                mm.event_code, mm.poster_url AS mm_poster_url, mm.banner_url, mm.synopsis AS mm_synopsis,
                mm.censor_rating, mm.rating_score, mm.rating_votes, mm.genres_json AS mm_genres_json,
-               mm.languages_json AS mm_languages_json, mm.detail_url AS mm_detail_url
+               mm.languages_json AS mm_languages_json, mm.release_date AS mm_release_date, mm.detail_url AS mm_detail_url
         FROM movies m
         LEFT JOIN movie_metadata mm ON mm.rowid = (
           SELECT mm2.rowid FROM movie_metadata mm2
@@ -304,6 +333,7 @@ async function tryLoadFromSqlite(): Promise<KeralaDataset | null> {
             ratingScore: m.rating_score != null ? Number(m.rating_score) : null,
             ratingVotes: m.rating_votes != null ? Number(m.rating_votes) : null,
             releaseYear: m.release_year != null ? Number(m.release_year) : null,
+            releaseDate: normalizeReleaseDate(m.mm_release_date),
             eventCode: m.event_code || null,
             detailUrl: validHttpUrl(m.mm_detail_url),
           };
@@ -701,6 +731,8 @@ export async function getKeralaMovies(query: {
       formats: Set<string>;
       languages: Set<string>;
       minPrice: number | null;
+      minShowDate: string | null;
+      maxShowDate: string | null;
     }
   >();
 
@@ -725,6 +757,8 @@ export async function getKeralaMovies(query: {
         formats: new Set(),
         languages: new Set(),
         minPrice: null,
+        minShowDate: null,
+        maxShowDate: null,
       };
       movieStats.set(s.movieId, st);
     }
@@ -738,6 +772,8 @@ export async function getKeralaMovies(query: {
     if (s.price != null && (st.minPrice === null || s.price < st.minPrice)) {
       st.minPrice = s.price;
     }
+    if (!st.minShowDate || s.showDate < st.minShowDate) st.minShowDate = s.showDate;
+    if (!st.maxShowDate || s.showDate > st.maxShowDate) st.maxShowDate = s.showDate;
   }
 
   const enriched = dataset.movies
@@ -756,10 +792,16 @@ export async function getKeralaMovies(query: {
         districtShowtimes: 0,
         formats: new Set<string>(),
         languages: new Set<string>(),
-        minPrice: null,
+        minPrice: null as number | null,
+        minShowDate: null as string | null,
+        maxShowDate: null as string | null,
       };
+      const status = deriveMovieBookingStatus(m.releaseDate, st.minShowDate, st.showtimes, todayDate);
       return {
         ...m,
+        status,
+        minShowDate: st.minShowDate,
+        maxShowDate: st.maxShowDate,
         languages: Array.from(new Set([...m.languages, ...st.languages])),
         formats: Array.from(st.formats).sort(),
         activeDistrictsCount: st.districts.size,
@@ -800,10 +842,20 @@ export async function getKeralaMovieDetail(movieIdOrSlug: string, query: Showtim
   const showtimesResult = await getKeralaShowtimes({ ...query, movie: String(movie.id), limit: query.limit ?? 200 });
   const activeDistricts = Array.from(new Set(showtimesResult.data.map((s) => s.districtName))).sort();
   const activeTheatres = Array.from(new Set(showtimesResult.data.map((s) => s.theatreId))).length;
+  const dates = showtimesResult.data.map((s) => s.showDate).sort();
+  const status = deriveMovieBookingStatus(
+    movie.releaseDate,
+    dates[0] ?? null,
+    showtimesResult.pagination.total,
+    showtimesResult.meta.todayDate,
+  );
 
   return {
     data: {
       ...movie,
+      status,
+      minShowDate: dates[0] ?? null,
+      maxShowDate: dates[dates.length - 1] ?? null,
       activeDistricts,
       activeTheatresCount: activeTheatres,
       showtimes: showtimesResult.data,

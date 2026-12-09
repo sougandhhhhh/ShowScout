@@ -639,6 +639,11 @@ export function KeralaLiveDashboard({
                   <MoviePosterImage movie={mv} className="kerala-entity-poster" />
                   <div className="kerala-entity-body">
                     <h3>{mv.title}</h3>
+                    {mv.status === 'advance_booking' && (
+                      <span className="kerala-platform-badge is-district" style={{ alignSelf: 'flex-start', marginBottom: 4 }}>
+                        Advance Booking{mv.minShowDate ? ` · From ${formatDateBadge(mv.minShowDate)}` : ''}
+                      </span>
+                    )}
                     <p className="kerala-cell-sub">
                       {(mv.languages?.length ?? 0) > 1 ? 'Multi Lang' : (mv.languages ?? [mv.language]).join(', ')}
                       {mv.genres?.length ? ` · ${mv.genres.slice(0, 2).join(', ')}` : ''}

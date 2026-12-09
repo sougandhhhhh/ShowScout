@@ -7,6 +7,10 @@ import type { Region } from '../../../packages/shared/src/index';
 import type { Env } from '../../../packages/db/types';
 import ingestRoute from './routes/ingest';
 import catalogRoute from './routes/catalog';
+import {
+  deriveMovieBookingStatus,
+  getIstNow,
+} from './keralaData';
 import keralaRoute from './routes/kerala';
 import { createDemoTheatres, createDistrictTheatres, dailyRankedDemoMovies, demoMovies, demoRegion } from '../../../packages/providers/src/demo';
 import { fetchOsmCinemas, fetchTmdbCatalog } from '../../../packages/providers/src/index';
@@ -24,7 +28,7 @@ import {
   snapshotTheatresForRegion,
 } from '../../../packages/providers/src/districtSnapshot';
 import { enrichMoviesWithOrca, fetchOrcaMovieDetails } from '../../../packages/providers/src/orcaMcp';
-import { enrichMoviesWithTmdb } from '../../../packages/providers/src/tmdbPosters';
+import { enrichMoviesWithTmdb, fetchTmdbTrailerUrl, resolveTmdbKey } from '../../../packages/providers/src/tmdbPosters';
 import { sortTheatres, valueScore } from '../../../packages/scoring/src/index';
 import { defaultBmsMonitorService } from '../../../src/providers/bookmyshow-monitor/index';
 import { getBmsDistrictBrowse, getPythonScraperHealth, getPythonScraperLogs, runPythonScraperCli } from './routes/bmsScraperBridge';
@@ -74,7 +78,12 @@ async function catalogMovies() {
   if (liveMovies.length) {
     const orcaLive = await enrichMoviesWithOrca(liveMovies);
     const enrichedAll = await enrichMoviesWithTmdb(orcaLive, tmdbApiKey);
-    const enrichedLive = enrichedAll;
+    const enrichedLive = enrichedAll.map((m) => {
+      const screening = snapshotTheatresForMovie(m.slug || m.id);
+      const minShow = screening.dates?.[0] ?? null;
+      const computedStatus = deriveMovieBookingStatus(m.releaseDate ?? null, minShow, screening.theatres?.length ?? 0, dayKey);
+      return { ...m, status: computedStatus };
+    });
     let upcomingMovies: typeof demoMovies = [];
     if (tmdbApiKey) {
       try {
@@ -239,12 +248,23 @@ app.get('/movies/:slug', async (c) => {
   const movie = catalog.movies.find((item) => item.slug === slug || item.id === slug);
   if (!movie) return jsonError(c, 'NOT_FOUND', 'Movie not found', 404);
   const year = movie.releaseDate ? Number.parseInt(String(movie.releaseDate).slice(0, 4), 10) : null;
-  const [details, screening] = await Promise.all([
+  const [orcaDetails, screening, tmdbTrailerUrl] = await Promise.all([
     fetchOrcaMovieDetails(movie.title, Number.isFinite(year) ? year : null).catch(() => null),
     Promise.resolve().then(() => snapshotTheatresForMovie(movie.slug || movie.id)).catch(() => ({ dates: [], languages: [], theatres: [] })),
+    fetchTmdbTrailerUrl(movie.title, resolveTmdbKey(c.env as unknown as Record<string, unknown>)),
   ]);
+  const details = orcaDetails || tmdbTrailerUrl
+    ? { ...orcaDetails, trailerUrl: tmdbTrailerUrl ?? orcaDetails?.trailerUrl ?? null }
+    : null;
+  const { todayDate } = getIstNow();
+  const resolvedStatus = deriveMovieBookingStatus(
+    movie.releaseDate ?? null,
+    screening.dates?.[0] ?? null,
+    screening.theatres.length,
+    todayDate,
+  );
   return c.json({
-    data: movie,
+    data: { ...movie, status: movie.status === 'ended' ? 'ended' : resolvedStatus },
     details,
     dates: screening.dates,
     languages: screening.languages,

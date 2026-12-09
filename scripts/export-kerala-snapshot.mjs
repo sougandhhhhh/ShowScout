@@ -71,6 +71,23 @@ function validHttpUrl(url) {
   return s.startsWith('https://') || s.startsWith('http://') ? s : null;
 }
 
+const MONTHS = {
+  jan: '01', feb: '02', mar: '03', apr: '04', may: '05', jun: '06',
+  jul: '07', aug: '08', sep: '09', oct: '10', nov: '11', dec: '12',
+};
+
+function normalizeReleaseDate(raw) {
+  if (!raw) return null;
+  const s = String(raw).trim();
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+  const m = s.match(/^(\d{1,2})\s+([A-Za-z]{3,9}),?\s+(\d{4})$/);
+  if (m) {
+    const mon = MONTHS[m[2].slice(0, 3).toLowerCase()];
+    if (mon) return `${m[3]}-${mon}-${m[1].padStart(2, '0')}`;
+  }
+  return null;
+}
+
 export function buildKeralaSnapshotFromDb(sqlitePath = dbPath) {
   const db = new DatabaseSync(sqlitePath, { readOnly: true });
 
@@ -90,7 +107,7 @@ export function buildKeralaSnapshotFromDb(sqlitePath = dbPath) {
            m.release_year,
            mm.event_code, mm.poster_url AS mm_poster_url, mm.banner_url, mm.synopsis AS mm_synopsis,
            mm.censor_rating, mm.rating_score, mm.rating_votes, mm.genres_json AS mm_genres_json,
-           mm.languages_json AS mm_languages_json, mm.detail_url AS mm_detail_url, mm.updated_at AS mm_updated_at
+           mm.languages_json AS mm_languages_json, mm.release_date AS mm_release_date, mm.detail_url AS mm_detail_url, mm.updated_at AS mm_updated_at
     FROM movies m
     LEFT JOIN movie_metadata mm ON mm.rowid = (
       SELECT mm2.rowid FROM movie_metadata mm2
@@ -165,6 +182,7 @@ export function buildKeralaSnapshotFromDb(sqlitePath = dbPath) {
       ratingScore: m.rating_score ?? null,
       ratingVotes: m.rating_votes ?? null,
       releaseYear: m.release_year ?? null,
+      releaseDate: normalizeReleaseDate(m.mm_release_date),
       eventCode: m.event_code || null,
       detailUrl: validHttpUrl(m.mm_detail_url),
     };

@@ -126,6 +126,33 @@ function formatShowTime(iso) {
   }
 }
 
+function getTodayIstIso() {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+}
+
+function normalizeDateIso(value) {
+  if (!value) return null;
+  const match = String(value).match(/^(\d{4}-\d{2}-\d{2})/);
+  return match ? match[1] : null;
+}
+
+function isFutureReleaseDate(value) {
+  const iso = normalizeDateIso(value);
+  return Boolean(iso && iso > getTodayIstIso());
+}
+
+function resolveUiMovieStatus(movie, dates = [], theatres = []) {
+  if (!movie) return 'now_showing';
+  const today = getTodayIstIso();
+  const hasShows = (theatres?.length ?? 0) > 0 || (dates?.length ?? 0) > 0 || Number(movie.activeShowtimesCount) > 0;
+  const futureRelease = isFutureReleaseDate(movie.releaseDate);
+  const futureShowsOnly = (dates?.length ?? 0) > 0 && dates.every((d) => String(d).slice(0, 10) > today);
+  if (movie.status === 'advance_booking') return 'advance_booking';
+  if (futureRelease || futureShowsOnly) return hasShows ? 'advance_booking' : 'upcoming';
+  if (movie.status === 'upcoming' || movie.status === 'coming_soon') return hasShows ? 'advance_booking' : 'upcoming';
+  return 'now_showing';
+}
+
 /** Formats a YYYY-MM-DD or ISO date string as dd-mm-yy. */
 function formatDateDDMMYY(value) {
   if (!value) return value;
@@ -2806,16 +2833,19 @@ function MoviesPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 'lig
     return ['All', ...[...set].sort()];
   }, [sourceMovies]);
 
-  const nowShowingCount = sourceMovies.filter((item) => (item.status ?? 'now_showing') === 'now_showing').length;
-  const upcomingCount = sourceMovies.filter((item) => (item.status ?? 'now_showing') === 'upcoming').length;
+  const nowShowingCount = sourceMovies.filter((item) => resolveUiMovieStatus(item) === 'now_showing').length;
+  const advanceBookingCount = sourceMovies.filter((item) => resolveUiMovieStatus(item) === 'advance_booking').length;
+  const upcomingCount = sourceMovies.filter((item) => resolveUiMovieStatus(item) === 'upcoming').length;
 
   const visibleMovies = useMemo(() => {
     return sourceMovies
       .filter((item) => {
+        const uiStatus = resolveUiMovieStatus(item);
         const matchesQuery = `${item.title} ${(item.languages ?? []).join(' ')} ${(item.genres ?? []).join(' ')}`.toLowerCase().includes(query.trim().toLowerCase());
-        const matchesStatus = statusFilter === 'all' || (item.status ?? 'now_showing') === statusFilter;
+        const matchesStatus = statusFilter === 'all' || uiStatus === statusFilter;
         const matchesDistrict = districtFilter === 'All'
-          || item.status === 'upcoming'
+          || uiStatus === 'upcoming'
+          || uiStatus === 'advance_booking'
           || Number(item.activeShowtimesCount) > 0
           || !districtMovieIds
           || districtMovieIds.has(String(item.id));
@@ -2852,6 +2882,9 @@ function MoviesPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 'lig
             <div className="stitch-filter-row" role="group" aria-label="Filter movies">
               <button type="button" className={statusFilter === 'all' ? 'active' : ''} aria-pressed={statusFilter === 'all'} onClick={() => setStatusFilter('all')}>All ({sourceMovies.length})</button>
               <button type="button" className={statusFilter === 'now_showing' ? 'active' : ''} aria-pressed={statusFilter === 'now_showing'} onClick={() => setStatusFilter('now_showing')}>Now showing ({nowShowingCount})</button>
+              {advanceBookingCount > 0 && (
+                <button type="button" className={statusFilter === 'advance_booking' ? 'active' : ''} aria-pressed={statusFilter === 'advance_booking'} onClick={() => setStatusFilter('advance_booking')}>Advance booking ({advanceBookingCount})</button>
+              )}
               <button type="button" className={statusFilter === 'upcoming' ? 'active' : ''} aria-pressed={statusFilter === 'upcoming'} onClick={() => setStatusFilter('upcoming')}>Coming soon ({upcomingCount})</button>
               <select aria-label="Filter by language" value={langFilter} onChange={(e) => setLangFilter(e.target.value)}>
                 {availableLanguages.map((lang) => <option key={lang} value={lang}>{lang === 'All' ? 'All languages' : lang}</option>)}
@@ -2872,7 +2905,7 @@ function MoviesPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 'lig
           {(langFilter !== 'All' || genreFilter !== 'All' || districtFilter !== 'All' || statusFilter !== 'all' || query.trim()) && (
             <div className="active-filters-bar">
               {query.trim() && <button type="button" className="active-filter-chip" onClick={() => setQuery('')}>&ldquo;{query.trim()}&rdquo; <X size={13} /></button>}
-              {statusFilter !== 'all' && <button type="button" className="active-filter-chip" onClick={() => setStatusFilter('all')}>{statusFilter === 'upcoming' ? 'Coming soon' : 'Now showing'} <X size={13} /></button>}
+              {statusFilter !== 'all' && <button type="button" className="active-filter-chip" onClick={() => setStatusFilter('all')}>{statusFilter === 'advance_booking' ? 'Advance booking' : statusFilter === 'upcoming' ? 'Coming soon' : 'Now showing'} <X size={13} /></button>}
               {langFilter !== 'All' && <button type="button" className="active-filter-chip" onClick={() => setLangFilter('All')}>{langFilter} <X size={13} /></button>}
               {genreFilter !== 'All' && <button type="button" className="active-filter-chip" onClick={() => setGenreFilter('All')}>{genreFilter} <X size={13} /></button>}
             </div>
@@ -2886,16 +2919,25 @@ function MoviesPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 'lig
               visibleMovies.map((item) => {
                 const slug = item.slug ?? item.id;
                 const detailUrl = `/movies/${encodeURIComponent(slug)}`;
+                const uiStatus = resolveUiMovieStatus(item);
                 return (
                   <a className="stitch-movie-card" id={`movie-${slug}`} key={item.id ?? item.title} href={detailUrl} onClick={localLink(navigate, detailUrl)}>
                     <Poster movie={item} />
                     <div className="stitch-movie-meta">
                       <span className="movie-title-line">{item.title}</span>
-                      <strong>{item.source === 'demo' ? `${movieLanguageLabel(item)} · Demo` : item.status === 'upcoming' ? `${movieLanguageLabel(item)} · ${item.releaseDate ? formatDateDDMMYY(item.releaseDate) : 'Upcoming'}` : formatMovieCardMeta(movieLanguageLabel(item), item.genres, item.genre || 'In theatres')}</strong>
+                      <strong>
+                        {item.source === 'demo'
+                          ? `${movieLanguageLabel(item)} · Demo`
+                          : uiStatus === 'advance_booking'
+                            ? `Advance Booking${item.releaseDate ? ` · ${formatDateDDMMYY(item.releaseDate)}` : ''}`
+                            : uiStatus === 'upcoming'
+                              ? `${movieLanguageLabel(item)} · ${item.releaseDate ? formatDateDDMMYY(item.releaseDate) : 'Upcoming'}`
+                              : formatMovieCardMeta(movieLanguageLabel(item), item.genres, item.genre || 'In theatres')}
+                      </strong>
                       <span>
                         <span className="rating"><Star size={12} fill="currentColor" /> {item.voteAverage ? Number(item.voteAverage).toFixed(1) : '—'}</span>
                         {item.certification && <span className="movie-cert-badge">{item.certification}</span>}
-                        <span>{item.status === 'upcoming' ? 'Preview →' : 'Showtimes →'}</span>
+                        <span>{uiStatus === 'advance_booking' ? 'Advance booking →' : uiStatus === 'upcoming' ? 'Preview →' : 'Showtimes →'}</span>
                       </span>
                     </div>
                   </a>
@@ -3143,11 +3185,24 @@ function MovieDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme =
               </div>
               <div className="movie-detail-summary">
                 <div className="movie-detail-badges">
-                  {movie?.status && (
-                    <span className={`movie-detail-status ${movie.status === 'coming_soon' ? 'is-upcoming' : 'is-live'}`}>
-                      {movie.status === 'coming_soon' ? 'Coming soon' : 'Now showing'}
-                    </span>
-                  )}
+                  {movie && (() => {
+                    const detailStatus = resolveUiMovieStatus(movie, dates, theatres);
+                    const statusLabel = detailStatus === 'advance_booking'
+                      ? 'Advance Booking'
+                      : detailStatus === 'upcoming'
+                        ? 'Coming soon'
+                        : 'Now showing';
+                    const statusClass = detailStatus === 'advance_booking'
+                      ? 'is-upcoming'
+                      : detailStatus === 'upcoming'
+                        ? 'is-upcoming'
+                        : 'is-live';
+                    return (
+                      <span className={`movie-detail-status ${statusClass}`}>
+                        {statusLabel}
+                      </span>
+                    );
+                  })()}
                   {ratingValue !== null && (
                     <span className="movie-detail-rating-pill">
                       <Star size={14} fill="currentColor" />
@@ -3165,7 +3220,11 @@ function MovieDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme =
                 <div className="movie-detail-facts">
                   {movie?.certification && <span className="movie-cert-badge">{movie.certification}</span>}
                   {languages.length > 0 && <span>{languages.join(' · ')}</span>}
-                  {movie?.releaseDate && <span>Released {formatDateDDMMYY(movie.releaseDate)}</span>}
+                  {movie?.releaseDate && (
+                    <span>
+                      {isFutureReleaseDate(movie.releaseDate) ? 'Releases' : 'Released'} {formatDateDDMMYY(movie.releaseDate)}
+                    </span>
+                  )}
                   {runtime && <span>{runtime} min</span>}
                   {details?.director && <span>Directed by {details.director}</span>}
                 </div>

@@ -26,7 +26,7 @@ export const MovieSchema = z.object({
   voteAverage: z.number().min(0).max(10).optional(),
   voteCount: z.number().int().nonnegative().optional(),
   ratingSource: z.enum(['imdb', 'tmdb']).optional(),
-  status: z.enum(['now_showing', 'upcoming', 'ended']),
+  status: z.enum(['now_showing', 'advance_booking', 'upcoming', 'ended']),
   dataQuality: DataQuality,
   source: z.string(),
   lastUpdatedAt: z.string(),
