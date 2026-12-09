@@ -124,7 +124,9 @@ function seoDescription(value) {
   if (description.length < 120) description = `${description.replace(/[. ]+$/, '')}. Review source and freshness details before planning a cinema visit with ShowScout.`;
   if (description.length > 160) {
     const shortened = description.slice(0, 157);
-    description = `${shortened.slice(0, shortened.lastIndexOf(' ')).replace(/[,. ]+$/, '')}.`;
+    let trimmed = shortened.slice(0, shortened.lastIndexOf(' ')).replace(/[,. ]+$/, '');
+    trimmed = trimmed.replace(/\s+\b(?:and|or|for|with|in|on|at|to|of|the|a|an)\b$/i, '');
+    description = `${trimmed.replace(/[,. ]+$/, '')}.`;
   }
   return description;
 }
