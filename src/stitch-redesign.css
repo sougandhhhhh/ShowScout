@@ -839,6 +839,150 @@ footer {
   animation: skeletonShimmer 1.3s linear infinite;
 }
 
+.venue-card-skeleton {
+  pointer-events: none;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.venue-card-skeleton .venue-art {
+  aspect-ratio: 16 / 9;
+  background: linear-gradient(110deg, var(--surface) 25%, var(--surface-2) 45%, var(--surface) 65%);
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.3s linear infinite;
+}
+
+.venue-card-skeleton .venue-body {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.venue-card-skeleton .venue-title {
+  height: 22px;
+  border-radius: 4px;
+  background: linear-gradient(110deg, var(--surface) 25%, var(--surface-2) 45%, var(--surface) 65%);
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.3s linear infinite;
+  margin-bottom: 8px;
+}
+
+.venue-card-skeleton .venue-location {
+  height: 16px;
+  border-radius: 4px;
+  background: linear-gradient(110deg, var(--surface) 25%, var(--surface-2) 45%, var(--surface) 65%);
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.3s linear infinite;
+  margin-bottom: 12px;
+  width: 60%;
+}
+
+.venue-card-skeleton .venue-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.venue-card-skeleton .venue-tag {
+  height: 20px;
+  min-width: 48px;
+  border-radius: 8px;
+  background: linear-gradient(110deg, var(--surface) 25%, var(--surface-2) 45%, var(--surface) 65%);
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.3s linear infinite;
+}
+
+.venue-card-skeleton .venue-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid var(--border);
+  margin-top: auto;
+  padding-top: 14px;
+}
+
+.venue-card-skeleton .venue-freshness {
+  height: 14px;
+  width: 80px;
+  border-radius: 4px;
+  background: linear-gradient(110deg, var(--surface) 25%, var(--surface-2) 45%, var(--surface) 65%);
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.3s linear infinite;
+}
+
+.venue-card-skeleton .venue-button {
+  min-height: 40px;
+  min-width: 100px;
+  border-radius: 10px;
+  background: linear-gradient(110deg, var(--surface) 25%, var(--surface-2) 45%, var(--surface) 65%);
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.3s linear infinite;
+}
+
+.ticket-stub-skeleton {
+  pointer-events: none;
+  min-width: 112px;
+  min-height: 68px;
+  padding: 10px 14px;
+  border: 1px solid var(--border-control);
+  border-radius: 12px;
+  background: var(--surface);
+  display: inline-flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ticket-stub-skeleton .stub-time {
+  height: 16px;
+  width: 60px;
+  border-radius: 4px;
+  background: linear-gradient(110deg, var(--surface) 25%, var(--surface-2) 45%, var(--surface) 65%);
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.3s linear infinite;
+}
+
+.ticket-stub-skeleton .stub-format {
+  height: 12px;
+  width: 50px;
+  border-radius: 4px;
+  background: linear-gradient(110deg, var(--surface) 25%, var(--surface-2) 45%, var(--surface) 65%);
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.3s linear infinite;
+}
+
+.ticket-stub-skeleton .stub-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 4px;
+}
+
+.ticket-stub-skeleton .stub-price {
+  height: 16px;
+  width: 50px;
+  border-radius: 4px;
+  background: linear-gradient(110deg, var(--surface) 25%, var(--surface-2) 45%, var(--surface) 65%);
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.3s linear infinite;
+}
+
+.ticket-stub-skeleton .stub-availability {
+  height: 12px;
+  width: 60px;
+  border-radius: 4px;
+  background: linear-gradient(110deg, var(--surface) 25%, var(--surface-2) 45%, var(--surface) 65%);
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.3s linear infinite;
+}
+
 @keyframes skeletonShimmer {
   from { background-position: 200% 0; }
   to { background-position: -200% 0; }

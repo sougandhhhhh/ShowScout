@@ -279,6 +279,56 @@ function Availability({ value }) {
   return <span className={`availability ${tone}`}><i /> {value}</span>;
 }
 
+function VenueCardSkeleton() {
+  return (
+    <article className="venue-card-skeleton stitch-venue-card" aria-hidden="true">
+      <div className="venue-art stitch-venue-art" />
+      <div className="venue-body stitch-venue-body">
+        <div className="venue-title" />
+        <div className="venue-location" />
+        <div className="venue-tags format-tags">
+          <div className="venue-tag" />
+          <div className="venue-tag" />
+          <div className="venue-tag" />
+        </div>
+        <div className="venue-footer stitch-venue-actions">
+          <div className="venue-freshness" />
+          <div className="venue-button" />
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function TicketStubSkeleton() {
+  return (
+    <button className="ticket-stub-skeleton ticket-stub-tile" type="button" aria-hidden="true" disabled>
+      <div className="stub-time" />
+      <div className="stub-format" />
+      <div className="stub-bottom">
+        <div className="stub-price" />
+        <div className="stub-availability" />
+      </div>
+    </button>
+  );
+}
+
+function TheatreShowtimeSkeleton({ count = 4 }) {
+  return (
+    <div className="ticket-stub-grid" role="list" aria-label="Loading showtimes">
+      {Array.from({ length: count }, (_, i) => (
+        <TicketStubSkeleton key={i} />
+      ))}
+    </div>
+  );
+}
+
+function MovieCardSkeleton() {
+  return (
+    <div className="stitch-movie-card movie-card-skeleton" aria-hidden="true" />
+  );
+}
+
 function ThemeControl({ resolved }) {
   const buttonRef = useRef(null);
   useEffect(() => {
