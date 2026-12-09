@@ -24,6 +24,8 @@ describe('Kerala districts & Postel alias resolution', () => {
     expect(resolveDistrictQuery('Calicut')).toBe('Kozhikode');
     expect(resolveDistrictQuery('kochi')).toBe('Ernakulam');
     expect(resolveDistrictQuery('COCHIN')).toBe('Ernakulam');
+    expect(resolveDistrictQuery('Vadakara')).toBe('Kozhikode');
+    expect(resolveDistrictQuery('Badagara')).toBe('Kozhikode');
     expect(resolveDistrictQuery('trichur')).toBe('Thrissur');
     expect(resolveDistrictQuery('Palghat')).toBe('Palakkad');
     expect(resolveDistrictQuery('unknown-city')).toBeNull();
@@ -33,6 +35,9 @@ describe('Kerala districts & Postel alias resolution', () => {
     expect(nearestDistrict(9.98, 76.3)).toBe('Ernakulam');
     expect(nearestDistrict(8.52, 76.94)).toBe('Thiruvananthapuram');
     expect(nearestDistrict(11.25, 75.78)).toBe('Kozhikode');
+    expect(nearestDistrict(11.6085, 75.5915)).toBe('Kozhikode');
+    expect(nearestDistrict(11.64, 75.58)).toBe('Kozhikode');
+    expect(nearestDistrict(Number.NaN, 75.5915)).toBeNull();
   });
 
   it('extracts IST hours and classifies showtime bands cleanly', () => {

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, LocateFixed, MapPin, Search, X } from 'lucide-react';
-import { DISTRICT_GROUPS, DISTRICT_SEARCH_HINTS, nearestDistrict } from '../regions.js';
+import { ALL_DISTRICTS, DISTRICT_GROUPS, DISTRICT_SEARCH_HINTS, nearestDistrict, resolveDistrictQuery } from '../regions.js';
 import { DISTRICT_ICONS } from '../districtIcons.js';
 
 export function LocationModal({ open, currentCity, onSelectCity, onClose }) {
@@ -9,11 +9,13 @@ export function LocationModal({ open, currentCity, onSelectCity, onClose }) {
   const [locError, setLocError] = useState('');
   const inputRef = useRef(null);
   const dialogRef = useRef(null);
+  const geolocationRequestRef = useRef(0);
 
   useEffect(() => {
     if (!open) return undefined;
     setQuery('');
     setLocError('');
+    setLocating(false);
     const prevFocus = document.activeElement;
     const focusTimer = window.setTimeout(() => inputRef.current?.focus(), 20);
     const onKey = (event) => {
@@ -42,6 +44,7 @@ export function LocationModal({ open, currentCity, onSelectCity, onClose }) {
     return () => {
       window.clearTimeout(focusTimer);
       window.removeEventListener('keydown', onKey);
+      geolocationRequestRef.current += 1;
       if (prevFocus && typeof prevFocus.focus === 'function') prevFocus.focus();
     };
   }, [open, onClose]);
@@ -58,26 +61,51 @@ export function LocationModal({ open, currentCity, onSelectCity, onClose }) {
     })).filter((group) => group.districts.length > 0);
   }, [query]);
 
+  const resolvedQueryDistrict = query.trim() ? resolveDistrictQuery(query) : null;
+  const isExactDistrict = ALL_DISTRICTS.some(
+    (district) => district.name.toLowerCase() === query.trim().toLowerCase(),
+  );
+  const nearbyQueryDistrict = resolvedQueryDistrict && !isExactDistrict ? resolvedQueryDistrict : null;
+
   function handleGeolocate() {
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
       setLocError('Location services are unavailable in this browser.');
       return;
     }
+    const requestId = ++geolocationRequestRef.current;
     setLocating(true);
     setLocError('');
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const picked = nearestDistrict(pos.coords.latitude, pos.coords.longitude);
+    try {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          if (requestId !== geolocationRequestRef.current) return;
+          const picked = nearestDistrict(pos.coords.latitude, pos.coords.longitude);
+          setLocating(false);
+          if (!picked) {
+            setLocError('Your location could not be matched to a Kerala district. Choose a district below.');
+            return;
+          }
+          onSelectCity(picked);
+          onClose();
+        },
+        (error) => {
+          if (requestId !== geolocationRequestRef.current) return;
+          setLocating(false);
+          const message = error?.code === 1
+            ? 'Allow location access in your browser, then try again.'
+            : error?.code === 3
+              ? 'Finding your location took too long. Try again or choose a district below.'
+              : 'Unable to determine your location. Choose a district below.';
+          setLocError(message);
+        },
+        { enableHighAccuracy: false, timeout: 15_000, maximumAge: 60_000 },
+      );
+    } catch {
+      if (requestId === geolocationRequestRef.current) {
         setLocating(false);
-        onSelectCity(picked);
-        onClose();
-      },
-      () => {
-        setLocating(false);
-        setLocError('Unable to read device location. Choose a district below.');
-      },
-      { timeout: 6000, maximumAge: 300_000 },
-    );
+        setLocError('Unable to start location detection. Check your browser settings and try again.');
+      }
+    }
   }
 
   if (!open) return null;
@@ -108,8 +136,8 @@ export function LocationModal({ open, currentCity, onSelectCity, onClose }) {
               ref={inputRef}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search district or alias (e.g. Kochi, Trivandrum, Calicut)..."
-              aria-label="Search Kerala districts"
+              placeholder="Search district or town (e.g. Vadakara, Kochi, Trivandrum)..."
+              aria-label="Search Kerala districts or towns"
             />
             {query && (
               <button type="button" className="clear-inline-btn" onClick={() => setQuery('')} aria-label="Clear search">
@@ -124,6 +152,19 @@ export function LocationModal({ open, currentCity, onSelectCity, onClose }) {
         </div>
 
         {locError && <p className="modal-inline-note" role="alert">{locError}</p>}
+        {nearbyQueryDistrict && (
+          <button
+            type="button"
+            className="location-nearby-suggestion"
+            onClick={() => {
+              onSelectCity(nearbyQueryDistrict);
+              onClose();
+            }}
+          >
+            <MapPin size={16} />
+            <span><strong>Show {nearbyQueryDistrict} listings</strong><small>{query.trim()} is covered by {nearbyQueryDistrict} district data.</small></span>
+          </button>
+        )}
 
         <div className="location-groups">
           {filteredGroups.map((group) => (
@@ -160,7 +201,7 @@ export function LocationModal({ open, currentCity, onSelectCity, onClose }) {
             </section>
           ))}
           {filteredGroups.length === 0 && (
-            <p className="modal-inline-note">No district matches &ldquo;{query}&rdquo;. Try Ernakulam, Kozhikode, or Thrissur.</p>
+            <p className="modal-inline-note">No district or town matches &ldquo;{query}&rdquo;. Try Vadakara, Kozhikode, or Thrissur.</p>
           )}
         </div>
       </div>

@@ -32,6 +32,10 @@ export const DISTRICT_GROUPS = [
 
 export const ALL_DISTRICTS = DISTRICT_GROUPS.flatMap((group) => group.districts);
 
+const LOCALITY_DISTRICT_CENTERS = [
+  { name: 'Vadakara', district: 'Kozhikode', lat: 11.6085, lng: 75.5915 },
+];
+
 export const DISTRICT_ALIASES = {
   kochi: 'Ernakulam',
   cochin: 'Ernakulam',
@@ -42,6 +46,9 @@ export const DISTRICT_ALIASES = {
   calicut: 'Kozhikode',
   clt: 'Kozhikode',
   kozhikode: 'Kozhikode',
+  vadakara: 'Kozhikode',
+  vatakara: 'Kozhikode',
+  badagara: 'Kozhikode',
   alleppey: 'Alappuzha',
   alappuzha: 'Alappuzha',
   trichur: 'Thrissur',
@@ -64,7 +71,7 @@ export const DISTRICT_ALIASES = {
 export const DISTRICT_SEARCH_HINTS = {
   Ernakulam: 'kochi cochin',
   Thiruvananthapuram: 'trivandrum tvm',
-  Kozhikode: 'calicut clt',
+  Kozhikode: 'calicut clt vadakara vatakara badagara',
   Alappuzha: 'alleppey',
   Thrissur: 'trichur',
   Kollam: 'quilon',
@@ -86,14 +93,32 @@ export function resolveDistrictQuery(value) {
 }
 
 export function nearestDistrict(lat, lng) {
+  const latitude = Number(lat);
+  const longitude = Number(lng);
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) {
+    return null;
+  }
+
+  const distanceKm = (pointLat, pointLng) => {
+    const toRadians = (degrees) => degrees * Math.PI / 180;
+    const dLat = toRadians(pointLat - latitude);
+    const dLng = toRadians(pointLng - longitude);
+    const a = Math.sin(dLat / 2) ** 2
+      + Math.cos(toRadians(latitude)) * Math.cos(toRadians(pointLat)) * Math.sin(dLng / 2) ** 2;
+    return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  };
+
+  const nearbyLocality = LOCALITY_DISTRICT_CENTERS.find(
+    (locality) => distanceKm(locality.lat, locality.lng) <= 15,
+  );
+  if (nearbyLocality) return nearbyLocality.district;
+
   let best = ALL_DISTRICTS[0];
-  let minSq = Number.POSITIVE_INFINITY;
+  let minDistance = Number.POSITIVE_INFINITY;
   for (const item of ALL_DISTRICTS) {
-    const dLat = item.lat - lat;
-    const dLng = item.lng - lng;
-    const sq = dLat * dLat + dLng * dLng;
-    if (sq < minSq) {
-      minSq = sq;
+    const distance = distanceKm(item.lat, item.lng);
+    if (distance < minDistance) {
+      minDistance = distance;
       best = item;
     }
   }
