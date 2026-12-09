@@ -1,6 +1,7 @@
 {
   "framework": "vite",
-  "buildCommand": "npm run build:api:function && npm run build",
+  "installCommand": "env -u npm_config_cache_dir -u NPM_CONFIG_CACHE_DIR npm ci --include=dev",
+  "buildCommand": "env -u npm_config_cache_dir -u NPM_CONFIG_CACHE_DIR npm run build:api:function && env -u npm_config_cache_dir -u NPM_CONFIG_CACHE_DIR npm run build",
   "outputDirectory": "dist",
   "cleanUrls": true,
   "trailingSlash": false,
