@@ -18,12 +18,16 @@ export type FormatInfo = { key: string; kind?: 'picture' | 'sound'; name: string
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const signal = init?.signal ?? (typeof AbortSignal !== 'undefined' && 'timeout' in AbortSignal ? AbortSignal.timeout(15000) : undefined);
   const response = await fetch(`${baseUrl}${path}`, { ...init, signal, headers: { accept: 'application/json', ...init?.headers } });
-  const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
+    const payload = await response.json().catch(() => ({}));
     const message = (payload as { error?: { message?: string } })?.error?.message ?? `API request failed: ${response.status}`;
     throw new Error(message);
   }
-  return payload as T;
+  try {
+    return (await response.json()) as T;
+  } catch {
+    throw new Error('API returned invalid JSON');
+  }
 }
 
 export const getCompare = (params: Record<string, string | number | undefined>) => {
