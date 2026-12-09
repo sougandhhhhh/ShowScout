@@ -1,4 +1,7 @@
 import { Hono } from 'hono';
+import type { Movie } from '../../../../packages/shared/src/index';
+import type { Env } from '../../../../packages/db/types';
+import { enrichMoviesWithTmdb, resolveTmdbKey } from '../../../../packages/providers/src/tmdbPosters';
 import {
   getKeralaDistrictDetail,
   getKeralaDistricts,
@@ -11,7 +14,52 @@ import {
   normalizeDistrictSlug,
 } from '../keralaData';
 
-const keralaRoute = new Hono();
+const keralaRoute = new Hono<{ Bindings: Env }>();
+
+async function enrichMoviePosters<T extends {
+  id: string | number;
+  title: string;
+  slug: string;
+  synopsis?: string | null;
+  languages?: string[];
+  language?: string;
+  genres?: string[];
+  posterUrl?: string | null;
+  releaseYear?: number | null;
+  releaseDate?: string | null;
+  activeShowtimesCount?: number;
+  status?: string;
+  dataQuality?: string;
+  source?: string;
+  lastUpdatedAt?: string | null;
+}>(c: { env: Env }, movies: T[], lastUpdatedAt?: string): Promise<T[]> {
+  const apiKey = resolveTmdbKey(c.env as unknown as Record<string, unknown>);
+  if (!apiKey || !movies.length) return movies;
+
+  const enriched = await enrichMoviesWithTmdb(
+    movies.map((movie): Movie => ({
+      id: String(movie.id),
+      title: movie.title,
+      slug: movie.slug,
+      synopsis: movie.synopsis ?? '',
+      languages: movie.languages?.length ? movie.languages : [movie.language].filter((value): value is string => Boolean(value)),
+      genres: movie.genres ?? [],
+      ...(movie.posterUrl ? { posterUrl: movie.posterUrl } : {}),
+      ...(movie.releaseDate ? { releaseDate: movie.releaseDate } : {}),
+      ...(movie.releaseYear ? { releaseYear: movie.releaseYear } : {}),
+      status: movie.status === 'upcoming' ? 'upcoming' : Number(movie.activeShowtimesCount) > 0 ? 'now_showing' : 'upcoming',
+      dataQuality: 'live',
+      source: movie.source ?? 'kerala-live',
+      lastUpdatedAt: movie.lastUpdatedAt ?? lastUpdatedAt ?? new Date().toISOString(),
+    })),
+    apiKey,
+  );
+  const posterById = new Map(enriched.map((movie) => [movie.id, movie.posterUrl]));
+  return movies.map((movie) => ({
+    ...movie,
+    posterUrl: movie.posterUrl || posterById.get(String(movie.id)) || null,
+  }));
+}
 
 function parsePositiveInt(value: string | undefined, fallback: number): number {
   if (!value) return fallback;
@@ -77,6 +125,7 @@ keralaRoute.get('/districts/:district', async (c) => {
   if (!result) {
     return c.json({ error: { code: 'NOT_FOUND', message: `Unknown Kerala district: ${district}` } }, 404);
   }
+  result.data.movies = await enrichMoviePosters(c, result.data.movies, result.meta?.lastUpdatedAt);
   return c.json(result);
 });
 
@@ -117,6 +166,7 @@ keralaRoute.get('/districts/:district/movies', async (c) => {
     limit: parsePositiveInt(c.req.query('limit'), 50),
     includeExpired: c.req.query('includeExpired') === 'true',
   });
+  result.data = await enrichMoviePosters(c, result.data, result.meta.lastUpdatedAt);
   return c.json(result);
 });
 
@@ -146,6 +196,7 @@ keralaRoute.get('/movies', async (c) => {
     limit: parsePositiveInt(c.req.query('limit'), 50),
     includeExpired: c.req.query('includeExpired') === 'true',
   });
+  result.data = await enrichMoviePosters(c, result.data, result.meta.lastUpdatedAt);
   return c.json(result);
 });
 
@@ -159,6 +210,8 @@ keralaRoute.get('/movies/:movieId', async (c) => {
   if (!result) {
     return c.json({ error: { code: 'NOT_FOUND', message: `Movie not found: ${movieId}` } }, 404);
   }
+  result.data = await enrichMoviePosters(c, [result.data], result.meta?.lastUpdatedAt)
+    .then(([movie]) => movie);
   return c.json(result);
 });
 

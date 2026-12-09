@@ -1,5 +1,6 @@
 import { hasVerifiedTheatreLocation, type Movie, type Theatre } from '@showscout/shared';
 import snapshotJson from './data/district-snapshot.json';
+import { isMovieCatalogEntry } from './movieClassification';
 
 /**
  * Live District catalogue snapshot.
@@ -152,6 +153,8 @@ type RawSnapshot = {
 };
 
 const snapshot = snapshotJson as unknown as RawSnapshot;
+const movieCatalog = snapshot.movies.filter((movie) => isMovieCatalogEntry(movie));
+const movieCatalogIds = new Set(movieCatalog.map((movie) => movie.id));
 
 const CITY_SLUG_ALIASES: Record<string, string> = {
   kochi: 'ernakulam',
@@ -178,11 +181,11 @@ export const SNAPSHOT_ATTRIBUTION = snapshot.attribution;
 export const SNAPSHOT_STATS = snapshot.stats;
 
 export const SNAPSHOT_TMDB_IDS: Record<string, number> = Object.fromEntries(
-  snapshot.movies.filter((movie) => movie.tmdbId).map((movie) => [movie.id, movie.tmdbId as number]),
+  movieCatalog.filter((movie) => movie.tmdbId).map((movie) => [movie.id, movie.tmdbId as number]),
 );
 
 export function hasDistrictSnapshot(): boolean {
-  return snapshot.theatres.length > 0 && snapshot.movies.length > 0;
+  return snapshot.theatres.length > 0 && movieCatalog.length > 0;
 }
 
 /**
@@ -211,7 +214,7 @@ function toShowStatus(status: string): Theatre['shows'][number]['status'] {
 }
 
 function toTheatre(theatre: RawTheatre, shows: RawShow[] = theatre.shows): Theatre {
-  const visibleShows = shows.filter((s) => isDefaultVisibleShow(s));
+  const visibleShows = shows.filter((s) => movieCatalogIds.has(s.movieId) && isDefaultVisibleShow(s));
   return {
     id: theatre.id,
     name: theatre.name,
@@ -346,16 +349,16 @@ export function hasCity(slug: string | undefined): boolean {
 
 export function snapshotMovies(): Movie[] {
   if (!hasDistrictSnapshot()) return [];
-  return snapshot.movies.map(toMovie);
+  return movieCatalog.map(toMovie);
 }
 
 export function snapshotMovieById(id: string): Movie | null {
-  const movie = snapshot.movies.find((entry) => entry.id === id);
+  const movie = movieCatalog.find((entry) => entry.id === id);
   return movie ? toMovie(movie) : null;
 }
 
 export function snapshotMovieBySlug(slug: string): Movie | null {
-  const movie = snapshot.movies.find((entry) => entry.slug === slug || entry.id === slug);
+  const movie = movieCatalog.find((entry) => entry.slug === slug || entry.id === slug);
   return movie ? toMovie(movie) : null;
 }
 
@@ -371,7 +374,7 @@ export function snapshotMoviesForCity(citySlug: string): Movie[] | null {
       if (isDefaultVisibleShow(show)) movieIds.add(show.movieId);
     }
   }
-  const movies = snapshot.movies.filter((movie) => movieIds.has(movie.id)).map(toMovie);
+  const movies = movieCatalog.filter((movie) => movieIds.has(movie.id)).map(toMovie);
   return movies.sort((left, right) => left.title.localeCompare(right.title));
 }
 
@@ -410,7 +413,7 @@ export function snapshotDistrictPage(citySlug: string) {
     }
   }
 
-  const movies = snapshot.movies
+  const movies = movieCatalog
     .filter((m) => movieIds.has(m.id))
     .map(toMovie)
     .sort((a, b) => a.title.localeCompare(b.title));
@@ -434,7 +437,7 @@ export function snapshotTheatresForCityMovie(citySlug: string, movieSlug: string
   const city = normalizeCitySlug(citySlug);
   if (!snapshot.cities.some((entry) => entry.slug === city)) return null;
 
-  const movie = snapshot.movies.find((entry) => entry.slug === movieSlug || entry.id === movieSlug);
+  const movie = movieCatalog.find((entry) => entry.slug === movieSlug || entry.id === movieSlug);
   if (!movie) return [];
 
   return snapshot.theatres
@@ -451,7 +454,7 @@ export function snapshotTheatresForCityMovie(citySlug: string, movieSlug: string
 
 export function snapshotShowById(showId: string): { show: Theatre['shows'][number]; theatre: Theatre } | null {
   for (const theatre of snapshot.theatres) {
-    const show = theatre.shows.find((entry) => entry.id === showId);
+    const show = theatre.shows.find((entry) => entry.id === showId && movieCatalogIds.has(entry.movieId));
     if (show) return { show: toTheatre(theatre, [show]).shows[0], theatre: toTheatre(theatre, []) };
   }
   return null;
@@ -469,7 +472,7 @@ export function snapshotTheatresForMovie(movieSlugOrId: string): {
   theatres: Array<Theatre & { district: string }>;
 } {
   if (!hasDistrictSnapshot()) return { dates: [], languages: [], theatres: [] };
-  const movie = snapshot.movies.find((entry) => entry.slug === movieSlugOrId || entry.id === movieSlugOrId);
+  const movie = movieCatalog.find((entry) => entry.slug === movieSlugOrId || entry.id === movieSlugOrId);
   if (!movie) return { dates: [], languages: [], theatres: [] };
 
   const districtBySlug = new Map(snapshot.cities.map((city) => [city.slug, city.district]));

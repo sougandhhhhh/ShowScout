@@ -1,4 +1,5 @@
 import type { Movie } from '@showscout/shared';
+import imdbIdsJson from './data/imdb-ids.json';
 
 /**
  * TMDB poster and film metadata for the live District catalogue.
@@ -28,6 +29,9 @@ const TMDB_POSTER_BASE = 'https://image.tmdb.org/t/p/w500';
 const CACHE_TTL_MS = 24 * 3_600_000;
 const LOOKUP_CONCURRENCY = 5;
 const INDIAN_LANGS = new Set(['ml', 'hi', 'ta', 'te', 'kn']);
+const PINNED_IMDB_IDS = new Map<string, string>(
+  Object.entries(imdbIdsJson as Record<string, string>).map(([title, id]) => [normalizeTitle(title), id]),
+);
 
 const TITLE_SEARCH_ALIASES: Record<string, string[]> = {
   aot: ['AOT', 'Aakasamlo Oka Tara'],
@@ -89,7 +93,19 @@ async function lookup(title: string, apiKey: string, fetcher: typeof fetch): Pro
 
   const currentYear = new Date().getUTCFullYear();
   let matches: Array<Record<string, any>> = [];
-  for (const queryTitle of candidates) {
+  let pinnedMatch = false;
+  const imdbId = PINNED_IMDB_IDS.get(normalizeTitle(title));
+  if (imdbId) {
+    const pinned = await tmdbGet(
+      `/find/${encodeURIComponent(imdbId)}?external_source=imdb_id&language=en-IN`,
+      apiKey,
+      fetcher,
+    );
+    matches = ((pinned.movie_results ?? []) as Array<Record<string, any>>).filter((row) => row.poster_path);
+    pinnedMatch = matches.length > 0;
+  }
+
+  for (const queryTitle of pinnedMatch ? [] : candidates) {
     const wanted = normalizeTitle(queryTitle);
     const search = await tmdbGet(
       `/search/movie?query=${encodeURIComponent(queryTitle)}&language=en-IN&include_adult=false`,
@@ -133,9 +149,10 @@ async function lookup(title: string, apiKey: string, fetcher: typeof fetch): Pro
     const year = Number.parseInt(String(row.release_date ?? '').slice(0, 4), 10);
     return !Number.isFinite(year) || year >= currentYear - 10;
   });
-  if (!recentMatches.length) return null;
+  const eligibleMatches = pinnedMatch ? matches : recentMatches;
+  if (!eligibleMatches.length) return null;
 
-  const best = recentMatches.sort((left, right) => scoreTmdbMatch(right) - scoreTmdbMatch(left))[0];
+  const best = eligibleMatches.sort((left, right) => scoreTmdbMatch(right) - scoreTmdbMatch(left))[0];
   const film = await tmdbGet(`/movie/${best.id}?language=en-IN`, apiKey, fetcher);
 
   return {

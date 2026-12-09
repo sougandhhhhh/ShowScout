@@ -1,7 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import app from '../index';
+import { getKeralaDataset, isMovieCatalogRecord } from '../keralaData';
 
 describe('/api/kerala/* production endpoints', () => {
+  it('excludes live events from movie records and their showtimes', async () => {
+    const dataset = await getKeralaDataset();
+    const titles = dataset.movies.map((movie) => movie.title);
+    const eventTitles = [
+      'Chandigarh Comedy Festival 2026',
+      'Fred again.. India Tour 2026',
+      'Gaurav Kapoor Presents: BUNTY',
+    ];
+
+    for (const title of eventTitles) expect(titles).not.toContain(title);
+    expect(isMovieCatalogRecord({ title: 'The Hunger Games: Sunrise on the Reaping', detailUrl: null })).toBe(true);
+    expect(dataset.showtimes.every((show) => dataset.movies.some((movie) => movie.id === show.movieId))).toBe(true);
+  });
+
   it('returns health summary with 14 Kerala districts and both platforms', async () => {
     const res = await app.request('http://localhost/api/kerala/health');
     expect(res.status).toBe(200);

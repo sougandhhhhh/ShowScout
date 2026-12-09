@@ -89,4 +89,23 @@ describe('enrichMoviesWithTmdb', () => {
     const [enriched] = await enrichMoviesWithTmdb([movie({ id: 'dist-mov-aot-alias', title: 'AOT' })], 'test-key', fetcher);
     expect(enriched.posterUrl).toBe('https://image.tmdb.org/t/p/w500/aot.jpg');
   });
+
+  it('uses the curated IMDb identity to find a TMDB poster when the display title differs', async () => {
+    const fetcher = vi.fn(async (input: URL | string) => {
+      const url = String(input);
+      const body = url.includes('/find/')
+        ? { movie_results: [{ id: 700, title: 'Chitukurinji (Tamil)', poster_path: '/chitukurinji.jpg', release_date: '2026-12-01' }] }
+        : { overview: '', genres: [], runtime: null, release_date: '2026-12-01', vote_average: 0, vote_count: 0 };
+      return { ok: true, json: async () => body } as unknown as Response;
+    }) as unknown as typeof fetch;
+
+    const [enriched] = await enrichMoviesWithTmdb(
+      [movie({ id: 'dist-mov-chitukurinji', title: 'Chitukurinji' })],
+      'test-key',
+      fetcher,
+    );
+
+    expect(enriched.posterUrl).toBe('https://image.tmdb.org/t/p/w500/chitukurinji.jpg');
+    expect(String(vi.mocked(fetcher).mock.calls[0][0])).toContain('/find/tt43580360?external_source=imdb_id');
+  });
 });

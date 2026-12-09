@@ -1,4 +1,5 @@
 import keralaSnapshotJson from '../../../packages/providers/src/data/kerala-live-snapshot.json';
+import { isMovieCatalogEntry } from '../../../packages/providers/src/movieClassification';
 
 export type KeralaPlatform = 'bms' | 'district';
 
@@ -84,6 +85,10 @@ export interface KeralaDataset {
   movies: KeralaMovieRecord[];
   theatres: KeralaTheatreRecord[];
   showtimes: KeralaShowtimeRecord[];
+}
+
+export function isMovieCatalogRecord(movie: Pick<KeralaMovieRecord, 'title' | 'detailUrl'>): boolean {
+  return isMovieCatalogEntry(movie);
 }
 
 const DISTRICT_ALIASES: Record<string, string> = {
@@ -365,9 +370,16 @@ export async function getKeralaDataset(): Promise<KeralaDataset> {
   }
   const sqliteData = await tryLoadFromSqlite();
   const raw = keralaSnapshotJson as unknown as Omit<KeralaDataset, 'backendMode'>;
-  const data: KeralaDataset = sqliteData ?? {
+  const loadedData: KeralaDataset = sqliteData ?? {
     ...raw,
     backendMode: 'snapshot-live',
+  };
+  const movies = loadedData.movies.filter(isMovieCatalogRecord);
+  const movieIds = new Set(movies.map((movie) => movie.id));
+  const data: KeralaDataset = {
+    ...loadedData,
+    movies,
+    showtimes: loadedData.showtimes.filter((showtime) => movieIds.has(showtime.movieId)),
   };
   cachedDataset = {
     data,
