@@ -6,6 +6,7 @@ import { Armchair, ArrowRight, ArrowUpRight, Bell, CalendarDays, Check, ChevronD
 import './styles.css';
 import './stitch-redesign.css';
 import './logo.css';
+import './ui-polish.css';
 import './pwa.js';
 import { Logo } from './Logo.jsx';
 import { WelcomeModal } from './WelcomeModal.jsx';

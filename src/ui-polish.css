@@ -1,0 +1,265 @@
+/* ShowScout — Systemic Responsive Foundations, Fluid Scale & Accessibility Polish */
+
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  --z-base: 1;
+  --z-sticky: 40;
+  --z-drawer: 60;
+  --z-modal: 80;
+  --z-toast: 100;
+
+  --text-caption: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+  --text-body: clamp(0.875rem, 0.85rem + 0.15vw, 1rem);
+  --text-h3: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+  --text-h2: clamp(1.375rem, 1.15rem + 1vw, 2rem);
+  --text-h1: clamp(2rem, 1.4rem + 2.8vw, 3.75rem);
+  --gutter: clamp(14px, 4vw, 64px);
+  --content-max: 1320px;
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.app {
+  min-height: 100dvh;
+  overflow-x: clip;
+}
+
+/* Fluid typography & readability */
+h1, h2, h3, h4 {
+  text-wrap: balance;
+}
+
+p {
+  font-size: var(--text-body);
+  text-wrap: pretty;
+}
+
+li {
+  font-size: max(var(--text-body), 0.875rem);
+}
+
+small,
+.eyebrow,
+.freshness,
+.availability,
+.verified,
+.format-tags span,
+.theatre-dir-tags span,
+.region-status,
+.transparency-bar,
+.sort-control,
+.price-block small,
+.price-block span,
+.drawer-price small,
+.drawer-price span,
+.spec-grid small,
+.outbound,
+footer,
+footer button {
+  font-size: max(0.75rem, 12px);
+}
+
+/* Prevent iOS Safari zoom on inputs */
+input,
+select,
+textarea {
+  font-size: max(1rem, 16px) !important;
+}
+
+/* Minimum 44x44px touch targets for interactive controls */
+button,
+[role="button"],
+.icon-button,
+.text-control,
+.back-button,
+.header-search-btn,
+.header-city-btn,
+.filter-bar button,
+.filter-bar select,
+.view-switcher button,
+.open-show,
+.drawer-close,
+.mobile-bottom-nav a,
+.show-chip,
+.portal-tabs button,
+.category-grid button,
+.date-strip button,
+.heart,
+.theme-more,
+.clear-inline-btn,
+.modal-close-btn,
+.city-menu button,
+.theme-popover button,
+.map-results button,
+.search-recent-chip,
+.theatre-dir-actions button,
+.theatre-dir-actions a,
+footer a,
+footer button {
+  min-height: 44px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.icon-button,
+.header-search-btn,
+.open-show,
+.drawer-close,
+.heart,
+.clear-inline-btn,
+.modal-close-btn {
+  min-width: 44px;
+}
+
+/* Flex/grid shrink safety */
+.hero-copy,
+.theatre-info,
+.shows,
+.show-header,
+.search-form,
+.theatre-dir-search,
+.compare-head,
+.section-head {
+  min-width: 0;
+}
+
+/* Centered max width on ultrawide screens (2560px - 3840px) */
+.hero,
+.section,
+.compare-section,
+.simple-page,
+.region-status,
+footer {
+  max-width: min(var(--content-max), 100%);
+  margin-inline: auto;
+  padding-inline: max(var(--gutter), env(safe-area-inset-left, 0px)) max(var(--gutter), env(safe-area-inset-right, 0px));
+}
+
+/* Sticky / fixed header & safe areas */
+.topbar {
+  z-index: var(--z-sticky);
+  min-height: calc(64px + env(safe-area-inset-top, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-inline: max(14px, env(safe-area-inset-left, 0px), calc((100vw - var(--content-max)) / 2 + 16px));
+}
+
+.mobile-bottom-nav {
+  z-index: var(--z-sticky);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.drawer-backdrop {
+  z-index: var(--z-drawer);
+}
+
+.drawer {
+  height: 100dvh;
+  padding-bottom: max(24px, env(safe-area-inset-bottom, 0px));
+}
+
+.toast {
+  z-index: var(--z-toast);
+  max-width: calc(100vw - 24px);
+}
+
+/* Hover gating for touch devices */
+@media (hover: none) {
+  .movie-card:hover,
+  .theatre-card:hover,
+  .directory-card:hover {
+    transform: none;
+  }
+}
+
+/* Movie rail smooth touch snap */
+@media (max-width: 900px) {
+  .movie-rail {
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    grid-template-columns: unset;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(156px, 46vw);
+  }
+  .movie-card {
+    scroll-snap-align: start;
+  }
+}
+
+/* Toast clearance & mobile sheet behavior */
+@media (max-width: 760px) {
+  .toast {
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+  }
+  .drawer {
+    width: 100%;
+    border-left: 0;
+  }
+}
+
+/* Ultra-narrow screens (280px - 360px folded devices) */
+@media (max-width: 360px) {
+  .topbar {
+    gap: 8px;
+    padding-inline: 10px;
+  }
+  .header-actions {
+    gap: 4px;
+  }
+  .header-city-btn {
+    padding-inline: 8px;
+    max-width: 126px;
+  }
+  .header-city-btn span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .hero h1,
+  .simple-page h1 {
+    font-size: clamp(2rem, 11vw, 2.75rem);
+  }
+  .theatre-show-row {
+    grid-template-columns: 1fr;
+  }
+  .price-block {
+    border-right: 0;
+    border-bottom: 1px solid var(--divider);
+    padding-bottom: 8px;
+  }
+  .category-grid,
+  .spec-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Print stylesheet */
+@media print {
+  .topbar,
+  .mobile-bottom-nav,
+  .drawer-backdrop,
+  .toast,
+  .filter-bar,
+  .view-switcher,
+  .search-form,
+  .header-actions {
+    display: none !important;
+  }
+  body,
+  .app {
+    background: #fff !important;
+    color: #000 !important;
+  }
+}
