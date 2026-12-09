@@ -1382,8 +1382,11 @@ function CrossPlatformComparePanel({ crossPlatform }) {
           <span className="editorial-kicker">Cross-platform comparison</span>
           <h3>District by Zomato vs. BookMyShow (via BMS Monitor)</h3>
           <p>
-            District updated {providers.district?.lastUpdatedAt ? minutesAgo(providers.district.lastUpdatedAt) : 'N/A'} ·{' '}
-            BookMyShow updated {providers.bookmyshow?.lastUpdatedAt ? minutesAgo(providers.bookmyshow.lastUpdatedAt) : 'N/A'}
+            District updated {providers.district?.lastUpdatedAt ? `${minutesAgo(providers.district.lastUpdatedAt)} (${providers.district.lastUpdatedAt})` : 'N/A'} ·{' '}
+            BookMyShow ({providers.bookmyshow?.sourceType || 'unverified'}) updated{' '}
+            {providers.bookmyshow?.sourceUpdatedAt || providers.bookmyshow?.lastUpdatedAt
+              ? `${minutesAgo(providers.bookmyshow.sourceUpdatedAt || providers.bookmyshow.lastUpdatedAt)} (${providers.bookmyshow.sourceUpdatedAt || providers.bookmyshow.lastUpdatedAt})`
+              : 'N/A'}
           </p>
         </div>
         <div className="cross-platform-kpis">
@@ -2410,9 +2413,13 @@ function AdminDashboardPage({ navigate, city, onOpenLocation, onOpenSearch, them
         adminSecret ? { adminSecret } : {},
       );
       setStatus(res.data);
-      const summary = `Imported ${res.imported.shows} BookMyShow shows across ${res.imported.theatres} theatres (${res.imported.movies} movies).`;
-      setMessage(summary);
-      notify('BookMyShow feed imported');
+      if (res.imported.shows > 0) {
+        const summary = `Imported ${res.imported.shows} BookMyShow shows across ${res.imported.theatres} theatres (${res.imported.movies} movies).`;
+        setMessage(summary);
+        notify('BookMyShow feed imported');
+      } else {
+        setMessage(`No usable BookMyShow shows imported (0 accepted, ${res.imported.rejectedCount} rejected).`);
+      }
     } catch (err) {
       setMessage(err instanceof Error ? err.message : 'Import failed');
     } finally {
@@ -2460,21 +2467,22 @@ function AdminDashboardPage({ navigate, city, onOpenLocation, onOpenSearch, them
                   <span className="editorial-kicker">Connection status</span>
                   <h2 style={{ marginTop: 6 }}>{status.connectionStatus}</h2>
                   <p style={{ margin: '4px 0 0', fontSize: 13 }}>
-                    Method: <code>{status.method}</code> · Enabled: <strong>{status.enabled ? 'Yes' : 'No'}</strong>
+                    Method: <code>{status.method}</code> · Provenance: <code>{status.sourceType || 'none'}</code> · Enabled: <strong>{status.enabled ? 'Yes' : 'No'}</strong>
                   </p>
                 </div>
                 <div className="movie-detail-panel">
                   <span className="editorial-kicker">Last successful sync</span>
                   <h2 style={{ marginTop: 6 }}>{status.lastSuccessAt ? minutesAgo(status.lastSuccessAt) : 'Never'}</h2>
                   <p style={{ margin: '4px 0 0', fontSize: 13 }}>
-                    {status.dataFreshnessMinutes != null ? `Freshness: ${status.dataFreshnessMinutes} min old` : 'Awaiting first sync or import'}
+                    {status.sourceUpdatedAt ? `Source updated: ${status.sourceUpdatedAt} · ` : ''}
+                    {status.dataFreshnessMinutes != null ? `Fetched: ${status.lastSuccessAt} (${status.dataFreshnessMinutes} min ago)` : 'Zero synced records retrieved yet'}
                   </p>
                 </div>
                 <div className="movie-detail-panel">
                   <span className="editorial-kicker">Catalog collected</span>
                   <h2 className="tabular-nums" style={{ marginTop: 6 }}>{status.moviesCount} movies · {status.theatresCount} theatres</h2>
                   <p className="tabular-nums" style={{ margin: '4px 0 0', fontSize: 13 }}>
-                    {status.showtimesCount} active showtimes ({status.expiredCleaned} expired cleaned)
+                    {status.showtimesCount} active showtimes · {status.operationalDistrictsCount ?? 0}/14 operational districts
                   </p>
                 </div>
                 <div className="movie-detail-panel">
@@ -2494,13 +2502,14 @@ function AdminDashboardPage({ navigate, city, onOpenLocation, onOpenSearch, them
                 <div className="district-coverage-table-wrap">
                   <table className="district-coverage-table">
                     <thead>
-                      <tr><th>District</th><th>Native BMS Hub</th><th>Theatres</th><th>Movies</th><th>Showtimes</th></tr>
+                      <tr><th>District</th><th>Hub Config</th><th>Operational Data</th><th>Theatres</th><th>Movies</th><th>Showtimes</th></tr>
                     </thead>
                     <tbody>
                       {(status.districtCoverage ?? []).map((d) => (
                         <tr key={d.slug}>
                           <td><a href={`/cities/${d.slug}`} onClick={localLink(navigate, `/cities/${d.slug}`)}>{d.district}</a></td>
-                          <td>{d.nativeBmsSupport ? 'Kochi built-in' : 'Region override / feed'}</td>
+                          <td>{d.nativeBmsSupport ? 'Kochi built-in' : 'Override / feed'}</td>
+                          <td>{d.showtimesCount > 0 ? 'Operational (has data)' : 'No data collected'}</td>
                           <td className="tabular-nums">{d.theatresCount}</td>
                           <td className="tabular-nums">{d.moviesCount}</td>
                           <td className="tabular-nums">{d.showtimesCount}</td>

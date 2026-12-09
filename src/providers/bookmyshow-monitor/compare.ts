@@ -62,7 +62,9 @@ export function buildCrossPlatformComparison(params: {
   districtMovies: DistrictComparisonInputMovie[];
   bmsShows: NormalizedBmsShow[];
   bmsStatus: BmsConnectionStatus;
+  bmsSourceType?: 'monitor_api' | 'authorized_feed' | 'manual_import' | null;
   bmsLastUpdatedAt: string | null;
+  bmsSourceUpdatedAt?: string | null;
   districtLastUpdatedAt: string | null;
   movieTitleFilter?: string;
   districtSlugFilter?: string;
@@ -283,7 +285,9 @@ export function buildCrossPlatformComparison(params: {
         active: params.bmsShows.length > 0,
         status: params.bmsStatus,
         source: 'BookMyShow (via BMS Monitor)',
+        sourceType: params.bmsSourceType ?? null,
         lastUpdatedAt: params.bmsLastUpdatedAt,
+        sourceUpdatedAt: params.bmsSourceUpdatedAt ?? params.bmsLastUpdatedAt,
       },
     },
     summary: {

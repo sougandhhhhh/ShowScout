@@ -17775,7 +17775,9 @@ function buildCrossPlatformComparison(params) {
         active: params.bmsShows.length > 0,
         status: params.bmsStatus,
         source: "BookMyShow (via BMS Monitor)",
-        lastUpdatedAt: params.bmsLastUpdatedAt
+        sourceType: params.bmsSourceType ?? null,
+        lastUpdatedAt: params.bmsLastUpdatedAt,
+        sourceUpdatedAt: params.bmsSourceUpdatedAt ?? params.bmsLastUpdatedAt
       }
     },
     summary: {
@@ -18160,11 +18162,18 @@ var BookMyShowMonitorService = class {
     this.lastAttemptAt = new Date(nowMs).toISOString();
     try {
       let rawPayload;
+      let watchesBlocked = false;
       if (this.config.method === "feed") {
         rawPayload = await this.client.fetchAuthorizedFeed();
       } else {
         const dataset = await this.client.fetchDataset();
-        rawPayload = dataset.length ? dataset : await this.client.fetchWatches();
+        if (dataset.length) {
+          rawPayload = dataset;
+        } else {
+          const watches = await this.client.fetchWatches();
+          watchesBlocked = watches.some((w) => w.status === "blocked" || w.last_result?.status === "blocked");
+          rawPayload = watches;
+        }
       }
       const normalized = normalizeBmsPayload(rawPayload, {
         sourceType: this.config.method === "feed" ? "authorized_feed" : "monitor_api",
@@ -18172,6 +18181,20 @@ var BookMyShowMonitorService = class {
         pruneExpired: true
       });
       this.expiredCleaned += normalized.expiredRemoved;
+      if (normalized.shows.length === 0) {
+        this.failedRequests += 1;
+        this.consecutiveFailures += 1;
+        if (watchesBlocked) {
+          this.connectionStatus = "blocked";
+          const errMsg2 = "BookMyShow-Monitor watches report upstream Cloudflare blocking (0 shows retrieved).";
+          this.pushError("blocked", errMsg2);
+          return { ok: false, status: "blocked", fetched: 0, expiredRemoved: normalized.expiredRemoved, error: errMsg2 };
+        }
+        this.connectionStatus = "configured";
+        const errMsg = normalized.rejectedCount > 0 ? `Retrieved 0 usable showtimes (${normalized.rejectedCount} entries rejected or incomplete).` : "BookMyShow-Monitor returned 0 showtime records (empty dataset / no active watches).";
+        this.pushError("empty_dataset", errMsg);
+        return { ok: false, status: "configured", duplicate: false, fetched: 0, expiredRemoved: normalized.expiredRemoved, error: errMsg };
+      }
       this.consecutiveFailures = 0;
       this.connectionStatus = "connected";
       this.lastSuccessAt = normalized.fetchedAt;
@@ -18228,8 +18251,13 @@ var BookMyShowMonitorService = class {
       pruneExpired: true
     });
     this.expiredCleaned += normalized.expiredRemoved;
-    this.snapshot = normalized;
     this.lastAttemptAt = normalized.fetchedAt;
+    if (normalized.shows.length === 0) {
+      const msg = normalized.rejectedCount > 0 ? `Manual import rejected all ${normalized.rejectedCount} entries (0 usable showtimes).` : "Manual import contained 0 usable showtime records.";
+      this.pushError("manual_import_empty", msg);
+      return normalized;
+    }
+    this.snapshot = normalized;
     this.lastSuccessAt = normalized.fetchedAt;
     if (this.connectionStatus === "disabled" || this.connectionStatus === "error" || this.connectionStatus === "blocked") {
       this.connectionStatus = "manual_only";
@@ -18244,7 +18272,9 @@ var BookMyShowMonitorService = class {
       districtMovies: params.districtMovies,
       bmsShows: activeShows,
       bmsStatus: this.connectionStatus,
+      bmsSourceType: this.snapshot?.sourceType ?? null,
       bmsLastUpdatedAt: this.lastSuccessAt,
+      bmsSourceUpdatedAt: this.snapshot?.sourceUpdatedAt ?? this.lastSuccessAt,
       districtLastUpdatedAt: params.districtLastUpdatedAt,
       movieTitleFilter: params.movieTitleFilter,
       districtSlugFilter: params.districtSlugFilter
@@ -18267,27 +18297,31 @@ var BookMyShowMonitorService = class {
   getStatus(nowMs = Date.now()) {
     const shows = this.getActiveShows(nowMs);
     const freshnessMin = this.lastSuccessAt ? Math.max(0, Math.round((nowMs - Date.parse(this.lastSuccessAt)) / 6e4)) : null;
+    const coverage = this.getDistrictCoverage();
     return {
       enabled: this.config.enabled,
       method: this.config.method,
       connectionStatus: this.connectionStatus,
       sourceAttribution: "BookMyShow (via BookMyShow-Monitor)",
+      sourceType: this.snapshot?.sourceType ?? null,
       apiUrlConfigured: Boolean(this.config.apiUrl),
       apiKeyConfigured: Boolean(this.config.apiKey),
       refreshIntervalSec: this.config.refreshIntervalSec,
       lastAttemptAt: this.lastAttemptAt,
       lastSuccessAt: this.lastSuccessAt,
+      sourceUpdatedAt: this.snapshot?.sourceUpdatedAt ?? null,
       dataFreshnessMinutes: freshnessMin,
       moviesCount: this.snapshot?.movies.length ?? 0,
       theatresCount: this.snapshot?.theatres.length ?? 0,
       showtimesCount: shows.length,
+      operationalDistrictsCount: coverage.filter((d) => d.showtimesCount > 0).length,
       failedRequests: this.failedRequests,
       consecutiveFailures: this.consecutiveFailures,
       duplicateSkips: this.duplicateSkips,
       expiredCleaned: this.expiredCleaned,
       lastError: this.lastError,
       recentErrors: [...this.recentErrors],
-      districtCoverage: this.getDistrictCoverage(),
+      districtCoverage: coverage,
       nativeKeralaCities: KERALA_DISTRICT_DEFS.filter((d) => d.nativeBmsSupport).map((d) => d.district),
       syncInProgress: this.syncInProgress
     };

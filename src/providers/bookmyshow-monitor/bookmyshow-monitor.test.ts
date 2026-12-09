@@ -243,6 +243,28 @@ describe('API connectivity, exponential backoff, Cloudflare block handling & com
     expect(result.status).toBe('blocked');
     expect(calls).toBe(1); // zero retries on Cloudflare block
     expect(service.getStatus().failedRequests).toBe(1);
+    expect(service.getStatus().lastSuccessAt).toBeNull();
+  });
+
+  it('never claims successful sync or sets lastSuccessAt when 0 shows are returned', async () => {
+    const emptyFetch: FetchLike = vi.fn(async () => new Response('[]', { status: 200 }));
+    const service = new BookMyShowMonitorService({ config: makeConfig(), fetchFn: emptyFetch });
+    const emptyRes = await service.syncNow();
+    expect(emptyRes.ok).toBe(false);
+    expect(emptyRes.fetched).toBe(0);
+    expect(service.getStatus().connectionStatus).not.toBe('connected');
+    expect(service.getStatus().lastSuccessAt).toBeNull();
+    expect(service.getStatus().operationalDistrictsCount).toBe(0);
+
+    const blockedWatchFetch: FetchLike = vi.fn(async (url) => {
+      if (String(url).includes('/api/v1/dataset')) return new Response('[]', { status: 200 });
+      return new Response(JSON.stringify([{ id: 1, title: 'Test', event_code: 'ET00439706', city: 'kochi', status: 'blocked', last_result: { status: 'blocked', detail: 'Cloudflare 403', shows: [] } }]), { status: 200 });
+    });
+    const blockedService = new BookMyShowMonitorService({ config: makeConfig(), fetchFn: blockedWatchFetch });
+    const blockedRes = await blockedService.syncNow();
+    expect(blockedRes.ok).toBe(false);
+    expect(blockedRes.status).toBe('blocked');
+    expect(blockedService.getStatus().lastSuccessAt).toBeNull();
   });
 
   it('compares District vs BookMyShow showtimes, common theatres, and price differences', () => {

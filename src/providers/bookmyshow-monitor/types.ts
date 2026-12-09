@@ -222,15 +222,18 @@ export type BmsProviderStatus = {
   method: BmsMethod;
   connectionStatus: BmsConnectionStatus;
   sourceAttribution: string;
+  sourceType: 'monitor_api' | 'authorized_feed' | 'manual_import' | null;
   apiUrlConfigured: boolean;
   apiKeyConfigured: boolean;
   refreshIntervalSec: number;
   lastAttemptAt: string | null;
   lastSuccessAt: string | null;
+  sourceUpdatedAt: string | null;
   dataFreshnessMinutes: number | null;
   moviesCount: number;
   theatresCount: number;
   showtimesCount: number;
+  operationalDistrictsCount: number;
   failedRequests: number;
   consecutiveFailures: number;
   duplicateSkips: number;
@@ -287,7 +290,14 @@ export type BmsCompareReport = {
   generatedAt: string;
   providers: {
     district: { active: boolean; source: string; lastUpdatedAt: string | null };
-    bookmyshow: { active: boolean; status: BmsConnectionStatus; source: string; lastUpdatedAt: string | null };
+    bookmyshow: {
+      active: boolean;
+      status: BmsConnectionStatus;
+      source: string;
+      sourceType?: 'monitor_api' | 'authorized_feed' | 'manual_import' | null;
+      lastUpdatedAt: string | null;
+      sourceUpdatedAt?: string | null;
+    };
   };
   summary: {
     commonTheatresCount: number;
