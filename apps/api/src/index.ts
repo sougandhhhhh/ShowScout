@@ -76,8 +76,10 @@ async function catalogMovies() {
   // film metadata are filled in from TMDB.
   const liveMovies = snapshotMovies();
   if (liveMovies.length) {
-    const orcaLive = await enrichMoviesWithOrca(liveMovies);
-    const enrichedAll = await enrichMoviesWithTmdb(orcaLive, tmdbApiKey);
+    const withBudget = <T,>(promise: Promise<T>, fallbackValue: T, ms = 1500): Promise<T> =>
+      Promise.race([promise, new Promise<T>((resolve) => setTimeout(() => resolve(fallbackValue), ms))]);
+    const orcaLive = await withBudget(enrichMoviesWithOrca(liveMovies).catch(() => liveMovies), liveMovies);
+    const enrichedAll = await withBudget(enrichMoviesWithTmdb(orcaLive, tmdbApiKey).catch(() => orcaLive), orcaLive);
     const enrichedLive = enrichedAll.map((m) => {
       const screening = snapshotTheatresForMovie(m.slug || m.id);
       const minShow = screening.dates?.[0] ?? null;
@@ -273,7 +275,13 @@ app.get('/movies/:slug', async (c) => {
   });
 });
 app.get('/theatres', async (c) => {
-  const region = regionFor(c.req.query('region') ?? c.req.query('district'));
+  const requestedRegion = c.req.query('region') ?? c.req.query('district');
+  if (requestedRegion !== undefined && requestedRegion.trim() !== '') {
+    const norm = requestedRegion.trim().toLowerCase().replaceAll(' ', '-');
+    const valid = norm === 'kochi' || keralaRegions.some((r) => r.slug === norm || r.district.toLowerCase() === requestedRegion.trim().toLowerCase());
+    if (!valid) return jsonError(c, 'VALIDATION_ERROR', `Unknown Kerala district: ${requestedRegion}`, 400);
+  }
+  const region = regionFor(requestedRegion);
   if (hasDistrictSnapshot()) {
     const districtPage = snapshotDistrictPage(region.slug);
     const liveTheatres = districtPage?.theatres ?? [];

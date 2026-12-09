@@ -107,7 +107,7 @@ export function hasVerifiedTheatreLocation(theatre: Pick<Theatre, 'lat' | 'lng' 
     Number.isFinite(theatre.lat) && theatre.lat >= -90 && theatre.lat <= 90 &&
     Number.isFinite(theatre.lng) && theatre.lng >= -180 && theatre.lng <= 180;
 }
-export const CompareQuerySchema = z.object({ movie: z.string().default('rekhachithram'), region: z.string().default('kochi'), date: z.string().optional(), sort: z.enum(['best_value', 'lowest_price', 'nearest', 'earliest', 'most_available']).default('best_value'), language: z.string().optional(), format: z.string().optional(), sound: z.string().optional(), maxPrice: z.coerce.number().optional(), lat: z.coerce.number().optional(), lng: z.coerce.number().optional() });
+export const CompareQuerySchema = z.object({ movie: z.string().default('rekhachithram'), region: z.string().default('kochi'), date: z.string().optional(), sort: z.enum(['best_value', 'lowest_price', 'nearest', 'earliest', 'most_available']).default('best_value'), language: z.string().optional(), format: z.string().optional(), sound: z.string().optional(), maxPrice: z.coerce.number().nonnegative().optional(), lat: z.coerce.number().optional(), lng: z.coerce.number().optional() });
 export type CompareQuery = z.infer<typeof CompareQuerySchema>;
 
 export const OperatorShowInputSchema = z.object({ movieId: z.string(), startsAt: z.string().datetime(), format: z.string().min(1), language: z.string().min(1), priceFromPaise: z.number().int().nonnegative(), availableSeats: z.number().int().nonnegative().nullable().default(null) });
