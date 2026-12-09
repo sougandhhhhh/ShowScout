@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { findKeralaMovieRecord, mapKeralaShowtimesToTheatres } from './movieShowtimes.js';
+import {
+  findKeralaMovieRecord,
+  mergeMovieCatalogs,
+  mergeTheatreCatalogs,
+  mapKeralaMovieRecord,
+  mapKeralaShowtimesToTheatres,
+  mapKeralaTheatreRecord,
+} from './movieShowtimes.js';
 
 describe('movie showtime data', () => {
   it('matches movie titles across punctuation and year differences, preferring the language', () => {
@@ -16,6 +23,64 @@ describe('movie showtime data', () => {
       [{ id: 1, title: 'Violent Night', language: 'English' }],
       { title: 'Violent Night 2', language: 'English' },
     )).toBeNull();
+  });
+
+  it('adapts newly scraped movie and theatre records for the existing directories', () => {
+    const rawMovie = {
+      id: 8,
+      slug: 'new-film',
+      title: 'New Film',
+      language: 'Malayalam',
+      languages: ['Malayalam'],
+      genres: ['Drama'],
+      ratingScore: 7.6,
+      activeShowtimesCount: 3,
+    };
+    const movie = mapKeralaMovieRecord(rawMovie);
+    const theatre = mapKeralaTheatreRecord({
+      id: 5,
+      name: 'New Cinema',
+      districtName: 'Ernakulam',
+      bmsShowtimesCount: 3,
+      districtShowtimesCount: 2,
+      formats: ['2D'],
+      lastSeen: '2026-12-09T12:00:00Z',
+    });
+
+    expect(movie).toMatchObject({ id: '8', title: 'New Film', status: 'now_showing', voteAverage: 7.6 });
+    expect(findKeralaMovieRecord([rawMovie], { slug: 'new-film', id: 'new-film' })).toBe(rawMovie);
+    expect(theatre).toMatchObject({
+      id: '5',
+      district: 'Ernakulam',
+      source: 'combined',
+      formats: ['2D'],
+      lastUpdatedAt: '2026-12-09T12:00:00Z',
+    });
+    expect(mapKeralaTheatreRecord({ id: 6, districtName: 'Kollam' }).source).toBe('scraped');
+  });
+
+  it('merges scraped records with the District catalog without duplicates', () => {
+    const movies = mergeMovieCatalogs(
+      [{ id: 1, title: 'New Film', language: 'Malayalam', status: 'upcoming', source: 'district' }],
+      [
+        { id: 8, slug: 'new-film', title: 'New Film (2026)', language: 'Malayalam', activeShowtimesCount: 2, bmsShowtimesCount: 2 },
+        { id: 9, slug: 'bms-only', title: 'BMS Only', language: 'Tamil', activeShowtimesCount: 1, bmsShowtimesCount: 1 },
+      ],
+    );
+    const theatres = mergeTheatreCatalogs(
+      [{ id: 2, name: 'Central Cinema', district: 'Ernakulam', source: 'district', shows: [{ id: 1 }] }],
+      [
+        { id: 5, slug: 'central-cinema', name: 'Central Cinema', districtName: 'Ernakulam', bmsShowtimesCount: 1 },
+        { id: 6, slug: 'new-cinema', name: 'New Cinema', districtName: 'Ernakulam', bmsShowtimesCount: 1 },
+      ],
+    );
+
+    expect(movies).toHaveLength(2);
+    expect(movies[0]).toMatchObject({ id: 1, status: 'now_showing', source: 'combined', activeShowtimesCount: 2 });
+    expect(movies[1]).toMatchObject({ id: '9', title: 'BMS Only', source: 'kerala-live' });
+    expect(theatres).toHaveLength(2);
+    expect(theatres[0]).toMatchObject({ id: '5', source: 'combined', shows: [{ id: 1 }] });
+    expect(theatres[1]).toMatchObject({ id: '6', name: 'New Cinema', source: 'bms' });
   });
 
   it('uses the live show dates and retains both platform sources per theatre', () => {

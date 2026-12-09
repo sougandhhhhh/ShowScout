@@ -109,10 +109,16 @@ describe('/api/kerala/* production endpoints', () => {
   });
 
   it('serves /movies, /movies/:movieId, /theatres, and /theatres/:theatreId', async () => {
-    const moviesRes = await app.request('http://localhost/api/kerala/movies?limit=5&includeExpired=true');
+    const [healthRes, moviesRes, theatresRes] = await Promise.all([
+      app.request('http://localhost/api/kerala/health'),
+      app.request('http://localhost/api/kerala/movies?limit=200&includeExpired=true'),
+      app.request('http://localhost/api/kerala/theatres?limit=200&includeExpired=true'),
+    ]);
+    const health = await healthRes.json() as any;
     expect(moviesRes.status).toBe(200);
     const moviesBody = await moviesRes.json() as any;
     expect(moviesBody.data.length).toBeGreaterThan(0);
+    expect(moviesBody.pagination.total).toBe(health.counts.totalMovies);
     const firstMovie = moviesBody.data[0];
 
     const movieDetailRes = await app.request(`http://localhost/api/kerala/movies/${firstMovie.id}?includeExpired=true`);
@@ -121,10 +127,10 @@ describe('/api/kerala/* production endpoints', () => {
     expect(movieDetail.data.id).toBe(firstMovie.id);
     expect(movieDetail.data.showtimes.length).toBeGreaterThan(0);
 
-    const theatresRes = await app.request('http://localhost/api/kerala/theatres?limit=5&includeExpired=true');
     expect(theatresRes.status).toBe(200);
     const theatresBody = await theatresRes.json() as any;
     expect(theatresBody.data.length).toBeGreaterThan(0);
+    expect(theatresBody.pagination.total).toBe(health.counts.totalTheatres);
     const firstTheatre = theatresBody.data[0];
 
     const theatreDetailRes = await app.request(`http://localhost/api/kerala/theatres/${firstTheatre.id}?includeExpired=true`);

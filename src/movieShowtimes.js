@@ -11,6 +11,12 @@ function normalizeLocation(value) {
 }
 
 export function findKeralaMovieRecord(records, movie) {
+  const identifier = String(movie?.slug ?? movie?.id ?? '');
+  const byIdentifier = records.find(
+    (record) => record.slug === identifier || String(record.id) === identifier,
+  );
+  if (byIdentifier) return byIdentifier;
+
   const title = normalizeTitle(movie?.title);
   if (!title) return null;
 
@@ -19,6 +25,139 @@ export function findKeralaMovieRecord(records, movie) {
   return matches.find((record) => language && normalizeLocation(record.language) === language)
     ?? matches[0]
     ?? null;
+}
+
+export function mapKeralaMovieRecord(movie) {
+  const languages = movie.languages?.length ? movie.languages : [movie.language].filter(Boolean);
+  return {
+    ...movie,
+    id: String(movie.id),
+    language: languages[0] ?? 'Not provided',
+    languages,
+    status: Number(movie.activeShowtimesCount) > 0 ? 'now_showing' : 'upcoming',
+    voteAverage: movie.ratingScore ?? null,
+    rating: movie.ratingScore == null ? '—' : Number(movie.ratingScore).toFixed(1),
+    genre: movie.genres?.join(' · ') || 'Now showing',
+    source: 'kerala-live',
+    dataQuality: 'live',
+  };
+}
+
+export function mapKeralaTheatreRecord(theatre) {
+  const bmsCount = Number(theatre.bmsShowtimesCount) || 0;
+  const districtCount = Number(theatre.districtShowtimesCount) || 0;
+  const source = bmsCount > 0 && districtCount > 0
+    ? 'combined'
+    : bmsCount > 0
+      ? 'bms'
+      : districtCount > 0
+        ? 'district'
+        : 'scraped';
+  return {
+    ...theatre,
+    id: String(theatre.id),
+    district: theatre.districtName,
+    source,
+    sourceUrl: theatre.detailUrl ?? null,
+    lastUpdatedAt: theatre.lastSeen ?? null,
+    formats: theatre.formats ?? [],
+    soundSystems: [],
+    shows: [],
+  };
+}
+
+function movieCatalogKey(movie) {
+  return `${normalizeTitle(movie.title)}|${normalizeLocation(movie.language ?? movie.languages?.[0])}`;
+}
+
+function sourcePlatforms(source) {
+  const value = String(source ?? '').toLowerCase();
+  const platforms = new Set();
+  if (value.includes('bms') || value.includes('bookmyshow') || value === 'combined') platforms.add('bms');
+  if (value.includes('district') || value === 'combined') platforms.add('district');
+  return platforms;
+}
+
+function combinedSource(sources, fallback) {
+  const platforms = new Set([...sourcePlatforms(sources[0]), ...sourcePlatforms(sources[1])]);
+  if (platforms.size > 1) return 'combined';
+  return [...platforms][0] ?? fallback ?? 'scraped';
+}
+
+function theatreCatalogKey(theatre) {
+  return `${normalizeLocation(theatre.district ?? theatre.districtName)}|${normalizeLocation(theatre.name)}`;
+}
+
+export function mergeMovieCatalogs(legacyMovies, keralaMovies) {
+  const merged = legacyMovies.map((movie) => ({ ...movie }));
+  const indexes = new Map(merged.map((movie, index) => [movieCatalogKey(movie), index]));
+
+  for (const record of keralaMovies) {
+    const movie = mapKeralaMovieRecord(record);
+    const key = movieCatalogKey(movie);
+    const index = indexes.get(key);
+    if (index === undefined) {
+      indexes.set(key, merged.length);
+      merged.push(movie);
+      continue;
+    }
+
+    const existing = merged[index];
+    merged[index] = {
+      ...movie,
+      ...existing,
+      id: existing.id ?? movie.id,
+      slug: existing.slug ?? movie.slug,
+      posterUrl: movie.posterUrl || existing.posterUrl,
+      bannerUrl: movie.bannerUrl || existing.bannerUrl,
+      genres: [...new Set([...(existing.genres ?? []), ...(movie.genres ?? [])])],
+      languages: [...new Set([...(existing.languages ?? []), ...(movie.languages ?? [])])],
+      voteAverage: movie.voteAverage ?? existing.voteAverage,
+      rating: movie.voteAverage == null ? existing.rating ?? movie.rating : movie.rating,
+      activeShowtimesCount: movie.activeShowtimesCount,
+      bmsShowtimesCount: movie.bmsShowtimesCount,
+      districtShowtimesCount: movie.districtShowtimesCount,
+      status: Number(movie.activeShowtimesCount) > 0 ? 'now_showing' : existing.status ?? movie.status,
+      source: existing.source === 'demo' ? movie.source : 'combined',
+    };
+  }
+
+  return merged;
+}
+
+export function mergeTheatreCatalogs(legacyTheatres, keralaTheatres) {
+  const merged = legacyTheatres.map((theatre) => ({ ...theatre }));
+  const indexes = new Map(merged.map((theatre, index) => [theatreCatalogKey(theatre), index]));
+
+  for (const record of keralaTheatres) {
+    const theatre = mapKeralaTheatreRecord(record);
+    const key = theatreCatalogKey(theatre);
+    const index = indexes.get(key);
+    if (index === undefined) {
+      indexes.set(key, merged.length);
+      merged.push(theatre);
+      continue;
+    }
+
+    const existing = merged[index];
+    merged[index] = {
+      ...existing,
+      ...theatre,
+      id: theatre.id ?? existing.id,
+      slug: theatre.slug ?? existing.slug,
+      address: theatre.address ?? existing.address,
+      lat: theatre.lat ?? existing.lat,
+      lng: theatre.lng ?? existing.lng,
+      sourceUrl: theatre.sourceUrl ?? existing.sourceUrl,
+      lastUpdatedAt: theatre.lastUpdatedAt ?? existing.lastUpdatedAt,
+      formats: [...new Set([...(existing.formats ?? []), ...(theatre.formats ?? [])])],
+      soundSystems: [...new Set([...(existing.soundSystems ?? []), ...(theatre.soundSystems ?? [])])],
+      shows: existing.shows ?? theatre.shows,
+      source: combinedSource([existing.source, theatre.source], theatre.source),
+    };
+  }
+
+  return merged;
 }
 
 export function mapKeralaShowtimesToTheatres(showtimes, existingTheatres = []) {
