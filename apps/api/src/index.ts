@@ -26,6 +26,7 @@ import { enrichMoviesWithOrca, fetchOrcaMovieDetails } from '../../../packages/p
 import { enrichMoviesWithTmdb } from '../../../packages/providers/src/tmdbPosters';
 import { sortTheatres, valueScore } from '../../../packages/scoring/src/index';
 import { defaultBmsMonitorService } from '../../../src/providers/bookmyshow-monitor/index';
+import { getPythonScraperHealth, getPythonScraperLogs, runPythonScraperCli } from './routes/bmsScraperBridge';
 
 const app = new Hono<{ Bindings: Env }>().basePath('/api/v1');
 app.route('/ingest', ingestRoute);
@@ -111,7 +112,7 @@ async function catalogMovies() {
 const requestId = () => crypto.randomUUID();
 const base64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes));
 const fromBase64 = (value: string) => Uint8Array.from(atob(value), (character) => character.charCodeAt(0));
-const jsonError = (c: any, code: string, message: string, status: 400 | 401 | 403 | 404 | 409 | 413 | 429 | 500, details?: unknown) => c.json({ error: { code, message, ...(details ? { details } : {}), requestId: requestId() } }, status);
+const jsonError = (c: any, code: string, message: string, status: 400 | 401 | 403 | 404 | 409 | 413 | 429 | 500 | 503, details?: unknown) => c.json({ error: { code, message, ...(details ? { details } : {}), requestId: requestId() } }, status);
 async function passwordHash(password: string) { const salt = crypto.getRandomValues(new Uint8Array(16)); const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']); const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 120_000, hash: 'SHA-256' }, key, 256)); return `pbkdf2$120000$${base64(salt)}$${base64(bits)}`; }
 async function passwordMatches(password: string, stored: string) {
   const [, iterations, saltValue, hashValue] = stored.split('$');
@@ -389,6 +390,26 @@ app.get('/admin/data-quality', (c) => {
 app.get('/admin/bms-monitor/status', (c) => {
   if (!isAdminOrOperatorAuthorized(c)) return jsonError(c, 'UNAUTHORIZED', 'Admin secret or valid operator session required', 401);
   return c.json({ data: defaultBmsMonitorService.getStatus() });
+});
+app.get('/admin/bms-scraper/status', async (c) => {
+  if (!isAdminOrOperatorAuthorized(c)) return jsonError(c, 'UNAUTHORIZED', 'Admin secret or valid operator session required', 401);
+  const scraper = await getPythonScraperHealth();
+  return c.json({ data: scraper, fallback: defaultBmsMonitorService.getStatus() });
+});
+app.post('/admin/bms-scraper/collect', async (c) => {
+  if (!isAdminOrOperatorAuthorized(c)) return jsonError(c, 'UNAUTHORIZED', 'Admin secret or valid operator session required', 401);
+  const body = await c.req.json().catch(() => ({}));
+  const mode = ['full', 'movies', 'showtimes', 'theatres', 'retry-failed'].includes(body?.mode) ? body.mode : 'full';
+  const args = ['collect', '--mode', mode, '--json'];
+  if (body?.district) args.push('--districts', String(body.district).trim());
+  const result = await runPythonScraperCli(args);
+  if (!result) return jsonError(c, 'UNAVAILABLE', 'Local Python BMS scraper runtime is not available on this host', 503);
+  return c.json({ data: result.health ?? (await getPythonScraperHealth()), result }, 202);
+});
+app.get('/admin/bms-scraper/logs', async (c) => {
+  if (!isAdminOrOperatorAuthorized(c)) return jsonError(c, 'UNAUTHORIZED', 'Admin secret or valid operator session required', 401);
+  const logs = await getPythonScraperLogs();
+  return c.json({ data: logs ?? { jobs: [], errors: [] } });
 });
 app.post('/admin/bms-monitor/sync', async (c) => {
   if (!isAdminOrOperatorAuthorized(c)) return jsonError(c, 'UNAUTHORIZED', 'Admin secret or valid operator session required', 401);

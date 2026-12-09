@@ -1,0 +1,22 @@
+BookMyShow 14-District Collection Report (Job #3)
+Started: 2026-12-09T12:09:57.173212Z | Finished: 2026-12-09T12:10:49.162001Z
+Summary: 2/14 attempted (2 VERIFIED, 0 PARTIAL, 0 FAILED) | Showtimes: 822 | Metadata: 12
+
+DISTRICT: ERNAKULAM (kochi)
+Movie discovery: SUCCESS (10 movies)
+Theatres discovered: 34
+Showtimes collected: 571
+Requests: ok=99 failed=0 retries=0 blocked=0
+Metadata enrichment: 10/10 enriched
+Database persistence: SUCCESS
+Completeness: VERIFIED
+
+DISTRICT: THRISSUR (thrissur)
+Movie discovery: SUCCESS (10 movies)
+Theatres discovered: 26
+Showtimes collected: 251
+Requests: ok=94 failed=0 retries=0 blocked=0
+Metadata enrichment: 10/10 enriched
+Database persistence: SUCCESS
+Completeness: VERIFIED
+Last error: Rejected contaminated/mismatched venue 'Ladder Cinemas: Ottapalam - 4k Dolby Atmos/2k 7.1' (LCSO) for Thrissur: venue mentions Palakkad ('ottapalam') while querying Thrissur

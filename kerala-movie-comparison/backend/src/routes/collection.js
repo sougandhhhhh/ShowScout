@@ -1,3 +1,7 @@
+import path from 'node:path';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { fileURLToPath } from 'node:url';
 import { Router } from 'express';
 import { getDb } from '../database/index.js';
 import { runPlatformCollection, runAllCollections } from '../services/collection.js';
@@ -5,6 +9,22 @@ import { getBmsOperationalStatus } from '../services/bmsStatus.js';
 import { asyncHandler } from '../middleware/errors.js';
 import { requireAdmin } from '../middleware/security.js';
 import * as scheduler from '../scheduler/index.js';
+
+const execFileAsync = promisify(execFile);
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const BMS_SCRAPER_DIR = path.resolve(__dirname, '..', '..', '..', 'bms_scraper');
+
+async function invokePythonBmsScraper(args) {
+  const pyExe = process.platform === 'win32'
+    ? path.join(BMS_SCRAPER_DIR, '.venv', 'Scripts', 'python.exe')
+    : path.join(BMS_SCRAPER_DIR, '.venv', 'bin', 'python');
+  const { stdout } = await execFileAsync(pyExe, ['-m', 'bms_scraper.cli', ...args], {
+    cwd: BMS_SCRAPER_DIR,
+    timeout: 180_000,
+    maxBuffer: 10 * 1024 * 1024,
+  });
+  return JSON.parse(stdout);
+}
 
 const router = Router();
 const PLATFORMS = ['bms', 'district'];
@@ -144,11 +164,37 @@ router.get(
   }),
 );
 
+router.get(
+  '/bms/logs',
+  asyncHandler((req, res) => {
+    const status = getBmsOperationalStatus(getDb());
+    res.json({
+      jobs: status.recentJobs || [],
+      errors: status.recentErrors || [],
+    });
+  }),
+);
+
 router.post(
   '/bms/collect',
   requireAdmin,
   asyncHandler(async (req, res) => {
-    const result = await runPlatformCollection('bms', { trigger: 'manual', method: 'live' });
+    const mode = ['full', 'movies', 'showtimes', 'theatres', 'retry-failed'].includes(req.body?.mode)
+      ? req.body.mode
+      : 'full';
+    const district = req.body?.district ? String(req.body.district).trim() : '';
+    const args = ['collect', '--mode', mode, '--json'];
+    if (district) args.push('--districts', district);
+    const result = await invokePythonBmsScraper(args);
+    res.status(202).json({ result, status: getBmsOperationalStatus(getDb()) });
+  }),
+);
+
+router.post(
+  '/bms/jobs/retry-failed',
+  requireAdmin,
+  asyncHandler(async (req, res) => {
+    const result = await invokePythonBmsScraper(['collect', '--mode', 'retry-failed', '--json']);
     res.status(202).json({ result, status: getBmsOperationalStatus(getDb()) });
   }),
 );

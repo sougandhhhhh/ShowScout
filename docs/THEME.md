@@ -4,6 +4,12 @@ ShowScout uses semantic CSS tokens in `src/styles.css`. Light and dark values ar
 
 Modes are `light` and `dark`. The choice is stored under `showscout-theme`, applied before first paint by the inline script in `index.html`, and synchronized across tabs. On first visit, the OS preference chooses the initial theme; after that, the user’s light/dark choice is retained. The header control toggles between the two modes directly. `Shift+D` toggles the theme.
 
+## Theme transition
+
+The toggle uses the View Transition API. `src/theme.js` records the click point, computes the radius to the furthest viewport corner, changes the theme inside `document.startViewTransition()`, and animates `clip-path: circle()` on `::view-transition-new(root)` with the Web Animations API (600ms, `cubic-bezier(0.22, 1, 0.36, 1)`). The default crossfade is turned off in `src/stitch-redesign.css`.
+
+Fallbacks: browsers without `startViewTransition` and users with `prefers-reduced-motion: reduce` get the instant theme change with the 220ms token colour tween. A skipped or aborted transition still applies the new theme. Clicks during an active reveal do not start a second transition.
+
 ## Rules
 
 - Add a semantic token before adding a new colour.

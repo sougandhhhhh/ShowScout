@@ -96,6 +96,33 @@ export const importBmsMonitorFeed = (
     },
     body: JSON.stringify(body),
   });
+export const getBmsScraperStatus = (options: { token?: string; adminSecret?: string } = {}) =>
+  request<{ data: any; fallback?: any }>('/admin/bms-scraper/status', {
+    headers: {
+      ...(options.token ? { authorization: `Bearer ${options.token}` } : {}),
+      ...(options.adminSecret ? { 'x-admin-secret': options.adminSecret } : {}),
+    },
+  });
+export const runBmsScraper = (
+  body: { mode?: 'full' | 'movies' | 'showtimes' | 'theatres' | 'retry-failed'; district?: string } = {},
+  options: { token?: string; adminSecret?: string } = {},
+) =>
+  request<{ data: any; result: any }>('/admin/bms-scraper/collect', {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      ...(options.token ? { authorization: `Bearer ${options.token}` } : {}),
+      ...(options.adminSecret ? { 'x-admin-secret': options.adminSecret } : {}),
+    },
+    body: JSON.stringify(body),
+  });
+export const getBmsScraperLogs = (options: { token?: string; adminSecret?: string } = {}) =>
+  request<{ data: { jobs: any[]; errors: any[] } }>('/admin/bms-scraper/logs', {
+    headers: {
+      ...(options.token ? { authorization: `Bearer ${options.token}` } : {}),
+      ...(options.adminSecret ? { 'x-admin-secret': options.adminSecret } : {}),
+    },
+  });
 export const getDistrictOverview = (slug: string) => request<{ data: any; meta?: { source: string; dataQuality: string; lastUpdatedAt: string } }>(`/districts/${encodeURIComponent(slug)}`);
 export const getTheatres = (region = 'Ernakulam') => request<{ data: Theatre[]; nearestTheatres?: any[]; meta?: { dataQuality: string; source: string; lastUpdatedAt: string; emptyReason?: string }; attribution?: string }>(`/theatres?region=${encodeURIComponent(region)}`);
 export const getSuggestions = (query: string) => request<{ data: Array<{ type: string; title: string; slug: string }> }>(`/search/suggest?q=${encodeURIComponent(query)}`);

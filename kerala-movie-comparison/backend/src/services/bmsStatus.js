@@ -129,6 +129,39 @@ export function getBmsOperationalStatus(database = getDb()) {
     )
     .all(bmsId);
 
+  let scraperJobs = [];
+  let scraperErrors = [];
+  let currentJob = null;
+  let requestAgg = { ok: 0, fail: 0, retries: 0, blocked: 0, parse_errors: 0 };
+  let enrichedMetadataCount = 0;
+  let theatresWithCoordsCount = 0;
+  try {
+    scraperJobs = database.prepare('SELECT * FROM scraper_jobs ORDER BY id DESC LIMIT 10').all();
+    scraperErrors = database.prepare('SELECT * FROM scraper_errors ORDER BY id DESC LIMIT 25').all();
+    currentJob = scraperJobs[0] || null;
+    if (currentJob) {
+      requestAgg = {
+        ok: Number(currentJob.requests_ok || 0),
+        fail: Number(currentJob.requests_failed || 0),
+        retries: Number(currentJob.retries || 0),
+        blocked: Number(currentJob.blocked_count || 0),
+        parse_errors: Number(currentJob.parse_errors || 0),
+      };
+    }
+    enrichedMetadataCount = Number(
+      database.prepare('SELECT COUNT(*) AS c FROM movie_metadata WHERE poster_url IS NOT NULL OR synopsis IS NOT NULL').get().c || 0,
+    );
+    theatresWithCoordsCount = Number(
+      database
+        .prepare(
+          `SELECT COUNT(*) AS c FROM theatres t JOIN bms_theatre_registry r ON r.theatre_id = t.id WHERE t.lat IS NOT NULL AND t.lng IS NOT NULL`,
+        )
+        .get().c || 0,
+    );
+  } catch {
+    // Tables optional prior to scraper run
+  }
+
   let latestReport = null;
   try {
     const rp = config.paths?.reportsDir && path.join(config.paths.reportsDir, 'bms-14-districts-latest.json');
@@ -147,10 +180,18 @@ export function getBmsOperationalStatus(database = getDb()) {
     unavailableDistrictsCount: districts.filter((d) => d.status === 'source_unavailable').length,
     noDataDistrictsCount: districts.filter((d) => d.status === 'no_data').length,
     notTestedDistrictsCount: districts.filter((d) => d.status === 'not_tested').length,
+    incompleteDistricts: districts.filter((d) => d.status !== 'operational').map((d) => d.districtSlug),
     discoveredMoviesCount: Number(moviesRow?.active_count || 0),
+    enrichedMetadataCount,
     discoveredTheatresCount: Number(theatresRow?.active_count || 0),
+    theatresWithCoordsCount,
     collectedShowtimesCount: Number(showTotals?.active_count || 0),
     staleShowtimesCount: Number(showTotals?.stale_count || 0),
+    successfulRequests: requestAgg.ok,
+    failedRequests: requestAgg.fail,
+    retries: requestAgg.retries,
+    blockedRequests: requestAgg.blocked,
+    parseErrors: requestAgg.parse_errors,
     movieDiscoveryStatus:
       latestReport?.discoveryStatus ||
       (Number(moviesRow?.active_count || 0) > 0 ? 'operational' : lastRun ? 'empty' : 'not_tested'),
@@ -162,10 +203,16 @@ export function getBmsOperationalStatus(database = getDb()) {
           : lastRun
             ? 'empty'
             : 'not_tested',
-    lastSuccessfulSyncAt: lastSuccessRun?.finished_at || null,
+    lastSuccessfulSyncAt:
+      (currentJob?.status === 'completed' || currentJob?.status === 'partial') && currentJob?.showtimes_count > 0
+        ? currentJob.finished_at
+        : lastSuccessRun?.finished_at || null,
     lastRun: lastRun || null,
-    failedAttemptsCount: recentErrors.length,
-    recentErrors,
+    currentJob,
+    recentJobs: scraperJobs,
+    failedAttemptsCount: recentErrors.length + scraperErrors.length,
+    lastError: scraperErrors[0]?.message || recentErrors[0]?.message || currentJob?.last_error || null,
+    recentErrors: scraperErrors.length ? scraperErrors : recentErrors,
     districts,
   };
 }

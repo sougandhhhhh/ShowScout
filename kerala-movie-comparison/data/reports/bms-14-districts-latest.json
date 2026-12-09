@@ -1,0 +1,62 @@
+{
+  "provider": "bookmyshow",
+  "jobId": 3,
+  "startedAt": "2026-12-09T12:09:57.173212Z",
+  "finishedAt": "2026-12-09T12:10:49.162001Z",
+  "coverage": {
+    "districtCoverage": "2/14 attempted (2 VERIFIED, 0 PARTIAL, 0 FAILED)",
+    "movieCoverage": 12,
+    "metadataCoverage": 12,
+    "theatreCoverage": 60,
+    "showtimeCoverage": 822
+  },
+  "requests": {
+    "successfulRequests": 99,
+    "failedRequests": 0,
+    "retries": 0,
+    "blockedRequests": 0,
+    "timeouts": 0
+  },
+  "districts": [
+    {
+      "district": "Ernakulam",
+      "districtSlug": "ernakulam",
+      "bmsSlug": "kochi",
+      "status": "operational",
+      "movieDiscoveryStatus": "SUCCESS",
+      "moviesDiscovered": 10,
+      "theatresDiscovered": 34,
+      "showtimesCollected": 571,
+      "requestsOk": 99,
+      "requestsFailed": 0,
+      "retries": 0,
+      "blocked": 0,
+      "metadataStatus": "10/10 enriched",
+      "dbStatus": "SUCCESS",
+      "completeness": "VERIFIED",
+      "lastAttemptAt": "2026-12-09T12:09:57.178092Z",
+      "lastSuccessAt": "2026-12-09T12:09:57.178092Z",
+      "lastError": null
+    },
+    {
+      "district": "Thrissur",
+      "districtSlug": "thrissur",
+      "bmsSlug": "thrissur",
+      "status": "operational",
+      "movieDiscoveryStatus": "SUCCESS",
+      "moviesDiscovered": 10,
+      "theatresDiscovered": 26,
+      "showtimesCollected": 251,
+      "requestsOk": 94,
+      "requestsFailed": 0,
+      "retries": 0,
+      "blocked": 0,
+      "metadataStatus": "10/10 enriched",
+      "dbStatus": "SUCCESS",
+      "completeness": "VERIFIED",
+      "lastAttemptAt": "2026-12-09T12:09:57.179170Z",
+      "lastSuccessAt": "2026-12-09T12:09:57.179170Z",
+      "lastError": "Rejected contaminated/mismatched venue 'Ladder Cinemas: Ottapalam - 4k Dolby Atmos/2k 7.1' (LCSO) for Thrissur: venue mentions Palakkad ('ottapalam') while querying Thrissur"
+    }
+  ]
+}

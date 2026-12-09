@@ -15,7 +15,7 @@ import { SearchOverlay } from './components/SearchOverlay.jsx';
 import { ShowtimeTile } from './components/ShowtimeTile.jsx';
 import { DISTRICT_GROUPS, TIME_OF_DAY_GROUPS, resolveDistrictQuery, timeOfDayBucket } from './regions.js';
 import { toggleTheme, useTheme } from './theme.js';
-import { createAlert, getBmsMonitorStatus, getCompare, getCityMovies, getCityMovieTheatres, getCoverage, getDistrictOverview, getFormats, getMovieDetail, getMovies, getShow, getTheatres, importBmsMonitorFeed, importOperatorCsv, operatorLogin, operatorSignup, submitClaim, syncBmsMonitor } from './api.ts';
+import { createAlert, getBmsMonitorStatus, getBmsScraperLogs, getBmsScraperStatus, getCompare, getCityMovies, getCityMovieTheatres, getCoverage, getDistrictOverview, getFormats, getMovieDetail, getMovies, getShow, getTheatres, importBmsMonitorFeed, importOperatorCsv, operatorLogin, operatorSignup, runBmsScraper, submitClaim, syncBmsMonitor } from './api.ts';
 import { hasVerifiedTheatreLocation, minutesAgo, rupees } from '@showscout/shared';
 import { createDistrictTheatres, getDistrictMapCenter } from '@showscout/providers/demo';
 import { PUBLIC_CITIES, PUBLIC_FORMATS, updateSeoMetadata } from './seo.js';
@@ -2375,6 +2375,10 @@ function PortalPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 'lig
 
 function AdminDashboardPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 'light', mobileMenu, setMobileMenu, notify, toast }) {
   const [status, setStatus] = useState(null);
+  const [scraperHealth, setScraperHealth] = useState(null);
+  const [scraperLogs, setScraperLogs] = useState(null);
+  const [showLogs, setShowLogs] = useState(false);
+  const [selectedDistrict, setSelectedDistrict] = useState('thiruvananthapuram');
   const [adminSecret, setAdminSecret] = useState('');
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
@@ -2385,9 +2389,21 @@ function AdminDashboardPage({ navigate, city, onOpenLocation, onOpenSearch, them
 
   async function refreshStatus(secretOverride = adminSecret) {
     setLoading(true);
+    const authOpts = secretOverride ? { adminSecret: secretOverride } : {};
     try {
-      const res = await getBmsMonitorStatus(secretOverride ? { adminSecret: secretOverride } : {});
-      setStatus(res.data);
+      const [monRes, scrRes] = await Promise.allSettled([
+        getBmsMonitorStatus(authOpts),
+        getBmsScraperStatus(authOpts),
+      ]);
+      if (monRes.status === 'fulfilled') {
+        setStatus(monRes.value.data);
+      }
+      if (scrRes.status === 'fulfilled') {
+        setScraperHealth(scrRes.value.data || null);
+      }
+      if (monRes.status === 'rejected' && scrRes.status === 'rejected') {
+        throw monRes.reason;
+      }
       setMessage('');
     } catch (err) {
       setMessage(err instanceof Error ? err.message : 'Failed to load BookMyShow Monitor status');
@@ -2399,6 +2415,41 @@ function AdminDashboardPage({ navigate, city, onOpenLocation, onOpenSearch, them
   useEffect(() => {
     refreshStatus('');
   }, []);
+
+  async function handleScraperCollect(mode, districtSlug = null) {
+    setSyncing(true);
+    setMessage('');
+    const authOpts = adminSecret ? { adminSecret } : {};
+    try {
+      const payload = districtSlug ? { mode, district: districtSlug } : { mode };
+      const res = await runBmsScraper(payload, authOpts);
+      if (res.data) setScraperHealth(res.data);
+      await refreshStatus();
+      const summaryMsg = districtSlug
+        ? `BookMyShow ${mode} collection finished for ${districtSlug}`
+        : `BookMyShow ${mode} collection completed`;
+      setMessage(summaryMsg);
+      notify(summaryMsg);
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : 'Scraper run failed (falling back to monitor if cloud-hosted)');
+    } finally {
+      setSyncing(false);
+    }
+  }
+
+  async function handleToggleLogs() {
+    if (showLogs) {
+      setShowLogs(false);
+      return;
+    }
+    try {
+      const res = await getBmsScraperLogs(adminSecret ? { adminSecret } : {});
+      setScraperLogs(res.data || { jobs: [], errors: [] });
+      setShowLogs(true);
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : 'Failed to fetch scraper logs');
+    }
+  }
 
   async function handleManualSync() {
     setSyncing(true);
@@ -2457,13 +2508,37 @@ function AdminDashboardPage({ navigate, city, onOpenLocation, onOpenSearch, them
               <span className="editorial-kicker">Provider administration</span>
               <h1>BookMyShow <em>Monitor</em> Admin.</h1>
               <p>Manage authorized BookMyShow-Monitor synchronization, inspect 14-district coverage, track failures, and upload manual authorized exports without bypassing Cloudflare.</p>
-              <div className="movie-detail-actions" style={{ marginTop: 18 }}>
-                <button type="button" className="primary-button" disabled={syncing} onClick={handleManualSync}>
+              <div className="movie-detail-actions" style={{ marginTop: 18, flexWrap: 'wrap', gap: 10 }}>
+                <button type="button" className="primary-button" disabled={syncing} onClick={() => handleScraperCollect('full')}>
                   <Zap size={16} />
-                  <span>{syncing ? 'Synchronizing…' : 'Sync BookMyShow Now'}</span>
+                  <span>{syncing ? 'Collecting…' : 'Start Full Collection (All 14)'}</span>
+                </button>
+                <button type="button" className="secondary-button" disabled={syncing} onClick={() => handleScraperCollect('showtimes')}>
+                  <span>Refresh Showtimes</span>
+                </button>
+                <button type="button" className="secondary-button" disabled={syncing} onClick={() => handleScraperCollect('retry-failed')}>
+                  <span>Retry Failed Jobs</span>
+                </button>
+                <button type="button" className="secondary-button" disabled={syncing} onClick={handleManualSync}>
+                  <span>Sync Monitor API</span>
                 </button>
                 <button type="button" className="secondary-button" disabled={loading} onClick={() => refreshStatus()}>
-                  <span>{loading ? 'Refreshing…' : 'Refresh status'}</span>
+                  <span>{loading ? 'Refreshing…' : 'Refresh Status'}</span>
+                </button>
+                <button type="button" className="secondary-button" onClick={handleToggleLogs}>
+                  <span>{showLogs ? 'Hide Logs' : 'View Logs'}</span>
+                </button>
+              </div>
+              <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginTop: 12, flexWrap: 'wrap' }}>
+                <select aria-label="Select district to refresh" value={selectedDistrict} onChange={(e) => setSelectedDistrict(e.target.value)}>
+                  {(scraperHealth?.districts || PUBLIC_CITIES).map((d) => {
+                    const slug = d.districtSlug || d.slug;
+                    const label = d.district;
+                    return <option key={slug} value={slug}>{label}</option>;
+                  })}
+                </select>
+                <button type="button" className="secondary-button" disabled={syncing} onClick={() => handleScraperCollect('full', selectedDistrict)}>
+                  <span>Refresh Selected District</span>
                 </button>
               </div>
             </div>
@@ -2478,6 +2553,87 @@ function AdminDashboardPage({ navigate, city, onOpenLocation, onOpenSearch, them
                 <span>{message}</span>
               </div>
             </div>
+          )}
+
+          {scraperHealth && (
+            <>
+              <div className="admin-kpi-grid" style={{ marginBottom: 20 }}>
+                <div className="movie-detail-panel">
+                  <span className="editorial-kicker">14-District Scraper Status</span>
+                  <h2 style={{ marginTop: 6 }}>{scraperHealth.currentJob?.status || 'idle'} · {scraperHealth.operationalDistrictsCount ?? 0}/14 operational</h2>
+                  <p style={{ margin: '4px 0 0', fontSize: 13 }}>
+                    Last successful collection: {scraperHealth.lastSuccessfulSyncAt ? minutesAgo(scraperHealth.lastSuccessfulSyncAt) : 'Never'}
+                  </p>
+                </div>
+                <div className="movie-detail-panel">
+                  <span className="editorial-kicker">SQLite Catalog Totals</span>
+                  <h2 className="tabular-nums" style={{ marginTop: 6 }}>{scraperHealth.discoveredMoviesCount ?? 0} movies · {scraperHealth.discoveredTheatresCount ?? 0} theatres</h2>
+                  <p className="tabular-nums" style={{ margin: '4px 0 0', fontSize: 13 }}>
+                    {scraperHealth.collectedShowtimesCount ?? 0} active showtimes · {scraperHealth.enrichedMetadataCount ?? 0} metadata · {scraperHealth.theatresWithCoordsCount ?? 0} GPS coords
+                  </p>
+                </div>
+                <div className="movie-detail-panel">
+                  <span className="editorial-kicker">Request Telemetry</span>
+                  <h2 className="tabular-nums" style={{ marginTop: 6 }}>{scraperHealth.successfulRequests ?? 0} ok · {scraperHealth.failedRequests ?? 0} failed</h2>
+                  <p className="tabular-nums" style={{ margin: '4px 0 0', fontSize: 13 }}>
+                    Retries: {scraperHealth.retries ?? 0} · Blocked: {scraperHealth.blockedRequests ?? 0} · Parse errors: {scraperHealth.parseErrors ?? 0}
+                  </p>
+                </div>
+                <div className="movie-detail-panel">
+                  <span className="editorial-kicker">Incomplete &amp; Errors</span>
+                  <h2 className="tabular-nums" style={{ marginTop: 6 }}>{scraperHealth.incompleteDistricts?.length ?? 0} incomplete districts</h2>
+                  <p style={{ margin: '4px 0 0', fontSize: 13 }}>
+                    {scraperHealth.lastError ? `Last error: ${scraperHealth.lastError}` : 'No active scraper error recorded'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="movie-detail-panel" style={{ marginBottom: 20 }}>
+                <h2>Automated 14-District Scraper Coverage (SQLite Live)</h2>
+                <p>
+                  Configured: <strong>{scraperHealth.totalConfiguredDistricts ?? 14}</strong> · Operational: <strong>{scraperHealth.operationalDistrictsCount ?? 0}</strong> · Partial: <strong>{scraperHealth.partialDistrictsCount ?? 0}</strong> · Unavailable: <strong>{scraperHealth.unavailableDistrictsCount ?? 0}</strong> · Incomplete: <strong>{scraperHealth.incompleteDistricts?.join(', ') || 'None'}</strong>
+                </p>
+                <div className="district-coverage-table-wrap">
+                  <table className="district-coverage-table">
+                    <thead>
+                      <tr><th>District</th><th>BMS Slug</th><th>Status</th><th>Movies</th><th>Theatres</th><th>Showtimes</th><th>Last Error / Sync</th></tr>
+                    </thead>
+                    <tbody>
+                      {(scraperHealth.districts ?? []).map((d) => (
+                        <tr key={d.districtSlug}>
+                          <td><a href={`/cities/${d.districtSlug}`} onClick={localLink(navigate, `/cities/${d.districtSlug}`)}>{d.district}</a></td>
+                          <td><code>{d.bmsSlug}</code></td>
+                          <td><code>{d.status}</code></td>
+                          <td className="tabular-nums">{d.moviesDiscovered}</td>
+                          <td className="tabular-nums">{d.theatresDiscovered}</td>
+                          <td className="tabular-nums">{d.showtimesCollected}</td>
+                          <td style={{ fontSize: 12 }}>{d.lastError || (d.lastSuccessAt ? minutesAgo(d.lastSuccessAt) : 'Not run')}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {showLogs && scraperLogs && (
+                <div className="movie-detail-panel" style={{ marginBottom: 20 }}>
+                  <h2>Scraper Jobs &amp; Error Logs (Sanitized)</h2>
+                  <p style={{ fontSize: 13 }}>Recent jobs: {scraperLogs.jobs?.length ?? 0} · Recent errors: {scraperLogs.errors?.length ?? 0}</p>
+                  <ul style={{ margin: '8px 0 0', paddingLeft: 18 }}>
+                    {(scraperLogs.jobs ?? []).slice(0, 6).map((j) => (
+                      <li key={j.id} style={{ fontSize: 12, marginBottom: 4 }}>
+                        <strong>Job #{j.id} [{j.job_type}]</strong> ({j.status}) · districts={j.districts_ok}/{j.districts_total} · movies={j.movies_count} · theatres={j.theatres_count} · showtimes={j.showtimes_count} · {j.started_at}
+                      </li>
+                    ))}
+                    {(scraperLogs.errors ?? []).slice(0, 8).map((e) => (
+                      <li key={e.id} style={{ fontSize: 12, marginBottom: 4, color: 'var(--accent-text)' }}>
+                        <strong>[{e.district_slug || 'global'} · {e.stage} · {e.error_type}]</strong> {e.message} ({e.occurred_at})
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </>
           )}
 
           {status && (

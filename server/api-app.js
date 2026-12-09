@@ -18359,6 +18359,44 @@ var BookMyShowMonitorService = class {
 };
 var defaultBmsMonitorService = new BookMyShowMonitorService();
 
+// apps/api/src/routes/bmsScraperBridge.ts
+async function runPythonScraperCli(args) {
+  if (typeof process === "undefined" || !process.versions?.node) {
+    return null;
+  }
+  try {
+    const [{ execFile }, { promisify }, pathMod, fsMod] = await Promise.all([
+      import("node:child_process"),
+      import("node:util"),
+      import("node:path"),
+      import("node:fs")
+    ]);
+    const execFileAsync = promisify(execFile);
+    const scraperDir = pathMod.resolve(process.cwd(), "kerala-movie-comparison", "bms_scraper");
+    const pyExe = process.platform === "win32" ? pathMod.join(scraperDir, ".venv", "Scripts", "python.exe") : pathMod.join(scraperDir, ".venv", "bin", "python");
+    if (!fsMod.existsSync(pyExe)) return null;
+    const { stdout } = await execFileAsync(pyExe, ["-m", "bms_scraper.cli", ...args], {
+      cwd: scraperDir,
+      timeout: 24e4,
+      maxBuffer: 12 * 1024 * 1024
+    });
+    return JSON.parse(stdout);
+  } catch {
+    return null;
+  }
+}
+async function getPythonScraperHealth() {
+  return runPythonScraperCli(["status", "--json"]);
+}
+async function getPythonScraperLogs() {
+  const health = await getPythonScraperHealth();
+  if (!health) return null;
+  return {
+    jobs: health.recentJobs ?? [],
+    errors: health.recentErrors ?? []
+  };
+}
+
 // apps/api/src/index.ts
 var app = new Hono3().basePath("/api/v1");
 app.route("/ingest", ingest_default);
@@ -18772,6 +18810,26 @@ app.get("/admin/data-quality", (c) => {
 app.get("/admin/bms-monitor/status", (c) => {
   if (!isAdminOrOperatorAuthorized(c)) return jsonError(c, "UNAUTHORIZED", "Admin secret or valid operator session required", 401);
   return c.json({ data: defaultBmsMonitorService.getStatus() });
+});
+app.get("/admin/bms-scraper/status", async (c) => {
+  if (!isAdminOrOperatorAuthorized(c)) return jsonError(c, "UNAUTHORIZED", "Admin secret or valid operator session required", 401);
+  const scraper = await getPythonScraperHealth();
+  return c.json({ data: scraper, fallback: defaultBmsMonitorService.getStatus() });
+});
+app.post("/admin/bms-scraper/collect", async (c) => {
+  if (!isAdminOrOperatorAuthorized(c)) return jsonError(c, "UNAUTHORIZED", "Admin secret or valid operator session required", 401);
+  const body = await c.req.json().catch(() => ({}));
+  const mode = ["full", "movies", "showtimes", "theatres", "retry-failed"].includes(body?.mode) ? body.mode : "full";
+  const args = ["collect", "--mode", mode, "--json"];
+  if (body?.district) args.push("--districts", String(body.district).trim());
+  const result = await runPythonScraperCli(args);
+  if (!result) return jsonError(c, "UNAVAILABLE", "Local Python BMS scraper runtime is not available on this host", 503);
+  return c.json({ data: result.health ?? await getPythonScraperHealth(), result }, 202);
+});
+app.get("/admin/bms-scraper/logs", async (c) => {
+  if (!isAdminOrOperatorAuthorized(c)) return jsonError(c, "UNAUTHORIZED", "Admin secret or valid operator session required", 401);
+  const logs = await getPythonScraperLogs();
+  return c.json({ data: logs ?? { jobs: [], errors: [] } });
 });
 app.post("/admin/bms-monitor/sync", async (c) => {
   if (!isAdminOrOperatorAuthorized(c)) return jsonError(c, "UNAUTHORIZED", "Admin secret or valid operator session required", 401);
