@@ -29,7 +29,8 @@ function readMode() {
 let mode = canUseDom ? readMode() : 'system';
 let resolved = mode === 'system' ? systemTheme() : mode;
 let snapshot = { mode, resolved };
-let transitioning = false;
+let transitionSequence = 0;
+let activeTransition = null;
 
 function applyTheme(nextResolved) {
   if (!canUseDom) return;
@@ -74,8 +75,10 @@ function coverageRadius(x, y) {
   return Math.hypot(Math.max(x, width - x), Math.max(y, height - y)) + 2;
 }
 
-function cleanupTransition() {
-  transitioning = false;
+function cleanupTransition(id) {
+  if (activeTransition?.id !== id) return;
+  activeTransition.animation?.cancel();
+  activeTransition = null;
   document.documentElement.classList.remove('theme-vt');
 }
 
@@ -84,7 +87,7 @@ function runTransition(apply, origin) {
     apply();
     return null;
   }
-  if (transitioning) {
+  if (activeTransition) {
     // A reveal is already on screen. Apply at once so state stays truthful.
     apply();
     return null;
@@ -93,38 +96,51 @@ function runTransition(apply, origin) {
   const { x, y } = originPoint(origin);
   const radius = coverageRadius(x, y);
   const root = document.documentElement;
+  const id = ++transitionSequence;
 
   root.classList.add('theme-vt');
+  activeTransition = { id, animation: null };
   let transition;
   try {
     transition = document.startViewTransition(() => {
       flushSync(apply);
     });
   } catch {
-    cleanupTransition();
+    cleanupTransition(id);
     apply();
     return null;
   }
 
-  transitioning = true;
-  const finish = () => cleanupTransition();
+  let viewTransitionFinished = false;
+  let revealFinished = false;
+  const finish = () => cleanupTransition(id);
+  const finishWhenReady = () => {
+    if (viewTransitionFinished && revealFinished) finish();
+  };
 
   transition.ready.then(() => {
-    root.animate(
+    if (activeTransition?.id !== id) return;
+    activeTransition.animation = root.animate(
       { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
       {
         duration: TRANSITION_DURATION,
         easing: TRANSITION_EASING,
         pseudoElement: '::view-transition-new(root)',
-        fill: 'forwards',
       },
     );
-  }).catch(finish);
+    return activeTransition.animation.finished;
+  }).then(
+    () => { revealFinished = true; finishWhenReady(); },
+    () => { revealFinished = true; finishWhenReady(); },
+  );
 
-  transition.finished.then(finish, finish);
+  transition.finished.then(
+    () => { viewTransitionFinished = true; finishWhenReady(); },
+    () => { viewTransitionFinished = true; finishWhenReady(); },
+  );
 
   // Safety net: never leave the page stuck if a transition stalls.
-  window.setTimeout(() => { if (transitioning) finish(); }, TRANSITION_DURATION + 900);
+  window.setTimeout(finish, TRANSITION_DURATION + 900);
 
   return transition;
 }
