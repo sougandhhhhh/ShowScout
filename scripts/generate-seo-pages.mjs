@@ -141,11 +141,42 @@ async function writePage(route, seo, body, schema = pageSchema(seo, `${SITE_URL}
 }
 
 const [movieResponse, formatResponse] = await Promise.all([fetchData('/movies'), fetchData('/formats')]);
-const movies = (movieResponse?.data || []).filter((movie) => movie?.title && movie?.slug && movie?.source !== 'demo');
-const nowShowingMovies = movies.filter((movie) => movie.status === 'now_showing').slice(0, 12);
+let localKeralaSnapshot = null;
+try {
+  const rawSnap = await readFile(path.join(projectRoot, 'packages/providers/src/data/kerala-live-snapshot.json'), 'utf8');
+  localKeralaSnapshot = JSON.parse(rawSnap);
+} catch {
+  localKeralaSnapshot = null;
+}
+const snapshotFallbackMovies = (localKeralaSnapshot?.movies || []).map((m) => ({
+  id: m.id,
+  title: m.title,
+  slug: m.slug,
+  language: m.language,
+  languages: m.languages,
+  genres: m.genres,
+  synopsis: m.synopsis,
+  status: 'now_showing',
+  source: 'kerala-live-snapshot',
+}));
+const apiMovies = (movieResponse?.data || []).filter((movie) => movie?.title && movie?.slug && movie?.source !== 'demo');
+const movies = apiMovies.length ? apiMovies : snapshotFallbackMovies;
+const nowShowingMovies = movies.filter((movie) => movie.status === 'now_showing' || movie.status === 'advance_booking').slice(0, 12);
 const formats = formatResponse?.data?.length ? formatResponse.data : PUBLIC_FORMATS;
 const theatreResponses = await Promise.all(PUBLIC_CITIES.map((city) => fetchData(`/theatres?region=${encodeURIComponent(city.district)}`)));
-const theatreRecords = [...new Map(theatreResponses.flatMap((response) => response?.data || []).filter((item) => item?.id && item?.slug && item?.name && item.source && item.source !== 'demo' && item.dataQuality !== 'demo').map((item) => [item.id, item])).values()];
+const apiTheatres = [...new Map(theatreResponses.flatMap((response) => response?.data || []).filter((item) => item?.id && item?.slug && item?.name && item.source && item.source !== 'demo' && item.dataQuality !== 'demo').map((item) => [item.id, item])).values()];
+const snapshotFallbackTheatres = (localKeralaSnapshot?.theatres || []).map((t) => ({
+  id: t.id,
+  name: t.name,
+  slug: t.slug,
+  address: t.address,
+  city: t.city || t.districtName,
+  region: t.districtName,
+  district: t.districtName,
+  formats: t.formats || [],
+  source: 'kerala-live-snapshot',
+}));
+const theatreRecords = apiTheatres.length ? apiTheatres : snapshotFallbackTheatres;
 const todayIndia = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 const cityMovieListings = (await Promise.all(PUBLIC_CITIES.map(async (city) => {
   const listing = await fetchData(`/catalog/cities/${encodeURIComponent(city.slug)}/movies`);

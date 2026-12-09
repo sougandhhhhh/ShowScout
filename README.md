@@ -1,6 +1,8 @@
 # ShowScout
 
-ShowScout is a Kerala-first cinema comparison experience: one movie, every nearby theatre, every price.
+ShowScout is a Kerala-first cinema comparison platform covering all 14 districts of Kerala: one movie, every nearby theatre, every price.
+
+Live URL: [showscoutindia.vercel.app](https://showscoutindia.vercel.app)
 
 ## Run locally
 
@@ -9,47 +11,44 @@ npm install
 npm run dev
 ```
 
-Then open the local Vite URL shown in the terminal. A production build can be created with `npm run build` and previewed with `npm run preview`.
+In a second terminal, start the Hono API on port `8787`:
 
-In a second terminal, run `npm run dev:api` to start the Hono API on port 8787. Verify it with `http://localhost:8787/api/v1/health`. Use `npm run seed` to print a deterministic Kochi demo-data summary.
+```bash
+npm run dev:api
+```
 
-## What is working in this first release
+Verify the API at `http://localhost:8787/api/v1/health` and `http://localhost:8787/api/kerala/health`. Use `npm run seed` to print a deterministic Kochi demo-data summary.
 
-- Premium, responsive homepage and comparison experience for Kochi.
-- Movie rail with active movie selection.
-- Search by theatre or area.
-- Date, language, format, availability and verified-data filter controls.
-- Best value, lowest price, nearest and earliest sorting controls.
-- Cards, table-style control and interactive map-style view.
-- Theatre cards with distance, ETA, ratings, formats, seat state, source and freshness.
-- Show detail drawer with seat categories, screen/audio metadata and outbound booking disclosure.
-- Theme toggle, favourite state, toasts, responsive mobile layout and demo-data transparency badge.
+## Implemented capabilities
 
-The current UI intentionally uses clearly labelled demo data. Live provider adapters, operator portal, authenticated API, persistent storage and real outbound booking integrations are the next product phase.
+- **All 14 Kerala districts** with BookMyShow and District by Zomato showtime, theatre, format, sound, and pricing comparison (`/kerala`, `/cities/:slug`, `/movies`, `/theatres`, `/showtimes`).
+- **Advance Booking vs Now Showing**: Unreleased movies with open showtimes are labelled **Advance Booking** (`Releases DD-MM-YY`) instead of Now Showing.
+- **Kerala location intelligence**: GeoNames-backed 6,398-place registry + OpenStreetMap Nominatim lookup, accent/alias matching, district disambiguation (e.g. `Pala -> Pala, Kottayam`), and verified-coordinate nearby theatre discovery across district borders with Haversine distance sorting and radius expansion (`5 -> 15 -> 30 -> 50 km`).
+- **Format & sound taxonomy**: Separate picture (`IMAX`, `Dolby Vision`, `EPIQ`, `4DX`, `4K RGB Laser`, `Laser 3D`, `2K Digital`) and sound (`Dolby Atmos`, `DTS:X`, `Auro 11.1`, `Dolby 7.1`, `Dolby 5.1`) guides and filters.
+- **Data transparency & freshness**: Every listing attributes its source (`BookMyShow`, `District by Zomato`, `OpenStreetMap`, `TMDB`, or `Demo`) and last-updated timestamp (`/data-transparency`).
 
-See [docs/PROGRESS.md](docs/PROGRESS.md) for the complete implemented/deferred checklist and [docs/API.md](docs/API.md) for the public API surface.
+See [docs/PROGRESS.md](docs/PROGRESS.md) for implementation status and [docs/API.md](docs/API.md) for the API reference.
 
 ## Architecture and deployment
 
-The Vite React frontend uses shared Zod contracts from `packages/shared`, demo/provider adapters from `packages/providers`, and scoring from `packages/scoring`. The Hono API is exported for both the Node development server (`apps/api/src/dev.ts`) and Cloudflare Workers (`apps/api/src/worker.ts`).
-
-Live URL: [showscoutindia.vercel.app](https://showscoutindia.vercel.app). The SEO build reads `VITE_SITE_URL` as the canonical site origin, defaulting to the production URL above.
+- **Frontend**: React 19 + Vite SPA (`src/main.jsx`, `src/components/`) using shared Zod contracts (`packages/shared`), provider adapters (`packages/providers`), and value scoring (`packages/scoring`).
+- **API**: Hono (`apps/api/src/index.ts`) bundled to `server/api-app.js` via `npm run build:api:function` and exposed on Vercel via `api/v1/[...route].ts`, `api/v1/catalog/[...route].ts`, and `api/kerala/[...route].ts` (`vercel.json` rewrites `/api/v1/*` and `/api/kerala/*`). A Cloudflare Workers entry also exists at `apps/api/src/worker.ts` (`wrangler.toml`).
+- **Data snapshots**: In Node environments with `kerala-movie-comparison/data/database/kerala-movies.sqlite`, `/api/kerala/*` queries live SQLite directly via `node:sqlite`. On stateless Vercel serverless functions, it serves bundled snapshots (`packages/providers/src/data/kerala-live-snapshot.json` and `district-snapshot.json`, refreshed via `npm run snapshot:kerala`).
+- **SEO build**: `npm run build` runs `vite build` followed by `scripts/generate-seo-pages.mjs` (using live API data with automatic snapshot fallback) to generate crawlable HTML, `robots.txt`, and `sitemap.xml` in `dist/`.
 
 | Variable | Purpose |
 | --- | --- |
-| `VITE_API_BASE_URL` | Browser API base URL |
-| `VITE_SITE_URL` | Public canonical origin used for metadata, robots and sitemap generation |
-| `SHOWSCOUT_DATA_API_URL` | Optional absolute API origin used during build to render current movie catalogue links; only non-demo API records are included |
-| `VITE_GOOGLE_SITE_VERIFICATION` | Optional Google Search Console HTML-tag verification value; set it in Vercel and redeploy after verification setup |
+| `VITE_API_BASE_URL` | Browser API base URL (defaults to `/api/v1`) |
+| `VITE_SITE_URL` | Public canonical origin used for metadata, `robots.txt`, and `sitemap.xml` |
+| `SHOWSCOUT_DATA_API_URL` | Optional API origin used during `npm run build` for SEO generation |
+| `VITE_GOOGLE_SITE_VERIFICATION` | Optional Google Search Console verification meta tag value |
 | `ALLOWED_ORIGINS` | Comma-separated API CORS allowlist |
-| `TMDB_API_KEY` | Optional TMDB bearer credential |
+| `TMDB_API_KEY` | Optional TMDB credential for poster, rating, and trailer enrichment |
+| `LOCATION_SEARCH_RADII_KM` | Optional comma-separated nearby search radius steps in km (default `5,15,30,50`) |
+| `ADMIN_SECRET` | Admin secret for protected operator verification and BMS monitor endpoints |
 
-Run `npm run build` for the frontend and `npm run build:api` for the API. The frontend build generates crawlable route HTML, `robots.txt`, `sitemap.xml` and a custom 404 page. Deploy `dist` to a static host and deploy the API with `wrangler deploy` after configuring the CORS allowlist and D1 bindings.
+## Kerala scraper & comparison suite
 
-## Google Search Console
-
-Add `https://showscoutindia.vercel.app/` as a URL-prefix property in Google Search Console. Copy its HTML-tag verification value into the Vercel environment variable `VITE_GOOGLE_SITE_VERIFICATION` and redeploy. Then submit `https://showscoutindia.vercel.app/sitemap.xml` and request indexing for the main public pages.
-
-## Kerala movie comparison platform
-
-A separate, self-contained application lives in [`kerala-movie-comparison/`](kerala-movie-comparison/README.md). It compares BookMyShow and District by Zomato listings across all 14 Kerala districts, with an Express + SQLite backend, a node-cron scheduler, Crawlee/Playwright/Cheerio connectors, a matching and comparison engine, CSV/XLSX exports and an eight-page React dashboard (fictional demo data by default). It has its own `backend/` and `frontend/` packages and shares no dependencies with the ShowScout app above.
+The live data collectors live in [`kerala-movie-comparison/`](kerala-movie-comparison/README.md):
+- `kerala-movie-comparison/bms_scraper/`: Python 14-district BookMyShow collector and IST scheduler.
+- `kerala-movie-comparison/backend/`: Node + Express + SQLite District by Zomato collector and comparison API.
