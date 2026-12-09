@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { Armchair, ArrowRight, ArrowUpRight, Bell, CalendarDays, Check, ChevronDown, Clock, Film, Heart, Info, LayoutGrid, List, Map, MapPin, Menu, Moon, Play, Search, SlidersHorizontal, Sparkles, Star, Sun, Ticket, X, Zap } from 'lucide-react';
+import { Armchair, ArrowRight, ArrowUpRight, Bell, CalendarDays, Check, ChevronDown, Clock, Film, Heart, Info, LayoutGrid, List, Map as MapIcon, MapPin, Menu, Moon, Play, Search, SlidersHorizontal, Sparkles, Star, Sun, Ticket, X, Zap } from 'lucide-react';
 import './styles.css';
 import './stitch-redesign.css';
 import './logo.css';
@@ -635,7 +635,7 @@ function App() {
     const formatMatch = currentPath.match(/^\/formats\/([^/]+)$/);
     if (formatMatch) return <FormatDetailPage navigate={navigate} theme={resolved} {...headerProps} formatSlug={formatMatch[1]} />;
     if (currentPath === '/movies') return <MoviesPage navigate={navigate} theme={resolved} {...headerProps} liveMovies={displayMovies} moviesLoading={moviesLoading} onSelectMovie={(movie) => { setActiveMovie(movie); recordJourney(movie); navigate('/'); notify(`${movie.title} selected`); }} />;
-    if (currentPath === '/theatres') return <TheatresPage navigate={navigate} theme={resolved} {...headerProps} onCityChange={(next) => { setCity(next); try { localStorage.setItem('showscout-city', next); } catch {} }} onCompareTheatre={(theatre, district) => { setCity(district); setQuery(theatre.name); setSubmittedQuery(theatre.name); navigate('/showtimes'); notify(`Comparing shows at ${theatre.name}`); }} />;
+    if (currentPath === '/theatres') return <TheatresPage navigate={navigate} theme={resolved} {...headerProps} onCityChange={(next) => { setCity(next); try { localStorage.setItem('showscout-city', next); } catch {} }} onCompareTheatre={(theatre, district) => { setCity(district); setQuery(theatre.name); setSubmittedQuery(theatre.name); const tKey = theatre.slug || theatre.id || theatre.name; navigate(`/showtimes?city=${encodeURIComponent(district.toLowerCase())}&theatre=${encodeURIComponent(tKey)}`); notify(`Comparing shows at ${theatre.name}`); }} />;
     if (currentPath === '/alerts') return <AlertsPage navigate={navigate} theme={resolved} {...headerProps} theatres={apiTheatres} notify={notify} toast={toast} />;
     if (currentPath === '/formats') return <FormatsPage navigate={navigate} theme={resolved} {...headerProps} />;
     if (currentPath === '/for-theatres' || currentPath === '/portal') return <PortalPage navigate={navigate} theme={resolved} {...headerProps} notify={notify} toast={toast} />;
@@ -837,29 +837,37 @@ function App() {
             ) : (
               (showAllFeaturedMovies ? displayMovies : displayMovies.slice(0, 8)).map((movie) => {
                 const isSelected = activeMovie?.id === movie.id;
+                const detailHref = `/movies/${encodeURIComponent(movie.slug ?? movie.id)}`;
                 return (
-                  <button
-                    type="button"
-                    className={`movie-card ${isSelected ? 'selected' : ''}`}
-                    key={movie.id}
-                    aria-pressed={isSelected}
-                    onClick={() => {
-                      setActiveMovie(movie);
-                      recordJourney(movie);
-                      notify(`${movie.title} selected`);
-                      document.getElementById('compare-section')?.scrollIntoView({ behavior: 'smooth' });
-                    }}
-                  >
-                    <Poster movie={movie} />
-                    <div className="movie-info">
-                      <span className="movie-title-line">{movie.title}</span>
-                      <span>
-                        <span>{movie.language}{movie.genres?.[0] ? ` · ${movie.genres[0]}` : ''}</span>
-                        {movie.certification && <span className="movie-cert-badge">{movie.certification}</span>}
-                        <span className="rating"><Star size={12} fill="currentColor" /> {movie.rating}</span>
-                      </span>
+                  <article className={`movie-card ${isSelected ? 'selected' : ''}`} key={movie.id}>
+                    <button
+                      type="button"
+                      className="movie-card-select"
+                      aria-pressed={isSelected}
+                      onClick={() => {
+                        setActiveMovie(movie);
+                        recordJourney(movie);
+                        notify(`${movie.title} selected`);
+                        document.getElementById('compare-section')?.scrollIntoView({ behavior: 'smooth' });
+                      }}
+                    >
+                      <Poster movie={movie} />
+                      <div className="movie-info">
+                        <span className="movie-title-line">{movie.title}</span>
+                        <span>
+                          <span>{movie.language}{movie.genres?.[0] ? ` · ${movie.genres[0]}` : ''}</span>
+                          {movie.certification && <span className="movie-cert-badge">{movie.certification}</span>}
+                          <span className="rating"><Star size={12} fill="currentColor" /> {movie.rating}</span>
+                        </span>
+                      </div>
+                    </button>
+                    <div className="movie-card-footer">
+                      <span className="movie-card-state">{isSelected ? 'Comparing below' : 'Compare times'}</span>
+                      <a className="movie-card-details-link" href={detailHref} onClick={localLink(navigate, detailHref)}>
+                        Details <ArrowRight size={13} />
+                      </a>
                     </div>
-                  </button>
+                  </article>
                 );
               })
             )}
@@ -890,7 +898,7 @@ function App() {
             <div className="view-switcher" role="group" aria-label="Comparison view mode">
               <button type="button" aria-pressed={view === 'cards'} className={view === 'cards' ? 'active' : ''} onClick={() => setView('cards')}><LayoutGrid size={15} /> Cards</button>
               <button type="button" aria-pressed={view === 'list'} className={view === 'list' ? 'active' : ''} onClick={() => setView('list')}><List size={15} /> List</button>
-              <button type="button" aria-pressed={view === 'map'} className={view === 'map' ? 'active' : ''} onClick={() => setView('map')}><Map size={15} /> Map</button>
+              <button type="button" aria-pressed={view === 'map'} className={view === 'map' ? 'active' : ''} onClick={() => setView('map')}><MapIcon size={15} /> Map</button>
             </div>
           </div>
 
@@ -1365,6 +1373,7 @@ function ShowtimesPage({
   sort, setSort, dataState, liked, onLike, onSelectShow, onOpenLocation, onOpenSearch, resolved, mobileMenu, setMobileMenu,
 }) {
   const [view, setView] = useState('cards');
+  const [theatreFilter, setTheatreFilter] = useState(() => new URLSearchParams(window.location.search).get('theatre') ?? 'All');
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -1376,6 +1385,8 @@ function ShowtimesPage({
     if (qSound) setSound(qSound);
     const qTod = params.get('tod');
     if (qTod) setTimeOfDay(qTod);
+    const qTheatre = params.get('theatre');
+    if (qTheatre) setTheatreFilter(qTheatre);
     const qDate = params.get('date');
     if (qDate && dateOptions.some((d) => d.iso === qDate)) setDateIso(qDate);
     const qMovie = params.get('movie');
@@ -1389,25 +1400,28 @@ function ShowtimesPage({
     const params = new URLSearchParams();
     params.set('city', city.toLowerCase());
     if (activeMovie?.slug) params.set('movie', activeMovie.slug);
+    if (theatreFilter !== 'All') params.set('theatre', theatreFilter);
     params.set('date', dateIso);
     if (format !== 'Any picture') params.set('format', format);
     if (sound !== 'Any sound') params.set('sound', sound);
     if (timeOfDay !== 'all') params.set('tod', timeOfDay);
     window.history.replaceState({}, '', `/showtimes?${params.toString()}`);
-  }, [city, activeMovie?.slug, dateIso, format, sound, timeOfDay]);
+  }, [city, activeMovie?.slug, theatreFilter, dateIso, format, sound, timeOfDay]);
 
   const visibleTheatres = useMemo(() => {
+    const qT = theatreFilter.trim().toLowerCase();
     return theatres
       .map((theatre) => {
         const showsByTime = timeOfDay === 'all' ? theatre.shows : theatre.shows.filter((s) => timeOfDayBucket(s.startsAt || s.time) === timeOfDay);
         return { ...theatre, shows: showsByTime };
       })
       .filter((theatre) =>
+        (theatreFilter === 'All' || theatre.slug === theatreFilter || theatre.id === theatreFilter || theatre.name.toLowerCase().includes(qT)) &&
         (format === 'Any picture' || theatre.formats.includes(format) || theatre.shows.some((s) => s.format === format)) &&
         (sound === 'Any sound' || (theatre.soundSystems ?? []).includes(sound) || theatre.shows.some((s) => s.soundSystem === sound)) &&
         (timeOfDay === 'all' || theatre.shows.length > 0)
       );
-  }, [theatres, format, sound, timeOfDay]);
+  }, [theatres, theatreFilter, format, sound, timeOfDay]);
 
   const showCount = visibleTheatres.reduce((sum, t) => sum + (t.shows?.length ?? 0), 0);
 
@@ -1446,11 +1460,19 @@ function ShowtimesPage({
               >
                 {movies.map((m) => <option key={m.id} value={m.slug ?? m.id}>{m.title}</option>)}
               </select>
+              <select
+                aria-label="Filter by theatre"
+                value={theatreFilter}
+                onChange={(e) => setTheatreFilter(e.target.value)}
+              >
+                <option value="All">All theatres ({theatres.length})</option>
+                {theatres.map((t) => <option key={t.id} value={t.slug ?? t.id}>{t.name}</option>)}
+              </select>
             </div>
             <div className="view-switcher" role="group" aria-label="View mode">
               <button type="button" className={view === 'cards' ? 'active' : ''} aria-pressed={view === 'cards'} onClick={() => setView('cards')}><LayoutGrid size={14} /> Cards</button>
               <button type="button" className={view === 'list' ? 'active' : ''} aria-pressed={view === 'list'} onClick={() => setView('list')}><List size={14} /> List</button>
-              <button type="button" className={view === 'map' ? 'active' : ''} aria-pressed={view === 'map'} onClick={() => setView('map')}><Map size={14} /> Map</button>
+              <button type="button" className={view === 'map' ? 'active' : ''} aria-pressed={view === 'map'} onClick={() => setView('map')}><MapIcon size={14} /> Map</button>
             </div>
           </div>
 
@@ -1493,8 +1515,8 @@ function ShowtimesPage({
             <div className="empty-state">
               <Search size={22} />
               <h3>No matching showtimes</h3>
-              <p>Reset your format or time-of-day filters to see all available screens in {city}.</p>
-              <button type="button" className="primary-button" onClick={() => { setFormat('Any picture'); setSound('Any sound'); setTimeOfDay('all'); }}>Reset filters</button>
+              <p>Reset your theatre, format or time-of-day filters to see all available screens in {city}.</p>
+              <button type="button" className="primary-button" onClick={() => { setTheatreFilter('All'); setFormat('Any picture'); setSound('Any sound'); setTimeOfDay('all'); }}>Reset filters</button>
             </div>
           )}
 
@@ -2686,7 +2708,7 @@ function MovieDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme =
                     <List size={14} /> List
                   </button>
                   <button type="button" role="tab" aria-selected={viewMode === 'map'} className={viewMode === 'map' ? 'active' : ''} onClick={() => setViewMode('map')}>
-                    <Map size={14} /> Map
+                    <MapIcon size={14} /> Map
                   </button>
                 </div>
               )}
@@ -2988,7 +3010,7 @@ function TheatresPage({ navigate, theme = 'light', city = 'Ernakulam', onCityCha
                 <List size={14} /> List
               </button>
               <button type="button" role="tab" aria-selected={viewMode === 'map'} className={viewMode === 'map' ? 'active' : ''} onClick={() => setViewMode('map')}>
-                <Map size={14} /> Map
+                <MapIcon size={14} /> Map
               </button>
             </div>
           </div>
