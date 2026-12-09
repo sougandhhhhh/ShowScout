@@ -15,7 +15,7 @@ import { SearchOverlay } from './components/SearchOverlay.jsx';
 import { ShowtimeTile } from './components/ShowtimeTile.jsx';
 import { DISTRICT_GROUPS, TIME_OF_DAY_GROUPS, resolveDistrictQuery, timeOfDayBucket } from './regions.js';
 import { toggleTheme, useTheme } from './theme.js';
-import { createAlert, getCompare, getCityMovies, getCityMovieTheatres, getCoverage, getDistrictOverview, getFormats, getMovieDetail, getMovies, getShow, getTheatres, importOperatorCsv, operatorLogin, operatorSignup, submitClaim } from './api.ts';
+import { createAlert, getBmsMonitorStatus, getCompare, getCityMovies, getCityMovieTheatres, getCoverage, getDistrictOverview, getFormats, getMovieDetail, getMovies, getShow, getTheatres, importBmsMonitorFeed, importOperatorCsv, operatorLogin, operatorSignup, submitClaim, syncBmsMonitor } from './api.ts';
 import { hasVerifiedTheatreLocation, minutesAgo, rupees } from '@showscout/shared';
 import { createDistrictTheatres, getDistrictMapCenter } from '@showscout/providers/demo';
 import { PUBLIC_CITIES, PUBLIC_FORMATS, updateSeoMetadata } from './seo.js';
@@ -492,6 +492,7 @@ function App() {
   const [displayMovies, setDisplayMovies] = useState(() => cachedLiveMovies ?? []);
   const [moviesLoading, setMoviesLoading] = useState(() => !cachedLiveMovies?.length);
   const [apiTheatres, setApiTheatres] = useState([]);
+  const [crossPlatform, setCrossPlatform] = useState(null);
 
   useEffect(() => {
     const handler = () => setPath(window.location.pathname);
@@ -561,12 +562,14 @@ function App() {
         const adapted = response.data.theatres.map((theatre, index) => adaptApiTheatre(theatre, index, response.data.region));
         setApiTheatres(adapted);
         setNearestTheatres(response.data.nearestTheatres ?? []);
+        setCrossPlatform(response.data.crossPlatform ?? null);
         setDataState({ status: 'ready', quality: response.meta?.dataQuality ?? 'demo', source: response.meta?.source ?? 'demo', lastUpdatedAt: response.meta?.lastUpdatedAt ?? null });
       })
       .catch(() => {
         if (!active) return;
         setApiTheatres([]);
         setNearestTheatres([]);
+        setCrossPlatform(null);
         setDataState({ status: 'offline', quality: 'demo', source: 'offline', lastUpdatedAt: null });
       });
     return () => { active = false; };
@@ -618,7 +621,7 @@ function App() {
 
   function routePage(currentPath) {
     if (currentPath === '/map') return <MapPage navigate={navigate} theme={resolved} city={city} theatres={filtered} {...headerProps} onSelect={(theatre) => { setSelected({ theatre, show: theatre.shows[0] ?? { time: 'Directory only', price: null, source: theatre.source, availability: 'Plenty' } }); navigate('/'); }} />;
-    if (currentPath === '/showtimes') return <ShowtimesPage navigate={navigate} theme={resolved} city={city} onSelectCity={selectCityDirect} movies={displayMovies} theatres={apiTheatres} activeMovie={activeMovie} setActiveMovie={setActiveMovie} dateOptions={dateOptions} dateIso={dateIso} setDateIso={setDateIso} format={format} setFormat={setFormat} sound={sound} setSound={setSound} timeOfDay={timeOfDay} setTimeOfDay={setTimeOfDay} sort={sort} setSort={setSort} dataState={dataState} liked={liked} onLike={toggleLike} onSelectShow={(theatre, show) => { recordJourney(activeMovie, theatre.name); setSelected({ theatre, show }); }} {...headerProps} />;
+    if (currentPath === '/showtimes') return <ShowtimesPage navigate={navigate} theme={resolved} city={city} onSelectCity={selectCityDirect} movies={displayMovies} theatres={apiTheatres} crossPlatform={crossPlatform} activeMovie={activeMovie} setActiveMovie={setActiveMovie} dateOptions={dateOptions} dateIso={dateIso} setDateIso={setDateIso} format={format} setFormat={setFormat} sound={sound} setSound={setSound} timeOfDay={timeOfDay} setTimeOfDay={setTimeOfDay} sort={sort} setSort={setSort} dataState={dataState} liked={liked} onLike={toggleLike} onSelectShow={(theatre, show) => { recordJourney(activeMovie, theatre.name); setSelected({ theatre, show }); }} {...headerProps} />;
     if (currentPath === '/search') return <SearchResultsPage navigate={navigate} theme={resolved} movies={displayMovies} theatres={apiTheatres} onSelectCity={selectCityDirect} {...headerProps} />;
     const cityMatch = currentPath.match(/^\/cities\/([^/]+)$/);
     if (cityMatch) return <CityMoviesPage navigate={navigate} theme={resolved} {...headerProps} citySlug={cityMatch[1]} />;
@@ -637,6 +640,7 @@ function App() {
     if (currentPath === '/alerts') return <AlertsPage navigate={navigate} theme={resolved} {...headerProps} theatres={apiTheatres} notify={notify} toast={toast} />;
     if (currentPath === '/formats') return <FormatsPage navigate={navigate} theme={resolved} {...headerProps} />;
     if (currentPath === '/for-theatres' || currentPath === '/portal') return <PortalPage navigate={navigate} theme={resolved} {...headerProps} notify={notify} toast={toast} />;
+    if (currentPath === '/admin') return <AdminDashboardPage navigate={navigate} theme={resolved} {...headerProps} notify={notify} toast={toast} />;
     if (['/about', '/privacy', '/terms', '/data-transparency'].includes(currentPath)) return <SimplePage path={currentPath} navigate={navigate} theme={resolved} {...headerProps} />;
     return null;
   }
@@ -1013,12 +1017,15 @@ function App() {
             </div>
           )}
 
+          <CrossPlatformComparePanel crossPlatform={crossPlatform} />
+
           <div className="transparency-bar district-coverage-banner">
             <Info size={15} />
             <span>
               Source: {dataState.source === 'district' ? 'District by Zomato' : dataState.source}
               {dataState.lastUpdatedAt ? ` · Updated ${minutesAgo(dataState.lastUpdatedAt)}` : ''}
               {coverageData?.coverage ? ` · Last run: ${coverageData.coverage.hubsRead} hubs, ${coverageData.coverage.theatres} theatres listed by District, ${coverageData.coverage.films} films, ${coverageData.coverage.shows} shows` : ''}
+              {coverageData?.bookmyshow?.showtimesCount > 0 ? ` · BookMyShow Monitor: ${coverageData.bookmyshow.theatresCount} theatres, ${coverageData.bookmyshow.showtimesCount} shows` : ''}
               {' — District lists selected chains & multiplexes, not every theatre in Kerala.'}
             </span>
             <a href="/data-transparency" onClick={localLink(navigate, '/data-transparency')}>Coverage &amp; sources <ArrowRight size={14} /></a>
@@ -1365,8 +1372,78 @@ function MapView({ theatres, city, theme, onSelect, actionLabel = 'Showtimes' })
   );
 }
 
+function CrossPlatformComparePanel({ crossPlatform }) {
+  if (!crossPlatform || !crossPlatform.providers?.bookmyshow?.active) return null;
+  const { summary, providers, commonMovies = [], theatres = [] } = crossPlatform;
+  return (
+    <section className="cross-platform-panel" aria-label="BookMyShow and District comparison">
+      <div className="cross-platform-head">
+        <div>
+          <span className="editorial-kicker">Cross-platform comparison</span>
+          <h3>District by Zomato vs. BookMyShow (via BMS Monitor)</h3>
+          <p>
+            District updated {providers.district?.lastUpdatedAt ? minutesAgo(providers.district.lastUpdatedAt) : 'N/A'} ·{' '}
+            BookMyShow updated {providers.bookmyshow?.lastUpdatedAt ? minutesAgo(providers.bookmyshow.lastUpdatedAt) : 'N/A'}
+          </p>
+        </div>
+        <div className="cross-platform-kpis">
+          <span><strong>{summary.commonTheatresCount}</strong> Common theatres</span>
+          <span><strong>{summary.commonMoviesCount}</strong> Movies on both</span>
+          <span><strong>{summary.bothSlotsCount}</strong> Matched showtimes</span>
+          <span><strong>{summary.bmsOnlySlotsCount}</strong> BMS-only</span>
+        </div>
+      </div>
+
+      {commonMovies.length > 0 && (
+        <p className="cross-platform-common-movies">
+          Movies listed on both platforms: {commonMovies.map((m) => m.title).join(', ')}
+        </p>
+      )}
+
+      <div className="platform-compare-list">
+        {theatres.slice(0, 12).map((t) => (
+          <article className="platform-compare-card" key={`${t.districtSlug}-${t.normalizedName}`}>
+            <div className="platform-compare-card-head">
+              <div>
+                <strong>{t.canonicalName}</strong>
+                <span>{t.district}</span>
+              </div>
+              <span className={`platform-presence-badge is-${t.presence}`}>
+                {t.presence === 'common' ? 'On both platforms' : t.presence === 'district_only' ? 'District only' : 'BookMyShow only'}
+              </span>
+            </div>
+            <div className="platform-compare-slots">
+              {t.slots.slice(0, 10).map((slot, idx) => (
+                <div className="compare-slot-row" key={`${slot.showDate}-${slot.showTime}-${slot.format}-${idx}`}>
+                  <div className="compare-slot-meta">
+                    <b className="tabular-nums">{slot.showTime}</b>
+                    <span>{slot.format} · {slot.language}</span>
+                  </div>
+                  <div className="compare-slot-prices">
+                    <span>District: {slot.districtShow ? (slot.districtShow.priceFromPaise > 0 ? `From ${rupees(slot.districtShow.priceFromPaise)}` : 'Listed') : '—'}</span>
+                    <span>BookMyShow: {slot.bmsShow ? (slot.bmsShow.priceFromPaise > 0 ? `From ${rupees(slot.bmsShow.priceFromPaise)} (${slot.bmsShow.availabilityLabel})` : slot.bmsShow.availabilityLabel) : '—'}</span>
+                    {slot.priceDiffPaise !== null && (
+                      <span className={`price-diff-badge is-${slot.cheaperProvider}`}>
+                        {slot.cheaperProvider === 'same'
+                          ? 'Same price'
+                          : slot.cheaperProvider === 'district'
+                            ? `${rupees(Math.abs(slot.priceDiffPaise))} cheaper on District`
+                            : `${rupees(Math.abs(slot.priceDiffPaise))} cheaper on BMS`}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function ShowtimesPage({
-  navigate, theme, city, onSelectCity, movies, theatres, activeMovie, setActiveMovie,
+  navigate, theme, city, onSelectCity, movies, theatres, crossPlatform, activeMovie, setActiveMovie,
   dateOptions, dateIso, setDateIso, format, setFormat, sound, setSound, timeOfDay, setTimeOfDay,
   sort, setSort, dataState, liked, onLike, onSelectShow, onOpenLocation, onOpenSearch, resolved, mobileMenu, setMobileMenu,
 }) {
@@ -1517,6 +1594,8 @@ function ShowtimesPage({
               <button type="button" className="primary-button" onClick={() => { setTheatreFilter('All'); setFormat('Any picture'); setSound('Any sound'); setTimeOfDay('all'); }}>Reset filters</button>
             </div>
           )}
+
+          <CrossPlatformComparePanel crossPlatform={crossPlatform} />
 
           <div className="transparency-bar">
             <Info size={15} />
@@ -1998,6 +2077,23 @@ function SimplePage({ path, navigate, city, onOpenLocation, onOpenSearch, theme 
                 </div>
               )}
             </div>
+            {coverage.bookmyshow && (
+              <div className="movie-detail-panel" style={{ marginBottom: 20 }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+                  <div>
+                    <h2>BookMyShow Monitor Provider</h2>
+                    <p style={{ margin: '4px 0 0' }}>
+                      Status: <strong>{coverage.bookmyshow.connectionStatus}</strong> · Method: <code>{coverage.bookmyshow.method}</code> ·{' '}
+                      {coverage.bookmyshow.moviesCount} movies, {coverage.bookmyshow.theatresCount} theatres, {coverage.bookmyshow.showtimesCount} showtimes
+                      {coverage.bookmyshow.lastSuccessAt ? ` · Last synced ${minutesAgo(coverage.bookmyshow.lastSuccessAt)}` : ''}
+                    </p>
+                  </div>
+                  <a className="secondary-button" href="/admin" onClick={localLink(navigate, '/admin')}>
+                    Open Admin Dashboard <ArrowRight size={14} />
+                  </a>
+                </div>
+              </div>
+            )}
           </section>
         )}
 
@@ -2254,6 +2350,216 @@ function PortalPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 'lig
   );
 }
 
+function AdminDashboardPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 'light', mobileMenu, setMobileMenu, notify, toast }) {
+  const [status, setStatus] = useState(null);
+  const [adminSecret, setAdminSecret] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [syncing, setSyncing] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [importFormat, setImportFormat] = useState('json');
+  const [importText, setImportText] = useState('');
+  const [message, setMessage] = useState('');
+
+  async function refreshStatus(secretOverride = adminSecret) {
+    setLoading(true);
+    try {
+      const res = await getBmsMonitorStatus(secretOverride ? { adminSecret: secretOverride } : {});
+      setStatus(res.data);
+      setMessage('');
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : 'Failed to load BookMyShow Monitor status');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    refreshStatus('');
+  }, []);
+
+  async function handleManualSync() {
+    setSyncing(true);
+    setMessage('');
+    try {
+      const res = await syncBmsMonitor(adminSecret ? { adminSecret } : {});
+      setStatus(res.data);
+      if (res.sync?.ok) {
+        const msg = res.sync.duplicate
+          ? `BookMyShow synced (snapshot unchanged, ${res.sync.fetched} shows)`
+          : `BookMyShow synced ${res.sync.fetched} shows`;
+        setMessage(msg);
+        notify(msg);
+      } else {
+        setMessage(res.sync?.error || `Sync status: ${res.sync?.status}`);
+      }
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : 'Manual sync failed');
+    } finally {
+      setSyncing(false);
+    }
+  }
+
+  async function handleImport(event) {
+    event.preventDefault();
+    if (!importText.trim()) return;
+    setImporting(true);
+    setMessage('');
+    try {
+      const res = await importBmsMonitorFeed(
+        { format: importFormat, payload: importText },
+        adminSecret ? { adminSecret } : {},
+      );
+      setStatus(res.data);
+      const summary = `Imported ${res.imported.shows} BookMyShow shows across ${res.imported.theatres} theatres (${res.imported.movies} movies).`;
+      setMessage(summary);
+      notify('BookMyShow feed imported');
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : 'Import failed');
+    } finally {
+      setImporting(false);
+    }
+  }
+
+  return (
+    <div className={`app stitch-page admin-screen ${theme}`}>
+      <SiteHeader path="/admin" navigate={navigate} city={city} onOpenLocation={onOpenLocation} onOpenSearch={onOpenSearch} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
+      <main className="stitch-main">
+        <section className="stitch-shell">
+          <div className="stitch-hero">
+            <div className="stitch-hero-content">
+              <span className="editorial-kicker">Provider administration</span>
+              <h1>BookMyShow <em>Monitor</em> Admin.</h1>
+              <p>Manage authorized BookMyShow-Monitor synchronization, inspect 14-district coverage, track failures, and upload manual authorized exports without bypassing Cloudflare.</p>
+              <div className="movie-detail-actions" style={{ marginTop: 18 }}>
+                <button type="button" className="primary-button" disabled={syncing} onClick={handleManualSync}>
+                  <Zap size={16} />
+                  <span>{syncing ? 'Synchronizing…' : 'Sync BookMyShow Now'}</span>
+                </button>
+                <button type="button" className="secondary-button" disabled={loading} onClick={() => refreshStatus()}>
+                  <span>{loading ? 'Refreshing…' : 'Refresh status'}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="stitch-section">
+          {message && (
+            <div className="continue-banner" role="status" aria-live="polite" style={{ marginBottom: 18 }}>
+              <div className="continue-banner-copy">
+                <Info size={16} />
+                <span>{message}</span>
+              </div>
+            </div>
+          )}
+
+          {status && (
+            <>
+              <div className="admin-kpi-grid">
+                <div className="movie-detail-panel">
+                  <span className="editorial-kicker">Connection status</span>
+                  <h2 style={{ marginTop: 6 }}>{status.connectionStatus}</h2>
+                  <p style={{ margin: '4px 0 0', fontSize: 13 }}>
+                    Method: <code>{status.method}</code> · Enabled: <strong>{status.enabled ? 'Yes' : 'No'}</strong>
+                  </p>
+                </div>
+                <div className="movie-detail-panel">
+                  <span className="editorial-kicker">Last successful sync</span>
+                  <h2 style={{ marginTop: 6 }}>{status.lastSuccessAt ? minutesAgo(status.lastSuccessAt) : 'Never'}</h2>
+                  <p style={{ margin: '4px 0 0', fontSize: 13 }}>
+                    {status.dataFreshnessMinutes != null ? `Freshness: ${status.dataFreshnessMinutes} min old` : 'Awaiting first sync or import'}
+                  </p>
+                </div>
+                <div className="movie-detail-panel">
+                  <span className="editorial-kicker">Catalog collected</span>
+                  <h2 className="tabular-nums" style={{ marginTop: 6 }}>{status.moviesCount} movies · {status.theatresCount} theatres</h2>
+                  <p className="tabular-nums" style={{ margin: '4px 0 0', fontSize: 13 }}>
+                    {status.showtimesCount} active showtimes ({status.expiredCleaned} expired cleaned)
+                  </p>
+                </div>
+                <div className="movie-detail-panel">
+                  <span className="editorial-kicker">Reliability</span>
+                  <h2 className="tabular-nums" style={{ marginTop: 6 }}>{status.failedRequests} failed requests</h2>
+                  <p className="tabular-nums" style={{ margin: '4px 0 0', fontSize: 13 }}>
+                    Refresh interval: {Math.round((status.refreshIntervalSec || 900) / 60)}m · Duplicate skips: {status.duplicateSkips}
+                  </p>
+                </div>
+              </div>
+
+              <div className="movie-detail-panel" style={{ marginTop: 20 }}>
+                <h2>14 Kerala District Coverage (BookMyShow Monitor)</h2>
+                <p>
+                  BookMyShow-Monitor natively pre-configures Kochi (Ernakulam). Other Kerala districts require an authorized region-code override or authorized feed import.
+                </p>
+                <div className="district-coverage-table-wrap">
+                  <table className="district-coverage-table">
+                    <thead>
+                      <tr><th>District</th><th>Native BMS Hub</th><th>Theatres</th><th>Movies</th><th>Showtimes</th></tr>
+                    </thead>
+                    <tbody>
+                      {(status.districtCoverage ?? []).map((d) => (
+                        <tr key={d.slug}>
+                          <td><a href={`/cities/${d.slug}`} onClick={localLink(navigate, `/cities/${d.slug}`)}>{d.district}</a></td>
+                          <td>{d.nativeBmsSupport ? 'Kochi built-in' : 'Region override / feed'}</td>
+                          <td className="tabular-nums">{d.theatresCount}</td>
+                          <td className="tabular-nums">{d.moviesCount}</td>
+                          <td className="tabular-nums">{d.showtimesCount}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {status.recentErrors?.length > 0 && (
+                <div className="movie-detail-panel" style={{ marginTop: 20 }}>
+                  <h2>Recent Sync Errors</h2>
+                  <ul style={{ margin: '8px 0 0', paddingLeft: 18 }}>
+                    {status.recentErrors.slice(0, 8).map((err, i) => (
+                      <li key={`${err.at}-${i}`} style={{ fontSize: 13, marginBottom: 4 }}>
+                        <strong>[{err.stage}]</strong> {err.at}: {err.message}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </>
+          )}
+
+          <div className="movie-detail-panel" style={{ marginTop: 20 }}>
+            <h2>Authorized Feed &amp; Manual Import Fallback</h2>
+            <p>
+              Paste JSON from BookMyShow-Monitor (<code>GET /api/v1/dataset</code> or <code>POST /api/v1/run-sync</code>) or CSV rows if direct sync is blocked by upstream protections.
+            </p>
+            <form onSubmit={handleImport} className="portal-form">
+              <label>
+                Admin Secret (optional in local dev)
+                <input type="password" value={adminSecret} onChange={(e) => setAdminSecret(e.target.value)} placeholder="x-admin-secret if configured on server" />
+              </label>
+              <label>
+                Format
+                <select value={importFormat} onChange={(e) => setImportFormat(e.target.value)}>
+                  <option value="json">BookMyShow-Monitor JSON (/api/v1/dataset or /run-sync)</option>
+                  <option value="csv">CSV export</option>
+                </select>
+              </label>
+              <label>
+                Payload
+                <textarea rows={5} value={importText} onChange={(e) => setImportText(e.target.value)} placeholder='[{"movie":"Ramayana","event_code":"ET00439706","venue_name":"PVR Lulu Mall","city":"Kochi","date_code":"20261209","time":"07:30 PM","language":"Malayalam","screen_attr":"2D","categories":[{"priceDesc":"PRIME","curPrice":"220","availStatus":"3"}]}]' />
+              </label>
+              <button type="submit" className="primary-button" disabled={importing}>
+                {importing ? 'Importing…' : 'Import Authorized BMS Payload'} <ArrowRight size={15} />
+              </button>
+            </form>
+          </div>
+        </section>
+        {toast && <div className="toast" role="status"><Check size={15} /> {toast}</div>}
+      </main>
+      <SiteFooter navigate={navigate} />
+    </div>
+  );
+}
+
 function MoviesPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 'light', mobileMenu, setMobileMenu, liveMovies = [], moviesLoading = false, onSelectMovie }) {
   const [items, setItems] = useState(() => (liveMovies.length ? liveMovies : readCachedLiveMovies() ?? []));
   const [loading, setLoading] = useState(() => (liveMovies.length ? false : moviesLoading));
@@ -2261,7 +2567,9 @@ function MoviesPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 'lig
   const [statusFilter, setStatusFilter] = useState('all');
   const [langFilter, setLangFilter] = useState('All');
   const [genreFilter, setGenreFilter] = useState('All');
-  const [districtFilter, setDistrictFilter] = useState(() => resolveDistrictQuery(new URLSearchParams(window.location.search).get('city')) ?? 'All');
+  // The visitor's location is already chosen, so the district is not a filter.
+  const districtFilter = resolveDistrictQuery(city) || resolveDistrictQuery(new URLSearchParams(window.location.search).get('city')) || 'All';
+  const districtLabel = districtFilter === 'All' ? 'Kerala' : districtFilter;
   const [districtMovieIds, setDistrictMovieIds] = useState(null);
   const [sortBy, setSortBy] = useState('featured');
 
@@ -2333,7 +2641,9 @@ function MoviesPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 'lig
         const langs = item.languages ?? (item.language ? [item.language] : []);
         const matchesLang = langFilter === 'All' || langs.includes(langFilter);
         const matchesGenre = genreFilter === 'All' || (item.genres ?? []).includes(genreFilter);
-        const matchesDistrict = districtFilter === 'All' || !districtMovieIds || districtMovieIds.has(item.id);
+        // Coming soon titles are announced for every district, so they always pass.
+        const comingSoon = (item.status ?? 'now_showing') === 'upcoming';
+        const matchesDistrict = districtFilter === 'All' || !districtMovieIds || districtMovieIds.has(item.id) || comingSoon;
         return matchesQuery && matchesStatus && matchesLang && matchesGenre && matchesDistrict;
       })
       .sort((a, b) => {
@@ -2350,8 +2660,8 @@ function MoviesPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 'lig
         <section className="stitch-shell">
           <div className="stitch-hero movies-hero"><div className="stitch-hero-content movies-hero-content">
             <span className="editorial-kicker">Film directory</span>
-            <h1>Movies in <em>Kerala.</em></h1>
-            <p>Browse films now showing and coming soon across Kerala. Choose a title to compare theatres, showtimes, and ticket prices.</p>
+            <h1>Movies in <em>{districtLabel}.</em></h1>
+            <p>Browse films now showing and coming soon in {districtLabel}. Choose a title to compare theatres, showtimes, and ticket prices.</p>
             <label className="stitch-search movies-search" style={{ marginTop: 20 }}>
               <Search size={18} />
               <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search movies, languages, or genres..." aria-label="Search movies, languages, or genres" />
@@ -2371,10 +2681,6 @@ function MoviesPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 'lig
               <select aria-label="Filter by genre" value={genreFilter} onChange={(e) => setGenreFilter(e.target.value)}>
                 {availableGenres.map((genre) => <option key={genre} value={genre}>{genre === 'All' ? 'All genres' : genre}</option>)}
               </select>
-              <select aria-label="Filter by district" value={districtFilter} onChange={(e) => setDistrictFilter(e.target.value)}>
-                <option value="All">All Kerala districts</option>
-                {districts.map((d) => <option key={d} value={d}>{d}</option>)}
-              </select>
             </div>
             <label className="sort-control">Sort by
               <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
@@ -2389,13 +2695,12 @@ function MoviesPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 'lig
             <div className="active-filters-bar">
               {query.trim() && <button type="button" className="active-filter-chip" onClick={() => setQuery('')}>&ldquo;{query.trim()}&rdquo; <X size={13} /></button>}
               {statusFilter !== 'all' && <button type="button" className="active-filter-chip" onClick={() => setStatusFilter('all')}>{statusFilter === 'upcoming' ? 'Coming soon' : 'Now showing'} <X size={13} /></button>}
-              {districtFilter !== 'All' && <button type="button" className="active-filter-chip" onClick={() => setDistrictFilter('All')}>{districtFilter} <X size={13} /></button>}
               {langFilter !== 'All' && <button type="button" className="active-filter-chip" onClick={() => setLangFilter('All')}>{langFilter} <X size={13} /></button>}
               {genreFilter !== 'All' && <button type="button" className="active-filter-chip" onClick={() => setGenreFilter('All')}>{genreFilter} <X size={13} /></button>}
             </div>
           )}
 
-          <div className="stitch-section-heading"><div><h2>On screen across Kerala</h2><p role="status" aria-live="polite">{visibleMovies.length} movies listed{districtFilter !== 'All' ? ` in ${districtFilter}` : ''}</p></div></div>
+          <div className="stitch-section-heading"><div><h2>On screen in {districtLabel}</h2><p role="status" aria-live="polite">{visibleMovies.length} movies in {districtLabel}</p></div></div>
           <div className="stitch-movie-grid">
             {loading && !visibleMovies.length ? (
               Array.from({ length: 10 }, (_, idx) => <div className="stitch-movie-card movie-card-skeleton" key={`m-skel-${idx}`} aria-hidden="true" />)
@@ -2425,7 +2730,7 @@ function MoviesPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 'lig
               <Film size={22} />
               <h3>No matching movies</h3>
               <p>Clear your filters or search for another film title.</p>
-              <button type="button" className="primary-button" onClick={() => { setQuery(''); setStatusFilter('all'); setLangFilter('All'); setGenreFilter('All'); setDistrictFilter('All'); }}>Reset filters</button>
+              <button type="button" className="primary-button" onClick={() => { setQuery(''); setStatusFilter('all'); setLangFilter('All'); setGenreFilter('All'); }}>Reset filters</button>
             </div>
           )}
         </section>
