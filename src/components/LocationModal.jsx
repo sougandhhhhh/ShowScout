@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, LocateFixed, MapPin, Search, X } from 'lucide-react';
 import { ALL_DISTRICTS, DISTRICT_GROUPS, DISTRICT_SEARCH_HINTS, nearestDistrict, resolveDistrictQuery } from '../regions.js';
+import { resolvePlaceDistrict } from '../locationSearch.js';
 import { DISTRICT_ICONS } from '../districtIcons.js';
 
 export function LocationModal({ open, currentCity, onSelectCity, onClose }) {
@@ -10,6 +11,8 @@ export function LocationModal({ open, currentCity, onSelectCity, onClose }) {
   const inputRef = useRef(null);
   const dialogRef = useRef(null);
   const geolocationRequestRef = useRef(0);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!open) return undefined;
@@ -21,7 +24,7 @@ export function LocationModal({ open, currentCity, onSelectCity, onClose }) {
     const onKey = (event) => {
       if (event.key === 'Escape') {
         event.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (event.key === 'Tab' && dialogRef.current) {
@@ -47,16 +50,17 @@ export function LocationModal({ open, currentCity, onSelectCity, onClose }) {
       geolocationRequestRef.current += 1;
       if (prevFocus && typeof prevFocus.focus === 'function') prevFocus.focus();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   const filteredGroups = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return DISTRICT_GROUPS;
+    const resolvedDistrict = resolveDistrictQuery(q);
     return DISTRICT_GROUPS.map((group) => ({
       ...group,
       districts: group.districts.filter((d) => {
         const hay = `${d.name} ${DISTRICT_SEARCH_HINTS[d.name] ?? ''} ${group.region}`.toLowerCase();
-        return hay.includes(q);
+        return d.name === resolvedDistrict || hay.includes(q);
       }),
     })).filter((group) => group.districts.length > 0);
   }, [query]);
@@ -108,6 +112,47 @@ export function LocationModal({ open, currentCity, onSelectCity, onClose }) {
     }
   }
 
+  async function handlePlaceLookup() {
+    const place = query.trim();
+    if (!place) return;
+    const requestId = ++geolocationRequestRef.current;
+    setLocating(true);
+    setLocError('');
+    try {
+      const match = await resolvePlaceDistrict(place);
+      if (requestId !== geolocationRequestRef.current) return;
+      setLocating(false);
+      if (!match) {
+        setLocError(`No place result found for "${place}". Try another spelling or choose a district.`);
+        return;
+      }
+      if (!match.district) {
+        setLocError(`${match.displayName} is outside the Kerala district coverage.`);
+        return;
+      }
+      onSelectCity(match.district);
+      onCloseRef.current();
+    } catch (error) {
+      if (requestId !== geolocationRequestRef.current) return;
+      setLocating(false);
+      setLocError(error instanceof Error
+        ? `Place lookup failed: ${error.message}`
+        : 'Place lookup is unavailable. Try again or choose a district.');
+    }
+  }
+
+  function handleLocationSearchKeyDown(event) {
+    if (event.key !== 'Enter') return;
+    event.preventDefault();
+    const district = resolveDistrictQuery(query);
+    if (district) {
+      onSelectCity(district);
+      onCloseRef.current();
+    } else {
+      handlePlaceLookup();
+    }
+  }
+
   if (!open) return null;
 
   return (
@@ -135,12 +180,14 @@ export function LocationModal({ open, currentCity, onSelectCity, onClose }) {
             <input
               ref={inputRef}
               value={query}
+              disabled={locating}
               onChange={(event) => setQuery(event.target.value)}
+              onKeyDown={handleLocationSearchKeyDown}
               placeholder="Search district or town (e.g. Vadakara, Kochi, Trivandrum)..."
               aria-label="Search Kerala districts or towns"
             />
             {query && (
-              <button type="button" className="clear-inline-btn" onClick={() => setQuery('')} aria-label="Clear search">
+              <button type="button" className="clear-inline-btn" onClick={() => setQuery('')} disabled={locating} aria-label="Clear search">
                 <X size={14} />
               </button>
             )}
@@ -164,6 +211,15 @@ export function LocationModal({ open, currentCity, onSelectCity, onClose }) {
             <MapPin size={16} />
             <span><strong>Show {nearbyQueryDistrict} listings</strong><small>{query.trim()} is covered by {nearbyQueryDistrict} district data.</small></span>
           </button>
+        )}
+        {query.trim() && !resolvedQueryDistrict && (
+          <div className="location-place-lookup">
+            <button type="button" className="location-nearby-suggestion" onClick={handlePlaceLookup} disabled={locating}>
+              <Search size={16} />
+              <span><strong>{locating ? 'Finding nearest district…' : `Find nearest district for “${query.trim()}”`}</strong><small>Search Kerala places with OpenStreetMap.</small></span>
+            </button>
+            <small className="location-attribution">Place search by <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>.</small>
+          </div>
         )}
 
         <div className="location-groups">

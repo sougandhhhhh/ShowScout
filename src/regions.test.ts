@@ -26,6 +26,7 @@ describe('Kerala districts & Postel alias resolution', () => {
     expect(resolveDistrictQuery('COCHIN')).toBe('Ernakulam');
     expect(resolveDistrictQuery('Vadakara')).toBe('Kozhikode');
     expect(resolveDistrictQuery('Badagara')).toBe('Kozhikode');
+    expect(resolveDistrictQuery('Kozhikode District')).toBe('Kozhikode');
     expect(resolveDistrictQuery('trichur')).toBe('Thrissur');
     expect(resolveDistrictQuery('Palghat')).toBe('Palakkad');
     expect(resolveDistrictQuery('unknown-city')).toBeNull();

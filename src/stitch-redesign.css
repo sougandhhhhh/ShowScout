@@ -1465,6 +1465,30 @@ footer {
   border-color: var(--accent);
 }
 
+.location-nearby-suggestion:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.location-place-lookup {
+  margin-bottom: 12px;
+}
+
+.location-place-lookup .location-nearby-suggestion {
+  margin-bottom: 4px;
+}
+
+.location-attribution {
+  display: block;
+  padding-left: 4px;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.location-attribution a {
+  color: inherit;
+}
+
 .location-groups {
   display: grid;
   gap: 18px;

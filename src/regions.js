@@ -81,7 +81,12 @@ export const DISTRICT_SEARCH_HINTS = {
 };
 
 export function resolveDistrictQuery(value) {
-  const clean = String(value ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+  const clean = String(value ?? '')
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .replace(/^district of /, '')
+    .replace(/ district$/, '');
   if (!clean) return null;
   if (DISTRICT_ALIASES[clean]) return DISTRICT_ALIASES[clean];
   const prefixAlias = Object.entries(DISTRICT_ALIASES).find(([alias]) => alias.startsWith(clean) && clean.length >= 3);
