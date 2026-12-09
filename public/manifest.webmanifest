@@ -7,6 +7,8 @@
   "theme_color": "#f3136e",
   "description": "One movie. Every theatre. Every price.",
   "icons": [
-    { "src": "/showscout-mark.png", "sizes": "90x96", "type": "image/png", "purpose": "any" }
+    { "src": "/showscout-logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/showscout-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/showscout-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
   ]
 }

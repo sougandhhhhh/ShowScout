@@ -16,10 +16,11 @@ import { ShowtimeTile } from './components/ShowtimeTile.jsx';
 import { KeralaLiveDashboard } from './components/KeralaLiveDashboard.jsx';
 import { DISTRICT_GROUPS, TIME_OF_DAY_GROUPS, districtLabel, resolveDistrictQuery, timeOfDayBucket } from './regions.js';
 import { toggleTheme, useTheme } from './theme.js';
-import { createAlert, getBmsMonitorStatus, getBmsScraperLogs, getBmsScraperStatus, getCompare, getCityMovies, getCityMovieTheatres, getCoverage, getDistrictOverview, getFormats, getMovieDetail, getMovies, getShow, getTheatres, importBmsMonitorFeed, importOperatorCsv, operatorLogin, operatorSignup, runBmsScraper, submitClaim, syncBmsMonitor } from './api.ts';
+import { createAlert, getBmsMonitorStatus, getBmsScraperLogs, getBmsScraperStatus, getCompare, getCityMovies, getCityMovieTheatres, getCoverage, getDistrictOverview, getFormats, getKeralaMovieDetail, getKeralaMovies, getMovieDetail, getMovies, getShow, getTheatres, importBmsMonitorFeed, importOperatorCsv, operatorLogin, operatorSignup, runBmsScraper, submitClaim, syncBmsMonitor } from './api.ts';
 import { hasVerifiedTheatreLocation, minutesAgo, rupees } from '@showscout/shared';
 import { createDistrictTheatres, getDistrictMapCenter } from '@showscout/providers/demo';
 import { PUBLIC_CITIES, PUBLIC_FORMATS, updateSeoMetadata } from './seo.js';
+import { findKeralaMovieRecord, mapKeralaShowtimesToTheatres } from './movieShowtimes.js';
 
 const PALETTE = { cyan: 'var(--brand)', pink: 'var(--accent)', magenta: 'var(--accent-text)', plum: 'var(--brand)', gray: 'var(--text-subtle)' };
 const districts = PUBLIC_CITIES.map((city) => city.district).sort((a, b) => a.localeCompare(b));
@@ -161,7 +162,9 @@ function approxDistanceKm(lat1, lng1, lat2, lng2) {
 }
 
 function formatSourceLabel(source) {
+  if (source === 'bms' || source === 'bookmyshow') return 'BookMyShow';
   if (source === 'district') return 'District by Zomato';
+  if (source === 'combined') return 'BookMyShow + District by Zomato';
   if (source === 'operator' || source === 'operator_csv') return 'Operator Reported';
   if (source === 'openstreetmap' || source === 'curated+openstreetmap') return 'OpenStreetMap';
   return 'Demo';
@@ -364,10 +367,8 @@ function CityChangeLoading({ city }) {
 
 function SiteHeader({ path, navigate, city = 'Ernakulam', onOpenLocation, onOpenSearch, resolved, mobileMenu, setMobileMenu }) {
   const navItems = [
-    ['/kerala', 'Kerala Live'],
     ['/movies', 'Movies'],
     ['/theatres', 'Theatres'],
-    ['/showtimes', 'Showtimes'],
     ['/formats', 'Formats'],
   ];
   const isNavActive = (url) => {
@@ -407,7 +408,6 @@ function SiteHeader({ path, navigate, city = 'Ernakulam', onOpenLocation, onOpen
         <a className={path === '/' ? 'active' : ''} href="/" onClick={localLink(navigate, '/')}><Search size={18} /><span>Home</span></a>
         <a className={path === '/movies' ? 'active' : ''} href="/movies" onClick={localLink(navigate, '/movies')}><Film size={18} /><span>Movies</span></a>
         <a className={path === '/theatres' ? 'active' : ''} href="/theatres" onClick={localLink(navigate, '/theatres')}><MapPin size={18} /><span>Theatres</span></a>
-        <a className={path === '/showtimes' ? 'active' : ''} href="/showtimes" onClick={localLink(navigate, '/showtimes')}><Ticket size={18} /><span>Showtimes</span></a>
         <a className={path === '/formats' ? 'active' : ''} href="/formats" onClick={localLink(navigate, '/formats')}><Sparkles size={18} /><span>Formats</span></a>
       </nav>
     </>
@@ -638,7 +638,6 @@ function App() {
   };
 
   function routePage(currentPath) {
-    if (currentPath === '/kerala') return <div className={`app stitch-page ${resolved}`}><SiteHeader path="/kerala" navigate={navigate} {...headerProps} /><main className="stitch-main"><KeralaLiveDashboard navigate={navigate} /></main><SiteFooter navigate={navigate} /></div>;
     if (currentPath === '/map') return <MapPage navigate={navigate} theme={resolved} city={city} theatres={filtered} {...headerProps} onSelect={(theatre) => { setSelected({ theatre, show: theatre.shows[0] ?? { time: 'Directory only', price: null, source: theatre.source, availability: 'Plenty' } }); navigate('/'); }} />;
     if (currentPath === '/showtimes') return <ShowtimesPage navigate={navigate} theme={resolved} city={city} onSelectCity={selectCityDirect} movies={displayMovies} theatres={apiTheatres} crossPlatform={crossPlatform} activeMovie={activeMovie} setActiveMovie={setActiveMovie} dateOptions={dateOptions} dateIso={dateIso} setDateIso={setDateIso} format={format} setFormat={setFormat} sound={sound} setSound={setSound} timeOfDay={timeOfDay} setTimeOfDay={setTimeOfDay} sort={sort} setSort={setSort} dataState={dataState} liked={liked} onLike={toggleLike} onSelectShow={(theatre, show) => { recordJourney(activeMovie, theatre.name); setSelected({ theatre, show }); }} {...headerProps} />;
     if (currentPath === '/search') return <SearchResultsPage navigate={navigate} theme={resolved} movies={displayMovies} theatres={apiTheatres} onSelectCity={selectCityDirect} {...headerProps} />;
@@ -2933,6 +2932,12 @@ function MoviesPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 'lig
             </div>
           )}
         </section>
+        <KeralaLiveDashboard
+          initialDistrict={districtFilter === 'All' ? '' : (PUBLIC_CITIES.find((item) => item.district === districtFilter)?.slug ?? '')}
+          initialTab="movies"
+          embedded
+          navigate={navigate}
+        />
       </main>
       <SiteFooter navigate={navigate} />
     </div>
@@ -2953,7 +2958,6 @@ function MovieDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme =
   const [dates, setDates] = useState([]);
   const [theatres, setTheatres] = useState([]);
   const [selectedDate, setSelectedDate] = useState('all');
-  const [selectedDistrict, setSelectedDistrict] = useState('All');
   const [selectedLanguage, setSelectedLanguage] = useState('All');
   const [selectedFormat, setSelectedFormat] = useState('All');
   const [viewMode, setViewMode] = useState('list');
@@ -2962,6 +2966,8 @@ function MovieDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme =
   const [selectedShow, setSelectedShow] = useState(null);
   const [toast, setToast] = useState('');
   const [status, setStatus] = useState('loading');
+  const [showtimeError, setShowtimeError] = useState('');
+  const selectedDistrict = resolveDistrictQuery(city);
 
   function handlePosterMove(event) {
     if (typeof window === 'undefined' || !window.matchMedia?.('(hover: hover) and (pointer: fine)').matches) return;
@@ -2983,63 +2989,103 @@ function MovieDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme =
     const preloaded = liveMovies.find((item) => item.slug === movieSlug || item.id === movieSlug) ?? null;
     if (preloaded) setMovie(preloaded);
     setStatus(preloaded ? 'ready' : 'loading');
-    setSelectedDistrict('All');
+    setDetails(null);
+    setDates([]);
+    setTheatres([]);
+    setSelectedDate('all');
+    setShowtimeError('');
     setSelectedLanguage('All');
     setSelectedFormat('All');
-    getMovieDetail(movieSlug)
-      .then((response) => {
+    async function loadMovie() {
+      const legacyResponse = await getMovieDetail(movieSlug).catch(() => null);
+      let movieData = legacyResponse?.data ?? preloaded;
+
+      if (!movieData) {
+        try {
+          const fallback = await getMovies();
+          movieData = fallback.data.find((item) => item.slug === movieSlug || item.id === movieSlug) ?? null;
+        } catch {
+          movieData = null;
+        }
+      }
+
+      if (!active) return;
+      if (!movieData) {
+        setStatus('missing');
+        return;
+      }
+      setMovie(movieData);
+      setDetails(legacyResponse?.details ?? null);
+
+      try {
+        const movieCatalog = await getKeralaMovies({ limit: 200 });
+        const keralaMovie = findKeralaMovieRecord(movieCatalog.data ?? [], movieData);
+        if (!keralaMovie) {
+          if (!active) return;
+          setShowtimeError('Live showtimes are not available for this title yet.');
+          setStatus('ready');
+          return;
+        }
+
+        const query = { district: selectedDistrict ?? undefined, date: 'all', limit: 200 };
+        const firstPage = await getKeralaMovieDetail(keralaMovie.id, { ...query, page: 1 });
+        const totalPages = Math.max(1, Number(firstPage.pagination?.totalPages) || 1);
+        const remainingPages = await Promise.all(
+          Array.from({ length: totalPages - 1 }, (_, index) =>
+            getKeralaMovieDetail(keralaMovie.id, { ...query, page: index + 2 }),
+          ),
+        );
+        const showtimes = [
+          ...(firstPage.data?.showtimes ?? []),
+          ...remainingPages.flatMap((page) => page.data?.showtimes ?? []),
+        ];
+        const mapped = mapKeralaShowtimesToTheatres(showtimes, legacyResponse?.theatres ?? []);
         if (!active) return;
-        setMovie(response.data ?? preloaded ?? null);
-        setDetails(response.details ?? null);
-        const nextDates = response.dates ?? [];
-        setDates(nextDates);
-        setSelectedDate(nextDates[0] ?? 'all');
-        setTheatres(response.theatres ?? []);
-        setStatus(response.data || preloaded ? 'ready' : 'missing');
-      })
-      .catch(() => {
-        getMovies()
-          .then((fallback) => {
-            if (!active) return;
-            const found = fallback.data.find((item) => item.slug === movieSlug || item.id === movieSlug) ?? preloaded ?? null;
-            setMovie(found);
-            setDetails(null);
-            setDates([]);
-            setTheatres([]);
-            setStatus(found ? 'ready' : 'missing');
-          })
-          .catch(() => {
-            if (active) setStatus(preloaded ? 'ready' : 'missing');
-          });
-      });
+        setDates(mapped.dates);
+        setSelectedDate(mapped.dates[0] ?? 'all');
+        setTheatres(mapped.theatres);
+        setStatus('ready');
+      } catch {
+        if (!active) return;
+        setShowtimeError('Live showtimes could not be loaded. Please try again shortly.');
+        setStatus('ready');
+      }
+    }
+
+    void loadMovie();
     return () => { active = false; };
-  }, [movieSlug]);
+  }, [movieSlug, selectedDistrict]);
 
   useEffect(() => { updateSeoMetadata(`/movies/${movieSlug}`, movie); }, [movieSlug, movie]);
 
+  const cityTheatres = useMemo(() => {
+    if (!selectedDistrict) return [];
+    return theatres.filter((theatre) => resolveDistrictQuery(theatre.district) === selectedDistrict);
+  }, [theatres, selectedDistrict]);
+
   const availableLanguages = useMemo(() => {
     const langs = new Set();
-    for (const theatre of theatres) {
+    for (const theatre of cityTheatres) {
       for (const show of theatre.shows ?? []) {
         if (show.language) langs.add(show.language);
       }
     }
     return [...langs].sort((a, b) => a.localeCompare(b));
-  }, [theatres]);
+  }, [cityTheatres]);
 
   const availableFormats = useMemo(() => {
     const fmts = new Set();
-    for (const theatre of theatres) {
+    for (const theatre of cityTheatres) {
       for (const show of theatre.shows ?? []) {
         const label = show.formatRaw || show.format;
         if (label) fmts.add(label);
       }
     }
     return [...fmts].sort((a, b) => a.localeCompare(b));
-  }, [theatres]);
+  }, [cityTheatres]);
 
   const dateFilteredTheatres = useMemo(() => {
-    return theatres
+    return cityTheatres
       .map((theatre) => {
         const shows = (theatre.shows ?? []).filter(
           (show) =>
@@ -3050,20 +3096,9 @@ function MovieDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme =
         return shows.length ? { ...theatre, shows } : null;
       })
       .filter(Boolean);
-  }, [theatres, selectedDate, selectedLanguage, selectedFormat]);
+  }, [cityTheatres, selectedDate, selectedLanguage, selectedFormat]);
 
-  const availableDistricts = useMemo(() => {
-    const counts = new Map();
-    for (const theatre of dateFilteredTheatres) {
-      if (theatre.district) counts.set(theatre.district, (counts.get(theatre.district) ?? 0) + 1);
-    }
-    return [...counts.entries()].sort((a, b) => a[0].localeCompare(b[0]));
-  }, [dateFilteredTheatres]);
-
-  const visibleTheatres = useMemo(() => {
-    if (selectedDistrict === 'All') return dateFilteredTheatres;
-    return dateFilteredTheatres.filter((theatre) => theatre.district === selectedDistrict);
-  }, [dateFilteredTheatres, selectedDistrict]);
+  const visibleTheatres = dateFilteredTheatres;
 
   if (!movie && status === 'missing') return <NotFoundPage navigate={navigate} />;
 
@@ -3199,7 +3234,9 @@ function MovieDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme =
               <div>
                 <h2>Running in Kerala theatres</h2>
                 <p role="status" aria-live="polite">
-                  {visibleTheatres.length > 0
+                  {showtimeError
+                    ? showtimeError
+                    : visibleTheatres.length > 0
                     ? `${visibleTheatres.length} ${visibleTheatres.length === 1 ? 'theatre' : 'theatres'} with scheduled shows`
                     : 'No active theatre showtimes are listed for this title right now.'}
                 </p>
@@ -3284,6 +3321,7 @@ function MovieDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme =
               </div>
             )}
 
+<<<<<<< HEAD
             {availableDistricts.length > 1 && (
               <div className="movie-detail-filter-bar is-districts" role="group" aria-label="Filter by district">
                 <button
@@ -3306,6 +3344,8 @@ function MovieDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme =
               </div>
             )}
 
+=======
+>>>>>>> origin/main
             {visibleTheatres.length > 0 && viewMode === 'map' && (
               <MapView
                 theatres={visibleTheatres.map((theatre) => {
@@ -3319,7 +3359,7 @@ function MovieDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme =
                     accent: PALETTE.cyan,
                   };
                 })}
-                city={selectedDistrict !== 'All' ? selectedDistrict : 'Kerala'}
+                city={selectedDistrict ?? city}
                 theme={theme}
                 actionLabel="Open first show"
                 onSelect={(theatre) => {
@@ -3597,6 +3637,12 @@ function TheatresPage({ navigate, theme = 'light', city = 'Ernakulam', onCityCha
           </div>
           )}
         </section>
+        <KeralaLiveDashboard
+          initialDistrict={PUBLIC_CITIES.find((item) => item.district === selectedCity)?.slug ?? selectedCity.toLowerCase()}
+          initialTab="theatres"
+          embedded
+          navigate={navigate}
+        />
       </main>
       <SiteFooter navigate={navigate} />
     </div>
