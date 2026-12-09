@@ -19,6 +19,7 @@
   "rewrites": [
     { "source": "/api/kerala/:path*", "destination": "/api/kerala/[...route]" },
     { "source": "/api/v1/catalog/:path*", "destination": "/api/v1/catalog/[...route]" },
-    { "source": "/api/v1/:path*", "destination": "/api/v1/[...route]" }
+    { "source": "/api/v1/:path*", "destination": "/api/v1/[...route]" },
+    { "source": "/kerala", "destination": "/" }
   ]
 }
