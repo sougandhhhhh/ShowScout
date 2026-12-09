@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Movie } from '../../shared/src/index';
-import { enrichMoviesWithTmdb } from './tmdbPosters';
+import { enrichMoviesWithTmdb, fetchTmdbTrailerUrl } from './tmdbPosters';
 
 function movie(overrides: Partial<Movie> = {}): Movie {
   return {
@@ -130,5 +130,41 @@ describe('enrichMoviesWithTmdb', () => {
     );
 
     expect(enriched.posterUrl).toBe('https://image.tmdb.org/t/p/w500/doomsday.jpg');
+  });
+});
+
+describe('fetchTmdbTrailerUrl', () => {
+  it('returns the direct URL for an official YouTube trailer', async () => {
+    const fetcher = vi.fn(async (input: URL | string) => {
+      const url = new URL(String(input));
+      const body = url.pathname.endsWith('/search/movie')
+        ? { results: [{ id: 881204, title: 'Official Trailer Test Film', original_title: 'Official Trailer Test Film', poster_path: '/test.jpg', release_date: '2026-11-20' }] }
+        : {
+            overview: '',
+            genres: [],
+            videos: { results: [
+              { key: 'fan-upload', site: 'YouTube', type: 'Trailer', official: false },
+              { key: 'official-trailer', site: 'YouTube', type: 'Trailer', official: true },
+              { key: 'official-teaser', site: 'YouTube', type: 'Teaser', official: true },
+            ] },
+          };
+      return { ok: true, json: async () => body } as unknown as Response;
+    }) as unknown as typeof fetch;
+
+    await expect(fetchTmdbTrailerUrl('Official Trailer Test Film', 'trailer-test-key', fetcher))
+      .resolves.toBe('https://www.youtube.com/watch?v=official-trailer');
+    expect(String(vi.mocked(fetcher).mock.calls.at(-1)?.[0])).toContain('append_to_response=videos');
+  });
+
+  it('does not return unofficial videos or non-trailers', async () => {
+    const fetcher = vi.fn(async (input: URL | string) => {
+      const url = new URL(String(input));
+      const body = url.pathname.endsWith('/search/movie')
+        ? { results: [{ id: 881205, title: 'No Official Trailer Test Film', original_title: 'No Official Trailer Test Film', poster_path: '/test.jpg', release_date: '2026-11-20' }] }
+        : { videos: { results: [{ key: 'fan-upload', site: 'YouTube', type: 'Trailer', official: false }] } };
+      return { ok: true, json: async () => body } as unknown as Response;
+    }) as unknown as typeof fetch;
+
+    await expect(fetchTmdbTrailerUrl('No Official Trailer Test Film', 'trailer-test-key', fetcher)).resolves.toBeNull();
   });
 });

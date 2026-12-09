@@ -16281,6 +16281,15 @@ function scoreTmdbMatch(row) {
   const langBonus = INDIAN_LANGS.has(String(row.original_language ?? "").toLowerCase()) ? 100 : 0;
   return recencyBonus + posterBonus + langBonus + (Number(row.popularity) || 0);
 }
+function officialYouTubeTrailer(videos) {
+  if (!videos || typeof videos !== "object") return null;
+  const results = videos.results;
+  if (!Array.isArray(results)) return null;
+  const trailer = results.find(
+    (video) => video.site === "YouTube" && video.type === "Trailer" && video.official === true && typeof video.key === "string" && video.key.trim()
+  );
+  return trailer ? `https://www.youtube.com/watch?v=${encodeURIComponent(trailer.key)}` : null;
+}
 async function lookup(title, apiKey, fetcher) {
   const candidates = candidateTitles(title);
   if (!candidates.length) return null;
@@ -16341,10 +16350,11 @@ async function lookup(title, apiKey, fetcher) {
   const eligibleMatches = pinnedMatch ? matches : recentMatches;
   if (!eligibleMatches.length) return null;
   const best = eligibleMatches.sort((left, right) => scoreTmdbMatch(right) - scoreTmdbMatch(left))[0];
-  const film = await tmdbGet(`/movie/${best.id}?language=en-IN`, apiKey, fetcher);
+  const film = await tmdbGet(`/movie/${best.id}?language=en-IN&append_to_response=videos`, apiKey, fetcher);
   return {
     tmdbId: best.id,
     posterUrl: best.poster_path ? `${TMDB_POSTER_BASE}${best.poster_path}` : null,
+    trailerUrl: officialYouTubeTrailer(film.videos),
     synopsis: film.overview || "",
     genres: (film.genres ?? []).map((genre) => genre.name),
     runtimeMinutes: film.runtime ?? null,
@@ -16398,6 +16408,10 @@ async function enrichMoviesWithTmdb(movies, apiKey, fetcher = fetch) {
     const found = info.get(movie.id);
     return found ? mergeMovie(movie, found) : movie;
   });
+}
+async function fetchTmdbTrailerUrl(title, apiKey, fetcher = fetch) {
+  if (!apiKey || !normalizeTitle(title)) return null;
+  return (await cachedLookup(title, apiKey, fetcher))?.trailerUrl ?? null;
 }
 
 // packages/providers/src/imdbIds.ts
@@ -19698,10 +19712,12 @@ app.get("/movies/:slug", async (c) => {
   const movie = catalog2.movies.find((item) => item.slug === slug || item.id === slug);
   if (!movie) return jsonError(c, "NOT_FOUND", "Movie not found", 404);
   const year = movie.releaseDate ? Number.parseInt(String(movie.releaseDate).slice(0, 4), 10) : null;
-  const [details, screening] = await Promise.all([
+  const [orcaDetails, screening, tmdbTrailerUrl] = await Promise.all([
     fetchOrcaMovieDetails(movie.title, Number.isFinite(year) ? year : null).catch(() => null),
-    Promise.resolve().then(() => snapshotTheatresForMovie(movie.slug || movie.id)).catch(() => ({ dates: [], languages: [], theatres: [] }))
+    Promise.resolve().then(() => snapshotTheatresForMovie(movie.slug || movie.id)).catch(() => ({ dates: [], languages: [], theatres: [] })),
+    fetchTmdbTrailerUrl(movie.title, resolveTmdbKey(c.env))
   ]);
+  const details = orcaDetails || tmdbTrailerUrl ? { ...orcaDetails, trailerUrl: tmdbTrailerUrl ?? orcaDetails?.trailerUrl ?? null } : null;
   const { todayDate } = getIstNow();
   const resolvedStatus = deriveMovieBookingStatus(
     movie.releaseDate ?? null,

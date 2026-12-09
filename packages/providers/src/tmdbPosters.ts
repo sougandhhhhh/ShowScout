@@ -16,6 +16,7 @@ import imdbIdsJson from './data/imdb-ids.json';
 export type TmdbMovieInfo = {
   tmdbId: number;
   posterUrl: string | null;
+  trailerUrl: string | null;
   synopsis: string;
   genres: string[];
   runtimeMinutes: number | null;
@@ -88,6 +89,16 @@ function scoreTmdbMatch(row: Record<string, any>): number {
   return recencyBonus + posterBonus + langBonus + (Number(row.popularity) || 0);
 }
 
+function officialYouTubeTrailer(videos: unknown): string | null {
+  if (!videos || typeof videos !== 'object') return null;
+  const results = (videos as { results?: Array<Record<string, unknown>> }).results;
+  if (!Array.isArray(results)) return null;
+  const trailer = results.find(
+    (video) => video.site === 'YouTube' && video.type === 'Trailer' && video.official === true && typeof video.key === 'string' && video.key.trim(),
+  );
+  return trailer ? `https://www.youtube.com/watch?v=${encodeURIComponent(trailer.key as string)}` : null;
+}
+
 async function lookup(title: string, apiKey: string, fetcher: typeof fetch): Promise<TmdbMovieInfo | null> {
   const candidates = candidateTitles(title);
   if (!candidates.length) return null;
@@ -154,11 +165,12 @@ async function lookup(title: string, apiKey: string, fetcher: typeof fetch): Pro
   if (!eligibleMatches.length) return null;
 
   const best = eligibleMatches.sort((left, right) => scoreTmdbMatch(right) - scoreTmdbMatch(left))[0];
-  const film = await tmdbGet(`/movie/${best.id}?language=en-IN`, apiKey, fetcher);
+  const film = await tmdbGet(`/movie/${best.id}?language=en-IN&append_to_response=videos`, apiKey, fetcher);
 
   return {
     tmdbId: best.id,
     posterUrl: best.poster_path ? `${TMDB_POSTER_BASE}${best.poster_path}` : null,
+    trailerUrl: officialYouTubeTrailer(film.videos),
     synopsis: film.overview || '',
     genres: ((film.genres ?? []) as Array<{ name: string }>).map((genre) => genre.name),
     runtimeMinutes: film.runtime ?? null,
@@ -231,4 +243,13 @@ export async function enrichMoviesWithTmdb(
     const found = info.get(movie.id);
     return found ? mergeMovie(movie, found) : movie;
   });
+}
+
+export async function fetchTmdbTrailerUrl(
+  title: string,
+  apiKey: string,
+  fetcher: typeof fetch = fetch,
+): Promise<string | null> {
+  if (!apiKey || !normalizeTitle(title)) return null;
+  return (await cachedLookup(title, apiKey, fetcher))?.trailerUrl ?? null;
 }
