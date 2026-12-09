@@ -14,7 +14,7 @@ import { LocationModal } from './components/LocationModal.jsx';
 import { SearchOverlay } from './components/SearchOverlay.jsx';
 import { ShowtimeTile } from './components/ShowtimeTile.jsx';
 import { KeralaLiveDashboard } from './components/KeralaLiveDashboard.jsx';
-import { DISTRICT_GROUPS, TIME_OF_DAY_GROUPS, resolveDistrictQuery, timeOfDayBucket } from './regions.js';
+import { DISTRICT_GROUPS, TIME_OF_DAY_GROUPS, districtLabel, resolveDistrictQuery, timeOfDayBucket } from './regions.js';
 import { toggleTheme, useTheme } from './theme.js';
 import { createAlert, getBmsMonitorStatus, getBmsScraperLogs, getBmsScraperStatus, getCompare, getCityMovies, getCityMovieTheatres, getCoverage, getDistrictOverview, getFormats, getKeralaMovieDetail, getKeralaMovies, getKeralaTheatreDetail, getKeralaTheatres, getMovieDetail, getMovies, getShow, getTheatres, importBmsMonitorFeed, importOperatorCsv, operatorLogin, operatorSignup, runBmsScraper, submitClaim, syncBmsMonitor } from './api.ts';
 import { hasVerifiedTheatreLocation, minutesAgo, rupees } from '@showscout/shared';
@@ -315,13 +315,13 @@ function CitySelector({ city, onChange }) {
   return (
     <div className="city-selector" ref={selectorRef}>
       <button className="text-control" onClick={() => setOpen((value) => !value)} aria-haspopup="listbox" aria-expanded={open}>
-        {city} <ChevronDown size={14} />
+        {districtLabel(city)} <ChevronDown size={14} />
       </button>
       {open && (
         <div className="city-menu" role="listbox" aria-label="Choose a Kerala district">
           {districts.map((district) => (
             <button key={district} role="option" aria-selected={city === district} onClick={() => { onChange(district); setOpen(false); }}>
-              {district}
+              {districtLabel(district)}
               {city === district && <Check size={14} />}
             </button>
           ))}
@@ -341,7 +341,7 @@ const DISTRICT_ACCENTS = {
 function CityChangeLoading({ city }) {
   const icon = DISTRICT_ICONS[city];
   return (
-    <div className="welcome-backdrop city-change-backdrop" role="status" aria-live="polite" aria-label={`Loading ${city}`}>
+    <div className="welcome-backdrop city-change-backdrop" role="status" aria-live="polite" aria-label={`Loading ${districtLabel(city)}`}>
       <div className="welcome-ambient-orbit orbit-one" />
       <div className="welcome-ambient-orbit orbit-two" />
       <div className="welcome-modal city-change-modal">
@@ -356,7 +356,7 @@ function CityChangeLoading({ city }) {
               </div>
             </div>
             <span className="welcome-eyebrow">DESTINATION LOCKED</span>
-            <h2>Welcome to <em>{city}</em></h2>
+            <h2>Welcome to <em>{districtLabel(city)}</em></h2>
             <p>Loading theatres, screen formats &amp; live showtimes…</p>
             <div className="welcome-progress-track"><span className="welcome-progress-bar" /></div>
           </div>
@@ -396,9 +396,9 @@ function SiteHeader({ path, navigate, city = 'Ernakulam', onOpenLocation, onOpen
             </button>
           )}
           {onOpenLocation && (
-            <button type="button" className="header-city-btn" onClick={onOpenLocation} aria-label={`Selected district: ${city}. Click to change district`}>
+            <button type="button" className="header-city-btn" onClick={onOpenLocation} aria-label={`Selected district: ${districtLabel(city)}. Click to change district`}>
               <MapPin size={15} />
-              <span>{city}</span>
+              <span>{districtLabel(city)}</span>
               <ChevronDown size={13} />
             </button>
           )}
@@ -750,7 +750,7 @@ function App() {
     );
   }
 
-  const cityDisplay = city;
+  const cityDisplay = districtLabel(city);
 
   return (
     <div className="app stitch-page discover-screen">
@@ -821,7 +821,7 @@ function App() {
             <div className="continue-banner" role="region" aria-label="Continue browsing">
               <div className="continue-banner-copy">
                 <Clock size={16} />
-                <span>Continue: <strong>{continueJourney.title}</strong> in <strong>{continueJourney.city}</strong>{continueJourney.theatreName ? ` · ${continueJourney.theatreName}` : ''}</span>
+                <span>Continue: <strong>{continueJourney.title}</strong> in <strong>{districtLabel(continueJourney.city)}</strong>{continueJourney.theatreName ? ` · ${continueJourney.theatreName}` : ''}</span>
               </div>
               <div className="continue-banner-actions">
                 <button
@@ -1017,12 +1017,12 @@ function App() {
                       {nearestTheatres.map((nt) => (
                         <a key={nt.id} className="nearest-theatre-pill" href={`/cities/${encodeURIComponent(nt.districtSlug)}`} onClick={localLink(navigate, `/cities/${encodeURIComponent(nt.districtSlug)}`)}>
                           <strong>{nt.name}</strong>
-                          <span>{nt.district}{nt.distanceKm != null ? ` · ${nt.distanceKm} km` : ''}</span>
+                          <span>{districtLabel(nt.district)}{nt.distanceKm != null ? ` · ${nt.distanceKm} km` : ''}</span>
                         </a>
                       ))}
                     </div>
                   )}
-                  <a className="primary-button" href={`/cities/${encodeURIComponent(cityDisplay.toLowerCase())}`} onClick={localLink(navigate, `/cities/${encodeURIComponent(cityDisplay.toLowerCase())}`)}>
+                  <a className="primary-button" href={`/cities/${encodeURIComponent(city.toLowerCase())}`} onClick={localLink(navigate, `/cities/${encodeURIComponent(city.toLowerCase())}`)}>
                     Open {cityDisplay} district page <ArrowRight size={15} />
                   </a>
                 </>
@@ -1066,7 +1066,7 @@ function App() {
                 <div className="district-region-links">
                   {group.districts.map((d) => (
                     <a key={d.slug} href={`/cities/${d.slug}`} onClick={localLink(navigate, `/cities/${d.slug}`)}>
-                      <span>{d.name}</span>
+                      <span>{districtLabel(d.name)}</span>
                       <ArrowRight size={14} />
                     </a>
                   ))}
@@ -1302,15 +1302,14 @@ function MapView({ theatres, city, theme, onSelect, actionLabel = 'Showtimes' })
     valid.forEach((theatre) => {
       const lat = Number(theatre.lat);
       const lng = Number(theatre.lng);
-      const shortName = theatre.name.replace(/[,–-].*$/, '').trim().slice(0, 14);
-      const label = theatre.price != null ? `₹${theatre.price}` : shortName || theatre.name.slice(0, 12);
+      const label = theatre.name;
       const safeLabel = label.replace(/[<>&"]/g, '');
       const isSelected = theatre.id === activeId;
       const icon = L.divIcon({
         className: 'leaflet-price-pin',
         html: `<span class="leaflet-pin-pill ${isSelected ? 'active' : ''}">${safeLabel}</span>`,
-        iconSize: [104, 34],
-        iconAnchor: [52, 34],
+        iconSize: [280, 34],
+        iconAnchor: [140, 34],
       });
       const marker = L.marker([lat, lng], { icon, title: theatre.name, alt: theatre.name });
       marker.bindTooltip(theatre.name, { direction: 'top', offset: [0, -34], opacity: 0.95 });
@@ -1358,9 +1357,9 @@ function MapView({ theatres, city, theme, onSelect, actionLabel = 'Showtimes' })
   return (
     <div className="map-layout">
       <div className="map-canvas-wrap">
-        <div ref={hostRef} className="map-leaflet-host" aria-label={`Interactive map of theatres in ${city}`} />
+        <div ref={hostRef} className="map-leaflet-host" aria-label={`Interactive map of theatres in ${districtLabel(city)}`} />
         <div className="map-overlay-top">
-          <button type="button" className="map-reset-btn" onClick={resetBounds}>Reset view · {city}</button>
+          <button type="button" className="map-reset-btn" onClick={resetBounds}>Reset view · {districtLabel(city)}</button>
         </div>
         {activeTheatre && (
           <div className="map-selected-card">
@@ -1432,7 +1431,7 @@ function CrossPlatformComparePanel({ crossPlatform }) {
             <div className="platform-compare-card-head">
               <div>
                 <strong>{t.canonicalName}</strong>
-                <span>{t.district}</span>
+                <span>{districtLabel(t.district)}</span>
               </div>
               <span className={`platform-presence-badge is-${t.presence}`}>
                 {t.presence === 'common' ? 'On both platforms' : t.presence === 'district_only' ? 'District only' : 'BookMyShow only'}
@@ -1534,7 +1533,7 @@ function ShowtimesPage({
           <div className="stitch-hero">
             <div className="stitch-hero-content">
               <span className="editorial-kicker">Shareable schedule view</span>
-              <h1>Showtimes in <em>{city}.</em></h1>
+              <h1>Showtimes in <em>{districtLabel(city)}.</em></h1>
               <p>Compare dates, formats, time bands, and ticket prices for {activeMovie?.title ?? 'films across Kerala'} with shareable filter URLs.</p>
             </div>
           </div>
@@ -1542,7 +1541,7 @@ function ShowtimesPage({
 
         <section className="stitch-section">
           <div className="goal-gradient-bar" aria-label="Selection progress">
-            <span className="goal-step is-done"><span className="goal-step-num"><Check size={12} /></span> 1. City: {city}</span>
+            <span className="goal-step is-done"><span className="goal-step-num"><Check size={12} /></span> 1. City: {districtLabel(city)}</span>
             <span className={`goal-step ${activeMovie ? 'is-done' : 'is-active'}`}><span className="goal-step-num">{activeMovie ? <Check size={12} /> : '2'}</span> 2. Film: {activeMovie?.title ?? 'Any film'}</span>
             <span className="goal-step is-active"><span className="goal-step-num">3</span> 3. Showtime</span>
             <span className="goal-count" role="status" aria-live="polite">{visibleTheatres.length} theatres · {showCount} showtimes</span>
@@ -1550,7 +1549,7 @@ function ShowtimesPage({
 
           <div className="section-head">
             <div className="filter-scroll">
-              <button type="button" className="secondary-button" onClick={onOpenLocation}><MapPin size={15} /> {city}</button>
+              <button type="button" className="secondary-button" onClick={onOpenLocation}><MapPin size={15} /> {districtLabel(city)}</button>
               <select
                 aria-label="Select film"
                 value={activeMovie?.slug ?? ''}
@@ -1616,7 +1615,7 @@ function ShowtimesPage({
             <div className="empty-state">
               <Search size={22} />
               <h3>No matching showtimes</h3>
-              <p>Reset your theatre, format or time-of-day filters to see all available screens in {city}.</p>
+              <p>Reset your theatre, format or time-of-day filters to see all available screens in {districtLabel(city)}.</p>
               <button type="button" className="primary-button" onClick={() => { setTheatreFilter('All'); setFormat('Any picture'); setSound('Any sound'); setTimeOfDay('all'); }}>Reset filters</button>
             </div>
           )}
@@ -1689,8 +1688,8 @@ function SearchResultsPage({ navigate, theme, city, movies, theatres, onSelectCi
                     }}
                   >
                     <span className="editorial-kicker">Kerala district</span>
-                    <h3>{d.name}</h3>
-                    <p>Browse listed theatres and showtimes in {d.district}.</p>
+                    <h3>{districtLabel(d.name)}</h3>
+                    <p>Browse listed theatres and showtimes in {districtLabel(d.district)}.</p>
                   </a>
                 ))}
               </div>
@@ -1716,7 +1715,7 @@ function SearchResultsPage({ navigate, theme, city, movies, theatres, onSelectCi
 
           {matchedTheatres.length > 0 && (
             <div style={{ marginBottom: 40 }}>
-              <div className="section-head"><div><span className="editorial-kicker">Cinemas in {city}</span><h2>Theatres ({matchedTheatres.length})</h2></div></div>
+              <div className="section-head"><div><span className="editorial-kicker">Cinemas in {districtLabel(city)}</span><h2>Theatres ({matchedTheatres.length})</h2></div></div>
               <div className="stitch-theatre-grid">
                 {matchedTheatres.map((t) => (
                   <article className="stitch-venue-card" key={t.id}>
@@ -1775,7 +1774,7 @@ function MapPage({ navigate, theme, city, theatres, onOpenLocation, onOpenSearch
     <div className={`app stitch-page map-screen ${theme}`}>
       <SiteHeader path="/map" navigate={navigate} city={city} onOpenLocation={onOpenLocation} onOpenSearch={onOpenSearch} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
       <main className="stitch-main"><section className="stitch-shell">
-        <div className="stitch-section-heading"><div><span className="editorial-kicker">Theatre locations</span><h1>Theatre map</h1><p>Venue pins use verified coordinates in {city}. Unverified locations stay unpinned.</p></div></div>
+        <div className="stitch-section-heading"><div><span className="editorial-kicker">Theatre locations</span><h1>Theatre map</h1><p>Venue pins use verified coordinates in {districtLabel(city)}. Unverified locations stay unpinned.</p></div></div>
         <MapView theatres={theatres} city={city} theme={theme} actionLabel="Compare showtimes" onSelect={onSelect} />
       </section></main>
       <SiteFooter navigate={navigate} />
@@ -2031,7 +2030,7 @@ const LEGAL_SECTIONS = {
       },
       {
         heading: 'Built for Every District in Kerala',
-        body: 'From Ernakulam and Thiruvananthapuram to Kozhikode, Thrissur, Kollam, Kottayam, Alappuzha, Kannur, Palakkad, Malappuram, Kasaragod, Idukki, Pathanamthitta, and Wayanad, ShowScout combines curated local venue data with OpenStreetMap cinema directories and interactive maps.',
+        body: 'From Ernakulam and Trivandrum to Kozhikode, Thrissur, Kollam, Kottayam, Alappuzha, Kannur, Palakkad, Malappuram, Kasaragod, Idukki, Pathanamthitta, and Wayanad, ShowScout combines curated local venue data with OpenStreetMap cinema directories and interactive maps.',
       },
       {
         heading: 'Picture & Sound Transparency',
@@ -2092,7 +2091,7 @@ function SimplePage({ path, navigate, city, onOpenLocation, onOpenSearch, theme 
                     <tbody>
                       {coverage.districts.map((d) => (
                         <tr key={d.slug}>
-                          <td><a href={`/cities/${d.slug}`} onClick={localLink(navigate, `/cities/${d.slug}`)}>{d.district}</a></td>
+                          <td><a href={`/cities/${d.slug}`} onClick={localLink(navigate, `/cities/${d.slug}`)}>{districtLabel(d.district)}</a></td>
                           <td className="tabular-nums">{d.theatresCount}</td>
                           <td className="tabular-nums">{d.filmsCount}</td>
                           <td className="tabular-nums">{d.activeShowsCount}</td>
@@ -2604,7 +2603,7 @@ function AdminDashboardPage({ navigate, city, onOpenLocation, onOpenSearch, them
                     <tbody>
                       {(scraperHealth.districts ?? []).map((d) => (
                         <tr key={d.districtSlug}>
-                          <td><a href={`/cities/${d.districtSlug}`} onClick={localLink(navigate, `/cities/${d.districtSlug}`)}>{d.district}</a></td>
+                          <td><a href={`/cities/${d.districtSlug}`} onClick={localLink(navigate, `/cities/${d.districtSlug}`)}>{districtLabel(d.district)}</a></td>
                           <td><code>{d.bmsSlug}</code></td>
                           <td><code>{d.status}</code></td>
                           <td className="tabular-nums">{d.moviesDiscovered}</td>
@@ -2697,7 +2696,7 @@ function AdminDashboardPage({ navigate, city, onOpenLocation, onOpenSearch, them
                                   : 'Not tested';
                         return (
                           <tr key={d.slug}>
-                            <td><a href={`/cities/${d.slug}`} onClick={localLink(navigate, `/cities/${d.slug}`)}>{d.district}</a></td>
+                            <td><a href={`/cities/${d.slug}`} onClick={localLink(navigate, `/cities/${d.slug}`)}>{districtLabel(d.district)}</a></td>
                             <td>{d.nativeBmsSupport ? 'Kochi built-in' : 'Override / feed'}</td>
                             <td><code>{stLabel}</code></td>
                             <td className="tabular-nums">{d.theatresCount}</td>
@@ -2770,7 +2769,8 @@ function MoviesPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 'lig
   const [langFilter, setLangFilter] = useState('All');
   const [genreFilter, setGenreFilter] = useState('All');
   const districtFilter = resolveDistrictQuery(city) || resolveDistrictQuery(new URLSearchParams(window.location.search).get('city')) || 'All';
-  const districtLabel = districtFilter === 'All' ? 'Kerala' : districtFilter;
+  const districtHeading = districtFilter === 'All' ? 'Kerala' : districtFilter;
+  const [districtMovieIds, setDistrictMovieIds] = useState(null);
   const [sortBy, setSortBy] = useState('featured');
 
   useEffect(() => {
@@ -2858,8 +2858,8 @@ function MoviesPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 'lig
         <section className="stitch-shell">
           <div className="stitch-hero movies-hero"><div className="stitch-hero-content movies-hero-content">
             <span className="editorial-kicker">Film directory</span>
-            <h1>Movies in <em>{districtLabel}.</em></h1>
-            <p>Browse films now showing and coming soon in {districtLabel}. Choose a title to compare theatres, showtimes, and ticket prices.</p>
+            <h1>Movies in <em>{districtHeading}.</em></h1>
+            <p>Browse films now showing and coming soon in {districtHeading}. Choose a title to compare theatres, showtimes, and ticket prices.</p>
             <label className="stitch-search movies-search" style={{ marginTop: 20 }}>
               <Search size={18} />
               <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search movies, languages, or genres..." aria-label="Search movies, languages, or genres" />
@@ -2898,7 +2898,7 @@ function MoviesPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 'lig
             </div>
           )}
 
-          <div className="stitch-section-heading"><div><h2>On screen in {districtLabel}</h2><p role="status" aria-live="polite">{visibleMovies.length} movies in {districtLabel}</p></div></div>
+          <div className="stitch-section-heading"><div><h2>On screen in {districtHeading}</h2><p role="status" aria-live="polite">{visibleMovies.length} movies in {districtHeading}</p></div></div>
           <div className="stitch-movie-grid">
             {loading && !visibleMovies.length ? (
               Array.from({ length: 10 }, (_, idx) => <div className="stitch-movie-card movie-card-skeleton" key={`m-skel-${idx}`} aria-hidden="true" />)
@@ -3378,7 +3378,7 @@ function MovieDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme =
                         <div>
                           <div className="movie-detail-theatre-district">
                             <MapPin size={14} />
-                            <span>{theatre.district}</span>
+                            <span>{districtLabel(theatre.district)}</span>
                           </div>
                           <h3>{theatre.name}</h3>
                           {theatre.address && <p className="movie-detail-theatre-address">{theatre.address}</p>}
@@ -3544,7 +3544,7 @@ function TheatresPage({ navigate, theme = 'light', city = 'Ernakulam', onCityCha
           <div className="theatre-dir-controls stitch-theatre-controls">
             <label className="directory-select">District
               <select value={selectedCity} onChange={(event) => { const next = event.target.value; setSelectedCity(next); onCityChange?.(next); }}>
-                {districts.map((district) => <option key={district} value={district}>{district}</option>)}
+                {districts.map((district) => <option key={district} value={district}>{districtLabel(district)}</option>)}
               </select>
             </label>
             <label className="theatre-dir-search stitch-search">
@@ -3865,7 +3865,7 @@ function CityMoviesPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 
     return () => { active = false; };
   }, [citySlug]);
 
-  const displayName = districtData?.district || (citySlug.charAt(0).toUpperCase() + citySlug.slice(1).replace(/-/g, ' '));
+  const displayName = districtLabel(districtData?.district || citySlug);
   const moviesById = useMemo(
     () => new Map((districtData?.movies ?? []).map((m) => [m.id, m])),
     [districtData],
@@ -4042,7 +4042,7 @@ function CityMoviesPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12 }}>
                 <div>
                   <span className="editorial-kicker">
-                    Source: BookMyShow · {bmsData.district}
+                    Source: BookMyShow · {districtLabel(bmsData.district)}
                     {bmsData.lastUpdatedAt ? ` · Updated ${minutesAgo(bmsData.lastUpdatedAt)}` : ''}
                   </span>
                   <h2 style={{ marginTop: 6 }}>
@@ -4065,7 +4065,7 @@ function CityMoviesPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 
 
               {bmsTheatresGrouped.length === 0 ? (
                 <p className="directory-note" style={{ marginTop: 14 }}>
-                  No BookMyShow showtimes listed for {bmsData.district} on {bmsActiveDateIso || bmsDateTab}.
+                  No BookMyShow showtimes listed for {districtLabel(bmsData.district)} on {bmsActiveDateIso || bmsDateTab}.
                 </p>
               ) : (
                 <div className="district-theatre-stack" style={{ marginTop: 16 }}>
@@ -4075,7 +4075,7 @@ function CityMoviesPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 
                         <div>
                           <div className="movie-detail-theatre-district">
                             <MapPin size={14} />
-                            <span>{th.city} · Source: BookMyShow</span>
+                            <span>{districtLabel(th.city)} · Source: BookMyShow</span>
                           </div>
                           <h3>{th.name}</h3>
                           {th.address && <p className="movie-detail-theatre-address">{th.address}</p>}
@@ -4130,7 +4130,7 @@ function CityMoviesPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 
                 <div className="nearest-theatres-grid">
                   {districtData.nearestTheatres.map((nt) => (
                     <article key={nt.id} className="nearest-theatre-card">
-                      <span className="editorial-kicker">{nt.district}{nt.distanceKm != null ? ` · ${nt.distanceKm} km away` : ''}</span>
+                      <span className="editorial-kicker">{districtLabel(nt.district)}{nt.distanceKm != null ? ` · ${nt.distanceKm} km away` : ''}</span>
                       <h3>
                         <a href={`/theatres/${encodeURIComponent(nt.slug)}`} onClick={localLink(navigate, `/theatres/${encodeURIComponent(nt.slug)}`)}>
                           {nt.name}
@@ -4139,7 +4139,7 @@ function CityMoviesPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 
                       <p>{nt.address}</p>
                       <div className="nearest-theatre-actions">
                         <a className="secondary-button" href={`/cities/${encodeURIComponent(nt.districtSlug)}`} onClick={localLink(navigate, `/cities/${encodeURIComponent(nt.districtSlug)}`)}>
-                          View {nt.district} <ArrowRight size={14} />
+                          View {districtLabel(nt.district)} <ArrowRight size={14} />
                         </a>
                         {nt.sourceUrl && (
                           <a className="link-button" href={nt.sourceUrl} target="_blank" rel="noopener noreferrer">
@@ -4193,7 +4193,7 @@ function CityMovieTheatresPage({ navigate, city, onOpenLocation, onOpenSearch, t
     return () => { active = false; };
   }, [citySlug, movieSlug, date]);
   const displayName = movieTitle.charAt(0).toUpperCase() + movieTitle.slice(1).replace(/-/g, ' ');
-  const cityDisplay = citySlug.charAt(0).toUpperCase() + citySlug.slice(1).replace(/-/g, ' ');
+  const cityDisplay = districtLabel(citySlug);
   return (
     <div className={`app stitch-page city-showtimes-screen ${theme}`}>
       <SiteHeader path="/cities" navigate={navigate} city={city} onOpenLocation={onOpenLocation} onOpenSearch={onOpenSearch} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
