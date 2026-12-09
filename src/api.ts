@@ -183,6 +183,14 @@ export const getKeralaMovieDetail = (movieId: string | number, params: Record<st
   keralaRequest<{ data: any; pagination: any; facets: any; meta: any }>(`/movies/${encodeURIComponent(String(movieId))}${toQueryString(params)}`);
 export const getKeralaTheatres = (params: Record<string, string | number | boolean | undefined> = {}) =>
   keralaRequest<{ data: any[]; pagination: any; meta: any }>(`/theatres${toQueryString(params)}`);
+export async function getAllKeralaTheatres(params: Record<string, string | number | boolean | undefined> = {}) {
+  const firstPage = await getKeralaTheatres({ ...params, page: 1, limit: 200 });
+  const totalPages = Math.max(1, Number(firstPage.pagination?.totalPages) || 1);
+  const remainingPages = await Promise.all(
+    Array.from({ length: totalPages - 1 }, (_, index) => getKeralaTheatres({ ...params, page: index + 2, limit: 200 })),
+  );
+  return { ...firstPage, data: [...firstPage.data, ...remainingPages.flatMap((page) => page.data)] };
+}
 export const getKeralaTheatreDetail = (theatreId: string | number, params: Record<string, string | number | boolean | undefined> = {}) =>
   keralaRequest<{ data: any; pagination: any; facets: any; meta: any }>(`/theatres/${encodeURIComponent(String(theatreId))}${toQueryString(params)}`);
 export const getKeralaShowtimes = (params: Record<string, string | number | boolean | undefined> = {}) =>

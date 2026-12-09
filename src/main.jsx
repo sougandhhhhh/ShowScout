@@ -17,7 +17,7 @@ import { ShowtimeTile } from './components/ShowtimeTile.jsx';
 import { KeralaLiveDashboard } from './components/KeralaLiveDashboard.jsx';
 import { DISTRICT_GROUPS, TIME_OF_DAY_GROUPS, districtLabel, resolveDistrictQuery, timeOfDayBucket } from './regions.js';
 import { toggleTheme, useTheme } from './theme.js';
-import { createAlert, getBmsMonitorStatus, getBmsScraperLogs, getBmsScraperStatus, getCompare, getCityMovies, getCityMovieTheatres, getCoverage, getDistrictOverview, getFormats, getKeralaMovieDetail, getKeralaMovies, getKeralaTheatreDetail, getKeralaTheatres, getMovieDetail, getMovies, getShow, getTheatres, importBmsMonitorFeed, importOperatorCsv, operatorLogin, operatorSignup, runBmsScraper, submitClaim, syncBmsMonitor } from './api.ts';
+import { createAlert, getAllKeralaTheatres, getBmsMonitorStatus, getBmsScraperLogs, getBmsScraperStatus, getCompare, getCityMovies, getCityMovieTheatres, getCoverage, getDistrictOverview, getFormats, getKeralaMovieDetail, getKeralaMovies, getKeralaTheatreDetail, getKeralaTheatres, getMovieDetail, getMovies, getShow, getTheatres, importBmsMonitorFeed, importOperatorCsv, operatorLogin, operatorSignup, runBmsScraper, submitClaim, syncBmsMonitor } from './api.ts';
 import { hasVerifiedTheatreLocation, minutesAgo, rupees } from '@showscout/shared';
 import { createDistrictTheatres, getDistrictMapCenter } from '@showscout/providers/demo';
 import { PUBLIC_CITIES, PUBLIC_FORMATS, updateSeoMetadata } from './seo.js';
@@ -713,7 +713,7 @@ function App() {
   };
 
   function routePage(currentPath) {
-    if (currentPath === '/map') return <MapPage navigate={navigate} theme={resolved} city={city} theatres={filtered} {...headerProps} onSelect={(theatre) => { setSelected({ theatre, show: theatre.shows[0] ?? { time: 'Directory only', price: null, source: theatre.source, availability: 'Plenty' } }); navigate('/'); }} />;
+    if (currentPath === '/map') return <MapPage navigate={navigate} theme={resolved} city={city} {...headerProps} onSelect={(theatre) => { setSelected({ theatre, show: theatre.shows[0] ?? { time: 'Directory only', price: null, source: theatre.source, availability: 'Plenty' } }); navigate('/'); }} />;
     if (currentPath === '/showtimes') return <ShowtimesPage navigate={navigate} theme={resolved} city={city} onSelectCity={selectCityDirect} movies={displayMovies} theatres={apiTheatres} crossPlatform={crossPlatform} activeMovie={activeMovie} setActiveMovie={setActiveMovie} dateOptions={dateOptions} dateIso={dateIso} setDateIso={setDateIso} format={format} setFormat={setFormat} sound={sound} setSound={setSound} timeOfDay={timeOfDay} setTimeOfDay={setTimeOfDay} sort={sort} setSort={setSort} dataState={dataState} liked={liked} onLike={toggleLike} onSelectShow={(theatre, show) => { recordJourney(activeMovie, theatre.name); setSelected({ theatre, show }); }} {...headerProps} />;
     if (currentPath === '/search') return <SearchResultsPage navigate={navigate} theme={resolved} movies={displayMovies} theatres={apiTheatres} onSelectCity={selectCityDirect} {...headerProps} />;
     const cityMatch = currentPath.match(/^\/cities\/([^/]+)$/);
@@ -1328,8 +1328,10 @@ function MapView({ theatres, city, theme, onSelect, actionLabel = 'Showtimes' })
   const mapRef = useRef(null);
   const tileRef = useRef(null);
   const layerRef = useRef(null);
+  const markersRef = useRef(new Map());
   const [activeId, setActiveId] = useState(theatres[0]?.id ?? null);
-  const hasExactLocation = hasMapCoords;
+  const pinnedTheatres = useMemo(() => theatres.filter(hasMapCoords), [theatres]);
+  const unpinnedCount = theatres.length - pinnedTheatres.length;
 
   useEffect(() => {
     setActiveId((prev) => (theatres.some((t) => t.id === prev) ? prev : theatres[0]?.id ?? null));
@@ -1372,57 +1374,60 @@ function MapView({ theatres, city, theme, onSelect, actionLabel = 'Showtimes' })
     const layer = layerRef.current;
     if (!map || !layer) return;
     layer.clearLayers();
-    const valid = theatres.filter(hasExactLocation);
-    valid.forEach((theatre) => {
+    markersRef.current.clear();
+    pinnedTheatres.forEach((theatre) => {
       const lat = Number(theatre.lat);
       const lng = Number(theatre.lng);
-      const label = theatre.name;
-      const safeLabel = label.replace(/[<>&"]/g, '');
-      const isSelected = theatre.id === activeId;
       const icon = L.divIcon({
-        className: 'leaflet-price-pin',
-        html: `<span class="leaflet-pin-pill ${isSelected ? 'active' : ''}">${safeLabel}</span>`,
-        iconSize: [280, 34],
-        iconAnchor: [140, 34],
+        className: 'leaflet-theatre-pin',
+        html: '<span class="leaflet-pin-dot" aria-hidden="true"></span>',
+        iconSize: [24, 24],
+        iconAnchor: [12, 20],
       });
-      const marker = L.marker([lat, lng], { icon, title: theatre.name, alt: theatre.name });
-      marker.bindTooltip(theatre.name, { direction: 'top', offset: [0, -34], opacity: 0.95 });
+      const marker = L.marker([lat, lng], { icon, title: theatre.name, alt: theatre.name, riseOnHover: true, bubblingMouseEvents: false });
+      marker.bindTooltip(theatre.name, { direction: 'top', offset: [0, -18], opacity: 0.95 });
       marker.on('click', () => {
         setActiveId(theatre.id);
-        map.flyTo([lat, lng], Math.max(map.getZoom(), 14), { duration: 0.45 });
+        map.flyTo([lat, lng], Math.max(map.getZoom(), 16), { duration: 0.45 });
       });
       marker.addTo(layer);
+      markersRef.current.set(theatre.id, marker);
     });
-  }, [theatres, activeId]);
+  }, [pinnedTheatres]);
+
+  useEffect(() => {
+    markersRef.current.forEach((marker, theatreId) => {
+      marker.getElement()?.querySelector('.leaflet-pin-dot')?.classList.toggle('is-active', theatreId === activeId);
+      marker.setZIndexOffset(theatreId === activeId ? 1000 : 0);
+    });
+  }, [activeId, pinnedTheatres]);
 
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
     map.invalidateSize();
-    const valid = theatres.filter(hasExactLocation);
-    if (valid.length > 1) {
-      map.fitBounds(valid.map((t) => [Number(t.lat), Number(t.lng)]), { padding: [52, 52], maxZoom: 14 });
-    } else if (valid.length === 1) {
-      map.setView([Number(valid[0].lat), Number(valid[0].lng)], 14);
+    if (pinnedTheatres.length > 1) {
+      map.fitBounds(pinnedTheatres.map((t) => [Number(t.lat), Number(t.lng)]), { padding: [52, 52], maxZoom: 15 });
+    } else if (pinnedTheatres.length === 1) {
+      map.setView([Number(pinnedTheatres[0].lat), Number(pinnedTheatres[0].lng)], 14);
     } else {
       map.setView(getDistrictMapCenter(city), 12);
     }
-  }, [theatres, city]);
+  }, [pinnedTheatres, city]);
 
   function resetBounds() {
     const map = mapRef.current;
     if (!map) return;
     map.invalidateSize();
-    const valid = theatres.filter(hasExactLocation);
-    if (valid.length > 1) map.fitBounds(valid.map((t) => [Number(t.lat), Number(t.lng)]), { padding: [52, 52], maxZoom: 14 });
-    else if (valid.length === 1) map.flyTo([Number(valid[0].lat), Number(valid[0].lng)], 14, { duration: 0.4 });
+    if (pinnedTheatres.length > 1) map.fitBounds(pinnedTheatres.map((t) => [Number(t.lat), Number(t.lng)]), { padding: [52, 52], maxZoom: 15 });
+    else if (pinnedTheatres.length === 1) map.flyTo([Number(pinnedTheatres[0].lat), Number(pinnedTheatres[0].lng)], 14, { duration: 0.4 });
     else map.flyTo(getDistrictMapCenter(city), 12, { duration: 0.4 });
   }
 
   function focusTheatre(theatre) {
     setActiveId(theatre.id);
-    if (mapRef.current && hasExactLocation(theatre)) {
-      mapRef.current.flyTo([Number(theatre.lat), Number(theatre.lng)], 15, { duration: 0.45 });
+    if (mapRef.current && hasMapCoords(theatre)) {
+      mapRef.current.flyTo([Number(theatre.lat), Number(theatre.lng)], 16, { duration: 0.45 });
     }
   }
 
@@ -1451,15 +1456,15 @@ function MapView({ theatres, city, theme, onSelect, actionLabel = 'Showtimes' })
             </div>
           </div>
         )}
-        {theatres.some((theatre) => !hasExactLocation(theatre)) && (
-          <div className="map-location-note" role="status">Venues without exact coordinates are left unpinned.</div>
+        {unpinnedCount > 0 && (
+          <div className="map-location-note" role="status">{pinnedTheatres.length} of {theatres.length} venues have map pins. {unpinnedCount} remain in the list because their coordinates are unavailable.</div>
         )}
       </div>
       <div className="map-results">
         {theatres.map((theatre) => (
           <button type="button" className={theatre.id === activeId ? 'active' : ''} key={theatre.id} onClick={() => focusTheatre(theatre)}>
             <span className="mini-mark" style={{ background: theatre.accent }}><Film size={14} /></span>
-            <span><b>{theatre.name}</b><small>{theatre.distance} · {theatre.price != null ? `From ₹${theatre.price}` : 'Directory listing'}{!hasExactLocation(theatre) ? ' · Exact pin unavailable' : ''}</small></span>
+            <span><b>{theatre.name}</b><small>{theatre.distance} · {theatre.price != null ? `From ₹${theatre.price}` : 'Directory listing'}{!hasMapCoords(theatre) ? ' · Pin unavailable' : ''}</small></span>
             <ArrowRight size={15} />
           </button>
         ))}
@@ -1843,13 +1848,36 @@ function SearchResultsPage({ navigate, theme, city, movies, theatres, onSelectCi
   );
 }
 
-function MapPage({ navigate, theme, city, theatres, onOpenLocation, onOpenSearch, mobileMenu, setMobileMenu, onSelect }) {
+function MapPage({ navigate, theme, city, onOpenLocation, onOpenSearch, mobileMenu, setMobileMenu, onSelect }) {
+  const [theatres, setTheatres] = useState([]);
+  const [status, setStatus] = useState('loading');
+
+  useEffect(() => {
+    let active = true;
+    setStatus('loading');
+    const district = PUBLIC_CITIES.find((item) => item.district === city)?.slug ?? city.toLowerCase();
+    Promise.all([
+      getTheatres(city).catch(() => null),
+      getAllKeralaTheatres({ district }).catch(() => null),
+    ]).then(([legacyResponse, keralaResponse]) => {
+      if (!active) return;
+      const legacyTheatres = Array.isArray(legacyResponse?.data) ? legacyResponse.data : [];
+      const keralaTheatres = Array.isArray(keralaResponse?.data) ? keralaResponse.data : [];
+      const merged = mergeTheatreCatalogs(legacyTheatres, keralaTheatres);
+      setTheatres(merged);
+      setStatus(merged.length ? 'ready' : 'empty');
+    });
+    return () => { active = false; };
+  }, [city]);
+
+  const mapTheatres = useMemo(() => theatres.map((theatre, index) => adaptApiTheatre(theatre, index)), [theatres]);
+
   return (
     <div className={`app stitch-page map-screen ${theme}`}>
       <SiteHeader path="/map" navigate={navigate} city={city} onOpenLocation={onOpenLocation} onOpenSearch={onOpenSearch} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
       <main className="stitch-main"><section className="stitch-shell">
-        <div className="stitch-section-heading"><div><span className="editorial-kicker">Theatre locations</span><h1>Theatre map</h1><p>Venue pins use verified coordinates in {districtLabel(city)}. Unverified locations stay unpinned.</p></div></div>
-        <MapView theatres={theatres} city={city} theme={theme} actionLabel="Compare showtimes" onSelect={onSelect} />
+        <div className="stitch-section-heading"><div><span className="editorial-kicker">All theatre locations</span><h1>Theatre map</h1><p>Browse all listed cinemas in {districtLabel(city)}. Venues without coordinates remain visible in the list and are marked as unpinned.</p></div></div>
+        {status === 'loading' ? <p className="directory-note" role="status">Loading theatre locations…</p> : status === 'empty' ? <p className="directory-note" role="status">No theatre locations are available for {districtLabel(city)} right now.</p> : <MapView theatres={mapTheatres} city={city} theme={theme} actionLabel="Compare showtimes" onSelect={onSelect} />}
       </section></main>
       <SiteFooter navigate={navigate} />
     </div>
@@ -3602,7 +3630,7 @@ function TheatresPage({ navigate, theme = 'light', city = 'Ernakulam', onCityCha
     const district = PUBLIC_CITIES.find((item) => item.district === selectedCity)?.slug ?? selectedCity.toLowerCase();
     Promise.all([
       getTheatres(selectedCity).catch(() => null),
-      getKeralaTheatres({ district, limit: 200 }).catch(() => null),
+      getAllKeralaTheatres({ district }).catch(() => null),
     ]).then(([legacyResponse, keralaResponse]) => {
       if (!active) return;
       if (!legacyResponse && !keralaResponse) {
