@@ -71,6 +71,78 @@ function validHttpUrl(url) {
   return s.startsWith('https://') || s.startsWith('http://') ? s : null;
 }
 
+function normalizeLocationKey(value) {
+  return String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().replace(/\s+/g, ' ');
+}
+
+function theatreLocationKey(theatre) {
+  return `${normalizeLocationKey(theatre.districtSlug)}|${normalizeLocationKey(theatre.name)}`;
+}
+
+function isVerifiedTheatreLocation(theatre) {
+  return theatre?.locationVerificationStatus === 'verified' &&
+    theatre.mapLocationVerified === true &&
+    Boolean(theatre.locationSource && String(theatre.locationSource).trim()) &&
+    Boolean(theatre.lastLocationVerifiedAt && Number.isFinite(Date.parse(theatre.lastLocationVerifiedAt))) &&
+    Number.isFinite(theatre.lat) && Number.isFinite(theatre.lng);
+}
+
+function distanceMeters(left, right) {
+  const radians = (degrees) => degrees * Math.PI / 180;
+  const lat1 = radians(left.lat);
+  const lat2 = radians(right.lat);
+  const dLat = lat2 - lat1;
+  const dLng = radians(right.lng - left.lng);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2;
+  return 6_371_000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function mergeVerifiedTheatreLocations(snapshot, previous, districtSnapshot) {
+  const previousByKey = new Map((previous?.theatres ?? []).map((theatre) => [
+    `${String(theatre.id)}|${theatreLocationKey(theatre)}`,
+    theatre,
+  ]));
+  const districtByKey = new Map((districtSnapshot?.theatres ?? [])
+    .filter(isVerifiedTheatreLocation)
+    .map((theatre) => [theatreLocationKey(theatre), theatre]));
+
+  for (const theatre of snapshot.theatres) {
+    const key = theatreLocationKey(theatre);
+    const prior = previousByKey.get(`${String(theatre.id)}|${key}`);
+    const district = districtByKey.get(key);
+    const verifiedPrior = isVerifiedTheatreLocation(prior);
+    const verifiedDistrict = isVerifiedTheatreLocation(district);
+    const location = verifiedPrior ? prior : verifiedDistrict ? district : null;
+    if (!location) {
+      if (prior?.locationVerificationStatus) {
+        Object.assign(theatre, {
+          mapLocationVerified: false,
+          locationSource: prior.locationSource ?? null,
+          locationVerificationStatus: prior.locationVerificationStatus,
+          lastLocationVerifiedAt: prior.lastLocationVerifiedAt ?? null,
+        });
+      }
+      continue;
+    }
+
+    Object.assign(theatre, {
+      lat: location.lat,
+      lng: location.lng,
+      mapLocationVerified: true,
+      locationSource: location.locationSource,
+      locationVerificationStatus: 'verified',
+      lastLocationVerifiedAt: location.lastLocationVerifiedAt,
+    });
+
+    if (verifiedPrior && verifiedDistrict && distanceMeters(prior, district) > 100) {
+      theatre.mapLocationVerified = false;
+      theatre.locationVerificationStatus = 'needs_review';
+    }
+  }
+  snapshot.locationAttribution = 'Verified theatre coordinates retain source and verification time; original theatre addresses are preserved.';
+  return snapshot;
+}
+
 const MONTHS = {
   jan: '01', feb: '02', mar: '03', apr: '04', may: '05', jun: '06',
   jul: '07', aug: '08', sep: '09', oct: '10', nov: '11', dec: '12',
@@ -272,6 +344,10 @@ export function buildKeralaSnapshotFromDb(sqlitePath = dbPath) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const snapshot = buildKeralaSnapshotFromDb();
+  const previous = fs.existsSync(outPath) ? JSON.parse(fs.readFileSync(outPath, 'utf8')) : null;
+  const districtPath = path.join(repoRoot, 'packages', 'providers', 'src', 'data', 'district-snapshot.json');
+  const districtSnapshot = fs.existsSync(districtPath) ? JSON.parse(fs.readFileSync(districtPath, 'utf8')) : null;
+  mergeVerifiedTheatreLocations(snapshot, previous, districtSnapshot);
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
   fs.writeFileSync(outPath, JSON.stringify(snapshot));
   const sizeKb = Math.round(fs.statSync(outPath).size / 1024);

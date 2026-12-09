@@ -31,6 +31,9 @@ describe('Kerala districts & Postel alias resolution', () => {
     expect(districtLabel('Kochi')).toBe('Ernakulam');
     expect(resolveDistrictQuery('trichur')).toBe('Thrissur');
     expect(resolveDistrictQuery('Palghat')).toBe('Palakkad');
+    expect(resolveDistrictQuery('Palakkad')).toBe('Palakkad');
+    expect(resolveDistrictQuery('Pala')).toBeNull();
+    expect(resolveDistrictQuery('Pal')).toBeNull();
     expect(resolveDistrictQuery('unknown-city')).toBeNull();
   });
 

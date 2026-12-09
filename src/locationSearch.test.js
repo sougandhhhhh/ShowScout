@@ -1,64 +1,44 @@
 import { describe, expect, it } from 'vitest';
-import { resolvePlaceDistrict } from './locationSearch.js';
+import { searchKeralaLocations } from './locationSearch.js';
 
-describe('place-to-district lookup', () => {
-  it('geocodes a non-district place within Kerala and selects the nearest district', async () => {
+describe('Kerala location search client', () => {
+  it('sends explicit searches to the location API and returns resolved places', async () => {
     let requestUrl = '';
     const fetchImpl = async (url) => {
       requestUrl = url;
       return {
         ok: true,
-        json: async () => [{
-          lat: '11.6085',
-          lon: '75.5915',
-          display_name: 'Vadakara, Kozhikode, Kerala',
-          address: { state: 'Kerala' },
-        }],
+        json: async () => ({ data: [{ canonical_name: 'Pala', district_name: 'Kottayam' }] }),
       };
     };
 
-    await expect(resolvePlaceDistrict('Vadakara', fetchImpl)).resolves.toMatchObject({
-      district: 'Kozhikode',
-      displayName: 'Vadakara, Kozhikode, Kerala',
-    });
-    expect(new URL(requestUrl).searchParams.get('q')).toBe('Vadakara, Kerala, India');
+    await expect(searchKeralaLocations('Pala', fetchImpl)).resolves.toEqual([
+      { canonical_name: 'Pala', district_name: 'Kottayam' },
+    ]);
+    expect(new URL(requestUrl, 'https://showscout.test').pathname).toBe('/api/v1/locations/search');
+    expect(new URL(requestUrl, 'https://showscout.test').searchParams.get('q')).toBe('Pala');
   });
 
-  it('skips results outside Kerala and returns no district for out-of-coverage places', async () => {
-    const fetchImpl = async () => ({
-      ok: true,
-      json: async () => [{
-        lat: '12.9716',
-        lon: '77.5946',
-        display_name: 'Bengaluru, Karnataka',
-        address: { state: 'Karnataka' },
-      }],
-    });
-
-    await expect(resolvePlaceDistrict('Bengaluru', fetchImpl)).resolves.toMatchObject({
-      district: null,
-      displayName: 'Bengaluru, Karnataka',
-    });
+  it('does not request the API for queries shorter than two characters', async () => {
+    const fetchImpl = async () => { throw new Error('should not fetch'); };
+    await expect(searchKeralaLocations('P', fetchImpl)).resolves.toEqual([]);
   });
 
-  it('prefers the place administrative district when the location is away from district centres', async () => {
-    const fetchImpl = async () => ({
-      ok: true,
-      json: async () => [{
-        lat: '11.8745',
-        lon: '75.3704',
-        display_name: 'Locality, Kozhikode District, Kerala',
-        address: { state: 'Kerala', state_district: 'Kozhikode District' },
-      }],
-    });
-
-    await expect(resolvePlaceDistrict('Locality', fetchImpl)).resolves.toMatchObject({
-      district: 'Kozhikode',
-    });
+  it('can request debounced gazetteer-only suggestions without a remote geocoder request', async () => {
+    let requestUrl = '';
+    const fetchImpl = async (url) => {
+      requestUrl = url;
+      return { ok: true, json: async () => ({ data: [] }) };
+    };
+    await searchKeralaLocations('Aluva', fetchImpl, { localOnly: true });
+    expect(new URL(requestUrl, 'https://showscout.test').searchParams.get('localOnly')).toBe('true');
   });
 
-  it('surfaces provider errors instead of treating them as no matches', async () => {
-    await expect(resolvePlaceDistrict('Provider failure test', async () => ({ ok: false, status: 503 })))
-      .rejects.toThrow('Place search failed (503).');
+  it('surfaces location API errors', async () => {
+    await expect(searchKeralaLocations('Pala', async () => ({
+      ok: false,
+      status: 503,
+      json: async () => ({ error: { message: 'Location provider unavailable.' } }),
+    }))).rejects.toThrow('Location provider unavailable.');
   });
 });
