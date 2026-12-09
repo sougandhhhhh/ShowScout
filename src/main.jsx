@@ -11,6 +11,7 @@ import { Logo } from './Logo.jsx';
 import { WelcomeModal } from './WelcomeModal.jsx';
 import { DISTRICT_ICONS } from './districtIcons.js';
 import { LocationModal } from './components/LocationModal.jsx';
+import { MoviePosterImage } from './components/MoviePosterImage.jsx';
 import { SearchOverlay } from './components/SearchOverlay.jsx';
 import { ShowtimeTile } from './components/ShowtimeTile.jsx';
 import { KeralaLiveDashboard } from './components/KeralaLiveDashboard.jsx';
@@ -20,7 +21,7 @@ import { createAlert, getBmsMonitorStatus, getBmsScraperLogs, getBmsScraperStatu
 import { hasVerifiedTheatreLocation, minutesAgo, rupees } from '@showscout/shared';
 import { createDistrictTheatres, getDistrictMapCenter } from '@showscout/providers/demo';
 import { PUBLIC_CITIES, PUBLIC_FORMATS, updateSeoMetadata } from './seo.js';
-import { findKeralaMovieRecord, mapKeralaMovieRecord, mapKeralaShowtimesToTheatres, mapKeralaTheatreRecord, mergeMovieCatalogs, mergeTheatreCatalogs } from './movieShowtimes.js';
+import { findKeralaMovieRecord, findKeralaMovieRecords, mapKeralaMovieRecord, mapKeralaShowtimesToTheatres, mapKeralaTheatreRecord, mergeMovieCatalogs, mergeTheatreCatalogs } from './movieShowtimes.js';
 
 const PALETTE = { cyan: 'var(--brand)', pink: 'var(--accent)', magenta: 'var(--accent-text)', plum: 'var(--brand)', gray: 'var(--text-subtle)' };
 const districts = PUBLIC_CITIES.map((city) => city.district).sort((a, b) => a.localeCompare(b));
@@ -149,6 +150,11 @@ function formatMovieCardMeta(language, genres = [], fallbackText = 'In theatres'
   return `${language} · ${shortest}`;
 }
 
+function movieLanguageLabel(movie) {
+  const languages = movie?.languages ?? (movie?.language ? [movie.language] : []);
+  return languages.length > 1 ? 'Multi Lang' : languages[0] ?? 'Not provided';
+}
+
 function mapStatusToAvailability(status) {
   if (status === 'fast_filling') return 'Filling fast';
   if (status === 'sold_out' || status === 'cancelled') return 'Almost full';
@@ -230,18 +236,9 @@ function adaptApiTheatre(theatre, index, region) {
 }
 
 function Poster({ movie }) {
-  const [imgFailed, setImgFailed] = useState(false);
-  const showImage = Boolean(movie.posterUrl && !imgFailed);
   return (
     <div className="poster" style={{ '--poster': movie.accent }}>
-      {showImage ? (
-        <img className="poster-image" src={movie.posterUrl} alt={`Poster for ${movie.title}`} width="300" height="450" loading="lazy" onError={() => setImgFailed(true)} />
-      ) : (
-        <div className="poster-typographic-fallback">
-          <span>{movie.language || 'Kerala cinema'}</span>
-          <strong>{movie.title}</strong>
-        </div>
-      )}
+      <MoviePosterImage movie={movie} className="poster-image" />
     </div>
   );
 }
@@ -433,7 +430,7 @@ const LIVE_MOVIES_CACHE_KEY = 'showscout-live-movies-v1';
 function mapLiveMovies(list) {
   return list.map((movie, index) => ({
     ...movie,
-    language: movie.languages?.[0] ?? movie.language ?? 'Not provided',
+    language: movieLanguageLabel(movie),
     rating: movie.voteAverage ? Number(movie.voteAverage).toFixed(1) : '—',
     genre: movie.genres?.join(' · ') || movie.genre || 'Now showing',
     accent: [PALETTE.cyan, PALETTE.pink, PALETTE.magenta, PALETTE.plum][index % 4],
@@ -448,7 +445,7 @@ function readCachedLiveMovies() {
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed) || !parsed.length) return null;
     const liveOnly = parsed.filter((m) => m && m.source !== 'demo');
-    return liveOnly.length ? mapLiveMovies(liveOnly) : null;
+    return liveOnly.length ? mapLiveMovies(mergeMovieCatalogs([], liveOnly)) : null;
   } catch {
     return null;
   }
@@ -550,7 +547,7 @@ function App() {
     getMovies().then((response) => {
       if (!active) return;
       if (response.data.length) {
-        const liveMovies = mapLiveMovies(response.data);
+        const liveMovies = mapLiveMovies(mergeMovieCatalogs([], response.data));
         if (response.meta?.source !== 'demo') writeCachedLiveMovies(response.data);
         setDisplayMovies(liveMovies);
         setActiveMovie((current) => liveMovies.find((m) => current && (m.id === current.id || m.slug === current.slug)) ?? liveMovies[0]);
@@ -2910,7 +2907,7 @@ function MoviesPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 'lig
                     <Poster movie={item} />
                     <div className="stitch-movie-meta">
                       <span className="movie-title-line">{item.title}</span>
-                      <strong>{item.source === 'demo' ? `${item.languages?.[0] ?? item.language ?? 'English'} · Demo` : item.status === 'upcoming' ? `${item.languages?.[0] ?? item.language ?? 'English'} · ${item.releaseDate ? formatDateDDMMYY(item.releaseDate) : 'Upcoming'}` : formatMovieCardMeta(item.languages?.[0] ?? item.language ?? 'English', item.genres, item.genre || 'In theatres')}</strong>
+                      <strong>{item.source === 'demo' ? `${movieLanguageLabel(item)} · Demo` : item.status === 'upcoming' ? `${movieLanguageLabel(item)} · ${item.releaseDate ? formatDateDDMMYY(item.releaseDate) : 'Upcoming'}` : formatMovieCardMeta(movieLanguageLabel(item), item.genres, item.genre || 'In theatres')}</strong>
                       <span>
                         <span className="rating"><Star size={12} fill="currentColor" /> {item.voteAverage ? Number(item.voteAverage).toFixed(1) : '—'}</span>
                         {item.certification && <span className="movie-cert-badge">{item.certification}</span>}
@@ -3027,8 +3024,8 @@ function MovieDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme =
           setStatus('ready');
           return;
         }
-        const matchedMovie = keralaMovie ?? findKeralaMovieRecord(movieCatalog?.data ?? [], movieData);
-        if (!matchedMovie) {
+        const matchedMovies = findKeralaMovieRecords(movieCatalog?.data ?? [], movieData);
+        if (!matchedMovies.length) {
           if (!active) return;
           setShowtimeError('Live showtimes are not available for this title yet.');
           setStatus('ready');
@@ -3036,17 +3033,22 @@ function MovieDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme =
         }
 
         const query = { district: selectedDistrict ?? undefined, date: 'all', limit: 200 };
-        const firstPage = await getKeralaMovieDetail(matchedMovie.id, { ...query, page: 1 });
-        const totalPages = Math.max(1, Number(firstPage.pagination?.totalPages) || 1);
-        const remainingPages = await Promise.all(
-          Array.from({ length: totalPages - 1 }, (_, index) =>
-            getKeralaMovieDetail(matchedMovie.id, { ...query, page: index + 2 }),
-          ),
-        );
-        const showtimes = [
-          ...(firstPage.data?.showtimes ?? []),
-          ...remainingPages.flatMap((page) => page.data?.showtimes ?? []),
-        ];
+        const showtimePages = await Promise.all(matchedMovies.map(async (matchedMovie) => {
+          const firstPage = await getKeralaMovieDetail(matchedMovie.id, { ...query, page: 1 });
+          const totalPages = Math.max(1, Number(firstPage.pagination?.totalPages) || 1);
+          const remainingPages = await Promise.all(
+            Array.from({ length: totalPages - 1 }, (_, index) =>
+              getKeralaMovieDetail(matchedMovie.id, { ...query, page: index + 2 }),
+            ),
+          );
+          return [
+            ...(firstPage.data?.showtimes ?? []),
+            ...remainingPages.flatMap((page) => page.data?.showtimes ?? []),
+          ];
+        }));
+        const showtimes = [...new Map(
+          showtimePages.flat().map((show) => [`${show.platform}-${show.id}`, show]),
+        ).values()];
         const mapped = mapKeralaShowtimesToTheatres(showtimes, legacyResponse?.theatres ?? []);
         if (!active) return;
         setDates(mapped.dates);
@@ -3139,11 +3141,7 @@ function MovieDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme =
                 onMouseMove={handlePosterMove}
                 onMouseLeave={() => setPosterTilt({ rx: 0, ry: 0 })}
               >
-                {poster ? (
-                  <img className="movie-detail-poster" src={poster} alt={`Poster for ${movie?.title ?? 'movie'}`} width="300" height="450" loading="eager" />
-                ) : (
-                  <div className="poster-typographic-fallback"><span>Kerala cinema</span><strong>{movie?.title ?? 'Film'}</strong></div>
-                )}
+                <MoviePosterImage movie={{ ...movie, posterUrl: poster }} className="movie-detail-poster" loading="eager" />
               </div>
               <div className="movie-detail-summary">
                 <div className="movie-detail-badges">
@@ -3988,7 +3986,7 @@ function CityMoviesPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 
                             <a href={`/movies/${encodeURIComponent(movie.slug)}`} onClick={localLink(navigate, `/movies/${encodeURIComponent(movie.slug)}`)}>
                               <strong>{movie.title}</strong>
                             </a>
-                            <span>{(movie.languages ?? []).join(', ')}</span>
+                            <span>{movie.languages?.length > 1 ? 'Multi Lang' : (movie.languages ?? []).join(', ')}</span>
                           </div>
                           <div className="ticket-stub-grid">
                             {shows.map((show) => (

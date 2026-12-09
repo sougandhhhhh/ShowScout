@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CalendarDays, Clock, Film, MapPin, RefreshCw, Search, Ticket, AlertTriangle, ExternalLink } from 'lucide-react';
+import { MoviePosterImage } from './MoviePosterImage.jsx';
 import {
   getKeralaDistricts,
   getKeralaHealth,
@@ -8,6 +9,7 @@ import {
   getKeralaTheatres,
 } from '../api.ts';
 import { minutesAgo } from '@showscout/shared';
+import { mergeMovieCatalogs } from '../movieShowtimes.js';
 
 function isValidHttpUrl(url) {
   if (!url || typeof url !== 'string') return false;
@@ -632,24 +634,13 @@ export function KeralaLiveDashboard({
           ) : activeTab === 'movies' ? (
             /* C. Movie Listings */
             <div className="kerala-cards-grid">
-              {(moviesRes?.data ?? []).map((mv) => (
+              {mergeMovieCatalogs([], moviesRes?.data ?? []).map((mv) => (
                 <article className="kerala-entity-card" key={`kmv-${mv.id}`}>
-                  {mv.posterUrl ? (
-                    <img
-                      src={mv.posterUrl}
-                      alt={`${mv.title} poster`}
-                      className="kerala-entity-poster"
-                      loading="lazy"
-                    />
-                  ) : (
-                    <div className="kerala-entity-poster kerala-poster-placeholder">
-                      <Film size={24} />
-                    </div>
-                  )}
+                  <MoviePosterImage movie={mv} className="kerala-entity-poster" />
                   <div className="kerala-entity-body">
                     <h3>{mv.title}</h3>
                     <p className="kerala-cell-sub">
-                      {(mv.languages ?? [mv.language]).join(', ')}
+                      {(mv.languages?.length ?? 0) > 1 ? 'Multi Lang' : (mv.languages ?? [mv.language]).join(', ')}
                       {mv.genres?.length ? ` · ${mv.genres.slice(0, 2).join(', ')}` : ''}
                     </p>
                     <div className="kerala-entity-stats">

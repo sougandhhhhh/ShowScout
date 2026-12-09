@@ -81,7 +81,7 @@ export function SearchOverlay({ open, onClose, navigate, movies = [], theatres =
         list.push({
           kind: 'movie',
           title: m.title,
-          sub: `${m.languages?.[0] ?? m.language ?? 'Film'} · ${m.status === 'upcoming' ? 'Coming soon' : 'Now showing'}`,
+          sub: `${m.languages?.length > 1 ? 'Multi Lang' : m.languages?.[0] ?? m.language ?? 'Film'} · ${m.status === 'upcoming' ? 'Coming soon' : 'Now showing'}`,
           url: m.source === 'demo' ? `/movies?q=${encodeURIComponent(m.title)}` : `/movies/${encodeURIComponent(slug)}`,
         });
       }

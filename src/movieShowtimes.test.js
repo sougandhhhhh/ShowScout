@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   findKeralaMovieRecord,
+  findKeralaMovieRecords,
   mergeMovieCatalogs,
   mergeTheatreCatalogs,
   mapKeralaMovieRecord,
@@ -81,6 +82,33 @@ describe('movie showtime data', () => {
     expect(theatres).toHaveLength(2);
     expect(theatres[0]).toMatchObject({ id: '5', source: 'combined', shows: [{ id: 1 }] });
     expect(theatres[1]).toMatchObject({ id: '6', name: 'New Cinema', source: 'bms' });
+  });
+
+  it('combines language variants and Dune Part One aliases while keeping Dune Part Two separate', () => {
+    const records = [
+      { id: 11, slug: 'ramayana-ml', title: 'Ramayana', language: 'Malayalam', activeShowtimesCount: 2, bmsShowtimesCount: 2 },
+      { id: 12, slug: 'ramayana-ta', title: 'Ramayana', language: 'Tamil', activeShowtimesCount: 3, districtShowtimesCount: 3 },
+      { id: 13, slug: 'dune-part-one', title: 'Dune: Part One', language: 'English', activeShowtimesCount: 1 },
+      { id: 14, slug: 'dune', title: 'Dune', language: 'English', activeShowtimesCount: 2 },
+      { id: 15, slug: 'dune-part-two', title: 'Dune: Part Two', language: 'English', activeShowtimesCount: 1 },
+    ];
+    const merged = mergeMovieCatalogs([], records);
+    const ramayana = merged.find((item) => item.title === 'Ramayana');
+    const dune = merged.find((item) => item.title === 'Dune');
+
+    expect(merged).toHaveLength(3);
+    expect(ramayana).toMatchObject({
+      language: 'Multi Lang',
+      languages: ['Malayalam', 'Tamil'],
+      activeShowtimesCount: 5,
+      relatedKeralaMovieIds: ['11', '12'],
+    });
+    expect(dune).toMatchObject({
+      activeShowtimesCount: 3,
+      relatedKeralaMovieIds: ['13', '14'],
+    });
+    expect(findKeralaMovieRecords(records, dune)).toHaveLength(2);
+    expect(merged.some((item) => item.title === 'Dune: Part Two')).toBe(true);
   });
 
   it('uses the live show dates and retains both platform sources per theatre', () => {

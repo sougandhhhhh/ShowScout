@@ -1,9 +1,10 @@
 function normalizeTitle(value) {
-  return String(value ?? '')
+  const normalized = String(value ?? '')
     .toLowerCase()
     .replace(/\(\s*\d{4}\s*\)/g, ' ')
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
+  return normalized === 'dune part one' ? 'dune' : normalized;
 }
 
 function normalizeLocation(value) {
@@ -27,12 +28,22 @@ export function findKeralaMovieRecord(records, movie) {
     ?? null;
 }
 
+export function findKeralaMovieRecords(records, movie) {
+  const identifier = String(movie?.slug ?? movie?.id ?? '');
+  const byIdentifier = records.find(
+    (record) => record.slug === identifier || String(record.id) === identifier,
+  );
+  const title = normalizeTitle(movie?.title ?? byIdentifier?.title);
+  if (!title) return byIdentifier ? [byIdentifier] : [];
+  return records.filter((record) => normalizeTitle(record.title) === title);
+}
+
 export function mapKeralaMovieRecord(movie) {
   const languages = movie.languages?.length ? movie.languages : [movie.language].filter(Boolean);
   return {
     ...movie,
     id: String(movie.id),
-    language: languages[0] ?? 'Not provided',
+    language: languages.length > 1 ? 'Multi Lang' : languages[0] ?? 'Not provided',
     languages,
     status: Number(movie.activeShowtimesCount) > 0 ? 'now_showing' : 'upcoming',
     voteAverage: movie.ratingScore ?? null,
@@ -67,7 +78,22 @@ export function mapKeralaTheatreRecord(theatre) {
 }
 
 function movieCatalogKey(movie) {
-  return `${normalizeTitle(movie.title)}|${normalizeLocation(movie.language ?? movie.languages?.[0])}`;
+  return normalizeTitle(movie.title);
+}
+
+function movieLanguages(movie) {
+  const values = movie.languages?.length ? movie.languages : [movie.language];
+  return [...new Set(values.filter((language) => language && language !== 'Multi Lang' && language !== 'Not provided'))];
+}
+
+function preferredMovieTitle(left, right) {
+  const leftTitle = String(left.title ?? '');
+  const rightTitle = String(right.title ?? '');
+  const titleLength = (title) => title
+    .replace(/\(\s*\d{4}\s*\)/g, ' ')
+    .replace(/[^a-z0-9]+/gi, '')
+    .length;
+  return titleLength(leftTitle) <= titleLength(rightTitle) ? leftTitle : rightTitle;
 }
 
 function sourcePlatforms(source) {
@@ -89,37 +115,75 @@ function theatreCatalogKey(theatre) {
 }
 
 export function mergeMovieCatalogs(legacyMovies, keralaMovies) {
-  const merged = legacyMovies.map((movie) => ({ ...movie }));
-  const indexes = new Map(merged.map((movie, index) => [movieCatalogKey(movie), index]));
+  const merged = [];
+  const indexes = new Map();
+  const keralaKeys = new Set();
+  for (const movie of legacyMovies) {
+    const key = movieCatalogKey(movie);
+    if (!key) continue;
+    const existingIndex = indexes.get(key);
+    if (existingIndex === undefined) {
+      indexes.set(key, merged.length);
+      merged.push({ ...movie });
+      continue;
+    }
+
+    const existing = merged[existingIndex];
+    const languages = [...new Set([...movieLanguages(existing), ...movieLanguages(movie)])].sort();
+    merged[existingIndex] = {
+      ...existing,
+      ...movie,
+      title: preferredMovieTitle(existing, movie),
+      id: existing.id ?? movie.id,
+      slug: existing.slug ?? movie.slug,
+      posterUrl: existing.posterUrl || movie.posterUrl,
+      languages,
+      language: languages.length > 1 ? 'Multi Lang' : languages[0] ?? existing.language,
+    };
+  }
 
   for (const record of keralaMovies) {
     const movie = mapKeralaMovieRecord(record);
     const key = movieCatalogKey(movie);
+    if (!key) continue;
     const index = indexes.get(key);
     if (index === undefined) {
       indexes.set(key, merged.length);
-      merged.push(movie);
+      merged.push({ ...movie, relatedKeralaMovieIds: [movie.id] });
+      keralaKeys.add(key);
       continue;
     }
 
     const existing = merged[index];
+    const languages = [...new Set([...movieLanguages(existing), ...movieLanguages(movie)])].sort();
+    const isAdditionalKeralaRecord = keralaKeys.has(key);
     merged[index] = {
       ...movie,
       ...existing,
+      title: preferredMovieTitle(existing, movie),
       id: existing.id ?? movie.id,
       slug: existing.slug ?? movie.slug,
+      relatedKeralaMovieIds: [...new Set([...(existing.relatedKeralaMovieIds ?? []), movie.id])],
       posterUrl: movie.posterUrl || existing.posterUrl,
       bannerUrl: movie.bannerUrl || existing.bannerUrl,
       genres: [...new Set([...(existing.genres ?? []), ...(movie.genres ?? [])])],
-      languages: [...new Set([...(existing.languages ?? []), ...(movie.languages ?? [])])],
+      languages,
+      language: languages.length > 1 ? 'Multi Lang' : languages[0] ?? existing.language,
       voteAverage: movie.voteAverage ?? existing.voteAverage,
       rating: movie.voteAverage == null ? existing.rating ?? movie.rating : movie.rating,
-      activeShowtimesCount: movie.activeShowtimesCount,
-      bmsShowtimesCount: movie.bmsShowtimesCount,
-      districtShowtimesCount: movie.districtShowtimesCount,
+      activeShowtimesCount: isAdditionalKeralaRecord
+        ? (Number(existing.activeShowtimesCount) || 0) + (Number(movie.activeShowtimesCount) || 0)
+        : movie.activeShowtimesCount,
+      bmsShowtimesCount: isAdditionalKeralaRecord
+        ? (Number(existing.bmsShowtimesCount) || 0) + (Number(movie.bmsShowtimesCount) || 0)
+        : movie.bmsShowtimesCount,
+      districtShowtimesCount: isAdditionalKeralaRecord
+        ? (Number(existing.districtShowtimesCount) || 0) + (Number(movie.districtShowtimesCount) || 0)
+        : movie.districtShowtimesCount,
       status: Number(movie.activeShowtimesCount) > 0 ? 'now_showing' : existing.status ?? movie.status,
       source: existing.source === 'demo' ? movie.source : 'combined',
     };
+    keralaKeys.add(key);
   }
 
   return merged;
