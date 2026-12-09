@@ -351,8 +351,6 @@ function SiteHeader({ path, navigate, city = 'Ernakulam', onOpenLocation, onOpen
     ['/theatres', 'Theatres'],
     ['/showtimes', 'Showtimes'],
     ['/formats', 'Formats'],
-    ['/about', 'About'],
-    ['/data-transparency', 'Data sources'],
   ];
   const isNavActive = (url) => {
     if (path === url) return true;
