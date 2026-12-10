@@ -25,6 +25,7 @@ export function ShowtimeTile({
   href,
   onNavigate,
   disabled = false,
+  isPast = false,
 }) {
   const isStale = listingStatus === 'stale' || status === 'stale';
   const isSoldOut = status === 'sold_out' || status === 'cancelled' || availability === 'Sold out';
@@ -36,13 +37,13 @@ export function ShowtimeTile({
         ? `From ${currency === 'INR' || !currency ? '₹' : `${currency} `}${price}`
         : null;
   const subLabel = [format, language].filter(Boolean).join(' · ') || 'Standard';
-  const statusText = isStale
+  const statusText = isPast ? 'Showtime passed' : isStale
     ? 'Not seen in the latest update'
     : isSoldOut
       ? 'Sold out'
       : isFilling
         ? 'Filling fast'
-        : 'Available';
+        : 'Availability not provided';
 
   const classes = [
     'ticket-stub-tile',
@@ -51,6 +52,7 @@ export function ShowtimeTile({
     isFilling ? 'is-filling' : '',
     isSoldOut ? 'is-sold-out' : '',
     isStale ? 'is-stale' : '',
+    isPast ? 'is-past' : '',
   ]
     .filter(Boolean)
     .join(' ');
@@ -100,7 +102,7 @@ export function ShowtimeTile({
     </button>
   );
 
-  if (!bookingUrl) return mainTrigger;
+  if (!bookingUrl || isPast) return mainTrigger;
 
   return (
     <div className="ticket-stub-wrap">

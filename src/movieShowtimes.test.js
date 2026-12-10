@@ -134,5 +134,6 @@ describe('movie showtime data', () => {
     expect(result.theatres[0].source).toBe('combined');
     expect(result.theatres[0].shows.map((show) => show.source)).toEqual(['bms', 'district']);
     expect(result.theatres[0].shows.map((show) => show.priceFromPaise)).toEqual([15000, 18000]);
+    expect(result.theatres[0].shows[0]).toMatchObject({ status: null, listingStatus: null, bookingUrl: 'https://example.com/bms' });
   });
 });

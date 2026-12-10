@@ -76,8 +76,9 @@ export function movieLanguageLabel(movie) {
 
 export function mapStatusToAvailability(status) {
   if (status === 'fast_filling') return 'Filling fast';
-  if (status === 'sold_out' || status === 'cancelled') return 'Almost full';
-  return 'Plenty';
+  if (status === 'sold_out') return 'Sold out';
+  if (status === 'cancelled') return 'Cancelled';
+  return null;
 }
 
 export function formatSourceLabel(source) {

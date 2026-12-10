@@ -269,7 +269,7 @@ function toTheatre(theatre: RawTheatre, shows: RawShow[] = theatre.shows): Theat
       lowestPrice: show.lowestPrice ?? (show.priceFromPaise > 0 ? show.priceFromPaise / 100 : null),
       currency: show.currency ?? 'INR',
       availableSeats: show.availableSeats,
-      bookingUrl: show.bookingUrl ?? theatre.sourceUrl ?? null,
+      bookingUrl: show.bookingUrl ?? null,
       source: show.source,
       fetchedAt: show.fetchedAt ?? show.lastUpdatedAt,
       lastUpdatedAt: show.lastUpdatedAt,

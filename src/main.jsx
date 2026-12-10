@@ -16,6 +16,8 @@ import './styles.css';
 import './stitch-redesign.css';
 import './logo.css';
 import './ui-polish.css';
+import './backwater.css';
+import DiscoveryPage from './pages/DiscoveryPage.jsx';
 import './pwa.js';
 import { Logo } from './Logo.jsx';
 import { WelcomeModal } from './WelcomeModal.jsx';
@@ -220,8 +222,9 @@ function movieLanguageLabel(movie) {
 
 function mapStatusToAvailability(status) {
   if (status === 'fast_filling') return 'Filling fast';
-  if (status === 'sold_out' || status === 'cancelled') return 'Almost full';
-  return 'Plenty';
+  if (status === 'sold_out') return 'Sold out';
+  if (status === 'cancelled') return 'Cancelled';
+  return null;
 }
 
 function approxDistanceKm(lat1, lng1, lat2, lng2) {
@@ -257,7 +260,7 @@ function adaptApiTheatre(theatre, index, region) {
     soundSystem: show.soundSystem,
     language: show.language,
     availableSeats: show.availableSeats,
-    bookingUrl: show.bookingUrl ?? theatre.sourceUrl ?? null,
+    bookingUrl: show.bookingUrl ?? null,
     listingStatus: show.listingStatus ?? (show.status === 'stale' ? 'stale' : 'active'),
     fetchedAt: show.fetchedAt ?? show.lastUpdatedAt,
     source: show.source,
@@ -601,11 +604,15 @@ function App() {
   const [showContinue, setShowContinue] = useState(true);
   const [city, setCity] = useState(() => {
     try {
+      const fromUrl = resolveDistrictQuery(new URLSearchParams(window.location.search).get('city'));
       const saved = localStorage.getItem('showscout-city');
-      return saved && districts.includes(saved) ? saved : 'Ernakulam';
+      return fromUrl ?? (saved && districts.includes(saved) ? saved : 'Ernakulam');
     } catch { return 'Ernakulam'; }
   });
-  const [selectedLocation, setSelectedLocation] = useState(() => persistedLocation());
+  const [selectedLocation, setSelectedLocation] = useState(() => {
+    const fromUrl = resolveDistrictQuery(new URLSearchParams(window.location.search).get('city'));
+    return fromUrl ? districtLocation(fromUrl) : persistedLocation();
+  });
   const [showWelcome, setShowWelcome] = useState(() => {
     try { return !localStorage.getItem('showscout-onboarded'); } catch { return false; }
   });
@@ -625,7 +632,11 @@ function App() {
   const [crossPlatform, setCrossPlatform] = useState(null);
 
   useEffect(() => {
-    const handler = () => setPath(window.location.pathname);
+    const handler = () => {
+      setPath(window.location.pathname);
+      const district = resolveDistrictQuery(new URLSearchParams(window.location.search).get('city'));
+      if (district) setCity(district);
+    };
     window.addEventListener('popstate', handler);
     return () => window.removeEventListener('popstate', handler);
   }, []);
@@ -660,21 +671,22 @@ function App() {
     }).catch(() => {});
     getMovies().then((response) => {
       if (!active) return;
-      if (response.data.length) {
-        const liveMovies = mapLiveMovies(mergeMovieCatalogs([], response.data));
+      const realMovies = response.meta?.source === 'demo' ? [] : response.data.filter((movie) => movie.source !== 'demo' && movie.dataQuality !== 'demo');
+      if (realMovies.length) {
+        const liveMovies = mapLiveMovies(mergeMovieCatalogs([], realMovies));
         if (response.meta?.source !== 'demo') writeCachedLiveMovies(response.data);
         setDisplayMovies(liveMovies);
         setActiveMovie((current) => liveMovies.find((m) => current && (m.id === current.id || m.slug === current.slug)) ?? liveMovies[0]);
       } else if (!cachedLiveMovies?.length) {
-        setDisplayMovies(fallbackMovies);
-        setActiveMovie(fallbackMovies[0]);
+        setDisplayMovies([]);
+        setActiveMovie(null);
       }
       setMoviesLoading(false);
     }).catch(() => {
       if (!active) return;
       if (!cachedLiveMovies?.length) {
-        setDisplayMovies((curr) => (curr.length ? curr : fallbackMovies));
-        setActiveMovie((curr) => curr ?? fallbackMovies[0]);
+        setDisplayMovies([]);
+        setActiveMovie(null);
       }
       setMoviesLoading(false);
     });
@@ -689,7 +701,7 @@ function App() {
     getCompare({ movie: targetSlug, region: city.toLowerCase(), date: dateIso, sort: sortParam })
       .then((response) => {
         if (!active) return;
-        const adapted = response.data.theatres.map((theatre, index) => adaptApiTheatre(theatre, index, response.data.region));
+        const adapted = response.meta?.source === 'demo' || response.meta?.dataQuality === 'demo' ? [] : response.data.theatres.filter((theatre) => theatre.source !== 'demo' && theatre.dataQuality !== 'demo').map((theatre, index) => adaptApiTheatre(theatre, index, response.data.region));
         setApiTheatres(adapted);
         setNearestTheatres(response.data.nearestTheatres ?? []);
         setCrossPlatform(response.data.crossPlatform ?? null);
@@ -715,6 +727,8 @@ function App() {
     const apply = () => {
       window.history.pushState({}, '', `${target.pathname}${target.search}${target.hash}`);
       setPath(target.pathname);
+      const district = resolveDistrictQuery(target.searchParams.get('city'));
+      if (district) setCity(district);
       setMobileMenu(false);
       if (target.hash) window.requestAnimationFrame(() => document.getElementById(decodeURIComponent(target.hash.slice(1)))?.scrollIntoView({ behavior: 'smooth' }));
       else window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -738,6 +752,11 @@ function App() {
     if (!nextCity) return;
     const nextLocation = districtLocation(nextCity);
     setSelectedLocation(nextLocation);
+    if (window.location.pathname !== '/') {
+      const url = new URL(window.location.href);
+      url.searchParams.set('city', nextCity);
+      window.history.replaceState({}, '', url);
+    }
     try {
       if (nextLocation) localStorage.setItem('showscout-location', JSON.stringify(nextLocation));
       else localStorage.removeItem('showscout-location');
@@ -889,6 +908,10 @@ function App() {
 
   const cityDisplay = districtLabel(city);
   const page = path !== '/' ? routePage(path) : null;
+
+  if (path === '/') return (
+    <div className="app-shell"><div className="app stitch-page"><SiteHeader path={path} navigate={navigate} {...headerProps} /><DiscoveryPage city={city} navigate={navigate} onOpenLocation={() => setLocationOpen(true)} /><SiteFooter navigate={navigate} /></div>{globalModals}</div>
+  );
 
   return (
     <div className="app-shell">
@@ -2053,15 +2076,15 @@ function ShowDrawer({ selected, activeMovie, onClose, onNotify }) {
             <span>Source: {formatSourceLabel(show.source ?? theatre.source)}{(show.fetchedAt || show.lastUpdatedAt) ? ` · Updated ${minutesAgo(show.fetchedAt || show.lastUpdatedAt)}` : ''}</span>
             {show.listingStatus === 'stale' && <span className="stub-stale-note">Not seen in the latest update</span>}
           </div>
-          <Availability value={show.availability ?? 'Plenty'} />
+          {show.availability && <Availability value={show.availability} />}
         </div>
         <div className="spec-grid">
           {details.map(([label, value]) => <div key={label}><small>{label}</small><b>{value || 'Not provided'}</b></div>)}
         </div>
         <div style={{ display: 'flex', gap: 10, marginTop: 18, flexWrap: 'wrap' }}>
-          {(show.bookingUrl || theatre.sourceUrl) && (
-            <a className="primary-button" style={{ flex: 1 }} href={show.bookingUrl || theatre.sourceUrl} target="_blank" rel="noopener noreferrer">
-              <Ticket size={15} /> Book on District <ArrowUpRight size={14} />
+          {show.bookingUrl && (!show.startsAt || new Date(show.startsAt).getTime() >= Date.now()) && (
+            <a className="primary-button" style={{ flex: 1 }} href={show.bookingUrl} target="_blank" rel="noopener noreferrer">
+              <Ticket size={15} /> Open booking link <ArrowUpRight size={14} />
             </a>
           )}
           <a className="secondary-button" style={{ flex: 1 }} href={googleMapsUrl(theatre)} target="_blank" rel="noreferrer">
@@ -2632,7 +2655,7 @@ function TheatreDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme
                     currency={show.currency}
                     status={show.status}
                     listingStatus={show.listingStatus}
-                    bookingUrl={show.bookingUrl ?? theatre.sourceUrl}
+                    bookingUrl={show.bookingUrl}
                     bookingLabel={show.source === 'bms' ? 'Book on BookMyShow' : 'Book on District'}
                     href={`/shows/${encodeURIComponent(show.id)}`}
                     onNavigate={navigate}

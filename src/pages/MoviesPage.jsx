@@ -57,7 +57,7 @@ export default function MoviesPage({ navigate, city, onOpenLocation, onOpenSearc
         setLoading(false);
         return;
       }
-      const legacyMovies = Array.isArray(legacyResponse?.data) ? legacyResponse.data : [];
+      const legacyMovies = legacyResponse?.meta?.source === 'demo' ? [] : (legacyResponse?.data ?? []).filter((movie) => movie.source !== 'demo' && movie.dataQuality !== 'demo');
       const keralaMovies = Array.isArray(keralaResponse?.data) ? keralaResponse.data : [];
       setItems(mapLiveMovies(mergeMovieCatalogs(legacyMovies, keralaMovies)));
       const ids = overviewResponse?.data?.movies?.map((movie) => String(movie.id)) ?? null;

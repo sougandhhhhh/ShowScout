@@ -224,7 +224,7 @@ export default function CityMoviesPage({ navigate, city, onOpenLocation, onOpenS
                                 currency={show.currency}
                                 status={show.status}
                                 listingStatus={show.listingStatus}
-                                bookingUrl={show.bookingUrl ?? theatre.sourceUrl}
+                                bookingUrl={show.bookingUrl}
                                 bookingLabel={show.source === 'bms' ? 'Book on BookMyShow' : 'Book on District'}
                                 href={`/shows/${encodeURIComponent(show.id)}`}
                                 onNavigate={navigate}

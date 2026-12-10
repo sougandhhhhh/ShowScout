@@ -90,12 +90,13 @@ export default function MovieDetailPage({ navigate, city, onOpenLocation, onOpen
         getKeralaMovies({ limit: 200 }).catch(() => null),
       ]);
       const keralaMovie = findKeralaMovieRecord(movieCatalog?.data ?? [], { slug: movieSlug, id: movieSlug });
-      let movieData = legacyResponse?.data ?? preloaded ?? (keralaMovie ? mapKeralaMovieRecord(keralaMovie) : null);
+      const legacyMovie = legacyResponse?.data?.source === 'demo' || legacyResponse?.data?.dataQuality === 'demo' ? null : legacyResponse?.data;
+      let movieData = legacyMovie ?? preloaded ?? (keralaMovie ? mapKeralaMovieRecord(keralaMovie) : null);
 
       if (!movieData) {
         try {
           const fallback = await getMovies();
-          movieData = fallback.data.find((item) => item.slug === movieSlug || item.id === movieSlug) ?? null;
+          movieData = fallback.meta?.source === 'demo' ? null : fallback.data.find((item) => item.source !== 'demo' && item.dataQuality !== 'demo' && (item.slug === movieSlug || item.id === movieSlug)) ?? null;
         } catch {
           movieData = null;
         }
@@ -127,7 +128,7 @@ export default function MovieDetailPage({ navigate, city, onOpenLocation, onOpen
           return;
         }
 
-        const query = { district: selectedDistrict ?? undefined, date: 'all', limit: 200 };
+        const query = { district: selectedDistrict ?? undefined, date: 'all', includeExpired: true, limit: 200 };
         const showtimePages = await Promise.all(matchedMovies.map(async (matchedMovie) => {
           const firstPage = await getKeralaMovieDetail(matchedMovie.id, { ...query, page: 1 });
           const totalPages = Math.max(1, Number(firstPage.pagination?.totalPages) || 1);
@@ -146,8 +147,10 @@ export default function MovieDetailPage({ navigate, city, onOpenLocation, onOpen
         ).values()];
         const mapped = mapKeralaShowtimesToTheatres(showtimes, legacyResponse?.theatres ?? []);
         if (!active) return;
-        setDates(mapped.dates);
-        setSelectedDate(mapped.dates[0] ?? 'all');
+        setDates([...new Set([getTodayIstIso(), ...mapped.dates.filter((date) => date >= getTodayIstIso())])].sort());
+        const requestedDate = new URLSearchParams(window.location.search).get('date');
+        const today = getTodayIstIso();
+        setSelectedDate(/^\d{4}-\d{2}-\d{2}$/.test(requestedDate ?? '') ? requestedDate : today);
         setTheatres(mapped.theatres);
         setStatus('ready');
         setShowtimesLoading(false);
@@ -164,6 +167,15 @@ export default function MovieDetailPage({ navigate, city, onOpenLocation, onOpen
   }, [movieSlug, selectedDistrict]);
 
   useEffect(() => { updateSeoMetadata(`/movies/${movieSlug}`, movie); }, [movieSlug, movie]);
+
+  useEffect(() => {
+    const restoreDate = () => {
+      const date = new URLSearchParams(window.location.search).get('date');
+      setSelectedDate(/^\d{4}-\d{2}-\d{2}$/.test(date ?? '') ? date : getTodayIstIso());
+    };
+    window.addEventListener('popstate', restoreDate);
+    return () => window.removeEventListener('popstate', restoreDate);
+  }, []);
 
   const cityTheatres = useMemo(() => {
     if (!selectedDistrict) return [];
@@ -244,7 +256,7 @@ export default function MovieDetailPage({ navigate, city, onOpenLocation, onOpen
               <div className="movie-detail-summary">
                 <div className="movie-detail-badges">
                   {movie && (() => {
-                    const detailStatus = resolveUiMovieStatus(movie, dates, theatres);
+                    const detailStatus = resolveUiMovieStatus(movie, dates.filter((date) => theatres.some((theatre) => theatre.shows.some((show) => show.date === date))), theatres);
                     const statusLabel = detailStatus === 'advance_booking'
                       ? 'Advance Booking'
                       : detailStatus === 'upcoming'
@@ -351,7 +363,7 @@ export default function MovieDetailPage({ navigate, city, onOpenLocation, onOpen
                     ? showtimeError
                     : visibleTheatres.length > 0
                     ? `${visibleTheatres.length} ${visibleTheatres.length === 1 ? 'theatre' : 'theatres'} with scheduled shows`
-                    : 'No active theatre showtimes are listed for this title right now.'}
+                    : `No showtimes found for ${selectedDate === getTodayIstIso() ? 'today' : selectedDate} in ${districtLabel(city)}.`}
                 </p>
               </div>
               {!showtimesLoading && visibleTheatres.length > 0 && (
@@ -388,7 +400,7 @@ export default function MovieDetailPage({ navigate, city, onOpenLocation, onOpen
                         key={date}
                         type="button"
                         className={`movie-detail-filter-pill ${selectedDate === date ? 'is-active' : ''}`}
-                        onClick={() => setSelectedDate(date)}
+                        onClick={() => { setSelectedDate(date); const url = new URL(window.location.href); url.searchParams.set('city', city); url.searchParams.set('date', date); window.history.pushState({}, '', url); }}
                       >
                         {formatDateChipLabel(date)}
                       </button>
@@ -515,12 +527,14 @@ export default function MovieDetailPage({ navigate, city, onOpenLocation, onOpen
                             {[...showsByDate.entries()].map(([dateKey, shows]) => (
                               <div key={dateKey} className="movie-detail-date-group">
                                 {selectedDate === 'all' && <div className="movie-detail-date-label">{formatDateChipLabel(dateKey)}</div>}
-                                <div className="ticket-stub-grid">
+                                <div className="showtime-axis-scroll" role="region" aria-label={`Showtime timeline for ${theatre.name}`} tabIndex={0}>
+                                  <div className="showtime-axis-labels" aria-hidden="true">{Array.from({ length: 24 }, (_, hour) => <span key={hour}>{hour === 0 ? '12 AM' : hour < 12 ? `${hour} AM` : hour === 12 ? '12 PM' : `${hour - 12} PM`}</span>)}</div>
+                                <div className="ticket-stub-grid showtime-axis-grid">
                                   {shows.map((show) => {
                                     const timeLabel = formatShowTime(show.startsAt);
                                     return (
-                                      <ShowtimeTile
-                                        key={show.id}
+                                      <div key={show.id} style={{ gridColumn: `${Math.min(89, Number(String(show.time).slice(0, 2)) * 4 + Math.floor(Number(String(show.time).slice(3, 5)) / 15) + 1)} / span 8` }}><ShowtimeTile
+                                        isPast={new Date(show.startsAt).getTime() < Date.now()}
                                         time={timeLabel}
                                         format={show.formatRaw || show.format}
                                         language={show.language}
@@ -528,7 +542,7 @@ export default function MovieDetailPage({ navigate, city, onOpenLocation, onOpen
                                         currency={show.currency}
                                     status={show.status}
                                     listingStatus={show.listingStatus}
-                                    bookingUrl={show.bookingUrl ?? theatre.sourceUrl}
+                                    bookingUrl={show.bookingUrl}
                                     bookingLabel={show.source === 'bms' ? 'Book on BookMyShow' : 'Book on District'}
                                     selected={Boolean(selectedShow?.show?.id === show.id)}
                                     onClick={() => setSelectedShow({
@@ -540,9 +554,10 @@ export default function MovieDetailPage({ navigate, city, onOpenLocation, onOpen
                                         availability: mapStatusToAvailability(show.status),
                                       },
                                     })}
-                                  />
+                                  /></div>
                                 );
                               })}
+                            </div>
                             </div>
                           </div>
                         ))}

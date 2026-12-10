@@ -36,7 +36,7 @@ function applyTheme(nextResolved) {
   if (!canUseDom) return;
   document.documentElement.dataset.theme = nextResolved;
   document.documentElement.style.colorScheme = nextResolved;
-  const themeColor = nextResolved === 'dark' ? '#101B1C' : '#F3F6F5';
+  const themeColor = nextResolved === 'dark' ? '#0B2326' : '#F4F8F6';
   document.querySelectorAll('[data-theme-color], meta[name="theme-color"]').forEach((element) => element.setAttribute('content', themeColor));
 }
 
