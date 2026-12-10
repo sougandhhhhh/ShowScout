@@ -6,6 +6,15 @@ import { getCityMovies, getDistrictOverview, getKeralaMovies, getMovies } from '
 import { districtLabel, resolveDistrictQuery } from '../regions.js';
 import { PUBLIC_CITIES, updateSeoMetadata } from '../seo.js';
 import { findKeralaMovieRecords, mapKeralaMovieRecord, mergeMovieCatalogs } from '../movieShowtimes.js';
+import { mapLiveMovies, movieLanguageLabel } from '../uiHelpers.js';
+
+function Poster({ movie }) {
+  return (
+    <div className="poster" style={{ '--poster': movie.accent }}>
+      <MoviePosterImage movie={movie} className="poster-image" />
+    </div>
+  );
+}
 
 function localLink(navigate, url) {
   return (event) => {

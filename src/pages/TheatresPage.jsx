@@ -1,10 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, List, Map as MapIcon, MapPin, Search } from 'lucide-react';
 import { KeralaLiveDashboard } from '../components/KeralaLiveDashboard.jsx';
-import { getAllKeralaTheatres, getKeralaTheatres, getTheatres, getTheatresNearby } from '../api.ts';
+import { getAllKeralaTheatres, getKeralaTheatres, getLocationTheatres, getTheatres, getTheatresNearby } from '../api.ts';
 import { districtLabel, resolveDistrictQuery } from '../regions.js';
 import { PUBLIC_CITIES, PUBLIC_FORMATS, updateSeoMetadata } from '../seo.js';
 import { mapKeralaTheatreRecord, mergeTheatreCatalogs } from '../movieShowtimes.js';
+import { rupees } from '@showscout/shared';
+import { getDistrictMapCenter } from '@showscout/providers/demo';
+import { PALETTE } from '../uiHelpers.js';
 
 const districts = PUBLIC_CITIES.map((c) => c.district).sort((a, b) => a.localeCompare(b));
 

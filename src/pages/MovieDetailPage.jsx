@@ -2,10 +2,12 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, ArrowUpRight, CalendarDays, List, Map as MapIcon, MapPin, Play, Star, Ticket } from 'lucide-react';
 import { MoviePosterImage } from '../components/MoviePosterImage.jsx';
 import { ShowtimeTile } from '../components/ShowtimeTile.jsx';
-import { getKeralaMovieDetail, getKeralaMovies, getMovieDetail } from '../api.ts';
+import { getKeralaMovieDetail, getKeralaMovies, getMovieDetail, getMovies } from '../api.ts';
 import { districtLabel, resolveDistrictQuery } from '../regions.js';
 import { updateSeoMetadata } from '../seo.js';
-import { findKeralaMovieRecord, mapKeralaMovieRecord, mapKeralaShowtimesToTheatres, mergeTheatreCatalogs } from '../movieShowtimes.js';
+import { findKeralaMovieRecord, findKeralaMovieRecords, mapKeralaMovieRecord, mapKeralaShowtimesToTheatres, mergeTheatreCatalogs } from '../movieShowtimes.js';
+import { minutesAgo } from '@showscout/shared';
+import { PALETTE, formatDateDDMMYY, formatShowTime, formatSourceLabel, googleMapsUrl, isFutureReleaseDate, mapStatusToAvailability } from '../uiHelpers.js';
 
 function localLink(navigate, url) {
   return (event) => {
@@ -386,7 +388,7 @@ export default function MovieDetailPage({ navigate, city, onOpenLocation, onOpen
                         key={date}
                         type="button"
                         className={`movie-detail-filter-pill ${selectedDate === date ? 'is-active' : ''}`}
-                        onClick={() => { setSelectedDate(date); setSelectedDistrict('All'); }}
+                        onClick={() => setSelectedDate(date)}
                       >
                         {formatDateChipLabel(date)}
                       </button>
