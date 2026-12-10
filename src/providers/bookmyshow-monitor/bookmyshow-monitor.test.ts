@@ -84,6 +84,19 @@ describe('BookMyShow-Monitor configuration & parsing', () => {
   });
 });
 
+describe('Booking link provenance', () => {
+  it('only returns a valid URL supplied by the source', () => {
+    const show = {
+      movie: 'Example film', event_code: 'ET00411111', city: 'kochi',
+      venue_name: 'Example Cinema', venue_code: 'TEST', date_code: '20261210', time: '18:30',
+    };
+    const options = { nowMs: Date.parse('2026-12-10T10:00:00+05:30') };
+    expect(normalizeBmsPayload([show], options).shows[0].bookingUrl).toBeNull();
+    expect(normalizeBmsPayload([{ ...show, booking_url: 'javascript:alert(1)' }], options).shows[0].bookingUrl).toBeNull();
+    expect(normalizeBmsPayload([{ ...show, booking_url: 'https://example.com/show/123' }], options).shows[0].bookingUrl).toBe('https://example.com/show/123');
+  });
+});
+
 describe('Kerala 14-district mapping, movie/theatre matching & duplicate prevention', () => {
   it('defines all 14 Kerala districts and accurately reports Kochi as the sole native city', () => {
     expect(KERALA_DISTRICT_DEFS).toHaveLength(14);

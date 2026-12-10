@@ -480,6 +480,9 @@ function CityChangeLoading({ city }) {
 }
 
 function SiteHeader({ path, navigate, city = 'Ernakulam', selectedLocation = persistedLocation(), onOpenLocation, onOpenSearch, resolved, mobileMenu, setMobileMenu }) {
+  const headerLocation = resolveDistrictQuery(selectedLocation?.districtName) === resolveDistrictQuery(city)
+    ? selectedLocation
+    : districtLocation(city);
   const navItems = [
     ['/movies', 'Movies'],
     ['/theatres', 'Theatres'],
@@ -509,9 +512,9 @@ function SiteHeader({ path, navigate, city = 'Ernakulam', selectedLocation = per
             </button>
           )}
           {onOpenLocation && (
-            <button type="button" className="header-city-btn" onClick={onOpenLocation} aria-label={`Selected location: ${selectedLocation ? `${selectedLocation.canonicalName}, ${districtLabel(selectedLocation.districtName)}` : districtLabel(city)}. Click to change location`}>
+            <button type="button" className="header-city-btn" onClick={onOpenLocation} aria-label={`Selected location: ${headerLocation ? `${headerLocation.canonicalName}, ${districtLabel(headerLocation.districtName)}` : districtLabel(city)}. Click to change location`}>
               <MapPin size={15} />
-              <span>{selectedLocation?.canonicalName ?? districtLabel(city)}</span>
+              <span>{headerLocation?.canonicalName ?? districtLabel(city)}</span>
               <ChevronDown size={13} />
             </button>
           )}
@@ -635,7 +638,10 @@ function App() {
     const handler = () => {
       setPath(window.location.pathname);
       const district = resolveDistrictQuery(new URLSearchParams(window.location.search).get('city'));
-      if (district) setCity(district);
+      if (district) {
+        setCity(district);
+        setSelectedLocation(districtLocation(district));
+      }
     };
     window.addEventListener('popstate', handler);
     return () => window.removeEventListener('popstate', handler);
@@ -728,7 +734,10 @@ function App() {
       window.history.pushState({}, '', `${target.pathname}${target.search}${target.hash}`);
       setPath(target.pathname);
       const district = resolveDistrictQuery(target.searchParams.get('city'));
-      if (district) setCity(district);
+      if (district) {
+        setCity(district);
+        setSelectedLocation(districtLocation(district));
+      }
       setMobileMenu(false);
       if (target.hash) window.requestAnimationFrame(() => document.getElementById(decodeURIComponent(target.hash.slice(1)))?.scrollIntoView({ behavior: 'smooth' }));
       else window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -784,6 +793,11 @@ function App() {
       source: place.source ?? 'OpenStreetMap Nominatim',
     };
     setSelectedLocation(selection);
+    if (window.location.pathname !== '/') {
+      const url = new URL(window.location.href);
+      url.searchParams.set('city', nextCity);
+      window.history.replaceState({}, '', url);
+    }
     try {
       localStorage.setItem('showscout-location', JSON.stringify(selection));
       localStorage.setItem('showscout-city', nextCity);
@@ -815,7 +829,7 @@ function App() {
     const showMatch = currentPath.match(/^\/shows\/([^/]+)$/);
     if (showMatch) return <ShowDetailPage navigate={navigate} theme={resolved} {...headerProps} showId={showMatch[1]} />;
     const movieMatch = currentPath.match(/^\/movies\/([^/]+)$/);
-    if (movieMatch) return <MovieDetailPage navigate={navigate} theme={resolved} {...headerProps} movieSlug={decodeURIComponent(movieMatch[1])} liveMovies={displayMovies} SiteHeader={SiteHeader} SiteFooter={SiteFooter} NotFoundPage={NotFoundPage} VenueCardSkeleton={VenueCardSkeleton} MapView={MapView} ShowDrawer={ShowDrawer} resolveUiMovieStatus={resolveUiMovieStatus} formatDateDDMMYY={formatDateDDMMYY} getTodayIstIso={getTodayIstIso} normalizeDateIso={normalizeDateIso} />;
+    if (movieMatch) return <MovieDetailPage navigate={navigate} theme={resolved} {...headerProps} movieSlug={decodeURIComponent(movieMatch[1])} liveMovies={displayMovies} SiteHeader={SiteHeader} SiteFooter={SiteFooter} NotFoundPage={NotFoundPage} VenueCardSkeleton={VenueCardSkeleton} MapView={MapView} ShowDrawer={ShowDrawer} formatDateDDMMYY={formatDateDDMMYY} getTodayIstIso={getTodayIstIso} normalizeDateIso={normalizeDateIso} />;
     const formatMatch = currentPath.match(/^\/formats\/([^/]+)$/);
     if (formatMatch) return <FormatDetailPage navigate={navigate} theme={resolved} {...headerProps} formatSlug={formatMatch[1]} />;
     if (currentPath === '/movies') return <MoviesPage navigate={navigate} theme={resolved} {...headerProps} SiteHeader={SiteHeader} SiteFooter={SiteFooter} MovieCardSkeleton={MovieCardSkeleton} resolveUiMovieStatus={resolveUiMovieStatus} formatMovieCardMeta={formatMovieCardMeta} formatDateDDMMYY={formatDateDDMMYY} />;

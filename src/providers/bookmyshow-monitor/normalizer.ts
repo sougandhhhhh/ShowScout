@@ -34,13 +34,14 @@ function stableHash(shows: NormalizedBmsShow[]): string {
   return createHash('sha256').update(lines).digest('hex');
 }
 
-function defaultBookingUrl(citySlug: string, eventCode: string, explicit?: string | null): string | null {
-  if (explicit && /^https?:\/\//i.test(explicit)) return explicit;
-  if (eventCode && /^ET\d{4,}$/i.test(eventCode)) {
-    const city = citySlug || 'kochi';
-    return `https://in.bookmyshow.com/movies/${encodeURIComponent(city)}/buytickets/${encodeURIComponent(eventCode)}`;
+function sourceBookingUrl(explicit?: string | null): string | null {
+  if (typeof explicit !== 'string') return null;
+  try {
+    const url = new URL(explicit);
+    return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : null;
+  } catch {
+    return null;
   }
-  return null;
 }
 
 /** Extracts raw flat items from any supported BMS Monitor shape (dataset[], run-sync, watches[], or feed JSON). */
@@ -210,7 +211,7 @@ export function normalizeBmsPayload(
       priceFromPaise,
       currency: 'INR',
       availability,
-      bookingUrl: defaultBookingUrl(geo.citySlug, externalMovieId, raw.booking_url ?? raw.bookingUrl),
+      bookingUrl: sourceBookingUrl(raw.booking_url ?? raw.bookingUrl),
       expiresAtMs: ist.ms,
     };
 

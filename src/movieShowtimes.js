@@ -247,6 +247,20 @@ export function mergeTheatreCatalogs(legacyTheatres, keralaTheatres) {
   return merged;
 }
 
+export function showSpecificBookingUrl(value) {
+  if (typeof value !== 'string') return null;
+  try {
+    const url = new URL(value);
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
+    const isBookMyShow = url.hostname.toLowerCase() === 'in.bookmyshow.com';
+    if (isBookMyShow && (/^\/buytickets\/showtimes-[^/]+\/movie-[^/]+-ET\d+-MT(?:\/\d{8})?\/?$/i.test(url.pathname)
+      || /^\/movies\/[^/]+\/buytickets\/ET\d+\/?$/i.test(url.pathname))) return null;
+    return url.href;
+  } catch {
+    return null;
+  }
+}
+
 export function mapKeralaShowtimesToTheatres(showtimes, existingTheatres = []) {
   const dates = [...new Set(showtimes.map((show) => show.showDate).filter(Boolean))].sort();
   const existingByLocation = new Map(
@@ -306,7 +320,7 @@ export function mapKeralaShowtimesToTheatres(showtimes, existingTheatres = []) {
       lowestPrice: show.price,
       currency: show.currency || 'INR',
       availableSeats: null,
-      bookingUrl: show.bookingUrl,
+      bookingUrl: showSpecificBookingUrl(show.bookingUrl),
       source: show.platform,
       fetchedAt: show.lastUpdatedAt,
       lastUpdatedAt: show.lastUpdatedAt,

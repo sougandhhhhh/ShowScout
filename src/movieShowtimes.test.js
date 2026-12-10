@@ -126,6 +126,18 @@ describe('movie showtime data', () => {
     expect(merged.some((item) => item.title === 'Dune: Part Two')).toBe(true);
   });
 
+  it('does not treat generated movie-level links as show-specific booking links', () => {
+    const base = { platform: 'bms', theatreId: 9, theatreName: 'Cinema', districtName: 'Ernakulam', showDate: '2026-12-10', showTime: '18:30' };
+    const shows = [
+      { ...base, id: 1, bookingUrl: 'https://in.bookmyshow.com/buytickets/showtimes-kochi/movie-kochi-ET00526290-MT/20261210' },
+      { ...base, id: 2, bookingUrl: 'https://in.bookmyshow.com/movies/kochi/buytickets/ET00526290' },
+      { ...base, id: 3, bookingUrl: 'https://example.com/shows/3' },
+      { ...base, id: 4, bookingUrl: 'javascript:alert(1)' },
+    ];
+    expect(mapKeralaShowtimesToTheatres(shows).theatres[0].shows.map((show) => show.bookingUrl))
+      .toEqual([null, null, 'https://example.com/shows/3', null]);
+  });
+
   it('uses the live show dates and retains both platform sources per theatre', () => {
     const result = mapKeralaShowtimesToTheatres([
       {

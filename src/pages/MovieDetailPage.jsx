@@ -40,7 +40,7 @@ function officialTrailerUrl(value) {
   }
 }
 
-export default function MovieDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 'light', mobileMenu, setMobileMenu, movieSlug, liveMovies = [], SiteHeader, SiteFooter, NotFoundPage, VenueCardSkeleton, MapView, ShowDrawer, resolveUiMovieStatus, formatDateDDMMYY, getTodayIstIso, normalizeDateIso }) {
+export default function MovieDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 'light', mobileMenu, setMobileMenu, movieSlug, liveMovies = [], SiteHeader, SiteFooter, NotFoundPage, VenueCardSkeleton, MapView, ShowDrawer, formatDateDDMMYY, getTodayIstIso, normalizeDateIso }) {
   const [movie, setMovie] = useState(() => liveMovies.find((item) => item.slug === movieSlug || item.id === movieSlug) ?? null);
   const [details, setDetails] = useState(null);
   const [dates, setDates] = useState([]);
@@ -276,24 +276,9 @@ export default function MovieDetailPage({ navigate, city, onOpenLocation, onOpen
               </div>
               <div className="movie-detail-summary">
                 <div className="movie-detail-badges">
-                  {movie && (() => {
-                    const detailStatus = resolveUiMovieStatus(movie, dates.filter((date) => theatres.some((theatre) => theatre.shows.some((show) => show.date === date))), theatres);
-                    const statusLabel = detailStatus === 'advance_booking'
-                      ? 'Advance Booking'
-                      : detailStatus === 'upcoming'
-                        ? 'Coming soon'
-                        : 'Now showing';
-                    const statusClass = detailStatus === 'advance_booking'
-                      ? 'is-upcoming'
-                      : detailStatus === 'upcoming'
-                        ? 'is-upcoming'
-                        : 'is-live';
-                    return (
-                      <span className={`movie-detail-status ${statusClass}`}>
-                        {statusLabel}
-                      </span>
-                    );
-                  })()}
+                  {!showtimesLoading && !showtimeError && theatres.some((theatre) => theatre.shows.some((show) => new Date(show.startsAt).getTime() >= Date.now())) && (
+                    <span className="movie-detail-status is-live">Showtimes listed</span>
+                  )}
                   {ratingValue !== null && (
                     <span className="movie-detail-rating-pill">
                       <Star size={14} fill="currentColor" />
@@ -409,7 +394,7 @@ export default function MovieDetailPage({ navigate, city, onOpenLocation, onOpen
               <>
                 {dates.length > 0 && (
                   <div className="movie-detail-filter-bar" role="group" aria-label="Filter by date">
-                    {dates.map((date) => (
+                    {[...new Set([...dates, ...(validIsoDate(selectedDate) ? [selectedDate] : [])])].sort().map((date) => (
                       <button
                         key={date}
                         type="button"
