@@ -263,6 +263,27 @@ footer {
   mask-image: linear-gradient(to bottom, #000 0%, #000 32%, transparent 72dvh);
 }
 
+/* Flatten nested cards & reserve CLS-safe container heights */
+.theatre-card .show-chip,
+.stitch-theatre-card .showtime-tile,
+.platform-compare-card .compare-slot-row {
+  box-shadow: none;
+}
+
+.stitch-theatre-grid,
+.directory-grid {
+  min-height: 320px;
+}
+
+.legal-meta,
+.editorial-kicker,
+.theatre-dir-actions a,
+.city-menu button,
+.portal-form label,
+.portal-tabs button {
+  font-size: max(0.75rem, 12px);
+}
+
 /* Print stylesheet */
 @media print {
   .topbar,
