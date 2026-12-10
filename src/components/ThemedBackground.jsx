@@ -3,6 +3,10 @@ import { useTheme } from '../theme.js';
 
 const TARGET_FPS_MS = 1000 / 30;
 const GRID_SPACING = 28;
+const HALFTONE_SPACING = 18;
+const MOBILE_BREAKPOINT = 768;
+const DARK_ALPHAS = [0.28, 0.48, 0.68, 0.86];
+const LIGHT_ALPHAS = [0.24, 0.34, 0.45, 0.56];
 
 function isLowEndDevice(nav = typeof navigator !== 'undefined' ? navigator : undefined) {
   if (!nav) return false;
@@ -17,30 +21,54 @@ function readToken(name, fallback) {
   return value || fallback;
 }
 
+function fillBuckets(ctx, buckets, baseColor, accentColor, alphas) {
+  const bucketCount = alphas.length;
+  for (let i = 0; i < buckets.length; i += 1) {
+    const pts = buckets[i];
+    if (pts.length === 0) continue;
+    const isAccent = i >= bucketCount;
+    const alphaIdx = isAccent ? i - bucketCount : i;
+    ctx.globalAlpha = alphas[alphaIdx];
+    ctx.fillStyle = isAccent ? accentColor : baseColor;
+    ctx.beginPath();
+    for (let j = 0; j < pts.length; j += 3) {
+      const x = pts[j];
+      const y = pts[j + 1];
+      const r = pts[j + 2];
+      ctx.moveTo(x + r, y);
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+    }
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
 function drawDotGridWave(ctx, width, height, t, scrollY, dotColor, accentColor) {
   ctx.clearRect(0, 0, width, height);
   const cols = Math.ceil(width / GRID_SPACING) + 1;
   const rows = Math.ceil(height / GRID_SPACING) + 1;
   const offsetY = scrollY % GRID_SPACING;
+  const bucketCount = DARK_ALPHAS.length;
+  const buckets = Array.from({ length: bucketCount * 2 }, () => []);
 
   for (let row = -1; row < rows; row += 1) {
     const y = row * GRID_SPACING + GRID_SPACING * 0.5 - offsetY;
+    if (y < -GRID_SPACING || y > height + GRID_SPACING) continue;
     const worldY = y + scrollY;
     for (let col = 0; col < cols; col += 1) {
       const x = col * GRID_SPACING + GRID_SPACING * 0.5;
+      if (x > width + GRID_SPACING) continue;
       const w1 = Math.sin(x * 0.012 + worldY * 0.008 - t * 0.75);
       const w2 = Math.cos(x * 0.007 - worldY * 0.014 + t * 0.55);
       const energy = 0.5 + 0.5 * ((w1 + w2) * 0.5);
       const radius = 0.9 + energy * 1.85;
-
-      ctx.globalAlpha = 0.25 + energy * 0.65;
-      ctx.fillStyle = energy > 0.72 ? accentColor : dotColor;
-      ctx.beginPath();
-      ctx.arc(x, y, radius, 0, Math.PI * 2);
-      ctx.fill();
+      const bucket = Math.min(bucketCount - 1, Math.floor(energy * bucketCount));
+      const idx = energy > 0.72 ? bucket + bucketCount : bucket;
+      buckets[idx].push(x, y, radius);
     }
   }
-  ctx.globalAlpha = 1;
+
+  fillBuckets(ctx, buckets, dotColor, accentColor, DARK_ALPHAS);
 }
 
 function drawHalftone(ctx, width, height, t, scrollY, inkColor, accentColor) {
@@ -48,40 +76,62 @@ function drawHalftone(ctx, width, height, t, scrollY, inkColor, accentColor) {
   const angle = (15 * Math.PI) / 180;
   const cos = Math.cos(angle);
   const sin = Math.sin(angle);
-  const spacing = 18;
-  const diag = Math.hypot(width, height);
   const cx = width * 0.5;
   const cy = height * 0.5;
+
+  // Tight rotated bounding box for the visible viewport [0..width, 0..height]
+  const corners = [
+    [-cx, -cy],
+    [width - cx, -cy],
+    [-cx, height - cy],
+    [width - cx, height - cy],
+  ];
+  let minGx = Infinity;
+  let maxGx = -Infinity;
+  let minGy = Infinity;
+  let maxGy = -Infinity;
+  for (const [dx, dy] of corners) {
+    const gx = dx * cos + dy * sin;
+    const gy = -dx * sin + dy * cos;
+    if (gx < minGx) minGx = gx;
+    if (gx > maxGx) maxGx = gx;
+    if (gy < minGy) minGy = gy;
+    if (gy > maxGy) maxGy = gy;
+  }
+
+  const startGy = Math.floor((minGy - HALFTONE_SPACING) / HALFTONE_SPACING) * HALFTONE_SPACING;
+  const endGy = Math.ceil((maxGy + HALFTONE_SPACING) / HALFTONE_SPACING) * HALFTONE_SPACING;
+  const startGx = Math.floor((minGx - HALFTONE_SPACING) / HALFTONE_SPACING) * HALFTONE_SPACING;
+  const endGx = Math.ceil((maxGx + HALFTONE_SPACING) / HALFTONE_SPACING) * HALFTONE_SPACING;
+
+  const bucketCount = LIGHT_ALPHAS.length;
+  const buckets = Array.from({ length: bucketCount * 2 }, () => []);
 
   ctx.save();
   ctx.translate(cx, cy);
   ctx.rotate(angle);
 
-  const half = diag * 0.6;
-  const start = -Math.ceil(half / spacing) * spacing;
-  const end = Math.ceil(half / spacing) * spacing;
+  for (let gy = startGy; gy <= endGy; gy += HALFTONE_SPACING) {
+    for (let gx = startGx; gx <= endGx; gx += HALFTONE_SPACING) {
+      const vx = cx + gx * cos - gy * sin;
+      const vy = cy + gx * sin + gy * cos;
+      if (vx < -HALFTONE_SPACING || vx > width + HALFTONE_SPACING || vy < -HALFTONE_SPACING || vy > height + HALFTONE_SPACING) {
+        continue;
+      }
 
-  for (let gy = start; gy <= end; gy += spacing) {
-    for (let gx = start; gx <= end; gx += spacing) {
-      const wx = cx + gx * cos - gy * sin;
-      const wy = cy + gx * sin + gy * cos + scrollY;
-      if (wx < -spacing || wx > width + spacing || wy - scrollY < -spacing || wy - scrollY > height + spacing) continue;
-
-      const f1 = Math.sin(wx * 0.0045 + wy * 0.0035 - t * 0.35);
-      const f2 = Math.cos(wx * 0.003 - wy * 0.005 + t * 0.25);
+      const wy = vy + scrollY;
+      const f1 = Math.sin(vx * 0.0045 + wy * 0.0035 - t * 0.35);
+      const f2 = Math.cos(vx * 0.003 - wy * 0.005 + t * 0.25);
       const field = 0.5 + 0.5 * ((f1 + f2) * 0.5);
       const area = 0.12 + field * 0.72;
       const radius = 0.75 + Math.sqrt(area) * 2.15;
-
-      ctx.globalAlpha = 0.22 + field * 0.38;
-      ctx.fillStyle = field > 0.78 ? accentColor : inkColor;
-      ctx.beginPath();
-      ctx.arc(gx, gy, radius, 0, Math.PI * 2);
-      ctx.fill();
+      const bucket = Math.min(bucketCount - 1, Math.floor(field * bucketCount));
+      const idx = field > 0.78 ? bucket + bucketCount : bucket;
+      buckets[idx].push(gx, gy, radius);
     }
   }
 
-  ctx.globalAlpha = 1;
+  fillBuckets(ctx, buckets, inkColor, accentColor, LIGHT_ALPHAS);
   ctx.restore();
 }
 
@@ -103,10 +153,14 @@ export function ThemedBackground() {
 
     const motionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)');
     let reducedMotion = Boolean(motionQuery?.matches);
+    let isMobile = window.innerWidth < MOBILE_BREAKPOINT;
     let isVisible = true;
     let isHidden = document.hidden;
+    let disposed = false;
     let rafId = 0;
     let resizeTimer = 0;
+    let idleId = 0;
+    let idleTimeout = 0;
     let lastFrameTime = 0;
     let width = 0;
     let height = 0;
@@ -117,8 +171,11 @@ export function ThemedBackground() {
       accent: readToken('--bg-accent-dot', resolved === 'dark' ? '#B87352' : '#8F5338'),
     };
 
+    const canAnimate = () => !disposed && !reducedMotion && !isMobile && !isHidden && isVisible;
+
     const renderFrame = (timeMs) => {
-      const t = reducedMotion ? 0 : timeMs * 0.001;
+      if (disposed || width <= 0 || height <= 0) return;
+      const t = reducedMotion || isMobile ? 0 : timeMs * 0.001;
       const scrollY = typeof window !== 'undefined' ? window.scrollY || 0 : 0;
       if (resolved === 'dark') {
         drawDotGridWave(ctx, width, height, t, scrollY, colors.dot, colors.accent);
@@ -128,7 +185,8 @@ export function ThemedBackground() {
     };
 
     const sizeCanvas = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      isMobile = window.innerWidth < MOBILE_BREAKPOINT;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       width = window.innerWidth;
       height = window.innerHeight;
       canvas.width = Math.max(1, Math.floor(width * dpr));
@@ -145,7 +203,7 @@ export function ThemedBackground() {
     };
 
     const tick = (now) => {
-      if (reducedMotion || isHidden || !isVisible) {
+      if (!canAnimate()) {
         rafId = 0;
         return;
       }
@@ -157,18 +215,18 @@ export function ThemedBackground() {
     };
 
     const startLoop = () => {
-      if (reducedMotion || isHidden || !isVisible || rafId) return;
+      if (!canAnimate() || rafId) return;
       lastFrameTime = 0;
       rafId = window.requestAnimationFrame(tick);
     };
 
     const onResize = () => {
       window.clearTimeout(resizeTimer);
-      resizeTimer = window.setTimeout(sizeCanvas, 150);
-    };
-
-    const onScroll = () => {
-      if (reducedMotion) renderFrame(0);
+      resizeTimer = window.setTimeout(() => {
+        sizeCanvas();
+        if (canAnimate()) startLoop();
+        else stopLoop();
+      }, 150);
     };
 
     const onVisibility = () => {
@@ -195,23 +253,49 @@ export function ThemedBackground() {
       })
       : null;
 
-    sizeCanvas();
+    const initDesktop = () => {
+      if (disposed) return;
+      sizeCanvas();
+      startLoop();
+    };
+
+    const onLoad = () => {
+      if (disposed) return;
+      initDesktop();
+    };
+
     observer?.observe(canvas);
     window.addEventListener('resize', onResize);
-    window.addEventListener('scroll', onScroll, { passive: true });
     document.addEventListener('visibilitychange', onVisibility);
     motionQuery?.addEventListener?.('change', onMotionChange);
 
-    if (!reducedMotion && !isHidden && isVisible) {
-      startLoop();
+    if (isMobile || reducedMotion) {
+      if (typeof window.requestIdleCallback === 'function') {
+        idleId = window.requestIdleCallback(() => {
+          if (!disposed) sizeCanvas();
+        }, { timeout: 300 });
+      } else {
+        idleTimeout = window.setTimeout(() => {
+          if (!disposed) sizeCanvas();
+        }, 120);
+      }
+    } else if (document.readyState === 'complete') {
+      idleTimeout = window.setTimeout(initDesktop, 0);
+    } else {
+      window.addEventListener('load', onLoad, { once: true });
     }
 
     return () => {
+      disposed = true;
       stopLoop();
       window.clearTimeout(resizeTimer);
+      window.clearTimeout(idleTimeout);
+      if (idleId && typeof window.cancelIdleCallback === 'function') {
+        window.cancelIdleCallback(idleId);
+      }
+      window.removeEventListener('load', onLoad);
       observer?.disconnect();
       window.removeEventListener('resize', onResize);
-      window.removeEventListener('scroll', onScroll);
       document.removeEventListener('visibilitychange', onVisibility);
       motionQuery?.removeEventListener?.('change', onMotionChange);
     };
