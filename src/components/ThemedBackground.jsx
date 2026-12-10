@@ -165,22 +165,30 @@ export function ThemedBackground() {
     let width = 0;
     let height = 0;
 
-    const colors = {
-      dot: readToken('--bg-dot', resolved === 'dark' ? '#DCE5E2' : '#183335'),
-      ink: readToken('--bg-ink', resolved === 'dark' ? '#DCE5E2' : '#183335'),
-      accent: readToken('--bg-accent-dot', resolved === 'dark' ? '#B87352' : '#8F5338'),
+    let colors = null;
+    const getColors = () => {
+      if (!colors) {
+        colors = {
+          dot: readToken('--bg-dot', resolved === 'dark' ? '#DCE5E2' : '#183335'),
+          ink: readToken('--bg-ink', resolved === 'dark' ? '#DCE5E2' : '#183335'),
+          accent: readToken('--bg-accent-dot', resolved === 'dark' ? '#B87352' : '#8F5338'),
+        };
+      }
+      return colors;
     };
 
     const canAnimate = () => !disposed && !reducedMotion && !isMobile && !isHidden && isVisible;
 
     const renderFrame = (timeMs) => {
       if (disposed || width <= 0 || height <= 0) return;
+      const palette = getColors();
       const t = reducedMotion || isMobile ? 0 : timeMs * 0.001;
       const scrollY = typeof window !== 'undefined' ? window.scrollY || 0 : 0;
+      const drawHeight = Math.min(height, Math.ceil(height * 0.75));
       if (resolved === 'dark') {
-        drawDotGridWave(ctx, width, height, t, scrollY, colors.dot, colors.accent);
+        drawDotGridWave(ctx, width, drawHeight, t, scrollY, palette.dot, palette.accent);
       } else {
-        drawHalftone(ctx, width, height, t, scrollY, colors.ink, colors.accent);
+        drawHalftone(ctx, width, drawHeight, t, scrollY, palette.ink, palette.accent);
       }
     };
 
@@ -259,9 +267,23 @@ export function ThemedBackground() {
       startLoop();
     };
 
+    const initStatic = () => {
+      if (disposed) return;
+      if (typeof window.requestIdleCallback === 'function') {
+        idleId = window.requestIdleCallback(() => {
+          if (!disposed) sizeCanvas();
+        });
+      } else {
+        idleTimeout = window.setTimeout(() => {
+          if (!disposed) sizeCanvas();
+        }, 50);
+      }
+    };
+
     const onLoad = () => {
       if (disposed) return;
-      initDesktop();
+      if (isMobile || reducedMotion) initStatic();
+      else initDesktop();
     };
 
     observer?.observe(canvas);
@@ -269,18 +291,9 @@ export function ThemedBackground() {
     document.addEventListener('visibilitychange', onVisibility);
     motionQuery?.addEventListener?.('change', onMotionChange);
 
-    if (isMobile || reducedMotion) {
-      if (typeof window.requestIdleCallback === 'function') {
-        idleId = window.requestIdleCallback(() => {
-          if (!disposed) sizeCanvas();
-        }, { timeout: 300 });
-      } else {
-        idleTimeout = window.setTimeout(() => {
-          if (!disposed) sizeCanvas();
-        }, 120);
-      }
-    } else if (document.readyState === 'complete') {
-      idleTimeout = window.setTimeout(initDesktop, 0);
+    if (document.readyState === 'complete') {
+      if (isMobile || reducedMotion) initStatic();
+      else idleTimeout = window.setTimeout(initDesktop, 0);
     } else {
       window.addEventListener('load', onLoad, { once: true });
     }
