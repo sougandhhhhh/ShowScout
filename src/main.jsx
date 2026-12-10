@@ -896,7 +896,6 @@ function App() {
             <div className={`hero-projector-beam ${beamSweep ? 'is-sweeping' : ''}`} aria-hidden="true" />
             <div className="discover-hero-grid">
               <div className="discover-hero-copy">
-                <span className="editorial-kicker">14 Kerala districts</span>
                 <h1>Find your next <em>cinematic</em> experience.</h1>
                 <p className="hero-coverage-line">
                   {coverageData?.coverage
@@ -982,7 +981,6 @@ function App() {
         <section className="section discover-featured-section">
           <div className="section-head">
             <div>
-              <span className="editorial-kicker">Featured catalogue</span>
               <h2>What are you watching?</h2>
             </div>
             <a className="link-button" href="/movies" onClick={localLink(navigate, '/movies')}>See all {displayMovies.length || ''} movies <ArrowRight size={15} /></a>
@@ -1047,7 +1045,6 @@ function App() {
 
           <div className="section-head compare-head">
             <div>
-              <span className="editorial-kicker">Showtime comparison</span>
               <h2>Showing in {cityDisplay}</h2>
               <p>{activeMovie?.title ?? 'Loading catalogue…'} · {activeDateObj.label}, {activeDateObj.fullLabel}</p>
             </div>
@@ -1189,7 +1186,6 @@ function App() {
         <section className="section">
           <div className="section-head">
             <div>
-              <span className="editorial-kicker">Districts across Kerala</span>
               <h2>Browse by region</h2>
             </div>
             <a className="link-button" href="/theatres" onClick={localLink(navigate, '/theatres')}>Find all theatres <ArrowRight size={15} /></a>
@@ -1214,7 +1210,6 @@ function App() {
         <section className="section">
           <div className="section-head">
             <div>
-              <span className="editorial-kicker">Projection &amp; audio</span>
               <h2>Compare cinema formats</h2>
             </div>
             <a className="link-button" href="/formats" onClick={localLink(navigate, '/formats')}>Explore all formats <ArrowRight size={15} /></a>
@@ -1222,7 +1217,6 @@ function App() {
           <div className="stitch-format-grid">
             {PUBLIC_FORMATS.slice(0, 6).map((fmt) => (
               <a className="stitch-format-card" key={fmt.slug} href={`/formats/${fmt.slug}`} onClick={localLink(navigate, `/formats/${fmt.slug}`)}>
-                <span className="editorial-kicker">Format guide</span>
                 <h3>{fmt.name}</h3>
                 <p>View theatres supporting {fmt.name} projection or sound across Kerala.</p>
               </a>
@@ -1233,7 +1227,6 @@ function App() {
         <section className="section">
           <div className="section-head">
             <div>
-              <span className="editorial-kicker">Clarity first</span>
               <h2>How ShowScout works</h2>
             </div>
             <a className="link-button" href="/showtimes" onClick={localLink(navigate, '/showtimes')}>Open full showtimes <ArrowRight size={15} /></a>
@@ -1678,7 +1671,6 @@ function ShowtimesPage({
         <section className="stitch-shell">
           <div className="stitch-hero">
             <div className="stitch-hero-content">
-              <span className="editorial-kicker">Shareable schedule view</span>
               <h1>Showtimes in <em>{districtLabel(city)}.</em></h1>
               <p>Compare dates, formats, time bands, and ticket prices for {activeMovie?.title ?? 'films across Kerala'} with shareable filter URLs.</p>
             </div>
@@ -1766,7 +1758,7 @@ function ShowtimesPage({
             {visibleTheatres.length === 0 && !isInitialLoading && (
               <div className="empty-state">
                 <Search size={22} />
-                <h3>No matching showtimes</h3>
+                <h2>No matching showtimes</h2>
                 <p>Reset your theatre, format or time-of-day filters to see all available screens in {districtLabel(city)}.</p>
                 <button type="button" className="primary-button" onClick={() => { setTheatreFilter('All'); setFormat('Any picture'); setSound('Any sound'); setTimeOfDay('all'); }}>Reset filters</button>
               </div>
@@ -3036,7 +3028,6 @@ function MoviesPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 'lig
       <main className="stitch-main">
         <section className="stitch-shell">
           <div className="stitch-hero movies-hero"><div className="stitch-hero-content movies-hero-content">
-            <span className="editorial-kicker">Film directory</span>
             <h1>Movies in <em>{districtHeading}.</em></h1>
             <p>Browse films now showing and coming soon in {districtHeading}. Choose a title to compare theatres, showtimes, and ticket prices.</p>
             <label className="stitch-search movies-search" style={{ marginTop: 20 }}>
