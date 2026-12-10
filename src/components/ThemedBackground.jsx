@@ -43,6 +43,48 @@ function drawDotGridWave(ctx, width, height, t, scrollY, dotColor, accentColor) 
   ctx.globalAlpha = 1;
 }
 
+function drawHalftone(ctx, width, height, t, scrollY, inkColor, accentColor) {
+  ctx.clearRect(0, 0, width, height);
+  const angle = (15 * Math.PI) / 180;
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  const spacing = 18;
+  const diag = Math.hypot(width, height);
+  const cx = width * 0.5;
+  const cy = height * 0.5;
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(angle);
+
+  const half = diag * 0.6;
+  const start = -Math.ceil(half / spacing) * spacing;
+  const end = Math.ceil(half / spacing) * spacing;
+
+  for (let gy = start; gy <= end; gy += spacing) {
+    for (let gx = start; gx <= end; gx += spacing) {
+      const wx = cx + gx * cos - gy * sin;
+      const wy = cy + gx * sin + gy * cos + scrollY;
+      if (wx < -spacing || wx > width + spacing || wy - scrollY < -spacing || wy - scrollY > height + spacing) continue;
+
+      const f1 = Math.sin(wx * 0.0045 + wy * 0.0035 - t * 0.35);
+      const f2 = Math.cos(wx * 0.003 - wy * 0.005 + t * 0.25);
+      const field = 0.5 + 0.5 * ((f1 + f2) * 0.5);
+      const area = 0.12 + field * 0.72;
+      const radius = 0.75 + Math.sqrt(area) * 2.15;
+
+      ctx.globalAlpha = 0.22 + field * 0.38;
+      ctx.fillStyle = field > 0.78 ? accentColor : inkColor;
+      ctx.beginPath();
+      ctx.arc(gx, gy, radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  ctx.globalAlpha = 1;
+  ctx.restore();
+}
+
 export function ThemedBackground() {
   const { resolved } = useTheme();
   const canvasRef = useRef(null);
@@ -71,13 +113,18 @@ export function ThemedBackground() {
 
     const colors = {
       dot: readToken('--bg-dot', resolved === 'dark' ? '#DCE5E2' : '#183335'),
+      ink: readToken('--bg-ink', resolved === 'dark' ? '#DCE5E2' : '#183335'),
       accent: readToken('--bg-accent-dot', resolved === 'dark' ? '#B87352' : '#8F5338'),
     };
 
     const renderFrame = (timeMs) => {
       const t = reducedMotion ? 0 : timeMs * 0.001;
       const scrollY = typeof window !== 'undefined' ? window.scrollY || 0 : 0;
-      drawDotGridWave(ctx, width, height, t, scrollY, colors.dot, colors.accent);
+      if (resolved === 'dark') {
+        drawDotGridWave(ctx, width, height, t, scrollY, colors.dot, colors.accent);
+      } else {
+        drawHalftone(ctx, width, height, t, scrollY, colors.ink, colors.accent);
+      }
     };
 
     const sizeCanvas = () => {
