@@ -1,7 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
 import { Armchair, ArrowRight, ArrowUpRight, Bell, CalendarDays, Check, ChevronDown, Clock, Film, Heart, Info, LayoutGrid, List, Map as MapIcon, MapPin, Menu, Moon, Play, Search, SlidersHorizontal, Sparkles, Star, Sun, Ticket, X, Zap } from 'lucide-react';
 import './styles.css';
 import './stitch-redesign.css';
@@ -1388,16 +1386,26 @@ function MapView({ theatres, city, theme, onSelect, actionLabel = 'Showtimes' })
   const tileRef = useRef(null);
   const layerRef = useRef(null);
   const markersRef = useRef(new Map());
+  const [leafletLib, setLeafletLib] = useState(null);
   const [activeId, setActiveId] = useState(theatres[0]?.id ?? null);
   const pinnedTheatres = useMemo(() => theatres.filter(hasMapCoords), [theatres]);
   const unpinnedCount = theatres.length - pinnedTheatres.length;
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([import('leaflet'), import('leaflet/dist/leaflet.css')]).then(([mod]) => {
+      if (active) setLeafletLib(mod.default ?? mod);
+    });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     setActiveId((prev) => (theatres.some((t) => t.id === prev) ? prev : theatres[0]?.id ?? null));
   }, [theatres]);
 
   useEffect(() => {
-    if (!hostRef.current || mapRef.current) return;
+    if (!leafletLib || !hostRef.current || mapRef.current) return;
+    const L = leafletLib;
     const host = hostRef.current;
     const map = L.map(host, { zoomControl: true, scrollWheelZoom: true, attributionControl: true }).setView(getDistrictMapCenter(city), 12);
     mapRef.current = map;
@@ -1413,11 +1421,12 @@ function MapView({ theatres, city, theme, onSelect, actionLabel = 'Showtimes' })
       tileRef.current = null;
       layerRef.current = null;
     };
-  }, []);
+  }, [leafletLib]);
 
   useEffect(() => {
     const map = mapRef.current;
-    if (!map) return;
+    if (!leafletLib || !map) return;
+    const L = leafletLib;
     if (!tileRef.current) {
       tileRef.current = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; OpenStreetMap contributors',
@@ -1426,12 +1435,13 @@ function MapView({ theatres, city, theme, onSelect, actionLabel = 'Showtimes' })
     }
     const container = map.getContainer();
     container.classList.toggle('map-dark-tiles', theme === 'dark');
-  }, [theme]);
+  }, [leafletLib, theme]);
 
   useEffect(() => {
     const map = mapRef.current;
     const layer = layerRef.current;
-    if (!map || !layer) return;
+    if (!leafletLib || !map || !layer) return;
+    const L = leafletLib;
     layer.clearLayers();
     markersRef.current.clear();
     pinnedTheatres.forEach((theatre) => {
@@ -1452,7 +1462,7 @@ function MapView({ theatres, city, theme, onSelect, actionLabel = 'Showtimes' })
       marker.addTo(layer);
       markersRef.current.set(theatre.id, marker);
     });
-  }, [pinnedTheatres]);
+  }, [leafletLib, pinnedTheatres]);
 
   useEffect(() => {
     markersRef.current.forEach((marker, theatreId) => {
