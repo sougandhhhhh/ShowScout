@@ -110,17 +110,17 @@ export default function TheatresPage({ navigate, theme = 'light', city = 'Ernaku
     <div className={`app stitch-page theatres-screen ${theme}`}>
       <SiteHeader path="/theatres" navigate={navigate} city={selectedCity} selectedLocation={selectedLocation} onOpenLocation={onOpenLocation} onOpenSearch={onOpenSearch} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
       <main className="stitch-main">
-        <section className="stitch-shell">
-          <div className="stitch-hero theatres-hero"><div className="stitch-hero-content theatres-hero-content">
-            <h1>Find a <em>theatre.</em></h1>
-            <p>Explore verified cinema locations and available shows around your selected place, including theatres across district borders.</p>
-            <div className="stitch-kpi-strip">
-              <div className="stitch-kpi"><strong>{visibleTheatres.length}</strong><span>Venues listed</span></div>
-              <div className="stitch-kpi"><strong>14</strong><span>Districts</span></div>
-            </div>
-          </div></div>
+        <section className="stitch-shell theatres-intro">
+          <div className="theatres-intro-content">
+            <p className="theatres-intro-location"><MapPin size={17} aria-hidden="true" /> Cinema around you</p>
+            <h1>Find a theatre.</h1>
+            <p>Explore cinemas in your area and find the right place for your next show.</p>
+          </div>
         </section>
-        <section className="stitch-section theatres-results">
+        <section className="stitch-section theatres-results" aria-labelledby="theatres-results-heading">
+          <div className="theatres-results-heading">
+            <div><p>Explore your area</p><h2 id="theatres-results-heading">Theatres near you</h2></div>
+          </div>
           <div className="theatre-dir-controls stitch-theatre-controls">
             <label className="directory-select">District
               <select value={selectedCity} onChange={(event) => { const next = event.target.value; setSelectedCity(next); onCityChange?.(next); }}>
@@ -144,20 +144,20 @@ export default function TheatresPage({ navigate, theme = 'light', city = 'Ernaku
               </>
             )}
             <label className="theatre-dir-search stitch-search">
-              <Search size={15} />
-              <input id="theatres-dir-search" name="q" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="Filter by theatre, format or sound..." aria-label="Filter theatres" />
+              <Search size={18} aria-hidden="true" />
+              <input id="theatres-dir-search" name="q" type="search" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="Search theatre, format or sound…" aria-label="Filter theatres" />
             </label>
             <span className="theatre-results-count" role="status" aria-live="polite">
-              {visibleTheatres.length} {selectedLocation
-                ? `verified theatres near ${selectedLocation.canonicalName}${meta?.expanded ? ` · expanded to ${meta.searchedRadiusKm} km` : ''}`
-                : `screens in ${selectedCity}`}
+              {status === 'loading' ? 'Finding theatres…' : status === 'error' ? 'Theatres unavailable' : `${visibleTheatres.length} ${visibleTheatres.length === 1 ? 'theatre' : 'theatres'} ${selectedLocation
+                ? `near ${selectedLocation.canonicalName}${meta?.expanded ? ` · expanded to ${meta.searchedRadiusKm} km` : ''}`
+                : `in ${selectedCity}`}`}
             </span>
-            <div className="view-toggle" role="tablist" aria-label="Theatres view mode">
-              <button type="button" role="tab" aria-selected={viewMode === 'list'} className={viewMode === 'list' ? 'active' : ''} onClick={() => setViewMode('list')}>
-                <List size={14} /> List
+            <div className="view-toggle" role="group" aria-label="Theatres view mode">
+              <button type="button" aria-pressed={viewMode === 'list'} className={viewMode === 'list' ? 'active' : ''} onClick={() => setViewMode('list')}>
+                <List size={16} aria-hidden="true" /> List
               </button>
-              <button type="button" role="tab" aria-selected={viewMode === 'map'} className={viewMode === 'map' ? 'active' : ''} onClick={() => setViewMode('map')}>
-                <MapIcon size={14} /> Map
+              <button type="button" aria-pressed={viewMode === 'map'} className={viewMode === 'map' ? 'active' : ''} onClick={() => setViewMode('map')}>
+                <MapIcon size={16} aria-hidden="true" /> Map
               </button>
             </div>
           </div>
@@ -170,7 +170,13 @@ export default function TheatresPage({ navigate, theme = 'light', city = 'Ernaku
           {status === 'ready' && !visibleTheatres.length && (
             <div className="empty-state">
               <Search size={22} />
-              {meta?.emptyReason === 'no_district_listing' ? (
+              {searchTerm.trim() ? (
+                <>
+                  <h3>No matching theatres</h3>
+                  <p>Try a different name, format or sound system.</p>
+                  <button type="button" className="theatres-clear-search" onClick={() => setSearchTerm('')}>Clear search</button>
+                </>
+              ) : meta?.emptyReason === 'no_district_listing' ? (
                 <>
                   <h3>No theatre in {selectedCity} is listed by District</h3>
                   <p>No theatre in this district is listed by District. Nearest listed theatres:</p>

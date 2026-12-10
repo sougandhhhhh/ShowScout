@@ -7,3 +7,38 @@ body,h1,h2,h3,h4,button,input,select{font-family:var(--font-body)}
 .movie-detail-theatre-list>*,.movie-detail-date-group{min-width:0}.movie-detail-date-groups{grid-template-columns:minmax(0,1fr)}.showtime-axis-labels,.showtime-axis-grid{min-width:2080px}.showtime-axis-grid{grid-template-columns:repeat(104,20px)}
 @media(max-width:760px){.movie-filter-dialog{width:100%;max-width:none;max-height:85dvh;margin:auto 0 0;border-radius:16px 16px 0 0;padding:24px 20px max(24px,env(safe-area-inset-bottom))}}
 @media(max-width:760px){.discovery-intro-inner,.discovery-films{padding:40px 20px}.discovery-intro-inner{padding-top:60px;padding-bottom:50px}.discovery-controls{flex-direction:column}.discovery-location{justify-content:flex-start}.discovery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px}.discovery-section-head{align-items:start}.discovery-section-head button{font-size:14px}.discovery-film-info h3{font-size:17px}}
+
+.theatres-screen .theatres-intro{max-width:none;padding:0;background-color:var(--surface);background-image:radial-gradient(var(--divider) 1px,transparent 1px);background-size:12px 12px;border-bottom:4px double var(--accent)}
+.theatres-intro-content{max-width:1200px;margin:auto;padding:64px 24px 72px}
+.theatres-intro-content .theatres-intro-location{display:flex;align-items:center;gap:8px;margin:0 0 20px;color:var(--text-muted);font-size:15px;font-weight:600}
+.theatres-intro-content h1{margin:0;color:var(--text);font-size:clamp(48px,7vw,82px);line-height:1;letter-spacing:-.05em;text-wrap:balance}
+.theatres-intro-content>p:last-child{max-width:480px;margin:20px 0 0;color:var(--text-muted);font-size:18px;line-height:1.5}
+.theatres-screen .theatres-results{max-width:1200px;margin:auto;padding:54px 24px 64px}
+.theatres-results-heading p{margin:0;color:var(--text-muted);font-size:15px}
+.theatres-results-heading h2{margin:4px 0 0;color:var(--text);font-size:clamp(30px,4vw,42px);letter-spacing:-.035em}
+.theatres-screen .theatre-dir-controls{display:flex;align-items:end;gap:12px;margin:24px 0}
+.theatres-screen .directory-select{display:flex;flex-direction:column;align-items:stretch;gap:5px;color:var(--text-muted);font:600 14px var(--font-body)}
+.theatres-screen .directory-select select{min-height:48px;min-width:120px;padding:0 32px 0 12px;border:1px solid var(--border);border-radius:8px;background-color:var(--surface);color:var(--text);font:inherit}
+.theatres-screen .theatre-dir-search{min-height:48px;max-width:none;border-color:var(--border);border-radius:8px}
+.theatres-screen .theatre-dir-search:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.theatres-screen .theatre-dir-search input{font-size:16px}
+.theatres-screen .theatre-results-count{flex:1 1 55%;align-self:center;color:var(--text-muted);font-size:14px}
+.theatres-screen .view-toggle{margin-left:auto}
+.theatres-screen .view-toggle button{min-height:44px;font-size:14px}
+.theatres-screen .stitch-theatre-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.theatres-screen .stitch-venue-card{flex-direction:row;min-width:0;box-shadow:none}
+.theatres-screen .stitch-venue-art{width:120px;min-width:120px;aspect-ratio:auto;background:var(--surface-2);color:var(--text-muted)}
+.theatres-screen .stitch-venue-art img{object-fit:contain}
+.theatres-screen .stitch-venue-art img.venue-logo{padding:16px}
+.theatres-screen .stitch-venue-art .theatre-monogram{color:var(--text-muted)}
+.theatres-screen .stitch-venue-body{min-width:0;gap:8px;padding:18px}
+.theatres-screen .stitch-venue-body h3{font-size:19px;overflow-wrap:anywhere}
+.theatres-screen .stitch-venue-body p{margin:0;color:var(--text-muted);font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.theatres-screen .stitch-venue-stats span{font-size:14px}
+.theatres-screen .stitch-venue-actions{padding-top:12px;gap:8px;flex-wrap:wrap}
+.theatres-screen .stitch-venue-actions button,.theatres-screen .stitch-venue-actions a{min-height:44px;font-size:14px}
+.theatres-screen .empty-state{color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:32px}
+.theatres-screen .empty-state p{color:var(--text-muted)}
+.theatres-clear-search{min-height:44px;padding:0 16px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--accent-text);font-weight:700}
+.theatres-screen :is(button,a,input,select):focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media(max-width:760px){.theatres-intro-content{padding:48px 20px 52px}.theatres-screen .theatres-results{padding:40px 20px 48px}.theatres-screen .theatre-dir-controls{flex-direction:row;align-items:end}.theatres-screen .directory-select{flex:1 1 110px;width:auto}.theatres-screen .directory-select select{width:100%;min-width:0}.theatres-screen .theatre-dir-search{flex:1 1 100%;width:100%}.theatres-screen .theatre-results-count{flex:1 1 150px}.theatres-screen .stitch-theatre-grid{grid-template-columns:minmax(0,1fr)}.theatres-screen .stitch-venue-art{width:96px;min-width:96px}.theatres-screen .stitch-venue-body{padding:16px}.theatres-screen .stitch-venue-actions{justify-content:flex-start}}
