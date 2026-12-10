@@ -24,15 +24,6 @@
   --text-h1: clamp(2rem, 1.4rem + 2.8vw, 3.75rem);
   --gutter: clamp(14px, 4vw, 64px);
   --content-max: 1320px;
-  --bg-dot: #183335;
-  --bg-ink: #183335;
-  --bg-accent-dot: #8F5338;
-}
-
-:root[data-theme="dark"] {
-  --bg-dot: #DCE5E2;
-  --bg-ink: #DCE5E2;
-  --bg-accent-dot: #B87352;
 }
 
 html,
@@ -252,31 +243,6 @@ footer {
   .spec-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-}
-
-.themed-bg-canvas,
-.themed-bg-fallback {
-  width: 100%;
-  height: 100dvh;
-  opacity: 0.22;
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 32%, transparent 72dvh);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 32%, transparent 72dvh);
-}
-
-.themed-bg-fallback {
-  background-image:
-    radial-gradient(circle, var(--bg-ink) 1.35px, transparent 1.35px),
-    radial-gradient(circle, var(--bg-accent-dot) 1.05px, transparent 1.05px);
-  background-size: 18px 18px;
-  background-position: 0 0, 9px 9px;
-}
-
-:root[data-theme="dark"] .themed-bg-fallback {
-  background-image:
-    radial-gradient(circle, var(--bg-dot) 1.35px, transparent 1.35px),
-    radial-gradient(circle, var(--bg-accent-dot) 1.15px, transparent 1.15px);
-  background-size: 28px 28px, 56px 56px;
-  background-position: 0 0, 14px 14px;
 }
 
 /* Reserve CLS-safe container heights */

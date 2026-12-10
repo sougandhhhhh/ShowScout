@@ -52,22 +52,6 @@ body {
   background: var(--hero-gradient);
 }
 
-.themed-bg-canvas,
-.themed-bg-fallback {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  width: 100vw;
-  height: 100vh;
-  pointer-events: none;
-  opacity: 0.22;
-}
-
-.themed-bg-fallback {
-  background-image: radial-gradient(circle, var(--bg-dot) 1.35px, transparent 1.35px);
-  background-size: 28px 28px;
-}
-
 .topbar {
   position: fixed;
   top: 0;

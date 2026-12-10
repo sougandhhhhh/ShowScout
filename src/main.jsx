@@ -25,7 +25,6 @@ import { MoviePosterImage } from './components/MoviePosterImage.jsx';
 import { SearchOverlay } from './components/SearchOverlay.jsx';
 import { ShowtimeTile } from './components/ShowtimeTile.jsx';
 import { KeralaLiveDashboard } from './components/KeralaLiveDashboard.jsx';
-import { ThemedBackground } from './components/ThemedBackground.jsx';
 import { DISTRICT_GROUPS, TIME_OF_DAY_GROUPS, districtLabel, nearestDistrict, resolveDistrictQuery, timeOfDayBucket } from './regions.js';
 import { toggleTheme, useTheme } from './theme.js';
 import { createAlert, getAllKeralaTheatres, getBmsMonitorStatus, getBmsScraperLogs, getBmsScraperStatus, getCompare, getCityMovies, getCityMovieTheatres, getCoverage, getDistrictOverview, getFormats, getKeralaMovieDetail, getKeralaMovies, getKeralaTheatreDetail, getKeralaTheatres, getLocationTheatres, getMovieDetail, getMovies, getShow, getTheatres, getTheatresNearby, importBmsMonitorFeed, importOperatorCsv, operatorLogin, operatorSignup, runBmsScraper, submitClaim, syncBmsMonitor } from './api.ts';
@@ -893,7 +892,6 @@ function App() {
 
   return (
     <div className="app-shell">
-      <ThemedBackground />
       {path !== '/' ? (
         <Suspense fallback={<PageFallback />}>{page ?? <NotFoundPage navigate={navigate} />}</Suspense>
       ) : (
