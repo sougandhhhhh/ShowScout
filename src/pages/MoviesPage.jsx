@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Search, X } from 'lucide-react';
+import { ArrowRight, Film, Search, Star, X } from 'lucide-react';
 import { MoviePosterImage } from '../components/MoviePosterImage.jsx';
 import { KeralaLiveDashboard } from '../components/KeralaLiveDashboard.jsx';
 import { getCityMovies, getDistrictOverview, getKeralaMovies, getMovies } from '../api.ts';
