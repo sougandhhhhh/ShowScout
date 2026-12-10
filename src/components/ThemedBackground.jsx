@@ -135,31 +135,54 @@ function drawHalftone(ctx, width, height, t, scrollY, inkColor, accentColor) {
   ctx.restore();
 }
 
+function shouldUseStaticCss() {
+  if (isLowEndDevice()) return true;
+  if (typeof window === 'undefined') return false;
+  if (window.innerWidth < MOBILE_BREAKPOINT) return true;
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return true;
+  return false;
+}
+
 export function ThemedBackground() {
   const { resolved } = useTheme();
   const canvasRef = useRef(null);
-  const [useCssFallback, setUseCssFallback] = useState(() => isLowEndDevice());
+  const [useStaticCss, setUseStaticCss] = useState(() => shouldUseStaticCss());
 
   useEffect(() => {
-    if (useCssFallback) return undefined;
+    const motionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    let timer = 0;
+    const syncMode = () => {
+      setUseStaticCss(shouldUseStaticCss());
+    };
+    const onResize = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(syncMode, 150);
+    };
+    window.addEventListener('resize', onResize);
+    motionQuery?.addEventListener?.('change', syncMode);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('resize', onResize);
+      motionQuery?.removeEventListener?.('change', syncMode);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (useStaticCss) return undefined;
     const canvas = canvasRef.current;
     if (!canvas) return undefined;
 
     const ctx = canvas.getContext('2d');
     if (!ctx) {
-      setUseCssFallback(true);
+      setUseStaticCss(true);
       return undefined;
     }
 
-    const motionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-    let reducedMotion = Boolean(motionQuery?.matches);
-    let isMobile = window.innerWidth < MOBILE_BREAKPOINT;
     let isVisible = true;
     let isHidden = document.hidden;
     let disposed = false;
     let rafId = 0;
     let resizeTimer = 0;
-    let idleId = 0;
     let idleTimeout = 0;
     let lastFrameTime = 0;
     let width = 0;
@@ -177,12 +200,12 @@ export function ThemedBackground() {
       return colors;
     };
 
-    const canAnimate = () => !disposed && !reducedMotion && !isMobile && !isHidden && isVisible;
+    const canAnimate = () => !disposed && !isHidden && isVisible && window.innerWidth >= MOBILE_BREAKPOINT;
 
     const renderFrame = (timeMs) => {
       if (disposed || width <= 0 || height <= 0) return;
       const palette = getColors();
-      const t = reducedMotion || isMobile ? 0 : timeMs * 0.001;
+      const t = timeMs * 0.001;
       const scrollY = typeof window !== 'undefined' ? window.scrollY || 0 : 0;
       const drawHeight = Math.min(height, Math.ceil(height * 0.75));
       if (resolved === 'dark') {
@@ -193,7 +216,7 @@ export function ThemedBackground() {
     };
 
     const sizeCanvas = () => {
-      isMobile = window.innerWidth < MOBILE_BREAKPOINT;
+      if (window.innerWidth < MOBILE_BREAKPOINT) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       width = window.innerWidth;
       height = window.innerHeight;
@@ -231,9 +254,12 @@ export function ThemedBackground() {
     const onResize = () => {
       window.clearTimeout(resizeTimer);
       resizeTimer = window.setTimeout(() => {
-        sizeCanvas();
-        if (canAnimate()) startLoop();
-        else stopLoop();
+        if (canAnimate()) {
+          sizeCanvas();
+          startLoop();
+        } else {
+          stopLoop();
+        }
       }, 150);
     };
 
@@ -241,16 +267,6 @@ export function ThemedBackground() {
       isHidden = document.hidden;
       if (isHidden) stopLoop();
       else startLoop();
-    };
-
-    const onMotionChange = () => {
-      reducedMotion = Boolean(motionQuery?.matches);
-      if (reducedMotion) {
-        stopLoop();
-        renderFrame(0);
-      } else {
-        startLoop();
-      }
     };
 
     const observer = typeof IntersectionObserver !== 'undefined'
@@ -262,38 +278,21 @@ export function ThemedBackground() {
       : null;
 
     const initDesktop = () => {
-      if (disposed) return;
+      if (!canAnimate()) return;
       sizeCanvas();
       startLoop();
     };
 
-    const initStatic = () => {
-      if (disposed) return;
-      if (typeof window.requestIdleCallback === 'function') {
-        idleId = window.requestIdleCallback(() => {
-          if (!disposed) sizeCanvas();
-        });
-      } else {
-        idleTimeout = window.setTimeout(() => {
-          if (!disposed) sizeCanvas();
-        }, 50);
-      }
-    };
-
     const onLoad = () => {
-      if (disposed) return;
-      if (isMobile || reducedMotion) initStatic();
-      else initDesktop();
+      initDesktop();
     };
 
     observer?.observe(canvas);
     window.addEventListener('resize', onResize);
     document.addEventListener('visibilitychange', onVisibility);
-    motionQuery?.addEventListener?.('change', onMotionChange);
 
     if (document.readyState === 'complete') {
-      if (isMobile || reducedMotion) initStatic();
-      else idleTimeout = window.setTimeout(initDesktop, 0);
+      idleTimeout = window.setTimeout(initDesktop, 0);
     } else {
       window.addEventListener('load', onLoad, { once: true });
     }
@@ -303,18 +302,14 @@ export function ThemedBackground() {
       stopLoop();
       window.clearTimeout(resizeTimer);
       window.clearTimeout(idleTimeout);
-      if (idleId && typeof window.cancelIdleCallback === 'function') {
-        window.cancelIdleCallback(idleId);
-      }
       window.removeEventListener('load', onLoad);
       observer?.disconnect();
       window.removeEventListener('resize', onResize);
       document.removeEventListener('visibilitychange', onVisibility);
-      motionQuery?.removeEventListener?.('change', onMotionChange);
     };
-  }, [resolved, useCssFallback]);
+  }, [resolved, useStaticCss]);
 
-  if (useCssFallback) {
+  if (useStaticCss) {
     return <div className="themed-bg-fallback" aria-hidden="true" />;
   }
 
