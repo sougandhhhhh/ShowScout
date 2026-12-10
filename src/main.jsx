@@ -919,7 +919,7 @@ function App() {
           )}
         </section>
 
-        <section className="section">
+        <section className="section discover-featured-section">
           <div className="section-head">
             <div>
               <span className="editorial-kicker">Featured catalogue</span>
