@@ -16,9 +16,10 @@ import { MoviePosterImage } from './components/MoviePosterImage.jsx';
 import { SearchOverlay } from './components/SearchOverlay.jsx';
 import { ShowtimeTile } from './components/ShowtimeTile.jsx';
 import { KeralaLiveDashboard } from './components/KeralaLiveDashboard.jsx';
-import { DISTRICT_GROUPS, TIME_OF_DAY_GROUPS, districtLabel, resolveDistrictQuery, timeOfDayBucket } from './regions.js';
+import { ThemedBackground } from './components/ThemedBackground.jsx';
+import { DISTRICT_GROUPS, TIME_OF_DAY_GROUPS, districtLabel, nearestDistrict, resolveDistrictQuery, timeOfDayBucket } from './regions.js';
 import { toggleTheme, useTheme } from './theme.js';
-import { createAlert, getAllKeralaTheatres, getBmsMonitorStatus, getBmsScraperLogs, getBmsScraperStatus, getCompare, getCityMovies, getCityMovieTheatres, getCoverage, getDistrictOverview, getFormats, getKeralaMovieDetail, getKeralaMovies, getKeralaTheatreDetail, getKeralaTheatres, getMovieDetail, getMovies, getShow, getTheatres, importBmsMonitorFeed, importOperatorCsv, operatorLogin, operatorSignup, runBmsScraper, submitClaim, syncBmsMonitor } from './api.ts';
+import { createAlert, getAllKeralaTheatres, getBmsMonitorStatus, getBmsScraperLogs, getBmsScraperStatus, getCompare, getCityMovies, getCityMovieTheatres, getCoverage, getDistrictOverview, getFormats, getKeralaMovieDetail, getKeralaMovies, getKeralaTheatreDetail, getKeralaTheatres, getLocationTheatres, getMovieDetail, getMovies, getShow, getTheatres, getTheatresNearby, importBmsMonitorFeed, importOperatorCsv, operatorLogin, operatorSignup, runBmsScraper, submitClaim, syncBmsMonitor } from './api.ts';
 import { hasVerifiedTheatreLocation, minutesAgo, rupees } from '@showscout/shared';
 import { createDistrictTheatres, getDistrictMapCenter } from '@showscout/providers/demo';
 import { PUBLIC_CITIES, PUBLIC_FORMATS, updateSeoMetadata } from './seo.js';
@@ -26,6 +27,32 @@ import { findKeralaMovieRecord, findKeralaMovieRecords, mapKeralaMovieRecord, ma
 
 const PALETTE = { cyan: 'var(--brand)', pink: 'var(--accent)', magenta: 'var(--accent-text)', plum: 'var(--brand)', gray: 'var(--text-subtle)' };
 const districts = PUBLIC_CITIES.map((city) => city.district).sort((a, b) => a.localeCompare(b));
+
+function districtLocation(cityName) {
+  const district = DISTRICT_GROUPS.flatMap((group) => group.districts)
+    .find((item) => item.name.toLowerCase() === String(cityName ?? '').toLowerCase());
+  if (!district) return null;
+  return {
+    locationId: null,
+    canonicalName: district.name,
+    locationType: 'DISTRICT',
+    districtName: district.name,
+    districtAssignment: 'administrative',
+    latitude: district.lat,
+    longitude: district.lng,
+    source: 'ShowScout district reference point',
+  };
+}
+
+function persistedLocation() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('showscout-location') ?? 'null');
+    if (saved && Number.isFinite(saved.latitude) && Number.isFinite(saved.longitude)) return saved;
+    return districtLocation(localStorage.getItem('showscout-city') ?? 'Ernakulam');
+  } catch {
+    return districtLocation('Ernakulam');
+  }
+}
 
 function localLink(navigate, url) {
   return (event) => {
@@ -441,7 +468,7 @@ function CityChangeLoading({ city }) {
   );
 }
 
-function SiteHeader({ path, navigate, city = 'Ernakulam', onOpenLocation, onOpenSearch, resolved, mobileMenu, setMobileMenu }) {
+function SiteHeader({ path, navigate, city = 'Ernakulam', selectedLocation = persistedLocation(), onOpenLocation, onOpenSearch, resolved, mobileMenu, setMobileMenu }) {
   const navItems = [
     ['/movies', 'Movies'],
     ['/theatres', 'Theatres'],
@@ -471,9 +498,9 @@ function SiteHeader({ path, navigate, city = 'Ernakulam', onOpenLocation, onOpen
             </button>
           )}
           {onOpenLocation && (
-            <button type="button" className="header-city-btn" onClick={onOpenLocation} aria-label={`Selected district: ${districtLabel(city)}. Click to change district`}>
+            <button type="button" className="header-city-btn" onClick={onOpenLocation} aria-label={`Selected location: ${selectedLocation ? `${selectedLocation.canonicalName}, ${districtLabel(selectedLocation.districtName)}` : districtLabel(city)}. Click to change location`}>
               <MapPin size={15} />
-              <span>{districtLabel(city)}</span>
+              <span>{selectedLocation?.canonicalName ?? districtLabel(city)}</span>
               <ChevronDown size={13} />
             </button>
           )}
@@ -570,6 +597,7 @@ function App() {
       return saved && districts.includes(saved) ? saved : 'Ernakulam';
     } catch { return 'Ernakulam'; }
   });
+  const [selectedLocation, setSelectedLocation] = useState(() => persistedLocation());
   const [showWelcome, setShowWelcome] = useState(() => {
     try { return !localStorage.getItem('showscout-onboarded'); } catch { return false; }
   });
@@ -699,13 +727,47 @@ function App() {
   }
 
   function selectCityDirect(nextCity) {
-    if (!nextCity || nextCity === city) return;
+    if (!nextCity) return;
+    const nextLocation = districtLocation(nextCity);
+    setSelectedLocation(nextLocation);
+    try {
+      if (nextLocation) localStorage.setItem('showscout-location', JSON.stringify(nextLocation));
+      else localStorage.removeItem('showscout-location');
+    } catch { }
+    if (nextCity === city) return;
     try { localStorage.setItem('showscout-city', nextCity); } catch { }
     changeHomeCity(nextCity);
   }
 
+  function selectLocationDirect(place) {
+    const latitude = Number(place?.latitude);
+    const longitude = Number(place?.longitude);
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return;
+    const districtName = resolveDistrictQuery(place?.district_name) ?? nearestDistrict(latitude, longitude);
+    const nextCity = districts.find((district) => district.toLowerCase() === String(districtName ?? '').toLowerCase());
+    if (!nextCity) return;
+    const selection = {
+      locationId: place.location_id ?? null,
+      canonicalName: place.canonical_name ?? place.display_name ?? `Near ${nextCity}`,
+      locationType: place.location_type ?? 'LOCALITY',
+      districtName: nextCity,
+      districtAssignment: place.district_assignment ?? 'administrative',
+      latitude,
+      longitude,
+      source: place.source ?? 'OpenStreetMap Nominatim',
+    };
+    setSelectedLocation(selection);
+    try {
+      localStorage.setItem('showscout-location', JSON.stringify(selection));
+      localStorage.setItem('showscout-city', nextCity);
+    } catch { }
+    if (nextCity !== city) changeHomeCity(nextCity);
+    else notify(`Now exploring ${selection.canonicalName}, ${nextCity}`);
+  }
+
   const headerProps = {
     city,
+    selectedLocation,
     onOpenLocation: () => setLocationOpen(true),
     onOpenSearch: () => setSearchOpen(true),
     resolved,
@@ -730,7 +792,7 @@ function App() {
     const formatMatch = currentPath.match(/^\/formats\/([^/]+)$/);
     if (formatMatch) return <FormatDetailPage navigate={navigate} theme={resolved} {...headerProps} formatSlug={formatMatch[1]} />;
     if (currentPath === '/movies') return <MoviesPage navigate={navigate} theme={resolved} {...headerProps} />;
-    if (currentPath === '/theatres') return <TheatresPage navigate={navigate} theme={resolved} {...headerProps} onCityChange={(next) => { setCity(next); try { localStorage.setItem('showscout-city', next); } catch {} }} onCompareTheatre={(theatre, district) => { setCity(district); setQuery(theatre.name); setSubmittedQuery(theatre.name); const tKey = theatre.slug || theatre.id || theatre.name; navigate(`/showtimes?city=${encodeURIComponent(district.toLowerCase())}&theatre=${encodeURIComponent(tKey)}`); notify(`Comparing shows at ${theatre.name}`); }} />;
+    if (currentPath === '/theatres') return <TheatresPage navigate={navigate} theme={resolved} {...headerProps} onCityChange={selectCityDirect} onCompareTheatre={(theatre, district) => { selectCityDirect(district); setQuery(theatre.name); setSubmittedQuery(theatre.name); const tKey = theatre.slug || theatre.id || theatre.name; navigate(`/showtimes?city=${encodeURIComponent(district.toLowerCase())}&theatre=${encodeURIComponent(tKey)}`); notify(`Comparing shows at ${theatre.name}`); }} />;
     if (currentPath === '/alerts') return <AlertsPage navigate={navigate} theme={resolved} {...headerProps} theatres={apiTheatres} notify={notify} toast={toast} />;
     if (currentPath === '/formats') return <FormatsPage navigate={navigate} theme={resolved} {...headerProps} />;
     if (currentPath === '/for-theatres' || currentPath === '/portal') return <PortalPage navigate={navigate} theme={resolved} {...headerProps} notify={notify} toast={toast} />;
@@ -797,7 +859,9 @@ function App() {
       <LocationModal
         open={locationOpen}
         currentCity={city}
+        currentLocation={selectedLocation}
         onSelectCity={selectCityDirect}
+        onSelectLocation={selectLocationDirect}
         onClose={() => setLocationOpen(false)}
       />
       <SearchOverlay
@@ -815,21 +879,17 @@ function App() {
     </>
   );
 
-  if (path !== '/') {
-    const page = routePage(path);
-    return (
-      <>
-        {page ?? <NotFoundPage navigate={navigate} />}
-        {globalModals}
-      </>
-    );
-  }
-
   const cityDisplay = districtLabel(city);
+  const page = path !== '/' ? routePage(path) : null;
 
   return (
-    <div className="app stitch-page discover-screen">
-      <SiteHeader path={path} navigate={navigate} {...headerProps} />
+    <div className="app-shell">
+      <ThemedBackground />
+      {path !== '/' ? (
+        page ?? <NotFoundPage navigate={navigate} />
+      ) : (
+        <div className="app stitch-page discover-screen">
+          <SiteHeader path={path} navigate={navigate} {...headerProps} />
       <main className="stitch-main discover-main" style={{ paddingTop: 72 }}>
         <section className="stitch-shell">
           <div className="discover-hero-band">
@@ -1203,15 +1263,20 @@ function App() {
             setShowWelcome(false);
           }}
           onSelectCity={(nextCity) => {
+            const nextLocation = districtLocation(nextCity);
+            setSelectedLocation(nextLocation);
             try {
               localStorage.setItem('showscout-onboarded', 'city');
               localStorage.setItem('showscout-city', nextCity);
+              if (nextLocation) localStorage.setItem('showscout-location', JSON.stringify(nextLocation));
             } catch { }
             setCity(nextCity);
             setShowWelcome(false);
             notify(`Now exploring ${nextCity}`);
           }}
         />
+      )}
+        </div>
       )}
       {globalModals}
     </div>
@@ -3629,7 +3694,7 @@ function theatreInitials(name) {
   return (name ?? 'SC').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? '').join('');
 }
 
-function TheatresPage({ navigate, theme = 'light', city = 'Ernakulam', onCityChange, onOpenLocation, onOpenSearch, onCompareTheatre, mobileMenu, setMobileMenu }) {
+function TheatresPage({ navigate, theme = 'light', city = 'Ernakulam', selectedLocation, onCityChange, onOpenLocation, onOpenSearch, onCompareTheatre, mobileMenu, setMobileMenu }) {
   const [selectedCity, setSelectedCity] = useState(() => {
     const paramCity = resolveDistrictQuery(new URLSearchParams(window.location.search).get('city'));
     if (paramCity) return paramCity;
@@ -3642,6 +3707,8 @@ function TheatresPage({ navigate, theme = 'light', city = 'Ernakulam', onCityCha
   const [nearestTheatres, setNearestTheatres] = useState([]);
   const [meta, setMeta] = useState(null);
   const [status, setStatus] = useState('loading');
+  const [radiusKm, setRadiusKm] = useState(15);
+  const [locationSort, setLocationSort] = useState('nearest');
 
   useEffect(() => {
     if (previousCity.current === city) return;
@@ -3653,6 +3720,25 @@ function TheatresPage({ navigate, theme = 'light', city = 'Ernakulam', onCityCha
     let active = true;
     setStatus('loading');
     setItems([]);
+    if (selectedLocation) {
+      const request = selectedLocation.locationId
+        ? getLocationTheatres(selectedLocation.locationId, { radius: radiusKm, sort: locationSort, expand: true, limit: 100 })
+        : getTheatresNearby(selectedLocation.latitude, selectedLocation.longitude, { radius: radiusKm, sort: locationSort });
+      request.then((response) => {
+        if (!active) return;
+        setItems(Array.isArray(response.data) ? response.data : []);
+        setNearestTheatres([]);
+        setMeta(response.meta ?? null);
+        setStatus('ready');
+      }).catch(() => {
+        if (!active) return;
+        setItems([]);
+        setNearestTheatres([]);
+        setMeta(null);
+        setStatus('error');
+      });
+      return () => { active = false; };
+    }
     const district = PUBLIC_CITIES.find((item) => item.district === selectedCity)?.slug ?? selectedCity.toLowerCase();
     Promise.all([
       getTheatres(selectedCity).catch(() => null),
@@ -3680,7 +3766,7 @@ function TheatresPage({ navigate, theme = 'light', city = 'Ernakulam', onCityCha
       setStatus('error');
     });
     return () => { active = false; };
-  }, [selectedCity]);
+  }, [selectedCity, selectedLocation?.locationId, selectedLocation?.locationType, selectedLocation?.latitude, selectedLocation?.longitude, radiusKm, locationSort]);
 
   const visibleTheatres = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
@@ -3693,12 +3779,12 @@ function TheatresPage({ navigate, theme = 'light', city = 'Ernakulam', onCityCha
 
   return (
     <div className={`app stitch-page theatres-screen ${theme}`}>
-      <SiteHeader path="/theatres" navigate={navigate} city={selectedCity} onOpenLocation={onOpenLocation} onOpenSearch={onOpenSearch} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
+      <SiteHeader path="/theatres" navigate={navigate} city={selectedCity} selectedLocation={selectedLocation} onOpenLocation={onOpenLocation} onOpenSearch={onOpenSearch} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
       <main className="stitch-main">
         <section className="stitch-shell">
           <div className="stitch-hero theatres-hero"><div className="stitch-hero-content theatres-hero-content">
             <h1>Find a <em>theatre.</em></h1>
-            <p>Explore projection formats, premium sound, and venue details across cinema halls in Kerala. Select a district to find a screen near you.</p>
+            <p>Explore verified cinema locations and available shows around your selected place, including theatres across district borders.</p>
             <div className="stitch-kpi-strip">
               <div className="stitch-kpi"><strong>{visibleTheatres.length}</strong><span>Venues listed</span></div>
               <div className="stitch-kpi"><strong>14</strong><span>Districts</span></div>
@@ -3712,11 +3798,31 @@ function TheatresPage({ navigate, theme = 'light', city = 'Ernakulam', onCityCha
                 {districts.map((district) => <option key={district} value={district}>{districtLabel(district)}</option>)}
               </select>
             </label>
+            {selectedLocation && (
+              <>
+                <label className="directory-select">Radius
+                  <select value={radiusKm} onChange={(event) => setRadiusKm(Number(event.target.value))}>
+                    {[5, 10, 15, 30, 50].map((radius) => <option key={radius} value={radius}>{radius} km</option>)}
+                  </select>
+                </label>
+                <label className="directory-select">Sort
+                  <select value={locationSort} onChange={(event) => setLocationSort(event.target.value)}>
+                    <option value="nearest">Nearest first</option>
+                    <option value="earliest">Earliest showtime</option>
+                    <option value="lowest_price">Lowest ticket price</option>
+                  </select>
+                </label>
+              </>
+            )}
             <label className="theatre-dir-search stitch-search">
               <Search size={15} />
               <input id="theatres-dir-search" name="q" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="Filter by theatre, format or sound..." aria-label="Filter theatres" />
             </label>
-            <span className="theatre-results-count" role="status" aria-live="polite">{visibleTheatres.length} screens in {selectedCity}</span>
+            <span className="theatre-results-count" role="status" aria-live="polite">
+              {visibleTheatres.length} {selectedLocation
+                ? `verified theatres near ${selectedLocation.canonicalName}${meta?.expanded ? ` · expanded to ${meta.searchedRadiusKm} km` : ''}`
+                : `screens in ${selectedCity}`}
+            </span>
             <div className="view-toggle" role="tablist" aria-label="Theatres view mode">
               <button type="button" role="tab" aria-selected={viewMode === 'list'} className={viewMode === 'list' ? 'active' : ''} onClick={() => setViewMode('list')}>
                 <List size={14} /> List
@@ -3727,7 +3833,7 @@ function TheatresPage({ navigate, theme = 'light', city = 'Ernakulam', onCityCha
             </div>
           </div>
           {status === 'loading' && (
-            <div className="stitch-theatre-grid" role="status" aria-label="Loading theatres">
+            <div className="stitch-theatre-grid" role="status" aria-label={`Finding verified cinemas near ${selectedLocation?.canonicalName ?? selectedCity}`}>
               {Array.from({ length: 6 }, (_, idx) => <VenueCardSkeleton key={idx} />)}
             </div>
           )}
@@ -3751,14 +3857,16 @@ function TheatresPage({ navigate, theme = 'light', city = 'Ernakulam', onCityCha
                   )}
                 </>
               ) : (
-                <p>No theatres match your filter in {selectedCity}.</p>
+                <p>No verified theatres are within the searched radius of {selectedLocation?.canonicalName ?? selectedCity}. Try a wider radius or choose another location.</p>
               )}
             </div>
           )}
           {viewMode === 'map' ? (
             <MapView
               theatres={visibleTheatres.map((item, idx) => {
-                const [lat, lng] = getDistrictMapCenter(selectedCity);
+                const [districtLat, districtLng] = getDistrictMapCenter(selectedCity);
+                const lat = Number.isFinite(item.lat) ? item.lat : selectedLocation?.latitude ?? districtLat;
+                const lng = Number.isFinite(item.lng) ? item.lng : selectedLocation?.longitude ?? districtLng;
                 return adaptApiTheatre(item, idx, { lat, lng });
               })}
               city={selectedCity}
@@ -3783,6 +3891,9 @@ function TheatresPage({ navigate, theme = 'light', city = 'Ernakulam', onCityCha
                   <div className="stitch-venue-body">
                     <h3>{item.source && item.source !== 'demo' && item.slug ? <a href={`/theatres/${encodeURIComponent(item.slug)}`} onClick={localLink(navigate, `/theatres/${encodeURIComponent(item.slug)}`)}>{item.name}</a> : item.name}</h3>
                     <p>{item.address ?? item.area}</p>
+                    {Number.isFinite(item.distanceKm) && (
+                      <p className="theatre-distance">{item.distanceKm.toFixed(1)} km from {selectedLocation?.canonicalName ?? selectedCity} · {item.district}</p>
+                    )}
                     {((item.formats?.length ?? 0) > 0 || (item.soundSystems?.length ?? 0) > 0) && (
                       <div className="stitch-venue-stats">
                         {(item.formats ?? []).slice(0, 3).map((fmt) => <span key={fmt}>{fmt}</span>)}

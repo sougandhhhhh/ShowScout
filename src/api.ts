@@ -129,6 +129,10 @@ export const getBmsScraperLogs = (options: { token?: string; adminSecret?: strin
   });
 export const getDistrictOverview = (slug: string) => request<{ data: any; meta?: { source: string; dataQuality: string; lastUpdatedAt: string } }>(`/districts/${encodeURIComponent(slug)}`);
 export const getTheatres = (region = 'Ernakulam') => request<{ data: Theatre[]; nearestTheatres?: any[]; meta?: { dataQuality: string; source: string; lastUpdatedAt: string; emptyReason?: string }; attribution?: string }>(`/theatres?region=${encodeURIComponent(region)}`);
+export const getLocationTheatres = (locationId: string, params: Record<string, string | number | boolean | undefined> = {}) =>
+  request<{ data: any[]; location: any; pagination: any; meta: any }>(`/locations/${encodeURIComponent(locationId)}/theatres${toQueryString(params)}`);
+export const getTheatresNearby = (latitude: number, longitude: number, params: Record<string, string | number | boolean | undefined> = {}) =>
+  request<{ data: any[]; meta: any }>(`/locations/theatres/nearby${toQueryString({ lat: latitude, lon: longitude, ...params })}`);
 export const getSuggestions = (query: string) => request<{ data: Array<{ type: string; title: string; slug: string }> }>(`/search/suggest?q=${encodeURIComponent(query)}`);
 export const getFormats = () => request<{ data: FormatInfo[] }>('/formats');
 export const getCities = () => request<{ data: any[]; meta?: { dataQuality: string; source: string; lastUpdatedAt: string } }>('/catalog/cities');

@@ -1,51 +1,36 @@
 # Delivery progress
 
-## Prompt rebuild status
+## Production status (`showscoutindia.vercel.app`)
 
-- [x] Shared demo catalog includes four movies with request-time Asia/Kolkata showtimes.
-- [x] Compare rejects unknown movies, applies date/language/format/max-price filters, and returns value scores.
-- [x] Provider adapters use safe parsing, TMDB bearer auth, OSM directory quality, and descriptive attribution headers.
-- [x] API sessions use salted PBKDF2 hashes with expiry, logout, ownership checks, rate limits, generic 500 errors, and restricted CORS.
-- [ ] Frontend API client, route-level pages, full map, persistence, and production provider credentials remain in progress.
+- [x] Shared Zod contracts (`packages/shared`) including `now_showing`, `advance_booking`, `upcoming`, and `ended` states.
+- [x] Compare API rejects unknown movies, applies date/language/format/max-price filters, and returns value scores.
+- [x] Provider adapters for BookMyShow (`kerala-live-snapshot.json` / `node:sqlite`), District by Zomato (`district-snapshot.json`), TMDB, OpenStreetMap Overpass, and GeoNames + Nominatim location intelligence.
+- [x] Live `/api/kerala/*` endpoints (`districts`, `movies`, `theatres`, `showtimes`, `today`, `tomorrow`, `health`) and `/api/v1/locations/*` endpoints (`search`, `theatres/nearby`, `/:locationId/{nearby,theatres,showtimes}`).
+- [x] Route-level SPA pages (`/`, `/kerala`, `/movies`, `/movies/:slug`, `/theatres`, `/theatres/:slug`, `/cities/:slug`, `/showtimes`, `/formats`, `/formats/:slug`, `/data-transparency`, `/about`, `/privacy`, `/terms`, `/admin`) with live API wiring and loading skeletons.
+- [x] Build-time SEO page generator (`scripts/generate-seo-pages.mjs`) with automatic snapshot fallback so static HTML routes always include real catalogue links.
+- [ ] Persistent serverless storage for operator sessions, claims, and rate-limit counters (currently in-memory per serverless isolate on Vercel; D1/Postgres persistence remains staged).
 
 ## Phase 0 — Foundation
 
 - [x] Vite React public web experience
-- [x] Workspace-ready packages for shared contracts, scoring, and providers
-- [x] Strict TypeScript configuration
-- [x] Deterministic Kochi demo dataset and seed command
-- [x] Hono API with health, movies, theatres, compare, formats, and OpenAPI outline
-- [x] Demo provenance and freshness contract
-- [x] CI, PWA, SEO, and deployment scaffolding
+- [x] Workspace packages for shared contracts, scoring, and providers
+- [x] Strict TypeScript configuration (`npm run typecheck`)
+- [x] Deterministic demo fallback dataset and seed command
+- [x] Hono API with health, movies, theatres, compare, formats, locations, and Kerala endpoints
+- [x] CI, PWA, contrast checks (`npm run contrast`), and Vercel deployment (`vercel.json`)
 
 ## Phase 1 — Core data and API
 
-- [x] Shared Zod schemas
-- [x] Value scoring and sort engine
-- [x] Provider registry with demo, OSM, TMDB, booking stub boundaries
-- [x] `/compare` response
-- [x] Theatre detail, show detail, search suggestions, operator feed, community report endpoints
-- [x] OSM Overpass and TMDB adapter implementations with safe empty-key behavior
-- [x] D1/SQLite starter schema and seed SQL
-- [x] Freshness SSE endpoint, open-data export, data-quality dashboard endpoint, outbound redirect boundary
-- [x] Operator signup/login/session boundary and CSV import validation boundary
-- [ ] D1 migrations and persistent ingestion runs
-- [ ] Real OSM/TMDB credentials and scheduled jobs
+- [x] Shared Zod schemas and value scoring/sort engine
+- [x] All 14 Kerala districts supported with BookMyShow + District by Zomato snapshot/SQLite persistence
+- [x] GeoNames 6,398-location Kerala registry + Nominatim refinement + Haversine nearby theatre search
+- [x] Operator signup/login/session boundary (PBKDF2) and CSV import validation boundary
+- [ ] Persistent D1/Postgres migration for serverless operator sessions, alerts, and rate-limit buckets
 
-## Phase 2 — Public web MVP
+## Phase 2 — Public web & SEO
 
-- [x] Home and compare experience
-- [x] Cards, table control, and map-style view
-- [x] Show detail drawer
-- [x] Source/freshness/demo transparency UI
-- [x] Theme toggle and mobile layout
-- [x] Operator portal, format guide, and data-transparency pages
-- [x] Public movie/theatre/about directory routes
-- [x] API-backed browser compare with demo fallback
-- [x] Alerts, privacy, terms, and offline routes
-- [ ] Full route-level React Router pages
-- [ ] Live API query wiring in the browser
-
-## Later phases
-
-Operator auth/claims, persistent CSV storage, alerts, booking partnerships, advanced map tiles, full Malayalam locale, analytics, and production monitoring remain intentionally staged. The community-report endpoint and operator-feed validation boundary are present; persistence/moderation UI is still staged. No scraping is present.
+- [x] Home, Kerala Live Dashboard, Movies, Theatres, Compare, Map, and Show detail pages
+- [x] Separate Picture (`Format`) and Sound (`Sound`) columns and guides
+- [x] Advance Booking detection for unreleased films with open showtimes
+- [x] Source/freshness transparency UI (`/data-transparency`)
+- [x] Theme toggle (`#F3F6F5` light / `#101B1C` dark), responsive mobile layout, and keyboard search

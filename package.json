@@ -16,6 +16,7 @@
     "preview": "vite preview",
     "seed": "tsx scripts/seed.ts",
     "locations:audit": "tsx scripts/audit-theatre-locations.ts",
+    "locations:import": "node scripts/import-kerala-location-registry.mjs",
     "snapshot:ratings": "tsx scripts/enrich-snapshot-ratings.ts --write",
     "snapshot:kerala": "node scripts/export-kerala-snapshot.mjs",
     "test": "vitest run",

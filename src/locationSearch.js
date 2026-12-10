@@ -1,58 +1,27 @@
-import { nearestDistrict, resolveDistrictQuery } from './regions.js';
+const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL ?? '/api/v1').replace(/\/$/, '');
 
-const placeSearchCache = new Map();
-
-function isWithinKeralaBounds(latitude, longitude) {
-  return latitude >= 8.17 && latitude <= 12.8 && longitude >= 74.86 && longitude <= 77.4;
-}
-
-export async function resolvePlaceDistrict(query, fetchImpl = globalThis.fetch) {
+export async function searchKeralaLocations(query, fetchImpl = globalThis.fetch, options = {}) {
   const place = String(query ?? '').trim();
-  if (!place) return null;
-  if (typeof fetchImpl !== 'function') throw new Error('Place search is unavailable.');
-  const cacheKey = place.toLowerCase();
-  if (placeSearchCache.has(cacheKey)) return placeSearchCache.get(cacheKey);
+  if (place.length < 2) return [];
+  if (typeof fetchImpl !== 'function') throw new Error('Location search is unavailable.');
 
-  const url = new URL('https://nominatim.openstreetmap.org/search');
-  url.searchParams.set('q', `${place}, Kerala, India`);
-  url.searchParams.set('format', 'jsonv2');
-  url.searchParams.set('addressdetails', '1');
-  url.searchParams.set('countrycodes', 'in');
-  url.searchParams.set('limit', '5');
-
-  const response = await fetchImpl(url.toString(), {
+  const searchParams = new URLSearchParams({ q: place });
+  if (options.localOnly) searchParams.set('localOnly', 'true');
+  if (Number.isFinite(options.latitude) && Number.isFinite(options.longitude)) {
+    searchParams.set('lat', String(options.latitude));
+    searchParams.set('lon', String(options.longitude));
+  }
+  const response = await fetchImpl(`${apiBaseUrl}/locations/search?${searchParams}`, {
     headers: { Accept: 'application/json' },
   });
-  if (!response.ok) throw new Error(`Place search failed (${response.status}).`);
-
-  const results = await response.json();
-  if (!Array.isArray(results)) throw new Error('Place search returned invalid data.');
-
-  for (const result of results) {
-    const latitude = Number(result.lat);
-    const longitude = Number(result.lon);
-    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) continue;
-
-    const state = String(result.address?.state ?? '').toLowerCase();
-    const isKerala = state.includes('kerala')
-      || (!state && isWithinKeralaBounds(latitude, longitude));
-    if (!isKerala) continue;
-
-    const address = result.address ?? {};
-    const administrativeDistrict = [
-      address.state_district,
-      address.district,
-      address.county,
-    ].map(resolveDistrictQuery).find(Boolean);
-    const district = administrativeDistrict ?? nearestDistrict(latitude, longitude);
-    if (district) {
-      const match = { district, displayName: result.display_name ?? place };
-      placeSearchCache.set(cacheKey, match);
-      return match;
-    }
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const message = payload?.error?.message ?? `Location search failed (${response.status}).`;
+    throw new Error(message);
   }
-
-  const match = results.length ? { district: null, displayName: results[0].display_name ?? place } : null;
-  placeSearchCache.set(cacheKey, match);
-  return match;
+  if (!Array.isArray(payload?.data)) throw new Error('Location search returned invalid data.');
+  if (!options.localOnly && payload.meta?.externalSearch === 'unavailable') {
+    throw new Error(payload.meta.providerError ?? 'OpenStreetMap location search is unavailable.');
+  }
+  return payload.data;
 }

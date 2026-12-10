@@ -3,13 +3,16 @@ import path from 'node:path';
 import {
   conciseTheatreName,
   findNominatimCinemaMatches,
-  fullAddressFromNominatim,
   hasSimilarNominatimName,
   type NominatimPlace,
   type TheatreLocationRecord,
 } from '../packages/providers/src/theatreLocations';
 
-type SnapshotTheatre = TheatreLocationRecord & {
+type SnapshotTheatre = Omit<TheatreLocationRecord, 'id' | 'cityName'> & {
+  id: string | number;
+  cityName?: string;
+  city?: string;
+  districtName?: string;
   slug: string;
   regionId?: string;
   mapLocationVerified?: boolean;
@@ -28,7 +31,8 @@ type ReversePlace = NominatimPlace & { category?: string; type?: string };
 type Cache = Record<string, unknown>;
 
 const ROOT = process.cwd();
-const SNAPSHOT_PATH = path.join(ROOT, 'packages', 'providers', 'src', 'data', 'district-snapshot.json');
+const DISTRICT_SNAPSHOT_PATH = path.join(ROOT, 'packages', 'providers', 'src', 'data', 'district-snapshot.json');
+const KERALA_SNAPSHOT_PATH = path.join(ROOT, 'packages', 'providers', 'src', 'data', 'kerala-live-snapshot.json');
 const CACHE_PATH = path.join(ROOT, '.cache', 'theatre-location-nominatim.json');
 const REPORT_PATH = path.join(ROOT, '.cache', 'theatre-location-audit.json');
 const NOMINATIM = 'https://nominatim.openstreetmap.org';
@@ -50,6 +54,18 @@ function hasFlag(name: string): boolean {
   return process.argv.includes(`--${name}`);
 }
 
+function theatreRecord(theatre: SnapshotTheatre): TheatreLocationRecord {
+  return {
+    id: String(theatre.id),
+    name: theatre.name,
+    address: theatre.address,
+    cityName: theatre.cityName ?? theatre.city ?? theatre.districtName ?? theatre.districtSlug,
+    districtSlug: theatre.districtSlug,
+    lat: theatre.lat,
+    lng: theatre.lng,
+  };
+}
+
 function validKeralaCoordinates(theatre: SnapshotTheatre): boolean {
   return Number.isFinite(theatre.lat) && theatre.lat >= 7 && theatre.lat <= 13.5 &&
     Number.isFinite(theatre.lng) && theatre.lng >= 74 && theatre.lng <= 78.5;
@@ -67,6 +83,7 @@ function isRoad(reverse: Pick<ReversePlace, 'category' | 'type'> | null): boolea
 }
 
 function requestUrl(kind: 'search' | 'reverse', theatre: SnapshotTheatre): string | null {
+  const record = theatreRecord(theatre);
   if (kind === 'reverse') {
     if (!validKeralaCoordinates(theatre)) return null;
     const url = new URL(`${NOMINATIM}/reverse`);
@@ -81,7 +98,7 @@ function requestUrl(kind: 'search' | 'reverse', theatre: SnapshotTheatre): strin
   }
   const url = new URL(`${NOMINATIM}/search`);
   const localities = [...new Set([
-    theatre.cityName,
+    record.cityName,
     theatre.districtSlug.replaceAll('-', ' '),
   ].map((value) => value.trim().toLowerCase()).filter(Boolean))];
   url.search = new URLSearchParams({
@@ -89,7 +106,7 @@ function requestUrl(kind: 'search' | 'reverse', theatre: SnapshotTheatre): strin
     addressdetails: '1',
     countrycodes: 'in',
     limit: '5',
-    q: [conciseTheatreName(theatre.name), ...localities, 'Kerala', 'India']
+    q: [conciseTheatreName(record.name), ...localities, 'Kerala', 'India']
       .filter(Boolean)
       .join(', '),
   }).toString();
@@ -158,9 +175,10 @@ function makeAuditRow(
   places: NominatimPlace[],
   reverse: ReversePlace | null,
 ) {
-  const matches = findNominatimCinemaMatches(theatre, places);
+  const record = theatreRecord(theatre);
+  const matches = findNominatimCinemaMatches(record, places);
   const similarWrongMatches = places.filter((place) =>
-    hasSimilarNominatimName(theatre, place) &&
+    hasSimilarNominatimName(record, place) &&
     !matches.some((match) => match.candidate.osm_type === place.osm_type && match.candidate.osm_id === place.osm_id),
   );
   const candidate = matches.length === 1 ? matches[0] : null;
@@ -212,8 +230,8 @@ function makeAuditRow(
 }
 
 function applyAudit(snapshot: Snapshot, auditRows: ReturnType<typeof makeAuditRow>[], verifiedAt: string): void {
-  const rowsById = new Map(auditRows.map((row) => [row.theatreId, row]));
-  const theatresById = new Map(snapshot.theatres.map((theatre) => [theatre.id, theatre]));
+  const rowsById = new Map(auditRows.map((row) => [String(row.theatreId), row]));
+  const theatresById = new Map(snapshot.theatres.map((theatre) => [String(theatre.id), theatre]));
 
   for (const [id, row] of rowsById) {
     const theatre = theatresById.get(id);
@@ -236,7 +254,6 @@ function applyAudit(snapshot: Snapshot, auditRows: ReturnType<typeof makeAuditRo
       const matchingPlace = row.candidate.place;
       theatre.lat = row.candidate.lat;
       theatre.lng = row.candidate.lng;
-      theatre.address = fullAddressFromNominatim(matchingPlace);
       theatre.locationSource = `OpenStreetMap Nominatim ${matchingPlace.osm_type}/${matchingPlace.osm_id} (amenity=cinema)`;
       theatre.locationVerificationStatus = 'verified';
       theatre.lastLocationVerifiedAt = verifiedAt;
@@ -249,11 +266,14 @@ function applyAudit(snapshot: Snapshot, auditRows: ReturnType<typeof makeAuditRo
     ) ? 'needs_review' : 'unverified';
     theatre.mapLocationVerified = false;
   }
-  snapshot.locationAttribution = 'Location data © OpenStreetMap contributors; unverified locations are not pinned.';
+  snapshot.locationAttribution = 'Location data © OpenStreetMap contributors; original theatre addresses are preserved.';
 }
 
 async function main(): Promise<void> {
-  const rawSnapshot = JSON.parse(await readFile(SNAPSHOT_PATH, 'utf8')) as Snapshot;
+  const source = option('source') ?? 'district';
+  if (!['district', 'kerala'].includes(source)) throw new Error('--source must be district or kerala.');
+  const snapshotPath = source === 'kerala' ? KERALA_SNAPSHOT_PATH : DISTRICT_SNAPSHOT_PATH;
+  const rawSnapshot = JSON.parse(await readFile(snapshotPath, 'utf8')) as Snapshot;
   const cache = await loadCache();
   const offline = hasFlag('offline');
   if (offline && hasFlag('apply')) throw new Error('Refusing to apply an offline report; rerun with live Nominatim responses.');
@@ -266,7 +286,7 @@ async function main(): Promise<void> {
     throw new Error('The --limit option must be a positive whole number.');
   }
   const selected = rawSnapshot.theatres
-    .filter((theatre) => !requestedIds || requestedIds.includes(theatre.id))
+    .filter((theatre) => !requestedIds || requestedIds.includes(String(theatre.id)))
     .filter((theatre) => !requestedDistricts || requestedDistricts.includes(theatre.districtSlug.toLowerCase()))
     .slice(0, max);
   if (!selected.length) throw new Error('No theatres matched the requested audit scope.');
@@ -274,7 +294,7 @@ async function main(): Promise<void> {
 
   for (const theatre of selected) {
     const places = await searchPlaces(theatre, cache, offline);
-    const reverse = await reversePlace(theatre, cache, offline);
+    const reverse = hasFlag('search-only') ? null : await reversePlace(theatre, cache, offline);
     report.push(makeAuditRow(theatre, places, reverse));
   }
 
@@ -329,8 +349,8 @@ async function main(): Promise<void> {
 
   if (hasFlag('apply')) {
     applyAudit(rawSnapshot, report, new Date().toISOString());
-    await writeFile(SNAPSHOT_PATH, `${JSON.stringify(rawSnapshot, null, 2)}\n`, 'utf8');
-    console.log(`Applied verified OSM matches to ${SNAPSHOT_PATH}; existing verified coordinates were preserved.`);
+    await writeFile(snapshotPath, `${JSON.stringify(rawSnapshot, null, 2)}\n`, 'utf8');
+    console.log(`Applied verified OSM matches to ${snapshotPath}; existing verified coordinates and theatre addresses were preserved.`);
   }
 }
 

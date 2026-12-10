@@ -89,12 +89,9 @@ export function resolveDistrictQuery(value) {
     .replace(/ district$/, '');
   if (!clean) return null;
   if (DISTRICT_ALIASES[clean]) return DISTRICT_ALIASES[clean];
-  const prefixAlias = Object.entries(DISTRICT_ALIASES).find(([alias]) => alias.startsWith(clean) && clean.length >= 3);
-  if (prefixAlias) return prefixAlias[1];
   const exact = ALL_DISTRICTS.find((d) => d.name.toLowerCase() === clean);
   if (exact) return exact.name;
-  const partial = ALL_DISTRICTS.find((d) => d.name.toLowerCase().startsWith(clean) && clean.length >= 3);
-  return partial ? partial.name : null;
+  return null;
 }
 
 export function districtLabel(value) {

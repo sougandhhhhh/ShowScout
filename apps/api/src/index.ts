@@ -12,6 +12,7 @@ import {
   getIstNow,
 } from './keralaData';
 import keralaRoute from './routes/kerala';
+import locationsRoute from './routes/locations';
 import { createDemoTheatres, createDistrictTheatres, dailyRankedDemoMovies, demoMovies, demoRegion } from '../../../packages/providers/src/demo';
 import { fetchOsmCinemas, fetchTmdbCatalog } from '../../../packages/providers/src/index';
 import {
@@ -37,6 +38,7 @@ const app = new Hono<{ Bindings: Env }>().basePath('/api/v1');
 app.route('/ingest', ingestRoute);
 app.route('/catalog', catalogRoute);
 app.route('/kerala', keralaRoute);
+app.route('/locations', locationsRoute);
 const configuredOrigins = (typeof process !== 'undefined' ? process.env.ALLOWED_ORIGINS : '')?.split(',').map((value: string) => value.trim()).filter(Boolean) ?? [];
 app.use('*', cors({
   origin: (origin) => {

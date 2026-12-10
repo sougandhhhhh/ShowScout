@@ -41,9 +41,31 @@ body {
   font-family: var(--font-body);
 }
 
+.app-shell {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+}
+
 .app {
   min-height: 100vh;
-  background: var(--hero-gradient), var(--bg);
+  background: var(--hero-gradient);
+}
+
+.themed-bg-canvas,
+.themed-bg-fallback {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  opacity: 0.22;
+}
+
+.themed-bg-fallback {
+  background-image: radial-gradient(circle, var(--bg-dot) 1.35px, transparent 1.35px);
+  background-size: 28px 28px;
 }
 
 .topbar {
@@ -1620,6 +1642,16 @@ footer {
 
 .location-place-lookup {
   margin-bottom: 12px;
+}
+
+.location-place-results {
+  max-height: 17.5rem;
+  overflow: auto;
+  margin-bottom: 0.75rem;
+}
+
+.location-place-results .location-nearby-suggestion {
+  margin-bottom: 0.375rem;
 }
 
 .location-place-lookup .location-nearby-suggestion {

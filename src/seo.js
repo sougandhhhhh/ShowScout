@@ -59,6 +59,12 @@ export const SEO_ROUTES = {
     heading: 'Compare showtimes across Kerala',
     intro: 'Filter showtimes by district, movie, date, format and time of day.',
   },
+  '/kerala': {
+    title: 'Kerala Live Movie Showtimes Across 14 Districts | ShowScout',
+    description: 'Browse live BookMyShow and District movie showtimes across all 14 Kerala districts with IST dates, formats and pricing.',
+    heading: 'Kerala live cinema showtimes',
+    intro: 'Explore live BookMyShow and District by Zomato showtimes across all 14 Kerala districts.',
+  },
   '/search': {
     title: 'Search Movies, Theatres & Formats in Kerala | ShowScout',
     description: 'Search movies, theatres, screen formats and districts across Kerala on ShowScout.',
@@ -175,7 +181,7 @@ export function getSeoData(pathname, entity) {
   const city = path.match(/^\/cities\/([^/]+)$/);
   if (city) {
     const cityTitle = city[1].replace(/-/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase());
-    return { path, title: seoTitle(`Movie Catalogue & Cinemas in ${cityTitle}, Kerala | ShowScout`), description: seoDescription(`Browse movie catalogue, theatre directory and available cinema information for ${cityTitle}, Kerala. Review published schedule details, source labels and updates before planning your visit with ShowScout.`), heading: `Movies and theatres in ${cityTitle}`, intro: `Browse movie catalogue and theatre information for ${cityTitle}, Kerala.` };
+    return { path, title: seoTitle(`Movie Catalogue & Cinemas in ${cityTitle}, Kerala | ShowScout`), description: seoDescription(`Browse movie listings, theatres and published showtimes in ${cityTitle}, Kerala with source and freshness details on ShowScout.`), heading: `Movies and theatres in ${cityTitle}`, intro: `Browse movie catalogue and theatre information for ${cityTitle}, Kerala.` };
   }
 
   if (/^\/shows\/[^/]+$/.test(path)) {
