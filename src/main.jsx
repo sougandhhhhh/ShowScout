@@ -899,7 +899,7 @@ function App() {
       ) : (
         <div className="app stitch-page discover-screen">
           <SiteHeader path={path} navigate={navigate} {...headerProps} />
-      <main className="stitch-main discover-main" style={{ paddingTop: 72 }}>
+      <main className="stitch-main discover-main" style={{ paddingTop: 72, ...(showWelcome ? { visibility: 'hidden' } : {}) }} aria-hidden={showWelcome || undefined}>
         <section className="stitch-shell">
           <div className="discover-hero-band">
             <div className={`hero-projector-beam ${beamSweep ? 'is-sweeping' : ''}`} aria-hidden="true" />
