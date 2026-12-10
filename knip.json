@@ -1,0 +1,25 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    ".": {
+      "entry": [
+        "src/main.jsx",
+        "api/**/*.ts",
+        "scripts/*.{mjs,ts}",
+        "public/sw.js"
+      ],
+      "project": [
+        "src/**/*.{js,jsx,ts,tsx}",
+        "api/**/*.ts",
+        "scripts/**/*.{mjs,ts}"
+      ],
+      "ignoreBinaries": ["esbuild"]
+    },
+    "apps/api": {
+      "entry": ["src/worker.ts"],
+      "project": ["src/**/*.ts"]
+    },
+    "packages/*": {}
+  },
+  "ignoreDependencies": ["@vitejs/plugin-react"]
+}
