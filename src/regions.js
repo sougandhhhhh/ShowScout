@@ -36,7 +36,7 @@ const LOCALITY_DISTRICT_CENTERS = [
   { name: 'Vadakara', district: 'Kozhikode', lat: 11.6085, lng: 75.5915 },
 ];
 
-export const DISTRICT_ALIASES = {
+const DISTRICT_ALIASES = {
   kochi: 'Ernakulam',
   cochin: 'Ernakulam',
   ernakulam: 'Ernakulam',

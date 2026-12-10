@@ -4,7 +4,7 @@ import { useTheme } from '../theme.js';
 const TARGET_FPS_MS = 1000 / 30;
 const GRID_SPACING = 28;
 
-export function isLowEndDevice(nav = typeof navigator !== 'undefined' ? navigator : undefined) {
+function isLowEndDevice(nav = typeof navigator !== 'undefined' ? navigator : undefined) {
   if (!nav) return false;
   const cores = nav.hardwareConcurrency;
   const mem = nav.deviceMemory;

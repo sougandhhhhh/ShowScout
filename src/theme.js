@@ -172,4 +172,4 @@ export function setThemeMode(nextMode, origin) {
 export function toggleTheme(origin) {
   runTransition(() => publish(resolved === 'dark' ? 'light' : 'dark'), origin);
 }
-export function themeStorageKey() { return KEY; }
+function themeStorageKey() { return KEY; }
