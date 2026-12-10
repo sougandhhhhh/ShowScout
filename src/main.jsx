@@ -1,5 +1,6 @@
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage.jsx'));
+const PortalPage = lazy(() => import('./pages/PortalPage.jsx'));
 function PageFallback() {
   return (
     <div className="app stitch-page"><main className="simple-page" role="status" aria-live="polite" aria-label="Loading page"><div className="stitch-theatre-grid"><VenueCardSkeleton /><VenueCardSkeleton /></div></main></div>
@@ -799,7 +800,7 @@ function App() {
     if (currentPath === '/theatres') return <TheatresPage navigate={navigate} theme={resolved} {...headerProps} onCityChange={selectCityDirect} onCompareTheatre={(theatre, district) => { selectCityDirect(district); setQuery(theatre.name); setSubmittedQuery(theatre.name); const tKey = theatre.slug || theatre.id || theatre.name; navigate(`/showtimes?city=${encodeURIComponent(district.toLowerCase())}&theatre=${encodeURIComponent(tKey)}`); notify(`Comparing shows at ${theatre.name}`); }} />;
     if (currentPath === '/alerts') return <AlertsPage navigate={navigate} theme={resolved} {...headerProps} theatres={apiTheatres} notify={notify} toast={toast} />;
     if (currentPath === '/formats') return <FormatsPage navigate={navigate} theme={resolved} {...headerProps} />;
-    if (currentPath === '/for-theatres' || currentPath === '/portal') return <PortalPage navigate={navigate} theme={resolved} {...headerProps} notify={notify} toast={toast} />;
+    if (currentPath === '/for-theatres' || currentPath === '/portal') return <PortalPage navigate={navigate} theme={resolved} {...headerProps} notify={notify} toast={toast} SiteHeader={SiteHeader} SiteFooter={SiteFooter} />;
     if (currentPath === '/admin') return <AdminDashboardPage navigate={navigate} theme={resolved} {...headerProps} notify={notify} toast={toast} SiteHeader={SiteHeader} SiteFooter={SiteFooter} />;
     if (['/about', '/privacy', '/terms', '/data-transparency'].includes(currentPath)) return <SimplePage path={currentPath} navigate={navigate} theme={resolved} {...headerProps} />;
     return null;
@@ -2472,87 +2473,6 @@ function AlertsPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 'lig
             {statusMsg && <p className="directory-note">{statusMsg}</p>}
           </form>
         </section>
-        {toast && <div className="toast"><Check size={15} /> {toast}</div>}
-      </main>
-      <SiteFooter navigate={navigate} />
-    </div>
-  );
-}
-
-function PortalPage({ navigate, city, onOpenLocation, onOpenSearch, theme = 'light', mobileMenu, setMobileMenu, notify, toast }) {
-  const [mode, setMode] = useState('login');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [theatreId, setTheatreId] = useState('thr-1');
-  const [token, setToken] = useState('');
-  const [csv, setCsv] = useState('movie_id,starts_at,format,language,price_paise\nmov-rekhachithram,2026-11-30T18:30:00+05:30,Dolby Atmos,Malayalam,22000');
-  const [message, setMessage] = useState('');
-
-  async function handleAuth(e) {
-    e.preventDefault();
-    try {
-      if (mode === 'signup') {
-        const res = await operatorSignup({ email, password, theatreId });
-        setMessage(res.message);
-        await submitClaim({ theatreId, operatorName: email.split('@')[0], email }).catch(() => { });
-        setMode('login');
-      } else {
-        const res = await operatorLogin({ email, password });
-        setToken(res.data.token);
-        setMessage(`Signed in (${res.data.claimStatus} claim for ${res.data.theatreId}).`);
-      }
-      notify('Operator session updated');
-    } catch (err) {
-      setMessage(err instanceof Error ? err.message : 'Authentication failed');
-    }
-  }
-
-  async function handleCsv(e) {
-    e.preventDefault();
-    try {
-      const res = await importOperatorCsv(token, csv);
-      setMessage(`Imported ${res.data.accepted} shows (${res.data.rejected} rejected).`);
-      notify('CSV imported');
-    } catch (err) {
-      setMessage(err instanceof Error ? err.message : 'CSV import failed');
-    }
-  }
-
-  return (
-    <div className={`app stitch-page portal-screen ${theme}`}>
-      <SiteHeader path="/portal" navigate={navigate} city={city} onOpenLocation={onOpenLocation} onOpenSearch={onOpenSearch} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
-      <main className="stitch-main">
-        <section className="stitch-shell"><div className="stitch-two-column portal-layout">
-          <div className="portal-intro">
-            <span className="stitch-kicker">ShowScout for theatres</span>
-            <h1>Make your theatre <em>easy to find.</em></h1>
-            <p>Put your screens on the map. Publish schedules, ticket prices, and seat availability directly to moviegoers across Kerala.</p>
-            <div className="portal-benefits"><div><Check size={16} /><span>Publish with CSV or JSON feeds</span></div><div><Check size={16} /><span>Update showtimes and prices directly</span></div><div><Check size={16} /><span>Reach local audiences without commission</span></div></div>
-            <div className="stitch-kpi-strip"><div className="stitch-kpi"><strong>₹0</strong><span>Commission</span></div><div className="stitch-kpi"><strong>CSV</strong><span>Easy updates</span></div></div>
-          </div>
-          <div className="stitch-panel portal-panel">
-            <span className="stitch-kicker">Operator access</span>
-            <h2>Manage your listings</h2>
-            <div className="portal-tabs">
-              <button type="button" className={mode === 'login' ? 'active' : ''} onClick={() => setMode('login')}>Sign in</button>
-              <button type="button" className={mode === 'signup' ? 'active' : ''} onClick={() => setMode('signup')}>Claim & sign up</button>
-            </div>
-            {!token ? (
-              <form onSubmit={handleAuth} className="portal-form">
-                <label htmlFor="portal-email">Operator email<input id="portal-email" name="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="ops@theatre.in" /></label>
-                <label htmlFor="portal-password">Password<input id="portal-password" name="password" type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Minimum 8 characters" /></label>
-                {mode === 'signup' && <label htmlFor="portal-theatre-id">Theatre ID<input id="portal-theatre-id" name="theatreId" value={theatreId} onChange={(e) => setTheatreId(e.target.value)} placeholder="thr-1" /></label>}
-                <button type="submit" className="primary-button">{mode === 'signup' ? 'Create operator account' : 'Sign in to portal'} <ArrowRight size={15} /></button>
-              </form>
-            ) : (
-              <form onSubmit={handleCsv} className="portal-form">
-                <label>CSV show schedule<textarea rows={4} value={csv} onChange={(e) => setCsv(e.target.value)} /></label>
-                <button type="submit" className="primary-button">Upload CSV feed <ArrowRight size={15} /></button>
-              </form>
-            )}
-            {message && <p className="directory-note">{message}</p>}
-          </div>
-        </div></section>
         {toast && <div className="toast"><Check size={15} /> {toast}</div>}
       </main>
       <SiteFooter navigate={navigate} />
