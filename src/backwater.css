@@ -42,3 +42,45 @@ body,h1,h2,h3,h4,button,input,select{font-family:var(--font-body)}
 .theatres-clear-search{min-height:44px;padding:0 16px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--accent-text);font-weight:700}
 .theatres-screen :is(button,a,input,select):focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 @media(max-width:760px){.theatres-intro-content{padding:48px 20px 52px}.theatres-screen .theatres-results{padding:40px 20px 48px}.theatres-screen .theatre-dir-controls{flex-direction:row;align-items:end}.theatres-screen .directory-select{flex:1 1 110px;width:auto}.theatres-screen .directory-select select{width:100%;min-width:0}.theatres-screen .theatre-dir-search{flex:1 1 100%;width:100%}.theatres-screen .theatre-results-count{flex:1 1 150px}.theatres-screen .stitch-theatre-grid{grid-template-columns:minmax(0,1fr)}.theatres-screen .stitch-venue-art{width:96px;min-width:96px}.theatres-screen .stitch-venue-body{padding:16px}.theatres-screen .stitch-venue-actions{justify-content:flex-start}}
+
+.movies-intro,.city-intro{background-color:var(--surface);background-image:radial-gradient(var(--divider) 1px,transparent 1px);background-size:12px 12px;border-bottom:4px double var(--accent)}
+.movies-intro-content,.city-intro-content{max-width:1200px;margin:auto;padding:64px 24px 72px}
+.movies-intro-location,.city-intro-location{display:flex;align-items:center;gap:8px;margin:0 0 20px;color:var(--text-muted);font-size:15px;font-weight:600}
+.movies-intro h1,.city-intro h1{max-width:900px;min-width:0;margin:0;color:var(--text);font-size:clamp(48px,7vw,82px);line-height:1;letter-spacing:-.05em;overflow-wrap:break-word}
+.movies-intro-content>p:not(.movies-intro-location),.city-intro-content>p:not(.city-intro-location){max-width:560px;margin:20px 0 0;color:var(--text-muted);font-size:18px;line-height:1.5}
+.city-intro-content>p.city-intro-source{font-size:14px}
+.movies-screen .movies-search{display:flex;align-items:center;gap:12px;max-width:740px;min-height:56px;margin-top:28px;padding:0 16px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text-muted)}
+.movies-screen .movies-search:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.movies-screen .movies-search input{width:100%;min-width:0;border:0;background:transparent;color:var(--text);font:inherit;font-size:16px;outline:0}
+.movies-screen .clear-inline-btn{min-width:44px;min-height:44px;color:var(--text)}
+.movies-screen .movies-results{max-width:1200px;margin:auto;padding:48px 24px 64px}
+.movies-screen .filter-bar{gap:12px;margin-bottom:28px}
+.movies-screen .stitch-filter-row{gap:8px}
+.movies-screen .stitch-filter-row button,.movies-screen .stitch-filter-row select,.movies-screen .sort-control select{min-height:44px;font-size:14px}
+.movies-screen .stitch-section-heading h2{font-size:clamp(30px,4vw,42px);letter-spacing:-.035em}
+.movies-screen .stitch-movie-grid{gap:28px 18px}
+.movies-screen .stitch-movie-card{overflow:visible;border:0;border-radius:0;background:transparent;color:var(--text);box-shadow:none;transform:none}
+.movies-screen .stitch-movie-card .poster{border-radius:8px;background:var(--surface-2);color:var(--text)}
+.movies-screen .stitch-movie-meta{padding:12px 0 0;gap:5px}
+.movies-screen .movie-title-line{font-size:18px;font-weight:700}
+.movies-screen .stitch-movie-meta strong,.movies-screen .stitch-movie-meta>span{font-size:14px;line-height:1.4}
+.movies-screen :is(button,a,input,select):focus-visible,.city-movies-screen :is(button,a,input,select):focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.city-movies-screen>.stitch-main>.stitch-section{max-width:1200px;margin-inline:auto}
+@media(max-width:760px){.movies-intro-content,.city-intro-content{padding:48px 20px 52px}.movies-screen .movies-results{padding:40px 20px 48px}.movies-screen .stitch-movie-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px}.movies-screen .movie-title-line{font-size:17px}.movies-screen .filter-bar{display:flex;flex-wrap:wrap}.movies-screen .stitch-filter-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.movies-screen .stitch-filter-row button,.movies-screen .stitch-filter-row select{width:100%;min-width:0}.movies-screen .sort-control{margin-left:0}.city-movies-screen>.stitch-main>.stitch-section{padding-inline:20px}}
+
+:is(.showtimes-screen,.search-results-screen,.formats-screen,.format-detail-screen,.map-screen,.theatre-detail-screen,.city-showtimes-screen,.show-detail-screen,.alerts-screen,.portal-screen,.admin-screen) .stitch-shell:has(>.stitch-hero){width:100%;max-width:none;padding:0;background-color:var(--surface);background-image:radial-gradient(var(--divider) 1px,transparent 1px);background-size:12px 12px;border-bottom:4px double var(--accent)}
+:is(.showtimes-screen,.search-results-screen,.formats-screen,.format-detail-screen,.map-screen,.theatre-detail-screen,.city-showtimes-screen,.show-detail-screen,.alerts-screen,.portal-screen,.admin-screen) .stitch-shell>.stitch-hero{max-width:1200px;margin:auto;border:0;border-radius:0;background:transparent;color:var(--text);box-shadow:none;overflow:visible}
+:is(.showtimes-screen,.search-results-screen,.formats-screen,.format-detail-screen,.map-screen,.theatre-detail-screen,.city-showtimes-screen,.show-detail-screen,.alerts-screen,.portal-screen,.admin-screen) .stitch-hero-content{padding:64px 24px 72px}
+:is(.showtimes-screen,.search-results-screen,.formats-screen,.format-detail-screen,.map-screen,.theatre-detail-screen,.city-showtimes-screen,.show-detail-screen,.alerts-screen,.portal-screen,.admin-screen) .stitch-hero h1{max-width:900px;margin:16px 0;color:var(--text);font-size:clamp(44px,6vw,76px);line-height:1.05;letter-spacing:-.05em;overflow-wrap:break-word}
+:is(.showtimes-screen,.search-results-screen,.formats-screen,.format-detail-screen,.map-screen,.theatre-detail-screen,.city-showtimes-screen,.show-detail-screen,.alerts-screen,.portal-screen,.admin-screen) .stitch-hero p{max-width:600px;color:var(--text-muted);font-size:18px;line-height:1.5}
+:is(.showtimes-screen,.search-results-screen,.formats-screen,.format-detail-screen,.map-screen,.theatre-detail-screen,.city-showtimes-screen,.show-detail-screen,.alerts-screen,.portal-screen,.admin-screen) .stitch-section{max-width:1200px;padding:48px 24px 64px}
+:is(.formats-screen,.search-results-screen) .stitch-format-grid{gap:12px}
+:is(.formats-screen,.search-results-screen) .stitch-format-card{min-width:0;padding:24px;border-radius:8px;background:var(--surface);color:var(--text);box-shadow:none}
+:is(.formats-screen,.search-results-screen) .stitch-format-card h3{font-size:20px;line-height:1.25}
+:is(.formats-screen,.search-results-screen) .stitch-format-card p{color:var(--text-muted);font-size:14px;line-height:1.5}
+.formats-screen .formats-overview h2,.search-results-screen .section-head h2{font-size:clamp(30px,4vw,42px);letter-spacing:-.035em}
+.search-results-screen .stitch-search{max-width:740px;min-height:56px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px}
+.search-results-screen .stitch-search input{font-size:16px;color:var(--text)}
+:is(.showtimes-screen,.search-results-screen,.formats-screen,.format-detail-screen,.map-screen,.theatre-detail-screen,.city-showtimes-screen,.show-detail-screen,.alerts-screen,.portal-screen,.admin-screen) :is(button,a,input,select):focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media(max-width:760px){:is(.showtimes-screen,.search-results-screen,.formats-screen,.format-detail-screen,.map-screen,.theatre-detail-screen,.city-showtimes-screen,.show-detail-screen,.alerts-screen,.portal-screen,.admin-screen) .stitch-hero-content{padding:48px 20px 52px}:is(.showtimes-screen,.search-results-screen,.formats-screen,.format-detail-screen,.map-screen,.theatre-detail-screen,.city-showtimes-screen,.show-detail-screen,.alerts-screen,.portal-screen,.admin-screen) .stitch-section{padding:40px 20px 48px}:is(.formats-screen,.search-results-screen) .stitch-format-grid{grid-template-columns:repeat(2,minmax(0,1fr))}:is(.formats-screen,.search-results-screen) .stitch-format-card{padding:16px}.showtimes-screen .section-head{align-items:stretch;flex-direction:column}.showtimes-screen .goal-count{margin-left:0}}
+@media(max-width:380px){:is(.formats-screen,.search-results-screen) .stitch-format-grid{grid-template-columns:minmax(0,1fr)}}

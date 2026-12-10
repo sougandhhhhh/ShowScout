@@ -76,7 +76,7 @@ export default function CityMoviesPage({ navigate, city, onOpenLocation, onOpenS
       .catch(() => {
         if (!active) return;
         setDistrictData(null);
-        setStatus('ready');
+        setStatus('error');
       });
     return () => { active = false; };
   }, [citySlug]);
@@ -128,15 +128,16 @@ export default function CityMoviesPage({ navigate, city, onOpenLocation, onOpenS
     <div className={`app stitch-page city-movies-screen ${theme}`}>
       <SiteHeader path="/cities" navigate={navigate} city={city} onOpenLocation={onOpenLocation} onOpenSearch={onOpenSearch} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
       <main className="stitch-main">
-        <section className="stitch-shell"><div className="stitch-hero city-movies-hero"><div className="stitch-hero-content">
-          <span className="stitch-kicker">Source: District by Zomato · {displayName}{districtData?.generatedAt ? ` · Updated ${minutesAgo(districtData.generatedAt)}` : ''}</span>
-          <h1>Theatres &amp; shows in <em>{displayName}.</em></h1>
+        <section className="city-intro"><div className="city-intro-content">
+          <p className="city-intro-location"><MapPin size={17} aria-hidden="true" /> {displayName}</p>
+          <h1>Theatres and shows.</h1>
           <p>
             {districtData?.hasListedTheatres
-              ? `${filteredTheatres.length} ${filteredTheatres.length === 1 ? 'theatre' : 'theatres'}, ${totalFilmsInView} ${totalFilmsInView === 1 ? 'film' : 'films'} listed by District by Zomato.`
-              : 'Showing theatres listed by District by Zomato in Kerala.'}
+              ? `${filteredTheatres.length} ${filteredTheatres.length === 1 ? 'theatre' : 'theatres'} and ${totalFilmsInView} ${totalFilmsInView === 1 ? 'film' : 'films'} listed by District by Zomato.`
+              : 'Explore theatre listings and showtimes in this district.'}
           </p>
-        </div></div></section>
+          {districtData?.generatedAt && <p className="city-intro-source">District by Zomato listings updated {minutesAgo(districtData.generatedAt)}</p>}
+        </div></section>
 
         {status === 'loading' && (
           <section className="stitch-section" role="status" aria-label="Loading theatres and showtimes">
@@ -268,7 +269,7 @@ export default function CityMoviesPage({ navigate, city, onOpenLocation, onOpenS
                     {bmsData.lastUpdatedAt ? ` · Updated ${minutesAgo(bmsData.lastUpdatedAt)}` : ''}
                   </span>
                   <h2 style={{ marginTop: 6 }}>
-                    BookMyShow Live Theatres &amp; Showtimes ({bmsTheatresGrouped.length} theatres)
+                    BookMyShow theatres &amp; showtimes ({bmsTheatresGrouped.length} theatres)
                   </h2>
                   <p style={{ margin: '4px 0 0', fontSize: 13 }}>
                     Screen information: <code>{bmsData.screenInformationStatus || 'unavailable'}</code>
@@ -332,7 +333,16 @@ export default function CityMoviesPage({ navigate, city, onOpenLocation, onOpenS
 
         <KeralaLiveDashboard initialDistrict={citySlug} embedded navigate={navigate} />
 
-        {status === 'ready' && (!districtData || !districtData.hasListedTheatres) && (
+        {status === 'error' && (
+          <section className="stitch-section">
+            <div className="empty-state" role="alert">
+              <h2>District listings unavailable</h2>
+              <p>We couldn’t load the theatre listings for {displayName}. Please try again later.</p>
+            </div>
+          </section>
+        )}
+
+        {status === 'ready' && districtData && !districtData.hasListedTheatres && (
           <section className="stitch-section">
             <div className="movie-detail-panel nearest-theatres-panel">
               <h2>No theatre in this district is listed by District.</h2>

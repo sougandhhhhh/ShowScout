@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Film, Search, Star, X } from 'lucide-react';
+import { Film, MapPin, Search, Star, X } from 'lucide-react';
 import { MoviePosterImage } from '../components/MoviePosterImage.jsx';
 import { KeralaLiveDashboard } from '../components/KeralaLiveDashboard.jsx';
 import { getCityMovies, getDistrictOverview, getKeralaMovies, getMovies } from '../api.ts';
@@ -122,16 +122,17 @@ export default function MoviesPage({ navigate, city, onOpenLocation, onOpenSearc
     <div className={`app stitch-page movies-screen ${theme}`}>
       <SiteHeader path="/movies" navigate={navigate} city={city} onOpenLocation={onOpenLocation} onOpenSearch={onOpenSearch} resolved={theme} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} />
       <main className="stitch-main">
-        <section className="stitch-shell">
-          <div className="stitch-hero movies-hero"><div className="stitch-hero-content movies-hero-content">
-            <h1>Movies in <em>{districtHeading}.</em></h1>
-            <p>Browse films now showing and coming soon in {districtHeading}. Choose a title to compare theatres, showtimes, and ticket prices.</p>
-            <label className="stitch-search movies-search" style={{ marginTop: 20 }}>
-              <Search size={18} />
-              <input id="movies-dir-search" name="q" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search movies, languages, or genres..." aria-label="Search movies, languages, or genres" />
-              {query && <button type="button" className="clear-inline-btn" aria-label="Clear movie search" onClick={() => setQuery('')}><X size={16} /></button>}
+        <section className="movies-intro">
+          <div className="movies-intro-content">
+            <p className="movies-intro-location"><MapPin size={17} aria-hidden="true" /> Exploring {districtHeading}</p>
+            <h1>Find a film.</h1>
+            <p>Browse the movie catalogue, then choose a film to compare available showtimes.</p>
+            <label className="stitch-search movies-search">
+              <Search size={20} aria-hidden="true" />
+              <input id="movies-dir-search" name="q" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search films, languages or genres" aria-label="Search movies, languages, or genres" />
+              {query && <button type="button" className="clear-inline-btn" aria-label="Clear movie search" onClick={() => setQuery('')}><X size={18} /></button>}
             </label>
-          </div></div>
+          </div>
         </section>
         <section className="stitch-section movies-results">
           <div className="filter-bar">
@@ -167,7 +168,7 @@ export default function MoviesPage({ navigate, city, onOpenLocation, onOpenSearc
             </div>
           )}
 
-          <div className="stitch-section-heading"><div><h2>On screen in {districtHeading}</h2><p role="status" aria-live="polite">{visibleMovies.length} movies in {districtHeading}</p></div></div>
+          <div className="stitch-section-heading"><div><h2>Browse movies</h2><p role="status" aria-live="polite">{loading ? 'Loading movies…' : `${visibleMovies.length} ${visibleMovies.length === 1 ? 'film' : 'films'} found`}</p><p>Some catalogue titles may not have showtimes in {districtHeading}.</p></div></div>
           <div className="stitch-movie-grid">
             {loading ? (
               Array.from({ length: 10 }, (_, idx) => <MovieCardSkeleton key={`m-skel-${idx}`} />)

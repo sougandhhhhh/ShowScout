@@ -1728,7 +1728,7 @@ function ShowtimesPage({
           <div className="stitch-hero">
             <div className="stitch-hero-content">
               <h1>Showtimes in <em>{districtLabel(city)}.</em></h1>
-              <p>Compare dates, formats, time bands, and ticket prices for {activeMovie?.title ?? 'films across Kerala'} with shareable filter URLs.</p>
+              <p>Compare available dates, formats, and ticket prices for {activeMovie?.title ?? 'films across Kerala'}.</p>
             </div>
           </div>
         </section>
@@ -2431,7 +2431,7 @@ function FormatDetailPage({ navigate, city, onOpenLocation, onOpenSearch, theme 
     let active = true;
     getFormats().then((response) => {
       const found = response.data.find((item) => item.key === formatSlug);
-      if (active && found) { setFormat(found); setLoading(false); }
+      if (active) { if (found) setFormat(found); setLoading(false); }
     }).catch(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [formatSlug]);
