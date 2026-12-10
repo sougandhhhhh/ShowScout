@@ -7,9 +7,24 @@ import {
   mapKeralaMovieRecord,
   mapKeralaShowtimesToTheatres,
   mapKeralaTheatreRecord,
+  showtimePeriod,
+  validIsoDate,
 } from './movieShowtimes.js';
 
 describe('movie showtime data', () => {
+  it('classifies source times without inventing a period for invalid times', () => {
+    expect(['05:59', '06:00', '11:59', '12:00', '17:00', '21:00'].map(showtimePeriod))
+      .toEqual(['night', 'morning', 'morning', 'afternoon', 'evening', 'night']);
+    expect(showtimePeriod('25:00')).toBeNull();
+    expect(showtimePeriod(null)).toBeNull();
+  });
+
+  it('validates shared dates including calendar boundaries', () => {
+    expect(validIsoDate('2028-02-29')).toBe(true);
+    expect(validIsoDate('2026-02-29')).toBe(false);
+    expect(validIsoDate('2026-12-40')).toBe(false);
+    expect(validIsoDate('2026-12-10T00:00')).toBe(false);
+  });
   it('matches movie titles across punctuation and year differences, preferring the language', () => {
     const records = [
       { id: 2, title: 'Mayan: Beyond the Shadows', language: 'Tamil' },

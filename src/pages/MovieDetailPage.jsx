@@ -2,10 +2,11 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, ArrowUpRight, CalendarDays, List, Map as MapIcon, MapPin, Play, Star, Ticket } from 'lucide-react';
 import { MoviePosterImage } from '../components/MoviePosterImage.jsx';
 import { ShowtimeTile } from '../components/ShowtimeTile.jsx';
+import { MovieFilters } from '../components/MovieFilters.jsx';
 import { getKeralaMovieDetail, getKeralaMovies, getMovieDetail, getMovies } from '../api.ts';
 import { districtLabel, resolveDistrictQuery } from '../regions.js';
 import { updateSeoMetadata } from '../seo.js';
-import { findKeralaMovieRecord, findKeralaMovieRecords, mapKeralaMovieRecord, mapKeralaShowtimesToTheatres, mergeTheatreCatalogs } from '../movieShowtimes.js';
+import { findKeralaMovieRecord, findKeralaMovieRecords, mapKeralaMovieRecord, mapKeralaShowtimesToTheatres, SHOWTIME_PERIODS, showtimePeriod, validIsoDate } from '../movieShowtimes.js';
 import { minutesAgo } from '@showscout/shared';
 import { PALETTE, formatDateDDMMYY, formatShowTime, formatSourceLabel, googleMapsUrl, isFutureReleaseDate, mapStatusToAvailability } from '../uiHelpers.js';
 
@@ -47,6 +48,8 @@ export default function MovieDetailPage({ navigate, city, onOpenLocation, onOpen
   const [selectedDate, setSelectedDate] = useState('all');
   const [selectedLanguage, setSelectedLanguage] = useState('All');
   const [selectedFormat, setSelectedFormat] = useState('All');
+  const [selectedPeriod, setSelectedPeriod] = useState('All');
+  const [selectedTheatre, setSelectedTheatre] = useState('All');
   const [viewMode, setViewMode] = useState('list');
   const [posterTilt, setPosterTilt] = useState({ rx: 0, ry: 0 });
   const [selectedShow, setSelectedShow] = useState(null);
@@ -83,6 +86,8 @@ export default function MovieDetailPage({ navigate, city, onOpenLocation, onOpen
     setShowtimeError('');
     setSelectedLanguage('All');
     setSelectedFormat('All');
+    setSelectedPeriod('All');
+    setSelectedTheatre('All');
     setShowtimesLoading(true);
     async function loadMovie() {
       const [legacyResponse, movieCatalog] = await Promise.all([
@@ -147,10 +152,10 @@ export default function MovieDetailPage({ navigate, city, onOpenLocation, onOpen
         ).values()];
         const mapped = mapKeralaShowtimesToTheatres(showtimes, legacyResponse?.theatres ?? []);
         if (!active) return;
-        setDates([...new Set([getTodayIstIso(), ...mapped.dates.filter((date) => date >= getTodayIstIso())])].sort());
         const requestedDate = new URLSearchParams(window.location.search).get('date');
         const today = getTodayIstIso();
-        setSelectedDate(/^\d{4}-\d{2}-\d{2}$/.test(requestedDate ?? '') ? requestedDate : today);
+        setDates([...new Set([today, ...mapped.dates.filter((date) => date >= today), ...(validIsoDate(requestedDate) ? [requestedDate] : [])])].sort());
+        setSelectedDate(validIsoDate(requestedDate) ? requestedDate : today);
         setTheatres(mapped.theatres);
         setStatus('ready');
         setShowtimesLoading(false);
@@ -171,7 +176,7 @@ export default function MovieDetailPage({ navigate, city, onOpenLocation, onOpen
   useEffect(() => {
     const restoreDate = () => {
       const date = new URLSearchParams(window.location.search).get('date');
-      setSelectedDate(/^\d{4}-\d{2}-\d{2}$/.test(date ?? '') ? date : getTodayIstIso());
+      setSelectedDate(validIsoDate(date) ? date : getTodayIstIso());
     };
     window.addEventListener('popstate', restoreDate);
     return () => window.removeEventListener('popstate', restoreDate);
@@ -210,14 +215,30 @@ export default function MovieDetailPage({ navigate, city, onOpenLocation, onOpen
           (show) =>
             (selectedDate === 'all' || String(show.startsAt ?? '').slice(0, 10) === selectedDate) &&
             (selectedLanguage === 'All' || show.language === selectedLanguage) &&
-            (selectedFormat === 'All' || (show.formatRaw || show.format) === selectedFormat || show.formatSlug === selectedFormat),
+            (selectedFormat === 'All' || (show.formatRaw || show.format) === selectedFormat || show.formatSlug === selectedFormat) &&
+            (selectedPeriod === 'All' || showtimePeriod(show.time) === selectedPeriod) &&
+            (selectedTheatre === 'All' || String(theatre.id) === selectedTheatre),
         );
         return shows.length ? { ...theatre, shows } : null;
       })
       .filter(Boolean);
-  }, [cityTheatres, selectedDate, selectedLanguage, selectedFormat]);
+  }, [cityTheatres, selectedDate, selectedLanguage, selectedFormat, selectedPeriod, selectedTheatre]);
+
+  const availablePeriods = SHOWTIME_PERIODS.filter((period) => cityTheatres.some((theatre) => theatre.shows.some((show) => showtimePeriod(show.time) === period.value)));
+  const filters = { language: selectedLanguage, format: selectedFormat, period: selectedPeriod, theatre: selectedTheatre };
+  const filterSetters = { language: setSelectedLanguage, format: setSelectedFormat, period: setSelectedPeriod, theatre: setSelectedTheatre };
+  const hasFilters = Object.values(filters).some((value) => value !== 'All');
+  function clearFilters() { Object.values(filterSetters).forEach((setFilter) => setFilter('All')); }
 
   const visibleTheatres = dateFilteredTheatres;
+
+  useEffect(() => {
+    const times = visibleTheatres.flatMap((theatre) => theatre.shows.map((show) => show.time)).filter((time) => /^\d{2}:\d{2}$/.test(time)).sort();
+    if (!times.length || viewMode !== 'list') return;
+    const [hour, minute] = times[0].split(':').map(Number);
+    const initialOffset = Math.max(0, (hour * 60 + minute) * 80 / 60 - 80);
+    document.querySelectorAll('.movie-detail-screen .showtime-axis-scroll').forEach((timeline) => { timeline.scrollLeft = initialOffset; });
+  }, [visibleTheatres, viewMode]);
 
   if (!movie && status === 'missing') return <NotFoundPage navigate={navigate} />;
 
@@ -363,6 +384,8 @@ export default function MovieDetailPage({ navigate, city, onOpenLocation, onOpen
                     ? showtimeError
                     : visibleTheatres.length > 0
                     ? `${visibleTheatres.length} ${visibleTheatres.length === 1 ? 'theatre' : 'theatres'} with scheduled shows`
+                    : hasFilters
+                    ? 'No showtimes match these filters. Try clearing a filter.'
                     : `No showtimes found for ${selectedDate === getTodayIstIso() ? 'today' : selectedDate} in ${districtLabel(city)}.`}
                 </p>
               </div>
@@ -386,20 +409,12 @@ export default function MovieDetailPage({ navigate, city, onOpenLocation, onOpen
               <>
                 {dates.length > 0 && (
                   <div className="movie-detail-filter-bar" role="group" aria-label="Filter by date">
-                    {dates.length > 1 && (
-                      <button
-                        type="button"
-                        className={`movie-detail-filter-pill ${selectedDate === 'all' ? 'is-active' : ''}`}
-                        onClick={() => setSelectedDate('all')}
-                      >
-                        All dates
-                      </button>
-                    )}
                     {dates.map((date) => (
                       <button
                         key={date}
                         type="button"
                         className={`movie-detail-filter-pill ${selectedDate === date ? 'is-active' : ''}`}
+                        aria-pressed={selectedDate === date}
                         onClick={() => { setSelectedDate(date); const url = new URL(window.location.href); url.searchParams.set('city', city); url.searchParams.set('date', date); window.history.pushState({}, '', url); }}
                       >
                         {formatDateChipLabel(date)}
@@ -408,49 +423,15 @@ export default function MovieDetailPage({ navigate, city, onOpenLocation, onOpen
                   </div>
                 )}
 
-                {availableLanguages.length > 1 && (
-                  <div className="movie-detail-filter-bar" role="group" aria-label="Filter by language">
-                    <button
-                      type="button"
-                      className={`movie-detail-filter-pill ${selectedLanguage === 'All' ? 'is-active' : ''}`}
-                      onClick={() => setSelectedLanguage('All')}
-                    >
-                      All languages ({availableLanguages.length})
-                    </button>
-                    {availableLanguages.map((lang) => (
-                      <button
-                        key={lang}
-                        type="button"
-                        className={`movie-detail-filter-pill ${selectedLanguage === lang ? 'is-active' : ''}`}
-                        onClick={() => setSelectedLanguage(lang)}
-                      >
-                        {lang}
-                      </button>
-                    ))}
-                  </div>
-                )}
-
-                {availableFormats.length > 1 && (
-                  <div className="movie-detail-filter-bar" role="group" aria-label="Filter by format">
-                    <button
-                      type="button"
-                      className={`movie-detail-filter-pill ${selectedFormat === 'All' ? 'is-active' : ''}`}
-                      onClick={() => setSelectedFormat('All')}
-                    >
-                      All formats ({availableFormats.length})
-                    </button>
-                    {availableFormats.map((fmt) => (
-                      <button
-                        key={fmt}
-                        type="button"
-                        className={`movie-detail-filter-pill ${selectedFormat === fmt ? 'is-active' : ''}`}
-                        onClick={() => setSelectedFormat(fmt)}
-                      >
-                        {fmt}
-                      </button>
-                    ))}
-                  </div>
-                )}
+                <MovieFilters
+                  languages={availableLanguages}
+                  formats={availableFormats}
+                  periods={availablePeriods}
+                  theatres={cityTheatres}
+                  filters={filters}
+                  onChange={(key, value) => filterSetters[key](value)}
+                  onClear={clearFilters}
+                />
 
                 {visibleTheatres.length > 0 && viewMode === 'map' && (
                   <MapView
@@ -533,7 +514,7 @@ export default function MovieDetailPage({ navigate, city, onOpenLocation, onOpen
                                   {shows.map((show) => {
                                     const timeLabel = formatShowTime(show.startsAt);
                                     return (
-                                      <div key={show.id} style={{ gridColumn: `${Math.min(89, Number(String(show.time).slice(0, 2)) * 4 + Math.floor(Number(String(show.time).slice(3, 5)) / 15) + 1)} / span 8` }}><ShowtimeTile
+                                      <div key={show.id} style={{ gridColumn: `${Math.min(96, Number(String(show.time).slice(0, 2)) * 4 + Math.floor(Number(String(show.time).slice(3, 5)) / 15) + 1)} / span 8` }}><ShowtimeTile
                                         isPast={new Date(show.startsAt).getTime() < Date.now()}
                                         time={timeLabel}
                                         format={show.formatRaw || show.format}

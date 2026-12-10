@@ -1,3 +1,26 @@
+export const SHOWTIME_PERIODS = [
+  { value: 'morning', label: 'Morning (6 AM–12 PM)' },
+  { value: 'afternoon', label: 'Afternoon (12–5 PM)' },
+  { value: 'evening', label: 'Evening (5–9 PM)' },
+  { value: 'night', label: 'Night (9 PM–6 AM)' },
+];
+
+export function showtimePeriod(time) {
+  const match = /^(\d{2}):(\d{2})/.exec(String(time ?? ''));
+  if (!match || Number(match[1]) > 23 || Number(match[2]) > 59) return null;
+  const hour = Number(match[1]);
+  if (hour >= 6 && hour < 12) return 'morning';
+  if (hour >= 12 && hour < 17) return 'afternoon';
+  if (hour >= 17 && hour < 21) return 'evening';
+  return 'night';
+}
+
+export function validIsoDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value ?? '')) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
 function normalizeTitle(value) {
   const normalized = String(value ?? '')
     .toLowerCase()

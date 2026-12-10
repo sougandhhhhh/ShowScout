@@ -2082,7 +2082,7 @@ function ShowDrawer({ selected, activeMovie, onClose, onNotify }) {
           {details.map(([label, value]) => <div key={label}><small>{label}</small><b>{value || 'Not provided'}</b></div>)}
         </div>
         <div style={{ display: 'flex', gap: 10, marginTop: 18, flexWrap: 'wrap' }}>
-          {show.bookingUrl && (!show.startsAt || new Date(show.startsAt).getTime() >= Date.now()) && (
+          {show.bookingUrl && show.status !== 'cancelled' && (!show.startsAt || new Date(show.startsAt).getTime() >= Date.now()) && (
             <a className="primary-button" style={{ flex: 1 }} href={show.bookingUrl} target="_blank" rel="noopener noreferrer">
               <Ticket size={15} /> Open booking link <ArrowUpRight size={14} />
             </a>

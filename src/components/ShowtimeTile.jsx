@@ -28,7 +28,8 @@ export function ShowtimeTile({
   isPast = false,
 }) {
   const isStale = listingStatus === 'stale' || status === 'stale';
-  const isSoldOut = status === 'sold_out' || status === 'cancelled' || availability === 'Sold out';
+  const isCancelled = status === 'cancelled' || availability === 'Cancelled';
+  const isSoldOut = status === 'sold_out' || availability === 'Sold out';
   const isFilling = status === 'fast_filling' || availability === 'Filling fast';
   const formattedPrice =
     priceFromPaise != null && priceFromPaise > 0
@@ -39,7 +40,9 @@ export function ShowtimeTile({
   const subLabel = [format, language].filter(Boolean).join(' · ') || 'Standard';
   const statusText = isPast ? 'Showtime passed' : isStale
     ? 'Not seen in the latest update'
-    : isSoldOut
+    : isCancelled
+      ? 'Cancelled'
+      : isSoldOut
       ? 'Sold out'
       : isFilling
         ? 'Filling fast'
@@ -50,7 +53,7 @@ export function ShowtimeTile({
     selected ? 'is-selected' : '',
     justSelected ? 'is-popping' : '',
     isFilling ? 'is-filling' : '',
-    isSoldOut ? 'is-sold-out' : '',
+    isSoldOut || isCancelled ? 'is-sold-out' : '',
     isStale ? 'is-stale' : '',
     isPast ? 'is-past' : '',
   ]
@@ -102,7 +105,7 @@ export function ShowtimeTile({
     </button>
   );
 
-  if (!bookingUrl || isPast) return mainTrigger;
+  if (!bookingUrl || isPast || isCancelled) return mainTrigger;
 
   return (
     <div className="ticket-stub-wrap">

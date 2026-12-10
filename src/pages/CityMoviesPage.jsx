@@ -310,25 +310,14 @@ export default function CityMoviesPage({ navigate, city, onOpenLocation, onOpenS
                               <strong>{mv.title}</strong>
                             </div>
                             <div className="ticket-stub-grid">
-                              {mv.shows.map((s) => (
-                                <a
-                                  key={`bms-show-${s.id}`}
-                                  href={s.bookingUrl || 'https://in.bookmyshow.com/'}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="ticket-stub"
-                                  title={`Book ${mv.title} on BookMyShow`}
-                                >
-                                  <strong>{s.showTime}</strong>
-                                  <span>{s.language} · {s.format}</span>
-                                  <span style={{ fontSize: 11 }}>
-                                    {s.screen ? `Screen: ${s.screen}` : 'Screen unavailable'}
-                                  </span>
-                                  <span style={{ fontSize: 11 }}>
-                                    {s.price != null ? `₹${Math.round(s.price)}` : 'Price N/A'} · Book ↗
-                                  </span>
-                                </a>
-                              ))}
+                              {mv.shows.map((s) => {
+                                const content = <><strong>{s.showTime}</strong><span>{[s.language, s.format].filter(Boolean).join(' · ')}</span><span>{s.screen ? `Screen: ${s.screen}` : 'Screen unavailable'}</span><span>{s.price != null ? `₹${Math.round(s.price)}` : 'Price not listed'}{s.bookingUrl ? ' · Book' : ''}</span></>;
+                                return s.bookingUrl ? (
+                                  <a key={`bms-show-${s.id}`} href={s.bookingUrl} target="_blank" rel="noopener noreferrer" className="ticket-stub" title={`Book ${mv.title} on BookMyShow`}>{content}</a>
+                                ) : (
+                                  <div key={`bms-show-${s.id}`} className="ticket-stub">{content}</div>
+                                );
+                              })}
                             </div>
                           </div>
                         ))}
