@@ -2,7 +2,7 @@ import { flushSync } from 'react-dom';
 import { useSyncExternalStore } from 'react';
 
 const KEY = 'showscout-theme';
-const TRANSITION_DURATION = 600;
+const TRANSITION_DURATION = 340;
 const TRANSITION_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const listeners = new Set();
 const validExplicit = new Set(['light', 'dark']);
@@ -56,15 +56,27 @@ function publish(nextMode, announce = true) {
 /**
  * The reveal grows from the toggle. Accepts the clicked element or a point.
  */
+function clamp(value, min, max) {
+  return Math.min(Math.max(value, min), max);
+}
+
 function originPoint(origin) {
   const viewportWidth = window.innerWidth;
   const viewportHeight = window.innerHeight;
   if (origin && typeof origin.getBoundingClientRect === 'function') {
     const rect = origin.getBoundingClientRect();
-    return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+    if (rect.width > 0 || rect.height > 0) {
+      return {
+        x: clamp(rect.left + rect.width / 2, 0, viewportWidth),
+        y: clamp(rect.top + rect.height / 2, 0, viewportHeight),
+      };
+    }
   }
-  if (origin && Number.isFinite(origin.x) && Number.isFinite(origin.y)) {
-    return { x: origin.x, y: origin.y };
+  if (origin && Number.isFinite(origin.x) && Number.isFinite(origin.y) && (origin.x > 0 || origin.y > 0)) {
+    return {
+      x: clamp(origin.x, 0, viewportWidth),
+      y: clamp(origin.y, 0, viewportHeight),
+    };
   }
   return { x: viewportWidth / 2, y: viewportHeight / 2 };
 }
@@ -77,20 +89,21 @@ function coverageRadius(x, y) {
 
 function cleanupTransition(id) {
   if (activeTransition?.id !== id) return;
+  (window.clearTimeout ?? globalThis.clearTimeout)?.(activeTransition.timerId);
   activeTransition.animation?.cancel();
+  activeTransition.transition?.skipTransition?.();
   activeTransition = null;
   document.documentElement.classList.remove('theme-vt');
 }
 
 function runTransition(apply, origin) {
-  if (!canUseDom || typeof document.startViewTransition !== 'function' || prefersReducedMotion()) {
+  if (!canUseDom || document.hidden || typeof document.startViewTransition !== 'function' || prefersReducedMotion()) {
+    if (activeTransition) cleanupTransition(activeTransition.id);
     apply();
     return null;
   }
   if (activeTransition) {
-    // A reveal is already on screen. Apply at once so state stays truthful.
-    apply();
-    return null;
+    cleanupTransition(activeTransition.id);
   }
 
   const { x, y } = originPoint(origin);
@@ -99,12 +112,14 @@ function runTransition(apply, origin) {
   const id = ++transitionSequence;
 
   root.classList.add('theme-vt');
-  activeTransition = { id, animation: null };
+  const timerId = window.setTimeout(() => cleanupTransition(id), TRANSITION_DURATION + 250);
+  activeTransition = { id, animation: null, transition: null, timerId };
   let transition;
   try {
     transition = document.startViewTransition(() => {
       flushSync(apply);
     });
+    if (activeTransition?.id === id) activeTransition.transition = transition;
   } catch {
     cleanupTransition(id);
     apply();
@@ -125,6 +140,7 @@ function runTransition(apply, origin) {
       {
         duration: TRANSITION_DURATION,
         easing: TRANSITION_EASING,
+        fill: 'forwards',
         pseudoElement: '::view-transition-new(root)',
       },
     );
@@ -138,9 +154,6 @@ function runTransition(apply, origin) {
     () => { viewTransitionFinished = true; finishWhenReady(); },
     () => { viewTransitionFinished = true; finishWhenReady(); },
   );
-
-  // Safety net: never leave the page stuck if a transition stalls.
-  window.setTimeout(finish, TRANSITION_DURATION + 900);
 
   return transition;
 }
