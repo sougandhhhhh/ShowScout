@@ -135,7 +135,8 @@ async function writePage(route, seo, body, schema = pageSchema(seo, `${SITE_URL}
   const schemaElement = renderJsonLd(schema);
   html = html.replace(/<script[^>]*id="site-structured-data"[^>]*>[\s\S]*?<\/script>/i, '');
   html = html.replace('</head>', `    ${schemaElement}\n  </head>`);
-  const filename = route === '/' ? path.join(dist, 'index.html') : path.join(dist, `${route.slice(1)}.html`);
+  const outputRoute = route.slice(1).split('/').map((segment) => encodeURIComponent(segment)).join(path.sep);
+  const filename = route === '/' ? path.join(dist, 'index.html') : path.join(dist, `${outputRoute}.html`);
   await mkdir(path.dirname(filename), { recursive: true });
   await writeFile(filename, html);
 }

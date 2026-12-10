@@ -24,6 +24,15 @@
   --text-h1: clamp(2rem, 1.4rem + 2.8vw, 3.75rem);
   --gutter: clamp(14px, 4vw, 64px);
   --content-max: 1320px;
+  --bg-dot: #183335;
+  --bg-ink: #183335;
+  --bg-accent-dot: #8F5338;
+}
+
+:root[data-theme="dark"] {
+  --bg-dot: #DCE5E2;
+  --bg-ink: #DCE5E2;
+  --bg-accent-dot: #B87352;
 }
 
 html,
