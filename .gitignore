@@ -5,8 +5,10 @@ node_modules/
 dist/
 .astro/
 
-# Local Cloudflare / Wrangler state
+# Local SQLite / Vercel state
 .wrangler/
+.vercel/
+local.db*
 
 # Generated seed SQL
 drizzle/seed.sql

@@ -11,7 +11,7 @@
       "@lib/*": ["src/lib/*"],
       "@styles/*": ["src/styles/*"]
     },
-    "types": ["@cloudflare/workers-types", "astro/client"]
+    "types": ["astro/client"]
   },
   "include": [".astro/types.d.ts", "src/**/*", "scripts/**/*", "drizzle.config.ts"],
   "exclude": ["dist", "node_modules"]

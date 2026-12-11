@@ -1,14 +1,23 @@
-import { env } from 'cloudflare:workers';
-import { drizzle } from 'drizzle-orm/d1';
+import { createClient } from '@libsql/client';
+import { drizzle } from 'drizzle-orm/libsql';
 import * as schema from './schema';
 
-export function getDb(d1?: D1Database) {
-  const cfEnv = env as unknown as { DB?: D1Database };
-  const binding = d1 ?? cfEnv.DB;
-  if (!binding) {
-    throw new Error('Cloudflare D1 binding "DB" is not available.');
-  }
-  return drizzle(binding, { schema });
+let cachedDb: ReturnType<typeof drizzle<typeof schema>> | null = null;
+
+/** Returns a cached Drizzle LibSQL/Turso client configured from environment variables. */
+export function getDb() {
+  if (cachedDb) return cachedDb;
+
+  const url = process.env.TURSO_DATABASE_URL ?? process.env.DATABASE_URL ?? 'file:./local.db';
+  const authToken = process.env.TURSO_AUTH_TOKEN ?? process.env.DATABASE_AUTH_TOKEN;
+
+  const client = createClient({
+    url,
+    ...(authToken ? { authToken } : {}),
+  });
+
+  cachedDb = drizzle(client, { schema });
+  return cachedDb;
 }
 
 export type ShowScoutDb = ReturnType<typeof getDb>;
