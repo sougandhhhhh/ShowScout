@@ -233,7 +233,7 @@ const { citySlug, cityName } = Astro.props;
     ensureIndex().then(() => {
       if (input?.value) runQuery(input.value);
     });
-    window.setTimeout(() => input?.focus(), 20);
+    window.setTimeout(() => input?.focus(), 1);
   }
 
   function closeModal() {

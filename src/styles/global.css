@@ -151,7 +151,7 @@ html.theme-transitioning *::before,
 html.theme-transitioning *::after {
   transition-property:
     background-color, border-color, color, fill, stroke, box-shadow, opacity !important;
-  transition-duration: 280ms !important;
+  transition-duration: 1ms !important;
   transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 
@@ -284,7 +284,7 @@ html[data-lang="ml"] .lang-icon-btn .lang-badge-ml {
 /* Smooth fade when toggling EN <-> ML */
 html.lang-transitioning body {
   opacity: 0.92;
-  transition: opacity 160ms ease-out;
+  transition: opacity 1ms ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {

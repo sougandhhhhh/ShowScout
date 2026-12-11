@@ -400,10 +400,9 @@ const districtPayload = KERALA_DISTRICTS.map((d) => ({
         overlay.classList.remove('hidden');
         overlay.classList.add('flex');
 
-        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         window.setTimeout(() => {
           window.location.assign(href);
-        }, reduced ? 80 : 1000);
+        }, 1);
         return;
       }
 
@@ -580,7 +579,7 @@ const districtPayload = KERALA_DISTRICTS.map((d) => ({
       modal.classList.add('flex');
       document.body.style.overflow = 'hidden';
       setStatus('');
-      window.setTimeout(() => searchInput?.focus(), 20);
+      window.setTimeout(() => searchInput?.focus(), 1);
     }
 
     function closeModal() {

@@ -217,8 +217,8 @@ const pointsJson = JSON.stringify(points).replace(/</g, '\\u003c');
           marker.openPopup();
           return;
         }
-        map.flyTo(target, 15, { duration: 0.6 });
-        map.once('moveend', () => marker.openPopup());
+        map.setView(target, 15, { animate: false });
+        marker.openPopup();
       };
 
       const fitAll = () => {

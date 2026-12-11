@@ -371,7 +371,7 @@ const isRouteActive = (match: string) => {
         let wiping = false;
         let wipeAnim = null;
         let safetyTimer = null;
-        const WIPE_DURATION = 600;
+        const WIPE_DURATION = 1;
 
         function applyNextTheme() {
           const isDark = root.classList.toggle('dark');
@@ -413,7 +413,7 @@ const isRouteActive = (match: string) => {
 
           wiping = true;
           root.classList.add('theme-wipe');
-          safetyTimer = window.setTimeout(cleanupWipe, WIPE_DURATION + 250);
+          safetyTimer = window.setTimeout(cleanupWipe, WIPE_DURATION + 50);
 
           try {
             const transition = document.startViewTransition(() => {
@@ -635,17 +635,8 @@ const isRouteActive = (match: string) => {
             } catch {}
           };
 
-          if (animate && !reducedMotion()) {
-            langTimer = window.setTimeout(() => {
-              runSwap();
-              window.setTimeout(() => {
-                root.classList.remove('lang-transitioning');
-                langTimer = null;
-              }, 140);
-            }, 90);
-          } else {
-            runSwap();
-          }
+          runSwap();
+          root.classList.remove('lang-transitioning');
         }
 
         function syncLanguageFromStorage() {
@@ -676,7 +667,7 @@ const isRouteActive = (match: string) => {
       (() => {
         if (window.__showScoutLocationTransition) return;
         window.__showScoutLocationTransition = true;
-        const LOCATION_TRANSITION_MS = 1500;
+        const LOCATION_TRANSITION_MS = 1;
         let startedAt = 0;
         let activeCity = '';
         let contentSnapshot = [];
@@ -804,7 +795,7 @@ const isRouteActive = (match: string) => {
             main.querySelectorAll('#tonight a.group, #trending a.group').forEach((card, index) => {
               if (index < 8 && !reduceMotion()) card.style.setProperty('--location-stagger', `${index * 40}ms`);
             });
-            setTimeout(() => { main.classList.remove('location-content-enter', 'location-content-ready', 'location-content-reduced'); main.querySelectorAll('[style*="--location-stagger"]').forEach((node) => node.style.removeProperty('--location-stagger')); }, reduceMotion() ? 300 : 600);
+            setTimeout(() => { main.classList.remove('location-content-enter', 'location-content-ready', 'location-content-reduced'); main.querySelectorAll('[style*="--location-stagger"]').forEach((node) => node.style.removeProperty('--location-stagger')); }, 1);
             document.cookie = `showscout_city=${encodeURIComponent(slug)}; path=/; max-age=2592000; SameSite=Lax`;
             activeCity = '';
           };
