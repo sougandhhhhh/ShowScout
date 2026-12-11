@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+.astro/
+
+# Local Cloudflare / Wrangler state
+.wrangler/
+
+# Generated seed SQL
+drizzle/seed.sql
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db
+.env
+.env.*

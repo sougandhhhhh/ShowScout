@@ -1,0 +1,76 @@
+import {
+  ArrowLeft,
+  ArrowLeftRight,
+  ArrowRight,
+  ArrowUpRight,
+  Calendar,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  ChevronRight,
+  Clock,
+  Film,
+  Flame,
+  Info,
+  Languages,
+  LayoutGrid,
+  List,
+  LocateFixed,
+  Map as MapIcon,
+  MapPin,
+  Menu,
+  Moon,
+  Play,
+  Search,
+  Sparkles,
+  Star,
+  Sun,
+  ThumbsUp,
+  Ticket,
+  Users,
+  X,
+} from 'lucide-static';
+
+export const ICONS = {
+  arrowLeft: ArrowLeft,
+  arrowLeftRight: ArrowLeftRight,
+  arrowRight: ArrowRight,
+  arrowUpRight: ArrowUpRight,
+  calendar: Calendar,
+  check: Check,
+  checkCircle: CheckCircle2,
+  chevronDown: ChevronDown,
+  chevronRight: ChevronRight,
+  clock: Clock,
+  film: Film,
+  flame: Flame,
+  info: Info,
+  languages: Languages,
+  layoutGrid: LayoutGrid,
+  list: List,
+  locate: LocateFixed,
+  map: MapIcon,
+  mapPin: MapPin,
+  menu: Menu,
+  moon: Moon,
+  play: Play,
+  search: Search,
+  sparkles: Sparkles,
+  star: Star,
+  sun: Sun,
+  thumbsUp: ThumbsUp,
+  ticket: Ticket,
+  users: Users,
+  x: X,
+} as const;
+
+export type IconName = keyof typeof ICONS;
+
+export function getIconSvg(name: IconName, className = 'w-4 h-4'): string {
+  const raw = ICONS[name];
+  if (!raw) return '';
+  return raw
+    .replace(/width="\d+"/, '')
+    .replace(/height="\d+"/, '')
+    .replace('class="lucide ', `aria-hidden="true" class="${className} lucide `);
+}

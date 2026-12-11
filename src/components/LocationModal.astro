@@ -1,0 +1,694 @@
+---
+import type { CitySummary } from '@db/queries';
+import {
+  DISTRICT_ICON_ACTIVE,
+  DISTRICT_ICON_NORMAL,
+} from '@lib/district-icons';
+import {
+  DISTRICT_REGIONS,
+  KERALA_DISTRICTS,
+  toDistrictSlug,
+} from '@lib/districts';
+import Icon from './Icon.astro';
+
+interface Props {
+  citySlug: string;
+  cities: CitySummary[];
+}
+
+const { citySlug, cities } = Astro.props;
+
+const activeCityObj = cities.find((c) => c.slug === citySlug);
+const activeDistrictSlug = activeCityObj
+  ? toDistrictSlug(activeCityObj.district)
+  : toDistrictSlug(citySlug);
+
+const subTownPayload = cities.map((c) => ({
+  slug: c.slug,
+  name: c.name,
+  nameMl: c.nameMl ?? '',
+  district: c.district,
+  districtSlug: toDistrictSlug(c.district),
+}));
+
+const districtPayload = KERALA_DISTRICTS.map((d) => ({
+  slug: d.slug,
+  name: d.name,
+  cue: d.cue,
+  lat: d.lat,
+  lng: d.lng,
+}));
+---
+
+<div
+  id="location-modal"
+  data-active-district={activeDistrictSlug}
+  data-districts={JSON.stringify(districtPayload)}
+  data-towns={JSON.stringify(subTownPayload)}
+  class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-2 backdrop-blur-sm sm:p-6"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="location-modal-title"
+  aria-describedby="location-modal-desc"
+>
+  <div class="relative flex max-h-[92dvh] w-full max-w-[900px] flex-col overflow-hidden rounded-xl border border-line-strong bg-canvas-elevated shadow-2xl">
+    <!-- Header -->
+    <div class="flex items-start justify-between gap-4 border-b border-line px-5 pb-4 pt-5 sm:px-7 sm:pt-6">
+      <div>
+        <h2
+          id="location-modal-title"
+          data-i18n="location.title"
+          class="mt-1 font-headline text-2xl font-bold tracking-tight text-ink sm:text-[28px]"
+        >
+          Where are you watching?
+        </h2>
+        <p id="location-modal-desc" data-i18n="location.subtitle" class="mt-1 text-sm text-ink-muted">
+          Find cinemas and showtimes near you.
+        </p>
+      </div>
+      <button
+        type="button"
+        id="location-close"
+        class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line bg-canvas text-ink-muted transition-colors hover:border-accent hover:text-ink"
+        aria-label="Close location picker"
+      >
+        <Icon name="x" class="h-5 w-5" />
+      </button>
+    </div>
+
+    <!-- Sticky Search & Geolocation Bar -->
+    <div class="sticky top-0 z-10 flex flex-col gap-2.5 border-b border-line bg-canvas-elevated/95 px-5 py-3.5 backdrop-blur-md sm:flex-row sm:items-center sm:px-7">
+      <div class="relative flex-1">
+        <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted">
+          <Icon name="search" class="h-4 w-4" />
+        </span>
+        <label for="location-search-input" class="sr-only">
+          Search district or town
+        </label>
+        <input
+          id="location-search-input"
+          type="search"
+          autocomplete="off"
+          placeholder="Search district or town…"
+          class="min-h-[44px] w-full rounded-full border border-line bg-canvas pl-10 pr-10 text-sm text-ink placeholder:text-ink-subtle transition-colors focus:border-secondary focus:outline-none"
+        />
+        <button
+          type="button"
+          id="location-search-clear"
+          class="absolute right-2 top-1/2 hidden h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-canvas-muted hover:text-ink"
+          aria-label="Clear search"
+        >
+          <Icon name="x" class="h-4 w-4" />
+        </button>
+      </div>
+
+      <button
+        type="button"
+        id="location-geolocate"
+        class="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-full border border-line-strong bg-canvas px-4 text-sm font-semibold text-ink transition-colors hover:border-secondary hover:bg-secondary-soft hover:text-secondary"
+      >
+        <Icon name="locate" class="h-4 w-4" />
+        <span id="location-geolocate-label" data-i18n="location.useMyLocation">Use current location</span>
+      </button>
+    </div>
+
+    <!-- Scrollable Body -->
+    <div class="flex-1 overflow-y-auto px-5 py-5 sm:px-7 sm:py-6">
+      <!-- Status / Error Message -->
+      <p
+        id="location-status"
+        role="status"
+        aria-live="polite"
+        class="mb-4 hidden rounded-lg border border-secondary/30 bg-secondary-soft px-3.5 py-2.5 text-xs font-medium text-secondary"
+      ></p>
+
+      <!-- Loading Skeletons -->
+      <div id="location-skeleton" class="hidden grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4" aria-hidden="true">
+        {Array.from({ length: 8 }).map(() => (
+          <div class="flex flex-col items-center gap-2.5 rounded-lg border border-line bg-canvas p-4">
+            <div class="skeleton-shimmer h-10 w-10 rounded-full" />
+            <div class="skeleton-shimmer h-3.5 w-20 rounded" />
+            <div class="skeleton-shimmer h-2.5 w-16 rounded" />
+          </div>
+        ))}
+      </div>
+
+      <!-- Search Results List (Districts + Sub-towns mapped to parent district) -->
+      <div id="location-search-results-wrap" class="hidden space-y-2">
+        <p class="mb-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-ink-subtle">
+          Matching locations
+        </p>
+        <ul id="location-search-results" class="space-y-2"></ul>
+      </div>
+
+      <!-- Empty Search State -->
+      <div id="location-empty" class="hidden py-8 text-center">
+        <p class="font-title text-base font-semibold text-ink">No matching district or town</p>
+        <p class="mt-1 text-sm text-ink-muted">
+          Try a Kerala district or town like Wayanad, Kalpetta, Kochi, or Trivandrum.
+        </p>
+        <div class="mt-4 flex flex-wrap justify-center gap-2">
+          {['ernakulam', 'thiruvananthapuram', 'kozhikode', 'wayanad'].map((slug) => {
+            const d = KERALA_DISTRICTS.find((item) => item.slug === slug);
+            return d ? (
+              <button
+                type="button"
+                data-select-district={d.slug}
+                class="inline-flex min-h-[44px] items-center rounded-full border border-line-strong bg-canvas px-4 text-xs font-semibold text-ink transition-colors hover:border-secondary hover:text-secondary sm:min-h-[36px]"
+              >
+                {d.name}
+              </button>
+            ) : null;
+          })}
+        </div>
+      </div>
+
+      <!-- Regional District Tile Grid (Only 14 district tiles) -->
+      <div id="location-grid-wrap" class="space-y-6">
+        {DISTRICT_REGIONS.map((region) => {
+          const items = KERALA_DISTRICTS.filter((d) => d.region === region);
+          const regionKey =
+            region === 'North Kerala'
+              ? 'location.north'
+              : region === 'Central Kerala'
+                ? 'location.central'
+                : 'location.south';
+          return (
+            <section aria-label={region}>
+              <div class="mb-3 flex items-center gap-3">
+                <h3 data-i18n={regionKey} class="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+                  {region}
+                </h3>
+                <span class="h-px flex-1 bg-line" aria-hidden="true"></span>
+              </div>
+
+              <div class="flex flex-wrap justify-center gap-3">
+                {items.map((d) => {
+                  const isSelected = d.slug === activeDistrictSlug;
+                  return (
+                    <button
+                      type="button"
+                      data-select-district={d.slug}
+                      aria-pressed={isSelected ? 'true' : 'false'}
+                      aria-label={isSelected ? `${d.name} (selected)` : d.name}
+                      class={`district-card group relative flex flex-col items-center justify-center gap-2.5 rounded-lg border px-2 py-3.5 text-center transition duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary sm:py-4 ${
+                        isSelected
+                          ? 'border-secondary bg-secondary-soft'
+                          : 'border-line bg-canvas hover:-translate-y-0.5 hover:border-secondary/70 hover:bg-canvas-muted'
+                      }`}
+                    >
+                      {isSelected && (
+                        <span
+                          class="absolute right-2 top-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-secondary text-light-on-secondary dark:text-dark-on-secondary"
+                          aria-hidden="true"
+                        >
+                          <Icon name="check" class="h-3 w-3" />
+                        </span>
+                      )}
+
+                      <span
+                        class={`district-symbol relative flex h-14 w-14 items-center justify-center transition-transform duration-150 group-hover:scale-105 ${
+                          isSelected ? 'text-ink' : 'text-ink-muted group-hover:text-ink'
+                        }`}
+                        aria-hidden="true"
+                      >
+                        {isSelected ? (
+                          <Fragment set:html={DISTRICT_ICON_ACTIVE[d.slug] ?? ''} />
+                        ) : (
+                          <>
+                            <span class="block group-hover:hidden group-focus-visible:hidden">
+                              <Fragment set:html={DISTRICT_ICON_NORMAL[d.slug] ?? ''} />
+                            </span>
+                            <span class="hidden group-hover:block group-focus-visible:block">
+                              <Fragment set:html={DISTRICT_ICON_ACTIVE[d.slug] ?? ''} />
+                            </span>
+                          </>
+                        )}
+                      </span>
+
+                      <span class="w-full whitespace-nowrap font-title text-[12.5px] font-semibold leading-snug text-ink">
+                        {d.name}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          );
+        })}
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .district-card {
+    width: calc((100% - 0.75rem) / 2);
+  }
+
+  @media (min-width: 640px) {
+    .district-card {
+      width: calc((100% - 1.5rem) / 3);
+    }
+  }
+
+  @media (min-width: 768px) {
+    .district-card {
+      width: calc((100% - 2.25rem) / 4);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .district-card {
+      width: 158px;
+    }
+  }
+
+  :global(.district-symbol > svg),
+  :global(.district-symbol > span > svg) {
+    width: 48px;
+    height: 48px;
+    filter: none;
+  }
+
+  :global(.city-overlay-svg > svg) {
+    width: 44px;
+    height: 44px;
+  }
+</style>
+
+<!-- Full-screen City Change Loading Overlay -->
+<div
+  id="city-change-overlay"
+  role="status"
+  aria-live="polite"
+  aria-label="Loading location"
+  class="city-change-backdrop fixed inset-0 z-[70] hidden items-center justify-center bg-canvas/80 p-4"
+>
+  <div
+    class="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-accent/20 blur-3xl"
+    aria-hidden="true"
+  ></div>
+  <div
+    class="pointer-events-none absolute -bottom-24 -right-24 h-80 w-80 rounded-full bg-secondary/20 blur-3xl"
+    aria-hidden="true"
+  ></div>
+
+  <div class="city-change-card relative flex flex-col items-center justify-center border border-line bg-canvas-elevated/95 p-8 text-center shadow-2xl">
+    <div class="relative mb-6 flex h-[82px] w-[82px] items-center justify-center">
+      <span
+        class="city-change-radar pointer-events-none absolute inset-0 rounded-2xl border-2 border-accent/60"
+        aria-hidden="true"
+      ></span>
+      <span
+        class="city-change-radar-delayed pointer-events-none absolute inset-0 rounded-2xl border-2 border-accent/40"
+        aria-hidden="true"
+      ></span>
+
+      <div class="city-change-icon-box relative flex h-[82px] w-[82px] items-center justify-center rounded-2xl border border-accent/35 bg-accent-soft text-accent">
+        {KERALA_DISTRICTS.map((d) => (
+          <span
+            data-overlay-icon={d.slug}
+            class="city-overlay-svg hidden items-center justify-center"
+            aria-hidden="true"
+          >
+            <Fragment set:html={DISTRICT_ICON_ACTIVE[d.slug] ?? ''} />
+          </span>
+        ))}
+        <span
+          class="absolute -bottom-1.5 -right-1.5 inline-flex h-6 w-6 items-center justify-center rounded-full border-2 border-canvas-elevated bg-accent text-accent-ink shadow-sm"
+          aria-hidden="true"
+        >
+          <Icon name="check" class="h-3.5 w-3.5" />
+        </span>
+      </div>
+    </div>
+
+    <p class="font-body text-[11px] font-semibold uppercase tracking-[0.2em] text-accent">
+      DESTINATION LOCKED
+    </p>
+    <h2 id="city-change-heading" class="mt-2 font-headline text-2xl font-bold tracking-tight text-ink">
+      Welcome to Kerala
+    </h2>
+    <p class="mt-1.5 text-sm text-ink-muted">
+      Loading theatres, screen formats &amp; live showtimes…
+    </p>
+
+    <div class="mt-6 h-[4px] w-full max-w-[260px] overflow-hidden rounded-full bg-canvas-muted">
+      <div
+        id="city-change-bar"
+        class="city-change-progress h-full w-full rounded-full bg-gradient-to-r from-accent to-secondary"
+      ></div>
+    </div>
+  </div>
+</div>
+
+<script is:inline data-astro-rerun>
+  (() => {
+    const modal = document.getElementById('location-modal');
+    if (!modal) return;
+
+    const closeBtn = document.getElementById('location-close');
+    const searchInput = document.getElementById('location-search-input');
+    const clearBtn = document.getElementById('location-search-clear');
+    const geoBtn = document.getElementById('location-geolocate');
+    const geoLabel = document.getElementById('location-geolocate-label');
+    const statusEl = document.getElementById('location-status');
+    const skeletonEl = document.getElementById('location-skeleton');
+    const gridWrap = document.getElementById('location-grid-wrap');
+    const resultsWrap = document.getElementById('location-search-results-wrap');
+    const resultsList = document.getElementById('location-search-results');
+    const emptyEl = document.getElementById('location-empty');
+
+    const activeDistrict = modal.dataset.activeDistrict || '';
+    const districts = JSON.parse(modal.dataset.districts || '[]');
+    const towns = JSON.parse(modal.dataset.towns || '[]');
+    let lastFocused = null;
+
+    function navigateToDistrict(slug) {
+      if (!slug) return;
+      const { pathname, search } = window.location;
+      let href;
+
+      // On /city/[other], update the /city/[slug] segment
+      if (pathname.startsWith('/city/')) {
+        href = `/city/${encodeURIComponent(slug)}`;
+      } else if (pathname.startsWith('/theatres/') && pathname.length > '/theatres/'.length) {
+        href = `/?city=${encodeURIComponent(slug)}`;
+      } else {
+        const params = new URLSearchParams(search);
+        params.set('city', slug);
+        href = `${pathname}?${params.toString()}`;
+      }
+
+      const overlay = document.getElementById('city-change-overlay');
+      const heading = document.getElementById('city-change-heading');
+      const matched = districts.find((d) => d.slug === slug);
+      const displayName = matched ? matched.name : slug;
+
+      modal.classList.add('hidden');
+      document.body.style.overflow = '';
+
+      if (overlay) {
+        overlay.setAttribute('aria-label', `Loading ${displayName}`);
+        if (heading) heading.textContent = `Welcome to ${displayName}`;
+        overlay.querySelectorAll('[data-overlay-icon]').forEach((el) => {
+          const match = el.getAttribute('data-overlay-icon') === slug;
+          el.classList.toggle('hidden', !match);
+          el.classList.toggle('flex', match);
+        });
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.setTimeout(() => {
+          window.location.assign(href);
+        }, reduced ? 80 : 1000);
+        return;
+      }
+
+      window.location.assign(href);
+    }
+
+    window.addEventListener('pageshow', () => {
+      const overlay = document.getElementById('city-change-overlay');
+      if (overlay) {
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+      }
+    });
+
+    function setStatus(message) {
+      if (!statusEl) return;
+      if (!message) {
+        statusEl.classList.add('hidden');
+        statusEl.textContent = '';
+      } else {
+        statusEl.textContent = message;
+        statusEl.classList.remove('hidden');
+      }
+    }
+
+    function setLoading(loading) {
+      if (skeletonEl) {
+        skeletonEl.classList.toggle('hidden', !loading);
+        skeletonEl.classList.toggle('grid', loading);
+      }
+      if (loading) {
+        gridWrap?.classList.add('hidden');
+        resultsWrap?.classList.add('hidden');
+        emptyEl?.classList.add('hidden');
+      } else {
+        renderSearch(searchInput?.value || '');
+      }
+    }
+
+    function renderSearch(rawQuery) {
+      const q = rawQuery.trim().toLowerCase();
+      if (clearBtn) {
+        clearBtn.classList.toggle('hidden', q.length === 0);
+        clearBtn.classList.toggle('inline-flex', q.length > 0);
+      }
+
+      if (!q) {
+        resultsWrap?.classList.add('hidden');
+        emptyEl?.classList.add('hidden');
+        gridWrap?.classList.remove('hidden');
+        return;
+      }
+
+      const matchedDistricts = districts.filter(
+        (d) =>
+          d.name.toLowerCase().includes(q) ||
+          d.slug.includes(q) ||
+          d.cue.toLowerCase().includes(q),
+      );
+
+      const matchedTowns = towns.filter(
+        (t) =>
+          (t.name.toLowerCase().includes(q) ||
+            t.slug.includes(q) ||
+            (t.nameMl && t.nameMl.includes(q))) &&
+          t.slug !== t.districtSlug,
+      );
+
+      // Deduplicate by town label while mapping every sub-town to its parent district
+      const rows = [];
+      const seenKeys = new Set();
+
+      const mlMode = document.documentElement.dataset.lang === 'ml';
+      const distNameMl = {
+        kasaragod: 'കാസർകോട്',
+        kannur: 'കണ്ണൂർ',
+        wayanad: 'വയനാട്',
+        kozhikode: 'കോഴിക്കോട്',
+        malappuram: 'മലപ്പുറം',
+        palakkad: 'പാലക്കാട്',
+        thrissur: 'തൃശ്ശൂർ',
+        ernakulam: 'എറണാകുളം',
+        idukki: 'ഇടുക്കി',
+        kottayam: 'കോട്ടയം',
+        alappuzha: 'ആലപ്പുഴ',
+        pathanamthitta: 'പത്തനംതിട്ട',
+        kollam: 'കൊല്ലം',
+        thiruvananthapuram: 'തിരുവനന്തപുരം',
+      };
+
+      for (const d of matchedDistricts) {
+        const key = `d:${d.slug}`;
+        if (seenKeys.has(key)) continue;
+        seenKeys.add(key);
+        const mlName = distNameMl[d.slug] || d.name;
+        rows.push({
+          title: mlMode ? mlName : d.name,
+          subtitle: mlMode ? 'ജില്ല' : `District · ${d.cue}`,
+          targetSlug: d.slug,
+          badge: d.slug === activeDistrict ? (mlMode ? 'തിരഞ്ഞെടുത്തു' : 'Selected') : mlMode ? 'ജില്ല' : 'District',
+          isSelected: d.slug === activeDistrict,
+        });
+      }
+
+      for (const t of matchedTowns) {
+        const key = `t:${t.slug}`;
+        if (seenKeys.has(key)) continue;
+        seenKeys.add(key);
+        const mlDist = distNameMl[t.districtSlug] || t.district;
+        rows.push({
+          title: mlMode ? t.nameMl || t.name : t.name,
+          subtitle: mlMode ? mlDist : t.district,
+          targetSlug: t.districtSlug,
+          badge: mlMode ? mlDist : t.district,
+          isSelected: t.districtSlug === activeDistrict,
+        });
+      }
+
+      gridWrap?.classList.add('hidden');
+      if (resultsList) resultsList.innerHTML = '';
+
+      if (rows.length === 0) {
+        resultsWrap?.classList.add('hidden');
+        emptyEl?.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl?.classList.add('hidden');
+      resultsWrap?.classList.remove('hidden');
+
+      for (const row of rows.slice(0, 14)) {
+        const li = document.createElement('li');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `flex min-h-[52px] w-full items-center justify-between gap-3 rounded-lg border px-4 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary ${
+          row.isSelected
+            ? 'border-secondary bg-secondary-soft'
+            : 'border-line bg-canvas hover:border-secondary/70 hover:bg-canvas-muted'
+        }`;
+        btn.addEventListener('click', () => navigateToDistrict(row.targetSlug));
+
+        const textWrap = document.createElement('div');
+        textWrap.className = 'min-w-0';
+
+        const titleEl = document.createElement('p');
+        titleEl.className = 'truncate text-sm font-semibold text-ink';
+        titleEl.textContent = row.title;
+
+        const subEl = document.createElement('p');
+        subEl.className = 'truncate text-xs text-ink-muted';
+        subEl.textContent = row.subtitle;
+
+        textWrap.appendChild(titleEl);
+        textWrap.appendChild(subEl);
+
+        const badge = document.createElement('span');
+        badge.className = `shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+          row.isSelected
+            ? 'bg-secondary/20 text-secondary'
+            : 'border border-line bg-canvas-muted text-ink-muted'
+        }`;
+        badge.textContent = row.badge;
+
+        btn.appendChild(textWrap);
+        btn.appendChild(badge);
+        li.appendChild(btn);
+        resultsList?.appendChild(li);
+      }
+    }
+
+    function openModal() {
+      lastFocused = document.activeElement;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      setStatus('');
+      window.setTimeout(() => searchInput?.focus(), 20);
+    }
+
+    function closeModal() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+      if (lastFocused && typeof lastFocused.focus === 'function') {
+        lastFocused.focus();
+      }
+    }
+
+    function getFocusableElements() {
+      return [...modal.querySelectorAll('button:not([disabled]), input:not([disabled]), a[href]')].filter(
+        (el) => el.offsetParent !== null,
+      );
+    }
+
+    function haversineKm(lat1, lng1, lat2, lng2) {
+      const toRad = (v) => (v * Math.PI) / 180;
+      const R = 6371;
+      const dLat = toRad(lat2 - lat1);
+      const dLng = toRad(lng2 - lng1);
+      const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    document.querySelectorAll('[data-open-location]').forEach((trigger) => {
+      trigger.addEventListener('click', openModal);
+    });
+
+    modal.querySelectorAll('[data-select-district]').forEach((btn) => {
+      btn.addEventListener('click', () => navigateToDistrict(btn.dataset.selectDistrict));
+    });
+
+    closeBtn?.addEventListener('click', closeModal);
+    modal.addEventListener('click', (event) => {
+      if (event.target === modal) closeModal();
+    });
+
+    searchInput?.addEventListener('input', () => renderSearch(searchInput.value));
+    clearBtn?.addEventListener('click', () => {
+      if (searchInput) {
+        searchInput.value = '';
+        renderSearch('');
+        searchInput.focus();
+      }
+    });
+
+    geoBtn?.addEventListener('click', () => {
+      if (!navigator.geolocation) {
+        setStatus('Geolocation is not supported in this browser. Pick a district below.');
+        return;
+      }
+      setLoading(true);
+      setStatus('Detecting your nearest Kerala district…');
+      if (geoLabel) geoLabel.textContent = 'Locating…';
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const { latitude, longitude } = pos.coords;
+          let nearest = districts[0];
+          let minDist = Infinity;
+          for (const d of districts) {
+            const dist = haversineKm(latitude, longitude, d.lat, d.lng);
+            if (dist < minDist) {
+              minDist = dist;
+              nearest = d;
+            }
+          }
+          if (nearest) {
+            setStatus(`Found ${nearest.name} nearby. Opening showtimes…`);
+            navigateToDistrict(nearest.slug);
+          } else {
+            setLoading(false);
+            if (geoLabel) geoLabel.textContent = 'Use current location';
+          }
+        },
+        () => {
+          setLoading(false);
+          if (geoLabel) geoLabel.textContent = 'Use current location';
+          setStatus('Location permission denied. Search or choose your district below.');
+        },
+        { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 },
+      );
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (modal.classList.contains('hidden')) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeModal();
+        return;
+      }
+      if (event.key === 'Tab') {
+        const focusables = getFocusableElements();
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    });
+  })();
+</script>

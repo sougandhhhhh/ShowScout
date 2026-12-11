@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Kottayam">
+<path fill="#BA1A23" d="M10 54h44V42H10z"/>
+<g fill="none" stroke="#474B54" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M6 54h52"/>
+<path d="M10 54V42h44v12"/>
+<path d="M10 42l22-10 22 10"/>
+<path d="M26 32V22h12v10"/>
+<path d="M26 22l6-8 6 8"/>
+<path d="M32 14V8M29 11h6"/>
+<path d="M29 54v-6a3 3 0 0 1 6 0v6"/>
+<path d="M16 48h3M45 48h3"/>
+</g>
+</svg>

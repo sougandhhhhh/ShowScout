@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1796970089596,
+      "tag": "0000_square_the_call",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1796975924274,
+      "tag": "0001_big_silver_samurai",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797001182145,
+      "tag": "0002_little_lady_bullseye",
+      "breakpoints": true
+    }
+  ]
+}

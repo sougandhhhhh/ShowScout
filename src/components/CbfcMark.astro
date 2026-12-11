@@ -1,0 +1,23 @@
+---
+interface Props {
+  code?: string | null | undefined;
+  certificate?: string | null | undefined;
+  onDark?: boolean;
+  class?: string;
+}
+
+const { code, certificate, class: className = '' } = Astro.props;
+const raw = (code ?? certificate)?.trim() ?? '';
+const formatted = raw
+  .toUpperCase()
+  .replace(/^UA(\d+\+?)$/, 'UA $1')
+  .replace(/^U\/A(\d+\+?)$/, 'UA $1');
+---
+
+{formatted && (
+  <span
+    class={`inline-flex h-[22px] shrink-0 items-center rounded-[6px] bg-black/55 px-2 font-body text-[11px] font-semibold leading-none text-white backdrop-blur-[6px] ${className}`}
+  >
+    {formatted}
+  </span>
+)}

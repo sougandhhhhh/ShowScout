@@ -1,0 +1,388 @@
+---
+import CbfcMark from '@components/CbfcMark.astro';
+import EmptyState from '@components/EmptyState.astro';
+import Icon from '@components/Icon.astro';
+import Rating from '@components/Rating.astro';
+import ShowBadge from '@components/ShowBadge.astro';
+import TheatreMap, { type MapTheatreItem } from '@components/TheatreMap.astro';
+import { getDb } from '@db/index';
+import { getAllCities, getCityBySlug, getMovieWithShows, getTheatresForCity } from '@db/queries';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { resolveCitySlug } from '@lib/city';
+import {
+  formatInr,
+  formatReleaseDate,
+  formatRuntime,
+  formatShowDateIST,
+  formatShowTimeIST,
+} from '@lib/format';
+
+const slug = Astro.params.slug;
+if (!slug) {
+  return Astro.redirect('/movies');
+}
+
+const citySlug = resolveCitySlug(Astro.url, Astro.cookies);
+const db = getDb();
+
+const [allCities, activeCity, result, cityTheatres] = await Promise.all([
+  getAllCities(db),
+  getCityBySlug(db, citySlug),
+  getMovieWithShows(db, slug, citySlug),
+  getTheatresForCity(db, citySlug),
+]);
+
+if (!result) {
+  Astro.response.status = 404;
+}
+
+const cityName = activeCity?.name ?? 'Kochi';
+const movie = result?.movie;
+const grouped = result?.groupedByTheatre ?? [];
+const languages = Array.isArray(movie?.languages) ? movie.languages : [];
+const theatreCoordMap = new Map(cityTheatres.map((t) => [t.slug, t]));
+const mapTheatres: MapTheatreItem[] = grouped.map((g) => {
+  const meta = theatreCoordMap.get(g.theatreSlug);
+  return {
+    id: meta?.id ?? g.shows[0]?.theatreId ?? 0,
+    slug: g.theatreSlug,
+    name: g.theatreName,
+    nameMl: g.theatreNameMl,
+    address: g.theatreAddress,
+    addressMl: g.theatreAddressMl,
+    lat: meta?.lat ?? null,
+    lng: meta?.lng ?? null,
+    subtitle: `${g.shows.length} ${g.shows.length === 1 ? 'show' : 'shows'} today`,
+  };
+});
+const trailerUrl = movie
+  ? `https://www.youtube.com/results?search_query=${encodeURIComponent(`${movie.title} official trailer`)}`
+  : '#';
+const castCrewUrl = movie?.tmdbId
+  ? `https://www.themoviedb.org/movie/${movie.tmdbId}/cast`
+  : movie
+    ? `https://www.google.com/search?q=${encodeURIComponent(`${movie.title} cast and crew`)}`
+    : '#';
+---
+
+<BaseLayout
+  title={movie ? `${movie.title} showtimes in ${cityName} — ShowScout` : 'Movie not found — ShowScout'}
+  description={movie?.synopsis ?? `Showtimes for ${movie?.title ?? 'movie'} in ${cityName}.`}
+  citySlug={citySlug}
+  cityName={cityName}
+  cities={allCities}
+>
+  <a
+    href={`/movies?city=${encodeURIComponent(citySlug)}`}
+    class="mb-6 inline-flex min-h-[44px] items-center gap-2 text-sm font-medium text-ink-muted hover:text-ink"
+  >
+    <Icon name="arrowLeft" class="h-4 w-4" />
+    <span>Back to movies in {cityName}</span>
+  </a>
+
+  {!movie ? (
+    <EmptyState
+      title="Movie not found"
+      description="This movie isn't in our current Kerala schedule."
+      actionHref={`/movies?city=${encodeURIComponent(citySlug)}`}
+      actionLabel="Browse all movies"
+    />
+  ) : (
+    <>
+      <section class="mb-10 flex flex-col gap-6 rounded-card border border-line bg-canvas-elevated p-5 sm:flex-row sm:p-7">
+        <div class="w-40 shrink-0 overflow-hidden rounded-xl bg-canvas-muted sm:w-48">
+          {movie.posterUrl ? (
+            <img
+              src={movie.posterUrl}
+              alt={`${movie.title} poster`}
+              class="aspect-[2/3] w-full object-cover"
+            />
+          ) : (
+            <div class="flex aspect-[2/3] items-center justify-center text-ink-subtle">
+              <Icon name="film" class="h-10 w-10" />
+            </div>
+          )}
+        </div>
+
+        <div class="flex flex-1 flex-col justify-center">
+          <div class="flex flex-wrap items-center gap-2.5 text-xs">
+            <CbfcMark code={movie.certificate} class="text-ink" />
+            <span class="rounded border border-accent/30 bg-accent-soft px-2.5 py-0.5 font-semibold text-accent">
+              {movie.status.replace('_', ' ')}
+            </span>
+            <Rating value={movie.rating} />
+          </div>
+
+          <h1 data-ml-text={movie.titleMl ?? ''} class="mt-3 font-display text-3xl font-bold text-ink sm:text-4xl">
+            {movie.title}
+          </h1>
+
+          <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-ink-muted">
+            <span class="inline-flex items-center gap-1.5">
+              <Icon name="clock" class="h-4 w-4 text-ink-subtle" />
+              {formatRuntime(movie.runtimeMin)}
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <Icon name="calendar" class="h-4 w-4 text-ink-subtle" />
+              {formatReleaseDate(movie.releaseDate)}
+            </span>
+            <span>{languages.join(', ')}</span>
+          </div>
+
+          <p class="mt-4 max-w-2xl text-sm leading-relaxed text-ink-muted">
+            {movie.synopsis ||
+              `Playing in ${languages.join(', ') || 'multiple languages'} across ${cityName} theatres.`}
+          </p>
+
+          <div class="mt-5 flex flex-wrap items-center gap-2.5">
+            <a
+              href={trailerUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-accent px-5 py-2 text-xs font-semibold text-accent-ink transition-colors hover:bg-accent-hover sm:min-h-[38px]"
+            >
+              <Icon name="play" class="h-3.5 w-3.5" />
+              <span>Watch trailer</span>
+            </a>
+
+            {mapTheatres.some((t) => t.lat != null && t.lng != null) && (
+              <button
+                type="button"
+                id="toggle-movie-map-btn"
+                class="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-line bg-canvas-muted px-4 py-2 text-xs font-semibold text-ink transition-colors hover:border-accent sm:min-h-[38px]"
+              >
+                <Icon name="map" class="h-3.5 w-3.5 text-accent" />
+                <span>Theatres map ({mapTheatres.length})</span>
+              </button>
+            )}
+
+            <a
+              href={`/compare/${encodeURIComponent(movie.slug)}?city=${encodeURIComponent(citySlug)}`}
+              class="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-line bg-canvas px-4 py-2 text-xs font-semibold text-ink-muted transition-colors hover:border-accent hover:text-ink sm:min-h-[38px]"
+            >
+              <Icon name="arrowLeftRight" class="h-3.5 w-3.5" />
+              <span>Compare prices</span>
+            </a>
+          </div>
+
+          <!-- Cast & Crew Details -->
+          <div class="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-canvas/60 px-4 py-3 text-xs">
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+              <span class="inline-flex items-center gap-1.5 font-semibold text-ink">
+                <Icon name="users" class="h-3.5 w-3.5 text-accent" />
+                <span>Cast &amp; Crew</span>
+              </span>
+              <span class="text-ink-muted">
+                Languages: <span class="text-ink">{languages.join(', ') || '—'}</span>
+              </span>
+              {movie.releaseDate && (
+                <span class="text-ink-muted">
+                  Release: <span class="text-ink">{formatReleaseDate(movie.releaseDate)}</span>
+                </span>
+              )}
+            </div>
+            <a
+              href={castCrewUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1 font-semibold text-accent hover:underline"
+            >
+              <span>{movie.tmdbId ? 'View full cast on TMDB' : 'Search cast & crew'}</span>
+              <Icon name="arrowUpRight" class="h-3.5 w-3.5" />
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section id="showtimes-section">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="font-display text-2xl font-bold text-ink">
+              Showtimes in {cityName}
+            </h2>
+          </div>
+
+          {grouped.length > 0 && (
+            <div class="inline-flex rounded-full border border-line bg-canvas-elevated p-1" role="group" aria-label="Showtimes view mode">
+              <button
+                id="movie-view-list"
+                type="button"
+                aria-pressed="true"
+                class="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-accent px-3.5 text-xs font-semibold text-accent-ink transition-colors"
+              >
+                <Icon name="list" class="h-3.5 w-3.5" />
+                <span>List</span>
+              </button>
+              <button
+                id="movie-view-box"
+                type="button"
+                aria-pressed="false"
+                class="inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold text-ink-muted transition-colors hover:text-ink"
+              >
+                <Icon name="layoutGrid" class="h-3.5 w-3.5" />
+                <span>Box</span>
+              </button>
+              {mapTheatres.some((t) => t.lat != null && t.lng != null) && (
+                <button
+                  id="movie-view-map"
+                  type="button"
+                  aria-pressed="false"
+                  class="inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold text-ink-muted transition-colors hover:text-ink"
+                >
+                  <Icon name="map" class="h-3.5 w-3.5" />
+                  <span>Map</span>
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+
+        {grouped.length === 0 ? (
+          <EmptyState
+            title="No shows in this town today"
+            description={`${movie.title} doesn't have any scheduled screenings in ${cityName} today. Try switching cities.`}
+            actionHref="/city/kochi"
+            actionLabel="Try Kochi"
+          />
+        ) : (
+          <>
+            <div id="movie-theatres-container" class="space-y-4">
+            {grouped.map((group) => (
+              <article class="rounded-card border border-line bg-canvas-elevated p-5">
+                <div class="flex flex-col justify-between gap-2 border-b border-line pb-4 sm:flex-row sm:items-center">
+                  <div>
+                    <a
+                      data-ml-text={group.theatreNameMl ?? ''}
+                      href={`/theatres/${group.theatreSlug}`}
+                      class="font-display text-lg font-semibold text-ink hover:text-accent"
+                    >
+                      {group.theatreName}
+                    </a>
+                    <p data-ml-text={group.theatreAddressMl ?? ''} class="mt-0.5 text-xs text-ink-muted">{group.theatreAddress}</p>
+                  </div>
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${group.theatreName}, ${group.theatreAddress}`)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-control border border-line-strong bg-canvas px-4 text-sm font-medium text-ink transition hover:bg-canvas-muted"
+                  >
+                    <Icon name="mapPin" class="h-4 w-4 text-accent" />
+                    <span>Open map</span>
+                  </a>
+                </div>
+
+                <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {group.shows.map((show) => (
+                    <div class="flex flex-col justify-between gap-3 overflow-hidden rounded-control border border-line bg-canvas p-3.5">
+                      <div class="flex flex-wrap items-start justify-between gap-2">
+                        <div>
+                          <p class="font-display text-lg font-bold text-ink">
+                            {formatShowTimeIST(show.startsAt)}
+                          </p>
+                          <p class="text-[11px] text-ink-subtle">
+                            {formatShowDateIST(show.startsAt)} · {show.screenName}
+                          </p>
+                        </div>
+                        <ShowBadge startsAt={show.startsAt} />
+                      </div>
+
+                      <div class="text-xs text-ink-muted">
+                        {show.language} · {show.format}
+                      </div>
+
+                      {show.prices.length > 0 ? (
+                        <div class="flex flex-wrap gap-2 border-t border-line pt-2.5">
+                          {show.prices.map((p) => (
+                            <a
+                              href={p.bookingUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              class="inline-flex min-h-[44px] flex-1 items-center justify-between gap-2 rounded-control border border-accent/30 bg-accent-soft px-3 text-xs font-semibold text-accent transition hover:bg-accent hover:text-accent-ink sm:min-h-[38px]"
+                            >
+                              <span>{p.sourceName}</span>
+                              <span class="inline-flex items-center gap-1">
+                                {formatInr(p.priceInr)}
+                                <Icon name="arrowUpRight" class="h-3.5 w-3.5" />
+                              </span>
+                            </a>
+                          ))}
+                        </div>
+                      ) : (
+                        <p class="border-t border-line pt-2.5 text-xs text-ink-subtle">
+                          Booking link unavailable
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </article>
+            ))}
+            </div>
+
+            {mapTheatres.some((t) => t.lat != null && t.lng != null) && (
+              <div id="movie-theatres-map" class="hidden">
+                <TheatreMap
+                  theatres={mapTheatres}
+                  citySlug={citySlug}
+                  mapId="movie-osm-map"
+                  title={`Theatres playing ${movie.title} in ${cityName}`}
+                />
+              </div>
+            )}
+          </>
+        )}
+      </section>
+
+      <script is:inline>
+        (() => {
+          const listBtn = document.getElementById('movie-view-list');
+          const boxBtn = document.getElementById('movie-view-box');
+          const mapBtn = document.getElementById('movie-view-map');
+          const heroMapBtn = document.getElementById('toggle-movie-map-btn');
+          const container = document.getElementById('movie-theatres-container');
+          const mapPanel = document.getElementById('movie-theatres-map');
+          const showtimesSection = document.getElementById('showtimes-section');
+
+          if (!container) return;
+
+          const setMode = (mode) => {
+            const buttons = [
+              { el: listBtn, key: 'list' },
+              { el: boxBtn, key: 'box' },
+              { el: mapBtn, key: 'map' },
+            ];
+            for (const b of buttons) {
+              if (!b.el) continue;
+              const active = b.key === mode;
+              b.el.setAttribute('aria-pressed', active ? 'true' : 'false');
+              b.el.classList.toggle('bg-accent', active);
+              b.el.classList.toggle('text-accent-ink', active);
+              b.el.classList.toggle('text-ink-muted', !active);
+            }
+
+            if (mode === 'map') {
+              container.classList.add('hidden');
+              mapPanel?.classList.remove('hidden');
+            } else if (mode === 'box') {
+              mapPanel?.classList.add('hidden');
+              container.classList.remove('hidden', 'space-y-4');
+              container.classList.add('grid', 'grid-cols-1', 'gap-4', 'lg:grid-cols-2');
+            } else {
+              mapPanel?.classList.add('hidden');
+              container.classList.remove('hidden', 'grid', 'grid-cols-1', 'gap-4', 'lg:grid-cols-2');
+              container.classList.add('space-y-4');
+            }
+          };
+
+          listBtn?.addEventListener('click', () => setMode('list'));
+          boxBtn?.addEventListener('click', () => setMode('box'));
+          mapBtn?.addEventListener('click', () => setMode('map'));
+          heroMapBtn?.addEventListener('click', () => {
+            setMode('map');
+            showtimesSection?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        })();
+      </script>
+    </>
+  )}
+</BaseLayout>

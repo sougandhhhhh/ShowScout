@@ -1,0 +1,636 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShowScout — Your Cinema Scout for Kerala</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'coral': '#FF5A5F',
+        'teal': '#2EC4B6',
+        'district-violet': '#A78BFA',
+        'light-primary': '#BA1A23',
+        'light-on-primary': '#FFFFFF',
+        'light-secondary': '#0A6B62',
+        'light-on-secondary': '#FFFFFF',
+        'light-surface': '#F7F7FA',
+        'light-on-surface': '#111118',
+        'light-surface-container': '#FFFFFF',
+        'light-on-surface-container': '#111118',
+        'light-surface-elevated': '#EFEFF5',
+        'light-on-surface-muted': '#555568',
+        'light-outline': '#D8D8E4',
+        'dark-primary': '#FF5A5F',
+        'dark-on-primary': '#0B0B10',
+        'dark-secondary': '#2EC4B6',
+        'dark-on-secondary': '#0B0B10',
+        'dark-surface': '#0B0B10',
+        'dark-on-surface': '#F4F4F6',
+        'dark-surface-container': '#16161F',
+        'dark-on-surface-container': '#F4F4F6',
+        'dark-surface-elevated': '#20202C',
+        'dark-on-surface-muted': '#8B8B9A',
+        'dark-outline': '#2A2A38',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '56px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Manrope"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.9px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-lg': ['18px', { lineHeight: '22px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Manrope:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @keyframes projector-breathe {
+      0%, 100% { opacity: 0.85; transform: scale(1) translateY(0); }
+      50% { opacity: 1; transform: scale(1.04) translateY(-6px); }
+    }
+    .projector-beam {
+      background:
+        radial-gradient(ellipse 65% 55% at 50% -5%, rgba(255, 90, 95, 0.18), transparent 70%),
+        radial-gradient(ellipse 50% 45% at 62% 10%, rgba(46, 196, 182, 0.12), transparent 65%);
+      animation: projector-breathe 14s ease-in-out infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .projector-beam { animation: none; }
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-coral selection:text-dark-on-primary">
+  <div class="min-h-[1024px] flex flex-col relative overflow-x-hidden pb-16" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Floating Pill Navbar (>= 768px) -->
+    <header class="fixed top-4 inset-x-0 z-50 flex justify-center px-6 pointer-events-none">
+      <nav aria-label="Primary navigation" class="pointer-events-auto flex items-center gap-4 rounded-full bg-light-surface-elevated/85 dark:bg-dark-surface-elevated/85 backdrop-blur-xl border border-light-outline dark:border-dark-outline px-5 h-14 shadow-lg">
+        <!-- Logo -->
+        <a href="#" class="flex items-center gap-2.5 pr-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral rounded-full">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 5L19 12L4 19V5Z" fill="#FF5A5F" fill-opacity="0.22" stroke="#FF5A5F" stroke-width="1.75" stroke-linejoin="round"></path>
+            <circle cx="19" cy="12" r="2.25" fill="#2EC4B6"></circle>
+          </svg>
+          <span data-design-text-token="title-lg" class="font-headline text-title-lg tracking-tight text-light-on-surface dark:text-dark-on-surface">ShowScout</span>
+        </a>
+
+        <!-- Nav Links -->
+        <div class="flex items-center gap-1">
+          <a href="#" class="px-3.5 py-1.5 rounded-full font-label text-label-lg bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface transition-colors">
+            <span data-design-text-token="label-lg">Home</span>
+          </a>
+          <a href="#trending" class="px-3.5 py-1.5 rounded-full font-label text-label-lg text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors">
+            <span data-design-text-token="label-lg">Movies</span>
+          </a>
+          <a href="#theatres" class="px-3.5 py-1.5 rounded-full font-label text-label-lg text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors">
+            <span data-design-text-token="label-lg">Theatres</span>
+          </a>
+        </div>
+
+        <!-- Command Search Trigger -->
+        <button id="cmdk-trigger" type="button" class="inline-flex items-center gap-3 rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline px-4 h-9 text-light-on-surface-muted dark:text-dark-on-surface-muted hover:border-coral transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral">
+          <i data-lucide="search" class="w-3.5 h-3.5" aria-hidden="true"></i>
+          <span data-design-text-token="body-md" class="text-body-md">Search movies, theatres...</span>
+          <kbd data-design-text-token="mono-sm" class="font-mono text-mono-sm px-1.5 py-0.5 rounded bg-light-surface-elevated dark:bg-dark-surface-elevated text-light-on-surface dark:text-dark-on-surface">⌘K</kbd>
+        </button>
+
+        <!-- City Switcher -->
+        <button id="city-trigger" type="button" data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" class="inline-flex items-center gap-2 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline dark:border-dark-outline px-4 h-9 font-label text-label-md hover:border-coral transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral">
+          <i data-lucide="map-pin" class="w-3.5 h-3.5 text-light-primary dark:text-dark-primary" aria-hidden="true"></i>
+          <span id="active-city-nav" data-design-text-token="label-md">Kochi</span>
+          <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-light-on-surface-muted dark:text-dark-on-surface-muted" aria-hidden="true"></i>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button id="theme-toggle" type="button" aria-label="Toggle Auditorium and Matinee theme" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline dark:border-dark-outline hover:border-coral transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral">
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block" aria-hidden="true"></i>
+          <i data-lucide="moon" class="w-4 h-4 block dark:hidden" aria-hidden="true"></i>
+        </button>
+      </nav>
+    </header>
+
+    <main class="flex-1">
+      <!-- SECTION 1: Full-Viewport Projector Hero -->
+      <section class="relative min-h-[839px] flex flex-col items-center justify-center px-6 pt-28 pb-16 overflow-hidden" data-stitch-vh="min-h-[839px]===min-h-[82vh]">
+        <div class="projector-beam absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+
+        <div class="relative z-10 max-w-4xl mx-auto text-center flex flex-col items-center gap-6">
+          <!-- Eyebrow Pill -->
+          <div class="inline-flex items-center gap-2.5 rounded-full bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-outline dark:border-dark-outline px-4 py-1.5">
+            <span class="w-2 h-2 rounded-full bg-teal" aria-hidden="true"></span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums">328 theatres · 76 towns · 14 districts in Kerala</span>
+          </div>
+
+          <!-- H1 Headline -->
+          <h1 data-design-text-token="display-lg" class="font-headline text-display-lg text-light-on-surface dark:text-dark-on-surface text-balance max-w-3xl">
+            What&#39;s playing near you tonight?
+          </h1>
+
+          <!-- Subheadline -->
+          <p data-design-text-token="body-lg" class="text-body-lg text-light-on-surface-muted dark:text-dark-on-surface-muted text-pretty max-w-2xl">
+            Compare Kerala showtimes, ticket prices, formats, and booking apps across 76 towns.
+          </p>
+
+          <!-- Embedded Search Bar -->
+          <form role="search" class="w-full max-w-3xl mt-2 flex items-center gap-2 rounded-full bg-light-surface-container/90 dark:bg-dark-surface-container/90 backdrop-blur-xl border border-light-outline dark:border-dark-outline p-2 shadow-xl focus-within:border-coral">
+            <button id="hero-city-btn" type="button" class="inline-flex items-center gap-2 rounded-full bg-light-surface-elevated dark:bg-dark-surface-elevated px-4 py-2.5 min-h-[44px] font-label text-label-lg text-light-on-surface dark:text-dark-on-surface shrink-0 hover:border-coral border border-transparent transition-colors">
+              <i data-lucide="map-pin" class="w-4 h-4 text-light-primary dark:text-dark-primary" aria-hidden="true"></i>
+              <span id="active-city-hero" data-design-text-token="label-lg">Kochi</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-light-on-surface-muted dark:text-dark-on-surface-muted" aria-hidden="true"></i>
+            </button>
+
+            <div class="flex-1 flex items-center gap-2.5 px-3">
+              <i data-lucide="search" class="w-4 h-4 text-light-on-surface-muted dark:text-dark-on-surface-muted shrink-0" aria-hidden="true"></i>
+              <input id="hero-search-input" type="search" aria-label="Search a film, theatre, or format" placeholder="Search a movie, theatre, or format..." class="w-full bg-transparent border-none focus:ring-0 text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-muted dark:placeholder:text-dark-on-surface-muted">
+            </div>
+
+            <a href="#tonight" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-2 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary px-6 py-2.5 min-h-[44px] font-label text-label-lg shrink-0 hover:scale-[1.02] transition-transform">
+              <span data-design-text-token="label-lg">Find Shows</span>
+              <i data-lucide="arrow-right" class="w-4 h-4" aria-hidden="true"></i>
+            </a>
+          </form>
+
+          <!-- Quick-Filter Chips -->
+          <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+            <button type="button" aria-pressed="true" class="rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary px-4 py-1.5 font-label text-label-md">Starting Soon</button>
+            <button type="button" aria-pressed="false" class="rounded-full bg-light-surface-elevated dark:bg-dark-surface-elevated text-light-on-surface dark:text-dark-on-surface border border-light-outline dark:border-dark-outline px-4 py-1.5 font-label text-label-md hover:border-coral transition-colors">Under ₹150</button>
+            <button type="button" aria-pressed="false" class="rounded-full bg-light-surface-elevated dark:bg-dark-surface-elevated text-light-on-surface dark:text-dark-on-surface border border-light-outline dark:border-dark-outline px-4 py-1.5 font-label text-label-md hover:border-coral transition-colors">IMAX &amp; 4DX</button>
+            <button type="button" aria-pressed="false" class="rounded-full bg-light-surface-elevated dark:bg-dark-surface-elevated text-light-on-surface dark:text-dark-on-surface border border-light-outline dark:border-dark-outline px-4 py-1.5 font-label text-label-md hover:border-coral transition-colors">Dolby Atmos</button>
+            <button type="button" aria-pressed="false" class="rounded-full bg-light-surface-elevated dark:bg-dark-surface-elevated text-light-on-surface dark:text-dark-on-surface border border-light-outline dark:border-dark-outline px-4 py-1.5 font-label text-label-md hover:border-coral transition-colors">Malayalam</button>
+            <button type="button" aria-pressed="false" class="rounded-full bg-light-surface-elevated dark:bg-dark-surface-elevated text-light-on-surface dark:text-dark-on-surface border border-light-outline dark:border-dark-outline px-4 py-1.5 font-label text-label-md hover:border-coral transition-colors">Tamil</button>
+            <button type="button" aria-pressed="false" class="rounded-full bg-light-surface-elevated dark:bg-dark-surface-elevated text-light-on-surface dark:text-dark-on-surface border border-light-outline dark:border-dark-outline px-4 py-1.5 font-label text-label-md hover:border-coral transition-colors">English</button>
+            <button type="button" aria-pressed="false" class="rounded-full bg-light-surface-elevated dark:bg-dark-surface-elevated text-light-on-surface dark:text-dark-on-surface border border-light-outline dark:border-dark-outline px-4 py-1.5 font-label text-label-md hover:border-coral transition-colors">Hindi</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: Today's Shows in Kochi -->
+      <section id="tonight" class="max-w-7xl mx-auto px-6 py-12">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div class="flex items-center gap-3">
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">
+              Today&#39;s Shows in <span class="city-label">Kochi</span>
+            </h2>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-3 py-1 rounded-full bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-outline dark:border-dark-outline text-light-secondary dark:text-dark-secondary tabular-nums">
+              331 upcoming shows
+            </span>
+          </div>
+          <a href="../movies/MoviesDesktop.html" data-design-text-token="label-lg" class="inline-flex items-center gap-1.5 font-label text-label-lg text-light-primary dark:text-dark-primary hover:underline">
+            <span>All Movies</span>
+            <i data-lucide="arrow-right" class="w-4 h-4" aria-hidden="true"></i>
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Showtime Card 1 -->
+          <article class="rounded-lg bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline p-4 flex flex-col justify-between gap-4 hover:border-coral transition-colors">
+            <div class="flex items-start gap-3">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBnn1ews35Qx2BC2pBPU6xNvS-8Og0N1rRTsFq0wZhhJ13mbv9gUz3BQrGwADVoz3O96kEbIOjPrt3SmWOGs2JGSlg8x2iCgs3LX_MKcXbkEyHyL7NllxPVjfkcRDmUw1DC-NFp2qd2NLzGEMcGtuaV1nz5VCbmseL7PbkPfAE8-eBRpbv_1GMbAMpmlK32EQrr89cqi1MWfUoAcZ3i9CIZ2zKBJXnihWYBYYFvGJT_k5TDnT6iyfo86g" alt="Ramayana (Malayalam, Hindi, Tamil) theatrical poster" class="w-14 aspect-[2/3] rounded object-cover shrink-0">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <span data-design-text-token="mono-lg" class="font-mono text-mono-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">06:30 PM</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2 py-0.5 rounded bg-teal/15 text-light-secondary dark:text-dark-secondary tabular-nums">in 35m</span>
+                </div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">Ramayana</h3>
+                <p data-design-text-token="body-md" class="text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted truncate">Malayalam · IMAX 3D</p>
+              </div>
+            </div>
+            <div class="flex flex-col gap-2 pt-3 border-t border-light-outline dark:border-dark-outline">
+              <p data-design-text-token="label-md" class="text-label-md text-light-on-surface dark:text-dark-on-surface truncate">Cinepolis: Centre Square, Kochi</p>
+              <div class="flex items-center justify-between gap-2">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">₹420</span>
+                <span data-design-text-token="label-md" class="px-2 py-0.5 rounded bg-coral/15 text-light-primary dark:text-dark-primary text-label-md">BMS · District</span>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">seats.movie · 1h ago</span>
+            </div>
+          </article>
+
+          <!-- Showtime Card 2 -->
+          <article class="rounded-lg bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline p-4 flex flex-col justify-between gap-4 hover:border-coral transition-colors">
+            <div class="flex items-start gap-3">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDYjAD-gA_PSpBTvIdr29pQt6dSb6_gCM20YOyytRSSsFKTopErHkrPdlWpsFX8PB1QUcxYhMmJ-Eltvj1GaG4OId5tX99VW03XX2MtXrWyInUdDSiN_8POZ8bkCE33IDyzGqNuk8NYVUPqY2bbUWguxixRUz3wTlmDfQHmqdjYk1_FvwUhPTkMlpr8F0nBcwrB5gbanWclY9Km4BSkq9CRgrXeqGPjACeatR1Nz3xxkc2D8zad" alt="Mayan - Beyond The Shadows (Malayalam) theatrical poster" class="w-14 aspect-[2/3] rounded object-cover shrink-0">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <span data-design-text-token="mono-lg" class="font-mono text-mono-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">07:15 PM</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2 py-0.5 rounded bg-teal/15 text-light-secondary dark:text-dark-secondary tabular-nums">in 1h 20m</span>
+                </div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">Mayan - Beyond The Shadows</h3>
+                <p data-design-text-token="body-md" class="text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted truncate">Malayalam · 2D · 4K Atmos</p>
+              </div>
+            </div>
+            <div class="flex flex-col gap-2 pt-3 border-t border-light-outline dark:border-dark-outline">
+              <p data-design-text-token="label-md" class="text-label-md text-light-on-surface dark:text-dark-on-surface truncate">Vanitha Cineplex RGB Laser: Edappally</p>
+              <div class="flex items-center justify-between gap-2">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">₹200</span>
+                <span data-design-text-token="label-md" class="px-2 py-0.5 rounded bg-coral/15 text-light-primary dark:text-dark-primary text-label-md">BookMyShow</span>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">seats.movie · 1h ago</span>
+            </div>
+          </article>
+
+          <!-- Showtime Card 3 -->
+          <article class="rounded-lg bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline p-4 flex flex-col justify-between gap-4 hover:border-coral transition-colors">
+            <div class="flex items-start gap-3">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCbBDnSofYSbY1dn8vEIVj8s66od-B5i5nt0JmupVd1rtkrXFJQpINi5NS7IeQcZZ8FSXO-8829LgfWpgg483TQYmVAtwIkWuEs-GoDD_mN9_sCSCedAdrSE4kFb-wEg2thDhWd1eG6d8NGN8Gq9aGPpW8XZmErbzt4A20Amf6mL02YLcHNKJh-1VFL2jNHGA4ztxFGHK6_uL_-MIfW_G3oEDW5Jpje5NI1d3xzwGYb1dzX5RAtxcjN6Uo" alt="Hail Mary (Malayalam) theatrical poster" class="w-14 aspect-[2/3] rounded object-cover shrink-0">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <span data-design-text-token="mono-lg" class="font-mono text-mono-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">07:45 PM</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2 py-0.5 rounded bg-teal/15 text-light-secondary dark:text-dark-secondary tabular-nums">in 1h 50m</span>
+                </div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">Hail Mary</h3>
+                <p data-design-text-token="body-md" class="text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted truncate">Malayalam · 2D</p>
+              </div>
+            </div>
+            <div class="flex flex-col gap-2 pt-3 border-t border-light-outline dark:border-dark-outline">
+              <p data-design-text-token="label-md" class="text-label-md text-light-on-surface dark:text-dark-on-surface truncate">PVR: Oberon Kochi</p>
+              <div class="flex items-center justify-between gap-2">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">₹140</span>
+                <span data-design-text-token="label-md" class="px-2 py-0.5 rounded bg-district-violet/15 text-light-on-surface dark:text-district-violet text-label-md">District · BMS</span>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">seats.movie · 2h ago</span>
+            </div>
+          </article>
+
+          <!-- Showtime Card 4 -->
+          <article class="rounded-lg bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline p-4 flex flex-col justify-between gap-4 hover:border-coral transition-colors">
+            <div class="flex items-start gap-3">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBMHd474xGchD-T6okDSiq22c9vNKVZegWjVUmuwc7xLDC2l71SuB7eIuwaTFYMlxHNpb9HgqO9yGWjyZzd9Ay3Yao30QnX1kt9McdVsfbhZbCWMNuIIS0TVYTS2OKJq-81qLlIG8R3AwIxFsvizHGhp2G09Ag8SykfAZPaSbDdV9LKg8PCEGx2uILYJ9Qf_2HpWuHRHlMZ9Ga85KLzIH2XohjlSAJ-JXcfdWbYU0N2hcjSlQ" alt="AOT - Aakasamlo Oka Tara (Malayalam, Telugu) theatrical poster" class="w-14 aspect-[2/3] rounded object-cover shrink-0">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <span data-design-text-token="mono-lg" class="font-mono text-mono-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">08:30 PM</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2 py-0.5 rounded bg-light-surface-elevated dark:bg-dark-surface-elevated text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums">in 2h 35m</span>
+                </div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">AOT - Aakasamlo Oka Tara</h3>
+                <p data-design-text-token="body-md" class="text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted truncate">Malayalam · 2D · 4K HDR</p>
+              </div>
+            </div>
+            <div class="flex flex-col gap-2 pt-3 border-t border-light-outline dark:border-dark-outline">
+              <p data-design-text-token="label-md" class="text-label-md text-light-on-surface dark:text-dark-on-surface truncate">Magic Frames Cinemas, Kakkanad</p>
+              <div class="flex items-center justify-between gap-2">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">₹150</span>
+                <span data-design-text-token="label-md" class="px-2 py-0.5 rounded bg-district-violet/15 text-light-on-surface dark:text-district-violet text-label-md">District Only</span>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">seats.movie · 1h ago</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- SECTION 3: Trending in Kochi Poster Rail -->
+      <section id="trending" class="max-w-7xl mx-auto px-6 py-12">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">
+            Trending in <span class="city-label">Kochi</span>
+          </h2>
+          <div role="tablist" aria-label="Movie release status" class="inline-flex items-center gap-1 rounded-full bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-outline dark:border-dark-outline p-1">
+            <button role="tab" aria-selected="true" data-tab="now" class="trend-tab rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary px-4 py-1.5 font-label text-label-md transition-colors">Now Showing</button>
+            <button role="tab" aria-selected="false" data-tab="soon" class="trend-tab rounded-full text-light-on-surface-muted dark:text-dark-on-surface-muted px-4 py-1.5 font-label text-label-md hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors">Coming Soon</button>
+            <button role="tab" aria-selected="false" data-tab="rerelease" class="trend-tab rounded-full text-light-on-surface-muted dark:text-dark-on-surface-muted px-4 py-1.5 font-label text-label-md hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors">Re-Releases</button>
+          </div>
+        </div>
+
+        <!-- Now Showing Panel -->
+        <div id="panel-now" class="trend-panel grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-5">
+          <a href="#" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group rounded-lg bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline overflow-hidden flex flex-col hover:border-coral transition-all">
+            <div class="relative aspect-[2/3] w-full overflow-hidden bg-light-surface-elevated dark:bg-dark-surface-elevated">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBnn1ews35Qx2BC2pBPU6xNvS-8Og0N1rRTsFq0wZhhJ13mbv9gUz3BQrGwADVoz3O96kEbIOjPrt3SmWOGs2JGSlg8x2iCgs3LX_MKcXbkEyHyL7NllxPVjfkcRDmUw1DC-NFp2qd2NLzGEMcGtuaV1nz5VCbmseL7PbkPfAE8-eBRpbv_1GMbAMpmlK32EQrr89cqi1MWfUoAcZ3i9CIZ2zKBJXnihWYBYYFvGJT_k5TDnT6iyfo86g" alt="Ramayana (Hindi, Malayalam, Tamil) theatrical poster" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-240">
+              <span data-design-text-token="mono-sm" class="absolute top-3 left-3 px-2 py-0.5 rounded bg-dark-surface/85 text-dark-on-surface font-mono text-mono-sm">U</span>
+              <span data-design-text-token="mono-sm" class="absolute top-3 right-3 px-2 py-0.5 rounded bg-dark-surface/85 text-coral font-mono text-mono-sm">♥ 605K+</span>
+            </div>
+            <div class="p-4 flex flex-col gap-1.5">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">Ramayana</h3>
+              <p data-design-text-token="body-md" class="text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted truncate">Malayalam · Hindi · 3h 15m</p>
+              <div class="flex items-center justify-between pt-1">
+                <span data-design-text-token="label-md" class="text-label-md text-light-secondary dark:text-dark-secondary">IMAX · 4DX · EPIQ</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">from ₹180</span>
+              </div>
+            </div>
+          </a>
+
+          <a href="#" class="group rounded-lg bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline overflow-hidden flex flex-col hover:border-coral transition-all">
+            <div class="relative aspect-[2/3] w-full overflow-hidden bg-light-surface-elevated dark:bg-dark-surface-elevated">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDYjAD-gA_PSpBTvIdr29pQt6dSb6_gCM20YOyytRSSsFKTopErHkrPdlWpsFX8PB1QUcxYhMmJ-Eltvj1GaG4OId5tX99VW03XX2MtXrWyInUdDSiN_8POZ8bkCE33IDyzGqNuk8NYVUPqY2bbUWguxixRUz3wTlmDfQHmqdjYk1_FvwUhPTkMlpr8F0nBcwrB5gbanWclY9Km4BSkq9CRgrXeqGPjACeatR1Nz3xxkc2D8zad" alt="Mayan - Beyond The Shadows (Malayalam) theatrical poster" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-240">
+              <span data-design-text-token="mono-sm" class="absolute top-3 left-3 px-2 py-0.5 rounded bg-dark-surface/85 text-dark-on-surface font-mono text-mono-sm">UA16+</span>
+              <span data-design-text-token="mono-sm" class="absolute top-3 right-3 px-2 py-0.5 rounded bg-dark-surface/85 text-coral font-mono text-mono-sm">♥ 14K+</span>
+            </div>
+            <div class="p-4 flex flex-col gap-1.5">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">Mayan - Beyond The Shadows</h3>
+              <p data-design-text-token="body-md" class="text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted truncate">Malayalam · 2h 18m</p>
+              <div class="flex items-center justify-between pt-1">
+                <span data-design-text-token="label-md" class="text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted">28 halls</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">from ₹130</span>
+              </div>
+            </div>
+          </a>
+
+          <a href="#" class="group rounded-lg bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline overflow-hidden flex flex-col hover:border-coral transition-all">
+            <div class="relative aspect-[2/3] w-full overflow-hidden bg-light-surface-elevated dark:bg-dark-surface-elevated">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCbBDnSofYSbY1dn8vEIVj8s66od-B5i5nt0JmupVd1rtkrXFJQpINi5NS7IeQcZZ8FSXO-8829LgfWpgg483TQYmVAtwIkWuEs-GoDD_mN9_sCSCedAdrSE4kFb-wEg2thDhWd1eG6d8NGN8Gq9aGPpW8XZmErbzt4A20Amf6mL02YLcHNKJh-1VFL2jNHGA4ztxFGHK6_uL_-MIfW_G3oEDW5Jpje5NI1d3xzwGYb1dzX5RAtxcjN6Uo" alt="Hail Mary (Malayalam) theatrical poster" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-240">
+              <span data-design-text-token="mono-sm" class="absolute top-3 left-3 px-2 py-0.5 rounded bg-dark-surface/85 text-dark-on-surface font-mono text-mono-sm">UA16+</span>
+              <span data-design-text-token="mono-sm" class="absolute top-3 right-3 px-2 py-0.5 rounded bg-dark-surface/85 text-coral font-mono text-mono-sm">♥ 11.2K+</span>
+            </div>
+            <div class="p-4 flex flex-col gap-1.5">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">Hail Mary</h3>
+              <p data-design-text-token="body-md" class="text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted truncate">Malayalam · 2h 32m</p>
+              <div class="flex items-center justify-between pt-1">
+                <span data-design-text-token="label-md" class="text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted">22 halls</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">from ₹99</span>
+              </div>
+            </div>
+          </a>
+
+          <a href="#" class="group rounded-lg bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline overflow-hidden flex flex-col hover:border-coral transition-all">
+            <div class="relative aspect-[2/3] w-full overflow-hidden bg-light-surface-elevated dark:bg-dark-surface-elevated">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCmp7gg-A3Lj8uCwcB06kl020J44rnpRhxUi3uIuLaxWSeDdAF7FlrXR-j3xaCSt048BflcJwWWVNgNkCx1cisCfGCGrFt8LvFACMFQL9jpVhz8PsqP6r6YI63L0PuhIgjaVN-Y8t9__NuAif3m23EId3cs_-jAEL3flGxRpvRSPGU_sYTec4RXYmsKi_7oV11mb7Fl29HckGin2pDLRrDye-Uzf72UBtQ59ECUOLHb8qqkEHT79Q" alt="Thevar (Malayalam) theatrical poster" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-240">
+              <span data-design-text-token="mono-sm" class="absolute top-3 left-3 px-2 py-0.5 rounded bg-dark-surface/85 text-dark-on-surface font-mono text-mono-sm">UA13+</span>
+              <span data-design-text-token="mono-sm" class="absolute top-3 right-3 px-2 py-0.5 rounded bg-dark-surface/85 text-coral font-mono text-mono-sm">♥ 8.2K+</span>
+            </div>
+            <div class="p-4 flex flex-col gap-1.5">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">Thevar</h3>
+              <p data-design-text-token="body-md" class="text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted truncate">Malayalam · 2h 25m</p>
+              <div class="flex items-center justify-between pt-1">
+                <span data-design-text-token="label-md" class="text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted">19 halls</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">from ₹150</span>
+              </div>
+            </div>
+          </a>
+
+          <a href="#" class="group rounded-lg bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline overflow-hidden flex flex-col hover:border-coral transition-all">
+            <div class="relative aspect-[2/3] w-full overflow-hidden bg-light-surface-elevated dark:bg-dark-surface-elevated">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBMHd474xGchD-T6okDSiq22c9vNKVZegWjVUmuwc7xLDC2l71SuB7eIuwaTFYMlxHNpb9HgqO9yGWjyZzd9Ay3Yao30QnX1kt9McdVsfbhZbCWMNuIIS0TVYTS2OKJq-81qLlIG8R3AwIxFsvizHGhp2G09Ag8SykfAZPaSbDdV9LKg8PCEGx2uILYJ9Qf_2HpWuHRHlMZ9Ga85KLzIH2XohjlSAJ-JXcfdWbYU0N2hcjSlQ" alt="AOT - Aakasamlo Oka Tara (Malayalam, Telugu) theatrical poster" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-240">
+              <span data-design-text-token="mono-sm" class="absolute top-3 left-3 px-2 py-0.5 rounded bg-dark-surface/85 text-dark-on-surface font-mono text-mono-sm">UA13+</span>
+              <span data-design-text-token="mono-sm" class="absolute top-3 right-3 px-2 py-0.5 rounded bg-dark-surface/85 text-coral font-mono text-mono-sm">♥ 45.2K+</span>
+            </div>
+            <div class="p-4 flex flex-col gap-1.5">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">AOT - Aakasamlo Oka Tara</h3>
+              <p data-design-text-token="body-md" class="text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted truncate">Malayalam · Telugu · 2h 39m</p>
+              <div class="flex items-center justify-between pt-1">
+                <span data-design-text-token="label-md" class="text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted">14 halls</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">from ₹150</span>
+              </div>
+            </div>
+          </a>
+        </div>
+
+        <!-- Coming Soon Panel -->
+        <div id="panel-soon" class="trend-panel hidden grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-5">
+          <a href="#" class="group rounded-lg bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline overflow-hidden flex flex-col hover:border-coral transition-all">
+            <div class="relative aspect-[2/3] w-full overflow-hidden bg-light-surface-elevated dark:bg-dark-surface-elevated">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAB3Y21oX0XLQwU-JO4wRl0ndRV3nI9Zs9-BRNW3sslOzzRsT2vYFGPmgnfVdxFVpUhPGef0o5IofnJkzCrjWxbCB8g7iTOU3tDPJE36TbVT4uHspJXUS-yelbQl9BYHWfdI3L_dF_7eouzi9U3SteOCEy2-zyKuqTS2KPpaxxFoYWJiAnBnExCOy_Ud_w17_UfmP7kIe6GsZadhiVqAptG3Kzu2J5ie1ZwzTv5wJLF8rsfGGH-Q2i8" alt="Avengers: Doomsday (English) theatrical poster" class="w-full h-full object-cover">
+              <span data-design-text-token="mono-sm" class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-teal text-dark-on-secondary font-mono text-mono-sm">Coming Dec 17</span>
+            </div>
+            <div class="p-4 flex flex-col gap-1">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">Avengers: Doomsday</h3>
+              <p data-design-text-token="body-md" class="text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">English · IMAX · 4DX</p>
+            </div>
+          </a>
+          <a href="#" class="group rounded-lg bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline overflow-hidden flex flex-col hover:border-coral transition-all">
+            <div class="relative aspect-[2/3] w-full overflow-hidden bg-dark-surface-elevated flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-coral/20 via-dark-surface-container to-teal/20">
+              <span data-design-text-token="mono-sm" class="px-2.5 py-0.5 rounded-full bg-teal text-dark-on-secondary font-mono text-mono-sm mb-3">Coming Dec 18</span>
+              <span data-design-text-token="title-lg" class="font-headline text-title-lg text-dark-on-surface">Dune: Part Three</span>
+            </div>
+            <div class="p-4 flex flex-col gap-1">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">Dune: Part Three</h3>
+              <p data-design-text-token="body-md" class="text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">English · IMAX · Dolby</p>
+            </div>
+          </a>
+        </div>
+
+        <!-- Re-Releases Panel -->
+        <div id="panel-rerelease" class="trend-panel hidden grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-5">
+          <a href="#" class="group rounded-lg bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline overflow-hidden flex flex-col hover:border-coral transition-all">
+            <div class="relative aspect-[2/3] w-full overflow-hidden bg-dark-surface-elevated flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-teal/20 via-dark-surface-container to-coral/20">
+              <span data-design-text-token="mono-sm" class="px-2.5 py-0.5 rounded-full bg-teal/20 text-light-secondary dark:text-dark-secondary font-mono text-mono-sm mb-3">Re-Release · 1992</span>
+              <span data-design-text-token="title-lg" class="font-headline text-title-lg text-dark-on-surface">Annamalai</span>
+            </div>
+            <div class="p-4 flex flex-col gap-1">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">Annamalai (1992)</h3>
+              <p data-design-text-token="body-md" class="text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">Tamil · 4K Remaster</p>
+            </div>
+          </a>
+          <a href="#" class="group rounded-lg bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline overflow-hidden flex flex-col hover:border-coral transition-all">
+            <div class="relative aspect-[2/3] w-full overflow-hidden bg-dark-surface-elevated flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-coral/20 via-dark-surface-container to-teal/20">
+              <span data-design-text-token="mono-sm" class="px-2.5 py-0.5 rounded-full bg-teal/20 text-light-secondary dark:text-dark-secondary font-mono text-mono-sm mb-3">Re-Release · 2021</span>
+              <span data-design-text-token="title-lg" class="font-headline text-title-lg text-dark-on-surface">Dune: Part One</span>
+            </div>
+            <div class="p-4 flex flex-col gap-1">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">Dune: Part One (2021)</h3>
+              <p data-design-text-token="body-md" class="text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">English · IMAX</p>
+            </div>
+          </a>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Minimal Fixed Bottom Footer -->
+    <footer class="fixed bottom-0 inset-x-0 z-40 border-t border-light-outline dark:border-dark-outline bg-light-surface/90 dark:bg-dark-surface/90 backdrop-blur-xl">
+      <div class="max-w-7xl mx-auto px-6 h-14 flex items-center justify-between gap-6">
+        <div class="flex items-center gap-3">
+          <a href="../home/HomeDesktop.html" class="flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral rounded-full">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 5L19 12L4 19V5Z" fill="#FF5A5F" fill-opacity="0.22" stroke="#FF5A5F" stroke-width="1.75" stroke-linejoin="round"></path>
+              <circle cx="19" cy="12" r="2.25" fill="#2EC4B6"></circle>
+            </svg>
+            <span data-design-text-token="label-lg" class="font-headline text-label-lg text-light-on-surface dark:text-dark-on-surface">ShowScout</span>
+          </a>
+          <span class="text-light-outline dark:text-dark-outline" aria-hidden="true">·</span>
+          <span data-design-text-token="body-md" class="text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">© ShowScout</span>
+        </div>
+
+        <nav aria-label="Footer navigation" class="flex items-center gap-6">
+          <a href="../movies/MoviesDesktop.html" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors">Explore</a>
+          <a href="../theatres/TheatresDesktop.html" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors">Cities</a>
+          <a href="#" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors">About</a>
+          <a href="#" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors">Privacy</a>
+          <a href="#" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors">Terms</a>
+        </nav>
+      </div>
+    </footer>
+
+    <!-- City Switcher Modal -->
+    <div id="city-modal" class="hidden fixed inset-0 z-50 bg-dark-surface/70 backdrop-blur-sm flex items-start justify-center pt-24 px-4" role="dialog" aria-modal="true" aria-label="Select Kerala city">
+      <div class="w-full max-w-lg rounded-lg bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline p-6 shadow-2xl flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <h3 data-design-text-token="title-lg" class="font-headline text-title-lg">Choose your Kerala city</h3>
+          <button id="close-city-modal" type="button" aria-label="Close city picker" class="p-1.5 rounded-full hover:bg-light-surface-elevated dark:hover:bg-dark-surface-elevated">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class="city-pick rounded-full bg-light-surface-elevated dark:bg-dark-surface-elevated px-3.5 py-1.5 text-label-md hover:border-coral border border-light-outline dark:border-dark-outline">Kochi</button>
+          <button type="button" class="city-pick rounded-full bg-light-surface-elevated dark:bg-dark-surface-elevated px-3.5 py-1.5 text-label-md hover:border-coral border border-light-outline dark:border-dark-outline">Thiruvananthapuram</button>
+          <button type="button" class="city-pick rounded-full bg-light-surface-elevated dark:bg-dark-surface-elevated px-3.5 py-1.5 text-label-md hover:border-coral border border-light-outline dark:border-dark-outline">Kozhikode</button>
+          <button type="button" class="city-pick rounded-full bg-light-surface-elevated dark:bg-dark-surface-elevated px-3.5 py-1.5 text-label-md hover:border-coral border border-light-outline dark:border-dark-outline">Thrissur</button>
+          <button type="button" class="city-pick rounded-full bg-light-surface-elevated dark:bg-dark-surface-elevated px-3.5 py-1.5 text-label-md hover:border-coral border border-light-outline dark:border-dark-outline">Kannur</button>
+          <button type="button" class="city-pick rounded-full bg-light-surface-elevated dark:bg-dark-surface-elevated px-3.5 py-1.5 text-label-md hover:border-coral border border-light-outline dark:border-dark-outline">Kottayam</button>
+          <button type="button" class="city-pick rounded-full bg-light-surface-elevated dark:bg-dark-surface-elevated px-3.5 py-1.5 text-label-md hover:border-coral border border-light-outline dark:border-dark-outline">Alappuzha</button>
+          <button type="button" class="city-pick rounded-full bg-light-surface-elevated dark:bg-dark-surface-elevated px-3.5 py-1.5 text-label-md hover:border-coral border border-light-outline dark:border-dark-outline">Palakkad</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Command Search (Cmd+K) Modal -->
+    <div id="cmdk-modal" class="hidden fixed inset-0 z-50 bg-dark-surface/70 backdrop-blur-sm flex items-start justify-center pt-24 px-4" role="dialog" aria-modal="true" aria-label="Universal Scout Search">
+      <div class="w-full max-w-xl rounded-lg bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline overflow-hidden shadow-2xl">
+        <div class="flex items-center gap-3 px-4 py-3 border-b border-light-outline dark:border-dark-outline">
+          <i data-lucide="search" class="w-4 h-4 text-light-primary dark:text-dark-primary"></i>
+          <input id="cmdk-input" type="search" placeholder="Type a movie, theatre, town, or format (IMAX, Dolby)..." class="w-full bg-transparent border-none focus:ring-0 text-body-md text-light-on-surface dark:text-dark-on-surface">
+          <button id="close-cmdk" type="button" class="font-mono text-mono-sm px-2 py-0.5 rounded bg-light-surface-elevated dark:bg-dark-surface-elevated">Esc</button>
+        </div>
+        <div class="p-4 flex flex-col gap-2 text-body-md">
+          <span class="text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted px-2">Quick Results</span>
+          <a href="#tonight" class="flex items-center justify-between px-3 py-2 rounded hover:bg-light-surface-elevated dark:hover:bg-dark-surface-elevated">
+            <span>Ramayana · IMAX 3D</span>
+            <span class="font-mono text-mono-sm text-light-secondary dark:text-dark-secondary">281 shows</span>
+          </a>
+          <a href="#theatres" class="flex items-center justify-between px-3 py-2 rounded hover:bg-light-surface-elevated dark:hover:bg-dark-surface-elevated">
+            <span>Cinepolis: Centre Square, Kochi</span>
+            <span class="font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">8 Screens</span>
+          </a>
+          <a href="#tonight" class="flex items-center justify-between px-3 py-2 rounded hover:bg-light-surface-elevated dark:hover:bg-dark-surface-elevated">
+            <span>Mayan - Beyond The Shadows</span>
+            <span class="font-mono text-mono-sm text-light-primary dark:text-dark-primary">1,058 shows</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+
+      // Theme toggle (Auditorium Dark / Matinee Light)
+      const html = document.documentElement;
+      const themeBtn = document.getElementById('theme-toggle');
+      try {
+        const saved = localStorage.getItem('showscout-theme');
+        if (saved === 'light') html.classList.remove('dark');
+      } catch (e) {}
+      themeBtn?.addEventListener('click', () => {
+        html.classList.toggle('dark');
+        try {
+          localStorage.setItem('showscout-theme', html.classList.contains('dark') ? 'dark' : 'light');
+        } catch (e) {}
+      });
+
+      // Trending Tabs
+      const tabs = document.querySelectorAll('.trend-tab');
+      const panels = document.querySelectorAll('.trend-panel');
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          const target = tab.getAttribute('data-tab');
+          tabs.forEach(t => {
+            t.setAttribute('aria-selected', 'false');
+            t.classList.remove('bg-light-primary', 'dark:bg-dark-primary', 'text-light-on-primary', 'dark:text-dark-on-primary');
+            t.classList.add('text-light-on-surface-muted', 'dark:text-dark-on-surface-muted');
+          });
+          tab.setAttribute('aria-selected', 'true');
+          tab.classList.add('bg-light-primary', 'dark:bg-dark-primary', 'text-light-on-primary', 'dark:text-dark-on-primary');
+          tab.classList.remove('text-light-on-surface-muted', 'dark:text-dark-on-surface-muted');
+          panels.forEach(p => p.classList.add('hidden'));
+          document.getElementById('panel-' + target)?.classList.remove('hidden');
+        });
+      });
+
+      // City Modal
+      const cityModal = document.getElementById('city-modal');
+      const openCity = () => cityModal?.classList.remove('hidden');
+      const closeCity = () => cityModal?.classList.add('hidden');
+      document.getElementById('city-trigger')?.addEventListener('click', openCity);
+      document.getElementById('hero-city-btn')?.addEventListener('click', openCity);
+      document.getElementById('close-city-modal')?.addEventListener('click', closeCity);
+      document.querySelectorAll('.city-pick').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const name = btn.textContent.trim();
+          document.getElementById('active-city-nav').textContent = name;
+          document.getElementById('active-city-hero').textContent = name;
+          document.querySelectorAll('.city-label').forEach(el => el.textContent = name);
+          try { localStorage.setItem('showscout-city', name); } catch (e) {}
+          closeCity();
+        });
+      });
+
+      // Cmd+K Modal
+      const cmdkModal = document.getElementById('cmdk-modal');
+      const openCmdk = () => {
+        cmdkModal?.classList.remove('hidden');
+        document.getElementById('cmdk-input')?.focus();
+      };
+      const closeCmdk = () => cmdkModal?.classList.add('hidden');
+      document.getElementById('cmdk-trigger')?.addEventListener('click', openCmdk);
+      document.getElementById('close-cmdk')?.addEventListener('click', closeCmdk);
+      document.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          openCmdk();
+        }
+        if (e.key === 'Escape') {
+          closeCmdk();
+          closeCity();
+        }
+      });
+    });
+  </script>
+
+
+</body></html>

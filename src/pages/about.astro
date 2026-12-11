@@ -1,0 +1,51 @@
+---
+import { getDb } from '@db/index';
+import { getAllCities, getCityBySlug } from '@db/queries';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { resolveCitySlug } from '@lib/city';
+
+const citySlug = resolveCitySlug(Astro.url, Astro.cookies);
+const db = getDb();
+const [allCities, activeCity] = await Promise.all([
+  getAllCities(db),
+  getCityBySlug(db, citySlug),
+]);
+const cityName = activeCity?.name ?? 'Kochi';
+---
+
+<BaseLayout
+  title="About — ShowScout"
+  description="About ShowScout, a fast cinema showtimes guide for Kerala."
+  citySlug={citySlug}
+  cityName={cityName}
+  cities={allCities}
+>
+  <article class="mx-auto max-w-3xl space-y-6 rounded-card border border-line bg-canvas-elevated p-6 sm:p-10">
+    <h1 data-i18n="about.title" class="font-display text-3xl font-bold text-ink sm:text-4xl">About ShowScout</h1>
+    <p data-i18n="about.p1" class="text-sm leading-relaxed text-ink-muted sm:text-base">
+      ShowScout is your naadan guide to what&apos;s playing around Kerala. Compare showtimes, screen formats, and ticket prices across theatres in every district without the clutter.
+    </p>
+    <section class="space-y-2 border-t border-line pt-5">
+      <h2 data-i18n="about.h2" class="font-display text-xl font-semibold text-ink">What you can do here</h2>
+      <ul class="list-disc space-y-1.5 pl-5 text-sm text-ink-muted">
+        <li data-i18n="about.li1">Browse today&apos;s movies and showtimes across all 14 Kerala districts.</li>
+        <li data-i18n="about.li2">Compare ticket prices and formats side by side across booking apps.</li>
+        <li data-i18n="about.li3">Hit ⌘K (or Ctrl+K) anytime to jump straight to a film, theatre, or town.</li>
+      </ul>
+    </section>
+    <div class="flex flex-wrap gap-3 pt-2">
+      <a
+        href="/"
+        class="inline-flex min-h-[44px] items-center rounded-control bg-accent px-5 text-sm font-semibold text-accent-ink transition hover:bg-accent-hover"
+      >
+        Browse showtimes
+      </a>
+      <a
+        href="/theatres"
+        class="inline-flex min-h-[44px] items-center rounded-control border border-line-strong bg-canvas px-5 text-sm font-medium text-ink transition hover:bg-canvas-muted"
+      >
+        View theatres
+      </a>
+    </div>
+  </article>
+</BaseLayout>

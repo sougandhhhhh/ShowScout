@@ -1,0 +1,739 @@
+@import "@fontsource/space-grotesk/500.css";
+@import "@fontsource/space-grotesk/600.css";
+@import "@fontsource/space-grotesk/700.css";
+@import "@fontsource/manrope/400.css";
+@import "@fontsource/manrope/500.css";
+@import "@fontsource/manrope/600.css";
+@import "@fontsource/manrope/700.css";
+@import "@fontsource/noto-sans-malayalam/400.css";
+@import "@fontsource/noto-sans-malayalam/600.css";
+@import "tailwindcss";
+@config "../../tailwind.config.mjs";
+
+:root {
+  color-scheme: light;
+  --color-canvas: #f7f7fa;
+  --color-canvas-elevated: #ffffff;
+  --color-canvas-muted: #efeff5;
+  --color-ink: #111118;
+  --color-ink-muted: #555568;
+  --color-ink-subtle: #68687d;
+  --color-line: #d8d8e4;
+  --color-line-strong: #c2c2d4;
+  --color-accent: #087e8b;
+  --color-accent-hover: #066a75;
+  --color-accent-soft: rgba(8, 126, 139, 0.1);
+  --color-accent-ink: #ffffff;
+  --color-secondary: #ba1a23;
+  --color-secondary-soft: rgba(186, 26, 35, 0.12);
+  --color-status-available: #ba1a23;
+  --color-status-filling: #087e8b;
+  --color-status-soldout: #087e8b;
+}
+
+:root.dark {
+  color-scheme: dark;
+  --color-canvas: #0b0b10;
+  --color-canvas-elevated: #16161f;
+  --color-canvas-muted: #20202c;
+  --color-ink: #f4f4f6;
+  --color-ink-muted: #8b8b9a;
+  --color-ink-subtle: #78788a;
+  --color-line: #2a2a38;
+  --color-line-strong: #3b3b4f;
+  --color-accent: #68d3df;
+  --color-accent-hover: #86e0e8;
+  --color-accent-soft: rgba(104, 211, 223, 0.15);
+  --color-accent-ink: #0b0b10;
+  --color-secondary: #ff5a5f;
+  --color-secondary-soft: rgba(255, 90, 95, 0.15);
+  --color-status-available: #ff5a5f;
+  --color-status-filling: #68d3df;
+  --color-status-soldout: #68d3df;
+}
+
+@layer base {
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  html {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: Manrope, "Noto Sans Malayalam", system-ui, sans-serif;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-feature-settings: "zero" 0;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings:
+      "tnum" 1,
+      "zero" 0;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: "Space Grotesk", "Noto Sans Malayalam", system-ui, sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+/* Diagonal View Transition theme wipe */
+@property --theme-wipe {
+  syntax: "<percentage>";
+  initial-value: 0%;
+  inherits: false;
+}
+
+html.theme-wipe,
+html.theme-wipe *,
+html.theme-wipe *::before,
+html.theme-wipe *::after {
+  transition: none !important;
+}
+
+html.theme-wipe::view-transition-group(root) {
+  animation: none;
+}
+
+html.theme-wipe::view-transition-old(root),
+html.theme-wipe::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html.theme-wipe::view-transition-old(root) {
+  z-index: 1;
+}
+
+html.theme-wipe::view-transition-new(root) {
+  z-index: 2;
+  mask-image: linear-gradient(
+    to bottom left,
+    #000 var(--theme-wipe),
+    transparent var(--theme-wipe)
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom left,
+    #000 var(--theme-wipe),
+    transparent var(--theme-wipe)
+  );
+  mask-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
+  mask-size: 100% 100%;
+  -webkit-mask-size: 100% 100%;
+}
+
+/* Smooth cinematic theme crossfade (fallback only) */
+html.theme-transitioning,
+html.theme-transitioning *,
+html.theme-transitioning *::before,
+html.theme-transitioning *::after {
+  transition-property:
+    background-color, border-color, color, fill, stroke, box-shadow, opacity !important;
+  transition-duration: 280ms !important;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.projector-beam {
+  transition: opacity 280ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html.theme-transitioning .projector-beam {
+  opacity: 0.72;
+}
+
+/* Soft radial glow pulse originating from the clicked theme toggle */
+.theme-glow-pulse {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.92);
+  transform-origin: var(--glow-x, 50%) var(--glow-y, 0%);
+  animation: theme-glow-expand 320ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.theme-glow-pulse[data-target="dark"] {
+  background: radial-gradient(
+    circle at var(--glow-x, 50%) var(--glow-y, 0%),
+    rgba(255, 90, 95, 0.2),
+    rgba(11, 11, 16, 0.14) 38%,
+    transparent 70%
+  );
+}
+
+.theme-glow-pulse[data-target="light"] {
+  background: radial-gradient(
+    circle at var(--glow-x, 50%) var(--glow-y, 0%),
+    rgba(186, 26, 35, 0.16),
+    rgba(8, 126, 139, 0.08) 36%,
+    transparent 68%
+  );
+}
+
+@keyframes theme-glow-expand {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.18);
+  }
+}
+
+/* Stacked Sun/Moon icon with calm rotate + fade */
+.theme-icon-wrap {
+  position: relative;
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+  align-items: center;
+  justify-content: center;
+}
+
+.theme-icon-sun,
+.theme-icon-moon {
+  position: absolute;
+  inset: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    transform 260ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 220ms ease-out;
+}
+
+/* Dark mode: show Sun (action to switch to light) */
+:root.dark .theme-icon-sun {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+:root.dark .theme-icon-moon {
+  opacity: 0;
+  transform: rotate(-70deg) scale(0.75);
+}
+
+/* Light mode: show Moon (action to switch to dark) */
+:root:not(.dark) .theme-icon-sun {
+  opacity: 0;
+  transform: rotate(70deg) scale(0.75);
+}
+
+:root:not(.dark) .theme-icon-moon {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.theme-transitioning,
+  html.theme-transitioning *,
+  html.theme-transitioning *::before,
+  html.theme-transitioning *::after {
+    transition-duration: 0ms !important;
+  }
+
+  .theme-glow-pulse {
+    display: none;
+  }
+
+  .theme-icon-sun,
+  .theme-icon-moon {
+    transition-duration: 80ms;
+    transform: none !important;
+  }
+}
+
+/* Language toggle micro-indicator */
+.lang-icon-btn .lang-badge-en {
+  display: inline-flex;
+}
+.lang-icon-btn .lang-badge-ml {
+  display: none;
+}
+html[data-lang="ml"] .lang-icon-btn .lang-badge-en {
+  display: none;
+}
+html[data-lang="ml"] .lang-icon-btn .lang-badge-ml {
+  display: inline-flex;
+}
+
+/* Smooth fade when toggling EN <-> ML */
+html.lang-transitioning body {
+  opacity: 0.92;
+  transition: opacity 160ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.lang-transitioning body {
+    opacity: 1;
+    transition: none;
+  }
+}
+
+@keyframes projector-breathe {
+  0%,
+  100% {
+    opacity: 0.85;
+    transform: scale(1) translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04) translateY(-6px);
+  }
+}
+
+.projector-beam {
+  background:
+    radial-gradient(ellipse 65% 55% at 50% -5%, rgba(104, 211, 223, 0.18), transparent 70%),
+    radial-gradient(ellipse 50% 45% at 62% 10%, rgba(255, 90, 95, 0.12), transparent 65%);
+  animation: projector-breathe 14s ease-in-out infinite;
+}
+
+:root:not(.dark) .projector-beam {
+  background:
+    radial-gradient(ellipse 65% 55% at 50% -5%, rgba(8, 126, 139, 0.1), transparent 70%),
+    radial-gradient(ellipse 50% 45% at 62% 10%, rgba(186, 26, 35, 0.08), transparent 65%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .projector-beam {
+    animation: none;
+  }
+}
+
+.hero-district-symbol {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-accent);
+}
+
+.hero-district-symbol svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--color-accent) 70%, transparent));
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* City-change loading overlay */
+.city-change-backdrop {
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  animation: cityBackdropIn 360ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.city-change-card {
+  width: 460px;
+  max-width: calc(100vw - 2rem);
+  min-height: 330px;
+  border-radius: 24px;
+  animation: confirmStageIn 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.city-change-icon-box {
+  animation: confirmPop 450ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.city-change-radar {
+  animation: radarRing 1200ms cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.city-change-radar-delayed {
+  animation: radarRing 1200ms cubic-bezier(0.16, 1, 0.3, 1) 400ms infinite;
+}
+
+.city-change-progress {
+  transform-origin: left center;
+  animation: progressSweep 1000ms linear forwards;
+}
+
+@keyframes cityBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes confirmStageIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes confirmPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.72);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes radarRing {
+  0% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.72);
+  }
+}
+
+@keyframes progressSweep {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .city-change-backdrop,
+  .city-change-card,
+  .city-change-icon-box,
+  .city-change-radar,
+  .city-change-radar-delayed,
+  .city-change-progress {
+    animation: none;
+    transition: none;
+  }
+
+  .city-change-progress {
+    transform: scaleX(1);
+  }
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--color-canvas-muted) 25%,
+    var(--color-line) 50%,
+    var(--color-canvas-muted) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+#location-progress {
+  position: fixed;
+  z-index: 60;
+  top: 4.5rem;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+#location-progress > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation: location-progress-fill 1.5s ease-out forwards;
+}
+
+#location-progress:not(.reduced) > span {
+  animation: location-progress-fill 1.5s ease-out forwards;
+}
+#location-progress.reduced > span {
+  transform: scaleX(1);
+  animation: none;
+  opacity: 0.75;
+}
+
+@keyframes location-progress-fill {
+  0% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  88% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+.location-loading-note {
+  animation: location-note-in 180ms ease-out both;
+}
+.location-city-crossfade {
+  animation: location-city-fade 240ms ease-out both;
+}
+.location-skeleton-card {
+  min-width: 0;
+}
+.location-content-enter {
+  opacity: 0;
+}
+.location-content-enter.location-content-ready,
+.location-content-enter.location-content-reduced {
+  opacity: 1;
+  transition: opacity 240ms ease-out;
+}
+.location-content-enter #tonight a.group,
+.location-content-enter #trending a.group {
+  animation: location-card-in 240ms ease-out both;
+  animation-delay: var(--location-stagger, 0ms);
+}
+.location-content-enter.location-content-reduced #tonight a.group,
+.location-content-enter.location-content-reduced #trending a.group {
+  animation: none;
+}
+.location-error-toast {
+  position: fixed;
+  z-index: 70;
+  inset-inline: 1rem;
+  bottom: 1rem;
+  margin-inline: auto;
+  width: fit-content;
+  max-width: calc(100vw - 2rem);
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: var(--color-canvas-elevated);
+  padding: 0.75rem 1rem;
+  color: var(--color-ink);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
+}
+
+@keyframes location-note-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes location-city-fade {
+  0% {
+    opacity: 0.25;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes location-card-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 767px) {
+  #location-progress {
+    top: 3.5rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer {
+    animation: none;
+  }
+  .location-loading-note,
+  .location-city-crossfade,
+  .location-content-enter,
+  .location-content-enter.location-content-ready,
+  .location-content-enter.location-content-reduced {
+    animation: none;
+    transition: opacity 300ms ease;
+  }
+  .location-content-enter #tonight a.group,
+  .location-content-enter #trending a.group {
+    animation: none;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* Theatre map pins, tooltips and popups */
+.leaflet-div-icon.theatre-map-pin {
+  background: transparent;
+  border: 0;
+}
+
+.theatre-map-pin svg {
+  display: block;
+  filter: drop-shadow(0 2px 4px rgb(0 0 0 / 35%));
+  transform-origin: 50% 100%;
+  transition: transform 150ms ease;
+}
+
+.theatre-map-pin:hover svg,
+.theatre-map-pin--active svg {
+  transform: scale(1.18);
+}
+
+.theatre-map-pin--active svg {
+  filter: drop-shadow(0 0 8px var(--color-accent)) drop-shadow(0 2px 4px rgb(0 0 0 / 35%));
+}
+
+.leaflet-tooltip.theatre-map-tooltip {
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: var(--color-canvas-elevated);
+  color: var(--color-ink);
+  box-shadow: 0 8px 20px rgb(0 0 0 / 25%);
+  padding: 6px 10px;
+  font-family: Manrope, "Noto Sans Malayalam", system-ui, sans-serif;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.leaflet-tooltip.theatre-map-tooltip.leaflet-tooltip-top::before {
+  border-top-color: var(--color-line);
+}
+
+.theatre-map-tooltip__name {
+  display: block;
+  font-weight: 600;
+}
+
+.theatre-map-tooltip__meta {
+  display: block;
+  margin-top: 2px;
+  color: var(--color-ink-muted);
+  font-size: 11px;
+}
+
+[data-theatre-map] .leaflet-container {
+  background: var(--color-canvas-muted);
+  font-family: Manrope, "Noto Sans Malayalam", system-ui, sans-serif;
+}
+
+:root.dark [data-theatre-map] .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.9) saturate(0.75);
+}
+
+[data-theatre-map] .leaflet-control-zoom a {
+  background: var(--color-canvas-elevated);
+  color: var(--color-ink);
+  border-color: var(--color-line);
+}
+
+[data-theatre-map] .leaflet-control-zoom a:hover {
+  background: var(--color-canvas-muted);
+}
+
+[data-theatre-map] .leaflet-control-attribution {
+  background: color-mix(in srgb, var(--color-canvas-elevated) 85%, transparent);
+  color: var(--color-ink-muted);
+  font-size: 10px;
+}
+
+[data-theatre-map] .leaflet-control-attribution a {
+  color: var(--color-accent);
+}
+
+[data-theatre-map] .leaflet-popup-content-wrapper {
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: var(--color-canvas-elevated);
+  color: var(--color-ink);
+  box-shadow: 0 14px 34px rgb(0 0 0 / 30%);
+}
+
+[data-theatre-map] .leaflet-popup-content {
+  margin: 12px 14px;
+}
+
+[data-theatre-map] .leaflet-popup-tip {
+  background: var(--color-canvas-elevated);
+}
+
+[data-theatre-map] .leaflet-popup-close-button {
+  color: var(--color-ink-muted);
+}
+
+.theatre-map-popup__name {
+  margin: 0;
+  font-family: "Space Grotesk", "Noto Sans Malayalam", system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.theatre-map-popup__address {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--color-ink-muted);
+}
+
+.theatre-map-popup__meta {
+  margin: 6px 0 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+.theatre-map-popup__link {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.theatre-map-popup__link:hover {
+  text-decoration: underline;
+}

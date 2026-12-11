@@ -1,0 +1,41 @@
+---
+import { getDb } from '@db/index';
+import { getAllCities, getCityBySlug } from '@db/queries';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { resolveCitySlug } from '@lib/city';
+
+const citySlug = resolveCitySlug(Astro.url, Astro.cookies);
+const db = getDb();
+const [allCities, activeCity] = await Promise.all([
+  getAllCities(db),
+  getCityBySlug(db, citySlug),
+]);
+const cityName = activeCity?.name ?? 'Kochi';
+---
+
+<BaseLayout
+  title="Terms — ShowScout"
+  description="Terms of use for ShowScout."
+  citySlug={citySlug}
+  cityName={cityName}
+  cities={allCities}
+>
+  <article class="mx-auto max-w-3xl space-y-5 rounded-card border border-line bg-canvas-elevated p-6 sm:p-10">
+    <h1 data-i18n="terms.title" class="font-display text-3xl font-bold text-ink sm:text-4xl">Terms of Use</h1>
+    <p data-i18n="terms.p1" class="text-sm leading-relaxed text-ink-muted">
+      ShowScout is provided as an informational cinema schedule directory.
+    </p>
+    <section class="space-y-2 border-t border-line pt-4">
+      <h2 data-i18n="terms.h2a" class="font-display text-lg font-semibold text-ink">Schedule accuracy</h2>
+      <p data-i18n="terms.p2" class="text-sm leading-relaxed text-ink-muted">
+        Showtimes, screen formats, and ticket prices are compiled from public cinema listings. Always confirm final pricing and seat availability on the booking partner&apos;s checkout page before purchasing.
+      </p>
+    </section>
+    <section class="space-y-2 border-t border-line pt-4">
+      <h2 data-i18n="terms.h2b" class="font-display text-lg font-semibold text-ink">Trademarks</h2>
+      <p data-i18n="terms.p3" class="text-sm leading-relaxed text-ink-muted">
+        Movie titles, posters, cinema names, and ticketing brand names belong to their respective owners.
+      </p>
+    </section>
+  </article>
+</BaseLayout>

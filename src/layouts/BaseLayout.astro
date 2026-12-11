@@ -1,0 +1,805 @@
+---
+import '@styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+import Icon from '@components/Icon.astro';
+import LocationModal from '@components/LocationModal.astro';
+import Logo from '@components/Logo.astro';
+import NoiseBackground from '@components/NoiseBackground.astro';
+import SearchModal from '@components/SearchModal.astro';
+import type { CitySummary } from '@db/queries';
+import {
+  DISTRICT_ML_MAP,
+  EXACT_PHRASES_ML,
+  LANGUAGE_ML_MAP,
+  MALAYALAM_LABELS,
+} from '@lib/i18n';
+
+interface Props {
+  title: string;
+  description?: string;
+  citySlug: string;
+  cityName: string;
+  cities: CitySummary[];
+  fullBleed?: boolean;
+}
+
+const {
+  title,
+  description = 'Compare Kerala showtimes, ticket prices, formats, and booking apps across all 14 districts.',
+  citySlug,
+  cityName,
+  cities,
+  fullBleed = false,
+} = Astro.props;
+
+const pathname = Astro.url.pathname;
+const navItems = [
+  {
+    href: `/?city=${encodeURIComponent(citySlug)}`,
+    label: 'Home',
+    i18n: 'nav.home',
+    match: 'home',
+  },
+  {
+    href: `/movies?city=${encodeURIComponent(citySlug)}`,
+    label: 'Movies',
+    i18n: 'nav.movies',
+    match: '/movies',
+  },
+  {
+    href: `/theatres?city=${encodeURIComponent(citySlug)}`,
+    label: 'Theatres',
+    i18n: 'nav.theatres',
+    match: '/theatres',
+  },
+  {
+    href: `/compare?city=${encodeURIComponent(citySlug)}`,
+    label: 'Compare',
+    i18n: 'nav.compare',
+    match: '/compare',
+  },
+];
+
+const isRouteActive = (match: string) => {
+  if (match === 'home') return pathname === '/' || pathname.startsWith('/city/');
+  return pathname.startsWith(match);
+};
+---
+
+<!doctype html>
+<html lang="en" translate="no" class="dark notranslate" data-city={citySlug}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="google" content="notranslate" />
+    <title>ShowScout</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <ClientRouter />
+    <script is:inline>
+      (() => {
+        function applySavedTheme() {
+          try {
+            const saved = localStorage.getItem('showscout-theme');
+            const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+            const theme = saved || (prefersLight ? 'light' : 'dark');
+            document.documentElement.classList.remove('theme-transitioning', 'theme-wipe');
+            document.documentElement.classList.toggle('dark', theme === 'dark');
+            document.documentElement.style.colorScheme = theme;
+          } catch {
+            document.documentElement.classList.add('dark');
+            document.documentElement.style.colorScheme = 'dark';
+          }
+        }
+        applySavedTheme();
+        window.addEventListener('pageshow', applySavedTheme);
+      })();
+    </script>
+  </head>
+  <body data-active-city={cityName} class="relative flex min-h-dvh flex-col overflow-x-hidden bg-canvas font-body text-ink antialiased selection:bg-coral selection:text-accent-ink">
+    <NoiseBackground />
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-accent-ink"
+    >
+      Skip to content
+    </a>
+
+    <!-- Floating Pill Navbar (>= 768px) -->
+    <header class="pointer-events-none fixed inset-x-0 top-4 z-50 hidden justify-center px-6 md:flex">
+      <nav
+        aria-label="Primary navigation"
+        class="pointer-events-auto flex h-14 max-w-full items-center gap-2.5 rounded-full border border-line bg-canvas-muted/85 px-4 shadow-lg backdrop-blur-xl lg:gap-4 lg:px-5"
+      >
+        <a
+          href={`/?city=${encodeURIComponent(citySlug)}`}
+          class="flex items-center gap-2.5 rounded-full pr-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral"
+        >
+          <Logo size="md" />
+          <span class="font-headline text-title-lg tracking-tight text-ink">ShowScout</span>
+        </a>
+
+        <div class="flex items-center gap-1">
+          {navItems.map((item) => {
+            const active = isRouteActive(item.match);
+            return (
+              <a
+                href={item.href}
+                data-i18n={item.i18n}
+                class={`rounded-full px-3.5 py-1.5 font-label text-label-lg transition-colors ${
+                  active ? 'bg-canvas-elevated text-ink' : 'text-ink-muted hover:text-ink'
+                }`}
+              >
+                {item.label}
+              </a>
+            );
+          })}
+        </div>
+
+        <button
+          type="button"
+          data-open-search
+          class="inline-flex h-9 items-center gap-2.5 rounded-full border border-line bg-canvas-elevated px-3.5 text-ink-muted transition-colors hover:border-accent lg:gap-3 lg:px-4"
+          aria-label="Open search (Cmd+K)"
+        >
+          <Icon name="search" class="h-3.5 w-3.5" />
+          <span class="hidden text-body-md lg:inline">Search movies, theatres...</span>
+          <kbd class="rounded bg-canvas-muted px-1.5 py-0.5 font-mono text-mono-sm text-ink">
+            ⌘K
+          </kbd>
+        </button>
+
+        <button
+          type="button"
+          data-open-location
+          aria-label={`Choose location. Current: ${cityName}`}
+          class="inline-flex h-9 max-w-[170px] items-center gap-2 rounded-full border border-line bg-canvas-elevated px-3.5 font-label text-label-md text-ink transition-colors hover:border-secondary"
+        >
+          <Icon name="mapPin" class="h-3.5 w-3.5 shrink-0 text-accent" />
+          <span data-city-name class="truncate">{cityName}</span>
+          <Icon name="chevronDown" class="h-3.5 w-3.5 shrink-0 text-ink-muted" />
+        </button>
+
+        <button
+          type="button"
+          data-lang-toggle
+          aria-label="Switch language to Malayalam"
+          title="Switch language"
+          class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line bg-canvas-elevated text-ink transition-colors hover:border-secondary"
+        >
+          <Icon name="languages" class="h-4 w-4 text-ink" />
+        </button>
+
+        <button
+          type="button"
+          data-theme-toggle
+          aria-label="Switch to light theme"
+          class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line bg-canvas-elevated text-ink transition-colors hover:border-accent"
+        >
+          <span class="theme-icon-wrap" aria-hidden="true">
+            <span class="theme-icon-sun">
+              <Icon name="sun" class="h-4 w-4" />
+            </span>
+            <span class="theme-icon-moon">
+              <Icon name="moon" class="h-4 w-4" />
+            </span>
+          </span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Minimal Mobile Top Header (< 768px) -->
+    <header class="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-line bg-canvas/85 px-4 backdrop-blur-xl md:hidden">
+      <a href={`/?city=${encodeURIComponent(citySlug)}`} class="flex min-h-[44px] items-center gap-2">
+        <Logo size="md" />
+        <span class="font-headline text-title-lg text-ink">ShowScout</span>
+      </a>
+
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          data-lang-toggle
+          aria-label="Switch language to Malayalam"
+          title="Switch language"
+          class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line bg-canvas-muted text-ink"
+        >
+          <Icon name="languages" class="h-4 w-4 text-ink" />
+        </button>
+        <button
+          type="button"
+          data-open-search
+          aria-label="Search movies and theatres"
+          class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line bg-canvas-muted text-ink"
+        >
+          <Icon name="search" class="h-4 w-4" />
+        </button>
+        <button
+          type="button"
+          data-theme-toggle
+          aria-label="Switch to light theme"
+          class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line bg-canvas-muted text-ink"
+        >
+          <span class="theme-icon-wrap" aria-hidden="true">
+            <span class="theme-icon-sun">
+              <Icon name="sun" class="h-4 w-4" />
+            </span>
+            <span class="theme-icon-moon">
+              <Icon name="moon" class="h-4 w-4" />
+            </span>
+          </span>
+        </button>
+      </div>
+    </header>
+
+    <div id="location-transition-status" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+    <main
+      id="main-content"
+      class={
+        fullBleed
+          ? 'relative z-10 w-full flex-1 pb-24 md:pb-12'
+          : 'relative z-10 mx-auto w-full max-w-7xl flex-1 px-4 pb-24 pt-6 sm:px-6 md:pb-12 md:pt-24'
+      }
+    >
+      <slot />
+    </main>
+
+    <footer class="relative z-10 mt-auto border-t border-line bg-canvas-elevated pb-20 md:pb-0">
+      <div class="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div>
+          <p class="flex items-center gap-2 font-headline text-base font-bold text-ink">
+            <Logo size="sm" />
+            <span>ShowScout</span>
+          </p>
+          <p data-i18n="footer.tagline" class="mt-1 text-xs text-ink-muted">
+            Your naadan guide to what&apos;s playing around.
+          </p>
+        </div>
+        <nav class="flex flex-wrap gap-x-5 gap-y-2 text-sm text-ink-muted" aria-label="Footer">
+          <a data-i18n="footer.about" href="/about" class="inline-flex min-h-[44px] items-center hover:text-ink">About</a>
+          <a data-i18n="footer.privacy" href="/privacy" class="inline-flex min-h-[44px] items-center hover:text-ink">Privacy</a>
+          <a data-i18n="footer.terms" href="/terms" class="inline-flex min-h-[44px] items-center hover:text-ink">Terms</a>
+        </nav>
+      </div>
+    </footer>
+
+    <!-- Mobile Bottom Navigation Dock (< 768px) -->
+    <nav
+      aria-label="Mobile navigation"
+      class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-line bg-canvas/95 backdrop-blur-xl md:hidden"
+    >
+      <a
+        href={`/?city=${encodeURIComponent(citySlug)}`}
+        class={`flex min-h-[56px] flex-col items-center justify-center gap-1 text-[11px] font-semibold ${
+          isRouteActive('home') ? 'text-accent' : 'text-ink-muted'
+        }`}
+      >
+        <Icon name="sparkles" class="h-4 w-4" />
+        <span>Home</span>
+      </a>
+      <a
+        href={`/movies?city=${encodeURIComponent(citySlug)}`}
+        class={`flex min-h-[56px] flex-col items-center justify-center gap-1 text-[11px] font-semibold ${
+          isRouteActive('/movies') ? 'text-accent' : 'text-ink-muted'
+        }`}
+      >
+        <Icon name="film" class="h-4 w-4" />
+        <span>Movies</span>
+      </a>
+      <a
+        href={`/theatres?city=${encodeURIComponent(citySlug)}`}
+        class={`flex min-h-[56px] flex-col items-center justify-center gap-1 text-[11px] font-semibold ${
+          isRouteActive('/theatres') ? 'text-accent' : 'text-ink-muted'
+        }`}
+      >
+        <Icon name="mapPin" class="h-4 w-4" />
+        <span>Theatres</span>
+      </a>
+      <a
+        href={`/compare?city=${encodeURIComponent(citySlug)}`}
+        class={`flex min-h-[56px] flex-col items-center justify-center gap-1 text-[11px] font-semibold ${
+          isRouteActive('/compare') ? 'text-accent' : 'text-ink-muted'
+        }`}
+      >
+        <Icon name="arrowLeftRight" class="h-4 w-4" />
+        <span data-i18n="nav.compare">Compare</span>
+      </a>
+      <button
+        type="button"
+        data-open-search
+        class="flex min-h-[56px] flex-col items-center justify-center gap-1 text-[11px] font-semibold text-ink-muted"
+      >
+        <Icon name="search" class="h-4 w-4" />
+        <span>Search</span>
+      </button>
+    </nav>
+
+    <SearchModal citySlug={citySlug} cityName={cityName} />
+    <LocationModal citySlug={citySlug} cities={cities} />
+
+    <script
+      is:inline
+      data-astro-rerun
+      define:vars={{
+        mlLabels: MALAYALAM_LABELS,
+        exactPhrases: EXACT_PHRASES_ML,
+        districtMap: DISTRICT_ML_MAP,
+        languageMap: LANGUAGE_ML_MAP,
+      }}
+    >
+      (() => {
+        const root = document.documentElement;
+        let themeTimer = null;
+        let langTimer = null;
+        const origTextNodes = new WeakMap();
+        const origPlaceholders = new WeakMap();
+        const reducedMotion = () =>
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        function syncThemeLabels() {
+          const isDark = root.classList.contains('dark');
+          const label = isDark ? 'Switch to light theme' : 'Switch to dark theme';
+          document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+            btn.setAttribute('aria-label', label);
+          });
+        }
+
+        function syncThemeFromStorage() {
+          try {
+            const saved = localStorage.getItem('showscout-theme');
+            const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+            const theme = saved || (prefersLight ? 'light' : 'dark');
+            root.classList.remove('theme-transitioning');
+            root.classList.toggle('dark', theme === 'dark');
+            root.style.colorScheme = theme;
+          } catch {}
+          syncThemeLabels();
+        }
+
+        syncThemeFromStorage();
+        window.addEventListener('pageshow', syncThemeFromStorage);
+        window.addEventListener('storage', (e) => {
+          if (e.key === 'showscout-theme') syncThemeFromStorage();
+        });
+        document.addEventListener('astro:after-swap', syncThemeFromStorage);
+
+        let wiping = false;
+        let wipeAnim = null;
+        let safetyTimer = null;
+        const WIPE_DURATION = 600;
+
+        function applyNextTheme() {
+          const isDark = root.classList.toggle('dark');
+          root.style.colorScheme = isDark ? 'dark' : 'light';
+          syncThemeLabels();
+          try {
+            localStorage.setItem('showscout-theme', isDark ? 'dark' : 'light');
+          } catch {}
+        }
+
+        function cleanupWipe() {
+          if (safetyTimer) {
+            clearTimeout(safetyTimer);
+            safetyTimer = null;
+          }
+          if (wipeAnim) {
+            try {
+              wipeAnim.cancel();
+            } catch {}
+            wipeAnim = null;
+          }
+          root.classList.remove('theme-wipe', 'theme-transitioning');
+          root.style.removeProperty('--theme-wipe');
+          wiping = false;
+        }
+
+        document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (wiping) return;
+
+            if (
+              typeof document.startViewTransition !== 'function' ||
+              document.hidden ||
+              reducedMotion()
+            ) {
+              applyNextTheme();
+              return;
+            }
+
+            wiping = true;
+            root.classList.add('theme-wipe');
+            safetyTimer = window.setTimeout(cleanupWipe, WIPE_DURATION + 250);
+
+            try {
+              const transition = document.startViewTransition(() => {
+                applyNextTheme();
+              });
+
+              transition.ready
+                .then(() => {
+                  wipeAnim = document.documentElement.animate(
+                    [{ '--theme-wipe': '0%' }, { '--theme-wipe': '100%' }],
+                    {
+                      duration: WIPE_DURATION,
+                      easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                      fill: 'forwards',
+                      pseudoElement: '::view-transition-new(root)',
+                    },
+                  );
+                })
+                .catch(cleanupWipe);
+
+              transition.finished.then(cleanupWipe, cleanupWipe);
+            } catch {
+              cleanupWipe();
+              applyNextTheme();
+            }
+          });
+        });
+
+        // Cache original English strings for [data-i18n] nodes
+        const i18nNodes = [...document.querySelectorAll('[data-i18n]')];
+        for (const node of i18nNodes) {
+          if (!node.dataset.i18nEn) {
+            node.dataset.i18nEn = node.textContent || '';
+          }
+        }
+
+        function trDistrict(name) {
+          const t = name.trim();
+          return districtMap[t] || t;
+        }
+
+        function translateString(raw) {
+          const trimmed = raw.trim();
+          if (!trimmed) return raw;
+          if (exactPhrases[trimmed]) return raw.replace(trimmed, exactPhrases[trimmed]);
+
+          let out = trimmed;
+          // Dynamic headings and badges (grammatically natural, zero broken case suffixes)
+          let m;
+          if ((m = out.match(/^Today's Shows in (.+)$/i))) {
+            return `${trDistrict(m[1])} · ഇന്നത്തെ ഷോകൾ`;
+          }
+          if ((m = out.match(/^Starting soon in (.+)$/i))) {
+            return `${trDistrict(m[1])} · ഉടൻ തുടങ്ങുന്ന ഷോകൾ`;
+          }
+          if ((m = out.match(/^Trending in (.+)$/i))) {
+            return `${trDistrict(m[1])} · ട്രെൻഡിംഗ്`;
+          }
+          if ((m = out.match(/^Theatres in (.+)$/i))) {
+            return `${trDistrict(m[1])} · തിയേറ്ററുകൾ`;
+          }
+          if ((m = out.match(/^Movies in (.+)$/i))) {
+            return `${trDistrict(m[1])} · സിനിമകൾ`;
+          }
+          if ((m = out.match(/^Showtimes in (.+)$/i))) {
+            return `${trDistrict(m[1])} · പ്രദർശന സമയങ്ങൾ`;
+          }
+          if ((m = out.match(/^Back to movies in (.+)$/i))) {
+            return `${trDistrict(m[1])} · സിനിമകളിലേക്ക് മടങ്ങൂ`;
+          }
+          if ((m = out.match(/^Back to theatres in (.+)$/i))) {
+            return `${trDistrict(m[1])} · തിയേറ്ററുകളിലേക്ക് മടങ്ങൂ`;
+          }
+          if ((m = out.match(/^Today's movies \((\d+)\)$/i))) {
+            return `ഇന്നത്തെ സിനിമകൾ (${m[1]})`;
+          }
+          if ((m = out.match(/^(.+?) · (\d+) theatres? · (\d+) movies?$/i))) {
+            return `${trDistrict(m[1])} · ${m[2]} തിയേറ്ററുകൾ · ${m[3]} സിനിമകൾ`;
+          }
+          if ((m = out.match(/^(\d+) theatres? · (\d+) movies? in (.+)$/i))) {
+            return `${trDistrict(m[3])} · ${m[1]} തിയേറ്ററുകൾ · ${m[2]} സിനിമകൾ`;
+          }
+          if ((m = out.match(/^(\d+) theatres? in (.+)$/i))) {
+            return `${trDistrict(m[2])} · ${m[1]} തിയേറ്ററുകൾ`;
+          }
+          if ((m = out.match(/^(\d+) theatres? in (.+?) · (\d+) districts? · (\d+) towns?$/i))) {
+            return `${trDistrict(m[2])} · ${m[1]} തിയേറ്ററുകൾ`;
+          }
+          if ((m = out.match(/^(\d+) movies? · (\d+) theatres?$/i))) {
+            return `${m[1]} സിനിമകൾ · ${m[2]} തിയേറ്ററുകൾ`;
+          }
+          if ((m = out.match(/^(\d+) cinema theatres? listed$/i))) {
+            return `${m[1]} തിയേറ്ററുകൾ`;
+          }
+          if ((m = out.match(/^(\d+) movies? listed for today$/i))) {
+            return `ഇന്ന് ${m[1]} സിനിമകൾ`;
+          }
+          if ((m = out.match(/^(.+) lineup$/i))) {
+            return `${trDistrict(m[1])} · സിനിമകൾ`;
+          }
+          if ((m = out.match(/^(.+) theatres$/i))) {
+            return `${trDistrict(m[1])} · തിയേറ്ററുകൾ`;
+          }
+          if ((m = out.match(/^(.+) district$/i))) {
+            return `${trDistrict(m[1])} ജില്ല`;
+          }
+          if ((m = out.match(/^from (₹[\d,]+)$/i))) {
+            return `${m[1]} മുതൽ`;
+          }
+          if ((m = out.match(/^In (\d+)m$/i))) {
+            return `${m[1]} മി.`;
+          }
+          if ((m = out.match(/^(\d+) shows?$/i))) {
+            return `${m[1]} ഷോ`;
+          }
+          if ((m = out.match(/^(\d+) screens?$/i))) {
+            return `${m[1]} സ്ക്രീൻ`;
+          }
+          if ((m = out.match(/^(\d+) movies?$/i))) {
+            return `${m[1]} സിനിമ`;
+          }
+          if ((m = out.match(/^([\d,.]+(?:\s?[KM])?\+?)\s+Likes?$/i))) {
+            return `${m[1]} ${mlLabels['likes.label']}`;
+          }
+          if (out.includes('Search district or town')) {
+            return 'ജില്ലയോ സ്ഥലമോ തിരയൂ…';
+          }
+          if (out.includes('Search any movie, theatre, or town across Kerala')) {
+            return 'കേരളത്തിലെ ഏത് സിനിമയും തിയേറ്ററും സ്ഥലവും തിരയൂ…';
+          }
+          if ((m = out.match(/^Screen (\d+)$/i))) {
+            return `സ്ക്രീൻ ${m[1]}`;
+          }
+          if ((m = out.match(/^Audi (\d+)$/i))) {
+            return `ഓഡി ${m[1]}`;
+          }
+          // Translate known language names & district/state names inside metadata/addresses
+          for (const [engLang, mlLang] of Object.entries(languageMap)) {
+            if (out === engLang || out.startsWith(`${engLang} · `) || out.includes(`, ${engLang}`)) {
+              out = out.replace(new RegExp(`\\b${engLang}\\b`, 'g'), mlLang);
+            }
+          }
+          for (const [engDist, mlDist] of Object.entries(districtMap)) {
+            if (out.includes(engDist)) {
+              out = out.replace(new RegExp(`\\b${engDist}\\b`, 'g'), mlDist);
+            }
+          }
+          out = out.replace(/\bKerala\b/g, 'കേരളം').replace(/\bIndia\b/g, 'ഇന്ത്യ');
+          if (out !== trimmed) return raw.replace(trimmed, out);
+          return raw;
+        }
+
+        function translateFullDom(isMl) {
+          const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+            acceptNode(node) {
+              const p = node.parentElement;
+              if (!p) return NodeFilter.FILTER_REJECT;
+              const tag = p.tagName;
+              if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'SVG' || tag === 'KBD') {
+                return NodeFilter.FILTER_REJECT;
+              }
+              if (p.closest('[data-i18n]')) return NodeFilter.FILTER_REJECT;
+              return NodeFilter.FILTER_ACCEPT;
+            },
+          });
+
+          let node = walker.nextNode();
+          while (node) {
+            if (!origTextNodes.has(node)) {
+              origTextNodes.set(node, node.nodeValue || '');
+            }
+            const orig = origTextNodes.get(node) || '';
+            const localNode = node.parentElement?.closest('[data-ml-text]');
+            if (isMl) {
+              if (localNode) {
+                const verifiedMl = localNode.dataset.mlText?.trim();
+                node.nodeValue = verifiedMl || orig;
+              } else {
+                node.nodeValue = translateString(orig);
+              }
+            } else {
+              node.nodeValue = orig;
+            }
+            node = walker.nextNode();
+          }
+
+          document.querySelectorAll('input[placeholder]').forEach((input) => {
+            if (!origPlaceholders.has(input)) {
+              origPlaceholders.set(input, input.getAttribute('placeholder') || '');
+            }
+            const orig = origPlaceholders.get(input) || '';
+            input.setAttribute('placeholder', isMl ? translateString(orig) : orig);
+          });
+        }
+
+        function applyLanguage(lang, animate) {
+          const isMl = lang === 'ml';
+          if (langTimer) {
+            clearTimeout(langTimer);
+            langTimer = null;
+          }
+          if (animate && !reducedMotion()) {
+            root.classList.add('lang-transitioning');
+          }
+          const runSwap = () => {
+            root.lang = isMl ? 'ml' : 'en';
+            root.dataset.lang = isMl ? 'ml' : 'en';
+            for (const node of i18nNodes) {
+              const key = node.dataset.i18n || '';
+              if (isMl && mlLabels[key]) {
+                node.textContent = mlLabels[key];
+              } else if (node.dataset.i18nEn) {
+                node.textContent = node.dataset.i18nEn;
+              }
+            }
+            translateFullDom(isMl);
+            document.querySelectorAll('[data-lang-toggle]').forEach((btn) => {
+              btn.setAttribute(
+                'aria-label',
+                isMl ? 'Switch language to English' : 'Switch language to Malayalam',
+              );
+            });
+            try {
+              localStorage.setItem('showscout-lang', isMl ? 'ml' : 'en');
+            } catch {}
+          };
+
+          if (animate && !reducedMotion()) {
+            langTimer = window.setTimeout(() => {
+              runSwap();
+              window.setTimeout(() => {
+                root.classList.remove('lang-transitioning');
+                langTimer = null;
+              }, 140);
+            }, 90);
+          } else {
+            runSwap();
+          }
+        }
+
+        let initialLang = 'en';
+        try {
+          initialLang = localStorage.getItem('showscout-lang') === 'ml' ? 'ml' : 'en';
+        } catch {}
+        applyLanguage(initialLang, false);
+
+        document.querySelectorAll('[data-lang-toggle]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const next = root.dataset.lang === 'ml' ? 'en' : 'ml';
+            applyLanguage(next, true);
+          });
+        });
+      })();
+    </script>
+    <script is:inline>
+      (() => {
+        if (window.__showScoutLocationTransition) return;
+        window.__showScoutLocationTransition = true;
+        const LOCATION_TRANSITION_MS = 1500;
+        let startedAt = 0;
+        let activeCity = '';
+        let contentSnapshot = [];
+        let serial = 0;
+        const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const cityLabel = (slug, source) => {
+          const modal = document.getElementById('location-modal');
+          for (const key of ['data-towns', 'data-districts']) {
+            try {
+              const match = JSON.parse(modal?.getAttribute(key) || '[]').find((city) => city.slug === slug);
+              if (match?.name) return match.name;
+            } catch {}
+          }
+          const sourceText = source?.textContent?.trim().replace(/\s+/g, ' ');
+          if (sourceText && sourceText.length < 45) return sourceText;
+          return slug.replaceAll('-', ' ').replace(/\b\w/g, (char) => char.toUpperCase());
+        };
+        const cardsFor = (section, city) => {
+          if (!section || section.dataset.locationBusy) return;
+          section.dataset.locationBusy = 'true';
+          section.setAttribute('aria-busy', 'true');
+          const heading = section.querySelector('h2');
+          if (heading) {
+            heading.dataset.locationHeading = heading.textContent;
+            heading.textContent = section.id === 'tonight' ? `Today's Shows in ${city}` : `Trending in ${city}`;
+            const note = document.createElement('p');
+            note.className = 'location-loading-note mt-1 text-sm text-ink-muted';
+            note.textContent = `Finding shows in ${city}…`;
+            heading.after(note);
+          }
+          const grid = section.querySelector(':scope > div:last-child');
+          if (!grid) return;
+          const oldItems = [...grid.children];
+          contentSnapshot.push({ section, heading, note: heading?.nextElementSibling, grid, html: grid.innerHTML, className: grid.className });
+          const today = section.id === 'tonight';
+          const count = oldItems.length || (today ? 8 : 12);
+          grid.innerHTML = Array.from({ length: count }, () => today
+            ? '<div class="location-skeleton-card flex w-72 shrink-0 snap-start flex-col justify-between gap-3.5 overflow-hidden rounded-lg border border-line bg-canvas-elevated p-4 md:w-auto"><div class="skeleton-shimmer h-4 w-2/5 rounded"></div><div class="flex items-start gap-3"><div class="skeleton-shimmer h-[108px] w-[72px] shrink-0 rounded-[8px]"></div><div class="flex-1 space-y-2"><div class="skeleton-shimmer h-5 w-4/5 rounded"></div><div class="skeleton-shimmer h-3 w-3/5 rounded"></div></div></div><div class="flex items-end justify-between border-t border-line pt-2.5"><div class="skeleton-shimmer h-3 w-2/5 rounded"></div><div class="skeleton-shimmer h-6 w-12 rounded"></div></div></div>'
+            : '<div class="location-skeleton-card overflow-hidden rounded-lg border border-line bg-canvas-elevated"><div class="skeleton-shimmer aspect-[2/3] w-full"></div><div class="space-y-2 p-3.5"><div class="skeleton-shimmer h-5 w-4/5 rounded"></div><div class="skeleton-shimmer h-3 w-2/3 rounded"></div><div class="mt-4 border-t border-line pt-2.5"><div class="skeleton-shimmer h-4 w-1/2 rounded"></div></div></div></div>').join('');
+          grid.setAttribute('aria-hidden', 'true');
+        };
+        const start = (slug, label, source) => {
+          if (!activeCity) contentSnapshot = [];
+          activeCity = slug; startedAt = performance.now(); const run = ++serial;
+          const city = label || cityLabel(slug, source);
+          document.querySelectorAll('[data-city-name], [data-city-hero]').forEach((node) => {
+            node.dataset.previousCity = node.textContent || '';
+            node.textContent = city;
+            node.classList.add('location-city-crossfade');
+            requestAnimationFrame(() => node.classList.remove('location-city-crossfade'));
+          });
+          document.getElementById('location-progress')?.remove();
+          const progress = document.createElement('div'); progress.id = 'location-progress'; progress.setAttribute('aria-hidden', 'true'); progress.innerHTML = '<span></span>'; progress.classList.toggle('reduced', reduceMotion()); document.body.append(progress);
+          cardsFor(document.querySelector('#tonight'), city);
+          cardsFor(document.querySelector('#trending'), city);
+          const live = document.querySelector('#location-transition-status'); if (live) live.textContent = `Loading shows for ${city}`;
+          return run;
+        };
+        const restore = (city) => {
+          document.getElementById('location-progress')?.remove();
+          for (const item of contentSnapshot) {
+            item.grid.innerHTML = item.html; item.grid.className = item.className; item.grid.removeAttribute('aria-hidden');
+            item.section.removeAttribute('aria-busy'); delete item.section.dataset.locationBusy;
+            if (item.heading) item.heading.textContent = item.heading.dataset.locationHeading || item.heading.textContent;
+            item.note?.remove();
+          }
+          document.querySelectorAll('[data-city-name], [data-city-hero]').forEach((node) => { if (node.dataset.previousCity) node.textContent = node.dataset.previousCity; });
+          contentSnapshot = []; activeCity = '';
+          const toast = document.createElement('div'); toast.className = 'location-error-toast'; toast.setAttribute('role', 'status'); toast.textContent = `Couldn't load shows for ${city}. Try again.`; document.body.append(toast); setTimeout(() => toast.remove(), 5000);
+          const live = document.querySelector('#location-transition-status'); if (live) live.textContent = '';
+        };
+        const slugFor = (url) => url.pathname.match(/^\/city\/([^/]+)/)?.[1] || url.searchParams.get('city') || '';
+        document.addEventListener('astro:before-preparation', (event) => {
+          const slug = slugFor(event.to);
+          const prior = document.documentElement.dataset.city || new URL(location.href).searchParams.get('city') || 'kochi';
+          if (!slug || slug === prior) return;
+          event.to.searchParams.set('city', slug);
+          const run = start(slug, '', event.sourceElement);
+          const load = event.loader;
+          event.loader = async () => {
+            try {
+              await load();
+              if (run !== serial || event.signal.aborted) return;
+              if (event.defaultPrevented) {
+                restore(cityLabel(slug, event.sourceElement));
+                return;
+              }
+              const elapsed = performance.now() - startedAt;
+              const remaining = reduceMotion() ? 0 : Math.max(0, LOCATION_TRANSITION_MS - elapsed);
+              if (remaining) await new Promise((resolve) => setTimeout(resolve, remaining));
+              if (event.signal.aborted) return;
+              const next = event.newDocument;
+              const name = next.body.dataset.activeCity || cityLabel(slug, event.sourceElement);
+              next.documentElement.dataset.city = slug;
+              next.body.dataset.locationCity = name;
+            } catch (error) {
+              if (event.signal.aborted) return;
+              restore(cityLabel(slug, event.sourceElement));
+              throw error;
+            }
+          };
+        });
+        document.addEventListener('astro:before-swap', (event) => {
+          if (!activeCity) return;
+          const slug = slugFor(event.to);
+          if (slug !== activeCity) return;
+          const swap = event.swap;
+          const city = event.newDocument.body?.dataset.locationCity || cityLabel(slug, event.sourceElement);
+          event.swap = () => {
+            swap();
+            document.documentElement.dataset.city = slug;
+            document.getElementById('location-progress')?.remove();
+            const main = document.querySelector('#main-content');
+            if (!main) return;
+            main.classList.add('location-content-enter');
+            if (reduceMotion()) main.classList.add('location-content-reduced');
+            requestAnimationFrame(() => main.classList.add('location-content-ready'));
+            const live = document.querySelector('#location-transition-status');
+            const shows = main.querySelectorAll('#tonight a.group').length;
+            if (live) live.textContent = `Showing ${shows} shows in ${city}`;
+            const focusTarget = main.querySelector('#tonight h2') || main.querySelector('h1, h2');
+            if (focusTarget) { focusTarget.setAttribute('tabindex', '-1'); focusTarget.focus({ preventScroll: true }); }
+            const anchor = main.querySelector('#tonight') || focusTarget;
+            anchor?.scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' });
+            main.querySelectorAll('#tonight a.group, #trending a.group').forEach((card, index) => {
+              if (index < 8 && !reduceMotion()) card.style.setProperty('--location-stagger', `${index * 40}ms`);
+            });
+            setTimeout(() => { main.classList.remove('location-content-enter', 'location-content-ready', 'location-content-reduced'); main.querySelectorAll('[style*="--location-stagger"]').forEach((node) => node.style.removeProperty('--location-stagger')); }, reduceMotion() ? 300 : 600);
+            document.cookie = `showscout_city=${encodeURIComponent(slug)}; path=/; max-age=2592000; SameSite=Lax`;
+            activeCity = '';
+          };
+        });
+      })();
+    </script>
+  </body>
+</html>

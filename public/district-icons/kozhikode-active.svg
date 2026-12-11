@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Kozhikode">
+<path fill="#BA1A23" d="M18 52h28v-8H18z"/>
+<g fill="none" stroke="#474B54" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M6 54h52"/>
+<path d="M12 46h40"/>
+<path d="M18 46v8M32 46v8M46 46v8"/>
+<path d="M18 46q7-8 14 0M32 46q7-8 14 0"/>
+<path d="M18 34v8M46 34v8"/>
+<circle cx="18" cy="32" r="2"/>
+<circle cx="46" cy="32" r="2"/>
+<path d="M8 58h12M44 58h12"/>
+</g>
+</svg>

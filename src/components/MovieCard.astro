@@ -1,0 +1,84 @@
+---
+import type { TrendingMovie } from '@db/queries';
+import { formatInr, formatRuntime, formatShortReleaseDate } from '@lib/format';
+import CbfcMark from './CbfcMark.astro';
+import Icon from './Icon.astro';
+import Rating from './Rating.astro';
+
+interface Props {
+  movie: TrendingMovie;
+  citySlug: string;
+  homepageCard?: boolean;
+}
+
+const { movie, citySlug } = Astro.props;
+const href = `/movies/${movie.slug}?city=${encodeURIComponent(citySlug)}`;
+
+let statusLabel = 'Now showing';
+if (movie.status === 'coming_soon') {
+  const shortDate = formatShortReleaseDate(movie.releaseDate);
+  statusLabel = shortDate ? `Coming ${shortDate}` : 'Coming soon';
+} else if (movie.status === 're_release') {
+  statusLabel = 'Re-release';
+}
+---
+
+<a
+  href={href}
+  class="group flex h-full flex-col overflow-hidden rounded-lg border border-line bg-canvas-elevated transition-colors hover:border-line-strong"
+>
+  <div class="relative aspect-[2/3] w-full overflow-hidden bg-canvas-muted">
+    {movie.posterUrl ? (
+      <img
+        src={movie.posterUrl}
+        alt={`${movie.title} poster`}
+        loading="lazy"
+        decoding="async"
+        class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+      />
+    ) : (
+      <div class="flex h-full w-full flex-col items-center justify-center gap-2 p-4 text-center text-ink-subtle">
+        <Icon name="film" class="h-8 w-8" />
+        <span data-ml-text={movie.titleMl ?? ''} class="text-xs font-medium">{movie.title}</span>
+      </div>
+    )}
+
+    {movie.certificate && (
+      <CbfcMark code={movie.certificate} class="absolute left-2 top-2" />
+    )}
+
+    <span class="absolute right-2 top-2 inline-flex h-[22px] shrink-0 items-center rounded-[6px] bg-black/55 px-2 font-body text-[11px] font-semibold leading-none text-white backdrop-blur-[6px]">
+      {statusLabel}
+    </span>
+  </div>
+
+  <div class="flex flex-1 flex-col gap-1.5 p-3.5">
+    <h3
+      data-ml-text={movie.titleMl ?? ''}
+      class="font-headline text-title-md leading-snug text-ink transition-colors group-hover:text-accent"
+    >
+      {movie.title}
+    </h3>
+    <p class="text-xs text-ink-muted">
+      {movie.languages.slice(0, 2).join(', ')}
+      {movie.runtimeMin ? ` · ${formatRuntime(movie.runtimeMin)}` : ''}
+    </p>
+
+    <div class="mt-auto flex items-end justify-between gap-2 border-t border-line pt-2.5">
+      <div class="flex flex-col gap-0.5">
+        <Rating value={movie.rating} />
+        <span class="whitespace-nowrap font-body text-[12px] tabular-nums text-ink-muted">
+          {movie.showCount} {movie.showCount === 1 ? 'show' : 'shows'} today
+        </span>
+      </div>
+      {movie.minPriceInr != null && (
+        <div class="flex shrink-0 flex-col items-end gap-0.5 leading-none">
+          <span class="font-body text-[11px] text-ink-muted">Starting from</span>
+          <span class="font-body text-[22px] font-semibold leading-none tabular-nums text-ink">
+            {formatInr(movie.minPriceInr)}
+          </span>
+        </div>
+      )}
+    </div>
+  </div>
+</a>

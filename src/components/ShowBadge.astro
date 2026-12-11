@@ -1,0 +1,44 @@
+---
+import { getMinutesUntil } from '@lib/format';
+
+interface Props {
+  startsAt: string;
+}
+
+const { startsAt } = Astro.props;
+const mins = getMinutesUntil(startsAt);
+
+let label = '';
+let isUrgent = false;
+
+if (mins < 0) {
+  label = '';
+} else if (mins === 0) {
+  label = 'Starts now';
+  isUrgent = true;
+} else if (mins < 30) {
+  label = `Starts in ${mins} min`;
+  isUrgent = true;
+} else {
+  const hrs = Math.floor(mins / 60);
+  const rem = mins % 60;
+  if (hrs === 0) {
+    label = `in ${rem}m`;
+  } else if (rem === 0) {
+    label = `in ${hrs}h`;
+  } else {
+    label = `in ${hrs}h ${rem}m`;
+  }
+}
+---
+
+{label && (
+  isUrgent ? (
+    <span class="inline-flex items-center gap-1.5 font-body text-xs font-medium tabular-nums text-teal">
+      <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-teal" aria-hidden="true"></span>
+      <span>{label}</span>
+    </span>
+  ) : (
+    <span class="font-body text-xs tabular-nums text-ink-muted">{label}</span>
+  )
+)}

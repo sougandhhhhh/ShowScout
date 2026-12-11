@@ -1,0 +1,329 @@
+---
+import CbfcMark from '@components/CbfcMark.astro';
+import EmptyState from '@components/EmptyState.astro';
+import Icon from '@components/Icon.astro';
+import MovieCard from '@components/MovieCard.astro';
+import ShowBadge from '@components/ShowBadge.astro';
+import TheatreLogo from '@components/TheatreLogo.astro';
+import { getDb } from '@db/index';
+import {
+  getAllCities,
+  getCityBySlug,
+  getShowsStartingSoon,
+  getTheatresForCity,
+  getTrendingMovies,
+} from '@db/queries';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { resolveCitySlug } from '@lib/city';
+import {
+  cleanTheatreName,
+  formatInr,
+  formatRuntime,
+  formatShowTimeIST,
+  getMinutesUntil,
+} from '@lib/format';
+
+const citySlug = resolveCitySlug(Astro.url, Astro.cookies);
+const db = getDb();
+
+const [allCities, activeCity, startingSoon, allCityMovies, cityTheatres] = await Promise.all([
+  getAllCities(db),
+  getCityBySlug(db, citySlug),
+  getShowsStartingSoon(db, citySlug, 24),
+  getTrendingMovies(db, citySlug, 100),
+  getTheatresForCity(db, citySlug),
+]);
+
+const trendingMovies = allCityMovies.slice(0, 10);
+const upcomingToday = startingSoon
+  .filter((show) => getMinutesUntil(show.startsAt) >= 0)
+  .slice(0, 4);
+
+let isShowingNextDay = false;
+let upcomingShows = upcomingToday;
+
+if (upcomingShows.length === 0 && startingSoon.length > 0) {
+  const next48h = await getShowsStartingSoon(db, citySlug, 24, 48);
+  const upcomingFuture = next48h
+    .filter((show) => getMinutesUntil(show.startsAt) >= 0)
+    .slice(0, 4);
+  if (upcomingFuture.length > 0) {
+    upcomingShows = upcomingFuture;
+    isShowingNextDay = true;
+  } else {
+    // All seeded shows in DB were for earlier today: project tomorrow's schedule (+24h)
+    upcomingShows = startingSoon.slice(0, 4).map((show) => ({
+      ...show,
+      startsAt: new Date(new Date(show.startsAt).getTime() + 86_400_000).toISOString(),
+    }));
+    isShowingNextDay = true;
+  }
+}
+const cityName = activeCity?.name ?? 'Kochi';
+const totalShowsInCity = cityTheatres.reduce((sum, t) => sum + t.showCount, 0);
+
+---
+
+<BaseLayout
+  title={`ShowScout — ${cityName} cinema showtimes`}
+  description={`Compare Kerala showtimes, ticket prices, formats, and booking apps across all 14 districts.`}
+  citySlug={citySlug}
+  cityName={cityName}
+  cities={allCities}
+  fullBleed={true}
+>
+  <!-- SECTION 1 & 2: Left-Right Hero + Today's Shows Split -->
+  <section class="relative flex min-h-dvh items-center overflow-hidden px-4 pb-10 pt-8 sm:px-6 md:pb-12 md:pt-24">
+    <div class="projector-beam pointer-events-none absolute inset-0" aria-hidden="true"></div>
+
+    <div class="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center lg:gap-12">
+      <!-- Left Column: Location Strip, Hero Copy & Search Bar -->
+      <div class="flex min-w-0 flex-col items-start gap-4 text-left lg:col-span-5">
+        <div class="flex w-full max-w-md items-center gap-3">
+          <p class="flex flex-wrap items-center gap-x-2 gap-y-1 font-body text-xs tabular-nums text-ink-muted">
+            <span data-city-hero class="font-semibold uppercase tracking-[0.16em] text-ink">{cityName}</span>
+            <span aria-hidden="true">·</span>
+            <span>
+              <span class="text-ink">{cityTheatres.length}</span> theatres
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>
+              <span class="text-ink">{totalShowsInCity}</span> shows today
+            </span>
+          </p>
+          <span class="h-px flex-1 bg-line" aria-hidden="true"></span>
+        </div>
+
+        <h1 data-i18n="hero.title" class="text-balance font-headline text-display-lg-mobile text-ink md:text-5xl md:leading-[1.08]">
+          Which show today? Let&apos;s scout.
+        </h1>
+
+        <p data-i18n="hero.subtitle" class="max-w-lg text-pretty text-body-md text-ink-muted md:text-body-lg">
+          See what&apos;s playing, what it costs, and where to book, across all districts of God&apos;s Own Country.
+        </p>
+
+        <!-- Embedded Pill Search Bar -->
+        <div class="mt-1 box-border flex w-full max-w-full flex-col gap-2.5 overflow-hidden rounded-lg border border-line bg-canvas-elevated/90 p-3 shadow-xl backdrop-blur-xl md:flex-row md:items-center md:rounded-full md:p-2">
+          <button
+            type="button"
+            data-open-search
+            class="flex min-h-[44px] min-w-0 flex-1 basis-0 items-center gap-2.5 overflow-hidden rounded-full bg-canvas-muted/60 px-4 text-left font-body text-body-md leading-[1.5] text-ink-muted transition-colors hover:text-ink md:bg-transparent md:px-3"
+          >
+            <Icon name="search" class="h-4 w-4 shrink-0" />
+            <span data-i18n="hero.searchPlaceholder" class="min-w-0 flex-1 truncate leading-[1.5]">Search a movie, theatre, or district...</span>
+          </button>
+
+          <a
+            href={`/movies?city=${encodeURIComponent(citySlug)}`}
+            aria-label="Find Shows"
+            class="inline-flex h-[44px] min-h-[44px] w-full flex-none shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-accent px-[18px] font-body text-label-lg leading-[1.5] text-accent-ink transition-transform hover:scale-[1.02] hover:bg-accent-hover md:w-auto"
+          >
+            <span data-i18n="hero.findShows" class="inline leading-[1.5] md:max-[1099px]:hidden">Find Shows</span>
+            <Icon name="arrowRight" class="h-4 w-4 shrink-0" />
+          </a>
+        </div>
+      </div>
+
+      <!-- Right Column: Today's Shows (2x2 Grid on Desktop) -->
+      <div id="tonight" class="lg:col-span-7">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-4">
+          <h2 data-city-section="today" class="font-headline text-xl font-bold text-ink md:text-2xl">
+            {isShowingNextDay ? `Tomorrow's Shows in ${cityName}` : `Today's Shows in ${cityName}`}
+          </h2>
+          <a
+            href={`/movies?city=${encodeURIComponent(citySlug)}`}
+            class="inline-flex min-h-[44px] items-center gap-1.5 font-label text-label-lg text-accent hover:underline"
+          >
+            <span data-i18n="section.allMovies">All Movies</span>
+            <Icon name="arrowRight" class="h-4 w-4" />
+          </a>
+        </div>
+
+        {upcomingShows.length === 0 ? (
+          <EmptyState
+            title="No upcoming shows today"
+            description={`All scheduled screenings in ${cityName} for today have already started. Browse movies or check another Kerala district.`}
+            actionHref={`/movies?city=${encodeURIComponent(citySlug)}`}
+            actionLabel="Browse all movies"
+          />
+        ) : (
+          <div class="no-scrollbar flex snap-x snap-mandatory gap-3.5 overflow-x-auto pb-2 lg:grid lg:grid-cols-2 lg:overflow-visible lg:pb-0">
+            {upcomingShows.map((show) => {
+              const cleanedTheatre = cleanTheatreName(show.theatreName);
+              const cleanedTheatreMl = cleanTheatreName(show.theatreNameMl);
+              return (
+                <a
+                  href={`/movies/${show.movieSlug}?city=${encodeURIComponent(citySlug)}`}
+                  class="group flex w-72 shrink-0 snap-start flex-col justify-between gap-3 overflow-hidden rounded-lg border border-line bg-canvas-elevated p-4 transition-colors hover:border-line-strong lg:w-auto"
+                >
+                  <div class="flex items-baseline justify-between gap-2">
+                    <span class="font-body text-[16px] font-semibold leading-none tabular-nums text-ink">
+                      {formatShowTimeIST(show.startsAt)}
+                    </span>
+                    <ShowBadge startsAt={show.startsAt} />
+                  </div>
+
+                  <div class="flex items-start gap-3">
+                    <div class="relative h-[108px] w-[72px] shrink-0 overflow-hidden rounded-[8px] bg-canvas-muted">
+                      {show.posterUrl ? (
+                        <img
+                          src={show.posterUrl}
+                          alt={`${show.movieTitle} poster`}
+                          loading="lazy"
+                          class="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <div class="flex h-full w-full items-center justify-center text-ink-subtle">
+                          <Icon name="film" class="h-5 w-5" />
+                        </div>
+                      )}
+                    </div>
+
+                    <div class="min-w-0 flex-1">
+                      <h3
+                        data-ml-text={show.movieTitleMl ?? ''}
+                        class="font-headline text-[16px] font-semibold leading-snug text-ink transition-colors group-hover:text-accent"
+                      >
+                        {show.movieTitle}
+                      </h3>
+                      <p class="mt-1 text-xs leading-relaxed text-ink-muted">
+                        <span class="text-ink">{show.language}</span>
+                        {' · '}
+                        <span>
+                          {show.format}
+                          {show.runtimeMin ? `, ${formatRuntime(show.runtimeMin)}` : ''}
+                        </span>
+                      </p>
+                      {show.certificate && (
+                        <div class="mt-2">
+                          <CbfcMark code={show.certificate} />
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div class="flex items-end justify-between gap-3 border-t border-line pt-2.5">
+                    <p
+                      data-ml-text={cleanedTheatreMl}
+                      class="min-w-0 flex-1 truncate text-xs font-medium text-ink-muted"
+                    >
+                      {cleanedTheatre}
+                    </p>
+                    <div class="flex shrink-0 flex-col items-end gap-0.5 leading-none">
+                      {show.minPriceInr != null ? (
+                        <>
+                          <span class="font-body text-[11px] text-ink-muted">Starting from</span>
+                          <span class="font-body text-[20px] font-semibold leading-none tabular-nums text-ink">
+                            {formatInr(show.minPriceInr)}
+                          </span>
+                        </>
+                      ) : (
+                        <span class="font-body text-sm text-ink-muted">—</span>
+                      )}
+                    </div>
+                  </div>
+                </a>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <div class="mx-auto max-w-7xl px-4 sm:px-6">
+    {trendingMovies.length === 0 && startingSoon.length === 0 ? (
+      <EmptyState
+        title="No shows in this town today"
+        description={`We couldn't find any scheduled screenings in ${cityName} for today. Try Kochi or another Kerala district above.`}
+        actionHref="/city/kochi"
+        actionLabel="Explore Kochi shows"
+      />
+    ) : (
+      <>
+
+        <!-- SECTION 3: Trending Movies -->
+        <section id="trending" class="py-8 md:py-12">
+          <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 data-city-section="trending" class="font-headline text-headline-lg-mobile text-ink md:text-headline-lg">
+                Trending in {cityName}
+              </h2>
+            </div>
+            <a
+              href={`/movies?city=${encodeURIComponent(citySlug)}`}
+              class="inline-flex min-h-[44px] items-center gap-1.5 font-label text-label-lg text-accent hover:underline"
+            >
+              <span data-i18n="section.viewAll">View all</span>
+              <Icon name="chevronRight" class="h-4 w-4" />
+            </a>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+            {trendingMovies.map((movie) => (
+              <MovieCard movie={movie} citySlug={citySlug} homepageCard />
+            ))}
+          </div>
+        </section>
+
+        <!-- SECTION 4: Theatres -->
+        {cityTheatres.length > 0 && (
+          <section id="theatres" class="py-8 md:py-12">
+            <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h2 class="font-headline text-headline-lg-mobile text-ink md:text-headline-lg">
+                  Theatres in {cityName}
+                </h2>
+              </div>
+              <a
+                href={`/theatres?city=${encodeURIComponent(citySlug)}`}
+                class="inline-flex min-h-[44px] items-center gap-1.5 font-label text-label-lg text-accent hover:underline"
+              >
+                <span data-i18n="section.allTheatres">All theatres</span>
+                <Icon name="chevronRight" class="h-4 w-4" />
+              </a>
+            </div>
+
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {cityTheatres.slice(0, 6).map((t) => {
+                const cleanedName = cleanTheatreName(t.name);
+                const cleanedNameMl = cleanTheatreName(t.nameMl);
+                return (
+                <a
+                  href={`/theatres/${t.slug}`}
+                  class="group flex flex-col justify-between rounded-lg border border-line bg-canvas-elevated p-5 transition-colors hover:border-accent"
+                >
+                  <div class="flex items-start gap-3">
+                    <TheatreLogo name={t.name} size="sm" />
+                    <div class="min-w-0 flex-1">
+                      <h3 data-ml-text={cleanedNameMl} class="line-clamp-1 font-title text-title-md text-ink transition-colors group-hover:text-accent">
+                        {cleanedName}
+                      </h3>
+                      <p class="mt-1 line-clamp-1 text-body-md text-ink-muted">
+                        <span data-ml-text={t.cityNameMl ?? ''}>{t.cityName}</span><span> · </span><span data-ml-text={t.addressMl ?? ''}>{t.address}</span>
+                      </p>
+                    </div>
+                  </div>
+                  <div class="mt-4 flex flex-wrap items-center gap-1.5">
+                    <span class="rounded-full border border-line bg-canvas-muted px-2.5 py-0.5 font-body text-xs tabular-nums text-ink-muted">
+                      {t.screensCount} screen{t.screensCount === 1 ? '' : 's'}
+                    </span>
+                    <span class="rounded-full border border-line bg-canvas-muted px-2.5 py-0.5 font-body text-xs tabular-nums text-secondary">
+                      {t.showCount} show{t.showCount === 1 ? '' : 's'}
+                    </span>
+                    {t.formats.slice(0, 2).map((fmt) => (
+                      <span class="rounded-full bg-accent-soft px-2.5 py-0.5 text-label-md text-accent">
+                        {fmt}
+                      </span>
+                    ))}
+                  </div>
+                </a>
+                );
+              })}
+            </div>
+          </section>
+        )}
+      </>
+    )}
+  </div>
+</BaseLayout>

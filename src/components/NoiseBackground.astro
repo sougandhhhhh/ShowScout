@@ -1,0 +1,197 @@
+---
+// Astro-native port of @reactframe/noise-background tuned for ShowScout dark & light themes.
+---
+
+<div
+  id="noise-bg-container"
+  aria-hidden="true"
+  class="pointer-events-none fixed inset-0 z-0 overflow-hidden"
+>
+  <canvas id="noise-bg-canvas" class="h-full w-full"></canvas>
+</div>
+
+<script is:inline>
+  (() => {
+    const container = document.getElementById('noise-bg-container');
+    const canvas = document.getElementById('noise-bg-canvas');
+    if (!container || !canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const noiseCanvas = document.createElement('canvas');
+    const noiseCtx = noiseCanvas.getContext('2d');
+    if (!noiseCtx) return;
+
+    const DARK_CONFIG = {
+      backgroundColor: '#0b0b10',
+      blobs: [
+        { x: 0.84, y: 0.2, rx: 0.48, ry: 0.65, color: '#0f3d47', opacity: 0.55 },
+        { x: 0.14, y: 0.74, rx: 0.4, ry: 0.58, color: '#3b1520', opacity: 0.38 },
+      ],
+      noiseOpacity: 0.065,
+      blendMode: 'screen',
+      vignetteEnabled: true,
+      vignetteIntensity: 0.48,
+    };
+
+    const LIGHT_CONFIG = {
+      backgroundColor: '#f7f7fa',
+      blobs: [
+        { x: 0.84, y: 0.18, rx: 0.46, ry: 0.62, color: '#99dce4', opacity: 0.28 },
+        { x: 0.14, y: 0.76, rx: 0.42, ry: 0.58, color: '#f2c6ca', opacity: 0.22 },
+      ],
+      noiseOpacity: 0.032,
+      blendMode: 'multiply',
+      vignetteEnabled: false,
+      vignetteIntensity: 0,
+    };
+
+    const GRAIN_SIZE = 150;
+    const NOISE_SPEED = 18;
+    const ANIMATE_SPEED = 0.4;
+
+    const state = {
+      time: 0,
+      lastNoiseUpdate: -99999,
+      cachedPattern: null,
+      width: 0,
+      height: 0,
+      isDark: document.documentElement.classList.contains('dark'),
+    };
+
+    function hexToRgb(hex) {
+      const c = (hex || '#000000').replace('#', '');
+      const full = c.length === 3 ? c.split('').map((x) => x + x).join('') : c;
+      return [
+        Number.parseInt(full.slice(0, 2), 16) || 0,
+        Number.parseInt(full.slice(2, 4), 16) || 0,
+        Number.parseInt(full.slice(4, 6), 16) || 0,
+      ];
+    }
+
+    function buildNoise(size) {
+      noiseCanvas.width = size;
+      noiseCanvas.height = size;
+      const id = noiseCtx.createImageData(size, size);
+      const d = id.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const v = (Math.random() * 255) | 0;
+        d[i] = d[i + 1] = d[i + 2] = v;
+        d[i + 3] = 255;
+      }
+      noiseCtx.putImageData(id, 0, 0);
+      state.cachedPattern = ctx.createPattern(noiseCanvas, 'repeat');
+    }
+
+    function resize() {
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      if (!w || !h) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      state.width = w;
+      state.height = h;
+      state.cachedPattern = null;
+    }
+
+    const ro = new ResizeObserver(resize);
+    ro.observe(container);
+    resize();
+
+    const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let lastTs = 0;
+    let rafId = 0;
+
+    function drawFrame(ts) {
+      const dt = Math.min((ts - lastTs) / 1000, 0.05);
+      lastTs = ts;
+
+      const { width: w, height: h, isDark } = state;
+      if (!w || !h) {
+        rafId = requestAnimationFrame(drawFrame);
+        return;
+      }
+
+      const reduced = reducedMotionQuery.matches;
+      const cfg = isDark ? DARK_CONFIG : LIGHT_CONFIG;
+      if (!reduced) state.time += dt;
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = cfg.backgroundColor;
+      ctx.fillRect(0, 0, w, h);
+
+      for (let i = 0; i < cfg.blobs.length; i++) {
+        const blob = cfg.blobs[i];
+        const driftX = !reduced ? Math.sin(state.time * 0.08 * ANIMATE_SPEED + i * 2.4) * 0.06 : 0;
+        const driftY = !reduced ? Math.cos(state.time * 0.06 * ANIMATE_SPEED + i * 1.7) * 0.04 : 0;
+        const bx = (blob.x + driftX) * w;
+        const by = (blob.y + driftY) * h;
+        const rx = blob.rx * w;
+        const ry = blob.ry * w;
+        if (rx <= 0 || ry <= 0) continue;
+
+        const [r, g, b] = hexToRgb(blob.color);
+        ctx.save();
+        ctx.translate(bx, by);
+        ctx.scale(rx / ry, 1);
+
+        const o = blob.opacity;
+        const grd = ctx.createRadialGradient(0, 0, 0, 0, 0, ry);
+        grd.addColorStop(0, `rgba(${r},${g},${b},${o})`);
+        grd.addColorStop(0.22, `rgba(${r},${g},${b},${o * 0.72})`);
+        grd.addColorStop(0.45, `rgba(${r},${g},${b},${o * 0.38})`);
+        grd.addColorStop(0.68, `rgba(${r},${g},${b},${o * 0.12})`);
+        grd.addColorStop(0.86, `rgba(${r},${g},${b},${o * 0.03})`);
+        grd.addColorStop(1, `rgba(${r},${g},${b},0)`);
+
+        ctx.beginPath();
+        ctx.arc(0, 0, ry, 0, Math.PI * 2);
+        ctx.fillStyle = grd;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      const intervalMs = !reduced && NOISE_SPEED > 0 ? 1000 / NOISE_SPEED : Number.POSITIVE_INFINITY;
+      if (state.cachedPattern === null || (!reduced && ts - state.lastNoiseUpdate > intervalMs)) {
+        buildNoise(GRAIN_SIZE);
+        state.lastNoiseUpdate = ts;
+      }
+
+      if (state.cachedPattern && cfg.noiseOpacity > 0) {
+        ctx.save();
+        ctx.globalAlpha = cfg.noiseOpacity;
+        ctx.globalCompositeOperation = cfg.blendMode;
+        ctx.fillStyle = state.cachedPattern;
+        ctx.fillRect(0, 0, w, h);
+        ctx.restore();
+      }
+
+      if (cfg.vignetteEnabled && cfg.vignetteIntensity > 0) {
+        const innerR = Math.min(w, h) * 0.15;
+        const outerR = Math.sqrt(w * w + h * h) * 0.65;
+        const vgrd = ctx.createRadialGradient(w / 2, h / 2, innerR, w / 2, h / 2, outerR);
+        vgrd.addColorStop(0, 'rgba(0,0,0,0)');
+        vgrd.addColorStop(1, `rgba(0,0,0,${cfg.vignetteIntensity})`);
+        ctx.fillStyle = vgrd;
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      if (!reduced) {
+        rafId = requestAnimationFrame(drawFrame);
+      }
+    }
+
+    const observer = new MutationObserver(() => {
+      const nextDark = document.documentElement.classList.contains('dark');
+      if (nextDark !== state.isDark) {
+        state.isDark = nextDark;
+        if (reducedMotionQuery.matches) drawFrame(performance.now());
+      }
+    });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+
+    rafId = requestAnimationFrame(drawFrame);
+  })();
+</script>

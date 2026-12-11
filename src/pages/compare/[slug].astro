@@ -1,0 +1,975 @@
+---
+import CbfcMark from '@components/CbfcMark.astro';
+import EmptyState from '@components/EmptyState.astro';
+import Icon from '@components/Icon.astro';
+import Rating from '@components/Rating.astro';
+import { getDb } from '@db/index';
+import { getAllCities, getCityBySlug, getMovieWithShows, type ShowWithDetails } from '@db/queries';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { resolveCitySlug } from '@lib/city';
+import { formatInr, formatRuntime, formatShowDateIST, formatShowTimeIST } from '@lib/format';
+
+const slug = Astro.params.slug;
+if (!slug) {
+  return Astro.redirect('/compare');
+}
+
+const citySlug = resolveCitySlug(Astro.url, Astro.cookies);
+const db = getDb();
+
+const [allCities, activeCity, result] = await Promise.all([
+  getAllCities(db),
+  getCityBySlug(db, citySlug),
+  getMovieWithShows(db, slug, citySlug),
+]);
+
+if (!result) {
+  Astro.response.status = 404;
+}
+
+const cityName = activeCity?.name ?? 'Kochi';
+const cityNameMl = activeCity?.nameMl ?? cityName;
+const movie = result?.movie;
+const shows = result?.shows ?? [];
+const languages = Array.isArray(movie?.languages) ? movie.languages : [];
+
+// Collect unique booking sources across all shows (default to BMS & District order)
+const sourceMap = new Map<string, string>();
+for (const s of shows) {
+  for (const p of s.prices) {
+    if (!sourceMap.has(p.sourceSlug)) {
+      sourceMap.set(p.sourceSlug, p.sourceName);
+    }
+  }
+}
+const bookingSources = Array.from(sourceMap.entries()).map(([sourceSlug, sourceName]) => ({
+  slug: sourceSlug,
+  name: sourceName,
+}));
+
+// Unique filter options
+const uniqueLanguages = Array.from(new Set(shows.map((s) => s.language)));
+const uniqueFormats = Array.from(new Set(shows.map((s) => s.format)));
+
+// Helper to get IST hour (0-23) for time-of-day filtering
+function getIstHour(iso: string): number {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Kolkata',
+    hour: 'numeric',
+    hour12: false,
+  }).formatToParts(new Date(iso));
+  const hourStr = parts.find((p) => p.type === 'hour')?.value ?? '12';
+  const h = Number.parseInt(hourStr, 10);
+  return Number.isNaN(h) ? 12 : h % 24;
+}
+
+function getTimeBucket(iso: string): 'morning' | 'afternoon' | 'evening' | 'night' {
+  const h = getIstHour(iso);
+  if (h < 12) return 'morning';
+  if (h < 16) return 'afternoon';
+  if (h < 20) return 'evening';
+  return 'night';
+}
+
+function getBestPriceQuote(s: ShowWithDetails) {
+  if (s.prices.length === 0) return null;
+  return [...s.prices].sort((a, b) => a.priceInr - b.priceInr)[0];
+}
+
+// Compute 3 Highlight Picks from real DB shows
+const showsWithPrice = shows.filter((s) => s.minPriceInr !== null);
+const cheapestShow =
+  showsWithPrice.length > 0
+    ? [...showsWithPrice].sort((a, b) => (a.minPriceInr ?? 99999) - (b.minPriceInr ?? 99999))[0]
+    : null;
+
+const earliestShow =
+  shows.length > 0
+    ? [...shows].sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime())[0]
+    : null;
+
+const premiumScore = (fmt: string): number => {
+  const u = fmt.toUpperCase();
+  if (u.includes('IMAX')) return 5;
+  if (u.includes('4DX')) return 4;
+  if (u.includes('DOLBY') || u.includes('ATMOS') || u.includes('LASER') || u.includes('HDR')) return 3;
+  if (u.includes('3D')) return 2;
+  return 1;
+};
+
+const premiumShow =
+  shows.length > 0
+    ? [...shows].sort((a, b) => {
+        const diff = premiumScore(b.format) - premiumScore(a.format);
+        if (diff !== 0) return diff;
+        return (a.minPriceInr ?? 99999) - (b.minPriceInr ?? 99999);
+      })[0]
+    : null;
+
+const compareIndexHref = `/compare?city=${encodeURIComponent(citySlug)}`;
+---
+
+<BaseLayout
+  title={movie ? `Compare ${movie.title} in ${cityName} — ShowScout` : 'Movie not found — ShowScout'}
+  description={
+    movie
+      ? `Compare showtimes, formats, and ticket prices for ${movie.title} in ${cityName}.`
+      : 'Movie not found on ShowScout.'
+  }
+  citySlug={citySlug}
+  cityName={cityName}
+  cities={allCities}
+>
+  {
+    !movie ? (
+      <section class="mx-auto max-w-xl py-16 text-center">
+        <h1 class="font-headline text-3xl font-bold text-ink">Movie not found</h1>
+        <p class="mt-3 text-sm text-ink-muted">
+          We couldn&apos;t find that movie in our Kerala catalogue.
+        </p>
+        <a
+          href={compareIndexHref}
+          class="mt-6 inline-flex min-h-[44px] items-center rounded-full bg-accent px-6 py-2.5 text-sm font-semibold text-accent-ink"
+        >
+          Back to compare
+        </a>
+      </section>
+    ) : (
+      <div class="flex flex-col gap-6">
+        <!-- Breadcrumb -->
+        <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-ink-muted">
+          <a href={compareIndexHref} data-i18n="nav.compare" class="hover:text-ink transition-colors">
+            Compare
+          </a>
+          <span aria-hidden="true">/</span>
+          <span data-ml-text={movie.titleMl} class="truncate font-medium text-ink">
+            {movie.title}
+          </span>
+        </nav>
+
+        <!-- 1. Mini Movie Header Card -->
+        <section class="flex flex-col gap-4 rounded-xl border border-line bg-canvas-elevated p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div class="flex items-center gap-4">
+            <img
+              src={movie.posterUrl}
+              alt={`${movie.title} poster`}
+              class="h-24 w-16 shrink-0 rounded-lg object-cover bg-canvas-muted"
+            />
+            <div class="flex min-w-0 flex-col gap-1.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <h1
+                  data-ml-text={movie.titleMl}
+                  class="font-headline text-xl font-bold tracking-tight text-ink sm:text-2xl"
+                >
+                  {movie.title}
+                </h1>
+                <CbfcMark certificate={movie.certificate} />
+                <Rating rating={movie.rating} />
+              </div>
+              <p class="text-xs text-ink-muted sm:text-sm">
+                {languages.join(', ')}
+                {movie.runtimeMin ? ` · ${formatRuntime(movie.runtimeMin)}` : ''}
+                {' · '}
+                <span data-ml-text={cityNameMl}>{cityName}</span>
+                {' · '}
+                <span class="font-mono tabular-nums">
+                  {shows.length} {shows.length === 1 ? 'show' : 'shows'}
+                </span>
+              </p>
+            </div>
+          </div>
+
+          <a
+            href={`/movies/${encodeURIComponent(movie.slug)}?city=${encodeURIComponent(citySlug)}`}
+            class="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-full border border-line bg-canvas-muted px-4 py-2 text-xs font-semibold text-ink transition-colors hover:border-accent sm:min-h-[38px]"
+          >
+            <span>Movie details</span>
+            <Icon name="arrowUpRight" class="h-3.5 w-3.5" />
+          </a>
+        </section>
+
+        {shows.length === 0 ? (
+          <EmptyState cityName={cityName} citySlug={citySlug} />
+        ) : (
+          <>
+            <!-- 2. 3 Highlight Pick Cards -->
+            <section aria-label="Top show picks" class="grid grid-cols-1 gap-4 md:grid-cols-3">
+              {cheapestShow && (
+                <article class="flex flex-col justify-between gap-3 rounded-xl border border-line bg-canvas-elevated p-4">
+                  <div class="flex items-center justify-between gap-2">
+                    <span
+                      data-i18n="compare.cheapest"
+                      class="rounded-full bg-secondary-soft px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-secondary"
+                    >
+                      Cheapest show
+                    </span>
+                    <span class="font-mono text-lg font-bold text-ink tabular-nums">
+                      {formatInr(cheapestShow.minPriceInr)}
+                    </span>
+                  </div>
+                  <div>
+                    <h2
+                      data-ml-text={cheapestShow.theatreNameMl}
+                      class="font-headline text-base font-bold text-ink line-clamp-1"
+                    >
+                      {cheapestShow.theatreName}
+                    </h2>
+                    <p class="mt-0.5 font-mono text-xs text-ink-muted tabular-nums">
+                      {formatShowTimeIST(cheapestShow.startsAt)} · {cheapestShow.format} · {cheapestShow.language}
+                    </p>
+                  </div>
+                  {(() => {
+                    const best = getBestPriceQuote(cheapestShow);
+                    return best?.bookingUrl ? (
+                      <a
+                        href={best.bookingUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full bg-accent px-4 py-2 text-xs font-semibold text-accent-ink transition-colors hover:bg-accent-hover sm:min-h-[36px]"
+                      >
+                        <span>Book on {best.sourceName}</span>
+                        <Icon name="arrowUpRight" class="h-3.5 w-3.5" />
+                      </a>
+                    ) : (
+                      <a
+                        href="#compare-table"
+                        class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-line bg-canvas-muted px-4 py-2 text-xs font-semibold text-ink hover:border-accent sm:min-h-[36px]"
+                      >
+                        <span>View in table</span>
+                      </a>
+                    );
+                  })()}
+                </article>
+              )}
+
+              {earliestShow && (
+                <article class="flex flex-col justify-between gap-3 rounded-xl border border-line bg-canvas-elevated p-4">
+                  <div class="flex items-center justify-between gap-2">
+                    <span
+                      data-i18n="compare.earliest"
+                      class="rounded-full bg-canvas-muted px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-ink-muted"
+                    >
+                      Earliest show
+                    </span>
+                    <span class="font-mono text-lg font-bold text-ink tabular-nums">
+                      {formatShowTimeIST(earliestShow.startsAt)}
+                    </span>
+                  </div>
+                  <div>
+                    <h2
+                      data-ml-text={earliestShow.theatreNameMl}
+                      class="font-headline text-base font-bold text-ink line-clamp-1"
+                    >
+                      {earliestShow.theatreName}
+                    </h2>
+                    <p class="mt-0.5 font-mono text-xs text-ink-muted tabular-nums">
+                      {earliestShow.minPriceInr ? `${formatInr(earliestShow.minPriceInr)} · ` : ''}
+                      {earliestShow.format} · {earliestShow.language}
+                    </p>
+                  </div>
+                  {(() => {
+                    const best = getBestPriceQuote(earliestShow);
+                    return best?.bookingUrl ? (
+                      <a
+                        href={best.bookingUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-line bg-canvas-muted px-4 py-2 text-xs font-semibold text-ink transition-colors hover:border-accent sm:min-h-[36px]"
+                      >
+                        <span>Book on {best.sourceName}</span>
+                        <Icon name="arrowUpRight" class="h-3.5 w-3.5" />
+                      </a>
+                    ) : (
+                      <a
+                        href="#compare-table"
+                        class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-line bg-canvas-muted px-4 py-2 text-xs font-semibold text-ink hover:border-accent sm:min-h-[36px]"
+                      >
+                        <span>View in table</span>
+                      </a>
+                    );
+                  })()}
+                </article>
+              )}
+
+              {premiumShow && (
+                <article class="flex flex-col justify-between gap-3 rounded-xl border border-line bg-canvas-elevated p-4">
+                  <div class="flex items-center justify-between gap-2">
+                    <span
+                      data-i18n="compare.premium"
+                      class="rounded-full bg-accent/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-accent"
+                    >
+                      Best premium experience
+                    </span>
+                    <span class="font-mono text-lg font-bold text-ink tabular-nums">
+                      {premiumShow.minPriceInr ? formatInr(premiumShow.minPriceInr) : premiumShow.format}
+                    </span>
+                  </div>
+                  <div>
+                    <h2
+                      data-ml-text={premiumShow.theatreNameMl}
+                      class="font-headline text-base font-bold text-ink line-clamp-1"
+                    >
+                      {premiumShow.theatreName}
+                    </h2>
+                    <p class="mt-0.5 font-mono text-xs text-ink-muted tabular-nums">
+                      {formatShowTimeIST(premiumShow.startsAt)} · {premiumShow.format} · {premiumShow.language}
+                    </p>
+                  </div>
+                  {(() => {
+                    const best = getBestPriceQuote(premiumShow);
+                    return best?.bookingUrl ? (
+                      <a
+                        href={best.bookingUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-line bg-canvas-muted px-4 py-2 text-xs font-semibold text-ink transition-colors hover:border-accent sm:min-h-[36px]"
+                      >
+                        <span>Book on {best.sourceName}</span>
+                        <Icon name="arrowUpRight" class="h-3.5 w-3.5" />
+                      </a>
+                    ) : (
+                      <a
+                        href="#compare-table"
+                        class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-line bg-canvas-muted px-4 py-2 text-xs font-semibold text-ink hover:border-accent sm:min-h-[36px]"
+                      >
+                        <span>View in table</span>
+                      </a>
+                    );
+                  })()}
+                </article>
+              )}
+            </section>
+
+            <!-- 3. Sticky Filter & Sort Bar -->
+            <section
+              aria-label="Filter and sort showtimes"
+              class="sticky top-3 z-20 flex flex-wrap items-center gap-2.5 rounded-xl border border-line bg-canvas-elevated/95 p-3 shadow-sm backdrop-blur-md md:top-20"
+            >
+              <select
+                id="filter-language"
+                aria-label="Filter by language"
+                class="min-h-[44px] rounded-lg border border-line bg-canvas px-3 py-1.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:min-h-[36px]"
+              >
+                <option value="all">All languages</option>
+                {uniqueLanguages.map((l) => (
+                  <option value={l}>{l}</option>
+                ))}
+              </select>
+
+              <select
+                id="filter-format"
+                aria-label="Filter by format"
+                class="min-h-[44px] rounded-lg border border-line bg-canvas px-3 py-1.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:min-h-[36px]"
+              >
+                <option value="all">All formats</option>
+                {uniqueFormats.map((f) => (
+                  <option value={f}>{f}</option>
+                ))}
+              </select>
+
+              <select
+                id="filter-time"
+                aria-label="Filter by time of day"
+                class="min-h-[44px] rounded-lg border border-line bg-canvas px-3 py-1.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:min-h-[36px]"
+              >
+                <option value="all">Any time</option>
+                <option value="morning">Morning (before 12 PM)</option>
+                <option value="afternoon">Afternoon (12–4 PM)</option>
+                <option value="evening">Evening (4–8 PM)</option>
+                <option value="night">Night (8 PM+)</option>
+              </select>
+
+              {bookingSources.length > 0 && (
+                <select
+                  id="filter-source"
+                  aria-label="Filter by booking app"
+                  class="min-h-[44px] rounded-lg border border-line bg-canvas px-3 py-1.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:min-h-[36px]"
+                >
+                  <option value="all">All booking apps</option>
+                  {bookingSources.map((src) => (
+                    <option value={src.slug}>{src.name}</option>
+                  ))}
+                </select>
+              )}
+
+              <select
+                id="sort-shows"
+                aria-label="Sort showtimes"
+                class="min-h-[44px] rounded-lg border border-line bg-canvas px-3 py-1.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:ml-auto sm:min-h-[36px]"
+              >
+                <option value="time-asc">Sort: Earliest first</option>
+                <option value="price-asc">Sort: Lowest price</option>
+                <option value="price-desc">Sort: Highest price</option>
+              </select>
+
+              <button
+                id="reset-filters-btn"
+                type="button"
+                data-i18n="compare.resetFilters"
+                class="min-h-[44px] rounded-lg border border-line bg-canvas-muted px-3 py-1.5 text-xs font-medium text-ink-muted transition-colors hover:border-accent hover:text-ink sm:min-h-[36px]"
+              >
+                Reset filters
+              </button>
+            </section>
+
+            <!-- 4. Showtimes Comparison Section -->
+            <section id="compare-table" class="flex flex-col gap-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 data-i18n="compare.allShowtimes" class="font-headline text-lg font-bold text-ink">
+                  All Showtimes Side by Side
+                </h2>
+                <span id="visible-shows-count" class="font-mono text-xs text-ink-muted tabular-nums">
+                  {shows.length} {shows.length === 1 ? 'show' : 'shows'} listed
+                </span>
+              </div>
+
+              <!-- Desktop Table View -->
+              <div
+                id="desktop-table-wrapper"
+                class="hidden overflow-x-auto rounded-xl border border-line bg-canvas-elevated md:block"
+              >
+                <table class="w-full border-collapse text-left">
+                  <thead>
+                    <tr class="border-b border-line bg-canvas-muted/60">
+                      <th class="w-10 px-4 py-3">
+                        <span class="sr-only">Select</span>
+                      </th>
+                      <th data-i18n="compare.time" class="px-3 py-3 text-xs font-semibold text-ink-muted">
+                        Time
+                      </th>
+                      <th data-i18n="compare.theatre" class="px-3 py-3 text-xs font-semibold text-ink-muted">
+                        Theatre
+                      </th>
+                      <th data-i18n="compare.format" class="px-3 py-3 text-xs font-semibold text-ink-muted">
+                        Format
+                      </th>
+                      <th data-i18n="compare.language" class="px-3 py-3 text-xs font-semibold text-ink-muted">
+                        Language
+                      </th>
+                      {bookingSources.map((src) => (
+                        <th class="px-3 py-3 text-xs font-semibold text-ink-muted">{src.name}</th>
+                      ))}
+                      <th class="px-3 py-3 text-right">
+                        <span class="sr-only">Book</span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody id="compare-tbody" class="divide-y divide-line">
+                    {shows.map((show, idx) => {
+                      const timeStr = formatShowTimeIST(show.startsAt);
+                      const dateStr = formatShowDateIST(show.startsAt);
+                      const timeBucket = getTimeBucket(show.startsAt);
+                      const startMs = new Date(show.startsAt).getTime();
+                      const minPrice = show.minPriceInr ?? 999999;
+                      const srcSlugs = show.prices.map((p) => p.sourceSlug).join(',');
+                      const priceSummary = show.prices
+                        .map((p) => `${p.sourceName} ${formatInr(p.priceInr)}`)
+                        .join(' / ');
+
+                      return (
+                        <tr
+                          class="compare-row transition-colors hover:bg-canvas-muted/40"
+                          data-show-id={String(show.id)}
+                          data-lang={show.language}
+                          data-format={show.format}
+                          data-time-bucket={timeBucket}
+                          data-sources={srcSlugs}
+                          data-start-ms={String(startMs)}
+                          data-min-price={String(minPrice)}
+                          data-time-label={timeStr}
+                          data-theatre-label={show.theatreName}
+                          data-theatre-ml={show.theatreNameMl}
+                          data-format-label={`${show.format} · ${show.screenName}`}
+                          data-prices-label={priceSummary || '—'}
+                          data-lowest-label={show.minPriceInr ? formatInr(show.minPriceInr) : '—'}
+                          data-address-label={show.theatreAddress}
+                        >
+                          <td class="px-4 py-3.5 align-top">
+                            <input
+                              type="checkbox"
+                              checked={idx < 3}
+                              data-show-id={String(show.id)}
+                              aria-label={`Select ${timeStr} ${show.theatreName} for comparison`}
+                              class="compare-check h-4 w-4 rounded border-line bg-canvas text-accent focus:ring-accent"
+                            />
+                          </td>
+                          <td class="px-3 py-3.5 align-top whitespace-nowrap">
+                            <div class="font-mono text-base font-bold text-ink tabular-nums">{timeStr}</div>
+                            <div class="font-mono text-[11px] text-ink-muted">{dateStr}</div>
+                          </td>
+                          <td class="px-3 py-3.5 align-top">
+                            <div class="flex flex-col gap-0.5">
+                              <a
+                                href={`/theatres/${encodeURIComponent(show.theatreSlug)}?city=${encodeURIComponent(citySlug)}`}
+                                data-ml-text={show.theatreNameMl}
+                                class="font-headline text-sm font-bold text-ink hover:text-accent transition-colors"
+                              >
+                                {show.theatreName}
+                              </a>
+                              <span
+                                data-ml-text={show.theatreAddressMl}
+                                class="text-xs text-ink-muted line-clamp-1"
+                              >
+                                {show.screenName} · {show.theatreAddress}
+                              </span>
+                            </div>
+                          </td>
+                          <td class="px-3 py-3.5 align-top whitespace-nowrap">
+                            <span class="inline-block rounded bg-secondary-soft px-2 py-0.5 font-mono text-xs font-medium text-secondary">
+                              {show.format}
+                            </span>
+                          </td>
+                          <td class="px-3 py-3.5 align-top whitespace-nowrap">
+                            <span class="text-xs font-medium text-ink">{show.language}</span>
+                          </td>
+                          {bookingSources.map((src) => {
+                            const quote = show.prices.find((p) => p.sourceSlug === src.slug);
+                            const isLowest =
+                              quote && show.minPriceInr !== null && quote.priceInr === show.minPriceInr;
+                            return (
+                              <td class="px-3 py-3.5 align-top whitespace-nowrap">
+                                {quote ? (
+                                  <div class="flex flex-col gap-1">
+                                    <span
+                                      class={`font-mono text-sm tabular-nums ${
+                                        isLowest ? 'font-bold text-ink' : 'text-ink-muted'
+                                      }`}
+                                    >
+                                      {formatInr(quote.priceInr)}
+                                    </span>
+                                    {isLowest && show.prices.length > 1 && (
+                                      <span
+                                        data-i18n="compare.lowest"
+                                        class="w-fit rounded bg-secondary-soft px-1.5 py-0.5 font-mono text-[10px] font-semibold text-secondary"
+                                      >
+                                        Lowest
+                                      </span>
+                                    )}
+                                  </div>
+                                ) : (
+                                  <span data-i18n="compare.notListed" class="text-xs text-ink-muted">
+                                    Not listed
+                                  </span>
+                                )}
+                              </td>
+                            );
+                          })}
+                          <td class="px-3 py-3.5 align-top text-right">
+                            <div class="flex items-center justify-end gap-2">
+                              {[...show.prices]
+                                .sort((a, b) => a.priceInr - b.priceInr)
+                                .map((q, qIdx) => (
+                                  <a
+                                    href={q.bookingUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                                      qIdx === 0
+                                        ? 'bg-accent text-accent-ink hover:bg-accent-hover'
+                                        : 'border border-line bg-canvas-muted text-ink hover:border-accent'
+                                    }`}
+                                  >
+                                    <span>Book on {q.sourceName}</span>
+                                  </a>
+                                ))}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Mobile Cards View -->
+              <div id="mobile-cards-wrapper" class="flex flex-col gap-3 md:hidden">
+                {shows.map((show, idx) => {
+                  const timeStr = formatShowTimeIST(show.startsAt);
+                  const dateStr = formatShowDateIST(show.startsAt);
+                  const timeBucket = getTimeBucket(show.startsAt);
+                  const startMs = new Date(show.startsAt).getTime();
+                  const minPrice = show.minPriceInr ?? 999999;
+                  const srcSlugs = show.prices.map((p) => p.sourceSlug).join(',');
+                  const sortedPrices = [...show.prices].sort((a, b) => a.priceInr - b.priceInr);
+
+                  return (
+                    <article
+                      class="compare-card flex flex-col gap-3 rounded-xl border border-line bg-canvas-elevated p-4"
+                      data-show-id={String(show.id)}
+                      data-lang={show.language}
+                      data-format={show.format}
+                      data-time-bucket={timeBucket}
+                      data-sources={srcSlugs}
+                      data-start-ms={String(startMs)}
+                      data-min-price={String(minPrice)}
+                    >
+                      <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                          <div class="flex items-baseline gap-2">
+                            <span class="font-mono text-xl font-bold text-ink tabular-nums">{timeStr}</span>
+                            <span class="font-mono text-xs text-ink-muted">{dateStr}</span>
+                          </div>
+                          <a
+                            href={`/theatres/${encodeURIComponent(show.theatreSlug)}?city=${encodeURIComponent(citySlug)}`}
+                            data-ml-text={show.theatreNameMl}
+                            class="mt-0.5 block font-headline text-sm font-bold text-ink"
+                          >
+                            {show.theatreName}
+                          </a>
+                          <p data-ml-text={show.theatreAddressMl} class="text-xs text-ink-muted line-clamp-1">
+                            {show.screenName} · {show.theatreAddress}
+                          </p>
+                        </div>
+                        <label class="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center">
+                          <input
+                            type="checkbox"
+                            checked={idx < 3}
+                            data-show-id={String(show.id)}
+                            aria-label={`Select ${timeStr} ${show.theatreName} for comparison`}
+                            class="compare-check-mobile h-5 w-5 rounded border-line bg-canvas text-accent focus:ring-accent"
+                          />
+                        </label>
+                      </div>
+
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="rounded bg-secondary-soft px-2 py-0.5 font-mono text-xs font-medium text-secondary">
+                          {show.format}
+                        </span>
+                        <span class="rounded bg-canvas-muted px-2 py-0.5 font-mono text-xs text-ink">
+                          {show.language}
+                        </span>
+                      </div>
+
+                      {bookingSources.length > 0 && (
+                        <div class="grid grid-cols-2 gap-2">
+                          {bookingSources.map((src) => {
+                            const quote = show.prices.find((p) => p.sourceSlug === src.slug);
+                            const isLowest =
+                              quote && show.minPriceInr !== null && quote.priceInr === show.minPriceInr;
+                            return (
+                              <div
+                                class={`flex flex-col gap-0.5 rounded-lg border p-2.5 ${
+                                  isLowest
+                                    ? 'border-secondary/40 bg-secondary-soft'
+                                    : 'border-line bg-canvas-muted/60'
+                                }`}
+                              >
+                                <span class="text-[11px] font-medium text-ink-muted">{src.name}</span>
+                                {quote ? (
+                                  <div class="flex items-center justify-between gap-1">
+                                    <span class="font-mono text-sm font-bold text-ink tabular-nums">
+                                      {formatInr(quote.priceInr)}
+                                    </span>
+                                    {isLowest && show.prices.length > 1 && (
+                                      <span
+                                        data-i18n="compare.lowest"
+                                        class="font-mono text-[10px] font-semibold text-secondary"
+                                      >
+                                        Lowest
+                                      </span>
+                                    )}
+                                  </div>
+                                ) : (
+                                  <span data-i18n="compare.notListed" class="text-xs text-ink-muted">
+                                    Not listed
+                                  </span>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+
+                      {sortedPrices[0] && (
+                        <a
+                          href={sortedPrices[0].bookingUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-full bg-accent px-4 py-2 text-xs font-semibold text-accent-ink transition-colors hover:bg-accent-hover"
+                        >
+                          <span>
+                            Book on {sortedPrices[0].sourceName} ({formatInr(sortedPrices[0].priceInr)})
+                          </span>
+                          <Icon name="arrowUpRight" class="h-3.5 w-3.5" />
+                        </a>
+                      )}
+                    </article>
+                  );
+                })}
+              </div>
+
+              <!-- Empty Filter State -->
+              <div
+                id="compare-empty-state"
+                class="hidden flex-col items-center justify-center gap-3 rounded-xl border border-line bg-canvas-elevated p-10 text-center"
+              >
+                <h3 data-i18n="compare.noMatch" class="font-headline text-lg font-bold text-ink">
+                  No shows match your filters
+                </h3>
+                <p data-i18n="compare.noMatchDesc" class="text-sm text-ink-muted">
+                  Try widening your time window, format, or language.
+                </p>
+                <button
+                  id="empty-reset-btn"
+                  type="button"
+                  data-i18n="compare.resetFilters"
+                  class="inline-flex min-h-[44px] items-center rounded-full bg-accent px-5 py-2 text-sm font-semibold text-accent-ink hover:bg-accent-hover"
+                >
+                  Reset filters
+                </button>
+              </div>
+            </section>
+
+            <!-- 5. Side-by-Side Compare Tray & Panel -->
+            <section id="side-by-side-section" aria-label="Side-by-side comparison" class="flex flex-col gap-4">
+              <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-canvas-elevated p-4">
+                <div class="flex flex-wrap items-center gap-3">
+                  <span id="compare-tray-title" class="font-headline text-sm font-bold text-ink">
+                    Compare Tray (0 of 3 selected)
+                  </span>
+                  <div id="compare-tray-chips" class="flex flex-wrap items-center gap-2" />
+                </div>
+                <a
+                  href="#compare-panel"
+                  data-i18n="compare.panelHeading"
+                  class="inline-flex min-h-[44px] items-center rounded-full bg-accent px-5 py-2 text-xs font-semibold text-accent-ink transition-colors hover:bg-accent-hover sm:min-h-[36px]"
+                >
+                  Compare theatres
+                </a>
+              </div>
+
+              <div
+                id="compare-panel"
+                class="overflow-x-auto rounded-xl border border-line bg-canvas-elevated"
+              >
+                <table class="w-full border-collapse text-left">
+                  <thead id="compare-panel-head" />
+                  <tbody id="compare-panel-body" class="divide-y divide-line" />
+                </table>
+              </div>
+            </section>
+          </>
+        )}
+      </div>
+    )
+  }
+
+  <script is:inline>
+    (() => {
+      const langSelect = document.getElementById('filter-language');
+      const fmtSelect = document.getElementById('filter-format');
+      const timeSelect = document.getElementById('filter-time');
+      const srcSelect = document.getElementById('filter-source');
+      const sortSelect = document.getElementById('sort-shows');
+      const resetBtn = document.getElementById('reset-filters-btn');
+      const emptyResetBtn = document.getElementById('empty-reset-btn');
+
+      const tbody = document.getElementById('compare-tbody');
+      const mobileWrapper = document.getElementById('mobile-cards-wrapper');
+      const desktopWrapper = document.getElementById('desktop-table-wrapper');
+      const emptyState = document.getElementById('compare-empty-state');
+      const countLabel = document.getElementById('visible-shows-count');
+
+      if (!tbody || !mobileWrapper) return;
+
+      const rows = Array.from(tbody.querySelectorAll('.compare-row'));
+      const cards = Array.from(mobileWrapper.querySelectorAll('.compare-card'));
+
+      const applyFiltersAndSort = () => {
+        const lang = langSelect?.value || 'all';
+        const fmt = fmtSelect?.value || 'all';
+        const timeBucket = timeSelect?.value || 'all';
+        const src = srcSelect?.value || 'all';
+        const sortBy = sortSelect?.value || 'time-asc';
+
+        const matches = (el) => {
+          if (lang !== 'all' && el.getAttribute('data-lang') !== lang) return false;
+          if (fmt !== 'all' && el.getAttribute('data-format') !== fmt) return false;
+          if (timeBucket !== 'all' && el.getAttribute('data-time-bucket') !== timeBucket) return false;
+          if (src !== 'all') {
+            const srcs = (el.getAttribute('data-sources') || '').split(',');
+            if (!srcs.includes(src)) return false;
+          }
+          return true;
+        };
+
+        const comparator = (a, b) => {
+          if (sortBy === 'price-asc') {
+            return Number(a.getAttribute('data-min-price')) - Number(b.getAttribute('data-min-price'));
+          }
+          if (sortBy === 'price-desc') {
+            return Number(b.getAttribute('data-min-price')) - Number(a.getAttribute('data-min-price'));
+          }
+          return Number(a.getAttribute('data-start-ms')) - Number(b.getAttribute('data-start-ms'));
+        };
+
+        rows.sort(comparator).forEach((r) => tbody.appendChild(r));
+        cards.sort(comparator).forEach((c) => mobileWrapper.appendChild(c));
+
+        let visibleCount = 0;
+        for (const r of rows) {
+          const ok = matches(r);
+          r.classList.toggle('hidden', !ok);
+          if (ok) visibleCount += 1;
+        }
+        for (const c of cards) {
+          c.classList.toggle('hidden', !matches(c));
+        }
+
+        if (countLabel) {
+          countLabel.textContent = `${visibleCount} ${visibleCount === 1 ? 'show' : 'shows'} listed`;
+        }
+
+        const isEmpty = visibleCount === 0;
+        if (emptyState) {
+          emptyState.classList.toggle('hidden', !isEmpty);
+          emptyState.classList.toggle('flex', isEmpty);
+        }
+        desktopWrapper?.classList.toggle('md:block', !isEmpty);
+        mobileWrapper.classList.toggle('hidden', isEmpty);
+      };
+
+      const resetFilters = () => {
+        if (langSelect) langSelect.value = 'all';
+        if (fmtSelect) fmtSelect.value = 'all';
+        if (timeSelect) timeSelect.value = 'all';
+        if (srcSelect) srcSelect.value = 'all';
+        if (sortSelect) sortSelect.value = 'time-asc';
+        applyFiltersAndSort();
+      };
+
+      [langSelect, fmtSelect, timeSelect, srcSelect, sortSelect].forEach((el) => {
+        el?.addEventListener('change', applyFiltersAndSort);
+      });
+      resetBtn?.addEventListener('click', resetFilters);
+      emptyResetBtn?.addEventListener('click', resetFilters);
+
+      // Side-by-side compare tray synchronization (up to 3 shows)
+      const desktopChecks = Array.from(document.querySelectorAll('.compare-check'));
+      const mobileChecks = Array.from(document.querySelectorAll('.compare-check-mobile'));
+      const trayTitle = document.getElementById('compare-tray-title');
+      const trayChips = document.getElementById('compare-tray-chips');
+      const panelHead = document.getElementById('compare-panel-head');
+      const panelBody = document.getElementById('compare-panel-body');
+      const sideSection = document.getElementById('side-by-side-section');
+
+      const getSelectedIds = () =>
+        desktopChecks.filter((c) => c.checked).map((c) => c.getAttribute('data-show-id'));
+
+      const renderComparePanel = () => {
+        const selectedIds = getSelectedIds();
+        if (trayTitle) {
+          trayTitle.textContent = `Compare Tray (${selectedIds.length} of 3 selected)`;
+        }
+
+        if (trayChips) {
+          trayChips.innerHTML = '';
+          for (const id of selectedIds) {
+            const row = rows.find((r) => r.getAttribute('data-show-id') === id);
+            if (!row) continue;
+            const chip = document.createElement('span');
+            chip.className =
+              'inline-flex items-center gap-1.5 rounded-full border border-line bg-canvas-muted px-3 py-1 font-mono text-xs text-ink';
+            chip.textContent = `${row.getAttribute('data-time-label')} · ${row.getAttribute('data-theatre-label')}`;
+            trayChips.appendChild(chip);
+          }
+        }
+
+        if (!panelHead || !panelBody || !sideSection) return;
+
+        if (selectedIds.length === 0) {
+          panelHead.innerHTML = '';
+          panelBody.innerHTML =
+            '<tr><td class="p-6 text-center text-sm text-ink-muted">Select up to 3 showtimes above to compare them side by side.</td></tr>';
+          return;
+        }
+
+        const selectedRows = selectedIds
+          .map((id) => rows.find((r) => r.getAttribute('data-show-id') === id))
+          .filter(Boolean);
+
+        panelHead.innerHTML = `
+          <tr class="border-b border-line bg-canvas-muted/60">
+            <th class="w-40 px-4 py-3 text-xs font-semibold text-ink-muted">Criteria</th>
+            ${selectedRows
+              .map(
+                (r) => `
+              <th class="px-4 py-3">
+                <div class="font-headline text-sm font-bold text-ink">${r.getAttribute('data-theatre-label')}</div>
+                <div class="text-xs font-normal text-ink-muted">${r.getAttribute('data-time-label')}</div>
+              </th>`,
+              )
+              .join('')}
+          </tr>
+        `;
+
+        const criteriaRows = [
+          { label: 'Format & Screen', attr: 'data-format-label' },
+          { label: 'Language', attr: 'data-lang' },
+          { label: 'App Prices', attr: 'data-prices-label' },
+          { label: 'Lowest Price', attr: 'data-lowest-label' },
+          { label: 'Address', attr: 'data-address-label' },
+        ];
+
+        panelBody.innerHTML = criteriaRows
+          .map(
+            (c) => `
+            <tr>
+              <td class="px-4 py-3 text-xs font-semibold text-ink-muted">${c.label}</td>
+              ${selectedRows
+                .map(
+                  (r) =>
+                    `<td class="px-4 py-3 font-mono text-xs text-ink">${r.getAttribute(c.attr) || '—'}</td>`,
+                )
+                .join('')}
+            </tr>`,
+          )
+          .join('');
+      };
+
+      const syncCheckbox = (showId, checked) => {
+        const currentSelected = getSelectedIds();
+        if (checked && !currentSelected.includes(showId) && currentSelected.length >= 3) {
+          // Uncheck the oldest selected item to cap at 3
+          const oldestId = currentSelected[0];
+          desktopChecks
+            .filter((c) => c.getAttribute('data-show-id') === oldestId)
+            .forEach((c) => {
+              c.checked = false;
+            });
+          mobileChecks
+            .filter((c) => c.getAttribute('data-show-id') === oldestId)
+            .forEach((c) => {
+              c.checked = false;
+            });
+        }
+        desktopChecks
+          .filter((c) => c.getAttribute('data-show-id') === showId)
+          .forEach((c) => {
+            c.checked = checked;
+          });
+        mobileChecks
+          .filter((c) => c.getAttribute('data-show-id') === showId)
+          .forEach((c) => {
+            c.checked = checked;
+          });
+        renderComparePanel();
+      };
+
+      desktopChecks.forEach((chk) => {
+        chk.addEventListener('change', (e) => {
+          const t = e.target;
+          syncCheckbox(t.getAttribute('data-show-id'), t.checked);
+        });
+      });
+      mobileChecks.forEach((chk) => {
+        chk.addEventListener('change', (e) => {
+          const t = e.target;
+          syncCheckbox(t.getAttribute('data-show-id'), t.checked);
+        });
+      });
+
+      renderComparePanel();
+    })();
+  </script>
+</BaseLayout>

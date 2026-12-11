@@ -1,0 +1,149 @@
+---
+import { cleanTheatreName } from '@lib/format';
+
+interface Props {
+  name: string;
+  size?: 'sm' | 'md' | 'lg';
+  class?: string;
+}
+
+const { name, size = 'md', class: className = '' } = Astro.props;
+const cleaned = cleanTheatreName(name) || name;
+const upper = cleaned.toUpperCase();
+
+interface BrandSpec {
+  label: string;
+  tone: string;
+  sub?: string;
+}
+
+function getBrandSpec(rawUpper: string, display: string): BrandSpec {
+  if (rawUpper.includes('PVR')) {
+    return {
+      label: 'PVR',
+      tone: 'border-amber-500/35 bg-amber-500/15 text-amber-700 dark:text-amber-300',
+    };
+  }
+  if (rawUpper.includes('INOX')) {
+    return {
+      label: 'INOX',
+      tone: 'border-sky-500/35 bg-sky-500/15 text-sky-700 dark:text-sky-300',
+    };
+  }
+  if (rawUpper.includes('CINEPOLIS') || rawUpper.includes('CINÉPOLIS')) {
+    return {
+      label: 'CP',
+      sub: '★',
+      tone: 'border-blue-500/35 bg-blue-500/15 text-blue-700 dark:text-blue-300',
+    };
+  }
+  if (rawUpper.startsWith('EVM') || rawUpper.includes(' EVM ')) {
+    return {
+      label: 'EVM',
+      tone: 'border-emerald-500/35 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
+    };
+  }
+  if (rawUpper.includes('AASHIRVAD')) {
+    return {
+      label: 'AC',
+      tone: 'border-rose-500/35 bg-rose-500/15 text-rose-700 dark:text-rose-300',
+    };
+  }
+  if (rawUpper.includes('KAIRALI')) {
+    return {
+      label: 'KS',
+      tone: 'border-violet-500/35 bg-violet-500/15 text-violet-700 dark:text-violet-300',
+    };
+  }
+  if (rawUpper.includes('MAGIC FRAMES')) {
+    return {
+      label: 'MF',
+      tone: 'border-accent/35 bg-accent-soft text-accent',
+    };
+  }
+  if (rawUpper.includes('DREAMBIG')) {
+    return {
+      label: 'DB',
+      tone: 'border-indigo-500/35 bg-indigo-500/15 text-indigo-700 dark:text-indigo-300',
+    };
+  }
+  if (rawUpper.includes('SHENOYS')) {
+    return {
+      label: 'SH',
+      tone: 'border-teal-500/35 bg-teal-500/15 text-teal-700 dark:text-teal-300',
+    };
+  }
+  if (rawUpper.includes('VANITHA')) {
+    return {
+      label: 'VN',
+      tone: 'border-fuchsia-500/35 bg-fuchsia-500/15 text-fuchsia-700 dark:text-fuchsia-300',
+    };
+  }
+  if (rawUpper.includes('ARIES')) {
+    return {
+      label: 'AP',
+      tone: 'border-orange-500/35 bg-orange-500/15 text-orange-700 dark:text-orange-300',
+    };
+  }
+  if (rawUpper.includes('CARNIVAL')) {
+    return {
+      label: 'CV',
+      tone: 'border-pink-500/35 bg-pink-500/15 text-pink-700 dark:text-pink-300',
+    };
+  }
+  if (rawUpper.includes('MIRAJ')) {
+    return {
+      label: 'MJ',
+      tone: 'border-cyan-500/35 bg-cyan-500/15 text-cyan-700 dark:text-cyan-300',
+    };
+  }
+  if (rawUpper.includes('J MAX')) {
+    return {
+      label: 'JX',
+      tone: 'border-lime-500/35 bg-lime-500/15 text-lime-700 dark:text-lime-300',
+    };
+  }
+
+  // Fallback: 2-letter monogram from significant words
+  const words = display
+    .replace(/[^a-zA-Z0-9\s]/g, ' ')
+    .split(/\s+/)
+    .filter((w) => w.length > 0 && !['THE', 'A', 'AN', 'AC', 'NEW'].includes(w.toUpperCase()));
+
+  const initials =
+    words.length >= 2
+      ? `${words[0][0]}${words[1][0]}`.toUpperCase()
+      : (words[0] ?? 'TH').slice(0, 2).toUpperCase();
+
+  const tones = [
+    'border-accent/30 bg-accent-soft text-accent',
+    'border-secondary/30 bg-secondary-soft text-secondary',
+    'border-line-strong bg-canvas-muted text-ink',
+  ];
+  const hash = display.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+  return {
+    label: initials,
+    tone: tones[hash % tones.length],
+  };
+}
+
+const brand = getBrandSpec(upper, cleaned);
+const sizeClass =
+  size === 'sm'
+    ? 'h-9 w-9 rounded-[6px] text-[11px]'
+    : size === 'lg'
+      ? 'h-14 w-14 rounded-[10px] text-base'
+      : 'h-11 w-11 rounded-[8px] text-xs';
+---
+
+<div
+  aria-hidden="true"
+  class={`relative flex shrink-0 items-center justify-center border font-headline font-bold tracking-tight select-none ${sizeClass} ${brand.tone} ${className}`}
+>
+  <span>{brand.label}</span>
+  {brand.sub && (
+    <span class="absolute -right-1 -top-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-canvas-elevated text-[8px] leading-none shadow-sm">
+      {brand.sub}
+    </span>
+  )}
+</div>

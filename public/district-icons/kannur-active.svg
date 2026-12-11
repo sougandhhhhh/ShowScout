@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Kannur">
+<path fill="#BA1A23" d="M14 54h36V40H14z"/>
+<g fill="none" stroke="#474B54" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M8 54h48"/>
+<path d="M14 54V40h36v14"/>
+<path d="M14 40v-6h6v6M23 40v-6h5v6M36 40v-6h5v6M44 40v-6h6v6"/>
+<path d="M27 54v-8a5 5 0 0 1 10 0v8"/>
+<path d="M17 46h3M44 46h3"/>
+</g>
+</svg>

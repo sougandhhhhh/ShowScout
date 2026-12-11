@@ -1,0 +1,275 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  citySlug: string;
+  cityName: string;
+}
+
+const { citySlug, cityName } = Astro.props;
+---
+
+<div
+  id="search-modal"
+  data-city={citySlug}
+  class="fixed inset-0 z-50 hidden items-start justify-center bg-black/70 px-4 pt-16 backdrop-blur-sm sm:pt-24"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="search-modal-title"
+>
+  <div class="w-full max-w-xl overflow-hidden rounded-card border border-line-strong bg-canvas-elevated shadow-2xl">
+    <div class="flex items-center gap-3 border-b border-line px-4 py-3">
+      <Icon name="search" class="h-5 w-5 shrink-0 text-ink-muted" />
+      <label id="search-modal-title" for="search-input" class="sr-only">
+        Search movies, theatres, and cities
+      </label>
+      <input
+        id="search-input"
+        type="search"
+        autocomplete="off"
+        placeholder="Search any movie, theatre, or town across Kerala…"
+        class="min-h-[44px] w-full bg-transparent text-base text-ink placeholder:text-ink-subtle focus:outline-none"
+      />
+      <button
+        type="button"
+        id="search-close"
+        class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-control text-ink-muted transition hover:bg-canvas-muted hover:text-ink"
+        aria-label="Close search"
+      >
+        <Icon name="x" class="h-5 w-5" />
+      </button>
+    </div>
+
+    <div id="search-status" class="hidden px-4 py-3 text-xs text-ink-muted">
+      Loading search index…
+    </div>
+
+    <div id="search-skeleton" class="hidden space-y-2 p-4" aria-hidden="true">
+      <div class="skeleton-shimmer h-12 w-full rounded-control"></div>
+      <div class="skeleton-shimmer h-12 w-full rounded-control"></div>
+      <div class="skeleton-shimmer h-12 w-full rounded-control"></div>
+    </div>
+
+    <ul id="search-results" class="max-h-[60dvh] divide-y divide-line overflow-y-auto"></ul>
+
+    <div class="flex items-center justify-between border-t border-line bg-canvas-muted/60 px-4 py-2.5 text-xs text-ink-muted">
+      <span>Jump to any movie, theatre, or district</span>
+      <span class="hidden sm:inline">Esc to close · ⌘K to open</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { create, insertMultiple, search } from '@orama/orama';
+
+  interface SearchDoc {
+    id: string;
+    kind: 'movie' | 'theatre' | 'city';
+    title: string;
+    titleMl: string;
+    subtitle: string;
+    subtitleMl: string;
+    url: string;
+    keywords: string;
+    districtSlug?: string;
+  }
+
+  function initSearchModal() {
+  const modal = document.getElementById('search-modal');
+  if (!modal || modal.dataset.searchInitialized === 'true') return;
+  modal.dataset.searchInitialized = 'true';
+  const input = document.getElementById('search-input') as HTMLInputElement | null;
+  const closeBtn = document.getElementById('search-close');
+  const resultsEl = document.getElementById('search-results');
+  const statusEl = document.getElementById('search-status');
+  const skeletonEl = document.getElementById('search-skeleton');
+
+  let oramaDb: Awaited<ReturnType<typeof create>> | null = null;
+  let allDocs: SearchDoc[] = [];
+  let loadedCity = '';
+  let loadingPromise: Promise<void> | null = null;
+
+  const isMlMode = () => document.documentElement.dataset.lang === 'ml';
+
+  const KIND_LABELS: Record<SearchDoc['kind'], { en: string; ml: string }> = {
+    movie: { en: 'Movie', ml: 'സിനിമ' },
+    theatre: { en: 'Theatre', ml: 'തിയേറ്റർ' },
+    city: { en: 'City', ml: 'സ്ഥലം' },
+  };
+
+  function renderDocs(docs: SearchDoc[], query: string) {
+    if (!resultsEl) return;
+    resultsEl.innerHTML = '';
+    const ml = isMlMode();
+
+    if (docs.length === 0) {
+      const li = document.createElement('li');
+      li.className = 'px-4 py-8 text-center text-sm text-ink-muted';
+      li.textContent = ml
+        ? query
+          ? `"${query}" എന്നതിന് ഫലങ്ങളൊന്നും കണ്ടെത്തിയില്ല.`
+          : 'സിനിമകൾ, തിയേറ്ററുകൾ, സ്ഥലങ്ങൾ എന്നിവ തിരയാൻ ടൈപ്പ് ചെയ്യൂ.'
+        : query
+          ? `No matches for "${query}". Try a movie title, theatre, or Kerala city.`
+          : 'Start typing to search movies, theatres, and cities.';
+      resultsEl.appendChild(li);
+      return;
+    }
+
+    for (const doc of docs) {
+      const li = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = doc.url;
+      if (doc.kind === 'city' && doc.districtSlug) {
+        const { pathname, search } = window.location;
+        if (!pathname.startsWith('/city/') && !(pathname.startsWith('/theatres/') && pathname.length > '/theatres/'.length)) {
+          const params = new URLSearchParams(search);
+          params.set('city', doc.districtSlug);
+          link.href = `${pathname}?${params.toString()}`;
+        }
+      }
+      link.className =
+        'flex min-h-[52px] items-center justify-between gap-3 px-4 py-3 transition hover:bg-canvas-muted';
+      const textWrap = document.createElement('div');
+      textWrap.className = 'min-w-0';
+
+      const titleEl = document.createElement('p');
+      titleEl.className = 'truncate text-sm font-semibold text-ink';
+      titleEl.textContent = ml ? doc.titleMl || doc.title : doc.title;
+
+      const subEl = document.createElement('p');
+      subEl.className = 'truncate text-xs text-ink-muted';
+      subEl.textContent = ml ? doc.subtitleMl || doc.subtitle : doc.subtitle;
+
+      textWrap.appendChild(titleEl);
+      textWrap.appendChild(subEl);
+
+      const badge = document.createElement('span');
+      badge.className =
+        'shrink-0 rounded-pill border border-line bg-canvas px-2.5 py-1 text-[11px] font-medium text-ink-muted';
+      badge.textContent = ml ? KIND_LABELS[doc.kind].ml : KIND_LABELS[doc.kind].en;
+
+      link.appendChild(textWrap);
+      link.appendChild(badge);
+      li.appendChild(link);
+      resultsEl.appendChild(li);
+    }
+  }
+
+  async function ensureIndex() {
+    if (!modal) return;
+    const city = modal.dataset.city || 'kochi';
+    if (oramaDb && loadedCity === city) return;
+    if (loadingPromise) return loadingPromise;
+
+    loadingPromise = (async () => {
+      skeletonEl?.classList.remove('hidden');
+      statusEl?.classList.remove('hidden');
+      if (statusEl) statusEl.textContent = 'Building search index…';
+
+      try {
+        const res = await fetch(`/api/search.json?city=${encodeURIComponent(city)}`);
+        const data = (await res.json()) as { documents?: SearchDoc[] };
+        allDocs = Array.isArray(data.documents) ? data.documents : [];
+
+        const db = await create({
+          schema: {
+            id: 'string',
+            kind: 'string',
+            title: 'string',
+            titleMl: 'string',
+            subtitle: 'string',
+            subtitleMl: 'string',
+            url: 'string',
+            keywords: 'string',
+            districtSlug: 'string',
+          },
+        });
+        await insertMultiple(db, allDocs);
+        oramaDb = db;
+        loadedCity = city;
+        statusEl?.classList.add('hidden');
+        renderDocs(allDocs.slice(0, 8), '');
+      } catch {
+        if (statusEl) {
+          statusEl.textContent = 'Unable to load search index right now.';
+        }
+      } finally {
+        skeletonEl?.classList.add('hidden');
+        loadingPromise = null;
+      }
+    })();
+
+    return loadingPromise;
+  }
+
+  async function runQuery(term: string) {
+    const q = term.trim();
+    if (!q) {
+      renderDocs(allDocs.slice(0, 8), '');
+      return;
+    }
+    if (!oramaDb) {
+      await ensureIndex();
+    }
+    if (!oramaDb) return;
+
+    const result = await search(oramaDb, {
+      term: q,
+      properties: ['title', 'titleMl', 'subtitle', 'subtitleMl', 'keywords'],
+      tolerance: 1,
+      limit: 12,
+    });
+
+    const hits = result.hits.map((hit) => hit.document as unknown as SearchDoc);
+    renderDocs(hits, q);
+  }
+
+  function openModal() {
+    if (!modal) return;
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    document.body.style.overflow = 'hidden';
+    ensureIndex().then(() => {
+      if (input?.value) runQuery(input.value);
+    });
+    window.setTimeout(() => input?.focus(), 20);
+  }
+
+  function closeModal() {
+    if (!modal) return;
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+    document.body.style.overflow = '';
+  }
+
+  document.querySelectorAll('[data-open-search]').forEach((btn) => {
+    btn.addEventListener('click', openModal);
+  });
+
+  closeBtn?.addEventListener('click', closeModal);
+  modal?.addEventListener('click', (event) => {
+    if (event.target === modal) closeModal();
+  });
+
+  input?.addEventListener('input', () => {
+    void runQuery(input.value);
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      if (modal?.classList.contains('hidden')) {
+        openModal();
+      } else {
+        closeModal();
+      }
+    } else if (event.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
+      closeModal();
+    }
+  });
+  }
+
+  initSearchModal();
+  document.addEventListener('astro:page-load', initSearchModal);
+</script>

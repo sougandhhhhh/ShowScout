@@ -1,0 +1,243 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Terms of Use — ShowScout</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'coral': '#FF5A5F',
+        'teal': '#2EC4B6',
+        'district-violet': '#A78BFA',
+        'light-primary': '#BA1A23',
+        'light-on-primary': '#FFFFFF',
+        'light-secondary': '#0A6B62',
+        'light-on-secondary': '#FFFFFF',
+        'light-surface': '#F7F7FA',
+        'light-on-surface': '#111118',
+        'light-surface-container': '#FFFFFF',
+        'light-on-surface-container': '#111118',
+        'light-surface-elevated': '#EFEFF5',
+        'light-on-surface-muted': '#555568',
+        'light-outline': '#D8D8E4',
+        'dark-primary': '#FF5A5F',
+        'dark-on-primary': '#0B0B10',
+        'dark-secondary': '#2EC4B6',
+        'dark-on-secondary': '#0B0B10',
+        'dark-surface': '#0B0B10',
+        'dark-on-surface': '#F4F4F6',
+        'dark-surface-container': '#16161F',
+        'dark-on-surface-container': '#F4F4F6',
+        'dark-surface-elevated': '#20202C',
+        'dark-on-surface-muted': '#8B8B9A',
+        'dark-outline': '#2A2A38',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '56px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Manrope"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.9px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-lg': ['18px', { lineHeight: '22px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Manrope:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('showscout-theme');
+        if (t === 'light') {
+          document.documentElement.classList.remove('dark');
+          document.documentElement.style.colorScheme = 'light';
+        } else {
+          document.documentElement.classList.add('dark');
+          document.documentElement.style.colorScheme = 'dark';
+        }
+      } catch (e) {
+        document.documentElement.classList.add('dark');
+        document.documentElement.style.colorScheme = 'dark';
+      }
+    })();
+  </script>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-coral selection:text-dark-on-primary">
+  <div class="min-h-[1024px] flex flex-col relative overflow-x-hidden pb-16" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Floating Pill Navbar -->
+    <header class="fixed top-4 inset-x-0 z-50 flex justify-center px-6 pointer-events-none">
+      <nav aria-label="Primary navigation" class="pointer-events-auto flex items-center gap-4 rounded-full bg-light-surface-elevated/85 dark:bg-dark-surface-elevated/85 backdrop-blur-xl border border-light-outline dark:border-dark-outline px-5 h-14 shadow-lg">
+        <a href="../home/HomeDesktop.html" class="flex items-center gap-2.5 pr-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral rounded-full">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 5L19 12L4 19V5Z" fill="#FF5A5F" fill-opacity="0.22" stroke="#FF5A5F" stroke-width="1.75" stroke-linejoin="round"></path>
+            <circle cx="19" cy="12" r="2.25" fill="#2EC4B6"></circle>
+          </svg>
+          <span data-design-text-token="title-lg" class="font-headline text-title-lg tracking-tight text-light-on-surface dark:text-dark-on-surface">ShowScout</span>
+        </a>
+
+        <div class="flex items-center gap-1">
+          <a href="../home/HomeDesktop.html" class="px-3.5 py-1.5 rounded-full font-label text-label-lg text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors">
+            <span data-design-text-token="label-lg">Home</span>
+          </a>
+          <a href="../movies/MoviesDesktop.html" class="px-3.5 py-1.5 rounded-full font-label text-label-lg text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors">
+            <span data-design-text-token="label-lg">Movies</span>
+          </a>
+          <a href="../theatres/TheatresDesktop.html" class="px-3.5 py-1.5 rounded-full font-label text-label-lg text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors">
+            <span data-design-text-token="label-lg">Theatres</span>
+          </a>
+        </div>
+
+        <button type="button" class="inline-flex items-center gap-3 rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline px-4 h-9 text-light-on-surface-muted dark:text-dark-on-surface-muted hover:border-coral transition-colors">
+          <i data-lucide="search" class="w-3.5 h-3.5" aria-hidden="true"></i>
+          <span data-design-text-token="body-md" class="text-body-md">Search movies, theatres...</span>
+          <kbd data-design-text-token="mono-sm" class="font-mono text-mono-sm px-1.5 py-0.5 rounded bg-light-surface-elevated dark:bg-dark-surface-elevated text-light-on-surface dark:text-dark-on-surface">⌘K</kbd>
+        </button>
+
+        <button type="button" data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" class="inline-flex items-center gap-2 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline dark:border-dark-outline px-4 h-9 font-label text-label-md hover:border-coral transition-colors">
+          <i data-lucide="map-pin" class="w-3.5 h-3.5 text-light-primary dark:text-dark-primary" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">Kochi</span>
+          <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-light-on-surface-muted dark:text-dark-on-surface-muted" aria-hidden="true"></i>
+        </button>
+
+        <button id="theme-toggle" type="button" aria-label="Toggle theme" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline dark:border-dark-outline hover:border-coral transition-colors">
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block" aria-hidden="true"></i>
+          <i data-lucide="moon" class="w-4 h-4 block dark:hidden" aria-hidden="true"></i>
+        </button>
+      </nav>
+    </header>
+
+    <main class="flex-1 max-w-3xl w-full mx-auto px-6 pt-28 pb-12 flex flex-col gap-8">
+      <section class="flex flex-col gap-2">
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-secondary dark:text-dark-secondary">UPDATED DEC 11, 2026</span>
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">
+          Terms of Use
+        </h1>
+        <p data-design-text-token="body-lg" class="text-body-lg text-light-on-surface-muted dark:text-dark-on-surface-muted text-pretty">
+          ShowScout provides Kerala cinema listings for reference only.
+        </p>
+      </section>
+
+      <section class="flex flex-col gap-6 border-t border-light-outline dark:border-dark-outline pt-6">
+        <article class="flex flex-col gap-2">
+          <h2 data-design-text-token="title-lg" class="font-headline text-title-lg">1. Informational listings</h2>
+          <p data-design-text-token="body-md" class="text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted text-pretty max-w-prose">
+            Showtimes, ticket prices, screen formats, and seat availability are gathered from public listings on BookMyShow, District, and MovieClicks via seats.movie. Schedules can change without notice if a cinema updates a show.
+          </p>
+        </article>
+
+        <article class="flex flex-col gap-2">
+          <h2 data-design-text-token="title-lg" class="font-headline text-title-lg">2. No ticket sales or seat holds</h2>
+          <p data-design-text-token="body-md" class="text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted text-pretty max-w-prose">
+            ShowScout does not sell tickets, hold seats, or handle refunds. When you follow a booking link, your purchase is governed by the terms and refund policy of BookMyShow, District, or MovieClicks.
+          </p>
+        </article>
+
+        <article class="flex flex-col gap-2">
+          <h2 data-design-text-token="title-lg" class="font-headline text-title-lg">3. Third-party trademarks</h2>
+          <p data-design-text-token="body-md" class="text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted text-pretty max-w-prose">
+            Movie posters, theatre names, and ticketing brand names belong to their respective owners and are shown solely to identify screenings.
+          </p>
+        </article>
+
+        <article class="flex flex-col gap-2">
+          <h2 data-design-text-token="title-lg" class="font-headline text-title-lg">4. Acceptable use</h2>
+          <p data-design-text-token="body-md" class="text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted text-pretty max-w-prose">
+            Please use ShowScout for personal showtime lookup. Automated scraping or overloading the service may be rate-limited.
+          </p>
+        </article>
+      </section>
+    </main>
+
+    <!-- Minimal Fixed Bottom Footer -->
+    <footer class="fixed bottom-0 inset-x-0 z-40 border-t border-light-outline dark:border-dark-outline bg-light-surface/90 dark:bg-dark-surface/90 backdrop-blur-xl">
+      <div class="max-w-7xl mx-auto px-6 h-14 flex items-center justify-between gap-6">
+        <div class="flex items-center gap-3">
+          <a href="../home/HomeDesktop.html" class="flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral rounded-full">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 5L19 12L4 19V5Z" fill="#FF5A5F" fill-opacity="0.22" stroke="#FF5A5F" stroke-width="1.75" stroke-linejoin="round"></path>
+              <circle cx="19" cy="12" r="2.25" fill="#2EC4B6"></circle>
+            </svg>
+            <span data-design-text-token="label-lg" class="font-headline text-label-lg text-light-on-surface dark:text-dark-on-surface">ShowScout</span>
+          </a>
+          <span class="text-light-outline dark:text-dark-outline" aria-hidden="true">·</span>
+          <span data-design-text-token="body-md" class="text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">© ShowScout</span>
+        </div>
+
+        <nav aria-label="Footer navigation" class="flex items-center gap-6">
+          <a href="../movies/MoviesDesktop.html" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors">Explore</a>
+          <a href="../theatres/TheatresDesktop.html" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors">Cities</a>
+          <a href="../about/AboutDesktop.html" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors">About</a>
+          <a href="../privacy/PrivacyDesktop.html" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors">Privacy</a>
+          <a href="#" aria-current="page" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Terms</a>
+        </nav>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+      document.getElementById('theme-toggle')?.addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark'); document.documentElement.style.colorScheme = isDark ? 'dark' : 'light'; try { localStorage.setItem('showscout-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+      });
+    });
+  </script>
+
+
+</body></html>

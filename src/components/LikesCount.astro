@@ -1,0 +1,32 @@
+---
+interface Props {
+  value: string;
+}
+
+const { value } = Astro.props;
+const match = value.match(/^(.*?)\s+likes?$/i);
+const count = match?.[1]?.trim();
+---
+
+{match ? (
+  <span class="inline-flex items-center gap-1">
+    {count}
+    <span class="sr-only" data-i18n="likes.label">Likes</span>
+    <svg
+      class="inline-block h-3.5 w-3.5 shrink-0 align-middle"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M7 10v12H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h3Z" />
+      <path d="M7 10 12 3a3 3 0 0 1 2 3v4h5.2a2 2 0 0 1 2 2.4l-1.5 8a2 2 0 0 1-2 1.6H7" />
+    </svg>
+  </span>
+) : (
+  value
+)}

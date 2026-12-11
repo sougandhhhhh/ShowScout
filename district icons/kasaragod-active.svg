@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Kasaragod">
+<path fill="#2CE6C5" d="M18 52h28V40H18z"/>
+<g fill="none" stroke="#474B54" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M8 52h48"/>
+<path d="M18 52V40a14 14 0 0 1 28 0v12"/>
+<path d="M16 40h32"/>
+<path d="M26 40V28h12v12"/>
+<path d="M24 28l8-8 8 8"/>
+<path d="M30 34h4"/>
+<path d="M29 52v-4a3 3 0 0 1 6 0v4"/>
+<path d="M8 58h14M42 58h14"/>
+</g>
+</svg>

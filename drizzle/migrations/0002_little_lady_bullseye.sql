@@ -1,0 +1,1 @@
+ALTER TABLE `theatres` ADD `address_ml` text;

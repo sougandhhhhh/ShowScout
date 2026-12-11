@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Malappuram">
+<path fill="#BA1A23" d="M18 54h28V42H18z"/>
+<g fill="none" stroke="#474B54" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M8 54h48"/>
+<path d="M18 54V42h28v12"/>
+<path d="M18 42a14 14 0 0 1 28 0"/>
+<path d="M32 28v-4"/>
+<circle cx="32" cy="21" r="3"/>
+<path d="M14 54V32M10 32l4-6 4 6"/>
+<path d="M50 54V32M46 32l4-6 4 6"/>
+<path d="M27 54v-6a5 5 0 0 1 10 0v6"/>
+<path d="M21 46h2M41 46h2"/>
+</g>
+</svg>

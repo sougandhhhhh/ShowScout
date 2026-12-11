@@ -1,0 +1,263 @@
+---
+import CbfcMark from '@components/CbfcMark.astro';
+import EmptyState from '@components/EmptyState.astro';
+import Icon from '@components/Icon.astro';
+import Rating from '@components/Rating.astro';
+import { getDb } from '@db/index';
+import { getAllCities, getCityBySlug, getTrendingMovies } from '@db/queries';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { resolveCitySlug } from '@lib/city';
+import { formatInr, formatRuntime } from '@lib/format';
+
+const citySlug = resolveCitySlug(Astro.url, Astro.cookies);
+const db = getDb();
+
+const [allCities, activeCity, allMovies] = await Promise.all([
+  getAllCities(db),
+  getCityBySlug(db, citySlug),
+  getTrendingMovies(db, citySlug, 60),
+]);
+
+const cityName = activeCity?.name ?? 'Kochi';
+const cityNameMl = activeCity?.nameMl ?? cityName;
+
+// Prioritize movies with active shows in this city, then others
+const comparableMovies = [...allMovies].sort((a, b) => b.showCount - a.showCount);
+
+// Collect unique languages present across movies, keeping common order first
+const preferredLangOrder = ['Malayalam', 'Hindi', 'Tamil', 'English', 'Telugu', 'Kannada'];
+const langSet = new Set<string>();
+for (const m of comparableMovies) {
+  for (const lang of Array.isArray(m.languages) ? m.languages : []) {
+    langSet.add(lang);
+  }
+}
+const availableLanguages = [
+  ...preferredLangOrder.filter((l) => langSet.has(l)),
+  ...[...langSet].filter((l) => !preferredLangOrder.includes(l)),
+];
+---
+
+<BaseLayout
+  title={`Compare showtimes in ${cityName} — ShowScout`}
+  description={`Compare formats, showtimes, and listed prices across booking apps in ${cityName}, Kerala.`}
+  citySlug={citySlug}
+  cityName={cityName}
+  cities={allCities}
+>
+  <section class="flex flex-col gap-5 pb-6">
+    <div class="flex flex-col gap-1.5">
+      <h1
+        data-ml-text={`പ്രദർശന സമയങ്ങൾ താരതമ്യം ചെയ്യാൻ ${cityNameMl} ൽ ഒരു സിനിമ തിരഞ്ഞെടുക്കൂ`}
+        class="font-headline text-2xl font-bold tracking-tight text-ink sm:text-3xl text-balance"
+      >
+        Pick a movie to compare showtimes in {cityName}
+      </h1>
+      <p data-i18n="compare.subtitle" class="text-sm text-ink-muted sm:text-base text-pretty">
+        Compare formats, showtimes, and listed prices across booking apps.
+      </p>
+    </div>
+
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div class="relative w-full max-w-md">
+        <Icon name="search" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
+        <label for="compare-search-input" class="sr-only">Search movies</label>
+        <input
+          id="compare-search-input"
+          type="search"
+          placeholder="Search movies..."
+          class="min-h-[44px] w-full rounded-full border border-line bg-canvas-elevated pl-10 pr-4 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
+        />
+      </div>
+
+      {
+        availableLanguages.length > 0 && (
+          <div
+            id="compare-lang-filters"
+            class="flex flex-wrap items-center gap-2"
+            role="group"
+            aria-label="Filter by language"
+          >
+            <button
+              type="button"
+              data-lang="All"
+              data-i18n="compare.filterAll"
+              aria-pressed="true"
+              class="lang-filter inline-flex min-h-[44px] items-center rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-ink transition-colors sm:min-h-[36px] sm:py-1.5"
+            >
+              All
+            </button>
+            {availableLanguages.map((lang) => (
+              <button
+                type="button"
+                data-lang={lang}
+                aria-pressed="false"
+                class="lang-filter inline-flex min-h-[44px] items-center rounded-full border border-line bg-canvas-elevated px-4 py-2 text-sm font-medium text-ink transition-colors hover:border-accent sm:min-h-[36px] sm:py-1.5"
+              >
+                {lang}
+              </button>
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  {
+    comparableMovies.length === 0 ? (
+      <EmptyState cityName={cityName} citySlug={citySlug} />
+    ) : (
+      <>
+        <section
+          id="compare-movies-grid"
+          aria-label="Movies available to compare"
+          class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5"
+        >
+          {comparableMovies.map((movie) => {
+            const langs = Array.isArray(movie.languages) ? movie.languages : [];
+            const detailHref = `/compare/${encodeURIComponent(movie.slug)}?city=${encodeURIComponent(citySlug)}`;
+            return (
+              <article
+                data-langs={langs.join(',')}
+                data-search={`${movie.title} ${movie.titleMl ?? ''} ${langs.join(' ')}`.toLowerCase()}
+                class="compare-movie-card group flex flex-col overflow-hidden rounded-xl border border-line bg-canvas-elevated transition-colors hover:border-accent"
+              >
+                <a
+                  href={detailHref}
+                  class="relative block aspect-[2/3] w-full overflow-hidden bg-canvas-muted"
+                >
+                  <img
+                    src={movie.posterUrl}
+                    alt={`${movie.title} poster`}
+                    loading="lazy"
+                    class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                  />
+                  <div class="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-black/80 via-black/40 to-transparent px-3 pb-2.5 pt-8">
+                    <CbfcMark certificate={movie.certificate} onDark />
+                    {movie.showCount > 0 && (
+                      <span class="rounded-[6px] bg-black/55 px-2 py-0.5 font-body text-[11px] font-semibold text-white backdrop-blur-[6px] tabular-nums">
+                        {movie.showCount} {movie.showCount === 1 ? 'show' : 'shows'}
+                      </span>
+                    )}
+                  </div>
+                </a>
+
+                <div class="flex flex-1 flex-col justify-between gap-3 p-4">
+                  <div class="flex flex-col gap-1">
+                    <div class="flex items-start justify-between gap-2">
+                      <h2
+                        data-ml-text={movie.titleMl}
+                        class="font-headline text-lg font-bold leading-snug text-ink line-clamp-2"
+                      >
+                        {movie.title}
+                      </h2>
+                      <Rating rating={movie.rating} />
+                    </div>
+                    <p class="text-xs text-ink-muted">
+                      {langs.slice(0, 3).join(', ')}
+                      {movie.runtimeMin ? ` · ${formatRuntime(movie.runtimeMin)}` : ''}
+                    </p>
+                  </div>
+
+                  <div class="flex items-center justify-between gap-2 border-t border-line pt-3">
+                    <span class="font-body text-xs text-ink-muted tabular-nums">
+                      {movie.minPriceInr ? `from ${formatInr(movie.minPriceInr)}` : 'Check times'}
+                    </span>
+                    <a
+                      href={detailHref}
+                      data-i18n="compare.cta"
+                      class="inline-flex min-h-[44px] items-center justify-center rounded-full bg-accent px-4 py-2 text-xs font-semibold text-accent-ink transition-colors hover:bg-accent-hover sm:min-h-[34px] sm:py-1.5"
+                    >
+                      Compare shows
+                    </a>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </section>
+
+        <div
+          id="compare-empty-filter"
+          class="hidden flex-col items-center justify-center gap-3 rounded-xl border border-line bg-canvas-elevated p-10 text-center"
+        >
+          <p data-i18n="compare.noMatch" class="font-headline text-lg font-bold text-ink">
+            No shows match your filters
+          </p>
+          <p data-i18n="compare.noMatchDesc" class="text-sm text-ink-muted">
+            Try widening your time window, format, or language.
+          </p>
+          <button
+            id="compare-reset-lang"
+            type="button"
+            data-i18n="compare.resetFilters"
+            class="inline-flex min-h-[44px] items-center rounded-full bg-accent px-5 py-2 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-hover"
+          >
+            Reset filters
+          </button>
+        </div>
+      </>
+    )
+  }
+
+  <script is:inline>
+    (() => {
+      const searchInput = document.getElementById('compare-search-input');
+      const buttons = Array.from(document.querySelectorAll('#compare-lang-filters .lang-filter'));
+      const cards = Array.from(document.querySelectorAll('#compare-movies-grid .compare-movie-card'));
+      const emptyBox = document.getElementById('compare-empty-filter');
+      const resetBtn = document.getElementById('compare-reset-lang');
+
+      if (!cards.length) return;
+
+      let activeLang = 'All';
+
+      const applyFilters = () => {
+        const q = (searchInput?.value || '').trim().toLowerCase();
+        for (const btn of buttons) {
+          const isSelected = btn.getAttribute('data-lang') === activeLang;
+          btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+          btn.classList.toggle('bg-accent', isSelected);
+          btn.classList.toggle('text-accent-ink', isSelected);
+          btn.classList.toggle('font-semibold', isSelected);
+          btn.classList.toggle('bg-canvas-elevated', !isSelected);
+          btn.classList.toggle('border', !isSelected);
+          btn.classList.toggle('border-line', !isSelected);
+          btn.classList.toggle('text-ink', !isSelected);
+          btn.classList.toggle('font-medium', !isSelected);
+        }
+
+        let visibleCount = 0;
+        for (const card of cards) {
+          const langs = (card.getAttribute('data-langs') || '').split(',').map((s) => s.trim());
+          const hay = card.getAttribute('data-search') || '';
+          const langMatch = activeLang === 'All' || langs.includes(activeLang);
+          const searchMatch = !q || hay.includes(q);
+          const show = langMatch && searchMatch;
+          card.classList.toggle('hidden', !show);
+          if (show) visibleCount += 1;
+        }
+
+        if (emptyBox) {
+          emptyBox.classList.toggle('hidden', visibleCount > 0);
+          emptyBox.classList.toggle('flex', visibleCount === 0);
+        }
+      };
+
+      for (const btn of buttons) {
+        btn.addEventListener('click', () => {
+          activeLang = btn.getAttribute('data-lang') || 'All';
+          applyFilters();
+        });
+      }
+
+      searchInput?.addEventListener('input', applyFilters);
+
+      resetBtn?.addEventListener('click', () => {
+        activeLang = 'All';
+        if (searchInput) searchInput.value = '';
+        applyFilters();
+      });
+    })();
+  </script>
+</BaseLayout>

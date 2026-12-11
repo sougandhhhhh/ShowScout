@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Ernakulam">
+<style>.fill{fill:transparent}</style>
+<path class="fill" d="M22 44h20V30H22z"/>
+<g fill="none" stroke="#474B54" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M8 52h48"/>
+<path d="M14 52V44h36v8"/>
+<path d="M22 44V30M42 44V30"/>
+<path d="M32 18L20 30h24z"/>
+<path d="M32 18v-4"/>
+<path d="M6 52l16-22M58 52L42 30"/>
+<path d="M8 58h12M44 58h12"/>
+</g>
+</svg>

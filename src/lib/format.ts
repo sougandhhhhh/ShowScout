@@ -1,0 +1,118 @@
+const IST_TIMEZONE = 'Asia/Kolkata';
+
+const timeFormatter = new Intl.DateTimeFormat('en-IN', {
+  timeZone: IST_TIMEZONE,
+  hour: '2-digit',
+  minute: '2-digit',
+  hour12: true,
+});
+
+const dateFormatter = new Intl.DateTimeFormat('en-IN', {
+  timeZone: IST_TIMEZONE,
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+});
+
+const fullDateFormatter = new Intl.DateTimeFormat('en-IN', {
+  timeZone: IST_TIMEZONE,
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+
+const shortDateFormatter = new Intl.DateTimeFormat('en-IN', {
+  timeZone: IST_TIMEZONE,
+  month: 'short',
+  day: 'numeric',
+});
+
+export function formatShowTimeIST(isoUtc: string): string {
+  const date = new Date(isoUtc);
+  if (Number.isNaN(date.getTime())) return isoUtc;
+  return timeFormatter.format(date).toUpperCase();
+}
+
+export function formatShowDateIST(isoUtc: string): string {
+  const date = new Date(isoUtc);
+  if (Number.isNaN(date.getTime())) return isoUtc;
+  return dateFormatter.format(date);
+}
+
+export function formatReleaseDate(dateStr: string | null | undefined): string {
+  if (!dateStr) return 'TBA';
+  const date = new Date(dateStr.includes('T') ? dateStr : `${dateStr}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return dateStr;
+  return fullDateFormatter.format(date);
+}
+
+export function formatShortReleaseDate(dateStr: string | null | undefined): string {
+  if (!dateStr) return '';
+  const date = new Date(dateStr.includes('T') ? dateStr : `${dateStr}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return '';
+  return shortDateFormatter.format(date);
+}
+
+/**
+ * Strip screen and format words (e.g. "Screen 2", "2K Atmos", "4K", "Dolby Atmos",
+ * "Audi 4") from theatre display names without modifying the database.
+ */
+export function cleanTheatreName(name: string | null | undefined): string {
+  if (!name) return '';
+  const cleaned = name
+    // Remove parenthetical screen/format annotations like "(Audi 4, 9-All New 3D Projection)" or "(4K Dolby Atmos)"
+    .replace(
+      /\s*\([^)]*(?:screen|audi|atmos|dolby|laser|imax|4dx|2k|4k|projection|3d|2d|സ്ക്രീൻ|ഓഡി|അറ്റ്മോസ്|ലേസർ|പ്രൊജക്ഷൻ)[^)]*\)/gi,
+      '',
+    )
+    // Remove trailing separator + screen/format words
+    .replace(
+      /\s*[-–|,:]?\s*\b(?:screen\s*\d+|audi\s*\d+|dolby\s*atmos|dolby\s*7\.1|rgb\s*laser|4k\s*laser|2k\s*atmos|4k\s*atmos|atmos|dolby|4k|2k|imax|4dx|3d|2d)\b/gi,
+      '',
+    )
+    // Remove Malayalam screen/format words if present
+    .replace(/\s*[-–|,:]?\s*(?:സ്ക്രീൻ\s*\d*|ഓഡി\s*\d*|ഡോൾബി\s*അറ്റ്മോസ്|അറ്റ്മോസ്|ലേസർ)/g, '')
+    .replace(/\s{2,}/g, ' ')
+    .replace(/[\s,\-–|:]+$/g, '')
+    .trim();
+
+  return cleaned || name.trim();
+}
+
+export function formatRuntime(minutes: number | null | undefined): string {
+  if (!minutes || minutes <= 0) return 'TBA';
+  const hrs = Math.floor(minutes / 60);
+  const mins = minutes % 60;
+  if (hrs === 0) return `${mins}m`;
+  if (mins === 0) return `${hrs}h`;
+  return `${hrs}h ${mins}m`;
+}
+
+export function formatInr(amount: number | null | undefined): string {
+  if (amount == null || Number.isNaN(amount)) return '—';
+  return `₹${Math.round(amount).toLocaleString('en-IN')}`;
+}
+
+export function getMinutesUntil(isoUtc: string, nowMs = Date.now()): number {
+  const targetMs = new Date(isoUtc).getTime();
+  if (Number.isNaN(targetMs)) return Number.POSITIVE_INFINITY;
+  return Math.round((targetMs - nowMs) / 60_000);
+}
+
+export function getShowTimingStatus(
+  isoUtc: string,
+  nowMs = Date.now(),
+): { label: string; kind: 'starting' | 'today' | 'later' | 'ended'; ariaLabel: string } {
+  const mins = getMinutesUntil(isoUtc, nowMs);
+  if (mins < -15) {
+    return { label: 'Ended', kind: 'ended', ariaLabel: 'Show has ended' };
+  }
+  if (mins >= -15 && mins <= 90) {
+    const label = mins <= 0 ? 'Starting now' : `In ${mins}m`;
+    return { label, kind: 'starting', ariaLabel: `Starting soon: ${label}` };
+  }
+  if (mins <= 24 * 60) {
+    return { label: 'On time', kind: 'today', ariaLabel: 'Scheduled today' };
+  }
+  return { label: 'Upcoming', kind: 'later', ariaLabel: 'Upcoming show' };
+}

@@ -1,0 +1,18 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": {
+    "strict": true,
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"],
+      "@db/*": ["src/db/*"],
+      "@components/*": ["src/components/*"],
+      "@layouts/*": ["src/layouts/*"],
+      "@lib/*": ["src/lib/*"],
+      "@styles/*": ["src/styles/*"]
+    },
+    "types": ["@cloudflare/workers-types", "astro/client"]
+  },
+  "include": [".astro/types.d.ts", "src/**/*", "scripts/**/*", "drizzle.config.ts"],
+  "exclude": ["dist", "node_modules"]
+}

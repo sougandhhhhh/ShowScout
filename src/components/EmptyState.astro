@@ -1,0 +1,40 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  actionHref?: string;
+  actionLabel?: string;
+}
+
+const {
+  title = 'No shows in this town today',
+  description = 'Try switching to another Kerala city like Kochi, Thiruvananthapuram, or Kozhikode to see live schedules.',
+  actionHref = '/city/kochi',
+  actionLabel = 'View Kochi showtimes',
+} = Astro.props;
+---
+
+<div class="rounded-card border border-line bg-canvas-elevated p-8 text-center sm:p-12">
+  <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-line bg-canvas-muted text-ink-muted">
+    <Icon name="film" class="h-6 w-6" />
+  </div>
+  <h3 class="font-display text-xl font-semibold text-ink">{title}</h3>
+  <p class="mx-auto mt-2 max-w-md text-sm text-ink-muted">{description}</p>
+  <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+    <a
+      href={actionHref}
+      class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-control bg-accent px-5 py-2.5 text-sm font-semibold text-accent-ink transition hover:bg-accent-hover"
+    >
+      <span>{actionLabel}</span>
+      <Icon name="arrowRight" class="h-4 w-4" />
+    </a>
+    <a
+      href="/theatres"
+      class="inline-flex min-h-[44px] items-center justify-center rounded-control border border-line-strong bg-canvas px-5 py-2.5 text-sm font-medium text-ink transition hover:bg-canvas-muted"
+    >
+      Browse theatres
+    </a>
+  </div>
+</div>

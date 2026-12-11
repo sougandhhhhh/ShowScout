@@ -1,0 +1,18 @@
+---
+interface Props {
+  size?: 'sm' | 'md' | 'lg';
+  class?: string;
+}
+
+const { size = 'md', class: className = '' } = Astro.props;
+const sizeClass =
+  size === 'sm' ? 'h-5 w-5' : size === 'lg' ? 'h-10 w-10' : 'h-6 w-6';
+---
+
+<img
+  src="/logo.svg"
+  alt="ShowScout logo"
+  width="24"
+  height="24"
+  class={`shrink-0 object-contain ${sizeClass} ${className}`}
+/>

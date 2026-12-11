@@ -1,0 +1,373 @@
+---
+import EmptyState from '@components/EmptyState.astro';
+import Icon from '@components/Icon.astro';
+import TheatreLogo from '@components/TheatreLogo.astro';
+import TheatreMap, { type MapTheatreItem } from '@components/TheatreMap.astro';
+import { getDb } from '@db/index';
+import { getAllCities, getCityBySlug, getTheatresForCity } from '@db/queries';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { resolveCitySlug } from '@lib/city';
+import { cleanTheatreName } from '@lib/format';
+
+const citySlug = resolveCitySlug(Astro.url, Astro.cookies);
+const db = getDb();
+
+const [allCities, activeCity, theatreList] = await Promise.all([
+  getAllCities(db),
+  getCityBySlug(db, citySlug),
+  getTheatresForCity(db, citySlug),
+]);
+
+const cityName = activeCity?.name ?? 'Kochi';
+
+const uniqueTowns = Array.from(new Set(theatreList.map((t) => t.cityName))).sort((a, b) =>
+  a.localeCompare(b),
+);
+const uniqueFormats = Array.from(new Set(theatreList.flatMap((t) => t.formats))).sort((a, b) =>
+  a.localeCompare(b),
+);
+const mapTheatres: MapTheatreItem[] = theatreList.map((t) => ({
+  id: t.id,
+  slug: t.slug,
+  name: t.name,
+  nameMl: t.nameMl,
+  address: t.address,
+  addressMl: t.addressMl,
+  lat: t.lat,
+  lng: t.lng,
+  subtitle: `${t.screensCount} ${t.screensCount === 1 ? 'screen' : 'screens'} · ${t.showCount} ${t.showCount === 1 ? 'show' : 'shows'}`,
+}));
+---
+
+<BaseLayout
+  title={`Theatres in ${cityName} — ShowScout`}
+  description={`Directory of cinema theatres in ${cityName}, Kerala with screens, formats, and show counts.`}
+  citySlug={citySlug}
+  cityName={cityName}
+  cities={allCities}
+>
+  <header class="mb-4 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h1 class="mt-1 font-display text-3xl font-bold text-ink sm:text-4xl">
+        Theatres in {cityName}
+      </h1>
+      <p id="theatres-count-text" class="mt-1 text-sm text-ink-muted">
+        {theatreList.length} cinema theatre{theatreList.length === 1 ? '' : 's'} listed
+      </p>
+    </div>
+
+    {theatreList.length > 0 && (
+      <div class="inline-flex rounded-full border border-line bg-canvas-elevated p-1" role="group" aria-label="View mode">
+        <button
+          id="theatres-view-list"
+          type="button"
+          aria-pressed="false"
+          class="inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold text-ink-muted transition-colors hover:text-ink"
+        >
+          <Icon name="list" class="h-3.5 w-3.5" />
+          <span>List</span>
+        </button>
+        <button
+          id="theatres-view-box"
+          type="button"
+          aria-pressed="true"
+          class="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-accent px-3.5 text-xs font-semibold text-accent-ink transition-colors"
+        >
+          <Icon name="layoutGrid" class="h-3.5 w-3.5" />
+          <span>Box</span>
+        </button>
+        <button
+          id="theatres-view-map"
+          type="button"
+          aria-pressed="false"
+          class="inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold text-ink-muted transition-colors hover:text-ink"
+        >
+          <Icon name="map" class="h-3.5 w-3.5" />
+          <span>Map</span>
+        </button>
+      </div>
+    )}
+  </header>
+
+  {theatreList.length > 0 && (
+    <div class="mb-6 flex flex-wrap items-center gap-2.5">
+      <div class="relative w-full sm:max-w-xs">
+        <Icon name="search" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
+        <label for="theatres-search-input" class="sr-only">Search theatres</label>
+        <input
+          id="theatres-search-input"
+          type="search"
+          placeholder="Search theatres..."
+          class="min-h-[44px] w-full rounded-full border border-line bg-canvas-elevated pl-10 pr-4 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none sm:min-h-[38px]"
+        />
+      </div>
+
+      {uniqueTowns.length > 1 && (
+        <select
+          id="theatres-town-select"
+          aria-label="Filter by town"
+          class="min-h-[44px] rounded-full border border-line bg-canvas-elevated px-3.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:min-h-[38px]"
+        >
+          <option value="all">All towns</option>
+          {uniqueTowns.map((town) => (
+            <option value={town}>{town}</option>
+          ))}
+        </select>
+      )}
+
+      {uniqueFormats.length > 0 && (
+        <select
+          id="theatres-format-select"
+          aria-label="Filter by format"
+          class="min-h-[44px] rounded-full border border-line bg-canvas-elevated px-3.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:min-h-[38px]"
+        >
+          <option value="all">All formats</option>
+          {uniqueFormats.map((fmt) => (
+            <option value={fmt}>{fmt}</option>
+          ))}
+        </select>
+      )}
+
+      <select
+        id="theatres-active-select"
+        aria-label="Filter by schedule"
+        class="min-h-[44px] rounded-full border border-line bg-canvas-elevated px-3.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:min-h-[38px]"
+      >
+        <option value="all">All theatres</option>
+        <option value="showing">Showing today</option>
+      </select>
+
+      <select
+        id="theatres-sort-select"
+        aria-label="Sort theatres"
+        class="min-h-[44px] rounded-full border border-line bg-canvas-elevated px-3.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:ml-auto sm:min-h-[38px]"
+      >
+        <option value="shows-desc">Sort: Most shows</option>
+        <option value="screens-desc">Sort: Most screens</option>
+        <option value="movies-desc">Sort: Most movies</option>
+        <option value="name-asc">Sort: Name (A–Z)</option>
+      </select>
+
+      <button
+        id="theatres-reset-btn"
+        type="button"
+        class="hidden min-h-[44px] rounded-full border border-line bg-canvas-muted px-3.5 text-xs font-medium text-ink-muted hover:border-accent hover:text-ink sm:min-h-[38px]"
+      >
+        Reset
+      </button>
+    </div>
+  )}
+
+  {theatreList.length === 0 ? (
+    <EmptyState
+      title="No shows in this town today"
+      description={`No theatres with active schedules were found in ${cityName}.`}
+      actionHref="/city/kochi"
+      actionLabel="View Kochi theatres"
+    />
+  ) : (
+    <>
+      <div id="theatres-grid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {theatreList.map((t) => {
+          const cleanedName = cleanTheatreName(t.name);
+          const cleanedNameMl = cleanTheatreName(t.nameMl);
+          return (
+            <a
+              href={`/theatres/${t.slug}`}
+              data-search={`${cleanedName} ${t.name} ${cleanedNameMl} ${t.address} ${t.cityName}`.toLowerCase()}
+              data-town={t.cityName}
+              data-formats={t.formats.join(',')}
+              data-shows={String(t.showCount)}
+              data-screens={String(t.screensCount)}
+              data-movies={String(t.movieCount)}
+              data-name={cleanedName.toLowerCase()}
+              class="theatre-search-item group flex flex-col justify-between rounded-card border border-line bg-canvas-elevated p-5 transition hover:-translate-y-0.5 hover:border-accent/60"
+            >
+              <div class="flex items-start gap-3">
+                <TheatreLogo name={t.name} size="md" />
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-start justify-between gap-2">
+                    <h2 data-ml-text={cleanedNameMl} class="font-display text-lg font-semibold leading-snug text-ink group-hover:text-accent">
+                      {cleanedName}
+                    </h2>
+                    <Icon name="chevronRight" class="mt-1 h-4 w-4 shrink-0 text-ink-subtle group-hover:text-accent" />
+                  </div>
+                  <p class="mt-1 flex items-start gap-1.5 text-xs text-ink-muted">
+                    <Icon name="mapPin" class="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-subtle" />
+                    <span data-ml-text={t.addressMl ?? ''} class="line-clamp-2">{t.address}</span>
+                  </p>
+                </div>
+              </div>
+
+              <div class="mt-4 flex flex-wrap gap-1.5 border-t border-line pt-3 text-xs">
+                <span class="rounded-pill border border-line bg-canvas px-2.5 py-0.5 font-medium tabular-nums text-ink-muted">
+                  {t.screensCount} screen{t.screensCount === 1 ? '' : 's'}
+                </span>
+                <span class="rounded-pill border border-line bg-canvas px-2.5 py-0.5 font-medium tabular-nums text-ink-muted">
+                  {t.movieCount} movie{t.movieCount === 1 ? '' : 's'}
+                </span>
+                <span class="rounded-pill border border-line bg-canvas px-2.5 py-0.5 font-medium tabular-nums text-ink-muted">
+                  {t.showCount} show{t.showCount === 1 ? '' : 's'}
+                </span>
+                {t.formats.map((fmt) => (
+                  <span class="rounded-pill border border-accent/30 bg-accent-soft px-2.5 py-0.5 font-semibold text-accent">
+                    {fmt}
+                  </span>
+                ))}
+              </div>
+            </a>
+          );
+        })}
+      </div>
+      <div
+        id="theatres-search-empty"
+        class="hidden flex-col items-center justify-center gap-3 rounded-xl border border-line bg-canvas-elevated p-10 text-center"
+      >
+        <p class="font-headline text-lg font-bold text-ink">No matching theatres</p>
+        <p class="text-sm text-ink-muted">Try adjusting your search or filter selection.</p>
+        <button
+          id="theatres-empty-reset"
+          type="button"
+          class="inline-flex min-h-[44px] items-center rounded-full bg-accent px-5 text-xs font-semibold text-accent-ink hover:bg-accent-hover"
+        >
+          Reset filters
+        </button>
+      </div>
+
+      <div id="theatres-map-panel" class="hidden">
+        <TheatreMap
+          theatres={mapTheatres}
+          citySlug={citySlug}
+          mapId="theatres-osm-map"
+          title={`Theatres in ${cityName}`}
+        />
+      </div>
+    </>
+  )}
+
+  <script is:inline>
+    (() => {
+      const grid = document.getElementById('theatres-grid');
+      const input = document.getElementById('theatres-search-input');
+      const townSelect = document.getElementById('theatres-town-select');
+      const formatSelect = document.getElementById('theatres-format-select');
+      const activeSelect = document.getElementById('theatres-active-select');
+      const sortSelect = document.getElementById('theatres-sort-select');
+      const resetBtn = document.getElementById('theatres-reset-btn');
+      const emptyResetBtn = document.getElementById('theatres-empty-reset');
+      const emptyEl = document.getElementById('theatres-search-empty');
+      const countEl = document.getElementById('theatres-count-text');
+
+      if (!grid) return;
+      const items = Array.from(grid.querySelectorAll('.theatre-search-item'));
+      if (!items.length) return;
+
+      const apply = () => {
+        const q = (input?.value || '').trim().toLowerCase();
+        const town = townSelect?.value || 'all';
+        const fmt = formatSelect?.value || 'all';
+        const active = activeSelect?.value || 'all';
+        const sortBy = sortSelect?.value || 'shows-desc';
+
+        const sorted = [...items].sort((a, b) => {
+          if (sortBy === 'screens-desc') {
+            return Number(b.getAttribute('data-screens')) - Number(a.getAttribute('data-screens'));
+          }
+          if (sortBy === 'movies-desc') {
+            return Number(b.getAttribute('data-movies')) - Number(a.getAttribute('data-movies'));
+          }
+          if (sortBy === 'name-asc') {
+            return (a.getAttribute('data-name') || '').localeCompare(b.getAttribute('data-name') || '');
+          }
+          return Number(b.getAttribute('data-shows')) - Number(a.getAttribute('data-shows'));
+        });
+
+        for (const el of sorted) grid.appendChild(el);
+
+        let visible = 0;
+        for (const el of sorted) {
+          const hay = el.getAttribute('data-search') || '';
+          const elTown = el.getAttribute('data-town') || '';
+          const fmts = (el.getAttribute('data-formats') || '').split(',');
+          const shows = Number(el.getAttribute('data-shows') || '0');
+
+          const ok =
+            (!q || hay.includes(q)) &&
+            (town === 'all' || elTown === town) &&
+            (fmt === 'all' || fmts.includes(fmt)) &&
+            (active === 'all' || shows > 0);
+
+          el.classList.toggle('hidden', !ok);
+          if (ok) visible += 1;
+        }
+
+        const isDirty = q !== '' || town !== 'all' || fmt !== 'all' || active !== 'all' || sortBy !== 'shows-desc';
+        resetBtn?.classList.toggle('hidden', !isDirty);
+
+        if (countEl) {
+          countEl.textContent = `${visible} cinema ${visible === 1 ? 'theatre' : 'theatres'} listed`;
+        }
+        if (emptyEl) {
+          emptyEl.classList.toggle('hidden', visible > 0);
+          emptyEl.classList.toggle('flex', visible === 0);
+        }
+      };
+
+      const resetAll = () => {
+        if (input) input.value = '';
+        if (townSelect) townSelect.value = 'all';
+        if (formatSelect) formatSelect.value = 'all';
+        if (activeSelect) activeSelect.value = 'all';
+        if (sortSelect) sortSelect.value = 'shows-desc';
+        apply();
+      };
+
+      input?.addEventListener('input', apply);
+      [townSelect, formatSelect, activeSelect, sortSelect].forEach((el) => el?.addEventListener('change', apply));
+      resetBtn?.addEventListener('click', resetAll);
+      emptyResetBtn?.addEventListener('click', resetAll);
+
+      const listBtn = document.getElementById('theatres-view-list');
+      const boxBtn = document.getElementById('theatres-view-box');
+      const mapBtn = document.getElementById('theatres-view-map');
+      const mapPanel = document.getElementById('theatres-map-panel');
+
+      const setViewMode = (mode) => {
+        const buttons = [
+          { el: listBtn, key: 'list' },
+          { el: boxBtn, key: 'box' },
+          { el: mapBtn, key: 'map' },
+        ];
+        for (const b of buttons) {
+          if (!b.el) continue;
+          const active = b.key === mode;
+          b.el.setAttribute('aria-pressed', active ? 'true' : 'false');
+          b.el.classList.toggle('bg-accent', active);
+          b.el.classList.toggle('text-accent-ink', active);
+          b.el.classList.toggle('text-ink-muted', !active);
+        }
+
+        if (mode === 'map') {
+          grid.classList.add('hidden');
+          mapPanel?.classList.remove('hidden');
+          emptyEl?.classList.add('hidden');
+          emptyEl?.classList.remove('flex');
+        } else if (mode === 'list') {
+          mapPanel?.classList.add('hidden');
+          grid.classList.remove('hidden', 'sm:grid-cols-2', 'lg:grid-cols-3');
+          grid.classList.add('grid-cols-1');
+          apply();
+        } else {
+          mapPanel?.classList.add('hidden');
+          grid.classList.remove('hidden', 'grid-cols-1');
+          grid.classList.add('sm:grid-cols-2', 'lg:grid-cols-3');
+          apply();
+        }
+      };
+
+      listBtn?.addEventListener('click', () => setViewMode('list'));
+      boxBtn?.addEventListener('click', () => setViewMode('box'));
+      mapBtn?.addEventListener('click', () => setViewMode('map'));
+    })();
+  </script>
+</BaseLayout>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Pathanamthitta">
+<path fill="#2CE6C5" d="M18 54L32 40l14 14z"/>
+<g fill="none" stroke="#474B54" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M8 54h48"/>
+<path d="M6 54l26-30 26 30"/>
+<path d="M18 54l14-14 14 14"/>
+<path d="M28 30v-4h8v4"/>
+<path d="M26 26l6-6 6 6"/>
+<path d="M32 20v-4"/>
+<path d="M28 54h8"/>
+</g>
+</svg>
