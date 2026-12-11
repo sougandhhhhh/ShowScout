@@ -90,6 +90,11 @@ const isRouteActive = (match: string) => {
             document.documentElement.classList.add('dark');
             document.documentElement.style.colorScheme = 'dark';
           }
+          try {
+            const savedLang = localStorage.getItem('showscout-lang') === 'ml' ? 'ml' : 'en';
+            document.documentElement.lang = savedLang;
+            document.documentElement.dataset.lang = savedLang;
+          } catch {}
         }
         applySavedTheme();
         window.addEventListener('pageshow', applySavedTheme);
@@ -318,7 +323,6 @@ const isRouteActive = (match: string) => {
 
     <script
       is:inline
-      data-astro-rerun
       define:vars={{
         mlLabels: MALAYALAM_LABELS,
         exactPhrases: EXACT_PHRASES_ML,
@@ -327,6 +331,8 @@ const isRouteActive = (match: string) => {
       }}
     >
       (() => {
+        if (window.__showScoutUiInit) return;
+        window.__showScoutUiInit = true;
         const root = document.documentElement;
         let themeTimer = null;
         let langTimer = null;
@@ -392,57 +398,48 @@ const isRouteActive = (match: string) => {
           wiping = false;
         }
 
-        document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            if (wiping) return;
+        document.addEventListener('click', (e) => {
+          const btn = e.target instanceof Element ? e.target.closest('[data-theme-toggle]') : null;
+          if (!btn || wiping) return;
 
-            if (
-              typeof document.startViewTransition !== 'function' ||
-              document.hidden ||
-              reducedMotion()
-            ) {
-              applyNextTheme();
-              return;
-            }
-
-            wiping = true;
-            root.classList.add('theme-wipe');
-            safetyTimer = window.setTimeout(cleanupWipe, WIPE_DURATION + 250);
-
-            try {
-              const transition = document.startViewTransition(() => {
-                applyNextTheme();
-              });
-
-              transition.ready
-                .then(() => {
-                  wipeAnim = document.documentElement.animate(
-                    [{ '--theme-wipe': '0%' }, { '--theme-wipe': '100%' }],
-                    {
-                      duration: WIPE_DURATION,
-                      easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-                      fill: 'forwards',
-                      pseudoElement: '::view-transition-new(root)',
-                    },
-                  );
-                })
-                .catch(cleanupWipe);
-
-              transition.finished.then(cleanupWipe, cleanupWipe);
-            } catch {
-              cleanupWipe();
-              applyNextTheme();
-            }
-          });
-        });
-
-        // Cache original English strings for [data-i18n] nodes
-        const i18nNodes = [...document.querySelectorAll('[data-i18n]')];
-        for (const node of i18nNodes) {
-          if (!node.dataset.i18nEn) {
-            node.dataset.i18nEn = node.textContent || '';
+          if (
+            typeof document.startViewTransition !== 'function' ||
+            document.hidden ||
+            reducedMotion()
+          ) {
+            applyNextTheme();
+            return;
           }
-        }
+
+          wiping = true;
+          root.classList.add('theme-wipe');
+          safetyTimer = window.setTimeout(cleanupWipe, WIPE_DURATION + 250);
+
+          try {
+            const transition = document.startViewTransition(() => {
+              applyNextTheme();
+            });
+
+            transition.ready
+              .then(() => {
+                wipeAnim = document.documentElement.animate(
+                  [{ '--theme-wipe': '0%' }, { '--theme-wipe': '100%' }],
+                  {
+                    duration: WIPE_DURATION,
+                    easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                    fill: 'forwards',
+                    pseudoElement: '::view-transition-new(root)',
+                  },
+                );
+              })
+              .catch(cleanupWipe);
+
+            transition.finished.then(cleanupWipe, cleanupWipe);
+          } catch {
+            cleanupWipe();
+            applyNextTheme();
+          }
+        });
 
         function trDistrict(name) {
           const t = name.trim();
@@ -615,14 +612,17 @@ const isRouteActive = (match: string) => {
           const runSwap = () => {
             root.lang = isMl ? 'ml' : 'en';
             root.dataset.lang = isMl ? 'ml' : 'en';
-            for (const node of i18nNodes) {
+            document.querySelectorAll('[data-i18n]').forEach((node) => {
+              if (!node.dataset.i18nEn) {
+                node.dataset.i18nEn = node.textContent || '';
+              }
               const key = node.dataset.i18n || '';
               if (isMl && mlLabels[key]) {
                 node.textContent = mlLabels[key];
               } else if (node.dataset.i18nEn) {
                 node.textContent = node.dataset.i18nEn;
               }
-            }
+            });
             translateFullDom(isMl);
             document.querySelectorAll('[data-lang-toggle]').forEach((btn) => {
               btn.setAttribute(
@@ -648,17 +648,27 @@ const isRouteActive = (match: string) => {
           }
         }
 
-        let initialLang = 'en';
-        try {
-          initialLang = localStorage.getItem('showscout-lang') === 'ml' ? 'ml' : 'en';
-        } catch {}
-        applyLanguage(initialLang, false);
+        function syncLanguageFromStorage() {
+          let savedLang = 'en';
+          try {
+            savedLang = localStorage.getItem('showscout-lang') === 'ml' ? 'ml' : 'en';
+          } catch {}
+          applyLanguage(savedLang, false);
+        }
 
-        document.querySelectorAll('[data-lang-toggle]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const next = root.dataset.lang === 'ml' ? 'en' : 'ml';
-            applyLanguage(next, true);
-          });
+        syncLanguageFromStorage();
+        window.addEventListener('pageshow', syncLanguageFromStorage);
+        window.addEventListener('storage', (e) => {
+          if (e.key === 'showscout-lang') syncLanguageFromStorage();
+        });
+        document.addEventListener('astro:after-swap', syncLanguageFromStorage);
+        document.addEventListener('astro:page-load', syncLanguageFromStorage);
+
+        document.addEventListener('click', (e) => {
+          const btn = e.target instanceof Element ? e.target.closest('[data-lang-toggle]') : null;
+          if (!btn) return;
+          const next = root.dataset.lang === 'ml' ? 'en' : 'ml';
+          applyLanguage(next, true);
         });
       })();
     </script>
