@@ -116,3 +116,16 @@ export function getShowTimingStatus(
   }
   return { label: 'Upcoming', kind: 'later', ariaLabel: 'Upcoming show' };
 }
+
+/** Parses movie rating strings (e.g. "8.5/10" or "45.2K+") into a sortable numeric score. */
+export function parseRatingScore(raw: string | null | undefined): number {
+  if (!raw) return 0;
+  const num = raw.match(/^(\d+(?:\.\d+)?)\s*(?:\/\s*10)?$/);
+  if (num) return Number.parseFloat(num[1]) * 100_000;
+  const likes = raw.match(/^([\d.,]+)([KM]?)\+?/i);
+  if (!likes) return 0;
+  const base = Number.parseFloat(likes[1].replace(/,/g, '')) || 0;
+  const mult =
+    likes[2].toUpperCase() === 'M' ? 1_000_000 : likes[2].toUpperCase() === 'K' ? 1_000 : 1;
+  return base * mult;
+}

@@ -6,6 +6,7 @@ import { getDb } from '@db/index';
 import { getAllCities, getCityBySlug, getTrendingMovies } from '@db/queries';
 import BaseLayout from '@layouts/BaseLayout.astro';
 import { resolveCitySlug } from '@lib/city';
+import { parseRatingScore } from '@lib/format';
 
 const citySlug = resolveCitySlug(Astro.url, Astro.cookies);
 const statusParam = Astro.url.searchParams.get('status') || 'all';
@@ -20,7 +21,14 @@ const [allCities, activeCity, allMovies] = await Promise.all([
 const cityName = activeCity?.name ?? 'Kochi';
 const filtered = (
   statusParam === 'all' ? allMovies : allMovies.filter((m) => m.status === statusParam)
-).slice().sort((a, b) => a.title.localeCompare(b.title));
+)
+  .slice()
+  .sort(
+    (a, b) =>
+      parseRatingScore(b.rating) - parseRatingScore(a.rating) ||
+      b.showCount - a.showCount ||
+      a.title.localeCompare(b.title),
+  );
 
 const filters = [
   { key: 'all', label: 'All movies' },
@@ -36,17 +44,6 @@ const uniqueLanguages = Array.from(
 const uniqueCertificates = Array.from(
   new Set(filtered.map((m) => m.certificate?.trim()).filter((c): c is string => Boolean(c))),
 );
-
-function parseRatingScore(raw: string | null | undefined): number {
-  if (!raw) return 0;
-  const num = raw.match(/^(\d+(?:\.\d+)?)\s*(?:\/\s*10)?$/);
-  if (num) return Number.parseFloat(num[1]) * 100_000;
-  const likes = raw.match(/^([\d.,]+)([KM]?)\+?/i);
-  if (!likes) return 0;
-  const base = Number.parseFloat(likes[1].replace(/,/g, '')) || 0;
-  const mult = likes[2].toUpperCase() === 'M' ? 1_000_000 : likes[2].toUpperCase() === 'K' ? 1_000 : 1;
-  return base * mult;
-}
 ---
 
 <BaseLayout
@@ -142,11 +139,11 @@ function parseRatingScore(raw: string | null | undefined): number {
         aria-label="Sort movies"
         class="min-h-[44px] rounded-full border border-line bg-canvas-elevated px-3.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:ml-auto sm:min-h-[38px]"
       >
-        <option value="title-asc">Sort: Title (A–Z)</option>
+        <option value="rating-desc">Sort: Highest rated</option>
         <option value="shows-desc">Sort: Most shows</option>
         <option value="price-asc">Sort: Lowest price</option>
-        <option value="rating-desc">Sort: Highest rated</option>
         <option value="runtime-asc">Sort: Shortest runtime</option>
+        <option value="title-asc">Sort: Title (A–Z)</option>
       </select>
 
       <button
@@ -224,7 +221,7 @@ function parseRatingScore(raw: string | null | undefined): number {
         const lang = langSelect?.value || 'all';
         const cert = certSelect?.value || 'all';
         const playing = playingSelect?.value || 'all';
-        const sortBy = sortSelect?.value || 'title-asc';
+        const sortBy = sortSelect?.value || 'rating-desc';
 
         const sorted = [...items].sort((a, b) => {
           if (sortBy === 'price-asc') {
@@ -261,7 +258,7 @@ function parseRatingScore(raw: string | null | undefined): number {
           if (ok) visible += 1;
         }
 
-        const isDirty = q !== '' || lang !== 'all' || cert !== 'all' || playing !== 'all' || sortBy !== 'title-asc';
+        const isDirty = q !== '' || lang !== 'all' || cert !== 'all' || playing !== 'all' || sortBy !== 'rating-desc';
         resetBtn?.classList.toggle('hidden', !isDirty);
 
         if (countEl) {
@@ -278,7 +275,7 @@ function parseRatingScore(raw: string | null | undefined): number {
         if (langSelect) langSelect.value = 'all';
         if (certSelect) certSelect.value = 'all';
         if (playingSelect) playingSelect.value = 'all';
-        if (sortSelect) sortSelect.value = 'title-asc';
+        if (sortSelect) sortSelect.value = 'rating-desc';
         apply();
       };
 

@@ -7,7 +7,7 @@ import { getDb } from '@db/index';
 import { getAllCities, getCityBySlug, getTrendingMovies } from '@db/queries';
 import BaseLayout from '@layouts/BaseLayout.astro';
 import { resolveCitySlug } from '@lib/city';
-import { formatInr, formatRuntime } from '@lib/format';
+import { formatInr, formatRuntime, parseRatingScore } from '@lib/format';
 
 const citySlug = resolveCitySlug(Astro.url, Astro.cookies);
 const db = getDb();
@@ -21,8 +21,13 @@ const [allCities, activeCity, allMovies] = await Promise.all([
 const cityName = activeCity?.name ?? 'Kochi';
 const cityNameMl = activeCity?.nameMl ?? cityName;
 
-// Prioritize movies with active shows in this city, then others
-const comparableMovies = [...allMovies].sort((a, b) => b.showCount - a.showCount);
+// Sort by highest rated first, then show count
+const comparableMovies = [...allMovies].sort(
+  (a, b) =>
+    parseRatingScore(b.rating) - parseRatingScore(a.rating) ||
+    b.showCount - a.showCount ||
+    a.title.localeCompare(b.title),
+);
 
 // Collect unique languages present across movies, keeping common order first
 const preferredLangOrder = ['Malayalam', 'Hindi', 'Tamil', 'English', 'Telugu', 'Kannada'];

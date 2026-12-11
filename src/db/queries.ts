@@ -1,3 +1,4 @@
+import { parseRatingScore } from '@lib/format';
 import { and, asc, eq, gte, inArray, lte } from 'drizzle-orm';
 import type { ShowScoutDb } from './index';
 import { bookingSources, cities, movies, screens, showPrices, shows, theatres } from './schema';
@@ -520,7 +521,12 @@ export async function getTrendingMovies(
       ...movie,
       theatreCount: theatreSet.size,
     }))
-    .sort((a, b) => b.showCount - a.showCount || a.title.localeCompare(b.title))
+    .sort(
+      (a, b) =>
+        parseRatingScore(b.rating) - parseRatingScore(a.rating) ||
+        b.showCount - a.showCount ||
+        a.title.localeCompare(b.title),
+    )
     .slice(0, limit);
 }
 
