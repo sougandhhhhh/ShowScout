@@ -41,6 +41,12 @@ const movie = result?.movie;
 const grouped = result?.groupedByTheatre ?? [];
 const languages = Array.isArray(movie?.languages) ? movie.languages : [];
 const theatreCoordMap = new Map(cityTheatres.map((t) => [t.slug, t]));
+const uniqueFormats = Array.from(
+  new Set(grouped.flatMap((g) => g.shows.map((s) => s.format)).filter(Boolean)),
+).sort((a, b) => a.localeCompare(b));
+const uniqueShowLanguages = Array.from(
+  new Set(grouped.flatMap((g) => g.shows.map((s) => s.language)).filter(Boolean)),
+).sort((a, b) => a.localeCompare(b));
 const mapTheatres: MapTheatreItem[] = grouped.map((g) => {
   const meta = theatreCoordMap.get(g.theatreSlug);
   return {
@@ -139,7 +145,7 @@ const castCrewUrl = movie?.tmdbId
               href={trailerUrl}
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-accent px-5 py-2 text-xs font-semibold text-accent-ink transition-colors hover:bg-accent-hover sm:min-h-[38px]"
+              class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-accent px-5 py-2 text-xs font-semibold text-accent-ink transition-colors hover:bg-accent-hover sm:min-h-[40px]"
             >
               <Icon name="play" class="h-3.5 w-3.5" />
               <span>Watch trailer</span>
@@ -149,7 +155,7 @@ const castCrewUrl = movie?.tmdbId
               <button
                 type="button"
                 id="toggle-movie-map-btn"
-                class="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-line bg-canvas-muted px-4 py-2 text-xs font-semibold text-ink transition-colors hover:border-accent sm:min-h-[38px]"
+                class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-line-strong bg-canvas-muted px-5 py-2 text-xs font-semibold text-ink transition-colors hover:border-accent hover:text-accent sm:min-h-[40px]"
               >
                 <Icon name="map" class="h-3.5 w-3.5 text-accent" />
                 <span>Theatres map ({mapTheatres.length})</span>
@@ -158,7 +164,7 @@ const castCrewUrl = movie?.tmdbId
 
             <a
               href={`/compare/${encodeURIComponent(movie.slug)}?city=${encodeURIComponent(citySlug)}`}
-              class="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-line bg-canvas px-4 py-2 text-xs font-semibold text-ink-muted transition-colors hover:border-accent hover:text-ink sm:min-h-[38px]"
+              class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-accent/60 bg-accent-soft px-5 py-2 text-xs font-semibold text-accent shadow-[0_0_16px_rgba(104,211,223,0.3)] transition-all hover:bg-accent hover:text-accent-ink hover:shadow-[0_0_24px_rgba(104,211,223,0.52)] sm:min-h-[40px]"
             >
               <Icon name="arrowLeftRight" class="h-3.5 w-3.5" />
               <span>Compare prices</span>
@@ -236,9 +242,87 @@ const castCrewUrl = movie?.tmdbId
           />
         ) : (
           <>
+            <div class="mb-5 flex flex-wrap items-center gap-2.5" role="region" aria-label="Filter showtimes">
+              <div class="relative min-w-[200px] flex-1 sm:max-w-xs">
+                <Icon name="search" class="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-subtle" />
+                <input
+                  id="movie-theatre-search"
+                  type="search"
+                  placeholder="Search theatres..."
+                  aria-label="Search theatres"
+                  class="min-h-[44px] w-full rounded-full border border-line bg-canvas-elevated pl-9 pr-4 text-xs text-ink placeholder:text-ink-subtle focus:border-accent focus:outline-none sm:min-h-[38px]"
+                />
+              </div>
+
+              {uniqueFormats.length > 0 && (
+                <select
+                  id="movie-format-filter"
+                  aria-label="Filter by format"
+                  class="min-h-[44px] rounded-full border border-line bg-canvas-elevated px-3.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:min-h-[38px]"
+                >
+                  <option value="all">All formats</option>
+                  {uniqueFormats.map((fmt) => (
+                    <option value={fmt}>{fmt}</option>
+                  ))}
+                </select>
+              )}
+
+              {uniqueShowLanguages.length > 0 && (
+                <select
+                  id="movie-lang-filter"
+                  aria-label="Filter by language"
+                  class="min-h-[44px] rounded-full border border-line bg-canvas-elevated px-3.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:min-h-[38px]"
+                >
+                  <option value="all">All languages</option>
+                  {uniqueShowLanguages.map((lang) => (
+                    <option value={lang}>{lang}</option>
+                  ))}
+                </select>
+              )}
+
+              <select
+                id="movie-theatre-sort"
+                aria-label="Sort theatres"
+                class="min-h-[44px] rounded-full border border-line bg-canvas-elevated px-3.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:ml-auto sm:min-h-[38px]"
+              >
+                <option value="price-asc">Sort: Lowest price</option>
+                <option value="shows-desc">Sort: Most shows</option>
+                <option value="time-asc">Sort: Earliest show</option>
+                <option value="name-asc">Sort: Theatre (A–Z)</option>
+              </select>
+
+              <button
+                id="movie-filter-reset"
+                type="button"
+                class="hidden min-h-[44px] rounded-full border border-line bg-canvas-muted px-3.5 text-xs font-medium text-ink-muted hover:border-accent hover:text-ink sm:min-h-[38px]"
+              >
+                Reset
+              </button>
+            </div>
+
             <div id="movie-theatres-container" class="space-y-4">
-            {grouped.map((group) => (
-              <article class="rounded-card border border-line bg-canvas-elevated p-5">
+            {grouped.map((group) => {
+              const groupFormats = Array.from(new Set(group.shows.map((s) => s.format)));
+              const groupLangs = Array.from(new Set(group.shows.map((s) => s.language)));
+              const prices = group.shows.flatMap((s) => s.prices.map((p) => p.priceInr));
+              const minPrice = prices.length ? Math.min(...prices) : 999999;
+              const earliest = group.shows.length
+                ? Math.min(...group.shows.map((s) => new Date(s.startsAt).getTime()))
+                : Number.MAX_SAFE_INTEGER;
+              const searchHay = `${group.theatreName} ${group.theatreAddress} ${groupFormats.join(' ')} ${groupLangs.join(' ')}`.toLowerCase();
+
+              return (
+              <article
+                data-movie-theatre-card
+                data-search={searchHay}
+                data-formats={groupFormats.join(',')}
+                data-langs={groupLangs.join(',')}
+                data-shows={group.shows.length}
+                data-price={minPrice}
+                data-earliest={earliest}
+                data-name={group.theatreName}
+                class="rounded-card border border-line bg-canvas-elevated p-5"
+              >
                 <div class="flex flex-col justify-between gap-2 border-b border-line pb-4 sm:flex-row sm:items-center">
                   <div>
                     <a
@@ -306,7 +390,23 @@ const castCrewUrl = movie?.tmdbId
                   ))}
                 </div>
               </article>
-            ))}
+              );
+            })}
+            </div>
+
+            <div
+              id="movie-filter-empty"
+              class="hidden flex-col items-center justify-center rounded-card border border-dashed border-line bg-canvas-elevated p-8 text-center"
+            >
+              <p class="font-display text-lg font-semibold text-ink">No matching theatres</p>
+              <p class="mt-1 text-sm text-ink-muted">Try adjusting your search, format, or language filters.</p>
+              <button
+                id="movie-filter-empty-reset"
+                type="button"
+                class="mt-4 inline-flex min-h-[40px] items-center rounded-full bg-accent px-5 text-xs font-semibold text-accent-ink hover:bg-accent-hover"
+              >
+                Reset filters
+              </button>
             </div>
 
             {mapTheatres.some((t) => t.lat != null && t.lng != null) && (
@@ -371,6 +471,70 @@ const castCrewUrl = movie?.tmdbId
             setMode('map');
             showtimesSection?.scrollIntoView({ behavior: 'smooth', block: 'start' });
           });
+
+          const searchInput = document.getElementById('movie-theatre-search');
+          const formatSelect = document.getElementById('movie-format-filter');
+          const langSelect = document.getElementById('movie-lang-filter');
+          const sortSelect = document.getElementById('movie-theatre-sort');
+          const resetBtn = document.getElementById('movie-filter-reset');
+          const emptyBox = document.getElementById('movie-filter-empty');
+          const emptyResetBtn = document.getElementById('movie-filter-empty-reset');
+          const items = Array.from(container.querySelectorAll('[data-movie-theatre-card]'));
+
+          const applyFilters = () => {
+            const q = (searchInput?.value || '').trim().toLowerCase();
+            const fmt = formatSelect?.value || 'all';
+            const lang = langSelect?.value || 'all';
+            const sortBy = sortSelect?.value || 'price-asc';
+
+            const sorted = [...items].sort((a, b) => {
+              if (sortBy === 'shows-desc') {
+                return Number(b.getAttribute('data-shows')) - Number(a.getAttribute('data-shows'));
+              }
+              if (sortBy === 'time-asc') {
+                return Number(a.getAttribute('data-earliest')) - Number(b.getAttribute('data-earliest'));
+              }
+              if (sortBy === 'name-asc') {
+                return (a.getAttribute('data-name') || '').localeCompare(b.getAttribute('data-name') || '');
+              }
+              return Number(a.getAttribute('data-price')) - Number(b.getAttribute('data-price'));
+            });
+
+            let visible = 0;
+            for (const el of sorted) {
+              container.appendChild(el);
+              const hay = el.getAttribute('data-search') || '';
+              const fmts = (el.getAttribute('data-formats') || '').split(',');
+              const langs = (el.getAttribute('data-langs') || '').split(',');
+              const ok =
+                (!q || hay.includes(q)) &&
+                (fmt === 'all' || fmts.includes(fmt)) &&
+                (lang === 'all' || langs.includes(lang));
+              el.classList.toggle('hidden', !ok);
+              if (ok) visible += 1;
+            }
+
+            const dirty = q !== '' || fmt !== 'all' || lang !== 'all' || sortBy !== 'price-asc';
+            resetBtn?.classList.toggle('hidden', !dirty);
+            if (emptyBox) {
+              emptyBox.classList.toggle('hidden', visible > 0);
+              emptyBox.classList.toggle('flex', visible === 0);
+            }
+          };
+
+          const resetAll = () => {
+            if (searchInput) searchInput.value = '';
+            if (formatSelect) formatSelect.value = 'all';
+            if (langSelect) langSelect.value = 'all';
+            if (sortSelect) sortSelect.value = 'price-asc';
+            applyFilters();
+          };
+
+          searchInput?.addEventListener('input', applyFilters);
+          [formatSelect, langSelect, sortSelect].forEach((el) => el?.addEventListener('change', applyFilters));
+          resetBtn?.addEventListener('click', resetAll);
+          emptyResetBtn?.addEventListener('click', resetAll);
+          applyFilters();
         })();
       </script>
     </>
