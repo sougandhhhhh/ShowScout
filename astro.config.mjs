@@ -4,7 +4,9 @@ import { defineConfig } from 'astro/config';
 
 export default defineConfig({
   output: 'server',
-  adapter: vercel(),
+  adapter: vercel({
+    includeFiles: ['./data/showscout.db'],
+  }),
   security: {
     checkOrigin: true,
   },
