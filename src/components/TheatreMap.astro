@@ -96,7 +96,7 @@ const pointsJson = JSON.stringify(points).replace(/</g, '\\u003c');
                 <p data-ml-text={t.addressMl ?? ''} class="mt-0.5 text-xs text-ink-muted line-clamp-1">
                   {t.address}
                 </p>
-                <div class="mt-1.5 flex items-center gap-3 text-[11px]">
+                <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
                   {t.subtitle && <span class="font-medium text-accent">{t.subtitle}</span>}
                   <a
                     href={`/theatres/${t.slug}?city=${encodeURIComponent(citySlug)}`}
@@ -104,6 +104,16 @@ const pointsJson = JSON.stringify(points).replace(/</g, '\\u003c');
                     onclick="event.stopPropagation()"
                   >
                     Theatre details
+                  </a>
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${t.lat},${t.lng}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center gap-0.5 font-medium text-accent hover:underline"
+                    onclick="event.stopPropagation()"
+                  >
+                    <span>Google Maps</span>
+                    <Icon name="arrowUpRight" class="h-3 w-3" />
                   </a>
                 </div>
               </div>
@@ -156,13 +166,22 @@ const pointsJson = JSON.stringify(points).replace(/</g, '\\u003c');
     tooltipAnchor: [0, -34],
   });
 
-  const popupHtml = (point: MapPoint) =>
-    `<div class="theatre-map-popup">` +
-    `<p class="theatre-map-popup__name">${escapeHtml(point.name)}</p>` +
-    `<p class="theatre-map-popup__address">${escapeHtml(point.address)}</p>` +
-    (point.subtitle ? `<p class="theatre-map-popup__meta">${escapeHtml(point.subtitle)}</p>` : '') +
-    `<a class="theatre-map-popup__link" href="${escapeHtml(point.href)}">Theatre details &rarr;</a>` +
-    `</div>`;
+  const popupHtml = (point: MapPoint) => {
+    const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${point.lat},${point.lng}`;
+    return (
+      `<div class="theatre-map-popup">` +
+      `<p class="theatre-map-popup__name">${escapeHtml(point.name)}</p>` +
+      `<p class="theatre-map-popup__address">${escapeHtml(point.address)}</p>` +
+      (point.subtitle
+        ? `<p class="theatre-map-popup__meta">${escapeHtml(point.subtitle)}</p>`
+        : '') +
+      `<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:6px;">` +
+      `<a class="theatre-map-popup__link" href="${escapeHtml(point.href)}">Theatre details &rarr;</a>` +
+      `<a class="theatre-map-popup__link" href="${escapeHtml(gmapsUrl)}" target="_blank" rel="noopener noreferrer">Google Maps &#8599;</a>` +
+      `</div>` +
+      `</div>`
+    );
+  };
 
   function initTheatreMaps() {
     document.querySelectorAll<HTMLElement>('[data-theatre-map]').forEach((wrap) => {
