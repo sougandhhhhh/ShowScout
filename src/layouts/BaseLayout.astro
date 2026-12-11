@@ -7,6 +7,7 @@ import Logo from '@components/Logo.astro';
 import NoiseBackground from '@components/NoiseBackground.astro';
 import SearchModal from '@components/SearchModal.astro';
 import type { CitySummary } from '@db/queries';
+import { applyEdgeCache } from '@lib/city';
 import {
   DISTRICT_ML_MAP,
   EXACT_PHRASES_ML,
@@ -33,6 +34,7 @@ const {
 } = Astro.props;
 
 const pathname = Astro.url.pathname;
+applyEdgeCache(Astro.response.headers, Astro.url);
 const navItems = [
   {
     href: `/?city=${encodeURIComponent(citySlug)}`,
@@ -94,6 +96,12 @@ const isRouteActive = (match: string) => {
             const savedLang = localStorage.getItem('showscout-lang') === 'ml' ? 'ml' : 'en';
             document.documentElement.lang = savedLang;
             document.documentElement.dataset.lang = savedLang;
+          } catch {}
+          try {
+            const activeCity = document.documentElement.dataset.city;
+            if (activeCity) {
+              document.cookie = `showscout_city=${encodeURIComponent(activeCity)}; path=/; max-age=2592000; SameSite=Lax`;
+            }
           } catch {}
         }
         applySavedTheme();
