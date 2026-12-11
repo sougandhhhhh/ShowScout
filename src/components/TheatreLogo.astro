@@ -14,7 +14,6 @@ const upper = cleaned.toUpperCase();
 interface BrandSpec {
   label: string;
   tone: string;
-  sub?: string;
 }
 
 function getBrandSpec(rawUpper: string, display: string): BrandSpec {
@@ -33,7 +32,6 @@ function getBrandSpec(rawUpper: string, display: string): BrandSpec {
   if (rawUpper.includes('CINEPOLIS') || rawUpper.includes('CINÉPOLIS')) {
     return {
       label: 'CP',
-      sub: '★',
       tone: 'border-blue-500/35 bg-blue-500/15 text-blue-700 dark:text-blue-300',
     };
   }
@@ -141,9 +139,4 @@ const sizeClass =
   class={`relative flex shrink-0 items-center justify-center border font-headline font-bold tracking-tight select-none ${sizeClass} ${brand.tone} ${className}`}
 >
   <span>{brand.label}</span>
-  {brand.sub && (
-    <span class="absolute -right-1 -top-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-canvas-elevated text-[8px] leading-none shadow-sm">
-      {brand.sub}
-    </span>
-  )}
 </div>
