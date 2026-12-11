@@ -400,9 +400,10 @@ const districtPayload = KERALA_DISTRICTS.map((d) => ({
         overlay.classList.remove('hidden');
         overlay.classList.add('flex');
 
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         window.setTimeout(() => {
           window.location.assign(href);
-        }, 1);
+        }, reduced ? 80 : 1000);
         return;
       }
 
