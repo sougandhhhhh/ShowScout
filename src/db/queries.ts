@@ -891,6 +891,7 @@ export async function searchIndex(db: ShowScoutDb, citySlug: string): Promise<Se
     Alappuzha: 'ആലപ്പുഴ',
     Pathanamthitta: 'പത്തനംതിട്ട',
     Kollam: 'കൊല്ലം',
+    Trivandrum: 'തിരുവനന്തപുരം',
     Thiruvananthapuram: 'തിരുവനന്തപുരം',
   };
 
