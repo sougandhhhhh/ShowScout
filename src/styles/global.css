@@ -372,7 +372,7 @@ html.lang-transitioning body {
 
 .city-change-progress {
   transform-origin: left center;
-  animation: progressSweep 1000ms linear forwards;
+  animation: progressSweep 1500ms linear forwards;
 }
 
 @keyframes cityBackdropIn {
@@ -480,11 +480,11 @@ html.lang-transitioning body {
   background: var(--color-accent);
   transform: scaleX(0);
   transform-origin: left center;
-  animation: location-progress-fill 1.5s ease-out forwards;
+  animation: location-progress-fill 1500ms linear forwards;
 }
 
 #location-progress:not(.reduced) > span {
-  animation: location-progress-fill 1.5s ease-out forwards;
+  animation: location-progress-fill 1500ms linear forwards;
 }
 #location-progress.reduced > span {
   transform: scaleX(1);
@@ -497,13 +497,9 @@ html.lang-transitioning body {
     transform: scaleX(0);
     opacity: 1;
   }
-  88% {
-    transform: scaleX(1);
-    opacity: 1;
-  }
   100% {
     transform: scaleX(1);
-    opacity: 0;
+    opacity: 1;
   }
 }
 
