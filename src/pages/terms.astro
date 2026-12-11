@@ -14,27 +14,76 @@ const cityName = activeCity?.name ?? 'Kochi';
 ---
 
 <BaseLayout
-  title="Terms — ShowScout"
-  description="Terms of use for ShowScout."
+  title="Terms of Use — ShowScout"
+  description="Terms of Use, disclaimers, and acceptable use rules for ShowScout."
   citySlug={citySlug}
   cityName={cityName}
   cities={allCities}
 >
-  <article class="mx-auto max-w-3xl space-y-5 rounded-card border border-line bg-canvas-elevated p-6 sm:p-10">
-    <h1 data-i18n="terms.title" class="font-display text-3xl font-bold text-ink sm:text-4xl">Terms of Use</h1>
-    <p data-i18n="terms.p1" class="text-sm leading-relaxed text-ink-muted">
-      ShowScout is provided as an informational cinema schedule directory.
-    </p>
-    <section class="space-y-2 border-t border-line pt-4">
-      <h2 data-i18n="terms.h2a" class="font-display text-lg font-semibold text-ink">Schedule accuracy</h2>
+  <article class="mx-auto max-w-3xl space-y-6 rounded-card border border-line bg-canvas-elevated p-6 sm:p-10">
+    <header class="space-y-2">
+      <p data-i18n="terms.eyebrow" class="text-xs font-semibold uppercase tracking-widest text-accent">
+        Legal &amp; Safety
+      </p>
+      <h1 data-i18n="terms.title" class="font-display text-3xl font-bold text-ink sm:text-4xl">
+        Terms of Use
+      </h1>
+      <p data-i18n="terms.p1" class="text-sm leading-relaxed text-ink-muted">
+        By accessing or using ShowScout, you agree to these Terms of Use. ShowScout is provided strictly as an informational cinema schedule and fare-comparison directory. If you do not agree with these terms, please discontinue use of the service.
+      </p>
+    </header>
+
+    <section class="space-y-2 border-t border-line pt-5">
+      <h2 data-i18n="terms.h2a" class="font-display text-lg font-semibold text-ink">
+        1. Informational Service Only (No Ticket Sales)
+      </h2>
       <p data-i18n="terms.p2" class="text-sm leading-relaxed text-ink-muted">
-        Showtimes, screen formats, and ticket prices are compiled from public cinema listings. Always confirm final pricing and seat availability on the booking partner&apos;s checkout page before purchasing.
+        ShowScout does not sell tickets, collect payments, reserve seats, or issue refunds. Outbound links direct you to independent third-party booking platforms, where your transaction is governed exclusively by that platform&apos;s and the theatre&apos;s own terms, convenience fees, and cancellation policies.
       </p>
     </section>
-    <section class="space-y-2 border-t border-line pt-4">
-      <h2 data-i18n="terms.h2b" class="font-display text-lg font-semibold text-ink">Trademarks</h2>
+
+    <section class="space-y-2 border-t border-line pt-5">
+      <h2 data-i18n="terms.h2b" class="font-display text-lg font-semibold text-ink">
+        2. Schedule Accuracy &amp; &ldquo;As-Is&rdquo; Disclaimer
+      </h2>
       <p data-i18n="terms.p3" class="text-sm leading-relaxed text-ink-muted">
-        Movie titles, posters, cinema names, and ticketing brand names belong to their respective owners.
+        Showtimes, screen formats, seat availability, certifications, and ticket prices are provided on an &ldquo;as-is&rdquo; and &ldquo;as-available&rdquo; basis without warranties of any kind, express or implied. Theatres may alter schedules, cancel screenings, or adjust pricing without prior notice. Always verify final showtimes, age ratings, and total payable amounts on the destination booking page before completing any purchase.
+      </p>
+    </section>
+
+    <section class="space-y-2 border-t border-line pt-5">
+      <h2 data-i18n="terms.h2c" class="font-display text-lg font-semibold text-ink">
+        3. Limitation of Liability
+      </h2>
+      <p data-i18n="terms.p4" class="text-sm leading-relaxed text-ink-muted">
+        To the fullest extent permitted by applicable law, ShowScout and its operators shall not be liable for any direct, indirect, incidental, consequential, or special damages arising from your use of this site, including missed screenings, pricing discrepancies, third-party outages, or booking disputes.
+      </p>
+    </section>
+
+    <section class="space-y-2 border-t border-line pt-5">
+      <h2 data-i18n="terms.h2d" class="font-display text-lg font-semibold text-ink">
+        4. Acceptable Use &amp; Anti-Abuse
+      </h2>
+      <p data-i18n="terms.p5" class="text-sm leading-relaxed text-ink-muted">
+        You agree not to misuse ShowScout. Automated scraping, bulk data harvesting, reverse engineering, bypassing rate limits, framing, or commercial redistribution of ShowScout&apos;s compiled directory or interface without prior written permission is strictly prohibited.
+      </p>
+    </section>
+
+    <section class="space-y-2 border-t border-line pt-5">
+      <h2 data-i18n="terms.h2e" class="font-display text-lg font-semibold text-ink">
+        5. Intellectual Property &amp; Trademarks
+      </h2>
+      <p data-i18n="terms.p6" class="text-sm leading-relaxed text-ink-muted">
+        All film titles, promotional artwork, theatre names, and third-party service marks remain the property of their respective owners and are referenced solely for nominative identification. No endorsement or affiliation is implied.
+      </p>
+    </section>
+
+    <section class="space-y-2 border-t border-line pt-5">
+      <h2 data-i18n="terms.h2f" class="font-display text-lg font-semibold text-ink">
+        6. Governing Law &amp; Changes
+      </h2>
+      <p data-i18n="terms.p7" class="text-sm leading-relaxed text-ink-muted">
+        We may update these Terms at any time without prior notice. Continued use of ShowScout after changes are posted constitutes acceptance of the revised Terms. These Terms are governed by the laws of India, with exclusive jurisdiction in the courts of Kerala, India.
       </p>
     </section>
   </article>

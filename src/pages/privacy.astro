@@ -14,27 +14,67 @@ const cityName = activeCity?.name ?? 'Kochi';
 ---
 
 <BaseLayout
-  title="Privacy — ShowScout"
-  description="Privacy policy for ShowScout."
+  title="Privacy Policy — ShowScout"
+  description="Privacy Policy and data-minimization practices for ShowScout."
   citySlug={citySlug}
   cityName={cityName}
   cities={allCities}
 >
-  <article class="mx-auto max-w-3xl space-y-5 rounded-card border border-line bg-canvas-elevated p-6 sm:p-10">
-    <h1 data-i18n="privacy.title" class="font-display text-3xl font-bold text-ink sm:text-4xl">Privacy Policy</h1>
-    <p data-i18n="privacy.p1" class="text-sm leading-relaxed text-ink-muted">
-      ShowScout does not require accounts, tracking pixels, or personal profiles.
-    </p>
-    <section class="space-y-2 border-t border-line pt-4">
-      <h2 data-i18n="privacy.h2a" class="font-display text-lg font-semibold text-ink">Local preferences</h2>
+  <article class="mx-auto max-w-3xl space-y-6 rounded-card border border-line bg-canvas-elevated p-6 sm:p-10">
+    <header class="space-y-2">
+      <p data-i18n="privacy.eyebrow" class="text-xs font-semibold uppercase tracking-widest text-accent">
+        Zero-Account Privacy
+      </p>
+      <h1 data-i18n="privacy.title" class="font-display text-3xl font-bold text-ink sm:text-4xl">
+        Privacy Policy
+      </h1>
+      <p data-i18n="privacy.p1" class="text-sm leading-relaxed text-ink-muted">
+        ShowScout is built on strict data minimization. We do not require user accounts, do not collect names, emails, or phone numbers, do not run advertising trackers or cross-site tracking pixels, and never sell or rent visitor data.
+      </p>
+    </header>
+
+    <section class="space-y-2 border-t border-line pt-5">
+      <h2 data-i18n="privacy.h2a" class="font-display text-lg font-semibold text-ink">
+        1. On-Device Functional Preferences
+      </h2>
       <p data-i18n="privacy.p2" class="text-sm leading-relaxed text-ink-muted">
-        We store only two lightweight preferences on your device: your selected Kerala city cookie (<code>showscout_city</code>) and your color theme choice (<code>showscout-theme</code> in localStorage).
+        ShowScout stores only three strictly functional preferences in your own browser: your selected Kerala location (<code>showscout_city</code> cookie), your color theme (<code>showscout-theme</code> in localStorage), and your language choice (<code>showscout-lang</code> in localStorage). You can clear these anytime in your browser settings.
       </p>
     </section>
-    <section class="space-y-2 border-t border-line pt-4">
-      <h2 data-i18n="privacy.h2b" class="font-display text-lg font-semibold text-ink">External booking links</h2>
+
+    <section class="space-y-2 border-t border-line pt-5">
+      <h2 data-i18n="privacy.h2b" class="font-display text-lg font-semibold text-ink">
+        2. Location Permission (Optional)
+      </h2>
       <p data-i18n="privacy.p3" class="text-sm leading-relaxed text-ink-muted">
-        Clicking a ticket price link opens an external ticketing partner (such as BookMyShow or District). Their own privacy policies apply once you leave ShowScout.
+        If you choose &ldquo;Use my location&rdquo; in the location picker, your browser&apos;s coordinates are processed ephemerally on your device solely to match the nearest Kerala district. Your GPS coordinates are never transmitted to or stored by ShowScout.
+      </p>
+    </section>
+
+    <section class="space-y-2 border-t border-line pt-5">
+      <h2 data-i18n="privacy.h2c" class="font-display text-lg font-semibold text-ink">
+        3. Standard Security &amp; Hosting Logs
+      </h2>
+      <p data-i18n="privacy.p4" class="text-sm leading-relaxed text-ink-muted">
+        Like any web service, our edge hosting layer may briefly process standard request metadata (such as IP address, request path, and user-agent) solely to deliver pages, prevent abuse, and maintain reliability. We do not use this metadata to build personal profiles.
+      </p>
+    </section>
+
+    <section class="space-y-2 border-t border-line pt-5">
+      <h2 data-i18n="privacy.h2d" class="font-display text-lg font-semibold text-ink">
+        4. External Third-Party Links
+      </h2>
+      <p data-i18n="privacy.p5" class="text-sm leading-relaxed text-ink-muted">
+        When you click an outbound ticket booking or map link, you leave ShowScout and enter an independent third-party site. ShowScout does not control those platforms, and their own privacy policies and cookie practices apply once you leave our site.
+      </p>
+    </section>
+
+    <section class="space-y-2 border-t border-line pt-5">
+      <h2 data-i18n="privacy.h2e" class="font-display text-lg font-semibold text-ink">
+        5. Children&apos;s Privacy &amp; Policy Updates
+      </h2>
+      <p data-i18n="privacy.p6" class="text-sm leading-relaxed text-ink-muted">
+        Because ShowScout does not collect personal data or support user registration, we do not knowingly collect personal information from minors. We may revise this policy as needed to reflect legal or operational updates, with changes taking effect upon posting.
       </p>
     </section>
   </article>

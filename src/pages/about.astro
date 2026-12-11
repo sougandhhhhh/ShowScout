@@ -15,33 +15,70 @@ const cityName = activeCity?.name ?? 'Kochi';
 
 <BaseLayout
   title="About — ShowScout"
-  description="About ShowScout, a fast cinema showtimes guide for Kerala."
+  description="About ShowScout — an independent cinema showtime and fare comparison guide for Kerala."
   citySlug={citySlug}
   cityName={cityName}
   cities={allCities}
 >
   <article class="mx-auto max-w-3xl space-y-6 rounded-card border border-line bg-canvas-elevated p-6 sm:p-10">
-    <h1 data-i18n="about.title" class="font-display text-3xl font-bold text-ink sm:text-4xl">About ShowScout</h1>
-    <p data-i18n="about.p1" class="text-sm leading-relaxed text-ink-muted sm:text-base">
-      ShowScout is your naadan guide to what&apos;s playing around Kerala. Compare showtimes, screen formats, and ticket prices across theatres in every district without the clutter.
-    </p>
-    <section class="space-y-2 border-t border-line pt-5">
-      <h2 data-i18n="about.h2" class="font-display text-xl font-semibold text-ink">What you can do here</h2>
-      <ul class="list-disc space-y-1.5 pl-5 text-sm text-ink-muted">
-        <li data-i18n="about.li1">Browse today&apos;s movies and showtimes across all 14 Kerala districts.</li>
-        <li data-i18n="about.li2">Compare ticket prices and formats side by side across booking apps.</li>
-        <li data-i18n="about.li3">Hit ⌘K (or Ctrl+K) anytime to jump straight to a film, theatre, or town.</li>
+    <header class="space-y-2">
+      <p data-i18n="about.eyebrow" class="text-xs font-semibold uppercase tracking-widest text-accent">
+        Independent Cinema Guide
+      </p>
+      <h1 data-i18n="about.title" class="font-display text-3xl font-bold text-ink sm:text-4xl">
+        About ShowScout
+      </h1>
+      <p data-i18n="about.p1" class="text-sm leading-relaxed text-ink-muted sm:text-base">
+        ShowScout is an independent informational directory built to help moviegoers across Kerala discover showtimes, screen formats, and ticket price ranges in one fast, clutter-free interface.
+      </p>
+    </header>
+
+    <section class="space-y-2.5 border-t border-line pt-5">
+      <h2 data-i18n="about.h2" class="font-display text-xl font-semibold text-ink">
+        What you can do here
+      </h2>
+      <ul class="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-ink-muted">
+        <li data-i18n="about.li1">
+          Browse daily movie schedules and theatre listings across all 14 districts of Kerala.
+        </li>
+        <li data-i18n="about.li2">
+          Compare available showtimes, screen formats, and listed ticket prices side by side before choosing where to book.
+        </li>
+        <li data-i18n="about.li3">
+          Use instant search (⌘K / Ctrl+K), interactive theatre maps, and full English &amp; Malayalam support.
+        </li>
       </ul>
     </section>
-    <div class="flex flex-wrap gap-3 pt-2">
+
+    <section class="space-y-2.5 border-t border-line pt-5">
+      <h2 data-i18n="about.h2b" class="font-display text-xl font-semibold text-ink">
+        Independence &amp; Non-Affiliation
+      </h2>
+      <p data-i18n="about.p2" class="text-sm leading-relaxed text-ink-muted">
+        ShowScout is solely an informational discovery and comparison guide. We do not sell tickets, process payments, manage seat inventory, or operate any cinema hall. We are not affiliated with, endorsed by, or acting as an agent for any theatre chain, film distributor, or third-party ticketing platform.
+      </p>
+    </section>
+
+    <section class="space-y-2.5 border-t border-line pt-5">
+      <h2 data-i18n="about.h2c" class="font-display text-xl font-semibold text-ink">
+        Editorial &amp; Data Confidentiality
+      </h2>
+      <p data-i18n="about.p3" class="text-sm leading-relaxed text-ink-muted">
+        Schedule metadata is compiled from publicly accessible theatre and listing information. To protect platform integrity and third-party agreements, ShowScout does not disclose internal data pipelines, upstream providers, or proprietary indexing methods.
+      </p>
+    </section>
+
+    <div class="flex flex-wrap gap-3 border-t border-line pt-5">
       <a
-        href="/"
+        href={`/?city=${encodeURIComponent(citySlug)}`}
+        data-i18n="about.ctaShows"
         class="inline-flex min-h-[44px] items-center rounded-control bg-accent px-5 text-sm font-semibold text-accent-ink transition hover:bg-accent-hover"
       >
         Browse showtimes
       </a>
       <a
-        href="/theatres"
+        href={`/theatres?city=${encodeURIComponent(citySlug)}`}
+        data-i18n="about.ctaTheatres"
         class="inline-flex min-h-[44px] items-center rounded-control border border-line-strong bg-canvas px-5 text-sm font-medium text-ink transition hover:bg-canvas-muted"
       >
         View theatres
