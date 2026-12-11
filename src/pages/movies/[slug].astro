@@ -167,20 +167,10 @@ const castCrewUrl = movie?.tmdbId
 
           <!-- Cast & Crew Details -->
           <div class="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-canvas/60 px-4 py-3 text-xs">
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-              <span class="inline-flex items-center gap-1.5 font-semibold text-ink">
-                <Icon name="users" class="h-3.5 w-3.5 text-accent" />
-                <span>Cast &amp; Crew</span>
-              </span>
-              <span class="text-ink-muted">
-                Languages: <span class="text-ink">{languages.join(', ') || '—'}</span>
-              </span>
-              {movie.releaseDate && (
-                <span class="text-ink-muted">
-                  Release: <span class="text-ink">{formatReleaseDate(movie.releaseDate)}</span>
-                </span>
-              )}
-            </div>
+            <span class="inline-flex items-center gap-1.5 font-semibold text-ink">
+              <Icon name="users" class="h-3.5 w-3.5 text-accent" />
+              <span>Cast &amp; Crew</span>
+            </span>
             <a
               href={castCrewUrl}
               target="_blank"
