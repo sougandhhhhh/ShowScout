@@ -12,11 +12,15 @@ import { cleanTheatreName } from '@lib/format';
 const citySlug = resolveCitySlug(Astro.url, Astro.cookies);
 const db = getDb();
 
-const [allCities, activeCity, theatreList] = await Promise.all([
+const [allCities, activeCity, rawTheatreList] = await Promise.all([
   getAllCities(db),
   getCityBySlug(db, citySlug),
   getTheatresForCity(db, citySlug),
 ]);
+
+const theatreList = [...rawTheatreList].sort((a, b) =>
+  (cleanTheatreName(a.name) ?? a.name).localeCompare(cleanTheatreName(b.name) ?? b.name),
+);
 
 const cityName = activeCity?.name ?? 'Kochi';
 
@@ -142,10 +146,10 @@ const mapTheatres: MapTheatreItem[] = theatreList.map((t) => ({
         aria-label="Sort theatres"
         class="min-h-[44px] rounded-full border border-line bg-canvas-elevated px-3.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:ml-auto sm:min-h-[38px]"
       >
+        <option value="name-asc">Sort: Name (A–Z)</option>
         <option value="shows-desc">Sort: Most shows</option>
         <option value="screens-desc">Sort: Most screens</option>
         <option value="movies-desc">Sort: Most movies</option>
-        <option value="name-asc">Sort: Name (A–Z)</option>
       </select>
 
       <button
@@ -267,7 +271,7 @@ const mapTheatres: MapTheatreItem[] = theatreList.map((t) => ({
         const town = townSelect?.value || 'all';
         const fmt = formatSelect?.value || 'all';
         const active = activeSelect?.value || 'all';
-        const sortBy = sortSelect?.value || 'shows-desc';
+        const sortBy = sortSelect?.value || 'name-asc';
 
         const sorted = [...items].sort((a, b) => {
           if (sortBy === 'screens-desc') {
@@ -301,7 +305,7 @@ const mapTheatres: MapTheatreItem[] = theatreList.map((t) => ({
           if (ok) visible += 1;
         }
 
-        const isDirty = q !== '' || town !== 'all' || fmt !== 'all' || active !== 'all' || sortBy !== 'shows-desc';
+        const isDirty = q !== '' || town !== 'all' || fmt !== 'all' || active !== 'all' || sortBy !== 'name-asc';
         resetBtn?.classList.toggle('hidden', !isDirty);
 
         if (countEl) {
@@ -318,7 +322,7 @@ const mapTheatres: MapTheatreItem[] = theatreList.map((t) => ({
         if (townSelect) townSelect.value = 'all';
         if (formatSelect) formatSelect.value = 'all';
         if (activeSelect) activeSelect.value = 'all';
-        if (sortSelect) sortSelect.value = 'shows-desc';
+        if (sortSelect) sortSelect.value = 'name-asc';
         apply();
       };
 
