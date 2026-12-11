@@ -61,6 +61,15 @@ if (upcomingShows.length === 0 && startingSoon.length > 0) {
 }
 const cityName = activeCity?.name ?? 'Kochi';
 const totalShowsInCity = cityTheatres.reduce((sum, t) => sum + t.showCount, 0);
+const topTheatres = [...cityTheatres]
+  .sort(
+    (a, b) =>
+      b.showCount - a.showCount ||
+      b.screensCount - a.screensCount ||
+      b.movieCount - a.movieCount ||
+      a.name.localeCompare(b.name),
+  )
+  .slice(0, 6);
 
 ---
 
@@ -285,7 +294,7 @@ const totalShowsInCity = cityTheatres.reduce((sum, t) => sum + t.showCount, 0);
             </div>
 
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {cityTheatres.slice(0, 6).map((t) => {
+              {topTheatres.map((t) => {
                 const cleanedName = cleanTheatreName(t.name);
                 const cleanedNameMl = cleanTheatreName(t.nameMl);
                 return (
