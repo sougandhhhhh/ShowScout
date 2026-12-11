@@ -49,20 +49,6 @@ const points: MapPoint[] = mappable.map((t) => ({
   href: `/theatres/${t.slug}?city=${encodeURIComponent(citySlug)}`,
 }));
 
-const lats = points.map((p) => p.lat);
-const lngs = points.map((p) => p.lng);
-const minLat = points.length ? Math.min(...lats) : 0;
-const maxLat = points.length ? Math.max(...lats) : 0;
-const minLng = points.length ? Math.min(...lngs) : 0;
-const maxLng = points.length ? Math.max(...lngs) : 0;
-
-const centerLat = (minLat + maxLat) / 2;
-const centerLng = (minLng + maxLng) / 2;
-const spanLng = Math.max(maxLng - minLng, 0.02);
-const overviewZoom = Math.max(5, Math.min(14, Math.round(Math.log2(703 / spanLng))));
-
-const overviewGmapsUrl = `https://www.google.com/maps/@?api=1&map_action=map&center=${centerLat.toFixed(5)},${centerLng.toFixed(5)}&zoom=${overviewZoom}`;
-const overviewOsmUrl = `https://www.openstreetmap.org/#map=${overviewZoom}/${centerLat.toFixed(5)}/${centerLng.toFixed(5)}`;
 const pointsJson = JSON.stringify(points).replace(/</g, '\\u003c');
 ---
 
@@ -84,36 +70,6 @@ const pointsJson = JSON.stringify(points).replace(/</g, '\\u003c');
         <span class="rounded-full border border-line bg-canvas px-2 py-0.5 text-[11px] font-medium tabular-nums text-ink-muted">
           {mappable.length} {mappable.length === 1 ? 'theatre' : 'theatres'}
         </span>
-      </div>
-      <div class="flex flex-wrap items-center gap-3 text-xs">
-        <button
-          type="button"
-          data-map-fit-all
-          class="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-line bg-canvas px-3 font-medium text-ink-muted transition-colors hover:border-accent hover:text-ink"
-        >
-          <Icon name="mapPin" class="h-3.5 w-3.5" />
-          <span>Show all</span>
-        </button>
-        <a
-          data-map-gmaps
-          href={overviewGmapsUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex min-h-[36px] items-center gap-1 font-medium text-accent hover:underline"
-        >
-          <span>Google Maps</span>
-          <Icon name="arrowUpRight" class="h-3.5 w-3.5" />
-        </a>
-        <a
-          data-map-osm
-          href={overviewOsmUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex min-h-[36px] items-center gap-1 font-medium text-ink-muted hover:text-ink hover:underline"
-        >
-          <span>OpenStreetMap</span>
-          <Icon name="arrowUpRight" class="h-3.5 w-3.5" />
-        </a>
       </div>
     </div>
 
@@ -159,6 +115,15 @@ const pointsJson = JSON.stringify(points).replace(/</g, '\\u003c');
       <!-- OpenStreetMap canvas -->
       <div class="relative h-[320px] bg-canvas-muted lg:col-span-7 lg:h-[440px]">
         <div data-map-canvas class="h-full w-full" aria-label={title}></div>
+        <button
+          type="button"
+          data-map-fit-all
+          aria-label="Reset map view to all pins"
+          class="absolute right-3 top-3 z-[1000] inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-line bg-canvas/90 px-3 text-xs font-medium text-ink shadow-md backdrop-blur-md transition-colors hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral"
+        >
+          <Icon name="mapPin" class="h-3.5 w-3.5" />
+          <span>Reset view</span>
+        </button>
       </div>
     </div>
 
@@ -199,111 +164,107 @@ const pointsJson = JSON.stringify(points).replace(/</g, '\\u003c');
     `<a class="theatre-map-popup__link" href="${escapeHtml(point.href)}">Theatre details &rarr;</a>` +
     `</div>`;
 
-  document.querySelectorAll<HTMLElement>('[data-theatre-map]').forEach((wrap) => {
-    const canvas = wrap.querySelector<HTMLElement>('[data-map-canvas]');
-    const dataEl = wrap.querySelector<HTMLScriptElement>('[data-map-points]');
-    const gmaps = wrap.querySelector<HTMLAnchorElement>('[data-map-gmaps]');
-    const osm = wrap.querySelector<HTMLAnchorElement>('[data-map-osm]');
-    const fitAllBtn = wrap.querySelector<HTMLButtonElement>('[data-map-fit-all]');
-    const btns = Array.from(wrap.querySelectorAll<HTMLButtonElement>('[data-map-pin-btn]'));
-    if (!canvas || !dataEl) return;
+  function initTheatreMaps() {
+    document.querySelectorAll<HTMLElement>('[data-theatre-map]').forEach((wrap) => {
+      if (wrap.dataset.mapInitialized === 'true') return;
+      wrap.dataset.mapInitialized = 'true';
 
-    let points: MapPoint[] = [];
-    try {
-      points = JSON.parse(dataEl.textContent || '[]') as MapPoint[];
-    } catch {
-      return;
-    }
-    if (!points.length) return;
+      const canvas = wrap.querySelector<HTMLElement>('[data-map-canvas]');
+      const dataEl = wrap.querySelector<HTMLScriptElement>('[data-map-points]');
+      const fitAllBtn = wrap.querySelector<HTMLButtonElement>('[data-map-fit-all]');
+      const btns = Array.from(wrap.querySelectorAll<HTMLButtonElement>('[data-map-pin-btn]'));
+      if (!canvas || !dataEl) return;
 
-    const overviewGmaps = gmaps?.getAttribute('href') ?? '';
-    const overviewOsm = osm?.getAttribute('href') ?? '';
-
-    const map = L.map(canvas, { scrollWheelZoom: true, zoomControl: true });
-
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors',
-    }).addTo(map);
-
-    const bounds = L.latLngBounds(points.map((p) => [p.lat, p.lng] as [number, number]));
-    const markers: L.Marker[] = [];
-    let fitted = false;
-
-    const gmapsFor = (p: MapPoint) =>
-      `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`;
-    const osmFor = (p: MapPoint) =>
-      `https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lng}#map=16/${p.lat}/${p.lng}`;
-
-    const setActive = (index: number) => {
-      markers.forEach((marker, i) => {
-        marker.getElement()?.classList.toggle('theatre-map-pin--active', i === index);
-      });
-      btns.forEach((btn, i) => {
-        const active = i === index;
-        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-        btn.classList.toggle('bg-accent-soft/60', active);
-      });
-      const point = index >= 0 ? points[index] : null;
-      if (gmaps) gmaps.setAttribute('href', point ? gmapsFor(point) : overviewGmaps);
-      if (osm) osm.setAttribute('href', point ? osmFor(point) : overviewOsm);
-    };
-
-    const select = (index: number, zoom: boolean) => {
-      setActive(index);
-      const point = points[index];
-      const marker = markers[index];
-      if (!point || !marker || !zoom) return;
-
-      const target = L.latLng(point.lat, point.lng);
-      if (map.getZoom() === 15 && map.getCenter().distanceTo(target) < 5) {
-        marker.openPopup();
+      let points: MapPoint[] = [];
+      try {
+        points = JSON.parse(dataEl.textContent || '[]') as MapPoint[];
+      } catch {
         return;
       }
-      map.flyTo(target, 15, { duration: 0.6 });
-      map.once('moveend', () => marker.openPopup());
-    };
+      if (!points.length) return;
 
-    const fitAll = () => {
-      map.invalidateSize();
-      map.fitBounds(bounds, { padding: [36, 36], maxZoom: 14 });
-      setActive(-1);
-    };
+      const map = L.map(canvas, { scrollWheelZoom: true, zoomControl: true });
 
-    points.forEach((point, i) => {
-      const marker = L.marker([point.lat, point.lng], {
-        icon: pinIcon,
-        title: point.name,
-        riseOnHover: true,
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution:
+          '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors',
       }).addTo(map);
-      marker.bindTooltip(
-        `<span class="theatre-map-tooltip__name">${escapeHtml(point.name)}</span>` +
-          (point.subtitle
-            ? `<span class="theatre-map-tooltip__meta">${escapeHtml(point.subtitle)}</span>`
-            : ''),
-        { direction: 'top', offset: [0, -34], opacity: 1, className: 'theatre-map-tooltip' },
-      );
-      marker.bindPopup(popupHtml(point), { maxWidth: 280, minWidth: 220 });
-      marker.on('click', () => {
-        marker.closePopup();
-        select(i, true);
-      });
-      markers.push(marker);
-    });
 
-    btns.forEach((btn, i) => btn.addEventListener('click', () => select(i, true)));
-    fitAllBtn?.addEventListener('click', fitAll);
+      const bounds = L.latLngBounds(points.map((p) => [p.lat, p.lng] as [number, number]));
+      const markers: L.Marker[] = [];
+      let fitted = false;
 
-    const observer = new ResizeObserver(() => {
-      if (canvas.clientWidth === 0) return;
-      map.invalidateSize();
-      if (!fitted) {
-        fitted = true;
+      const setActive = (index: number) => {
+        markers.forEach((marker, i) => {
+          marker.getElement()?.classList.toggle('theatre-map-pin--active', i === index);
+        });
+        btns.forEach((btn, i) => {
+          const active = i === index;
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+          btn.classList.toggle('bg-accent-soft/60', active);
+        });
+      };
+
+      const select = (index: number, zoom: boolean) => {
+        setActive(index);
+        const point = points[index];
+        const marker = markers[index];
+        if (!point || !marker || !zoom) return;
+
+        const target = L.latLng(point.lat, point.lng);
+        if (map.getZoom() === 15 && map.getCenter().distanceTo(target) < 5) {
+          marker.openPopup();
+          return;
+        }
+        map.flyTo(target, 15, { duration: 0.6 });
+        map.once('moveend', () => marker.openPopup());
+      };
+
+      const fitAll = () => {
+        map.closePopup();
+        map.invalidateSize();
         map.fitBounds(bounds, { padding: [36, 36], maxZoom: 14 });
         setActive(-1);
-      }
+      };
+
+      points.forEach((point, i) => {
+        const marker = L.marker([point.lat, point.lng], {
+          icon: pinIcon,
+          title: point.name,
+          riseOnHover: true,
+        }).addTo(map);
+        marker.bindTooltip(
+          `<span class="theatre-map-tooltip__name">${escapeHtml(point.name)}</span>` +
+            (point.subtitle
+              ? `<span class="theatre-map-tooltip__meta">${escapeHtml(point.subtitle)}</span>`
+              : ''),
+          { direction: 'top', offset: [0, -34], opacity: 1, className: 'theatre-map-tooltip' },
+        );
+        marker.bindPopup(popupHtml(point), { maxWidth: 280, minWidth: 220 });
+        marker.on('click', () => {
+          marker.closePopup();
+          select(i, true);
+        });
+        markers.push(marker);
+      });
+
+      btns.forEach((btn, i) => btn.addEventListener('click', () => select(i, true)));
+      fitAllBtn?.addEventListener('click', fitAll);
+
+      const observer = new ResizeObserver(() => {
+        if (canvas.clientWidth === 0) return;
+        map.invalidateSize();
+        if (!fitted) {
+          fitted = true;
+          map.fitBounds(bounds, { padding: [36, 36], maxZoom: 14 });
+          setActive(-1);
+        }
+      });
+      observer.observe(canvas);
     });
-    observer.observe(canvas);
-  });
+  }
+
+  initTheatreMaps();
+  document.addEventListener('astro:page-load', initTheatreMaps);
 </script>
