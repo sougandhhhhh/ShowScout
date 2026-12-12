@@ -246,7 +246,14 @@ const isRouteActive = (match: string) => {
             Your naadan guide to what&apos;s playing around.
           </p>
         </div>
-        <nav class="flex flex-wrap gap-x-5 gap-y-2 text-sm text-ink-muted" aria-label="Footer">
+        <nav
+          class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-ink-muted"
+          aria-label="Footer"
+        >
+          <a data-i18n="footer.about" href="/about" class="inline-flex min-h-[44px] items-center hover:text-ink">About</a>
+          <a data-i18n="footer.terms" href="/terms" class="inline-flex min-h-[44px] items-center hover:text-ink">Terms</a>
+          <a data-i18n="footer.privacy" href="/privacy" class="inline-flex min-h-[44px] items-center hover:text-ink">Privacy</a>
+          <span class="hidden h-4 w-px bg-line sm:block" aria-hidden="true"></span>
           {supportEnabled && (
             <button
               type="button"
@@ -254,12 +261,10 @@ const isRouteActive = (match: string) => {
               aria-haspopup="dialog"
               class="inline-flex min-h-[44px] items-center hover:text-ink"
             >
-              Support ShowScout
+              Support
             </button>
           )}
-          <a data-i18n="footer.about" href="/about" class="inline-flex min-h-[44px] items-center hover:text-ink">About</a>
-          <a data-i18n="footer.privacy" href="/privacy" class="inline-flex min-h-[44px] items-center hover:text-ink">Privacy</a>
-          <a data-i18n="footer.terms" href="/terms" class="inline-flex min-h-[44px] items-center hover:text-ink">Terms</a>
+          <a href="/developer" class="inline-flex min-h-[44px] items-center hover:text-ink">Developer</a>
         </nav>
       </div>
     </footer>

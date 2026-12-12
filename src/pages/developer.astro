@@ -1,0 +1,77 @@
+---
+import Icon from '@components/Icon.astro';
+import { getDb } from '@db/index';
+import { getAllCities, getCityBySlug } from '@db/queries';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { resolveCitySlug } from '@lib/city';
+
+const citySlug = resolveCitySlug(Astro.url, Astro.cookies);
+const db = getDb();
+const [allCities, activeCity] = await Promise.all([
+  getAllCities(db),
+  getCityBySlug(db, citySlug),
+]);
+const cityName = activeCity?.name ?? 'Kochi';
+---
+
+<BaseLayout
+  title="Developer — ShowScout"
+  description="About the developer behind ShowScout, an independent Kerala cinema showtime guide."
+  citySlug={citySlug}
+  cityName={cityName}
+  cities={allCities}
+>
+  <article class="mx-auto max-w-3xl space-y-6 rounded-card border border-line bg-canvas-elevated p-6 sm:p-10">
+    <header class="space-y-2">
+      <p class="text-xs font-semibold uppercase tracking-widest text-accent">The developer</p>
+      <h1 class="font-display text-3xl font-bold text-ink sm:text-4xl">Built by one movie lover</h1>
+      <p class="text-sm leading-relaxed text-ink-muted sm:text-base">
+        ShowScout is an independent project built and maintained by one developer. It started
+        with a simple question: what can I watch today, and where is it cheapest?
+      </p>
+    </header>
+
+    <section class="space-y-2.5 border-t border-line pt-5">
+      <h2 class="font-display text-xl font-semibold text-ink">Why it exists</h2>
+      <p class="text-sm leading-relaxed text-ink-muted">
+        Cinema listings for Kerala are spread across many booking sites and theatre pages.
+        ShowScout puts the daily schedules, screen formats and listed prices in one place, so you
+        can compare before you book.
+      </p>
+    </section>
+
+    <section class="space-y-2.5 border-t border-line pt-5">
+      <h2 class="font-display text-xl font-semibold text-ink">Open source</h2>
+      <p class="text-sm leading-relaxed text-ink-muted">
+        The code is public on GitHub. You can read it, report a problem or send an improvement.
+      </p>
+      <a
+        href="https://github.com/sougandhhhhh/ShowScout"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex min-h-[44px] items-center gap-2 rounded-control border border-line-strong bg-canvas px-5 text-sm font-medium text-ink transition hover:bg-canvas-muted"
+      >
+        <span>View source on GitHub</span>
+        <Icon name="arrowUpRight" class="h-4 w-4 text-accent" />
+      </a>
+    </section>
+
+    <div class="flex flex-wrap gap-3 border-t border-line pt-5">
+      <a
+        href={`/?city=${encodeURIComponent(citySlug)}`}
+        class="inline-flex min-h-[44px] items-center rounded-control bg-accent px-5 text-sm font-semibold text-accent-ink transition hover:bg-accent-hover"
+      >
+        Browse showtimes
+      </a>
+      <button
+        type="button"
+        data-open-support
+        aria-haspopup="dialog"
+        class="inline-flex min-h-[44px] items-center gap-2 rounded-control border border-line-strong bg-canvas px-5 text-sm font-medium text-ink transition hover:border-accent hover:text-accent"
+      >
+        <Icon name="handHeart" class="h-4 w-4 text-rose-400" />
+        <span>Support ShowScout</span>
+      </button>
+    </div>
+  </article>
+</BaseLayout>
