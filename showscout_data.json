@@ -587,7 +587,8 @@
       },
       "raw_names": [
         "Dreams: Attingal",
-        "Dreams"
+        "Dreams",
+        "Dreams Attingal"
       ],
       "local_logo_path": null
     },
@@ -632,7 +633,8 @@
       },
       "raw_names": [
         "GTracks Screen 1- Sony 4K: Kadinamkulam",
-        "GTracks Screen 1, Kadinamkulam"
+        "GTracks Screen 1, Kadinamkulam",
+        "GTracks Screen 1"
       ],
       "local_logo_path": "logos/VSTG.png"
     },
@@ -653,7 +655,8 @@
       },
       "raw_names": [
         "GTracks Screen 2 Sony 4K: Kadinamkulam",
-        "GTracks Screen 2, Kadinamkulam"
+        "GTracks Screen 2, Kadinamkulam",
+        "GTracks Screen 2"
       ],
       "local_logo_path": "logos/GTCK.png"
     },
@@ -680,7 +683,8 @@
       },
       "raw_names": [
         "PVR: Lulu, Trivandrum",
-        "PVR: Lulu"
+        "PVR: Lulu",
+        "PVR Lulu"
       ],
       "local_logo_path": "logos/PLTD.png"
     },
@@ -702,7 +706,8 @@
       },
       "raw_names": [
         "Cinepolis: MOT, Trivandrum",
-        "Cinepolis: MOT"
+        "Cinepolis: MOT",
+        "Cinepolis MOT"
       ],
       "local_logo_path": "logos/CMTT.png"
     },
@@ -749,7 +754,8 @@
       },
       "raw_names": [
         "Sri Kalidas M Plex 4K RGB Laser Atmos: Kattakkada",
-        "Sri Kalidas M Plex, Kattakkada"
+        "Sri Kalidas M Plex, Kattakkada",
+        "Sri Kalidas M Plex"
       ],
       "local_logo_path": null
     },
@@ -771,7 +777,8 @@
       },
       "raw_names": [
         "Rani Talkies 4K DOLBY ATMOS Nedumangadu",
-        "Rani Talkies Nedumangadu"
+        "Rani Talkies Nedumangadu",
+        "Rani Talkies"
       ],
       "local_logo_path": "logos/RTND.png"
     },
@@ -860,7 +867,8 @@
       },
       "raw_names": [
         "Swaram Layam Cinemas: Kattakada",
-        "Swaram Layam Cinemas, Kattakada"
+        "Swaram Layam Cinemas, Kattakada",
+        "Swaram Layam Cinemas Kattakada"
       ],
       "local_logo_path": "logos/SWLC.png"
     },
@@ -882,7 +890,8 @@
       },
       "raw_names": [
         "Sree Padmanabha Theatre 4K: East Fort",
-        "Sree Padmanabha Theatre"
+        "Sree Padmanabha Theatre",
+        "Sree Padmanabha Theatre East Fort"
       ],
       "local_logo_path": "logos/SPTT.png"
     },
@@ -949,7 +958,8 @@
       },
       "raw_names": [
         "Harisree Theatre 4K 3D Dolby 7.1: Kazhakkoottam",
-        "Harisree Theatre, Kazhakkoottam"
+        "Harisree Theatre, Kazhakkoottam",
+        "Harisree Theatre Kazhakkoottam"
       ],
       "local_logo_path": "logos/HSTK.png"
     },
@@ -972,7 +982,8 @@
       },
       "raw_names": [
         "MT Cineplex 4K DOLBY ATMOS: Pothencode",
-        "MT Cineplex, Pothencode"
+        "MT Cineplex, Pothencode",
+        "MT Cineplex Pothencode"
       ],
       "local_logo_path": "logos/MCTD.png"
     },
@@ -1015,7 +1026,8 @@
       },
       "raw_names": [
         "Aswathy Cineplus: Peringamala",
-        "Aswathy Cineplus, Peringamala"
+        "Aswathy Cineplus, Peringamala",
+        "Aswathy Cineplus Peringamala"
       ],
       "local_logo_path": null
     },
@@ -1039,7 +1051,8 @@
       },
       "raw_names": [
         "HK Cinemas 4K 3D Dolby Atmos: Pothencode",
-        "HK Cinemas, Pothencode"
+        "HK Cinemas, Pothencode",
+        "HK Cinemas Pothencode"
       ],
       "local_logo_path": "logos/HKCP.png"
     },
@@ -1080,7 +1093,8 @@
       },
       "raw_names": [
         "Chhotu Maharaj Cine Cafe: Poovar, Kerala",
-        "Chhotu Maharaj Cine Cafe, Poovar, Kerala"
+        "Chhotu Maharaj Cine Cafe, Poovar, Kerala",
+        "Chhotu Maharaj Cine Cafe Poovar, Kerala"
       ],
       "local_logo_path": "logos/CHTI.jpg"
     },
@@ -1104,7 +1118,8 @@
       },
       "raw_names": [
         "PVR: Kripa, Thampanoor Trivandrum",
-        "PVR: Kripa Thampanoor Trivandrum"
+        "PVR: Kripa Thampanoor Trivandrum",
+        "PVR Kripa"
       ],
       "local_logo_path": "logos/PKKT.png"
     },
@@ -1168,7 +1183,8 @@
       },
       "raw_names": [
         "Krishna Theatre: Kazhakkoottam",
-        "Krishna Theatre, Kazhakkoottam"
+        "Krishna Theatre, Kazhakkoottam",
+        "Krishna Theatre Kazhakkoottam"
       ],
       "local_logo_path": null
     },
@@ -1191,7 +1207,8 @@
       },
       "raw_names": [
         "Sindhu Cinema: Venjaramoodu AC 2K, 3D Dolby 7.1",
-        "Sindhu Cinema, Venjaramoodu"
+        "Sindhu Cinema, Venjaramoodu",
+        "Sindhu Cinema Venjaramoodu"
       ],
       "local_logo_path": "logos/SCVT.png"
     },
@@ -1235,7 +1252,8 @@
       },
       "raw_names": [
         "Anu Cinemax 4K Atmos: Neyyattinkara, Nellimoodu",
-        "Anu Cinemax, Neyyattinkara, Nellimoodu"
+        "Anu Cinemax, Neyyattinkara, Nellimoodu",
+        "Anu Cinemax Neyyattinkara, Nellimoodu"
       ],
       "local_logo_path": "logos/ACXN.png"
     },
@@ -1257,7 +1275,8 @@
       },
       "raw_names": [
         "Mridhanga Cineplex 4K Dolby Atmos: Poovar",
-        "Mridhanga Cineplex, Poovar"
+        "Mridhanga Cineplex, Poovar",
+        "Mridhanga Cineplex Poovar"
       ],
       "local_logo_path": null
     },
@@ -1280,7 +1299,8 @@
       },
       "raw_names": [
         "SA Multiplex 4K 3D Dolby Atmos: Pulluvila",
-        "SA Multiplex, Pulluvila"
+        "SA Multiplex, Pulluvila",
+        "SA Multiplex Pulluvila"
       ],
       "local_logo_path": "logos/SMXP.png"
     },
@@ -1326,7 +1346,8 @@
       },
       "raw_names": [
         "Sri Murugan(Yamuna)Full AC 4K 3D: Panachamoodu",
-        "Sri Murugan, Panachamoodu"
+        "Sri Murugan, Panachamoodu",
+        "Sri Murugan Panachamoodu"
       ],
       "local_logo_path": "logos/SICS.png"
     },
@@ -1371,7 +1392,8 @@
       },
       "raw_names": [
         "IMP Big Screen RGB Laser 3D ATMOS: Padanthalumoodu",
-        "IMP Big Screen, Padanthalumoodu"
+        "IMP Big Screen, Padanthalumoodu",
+        "IMP Big Screen Padanthalumoodu"
       ],
       "local_logo_path": "logos/IMPM.png"
     },
@@ -1455,7 +1477,8 @@
       },
       "raw_names": [
         "JB Cinemas 4K 3D: Nallila",
-        "JB Cinemas, Nallila"
+        "JB Cinemas, Nallila",
+        "JB Cinemas Nallila"
       ],
       "local_logo_path": "logos/JBCS.png"
     },
@@ -1582,7 +1605,8 @@
       },
       "raw_names": [
         "Aashirvad Cineplexx: Kottiyam",
-        "Aashirvad Cineplexx, Kottiyam"
+        "Aashirvad Cineplexx, Kottiyam",
+        "Aashirvad Cineplexx Kottiyam"
       ],
       "local_logo_path": "logos/AHKT.png"
     },
@@ -1606,7 +1630,8 @@
       },
       "raw_names": [
         "SKM Cinemax 4K 3D RGB Laser Atmos: Kalluvathukkal",
-        "SKM Cinemax, Kalluvathukkal"
+        "SKM Cinemax, Kalluvathukkal",
+        "SKM Cinemax Kalluvathukkal"
       ],
       "local_logo_path": null
     },
@@ -1629,7 +1654,8 @@
       },
       "raw_names": [
         "NVP Cinema A/C: Oyoor 4K 3D",
-        "NVP Cinema, Oyoor"
+        "NVP Cinema, Oyoor",
+        "NVP Cinema Oyoor"
       ],
       "local_logo_path": "logos/NVPK.png"
     },
@@ -1651,7 +1677,8 @@
       },
       "raw_names": [
         "Revathy Cinemax: RGB Real Laser, Parippally",
-        "Revathy Cinemax, RGB, Parippally"
+        "Revathy Cinemax, RGB, Parippally",
+        "Revathy Cinemax RGB, Parippally"
       ],
       "local_logo_path": "logos/RYCP.png"
     },
@@ -1697,7 +1724,8 @@
       },
       "raw_names": [
         "Chellam Theatre 4K Laser Dolby Atmos: Puthoor",
-        "Chellam Theatre, Puthoor"
+        "Chellam Theatre, Puthoor",
+        "Chellam Theatre Puthoor"
       ],
       "local_logo_path": "logos/CRPR.png"
     },
@@ -1720,7 +1748,8 @@
       },
       "raw_names": [
         "Devi Cinemas 4K Dolby Atmos: Perumpuzha Kundara",
-        "Devi Cinemas, Perumpuzha Kundara"
+        "Devi Cinemas, Perumpuzha Kundara",
+        "Devi Cinemas Perumpuzha Kundara"
       ],
       "local_logo_path": null
     },
@@ -1786,7 +1815,8 @@
       },
       "raw_names": [
         "SREE SAILAM CINEHOUSE KADAKKAL:4K RGB 64ch ATMOS",
-        "SREE SAILAM CINEHOUSE KADAKKAL, RGB 64ch"
+        "SREE SAILAM CINEHOUSE KADAKKAL, RGB 64ch",
+        "SREE SAILAM CINEHOUSE KADAKKAL RGB 64ch"
       ],
       "local_logo_path": "logos/SSCK.png"
     },
@@ -1914,7 +1944,8 @@
       },
       "raw_names": [
         "Deva Carnival Cinemas: D Mall, Punalur",
-        "Deva Carnival Cinemas, D Mall"
+        "Deva Carnival Cinemas, D Mall",
+        "Deva Carnival Cinemas D Mall"
       ],
       "local_logo_path": null
     },
@@ -1952,7 +1983,8 @@
       },
       "raw_names": [
         "Thrilok Cinemas: Pandalam",
-        "Thrilok Cinemas"
+        "Thrilok Cinemas",
+        "Thrilok Cinemas, MC Road, Pandalam"
       ],
       "local_logo_path": "logos/TCPK.png"
     },
@@ -2016,7 +2048,8 @@
       },
       "raw_names": [
         "Aiswarya 2K Dolby Atmos: Pathanamthitta",
-        "Aiswarya"
+        "Aiswarya",
+        "Aiswarya Pathanamthitta"
       ],
       "local_logo_path": null
     },
@@ -2037,7 +2070,8 @@
       },
       "raw_names": [
         "Gavi Galaxi Cinemas: Seethathodu",
-        "Gavi Galaxi Cinemas, Seethathodu"
+        "Gavi Galaxi Cinemas, Seethathodu",
+        "Gavi Galaxi Cinemas Seethathodu"
       ],
       "local_logo_path": null
     },
@@ -2075,7 +2109,8 @@
       },
       "raw_names": [
         "S Cinemas: Konni",
-        "S Cinemas, Konni"
+        "S Cinemas, Konni",
+        "S Cinemas Konni"
       ],
       "local_logo_path": null
     },
@@ -2097,7 +2132,8 @@
       },
       "raw_names": [
         "Aashirvad Cineplexx: Kadappra",
-        "Aashirvad Cineplexx, Kadappra"
+        "Aashirvad Cineplexx, Kadappra",
+        "Aashirvad Cineplexx Kadappra"
       ],
       "local_logo_path": "logos/ASCX.png"
     },
@@ -2139,25 +2175,6 @@
         "Magic Frames Cinemas, Karukachal"
       ],
       "local_logo_path": "logos/1102227.png"
-    },
-    {
-      "theatre_id": "9530",
-      "name": "Thrilok Cinemas",
-      "primary_city_slug": "pandalam",
-      "address": "MC Road, Pandalam, Kerala 689501, India",
-      "latitude": 9.208728,
-      "longitude": 76.68811,
-      "screen_count": 2,
-      "amenities": [],
-      "logo_url": "https://cdn.district.in/movies-assets/images/cinema/Theatre%403x-a4b1cf60-676c-11ef-8bfd-85c2f3bcaac6.png",
-      "source_ids": {
-        "district": "9530"
-      },
-      "raw_names": [
-        "Thrilok Cinemas, MC Road, Pandalam",
-        "Thrilok Cinemas"
-      ],
-      "local_logo_path": "logos/9530.png"
     },
     {
       "theatre_id": "1075662",
@@ -2248,7 +2265,8 @@
       },
       "raw_names": [
         "Ganam Theatre Complex 4K 3D: Kattanam",
-        "Ganam Theatre Complex, Kattanam"
+        "Ganam Theatre Complex, Kattanam",
+        "Ganam Theatre Complex Kattanam"
       ],
       "local_logo_path": "logos/GTCX.png"
     },
@@ -2326,7 +2344,8 @@
       },
       "raw_names": [
         "Sania Cinemas: Eramalloor",
-        "Sania Cinemas, Eramalloor"
+        "Sania Cinemas, Eramalloor",
+        "Sania Cinemas Eramalloor"
       ],
       "local_logo_path": null
     },
@@ -2432,7 +2451,8 @@
       },
       "raw_names": [
         "Raiban Cine House: Alleppey",
-        "Raiban Cine House, Alleppey"
+        "Raiban Cine House, Alleppey",
+        "Raiban Cine House Alleppey"
       ],
       "local_logo_path": null
     },
@@ -2451,7 +2471,8 @@
       },
       "raw_names": [
         "Cherthala: Kairali Sree Theatre",
-        "Cherthala, Kairali Sree Theatre"
+        "Cherthala, Kairali Sree Theatre",
+        "Cherthala Kairali Sree Theatre"
       ],
       "local_logo_path": "logos/KSTC.png"
     },
@@ -2472,7 +2493,8 @@
       },
       "raw_names": [
         "Swathy Screens: Nooranad",
-        "Swathy Screens, Nooranad"
+        "Swathy Screens, Nooranad",
+        "Swathy Screens Nooranad"
       ],
       "local_logo_path": "logos/SYSN.png"
     },
@@ -2665,7 +2687,8 @@
       },
       "raw_names": [
         "Goodwill Cinemas 4K RGB LASER Atmos 3D: Kallara",
-        "Goodwill Cinemas, Kallara"
+        "Goodwill Cinemas, Kallara",
+        "Goodwill Cinemas Kallara"
       ],
       "local_logo_path": "logos/GWEK.png"
     },
@@ -3000,7 +3023,8 @@
       },
       "raw_names": [
         "PVR: Lulu Kochi (Audi 4, 9-All New 3D Projection)",
-        "PVR: Lulu Kochi"
+        "PVR: Lulu Kochi",
+        "PVR Lulu"
       ],
       "local_logo_path": "logos/PVLC.png"
     },
@@ -3023,7 +3047,8 @@
       },
       "raw_names": [
         "Cinepolis: Centre Square, Kochi",
-        "Cinepolis: Centre Square"
+        "Cinepolis: Centre Square",
+        "Cinepolis Centre Square"
       ],
       "local_logo_path": "logos/CPCK.png"
     },
@@ -3047,7 +3072,8 @@
       },
       "raw_names": [
         "PVR: Forum Mall, Kochi",
-        "PVR: Forum Mall"
+        "PVR: Forum Mall",
+        "PVR Forum Mall"
       ],
       "local_logo_path": "logos/PVMF.png"
     },
@@ -3070,7 +3096,8 @@
       },
       "raw_names": [
         "PVR: Mymoon, Kochi",
-        "PVR: Mymoon"
+        "PVR: Mymoon",
+        "PVR Mymoon"
       ],
       "local_logo_path": "logos/PMNK.png"
     },
@@ -3095,7 +3122,8 @@
       },
       "raw_names": [
         "PVR: Oberon Kochi (Audi 2-All New 3D Projection)",
-        "PVR: Oberon Kochi"
+        "PVR: Oberon Kochi",
+        "PVR Oberon"
       ],
       "local_logo_path": "logos/PCVB.png"
     },
@@ -3116,7 +3144,8 @@
       },
       "raw_names": [
         "Shenoys: Kochi",
-        "Shenoys"
+        "Shenoys",
+        "Shenoys Kochi"
       ],
       "local_logo_path": "logos/SNYK.png"
     },
@@ -3160,7 +3189,8 @@
       },
       "raw_names": [
         "EVM Dolby Cinema: Fort Kochi",
-        "EVM: Fort Kochi"
+        "EVM: Fort Kochi",
+        "EVM Fort"
       ],
       "local_logo_path": "logos/EVMK.png"
     },
@@ -3182,7 +3212,8 @@
       },
       "raw_names": [
         "MY Cinemas RedCarpet: Kariyad",
-        "MY Cinemas RedCarpet, Kariyad"
+        "MY Cinemas RedCarpet, Kariyad",
+        "MY Cinemas RedCarpet Kariyad"
       ],
       "local_logo_path": "logos/MYCR.png"
     },
@@ -3205,7 +3236,8 @@
       },
       "raw_names": [
         "G Cinemas Fort Kochi: 4K Dolby ATMOS",
-        "G Cinemas Fort Kochi"
+        "G Cinemas Fort Kochi",
+        "G Cinemas Fort"
       ],
       "local_logo_path": null
     },
@@ -3254,7 +3286,8 @@
       },
       "raw_names": [
         "Majestic Multiplex 4K RGB Laser: Narakkal",
-        "Majestic Multiplex, Narakkal"
+        "Majestic Multiplex, Narakkal",
+        "Majestic Multiplex Narakkal"
       ],
       "local_logo_path": null
     },
@@ -3327,7 +3360,8 @@
       },
       "raw_names": [
         "Vanitha Cineplex RGB Laser 4K 3D ATMOS: Edappally",
-        "Vanitha Cineplex, Edappally"
+        "Vanitha Cineplex, Edappally",
+        "Vanitha Cineplex"
       ],
       "local_logo_path": "logos/VMHE.png"
     },
@@ -3346,7 +3380,8 @@
       },
       "raw_names": [
         "Kairali Sree Theater: North Parvur",
-        "Kairali Sree Theater, North Parvur"
+        "Kairali Sree Theater, North Parvur",
+        "Kairali Sree Theater North Parvur"
       ],
       "local_logo_path": "logos/KSNP.png"
     },
@@ -3412,7 +3447,8 @@
       },
       "raw_names": [
         "Four Star Movies: Manjapra, Angamaly",
-        "Four Star Movies, Manjapra"
+        "Four Star Movies, Manjapra",
+        "Four Star Movies Manjapra"
       ],
       "local_logo_path": "logos/FSMA.png"
     },
@@ -3433,7 +3469,8 @@
       },
       "raw_names": [
         "JM Movies Josh Mall: Mookkannoor Angamaly",
-        "JM Movies Josh Mall, Mookkannoor Angamaly"
+        "JM Movies Josh Mall, Mookkannoor Angamaly",
+        "JM Movies Josh Mall Mookkannoor"
       ],
       "local_logo_path": "logos/JMMA.png"
     },
@@ -3577,7 +3614,8 @@
       },
       "raw_names": [
         "M Cinemas 4K 3D Dolby ATMOS: Varapuzha",
-        "M Cinemas, Varapuzha"
+        "M Cinemas, Varapuzha",
+        "M Cinemas Varapuzha"
       ],
       "local_logo_path": "logos/MCIK.png"
     },
@@ -3625,7 +3663,8 @@
       },
       "raw_names": [
         "K Cinemas 4K Dolby Atmos Tripplebeam 3D: Cherai",
-        "K Cinemas Tripplebeam, Cherai"
+        "K Cinemas Tripplebeam, Cherai",
+        "K Cinemas Tripplebeam Cherai"
       ],
       "local_logo_path": null
     },
@@ -3671,7 +3710,8 @@
       },
       "raw_names": [
         "J MAX  2K 3D Dolby 7.1: PATTIMATTOM",
-        "J MAX, PATTIMATTOM"
+        "J MAX, PATTIMATTOM",
+        "J MAX PATTIMATTOM"
       ],
       "local_logo_path": "logos/JMAX.png"
     },
@@ -3739,7 +3779,8 @@
       },
       "raw_names": [
         "Kripa Movies 4K Dolby: Kurumassery",
-        "Kripa Movies, Kurumassery"
+        "Kripa Movies, Kurumassery",
+        "Kripa Movies Kurumassery"
       ],
       "local_logo_path": null
     },
@@ -4119,7 +4160,8 @@
       },
       "raw_names": [
         "Highstreet Cinema: Canton Highstreet, Muvattupuzha",
-        "Highstreet Cinema, Canton Highstreet"
+        "Highstreet Cinema, Canton Highstreet",
+        "Highstreet Cinema Canton Highstreet"
       ],
       "local_logo_path": "logos/HGSM.png"
     },
@@ -4199,7 +4241,8 @@
         "district": "1030142"
       },
       "raw_names": [
-        "INOX: Sobha City Mall"
+        "INOX: Sobha City Mall",
+        "INOX Sobha City Mall"
       ],
       "local_logo_path": "logos/INSC.png"
     },
@@ -4221,7 +4264,8 @@
       },
       "raw_names": [
         "Dreamax E Cinemas: Mayannur",
-        "Dreamax E Cinemas, Mayannur"
+        "Dreamax E Cinemas, Mayannur",
+        "Dreamax E Cinemas Mayannur"
       ],
       "local_logo_path": "logos/DXEC.png"
     },
@@ -4265,7 +4309,8 @@
       },
       "raw_names": [
         "Shadow Cinemas: Pazhayannur",
-        "Shadow Cinemas, Pazhayannur"
+        "Shadow Cinemas, Pazhayannur",
+        "Shadow Cinemas Pazhayannur"
       ],
       "local_logo_path": null
     },
@@ -4309,7 +4354,8 @@
       },
       "raw_names": [
         "VB Cinemas 4K RGB Laser ATMOS: Thriprayar",
-        "VB Cinemas, Thriprayar"
+        "VB Cinemas, Thriprayar",
+        "VB Cinemas Thriprayar"
       ],
       "local_logo_path": "logos/VBIT.png"
     },
@@ -4393,7 +4439,8 @@
       },
       "raw_names": [
         "Asoka Cinemas: Vadanapally",
-        "Asoka Cinemas, Vadanapally"
+        "Asoka Cinemas, Vadanapally",
+        "Asoka Cinemas Vadanapally"
       ],
       "local_logo_path": null
     },
@@ -4416,7 +4463,8 @@
       },
       "raw_names": [
         "Ladder Cinemas: Ottapalam - 4k Dolby Atmos/2k 7.1",
-        "Ladder Cinemas, Ottapalam, / 7.1"
+        "Ladder Cinemas, Ottapalam, / 7.1",
+        "Ladder Cinemas Ottapalam, / 7.1"
       ],
       "local_logo_path": "logos/LCSO.png"
     },
@@ -4485,7 +4533,8 @@
       },
       "raw_names": [
         "Sreedevi S Cinemas: Kodaly",
-        "Sreedevi S Cinemas, Kodaly"
+        "Sreedevi S Cinemas, Kodaly",
+        "Sreedevi S Cinemas Kodaly"
       ],
       "local_logo_path": "logos/SDSK.png"
     },
@@ -4509,7 +4558,8 @@
       },
       "raw_names": [
         "VKG CINEMAS 4K RGB LASER DOLBY ATMOS: PAVARATTY",
-        "VKG CINEMAS, PAVARATTY"
+        "VKG CINEMAS, PAVARATTY",
+        "VKG CINEMAS PAVARATTY"
       ],
       "local_logo_path": "logos/VKGP.png"
     },
@@ -4557,7 +4607,8 @@
       },
       "raw_names": [
         "City Shivadam RGB 4K Laser 3D: Kodakara",
-        "City Shivadam RGB, Kodakara"
+        "City Shivadam RGB, Kodakara",
+        "City Shivadam RGB Kodakara"
       ],
       "local_logo_path": "logos/CIKO.png"
     },
@@ -4600,7 +4651,8 @@
         "bms": "MMVI"
       },
       "raw_names": [
-        "Mas Movies Irinjalakuda"
+        "Mas Movies Irinjalakuda",
+        "Mas Movies"
       ],
       "local_logo_path": null
     },
@@ -4621,7 +4673,8 @@
       },
       "raw_names": [
         "Deva Cinemas 4K Dolby Full Atmos: Peringottukara",
-        "Deva Cinemas Full, Peringottukara"
+        "Deva Cinemas Full, Peringottukara",
+        "Deva Cinemas Full Peringottukara"
       ],
       "local_logo_path": "logos/DEMP.png"
     },
@@ -4644,7 +4697,8 @@
       },
       "raw_names": [
         "Deepa Cinema 4K RGB Laser DTS X: Viyyur",
-        "Deepa Cinema X, Viyyur"
+        "Deepa Cinema X, Viyyur",
+        "Deepa Cinema X Viyyur"
       ],
       "local_logo_path": "logos/DCCT.png"
     },
@@ -4690,7 +4744,8 @@
       },
       "raw_names": [
         "JK Cinemas 4K RGB Real laser 3D Atmos: Thriprayar",
-        "JK Cinemas RGB, Thriprayar"
+        "JK Cinemas RGB, Thriprayar",
+        "JK Cinemas RGB Thriprayar"
       ],
       "local_logo_path": "logos/JKCT.png"
     },
@@ -4757,7 +4812,8 @@
       },
       "raw_names": [
         "Simla Movies 2K Dolby 7.1: Kanjany",
-        "Simla Movies, Kanjany"
+        "Simla Movies, Kanjany",
+        "Simla Movies Kanjany"
       ],
       "local_logo_path": null
     },
@@ -5050,7 +5106,8 @@
       },
       "raw_names": [
         "Saptha Tharang Screen 2 2K Atmos, Kannichirakkal Mall, Koottanad",
-        "Saptha Tharang Screen 2, Kannichirakkal Mall, Koottanad"
+        "Saptha Tharang Screen 2, Kannichirakkal Mall, Koottanad",
+        "Saptha Tharang , Kannichirakkal Mall, Koottanad"
       ],
       "local_logo_path": "logos/26294.png"
     },
@@ -5256,7 +5313,8 @@
       },
       "raw_names": [
         "D CINEMAA: MUGHAL MALL BARCO 4K LASER, KODUNGALLUR",
-        "D CINEMAA, MUGHAL MALL BARCO"
+        "D CINEMAA, MUGHAL MALL BARCO",
+        "D CINEMAA MUGHAL MALL BARCO"
       ],
       "local_logo_path": "logos/DCAK.png"
     },
@@ -5395,7 +5453,8 @@
       },
       "raw_names": [
         "Dreamvue Cinemas: Kadampazhipuram",
-        "Dreamvue Cinemas, Kadampazhipuram"
+        "Dreamvue Cinemas, Kadampazhipuram",
+        "Dreamvue Cinemas Kadampazhipuram"
       ],
       "local_logo_path": null
     },
@@ -5609,7 +5668,8 @@
       },
       "raw_names": [
         "Gowry Movie House: Kollengode",
-        "Gowry Movie House, Kollengode"
+        "Gowry Movie House, Kollengode",
+        "Gowry Movie House Kollengode"
       ],
       "local_logo_path": "logos/GMHH.png"
     },
@@ -5630,7 +5690,8 @@
       },
       "raw_names": [
         "CKM Victory Cinemas: Peringottukurissi",
-        "CKM Victory Cinemas, Peringottukurissi"
+        "CKM Victory Cinemas, Peringottukurissi",
+        "CKM Victory Cinemas Peringottukurissi"
       ],
       "local_logo_path": "logos/CKMC.png"
     },
@@ -5649,7 +5710,8 @@
       },
       "raw_names": [
         "Kairali Sree Theatre: Chittur",
-        "Kairali Sree Theatre, Chittur"
+        "Kairali Sree Theatre, Chittur",
+        "Kairali Sree Theatre Chittur"
       ],
       "local_logo_path": "logos/KLRT.png"
     },
@@ -5714,7 +5776,8 @@
       },
       "raw_names": [
         "Cowmalya Theatre: Kozhinjampara",
-        "Cowmalya Theatre, Kozhinjampara"
+        "Cowmalya Theatre, Kozhinjampara",
+        "Cowmalya Theatre Kozhinjampara"
       ],
       "local_logo_path": "logos/CWTK.png"
     },
@@ -5735,7 +5798,8 @@
       },
       "raw_names": [
         "CNC Cinemas 4K Atmos: Chunnambuthara, Palakkad",
-        "CNC Cinemas, Chunnambuthara"
+        "CNC Cinemas, Chunnambuthara",
+        "CNC Cinemas Chunnambuthara"
       ],
       "local_logo_path": null
     },
@@ -5781,7 +5845,8 @@
       },
       "raw_names": [
         "Dreambig Geetha 4K 3D: Kozhinjampara",
-        "Dreambig Geetha, Kozhinjampara"
+        "Dreambig Geetha, Kozhinjampara",
+        "Dreambig Geetha Kozhinjampara"
       ],
       "local_logo_path": null
     },
@@ -5801,7 +5866,8 @@
       },
       "raw_names": [
         "Vrindavan Theatre: Kozhinjampara",
-        "Vrindavan Theatre, Kozhinjampara"
+        "Vrindavan Theatre, Kozhinjampara",
+        "Vrindavan Theatre Kozhinjampara"
       ],
       "local_logo_path": "logos/VTKZ.png"
     },
@@ -5823,7 +5889,8 @@
       },
       "raw_names": [
         "Avishkar Cinemas Dolby Atmos: Kottayi",
-        "Avishkar Cinemas, Kottayi"
+        "Avishkar Cinemas, Kottayi",
+        "Avishkar Cinemas Kottayi"
       ],
       "local_logo_path": "logos/AKCP.png"
     },
@@ -5847,7 +5914,8 @@
       },
       "raw_names": [
         "New Theatre 2K 3D Dolby Atmos: Pudunagaram",
-        "New Theatre, Pudunagaram"
+        "New Theatre, Pudunagaram",
+        "New Theatre Pudunagaram"
       ],
       "local_logo_path": "logos/NTPU.png"
     },
@@ -5869,7 +5937,8 @@
       },
       "raw_names": [
         "Thankaraj Theatre: Kollengode",
-        "Thankaraj Theatre, Kollengode"
+        "Thankaraj Theatre, Kollengode",
+        "Thankaraj Theatre Kollengode"
       ],
       "local_logo_path": "logos/THKK.png"
     },
@@ -5958,7 +6027,8 @@
       },
       "raw_names": [
         "Raviraj Complex A/C: Kozhinjampara",
-        "Raviraj Complex, Kozhinjampara"
+        "Raviraj Complex, Kozhinjampara",
+        "Raviraj Complex Kozhinjampara"
       ],
       "local_logo_path": "logos/RVKZ.png"
     },
@@ -6037,7 +6107,8 @@
       },
       "raw_names": [
         "Aroma Screen 2: Palakkad",
-        "Aroma Screen 2"
+        "Aroma Screen 2",
+        "Aroma"
       ],
       "local_logo_path": "logos/ASPD.png"
     },
@@ -6131,7 +6202,8 @@
       },
       "raw_names": [
         "Syndicate Cinemas: Koppam-4K|Dolby Atmos|RGB Laser",
-        "Syndicate Cinemas, Koppam, | |"
+        "Syndicate Cinemas, Koppam, | |",
+        "Syndicate Cinemas Koppam, | |"
       ],
       "local_logo_path": "logos/SYCS.png"
     },
@@ -6152,7 +6224,8 @@
       },
       "raw_names": [
         "Alex Movies: Christe Rbe Laser Pattambi",
-        "Alex Movies, Christe Rbe Pattambi"
+        "Alex Movies, Christe Rbe Pattambi",
+        "Alex Movies Christe Rbe"
       ],
       "local_logo_path": null
     },
@@ -6440,7 +6513,8 @@
         "bms": "CGGM"
       },
       "raw_names": [
-        "Cinepolis: Gokulam Galleria Mall"
+        "Cinepolis: Gokulam Galleria Mall",
+        "Cinepolis Gokulam Galleria Mall"
       ],
       "local_logo_path": "logos/CGGM.png"
     },
@@ -6488,7 +6562,8 @@
       },
       "raw_names": [
         "Miraj Cinemas: Blue Diamond Mall, Calicut",
-        "Miraj Cinemas, Blue Diamond Mall"
+        "Miraj Cinemas, Blue Diamond Mall",
+        "Miraj Cinemas Blue Diamond Mall"
       ],
       "local_logo_path": "logos/MBDC.png"
     },
@@ -6965,7 +7040,8 @@
       },
       "raw_names": [
         "Chithra Cineplex 4K RGB Laser dtsX: Mannur Valavu",
-        "Chithra Cineplex dtsX, Mannur Valavu"
+        "Chithra Cineplex dtsX, Mannur Valavu",
+        "Chithra Cineplex dtsX Mannur Valavu"
       ],
       "local_logo_path": "logos/CHKM.png"
     },
@@ -7151,7 +7227,8 @@
       },
       "raw_names": [
         "Dream Cinema: Kallachi",
-        "Dream Cinema, Kallachi"
+        "Dream Cinema, Kallachi",
+        "Dream Cinema Kallachi"
       ],
       "local_logo_path": null
     },
@@ -7195,7 +7272,8 @@
       },
       "raw_names": [
         "Veechee Cinemas: Edacheri",
-        "Veechee Cinemas, Edacheri"
+        "Veechee Cinemas, Edacheri",
+        "Veechee Cinemas Edacheri"
       ],
       "local_logo_path": null
     },
@@ -7241,7 +7319,8 @@
       },
       "raw_names": [
         "Mint Cinemas A/C 2K 3D: Sulthan Bathery",
-        "Mint Cinemas"
+        "Mint Cinemas",
+        "Mint Cinemas Sulthan Bathery"
       ],
       "local_logo_path": "logos/PFCM.png"
     },
@@ -7339,7 +7418,8 @@
       },
       "raw_names": [
         "Cinepolis: Secura Centre, Kannur",
-        "Cinepolis: Secura Centre"
+        "Cinepolis: Secura Centre",
+        "Cinepolis Secura Centre"
       ],
       "local_logo_path": "logos/CTKR.png"
     },
@@ -7489,7 +7569,8 @@
       },
       "raw_names": [
         "Sumangali Cinemas: Payyannur",
-        "Sumangali Cinemas, Payyannur"
+        "Sumangali Cinemas, Payyannur",
+        "Sumangali Cinemas Payyannur"
       ],
       "local_logo_path": null
     },
@@ -7530,7 +7611,8 @@
       },
       "raw_names": [
         "Rajadhani Cinemas: Payyannur",
-        "Rajadhani Cinemas, Payyannur"
+        "Rajadhani Cinemas, Payyannur",
+        "Rajadhani Cinemas Payyannur"
       ],
       "local_logo_path": "logos/RICP.png"
     },
@@ -7769,7 +7851,8 @@
       },
       "raw_names": [
         "Kaveri Cinemas A/C DTS Dolby: Karmamthody",
-        "Kaveri Cinemas, Karmamthody"
+        "Kaveri Cinemas, Karmamthody",
+        "Kaveri Cinemas Karmamthody"
       ],
       "local_logo_path": null
     },
@@ -18689,7 +18772,7 @@
       "scraped_at": "2026-12-12T06:22:40.980962+00:00"
     },
     {
-      "show_id": "acc014f31c54e5b68d1e34a28bf47905b8bb4534",
+      "show_id": "5a468ce8d8257be59d3dcd23429d72d83e02af5e",
       "date": "2026-12-12",
       "show_time": "02:31 PM",
       "start_at": "2026-12-12T14:31:00+05:30",
@@ -18700,20 +18783,23 @@
       "audio_projection_tags": [],
       "screen_name": "Maalu",
       "prices": {
-        "bms": 150
+        "bms": 150,
+        "district": 150
       },
       "price_min": 150,
       "price_max": 150,
       "status": {
-        "bms": "available"
+        "bms": "available",
+        "district": "available"
       },
       "booking_urls": {
-        "bms": "https://in.bookmyshow.com/movies/pandalam/seat-layout/ET00526591/TCPK/21995/20261212?utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
+        "bms": "https://in.bookmyshow.com/movies/pandalam/seat-layout/ET00526591/TCPK/21995/20261212?utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book",
+        "district": "https://www.district.in/movies/seat-layout/g4hlmsp98vk?encsessionid=9530-36b389f2-5ea7-4363-9319-32a02ad7b0c8-obfker-g4hlmsp98vk&fromdate=2026-12-12&freeseating=false&fromsessions=true&type=CINEMAS&contentid=242395&utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
       },
       "scraped_at": "2026-12-12T06:22:40.997360+00:00"
     },
     {
-      "show_id": "a38825d4ce05463faf997a7792a8d6e603d0efff",
+      "show_id": "397419ba053c725d5740a5eeeaf7876b70be5303",
       "date": "2026-12-12",
       "show_time": "09:30 PM",
       "start_at": "2026-12-12T21:30:00+05:30",
@@ -18724,20 +18810,23 @@
       "audio_projection_tags": [],
       "screen_name": "Maalu",
       "prices": {
-        "bms": 150
+        "bms": 150,
+        "district": 150
       },
       "price_min": 150,
       "price_max": 150,
       "status": {
-        "bms": "available"
+        "bms": "available",
+        "district": "available"
       },
       "booking_urls": {
-        "bms": "https://in.bookmyshow.com/movies/pandalam/seat-layout/ET00526591/TCPK/21996/20261212?utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
+        "bms": "https://in.bookmyshow.com/movies/pandalam/seat-layout/ET00526591/TCPK/21996/20261212?utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book",
+        "district": "https://www.district.in/movies/seat-layout/g4hlmsp98vk?encsessionid=9530-32680998-5768-4205-a8c0-d45b6cc88b3a-obfker-g4hlmsp98vk&fromdate=2026-12-12&freeseating=false&fromsessions=true&type=CINEMAS&contentid=242395&utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
       },
       "scraped_at": "2026-12-12T06:22:40.997484+00:00"
     },
     {
-      "show_id": "b511ce90651b2a5d7cd50b988122c448780383ae",
+      "show_id": "aaab8e7415d37fa47f89756e28cfd6ec3f69bf61",
       "date": "2026-12-12",
       "show_time": "09:45 PM",
       "start_at": "2026-12-12T21:45:00+05:30",
@@ -18748,20 +18837,23 @@
       "audio_projection_tags": [],
       "screen_name": "Maadu",
       "prices": {
-        "bms": 150
+        "bms": 150,
+        "district": 150
       },
       "price_min": 150,
       "price_max": 150,
       "status": {
-        "bms": "available"
+        "bms": "available",
+        "district": "available"
       },
       "booking_urls": {
-        "bms": "https://in.bookmyshow.com/movies/pandalam/seat-layout/ET00118035/TCPK/22001/20261212?utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
+        "bms": "https://in.bookmyshow.com/movies/pandalam/seat-layout/ET00118035/TCPK/22001/20261212?utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book",
+        "district": "https://www.district.in/movies/seat-layout/7s141qkstlj?encsessionid=9530-89dfb977-7132-4084-965f-4ec25921bf9b-obfide-7s141qkstlj&fromdate=2026-12-12&freeseating=false&fromsessions=true&type=CINEMAS&contentid=242467&utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
       },
       "scraped_at": "2026-12-12T06:22:40.997699+00:00"
     },
     {
-      "show_id": "28042c1bc0490c6bd4dae5f3663b143182e203fe",
+      "show_id": "be4867827ae816492ce2965218070eaeb5bdfe59",
       "date": "2026-12-12",
       "show_time": "02:45 PM",
       "start_at": "2026-12-12T14:45:00+05:30",
@@ -18772,20 +18864,23 @@
       "audio_projection_tags": [],
       "screen_name": "Maadu",
       "prices": {
-        "bms": 150
+        "bms": 150,
+        "district": 150
       },
       "price_min": 150,
       "price_max": 150,
       "status": {
-        "bms": "available"
+        "bms": "available",
+        "district": "available"
       },
       "booking_urls": {
-        "bms": "https://in.bookmyshow.com/movies/pandalam/seat-layout/ET00488627/TCPK/22006/20261212?utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
+        "bms": "https://in.bookmyshow.com/movies/pandalam/seat-layout/ET00488627/TCPK/22006/20261212?utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book",
+        "district": "https://www.district.in/movies/seat-layout/qs7iu4d3mo0?encsessionid=9530-4c601d77-8ce3-44bd-b74f-b33db41e4cbe-obfkch-qs7iu4d3mo0&fromdate=2026-12-12&freeseating=false&fromsessions=true&type=CINEMAS&contentid=242653&utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
       },
       "scraped_at": "2026-12-12T06:22:40.997900+00:00"
     },
     {
-      "show_id": "4b8b6ac72f8b1d53f51e5a0f28141679d3264788",
+      "show_id": "052527b002a27ad48a1745331c974a3c075397d5",
       "date": "2026-12-12",
       "show_time": "06:45 PM",
       "start_at": "2026-12-12T18:45:00+05:30",
@@ -18796,20 +18891,23 @@
       "audio_projection_tags": [],
       "screen_name": "Maadu",
       "prices": {
-        "bms": 150
+        "bms": 150,
+        "district": 150
       },
       "price_min": 150,
       "price_max": 150,
       "status": {
-        "bms": "available"
+        "bms": "available",
+        "district": "available"
       },
       "booking_urls": {
-        "bms": "https://in.bookmyshow.com/movies/pandalam/seat-layout/ET00488627/TCPK/22007/20261212?utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
+        "bms": "https://in.bookmyshow.com/movies/pandalam/seat-layout/ET00488627/TCPK/22007/20261212?utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book",
+        "district": "https://www.district.in/movies/seat-layout/qs7iu4d3mo0?encsessionid=9530-e890558c-c216-4376-8975-e0960ee81469-obfkch-qs7iu4d3mo0&fromdate=2026-12-12&freeseating=false&fromsessions=true&type=CINEMAS&contentid=242653&utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
       },
       "scraped_at": "2026-12-12T06:22:40.998038+00:00"
     },
     {
-      "show_id": "40863598460773754e816f1dfa799b39756202a0",
+      "show_id": "4d3bcecd4ab94203b6613258a9cb1f7a7f3e9b48",
       "date": "2026-12-12",
       "show_time": "06:30 PM",
       "start_at": "2026-12-12T18:30:00+05:30",
@@ -18820,15 +18918,18 @@
       "audio_projection_tags": [],
       "screen_name": "Maalu",
       "prices": {
-        "bms": 170
+        "bms": 170,
+        "district": 170
       },
       "price_min": 170,
       "price_max": 170,
       "status": {
-        "bms": "available"
+        "bms": "available",
+        "district": "available"
       },
       "booking_urls": {
-        "bms": "https://in.bookmyshow.com/movies/pandalam/seat-layout/ET00523989/TCPK/22004/20261212?utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
+        "bms": "https://in.bookmyshow.com/movies/pandalam/seat-layout/ET00523989/TCPK/22004/20261212?utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book",
+        "district": "https://www.district.in/movies/seat-layout/ath3c95vsgu?encsessionid=9530-32e2fc7d-abf2-4114-aeff-9efdc928e8e9-obe0p1-ath3c95vsgu&fromdate=2026-12-12&freeseating=false&fromsessions=true&type=CINEMAS&contentid=176276&utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
       },
       "scraped_at": "2026-12-12T06:22:40.998159+00:00"
     },
@@ -20511,150 +20612,6 @@
         "district": "https://www.district.in/movies/seat-layout/xje3iwq6jw8?encsessionid=1075662-35532__1797092100__600__2404377-obekog-xje3iwq6jw8&fromdate=2026-12-12&freeseating=false&fromsessions=true&type=CINEMAS&contentid=238848&utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
       },
       "scraped_at": "2026-12-12T06:22:41.276424+00:00"
-    },
-    {
-      "show_id": "7e3b7af57259d050b8162b471506925f14e9f9d8",
-      "date": "2026-12-12",
-      "show_time": "02:31 PM",
-      "start_at": "2026-12-12T14:31:00+05:30",
-      "theatre_id": "9530",
-      "movie_id": "pathira-kurukkan-et00526591",
-      "language": "Malayalam",
-      "screen_format": "2D",
-      "audio_projection_tags": [],
-      "screen_name": "MAALU",
-      "prices": {
-        "district": 150
-      },
-      "price_min": 150,
-      "price_max": 150,
-      "status": {
-        "district": "available"
-      },
-      "booking_urls": {
-        "district": "https://www.district.in/movies/seat-layout/g4hlmsp98vk?encsessionid=9530-36b389f2-5ea7-4363-9319-32a02ad7b0c8-obfker-g4hlmsp98vk&fromdate=2026-12-12&freeseating=false&fromsessions=true&type=CINEMAS&contentid=242395&utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
-      },
-      "scraped_at": "2026-12-12T06:22:41.292717+00:00"
-    },
-    {
-      "show_id": "93b5a1d3d96e945898e51bca0e21541cefd3fc62",
-      "date": "2026-12-12",
-      "show_time": "09:30 PM",
-      "start_at": "2026-12-12T21:30:00+05:30",
-      "theatre_id": "9530",
-      "movie_id": "pathira-kurukkan-et00526591",
-      "language": "Malayalam",
-      "screen_format": "2D",
-      "audio_projection_tags": [],
-      "screen_name": "MAALU",
-      "prices": {
-        "district": 150
-      },
-      "price_min": 150,
-      "price_max": 150,
-      "status": {
-        "district": "available"
-      },
-      "booking_urls": {
-        "district": "https://www.district.in/movies/seat-layout/g4hlmsp98vk?encsessionid=9530-32680998-5768-4205-a8c0-d45b6cc88b3a-obfker-g4hlmsp98vk&fromdate=2026-12-12&freeseating=false&fromsessions=true&type=CINEMAS&contentid=242395&utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
-      },
-      "scraped_at": "2026-12-12T06:22:41.292854+00:00"
-    },
-    {
-      "show_id": "d8594f2a4c4e04bfb94306499752c80795eedccd",
-      "date": "2026-12-12",
-      "show_time": "02:45 PM",
-      "start_at": "2026-12-12T14:45:00+05:30",
-      "theatre_id": "9530",
-      "movie_id": "sankarabharanam-et00488627",
-      "language": "Malayalam",
-      "screen_format": "2D",
-      "audio_projection_tags": [],
-      "screen_name": "MAADU",
-      "prices": {
-        "district": 150
-      },
-      "price_min": 150,
-      "price_max": 150,
-      "status": {
-        "district": "available"
-      },
-      "booking_urls": {
-        "district": "https://www.district.in/movies/seat-layout/qs7iu4d3mo0?encsessionid=9530-4c601d77-8ce3-44bd-b74f-b33db41e4cbe-obfkch-qs7iu4d3mo0&fromdate=2026-12-12&freeseating=false&fromsessions=true&type=CINEMAS&contentid=242653&utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
-      },
-      "scraped_at": "2026-12-12T06:22:41.292951+00:00"
-    },
-    {
-      "show_id": "ca83ca954ec62b2299eb473082ae9d4b38d924e6",
-      "date": "2026-12-12",
-      "show_time": "06:45 PM",
-      "start_at": "2026-12-12T18:45:00+05:30",
-      "theatre_id": "9530",
-      "movie_id": "sankarabharanam-et00488627",
-      "language": "Malayalam",
-      "screen_format": "2D",
-      "audio_projection_tags": [],
-      "screen_name": "MAADU",
-      "prices": {
-        "district": 150
-      },
-      "price_min": 150,
-      "price_max": 150,
-      "status": {
-        "district": "available"
-      },
-      "booking_urls": {
-        "district": "https://www.district.in/movies/seat-layout/qs7iu4d3mo0?encsessionid=9530-e890558c-c216-4376-8975-e0960ee81469-obfkch-qs7iu4d3mo0&fromdate=2026-12-12&freeseating=false&fromsessions=true&type=CINEMAS&contentid=242653&utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
-      },
-      "scraped_at": "2026-12-12T06:22:41.293039+00:00"
-    },
-    {
-      "show_id": "7055e67af9311462a9f21459f982505b8c03f60c",
-      "date": "2026-12-12",
-      "show_time": "06:30 PM",
-      "start_at": "2026-12-12T18:30:00+05:30",
-      "theatre_id": "9530",
-      "movie_id": "ramayana-et00451914",
-      "language": "Malayalam",
-      "screen_format": "3D",
-      "audio_projection_tags": [],
-      "screen_name": "MAALU",
-      "prices": {
-        "district": 170
-      },
-      "price_min": 170,
-      "price_max": 170,
-      "status": {
-        "district": "available"
-      },
-      "booking_urls": {
-        "district": "https://www.district.in/movies/seat-layout/ath3c95vsgu?encsessionid=9530-32e2fc7d-abf2-4114-aeff-9efdc928e8e9-obe0p1-ath3c95vsgu&fromdate=2026-12-12&freeseating=false&fromsessions=true&type=CINEMAS&contentid=176276&utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
-      },
-      "scraped_at": "2026-12-12T06:22:41.293127+00:00"
-    },
-    {
-      "show_id": "84507a87dc9c99e6abc9fd161840bb0809e6c95a",
-      "date": "2026-12-12",
-      "show_time": "09:45 PM",
-      "start_at": "2026-12-12T21:45:00+05:30",
-      "theatre_id": "9530",
-      "movie_id": "gentleman-tamil-et00118035",
-      "language": "Tamil",
-      "screen_format": "2D",
-      "audio_projection_tags": [],
-      "screen_name": "MAADU",
-      "prices": {
-        "district": 150
-      },
-      "price_min": 150,
-      "price_max": 150,
-      "status": {
-        "district": "available"
-      },
-      "booking_urls": {
-        "district": "https://www.district.in/movies/seat-layout/7s141qkstlj?encsessionid=9530-89dfb977-7132-4084-965f-4ec25921bf9b-obfide-7s141qkstlj&fromdate=2026-12-12&freeseating=false&fromsessions=true&type=CINEMAS&contentid=242467&utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
-      },
-      "scraped_at": "2026-12-12T06:22:41.293213+00:00"
     },
     {
       "show_id": "284583145a871ebac9162ae931b74a8073399ba8",
@@ -81590,7 +81547,7 @@
       "scraped_at": "2026-12-12T06:23:24.719246+00:00"
     },
     {
-      "show_id": "ab1c347e0636c0582313cb0f5de304c5ee6b7daa",
+      "show_id": "ffa92bc2b0e84922759dbca821bf693cf0d9a637",
       "date": "2026-12-13",
       "show_time": "11:00 AM",
       "start_at": "2026-12-13T11:00:00+05:30",
@@ -81601,20 +81558,23 @@
       "audio_projection_tags": [],
       "screen_name": "Maalu",
       "prices": {
-        "bms": 150
+        "bms": 150,
+        "district": 150
       },
       "price_min": 150,
       "price_max": 150,
       "status": {
-        "bms": "available"
+        "bms": "available",
+        "district": "available"
       },
       "booking_urls": {
-        "bms": "https://in.bookmyshow.com/movies/pandalam/seat-layout/ET00526591/TCPK/21997/20261213?utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
+        "bms": "https://in.bookmyshow.com/movies/pandalam/seat-layout/ET00526591/TCPK/21997/20261213?utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book",
+        "district": "https://www.district.in/movies/seat-layout/g4hlmsp98vk?encsessionid=9530-ef4e6b41-dbd1-4fe9-9c98-f04249fed2f9-obfker-g4hlmsp98vk&fromdate=2026-12-13&freeseating=false&fromsessions=true&type=CINEMAS&contentid=242395&utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
       },
       "scraped_at": "2026-12-12T06:23:24.732260+00:00"
     },
     {
-      "show_id": "00188fc46448f8a49245e96700d774c0f96c9331",
+      "show_id": "7df8697d9c02b44aa958daaa753d53e87625d71b",
       "date": "2026-12-13",
       "show_time": "02:31 PM",
       "start_at": "2026-12-13T14:31:00+05:30",
@@ -81625,20 +81585,23 @@
       "audio_projection_tags": [],
       "screen_name": "Maalu",
       "prices": {
-        "bms": 150
+        "bms": 150,
+        "district": 150
       },
       "price_min": 150,
       "price_max": 150,
       "status": {
-        "bms": "available"
+        "bms": "available",
+        "district": "available"
       },
       "booking_urls": {
-        "bms": "https://in.bookmyshow.com/movies/pandalam/seat-layout/ET00526591/TCPK/21998/20261213?utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
+        "bms": "https://in.bookmyshow.com/movies/pandalam/seat-layout/ET00526591/TCPK/21998/20261213?utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book",
+        "district": "https://www.district.in/movies/seat-layout/g4hlmsp98vk?encsessionid=9530-533a0265-d6d8-412b-b4e9-0296b4902548-obfker-g4hlmsp98vk&fromdate=2026-12-13&freeseating=false&fromsessions=true&type=CINEMAS&contentid=242395&utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
       },
       "scraped_at": "2026-12-12T06:23:24.732443+00:00"
     },
     {
-      "show_id": "271b03113bafb383c2c6bcb2be3c35d1b224cb56",
+      "show_id": "fbd79e9854a807944aa85ef27a42c032ea3e5d70",
       "date": "2026-12-13",
       "show_time": "09:30 PM",
       "start_at": "2026-12-13T21:30:00+05:30",
@@ -81649,20 +81612,23 @@
       "audio_projection_tags": [],
       "screen_name": "Maalu",
       "prices": {
-        "bms": 150
+        "bms": 150,
+        "district": 150
       },
       "price_min": 150,
       "price_max": 150,
       "status": {
-        "bms": "available"
+        "bms": "available",
+        "district": "available"
       },
       "booking_urls": {
-        "bms": "https://in.bookmyshow.com/movies/pandalam/seat-layout/ET00526591/TCPK/21999/20261213?utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
+        "bms": "https://in.bookmyshow.com/movies/pandalam/seat-layout/ET00526591/TCPK/21999/20261213?utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book",
+        "district": "https://www.district.in/movies/seat-layout/g4hlmsp98vk?encsessionid=9530-c234de9e-8403-4371-b484-f5776071bd9f-obfker-g4hlmsp98vk&fromdate=2026-12-13&freeseating=false&fromsessions=true&type=CINEMAS&contentid=242395&utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
       },
       "scraped_at": "2026-12-12T06:23:24.732588+00:00"
     },
     {
-      "show_id": "aa7275e2902cfafee6a4fc9074817c412d54f046",
+      "show_id": "c021d2e404be7e4c3528c7afc1800b82d9e30d86",
       "date": "2026-12-13",
       "show_time": "11:15 AM",
       "start_at": "2026-12-13T11:15:00+05:30",
@@ -81673,20 +81639,23 @@
       "audio_projection_tags": [],
       "screen_name": "Maadu",
       "prices": {
-        "bms": 150
+        "bms": 150,
+        "district": 150
       },
       "price_min": 150,
       "price_max": 150,
       "status": {
-        "bms": "available"
+        "bms": "available",
+        "district": "available"
       },
       "booking_urls": {
-        "bms": "https://in.bookmyshow.com/movies/pandalam/seat-layout/ET00118035/TCPK/22002/20261213?utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
+        "bms": "https://in.bookmyshow.com/movies/pandalam/seat-layout/ET00118035/TCPK/22002/20261213?utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book",
+        "district": "https://www.district.in/movies/seat-layout/7s141qkstlj?encsessionid=9530-694289a6-51a1-4044-8d09-1f6c198a2399-obfide-7s141qkstlj&fromdate=2026-12-13&freeseating=false&fromsessions=true&type=CINEMAS&contentid=242467&utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
       },
       "scraped_at": "2026-12-12T06:23:24.732742+00:00"
     },
     {
-      "show_id": "5f857372ebabcdc5e82e9bf820c578ea1f05b6a8",
+      "show_id": "d6584f39c140938c6cb66255cee3591deeb17ff2",
       "date": "2026-12-13",
       "show_time": "09:45 PM",
       "start_at": "2026-12-13T21:45:00+05:30",
@@ -81697,20 +81666,23 @@
       "audio_projection_tags": [],
       "screen_name": "Maadu",
       "prices": {
-        "bms": 150
+        "bms": 150,
+        "district": 150
       },
       "price_min": 150,
       "price_max": 150,
       "status": {
-        "bms": "available"
+        "bms": "available",
+        "district": "available"
       },
       "booking_urls": {
-        "bms": "https://in.bookmyshow.com/movies/pandalam/seat-layout/ET00118035/TCPK/22003/20261213?utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
+        "bms": "https://in.bookmyshow.com/movies/pandalam/seat-layout/ET00118035/TCPK/22003/20261213?utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book",
+        "district": "https://www.district.in/movies/seat-layout/7s141qkstlj?encsessionid=9530-5cb0c030-528c-4e4d-a33c-08ae51d9eb2a-obfide-7s141qkstlj&fromdate=2026-12-13&freeseating=false&fromsessions=true&type=CINEMAS&contentid=242467&utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
       },
       "scraped_at": "2026-12-12T06:23:24.732870+00:00"
     },
     {
-      "show_id": "e21f1ed1b03a174690e8900412d0a6125a3cfdd6",
+      "show_id": "8687a08356eb7166f5f95676a502cf2343f5a284",
       "date": "2026-12-13",
       "show_time": "02:45 PM",
       "start_at": "2026-12-13T14:45:00+05:30",
@@ -81721,20 +81693,23 @@
       "audio_projection_tags": [],
       "screen_name": "Maadu",
       "prices": {
-        "bms": 150
+        "bms": 150,
+        "district": 150
       },
       "price_min": 150,
       "price_max": 150,
       "status": {
-        "bms": "available"
+        "bms": "available",
+        "district": "available"
       },
       "booking_urls": {
-        "bms": "https://in.bookmyshow.com/movies/pandalam/seat-layout/ET00488627/TCPK/22008/20261213?utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
+        "bms": "https://in.bookmyshow.com/movies/pandalam/seat-layout/ET00488627/TCPK/22008/20261213?utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book",
+        "district": "https://www.district.in/movies/seat-layout/qs7iu4d3mo0?encsessionid=9530-982a9d1a-26af-4dae-b1f4-34f83acf3100-obfkch-qs7iu4d3mo0&fromdate=2026-12-13&freeseating=false&fromsessions=true&type=CINEMAS&contentid=242653&utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
       },
       "scraped_at": "2026-12-12T06:23:24.732964+00:00"
     },
     {
-      "show_id": "1535177c5e4c5ad21ea88ab58ed3114a069e16d6",
+      "show_id": "5846be68c91f98545f6778dc0b05a15ac36d5aec",
       "date": "2026-12-13",
       "show_time": "06:45 PM",
       "start_at": "2026-12-13T18:45:00+05:30",
@@ -81745,20 +81720,23 @@
       "audio_projection_tags": [],
       "screen_name": "Maadu",
       "prices": {
-        "bms": 150
+        "bms": 150,
+        "district": 150
       },
       "price_min": 150,
       "price_max": 150,
       "status": {
-        "bms": "available"
+        "bms": "available",
+        "district": "available"
       },
       "booking_urls": {
-        "bms": "https://in.bookmyshow.com/movies/pandalam/seat-layout/ET00488627/TCPK/22009/20261213?utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
+        "bms": "https://in.bookmyshow.com/movies/pandalam/seat-layout/ET00488627/TCPK/22009/20261213?utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book",
+        "district": "https://www.district.in/movies/seat-layout/qs7iu4d3mo0?encsessionid=9530-a25a9613-53f8-412c-9597-acb390006de6-obfkch-qs7iu4d3mo0&fromdate=2026-12-13&freeseating=false&fromsessions=true&type=CINEMAS&contentid=242653&utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
       },
       "scraped_at": "2026-12-12T06:23:24.733038+00:00"
     },
     {
-      "show_id": "5fbc9c6a4517c2a071ddc9990c023f584faa2dd0",
+      "show_id": "a999bdd77fc4e528cbfc807f2febf5a201f10415",
       "date": "2026-12-13",
       "show_time": "06:30 PM",
       "start_at": "2026-12-13T18:30:00+05:30",
@@ -81769,15 +81747,18 @@
       "audio_projection_tags": [],
       "screen_name": "Maalu",
       "prices": {
-        "bms": 170
+        "bms": 170,
+        "district": 170
       },
       "price_min": 170,
       "price_max": 170,
       "status": {
-        "bms": "available"
+        "bms": "available",
+        "district": "available"
       },
       "booking_urls": {
-        "bms": "https://in.bookmyshow.com/movies/pandalam/seat-layout/ET00523989/TCPK/22005/20261213?utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
+        "bms": "https://in.bookmyshow.com/movies/pandalam/seat-layout/ET00523989/TCPK/22005/20261213?utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book",
+        "district": "https://www.district.in/movies/seat-layout/ath3c95vsgu?encsessionid=9530-c750f6b6-32dd-48a6-ba72-a31e7f03613e-obe0p1-ath3c95vsgu&fromdate=2026-12-13&freeseating=false&fromsessions=true&type=CINEMAS&contentid=176276&utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
       },
       "scraped_at": "2026-12-12T06:23:24.733147+00:00"
     },
@@ -83472,198 +83453,6 @@
         "district": "https://www.district.in/movies/seat-layout/ath3c95vsgu?encsessionid=1049289-35349__1797169200__178__2411300-obe0p1-ath3c95vsgu&fromdate=2026-12-13&freeseating=false&fromsessions=true&type=CINEMAS&contentid=176276&utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
       },
       "scraped_at": "2026-12-12T06:23:24.968393+00:00"
-    },
-    {
-      "show_id": "eeed1ac5f21fc0ead5249755803fb0fc12695ebd",
-      "date": "2026-12-13",
-      "show_time": "11:00 AM",
-      "start_at": "2026-12-13T11:00:00+05:30",
-      "theatre_id": "9530",
-      "movie_id": "pathira-kurukkan-et00526591",
-      "language": "Malayalam",
-      "screen_format": "2D",
-      "audio_projection_tags": [],
-      "screen_name": "MAALU",
-      "prices": {
-        "district": 150
-      },
-      "price_min": 150,
-      "price_max": 150,
-      "status": {
-        "district": "available"
-      },
-      "booking_urls": {
-        "district": "https://www.district.in/movies/seat-layout/g4hlmsp98vk?encsessionid=9530-ef4e6b41-dbd1-4fe9-9c98-f04249fed2f9-obfker-g4hlmsp98vk&fromdate=2026-12-13&freeseating=false&fromsessions=true&type=CINEMAS&contentid=242395&utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
-      },
-      "scraped_at": "2026-12-12T06:23:24.988034+00:00"
-    },
-    {
-      "show_id": "09b83aa4aa701615b6bec5465f332dad480d53da",
-      "date": "2026-12-13",
-      "show_time": "02:31 PM",
-      "start_at": "2026-12-13T14:31:00+05:30",
-      "theatre_id": "9530",
-      "movie_id": "pathira-kurukkan-et00526591",
-      "language": "Malayalam",
-      "screen_format": "2D",
-      "audio_projection_tags": [],
-      "screen_name": "MAALU",
-      "prices": {
-        "district": 150
-      },
-      "price_min": 150,
-      "price_max": 150,
-      "status": {
-        "district": "available"
-      },
-      "booking_urls": {
-        "district": "https://www.district.in/movies/seat-layout/g4hlmsp98vk?encsessionid=9530-533a0265-d6d8-412b-b4e9-0296b4902548-obfker-g4hlmsp98vk&fromdate=2026-12-13&freeseating=false&fromsessions=true&type=CINEMAS&contentid=242395&utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
-      },
-      "scraped_at": "2026-12-12T06:23:24.988234+00:00"
-    },
-    {
-      "show_id": "1e994eeab210e9165b75749685198df7f9b87f5c",
-      "date": "2026-12-13",
-      "show_time": "09:30 PM",
-      "start_at": "2026-12-13T21:30:00+05:30",
-      "theatre_id": "9530",
-      "movie_id": "pathira-kurukkan-et00526591",
-      "language": "Malayalam",
-      "screen_format": "2D",
-      "audio_projection_tags": [],
-      "screen_name": "MAALU",
-      "prices": {
-        "district": 150
-      },
-      "price_min": 150,
-      "price_max": 150,
-      "status": {
-        "district": "available"
-      },
-      "booking_urls": {
-        "district": "https://www.district.in/movies/seat-layout/g4hlmsp98vk?encsessionid=9530-c234de9e-8403-4371-b484-f5776071bd9f-obfker-g4hlmsp98vk&fromdate=2026-12-13&freeseating=false&fromsessions=true&type=CINEMAS&contentid=242395&utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
-      },
-      "scraped_at": "2026-12-12T06:23:24.988352+00:00"
-    },
-    {
-      "show_id": "baebaa6f3a9adcfa6a049a3efbdb842df4cbd850",
-      "date": "2026-12-13",
-      "show_time": "11:15 AM",
-      "start_at": "2026-12-13T11:15:00+05:30",
-      "theatre_id": "9530",
-      "movie_id": "gentleman-tamil-et00118035",
-      "language": "Tamil",
-      "screen_format": "2D",
-      "audio_projection_tags": [],
-      "screen_name": "MAADU",
-      "prices": {
-        "district": 150
-      },
-      "price_min": 150,
-      "price_max": 150,
-      "status": {
-        "district": "available"
-      },
-      "booking_urls": {
-        "district": "https://www.district.in/movies/seat-layout/7s141qkstlj?encsessionid=9530-694289a6-51a1-4044-8d09-1f6c198a2399-obfide-7s141qkstlj&fromdate=2026-12-13&freeseating=false&fromsessions=true&type=CINEMAS&contentid=242467&utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
-      },
-      "scraped_at": "2026-12-12T06:23:24.988437+00:00"
-    },
-    {
-      "show_id": "910734c9d53ac199eb5d2095af7585c5268b9094",
-      "date": "2026-12-13",
-      "show_time": "09:45 PM",
-      "start_at": "2026-12-13T21:45:00+05:30",
-      "theatre_id": "9530",
-      "movie_id": "gentleman-tamil-et00118035",
-      "language": "Tamil",
-      "screen_format": "2D",
-      "audio_projection_tags": [],
-      "screen_name": "MAADU",
-      "prices": {
-        "district": 150
-      },
-      "price_min": 150,
-      "price_max": 150,
-      "status": {
-        "district": "available"
-      },
-      "booking_urls": {
-        "district": "https://www.district.in/movies/seat-layout/7s141qkstlj?encsessionid=9530-5cb0c030-528c-4e4d-a33c-08ae51d9eb2a-obfide-7s141qkstlj&fromdate=2026-12-13&freeseating=false&fromsessions=true&type=CINEMAS&contentid=242467&utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
-      },
-      "scraped_at": "2026-12-12T06:23:24.988511+00:00"
-    },
-    {
-      "show_id": "849bebb25f64af7f22f9928ca60796e0daa6fd9c",
-      "date": "2026-12-13",
-      "show_time": "02:45 PM",
-      "start_at": "2026-12-13T14:45:00+05:30",
-      "theatre_id": "9530",
-      "movie_id": "sankarabharanam-et00488627",
-      "language": "Malayalam",
-      "screen_format": "2D",
-      "audio_projection_tags": [],
-      "screen_name": "MAADU",
-      "prices": {
-        "district": 150
-      },
-      "price_min": 150,
-      "price_max": 150,
-      "status": {
-        "district": "available"
-      },
-      "booking_urls": {
-        "district": "https://www.district.in/movies/seat-layout/qs7iu4d3mo0?encsessionid=9530-982a9d1a-26af-4dae-b1f4-34f83acf3100-obfkch-qs7iu4d3mo0&fromdate=2026-12-13&freeseating=false&fromsessions=true&type=CINEMAS&contentid=242653&utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
-      },
-      "scraped_at": "2026-12-12T06:23:24.988586+00:00"
-    },
-    {
-      "show_id": "94b254d3601ec61a688237f0c29b16cfeb80cbfb",
-      "date": "2026-12-13",
-      "show_time": "06:45 PM",
-      "start_at": "2026-12-13T18:45:00+05:30",
-      "theatre_id": "9530",
-      "movie_id": "sankarabharanam-et00488627",
-      "language": "Malayalam",
-      "screen_format": "2D",
-      "audio_projection_tags": [],
-      "screen_name": "MAADU",
-      "prices": {
-        "district": 150
-      },
-      "price_min": 150,
-      "price_max": 150,
-      "status": {
-        "district": "available"
-      },
-      "booking_urls": {
-        "district": "https://www.district.in/movies/seat-layout/qs7iu4d3mo0?encsessionid=9530-a25a9613-53f8-412c-9597-acb390006de6-obfkch-qs7iu4d3mo0&fromdate=2026-12-13&freeseating=false&fromsessions=true&type=CINEMAS&contentid=242653&utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
-      },
-      "scraped_at": "2026-12-12T06:23:24.988656+00:00"
-    },
-    {
-      "show_id": "b842115087f46d911a611c9b254a7baf6d699d18",
-      "date": "2026-12-13",
-      "show_time": "06:30 PM",
-      "start_at": "2026-12-13T18:30:00+05:30",
-      "theatre_id": "9530",
-      "movie_id": "ramayana-et00451914",
-      "language": "Malayalam",
-      "screen_format": "3D",
-      "audio_projection_tags": [],
-      "screen_name": "MAALU",
-      "prices": {
-        "district": 170
-      },
-      "price_min": 170,
-      "price_max": 170,
-      "status": {
-        "district": "available"
-      },
-      "booking_urls": {
-        "district": "https://www.district.in/movies/seat-layout/ath3c95vsgu?encsessionid=9530-c750f6b6-32dd-48a6-ba72-a31e7f03613e-obe0p1-ath3c95vsgu&fromdate=2026-12-13&freeseating=false&fromsessions=true&type=CINEMAS&contentid=176276&utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
-      },
-      "scraped_at": "2026-12-12T06:23:24.988730+00:00"
     },
     {
       "show_id": "0b5cf8a70a6d034d978924abfd04695153c88c9e",
