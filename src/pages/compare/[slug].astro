@@ -558,13 +558,25 @@ const compareIndexHref = `/compare?city=${encodeURIComponent(citySlug)}`;
                           </td>
                           <td class="px-3 py-3.5 align-top whitespace-nowrap">
                             {show.prices.length > 0 ? (
-                              <div class="flex flex-col gap-1">
+                              <div class="flex flex-col gap-1.5">
                                 {[...show.prices]
                                   .sort((a, b) => a.priceInr - b.priceInr)
                                   .map((quote) => (
-                                    <span class="text-xs font-semibold text-ink">
-                                      {quote.sourceName}
-                                    </span>
+                                    <div class="flex items-center gap-1.5">
+                                      <span class="text-xs font-semibold text-ink">
+                                        {quote.sourceName}
+                                      </span>
+                                      {quote.status === 'fast_filling' && (
+                                        <span class="rounded bg-amber-500/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-amber-600 dark:text-amber-300">
+                                          Fast filling
+                                        </span>
+                                      )}
+                                      {quote.status === 'sold_out' && (
+                                        <span class="rounded bg-rose-500/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-rose-600 dark:text-rose-300">
+                                          Sold out
+                                        </span>
+                                      )}
+                                    </div>
                                   ))}
                               </div>
                             ) : (
@@ -577,20 +589,30 @@ const compareIndexHref = `/compare?city=${encodeURIComponent(citySlug)}`;
                             <div class="flex items-center justify-end gap-2">
                               {[...show.prices]
                                 .sort((a, b) => a.priceInr - b.priceInr)
-                                .map((q, qIdx) => (
-                                  <a
-                                    href={q.bookingUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    class={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                                      qIdx === 0
-                                        ? 'bg-accent text-accent-ink hover:bg-accent-hover'
-                                        : 'border border-line bg-canvas-muted text-ink hover:border-accent'
-                                    }`}
-                                  >
-                                    <span>Book on {q.sourceName}</span>
-                                  </a>
-                                ))}
+                                .map((q, qIdx) =>
+                                  q.status === 'sold_out' ? (
+                                    <button
+                                      type="button"
+                                      disabled
+                                      class="inline-flex cursor-not-allowed items-center gap-1 whitespace-nowrap rounded-full border border-line bg-canvas-muted px-3.5 py-1.5 text-xs font-semibold text-ink-subtle opacity-60"
+                                    >
+                                      <span>Sold out ({q.sourceName})</span>
+                                    </button>
+                                  ) : (
+                                    <a
+                                      href={q.bookingUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      class={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                                        qIdx === 0
+                                          ? 'bg-accent text-accent-ink hover:bg-accent-hover'
+                                          : 'border border-line bg-canvas-muted text-ink hover:border-accent'
+                                      }`}
+                                    >
+                                      <span>Book on {q.sourceName}</span>
+                                    </a>
+                                  ),
+                                )}
                             </div>
                           </td>
                         </tr>
@@ -659,58 +681,81 @@ const compareIndexHref = `/compare?city=${encodeURIComponent(citySlug)}`;
                         </span>
                       </div>
 
-                      {bookingSources.length > 0 && (
-                        <div class="grid grid-cols-2 gap-2">
-                          {bookingSources.map((src) => {
-                            const quote = show.prices.find((p) => p.sourceSlug === src.slug);
+                      {sortedPrices.length > 0 && (
+                        <div class={`grid gap-2 ${sortedPrices.length > 1 ? 'grid-cols-2' : 'grid-cols-1'}`}>
+                          {sortedPrices.map((quote) => {
                             const isLowest =
-                              quote && show.minPriceInr !== null && quote.priceInr === show.minPriceInr;
+                              show.minPriceInr !== null && quote.priceInr === show.minPriceInr;
                             return (
                               <div
-                                class={`flex flex-col gap-0.5 rounded-lg border p-2.5 ${
-                                  isLowest
+                                class={`flex flex-col gap-1 rounded-lg border p-2.5 ${
+                                  isLowest && sortedPrices.length > 1
                                     ? 'border-secondary/40 bg-secondary-soft'
                                     : 'border-line bg-canvas-muted/60'
                                 }`}
                               >
-                                <span class="text-[11px] font-medium text-ink-muted">{src.name}</span>
-                                {quote ? (
-                                  <div class="flex items-center justify-between gap-1">
-                                    <span class="font-mono text-sm font-bold text-ink tabular-nums">
-                                      {formatInr(quote.priceInr)}
+                                <div class="flex items-center justify-between gap-1">
+                                  <span class="text-[11px] font-medium text-ink-muted">{quote.sourceName}</span>
+                                  {quote.status === 'fast_filling' && (
+                                    <span class="rounded bg-amber-500/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-amber-600 dark:text-amber-300">
+                                      Fast filling
                                     </span>
-                                    {isLowest && show.prices.length > 1 && (
-                                      <span
-                                        data-i18n="compare.lowest"
-                                        class="font-mono text-[10px] font-semibold text-secondary"
-                                      >
-                                        Lowest
-                                      </span>
-                                    )}
-                                  </div>
-                                ) : (
-                                  <span data-i18n="compare.notListed" class="text-xs text-ink-muted">
-                                    Not listed
+                                  )}
+                                  {quote.status === 'sold_out' && (
+                                    <span class="rounded bg-rose-500/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-rose-600 dark:text-rose-300">
+                                      Sold out
+                                    </span>
+                                  )}
+                                </div>
+                                <div class="flex items-center justify-between gap-1">
+                                  <span class="font-mono text-sm font-bold text-ink tabular-nums">
+                                    {formatInr(quote.priceInr)}
                                   </span>
-                                )}
+                                  {isLowest && sortedPrices.length > 1 && (
+                                    <span
+                                      data-i18n="compare.lowest"
+                                      class="font-mono text-[10px] font-semibold text-secondary"
+                                    >
+                                      Lowest
+                                    </span>
+                                  )}
+                                </div>
                               </div>
                             );
                           })}
                         </div>
                       )}
 
-                      {sortedPrices[0] && (
-                        <a
-                          href={sortedPrices[0].bookingUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          class="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-full bg-accent px-4 py-2 text-xs font-semibold text-accent-ink transition-colors hover:bg-accent-hover"
-                        >
-                          <span>
-                            Book on {sortedPrices[0].sourceName} ({formatInr(sortedPrices[0].priceInr)})
-                          </span>
-                          <Icon name="arrowUpRight" class="h-3.5 w-3.5" />
-                        </a>
+                      {sortedPrices.length > 0 && (
+                        <div class="flex flex-col gap-2">
+                          {sortedPrices.map((q, qIdx) =>
+                            q.status === 'sold_out' ? (
+                              <button
+                                type="button"
+                                disabled
+                                class="inline-flex min-h-[44px] w-full cursor-not-allowed items-center justify-center gap-1.5 rounded-full border border-line bg-canvas-muted px-4 py-2 text-xs font-semibold text-ink-subtle opacity-60"
+                              >
+                                <span>Sold out on {q.sourceName}</span>
+                              </button>
+                            ) : (
+                              <a
+                                href={q.bookingUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class={`inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
+                                  qIdx === 0
+                                    ? 'bg-accent text-accent-ink hover:bg-accent-hover'
+                                    : 'border border-line bg-canvas-muted text-ink hover:border-accent'
+                                }`}
+                              >
+                                <span>
+                                  Book on {q.sourceName} ({formatInr(q.priceInr)})
+                                </span>
+                                <Icon name="arrowUpRight" class="h-3.5 w-3.5" />
+                              </a>
+                            ),
+                          )}
+                        </div>
                       )}
                     </article>
                   );

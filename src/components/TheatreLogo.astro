@@ -3,11 +3,13 @@ import { cleanTheatreName } from '@lib/format';
 
 interface Props {
   name: string;
+  localLogoPath?: string | null;
   size?: 'sm' | 'md' | 'lg';
   class?: string;
 }
 
-const { name, size = 'md', class: className = '' } = Astro.props;
+const { name, localLogoPath = null, size = 'md', class: className = '' } = Astro.props;
+const logoSrc = localLogoPath ? `/${localLogoPath.replace(/^\/+/, '')}` : null;
 const cleaned = cleanTheatreName(name) || name;
 const upper = cleaned.toUpperCase();
 
@@ -136,7 +138,19 @@ const sizeClass =
 
 <div
   aria-hidden="true"
-  class={`relative flex shrink-0 items-center justify-center border font-headline font-bold tracking-tight select-none ${sizeClass} ${brand.tone} ${className}`}
+  class={`relative flex shrink-0 items-center justify-center overflow-hidden border font-headline font-bold tracking-tight select-none ${sizeClass} ${
+    logoSrc ? 'border-line bg-white/95 dark:bg-white/90' : brand.tone
+  } ${className}`}
 >
-  <span>{brand.label}</span>
+  {logoSrc ? (
+    <img
+      src={logoSrc}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      class="h-full w-full object-contain p-1"
+    />
+  ) : (
+    <span>{brand.label}</span>
+  )}
 </div>

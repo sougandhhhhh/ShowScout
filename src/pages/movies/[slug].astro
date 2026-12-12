@@ -64,11 +64,6 @@ const mapTheatres: MapTheatreItem[] = grouped.map((g) => {
 const trailerUrl = movie
   ? `https://www.youtube.com/results?search_query=${encodeURIComponent(`${movie.title} official trailer`)}`
   : '#';
-const castCrewUrl = movie?.tmdbId
-  ? `https://www.themoviedb.org/movie/${movie.tmdbId}/cast`
-  : movie
-    ? `https://www.google.com/search?q=${encodeURIComponent(`${movie.title} cast and crew`)}`
-    : '#';
 ---
 
 <BaseLayout
@@ -171,22 +166,23 @@ const castCrewUrl = movie?.tmdbId
             </a>
           </div>
 
-          <!-- Cast & Crew Details -->
-          <div class="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-canvas/60 px-4 py-3 text-xs">
-            <span class="inline-flex items-center gap-1.5 font-semibold text-ink">
-              <Icon name="users" class="h-3.5 w-3.5 text-accent" />
-              <span>Cast &amp; Crew</span>
-            </span>
-            <a
-              href={castCrewUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center gap-1 font-semibold text-accent hover:underline"
-            >
-              <span>{movie.tmdbId ? 'View full cast on TMDB' : 'Search cast & crew'}</span>
-              <Icon name="arrowUpRight" class="h-3.5 w-3.5" />
-            </a>
-          </div>
+          {movie.tmdbId != null && (
+            <div class="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-canvas/60 px-4 py-3 text-xs">
+              <span class="inline-flex items-center gap-1.5 font-semibold text-ink">
+                <Icon name="users" class="h-3.5 w-3.5 text-accent" />
+                <span>Cast &amp; Crew</span>
+              </span>
+              <a
+                href={`https://www.themoviedb.org/movie/${movie.tmdbId}/cast`}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1 font-semibold text-accent hover:underline"
+              >
+                <span>View full cast on TMDB</span>
+                <Icon name="arrowUpRight" class="h-3.5 w-3.5" />
+              </a>
+            </div>
+          )}
         </div>
       </section>
 

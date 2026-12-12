@@ -1,17 +1,26 @@
 import { index, integer, real, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
+export const siteMeta = sqliteTable('site_meta', {
+  key: text('key').primaryKey(),
+  value: text('value').notNull(),
+  updatedAt: text('updated_at').notNull(),
+});
+
 export const cities = sqliteTable('cities', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   slug: text('slug').notNull().unique(),
   name: text('name').notNull(),
   nameMl: text('name_ml'),
   district: text('district').notNull(),
+  latitude: real('latitude'),
+  longitude: real('longitude'),
 });
 
 export const theatres = sqliteTable(
   'theatres',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    externalId: text('external_id').unique(),
     slug: text('slug').notNull().unique(),
     name: text('name').notNull(),
     nameMl: text('name_ml'),
@@ -24,12 +33,17 @@ export const theatres = sqliteTable(
     lng: real('lng'),
     screensCount: integer('screens_count').notNull().default(1),
     amenities: text('amenities', { mode: 'json' }).$type<string[]>().notNull().default([]),
+    logoUrl: text('logo_url'),
+    localLogoPath: text('local_logo_path'),
+    sourceIds: text('source_ids', { mode: 'json' }).$type<Record<string, string>>(),
+    rawNames: text('raw_names', { mode: 'json' }).$type<string[]>(),
   },
   (table) => [index('idx_theatres_city_id').on(table.cityId)],
 );
 
 export const movies = sqliteTable('movies', {
   id: integer('id').primaryKey({ autoIncrement: true }),
+  externalId: text('external_id').unique(),
   slug: text('slug').notNull().unique(),
   title: text('title').notNull(),
   titleMl: text('title_ml'),
@@ -59,6 +73,7 @@ export const shows = sqliteTable(
   'shows',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    showHash: text('show_hash').unique(),
     movieId: integer('movie_id')
       .notNull()
       .references(() => movies.id, { onDelete: 'cascade' }),
@@ -66,12 +81,19 @@ export const shows = sqliteTable(
       .notNull()
       .references(() => screens.id, { onDelete: 'cascade' }),
     startsAt: text('starts_at').notNull(),
+    startTs: integer('start_ts'),
     language: text('language').notNull(),
     format: text('format').notNull(),
+    priceMin: integer('price_min'),
+    priceMax: integer('price_max'),
+    prices: text('prices', { mode: 'json' }).$type<Record<string, number>>(),
+    status: text('status', { mode: 'json' }).$type<Record<string, string>>(),
+    bookingUrls: text('booking_urls', { mode: 'json' }).$type<Record<string, string>>(),
     updatedAt: text('updated_at').notNull(),
   },
   (table) => [
     index('idx_shows_starts_at').on(table.startsAt),
+    index('idx_shows_start_ts').on(table.startTs),
     index('idx_shows_movie_id').on(table.movieId),
   ],
 );
@@ -94,12 +116,14 @@ export const showPrices = sqliteTable(
       .notNull()
       .references(() => bookingSources.id, { onDelete: 'cascade' }),
     priceInr: integer('price_inr').notNull(),
+    status: text('status').default('available'),
     bookingUrl: text('booking_url').notNull(),
     fetchedAt: text('fetched_at').notNull(),
   },
   (table) => [index('idx_show_prices_show_id').on(table.showId)],
 );
 
+export type SiteMetaRow = typeof siteMeta.$inferSelect;
 export type CityRow = typeof cities.$inferSelect;
 export type TheatreRow = typeof theatres.$inferSelect;
 export type MovieRow = typeof movies.$inferSelect;

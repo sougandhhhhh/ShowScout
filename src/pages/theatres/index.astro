@@ -188,7 +188,7 @@ const mapTheatres: MapTheatreItem[] = theatreList.map((t) => ({
               class="theatre-search-item group flex flex-col justify-between rounded-card border border-line bg-canvas-elevated p-5 transition hover:-translate-y-0.5 hover:border-accent/60"
             >
               <div class="flex items-start gap-3">
-                <TheatreLogo name={t.name} size="md" />
+                <TheatreLogo name={t.name} localLogoPath={t.localLogoPath} size="md" />
                 <div class="min-w-0 flex-1">
                   <div class="flex items-start justify-between gap-2">
                     <h2 data-ml-text={cleanedNameMl} class="font-display text-lg font-semibold leading-snug text-ink group-hover:text-accent">
@@ -216,6 +216,11 @@ const mapTheatres: MapTheatreItem[] = theatreList.map((t) => ({
                 {t.formats.map((fmt) => (
                   <span class="rounded-pill border border-accent/30 bg-accent-soft px-2.5 py-0.5 font-semibold text-accent">
                     {fmt}
+                  </span>
+                ))}
+                {t.amenities.slice(0, 3).map((amenity) => (
+                  <span class="rounded-pill border border-line bg-canvas-muted px-2.5 py-0.5 font-medium text-ink-muted">
+                    {amenity}
                   </span>
                 ))}
               </div>

@@ -1,7 +1,16 @@
 import { parseRatingScore } from '@lib/format';
 import { and, asc, eq, gte, inArray, lte } from 'drizzle-orm';
 import type { ShowScoutDb } from './index';
-import { bookingSources, cities, movies, screens, showPrices, shows, theatres } from './schema';
+import {
+  bookingSources,
+  cities,
+  movies,
+  screens,
+  showPrices,
+  shows,
+  siteMeta,
+  theatres,
+} from './schema';
 
 export interface CitySummary {
   id: number;
@@ -23,6 +32,7 @@ export interface PriceQuote {
   sourceSlug: string;
   sourceName: string;
   priceInr: number;
+  status: string;
   bookingUrl: string;
   fetchedAt: string;
 }
@@ -82,6 +92,7 @@ export interface TheatreSummary {
   lng: number | null;
   screensCount: number;
   amenities: string[];
+  localLogoPath: string | null;
   citySlug: string;
   cityName: string;
   cityNameMl: string | null;
@@ -197,6 +208,15 @@ async function resolveCityScope(db: ShowScoutDb, slug: string): Promise<Resolved
   return { cityIds: [], isDistrictScope: false, districtName: null };
 }
 
+export async function getGeneratedAt(db: ShowScoutDb): Promise<string | null> {
+  const rows = await db
+    .select({ value: siteMeta.value })
+    .from(siteMeta)
+    .where(eq(siteMeta.key, 'generated_at'))
+    .limit(1);
+  return rows[0]?.value ?? null;
+}
+
 async function fetchPricesByShowIds(
   db: ShowScoutDb,
   showIds: number[],
@@ -213,6 +233,7 @@ async function fetchPricesByShowIds(
         sourceSlug: bookingSources.slug,
         sourceName: bookingSources.name,
         priceInr: showPrices.priceInr,
+        status: showPrices.status,
         bookingUrl: showPrices.bookingUrl,
         fetchedAt: showPrices.fetchedAt,
       })
@@ -227,6 +248,7 @@ async function fetchPricesByShowIds(
         sourceSlug: row.sourceSlug,
         sourceName: row.sourceName,
         priceInr: row.priceInr,
+        status: row.status ?? 'available',
         bookingUrl: row.bookingUrl,
         fetchedAt: row.fetchedAt,
       });
@@ -463,7 +485,7 @@ export async function getTrendingMovies(
     .innerJoin(screens, eq(shows.screenId, screens.id))
     .innerJoin(theatres, eq(screens.theatreId, theatres.id))
     .innerJoin(cities, eq(theatres.cityId, cities.id))
-    .where(inArray(cities.id, scope.cityIds))
+    .where(and(inArray(cities.id, scope.cityIds), gte(shows.startsAt, new Date().toISOString())))
     .orderBy(asc(shows.startsAt));
 
   if (rows.length === 0) return [];
@@ -584,8 +606,14 @@ export async function getMovieWithShows(
     .innerJoin(screens, eq(shows.screenId, screens.id))
     .innerJoin(theatres, eq(screens.theatreId, theatres.id))
     .innerJoin(cities, eq(theatres.cityId, cities.id))
-    .where(and(eq(movies.id, movie.id), inArray(cities.id, scope.cityIds)))
-    .orderBy(asc(theatres.name), asc(shows.startsAt));
+    .where(
+      and(
+        eq(movies.id, movie.id),
+        inArray(cities.id, scope.cityIds),
+        gte(shows.startsAt, new Date().toISOString()),
+      ),
+    )
+    .orderBy(asc(shows.startsAt), asc(theatres.name));
 
   const pricesByShow = await fetchPricesByShowIds(
     db,
@@ -655,6 +683,7 @@ export async function getTheatresForCity(
       lng: theatres.lng,
       screensCount: theatres.screensCount,
       amenities: theatres.amenities,
+      localLogoPath: theatres.localLogoPath,
       citySlug: cities.slug,
       cityName: cities.name,
       cityNameMl: cities.nameMl,
@@ -677,7 +706,7 @@ export async function getTheatresForCity(
     .innerJoin(screens, eq(shows.screenId, screens.id))
     .innerJoin(theatres, eq(screens.theatreId, theatres.id))
     .innerJoin(cities, eq(theatres.cityId, cities.id))
-    .where(inArray(cities.id, scope.cityIds));
+    .where(and(inArray(cities.id, scope.cityIds), gte(shows.startsAt, new Date().toISOString())));
 
   const stats = new Map<number, { showCount: number; movies: Set<number>; formats: Set<string> }>();
 
@@ -732,6 +761,7 @@ export async function getTheatreWithShows(
       lng: theatres.lng,
       screensCount: theatres.screensCount,
       amenities: theatres.amenities,
+      localLogoPath: theatres.localLogoPath,
       citySlug: cities.slug,
       cityName: cities.name,
       cityNameMl: cities.nameMl,
@@ -773,8 +803,8 @@ export async function getTheatreWithShows(
     .innerJoin(screens, eq(shows.screenId, screens.id))
     .innerJoin(theatres, eq(screens.theatreId, theatres.id))
     .innerJoin(cities, eq(theatres.cityId, cities.id))
-    .where(eq(theatres.id, baseTheatre.id))
-    .orderBy(asc(movies.title), asc(shows.startsAt));
+    .where(and(eq(theatres.id, baseTheatre.id), gte(shows.startsAt, new Date().toISOString())))
+    .orderBy(asc(shows.startsAt), asc(movies.title));
 
   const pricesByShow = await fetchPricesByShowIds(
     db,

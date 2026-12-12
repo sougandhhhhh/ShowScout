@@ -303,7 +303,7 @@ const topTheatres = [...cityTheatres]
                   class="group flex flex-col justify-between rounded-lg border border-line bg-canvas-elevated p-5 transition-colors hover:border-accent"
                 >
                   <div class="flex items-start gap-3">
-                    <TheatreLogo name={t.name} size="sm" />
+                    <TheatreLogo name={t.name} localLogoPath={t.localLogoPath} size="sm" />
                     <div class="min-w-0 flex-1">
                       <h3 data-ml-text={cleanedNameMl} class="line-clamp-1 font-title text-title-md text-ink transition-colors group-hover:text-accent">
                         {cleanedName}
