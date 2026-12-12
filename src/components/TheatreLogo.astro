@@ -138,8 +138,8 @@ const sizeClass =
 
 <div
   aria-hidden="true"
-  class={`relative flex shrink-0 items-center justify-center overflow-hidden border font-headline font-bold tracking-tight select-none ${sizeClass} ${
-    logoSrc ? 'border-line bg-white/95 dark:bg-white/90' : brand.tone
+  class={`relative flex shrink-0 items-center justify-center overflow-hidden font-headline font-bold tracking-tight select-none ${sizeClass} ${
+    logoSrc ? '' : `border ${brand.tone}`
   } ${className}`}
 >
   {logoSrc ? (
@@ -148,7 +148,8 @@ const sizeClass =
       alt=""
       loading="lazy"
       decoding="async"
-      class="h-full w-full object-contain p-1"
+      class="h-full w-full object-cover"
+      style="transform: scale(1.12)"
     />
   ) : (
     <span>{brand.label}</span>
