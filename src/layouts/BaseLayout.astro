@@ -372,7 +372,7 @@ const isRouteActive = (match: string) => {
         let wiping = false;
         let wipeAnim = null;
         let safetyTimer = null;
-        const WIPE_DURATION = 1;
+        const WIPE_DURATION = 550;
 
         function applyNextTheme() {
           const isDark = root.classList.toggle('dark');
@@ -414,7 +414,7 @@ const isRouteActive = (match: string) => {
 
           wiping = true;
           root.classList.add('theme-wipe');
-          safetyTimer = window.setTimeout(cleanupWipe, WIPE_DURATION + 50);
+          safetyTimer = window.setTimeout(cleanupWipe, WIPE_DURATION + 150);
 
           try {
             const transition = document.startViewTransition(() => {
