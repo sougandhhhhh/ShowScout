@@ -2,13 +2,48 @@
 import Icon from './Icon.astro';
 
 const links = [
-  { label: 'Portfolio', href: 'https://sougandhkp.me', detail: 'sougandhkp.me' },
-  { label: 'GitHub', href: 'https://github.com/sougandhhhhh', detail: '@sougandhhhhh' },
-  { label: 'LinkedIn', href: 'https://linkedin.com/in/sougandhhhhh', detail: 'in/sougandhhhhh' },
-  { label: 'Email', href: 'mailto:sougandh7ss@gmail.com', detail: 'sougandh7ss@gmail.com' },
+  { label: 'Portfolio', href: 'https://sougandhkp.me' },
+  { label: 'GitHub', href: 'https://github.com/sougandhhhhh' },
+  { label: 'LinkedIn', href: 'https://linkedin.com/in/sougandhhhhh' },
+  { label: 'Email', href: 'mailto:sougandh7ss@gmail.com' },
 ];
 
-const facts = ["SRMIST '28", 'Google Student Ambassador', "GSSoC '26"];
+const facts = [
+  "SRMIST '28",
+  'Google Student Ambassador',
+  "GSSoC '26",
+  'CodeKrafters · Cyber Security',
+];
+
+const stack = [
+  'TypeScript',
+  'React / Next.js',
+  'FastAPI',
+  'Drizzle',
+  'Docker',
+  'Cloudflare Workers',
+  'Gemini AI',
+];
+
+const builds = [
+  {
+    name: 'SnipURL',
+    note: 'URL shortener on Cloudflare Workers + D1. Sub-10ms redirects, QR codes, analytics.',
+  },
+  {
+    name: 'Refactly',
+    note: 'AI code review with a live Monaco editor, Gemini reviews and CWE-mapped security checks.',
+  },
+  {
+    name: 'Converto',
+    note: 'File conversion for 68+ formats on a FastAPI + Celery pipeline. No file retention.',
+  },
+];
+
+const aiPoints = [
+  'Agentic AI and explainable workflows on IBM Watsonx, Granite, and AutoAI.',
+  'Gemini AI review engine with AST analysis in Refactly.',
+];
 ---
 
 <div
@@ -21,76 +56,139 @@ const facts = ["SRMIST '28", 'Google Student Ambassador', "GSSoC '26"];
 >
   <div
     id="developer-card"
-    class="w-full max-w-[420px] rounded-2xl bg-gradient-to-br from-accent/60 via-line/70 to-rose-400/50 p-px shadow-2xl"
+    class="w-full max-w-[840px] rounded-2xl bg-gradient-to-br from-accent/60 via-line/70 to-rose-400/50 p-px shadow-2xl"
   >
-    <div class="relative max-h-[88dvh] overflow-y-auto rounded-[15px] bg-canvas-elevated p-5 sm:p-6">
+    <div class="relative max-h-[88dvh] overflow-y-auto rounded-[15px] bg-canvas-elevated p-5 sm:p-7">
       <button
         type="button"
         id="developer-close"
         aria-label="Close developer dialog"
-        class="absolute right-3 top-3 inline-flex h-9 w-9 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-canvas-muted hover:text-ink"
+        class="absolute right-3 top-3 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full bg-canvas-muted/80 text-ink-muted transition-colors hover:bg-canvas-muted hover:text-ink"
       >
         <Icon name="x" class="h-4 w-4" />
       </button>
 
-      <div class="flex items-center gap-3.5 pt-1 pr-8">
-        <span
-          class="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent to-rose-400 font-display text-xl font-bold text-accent-ink"
-          aria-hidden="true"
-        >
-          SK
-        </span>
+      <div class="grid gap-5 pt-1 sm:grid-cols-[220px_1fr] sm:gap-7 sm:pt-3">
+        <div class="flex items-start gap-4 sm:block">
+          <div
+            class="aspect-square w-[104px] shrink-0 overflow-hidden rounded-2xl bg-gradient-to-br from-accent/70 via-line to-rose-400/70 p-[2px] sm:w-full"
+          >
+            <img
+              src="/dev/sougandh-kp.webp"
+              alt="Sougandh K P"
+              width="220"
+              height="220"
+              loading="eager"
+              fetchpriority="low"
+              decoding="async"
+              class="h-full w-full rounded-[14px] object-cover object-[center_30%]"
+            />
+          </div>
+          <div class="hidden sm:block">
+            <p class="mt-3 text-center text-[11px] font-medium text-ink-subtle">
+              Kozhikode ⇄ Chennai
+            </p>
+            <p class="mt-4 border-l-2 border-accent/60 pl-2.5 text-[11px] italic leading-relaxed text-ink-muted">
+              “I turn caffeine into working software.”
+            </p>
+          </div>
+        </div>
+
         <div class="min-w-0">
+          <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-accent">
+            The developer
+          </p>
           <h2
             id="developer-title"
-            class="font-display text-xl font-bold tracking-tight text-ink"
+            class="mt-1.5 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl"
           >
             Sougandh K P
           </h2>
-          <p class="text-sm text-ink-muted">Full-stack developer · Kozhikode</p>
+          <p class="mt-1 text-sm font-medium text-ink-muted">
+            Full-stack developer · AI &amp; cloud · Google Student Ambassador
+          </p>
+          <p id="developer-desc" class="mt-3 text-sm leading-relaxed text-ink-muted">
+            I build full-stack products and ship them to production, not just to a private repo. I
+            study B.Tech CSE at SRMIST, Chennai, represent Google as a Student Ambassador, and take
+            part in GSSoC 2026. ShowScout is my fix for a problem I hit every weekend: what plays
+            today, where, and at what price.
+          </p>
+          <ul class="mt-4 flex flex-wrap gap-2">
+            {facts.map((fact) => (
+              <li class="rounded-full border border-line bg-canvas px-2.5 py-1 text-[11px] font-semibold text-ink">
+                {fact}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
 
-      <p id="developer-desc" class="mt-4 text-sm leading-relaxed text-ink-muted">
-        I built ShowScout to put Kerala showtimes, formats and prices in one place. I am a B.Tech CSE
-        student at SRMIST, Chennai, and I build and ship real software — from URL shorteners to AI
-        code review tools.
-      </p>
+      <div class="mt-6 grid gap-3 border-t border-line pt-5 sm:grid-cols-2">
+        <section class="rounded-xl border border-line bg-canvas p-4">
+          <h3 class="flex items-center gap-2 font-display text-sm font-semibold text-ink">
+            <Icon name="sparkles" class="h-4 w-4 text-accent" />
+            AI &amp; cloud work
+          </h3>
+          <ul class="mt-2.5 space-y-2">
+            {aiPoints.map((point) => (
+              <li class="flex gap-2 text-xs leading-relaxed text-ink-muted">
+                <span class="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-accent" aria-hidden="true"></span>
+                <span>{point}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
 
-      <ul class="mt-4 flex flex-wrap gap-2">
-        {facts.map((fact) => (
-          <li class="rounded-full border border-line bg-canvas px-2.5 py-1 text-[11px] font-semibold text-ink">
-            {fact}
-          </li>
-        ))}
-      </ul>
+        <section class="rounded-xl border border-line bg-canvas p-4">
+          <h3 class="flex items-center gap-2 font-display text-sm font-semibold text-ink">
+            <Icon name="layoutGrid" class="h-4 w-4 text-secondary" />
+            Daily drivers
+          </h3>
+          <ul class="mt-2.5 flex flex-wrap gap-1.5">
+            {stack.map((tool) => (
+              <li class="rounded-md border border-line bg-canvas-elevated px-2 py-0.5 text-[11px] font-medium text-ink-muted">
+                {tool}
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
 
-      <div class="mt-5 grid grid-cols-2 gap-2">
+      <section class="mt-4 rounded-xl border border-line bg-canvas p-4">
+        <h3 class="font-display text-sm font-semibold text-ink">Selected builds</h3>
+        <ul class="mt-2.5 grid gap-2.5 sm:grid-cols-3">
+          {builds.map((build) => (
+            <li class="rounded-lg border border-line/70 bg-canvas-elevated px-3 py-2.5">
+              <p class="text-xs font-semibold text-ink">{build.name}</p>
+              <p class="mt-1 text-[11px] leading-relaxed text-ink-subtle">{build.note}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <div class="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {links.map((link) => (
           <a
             href={link.href}
             target={link.href.startsWith('http') ? '_blank' : undefined}
             rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-            class="group flex min-h-[44px] items-center justify-between gap-2 rounded-xl border border-line bg-canvas px-3 py-2 transition-colors hover:border-accent"
+            class="group flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-line bg-canvas px-3 text-xs font-semibold text-ink transition-colors hover:border-accent hover:text-accent"
           >
-            <span class="min-w-0">
-              <span class="block text-xs font-semibold text-ink">{link.label}</span>
-              <span class="block truncate text-[11px] text-ink-subtle">{link.detail}</span>
-            </span>
+            <span>{link.label}</span>
             <Icon
               name="arrowUpRight"
-              class="h-3.5 w-3.5 shrink-0 text-ink-subtle transition-colors group-hover:text-accent"
+              class="h-3.5 w-3.5 text-ink-subtle transition-colors group-hover:text-accent"
             />
           </a>
         ))}
       </div>
 
-      <div class="mt-5 flex flex-col gap-2.5">
+      <div class="mt-3 flex flex-col gap-2.5 sm:flex-row">
         <a
           href="https://sougandhkp.me"
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-hover"
+          class="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-hover"
         >
           <span>View portfolio</span>
           <Icon name="arrowUpRight" class="h-4 w-4" />
@@ -99,7 +197,7 @@ const facts = ["SRMIST '28", 'Google Student Ambassador', "GSSoC '26"];
         <button
           type="button"
           id="developer-support"
-          class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-line-strong bg-canvas-muted px-4 text-sm font-semibold text-ink transition-colors hover:border-accent hover:text-accent"
+          class="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-full border border-line-strong bg-canvas-muted px-4 text-sm font-semibold text-ink transition-colors hover:border-accent hover:text-accent"
         >
           <Icon name="handHeart" class="h-4 w-4 text-rose-400" />
           <span>Support ShowScout</span>
