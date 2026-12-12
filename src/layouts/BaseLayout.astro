@@ -8,8 +8,7 @@ import NoiseBackground from '@components/NoiseBackground.astro';
 import SearchModal from '@components/SearchModal.astro';
 import SupportButton from '@components/SupportButton.astro';
 import SupportModal from '@components/SupportModal.astro';
-import { getDb } from '@db/index';
-import { type CitySummary, getGeneratedAt } from '@db/queries';
+import type { CitySummary } from '@db/queries';
 import { applyEdgeCache } from '@lib/city';
 
 interface Props {
@@ -36,24 +35,6 @@ applyEdgeCache(Astro.response.headers, Astro.url);
 const upiId = (import.meta.env.PUBLIC_UPI_ID ?? '').trim();
 const supportEnabled = upiId.length > 0;
 
-let lastUpdatedIst: string | null = null;
-try {
-  const generatedAt = await getGeneratedAt(getDb());
-  if (generatedAt) {
-    const dt = new Date(generatedAt);
-    if (!Number.isNaN(dt.getTime())) {
-      lastUpdatedIst = new Intl.DateTimeFormat('en-IN', {
-        timeZone: 'Asia/Kolkata',
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-        hour: 'numeric',
-        minute: '2-digit',
-        hour12: true,
-      }).format(dt);
-    }
-  }
-} catch {}
 const navItems = [
   {
     href: `/?city=${encodeURIComponent(citySlug)}`,
@@ -263,14 +244,6 @@ const isRouteActive = (match: string) => {
           </p>
           <p data-i18n="footer.tagline" class="mt-1 text-xs text-ink-muted">
             Your naadan guide to what&apos;s playing around.
-          </p>
-          {lastUpdatedIst && (
-            <p class="mt-1 text-[11px] text-ink-subtle">
-              Last updated {lastUpdatedIst} IST
-            </p>
-          )}
-          <p class="mt-1 text-[11px] text-ink-subtle">
-            Logos belong to their respective owners. Please confirm prices and availability on the booking site.
           </p>
         </div>
         <nav class="flex flex-wrap gap-x-5 gap-y-2 text-sm text-ink-muted" aria-label="Footer">
