@@ -9,12 +9,6 @@ import SearchModal from '@components/SearchModal.astro';
 import { getDb } from '@db/index';
 import { type CitySummary, getGeneratedAt } from '@db/queries';
 import { applyEdgeCache } from '@lib/city';
-import {
-  DISTRICT_ML_MAP,
-  EXACT_PHRASES_ML,
-  LANGUAGE_ML_MAP,
-  MALAYALAM_LABELS,
-} from '@lib/i18n';
 
 interface Props {
   title: string;
@@ -113,11 +107,6 @@ const isRouteActive = (match: string) => {
             document.documentElement.style.colorScheme = 'dark';
           }
           try {
-            const savedLang = localStorage.getItem('showscout-lang') === 'ml' ? 'ml' : 'en';
-            document.documentElement.lang = savedLang;
-            document.documentElement.dataset.lang = savedLang;
-          } catch {}
-          try {
             const activeCity = document.documentElement.dataset.city;
             if (activeCity) {
               document.cookie = `showscout_city=${encodeURIComponent(activeCity)}; path=/; max-age=2592000; SameSite=Lax`;
@@ -195,16 +184,6 @@ const isRouteActive = (match: string) => {
 
         <button
           type="button"
-          data-lang-toggle
-          aria-label="Switch language to Malayalam"
-          title="Switch language"
-          class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line bg-canvas-elevated text-ink transition-colors hover:border-secondary"
-        >
-          <Icon name="languages" class="h-4 w-4 text-ink" />
-        </button>
-
-        <button
-          type="button"
           data-theme-toggle
           aria-label="Switch to light theme"
           class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line bg-canvas-elevated text-ink transition-colors hover:border-accent"
@@ -229,15 +208,6 @@ const isRouteActive = (match: string) => {
       </a>
 
       <div class="flex items-center gap-2">
-        <button
-          type="button"
-          data-lang-toggle
-          aria-label="Switch language to Malayalam"
-          title="Switch language"
-          class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line bg-canvas-muted text-ink"
-        >
-          <Icon name="languages" class="h-4 w-4 text-ink" />
-        </button>
         <button
           type="button"
           data-open-search
@@ -357,23 +327,12 @@ const isRouteActive = (match: string) => {
     <SearchModal citySlug={citySlug} cityName={cityName} />
     <LocationModal citySlug={citySlug} cities={cities} />
 
-    <script
-      is:inline
-      define:vars={{
-        mlLabels: MALAYALAM_LABELS,
-        exactPhrases: EXACT_PHRASES_ML,
-        districtMap: DISTRICT_ML_MAP,
-        languageMap: LANGUAGE_ML_MAP,
-      }}
-    >
+    <script is:inline>
       (() => {
         if (window.__showScoutUiInit) return;
         window.__showScoutUiInit = true;
         const root = document.documentElement;
         let themeTimer = null;
-        let langTimer = null;
-        const origTextNodes = new WeakMap();
-        const origPlaceholders = new WeakMap();
         const reducedMotion = () =>
           window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -475,227 +434,6 @@ const isRouteActive = (match: string) => {
             cleanupWipe();
             applyNextTheme();
           }
-        });
-
-        function trDistrict(name) {
-          const t = name.trim();
-          return districtMap[t] || t;
-        }
-
-        function translateString(raw) {
-          const trimmed = raw.trim();
-          if (!trimmed) return raw;
-          if (exactPhrases[trimmed]) return raw.replace(trimmed, exactPhrases[trimmed]);
-
-          let out = trimmed;
-          // Dynamic headings and badges (grammatically natural, zero broken case suffixes)
-          let m;
-          if ((m = out.match(/^Today's Shows in (.+)$/i))) {
-            return `${trDistrict(m[1])} · ഇന്നത്തെ ഷോകൾ`;
-          }
-          if ((m = out.match(/^Starting soon in (.+)$/i))) {
-            return `${trDistrict(m[1])} · ഉടൻ തുടങ്ങുന്ന ഷോകൾ`;
-          }
-          if ((m = out.match(/^Trending in (.+)$/i))) {
-            return `${trDistrict(m[1])} · ട്രെൻഡിംഗ്`;
-          }
-          if ((m = out.match(/^Theatres in (.+)$/i))) {
-            return `${trDistrict(m[1])} · തിയേറ്ററുകൾ`;
-          }
-          if ((m = out.match(/^Movies in (.+)$/i))) {
-            return `${trDistrict(m[1])} · സിനിമകൾ`;
-          }
-          if ((m = out.match(/^Showtimes in (.+)$/i))) {
-            return `${trDistrict(m[1])} · പ്രദർശന സമയങ്ങൾ`;
-          }
-          if ((m = out.match(/^Back to movies in (.+)$/i))) {
-            return `${trDistrict(m[1])} · സിനിമകളിലേക്ക് മടങ്ങൂ`;
-          }
-          if ((m = out.match(/^Back to theatres in (.+)$/i))) {
-            return `${trDistrict(m[1])} · തിയേറ്ററുകളിലേക്ക് മടങ്ങൂ`;
-          }
-          if ((m = out.match(/^Today's movies \((\d+)\)$/i))) {
-            return `ഇന്നത്തെ സിനിമകൾ (${m[1]})`;
-          }
-          if ((m = out.match(/^(.+?) · (\d+) theatres? · (\d+) movies?$/i))) {
-            return `${trDistrict(m[1])} · ${m[2]} തിയേറ്ററുകൾ · ${m[3]} സിനിമകൾ`;
-          }
-          if ((m = out.match(/^(\d+) theatres? · (\d+) movies? in (.+)$/i))) {
-            return `${trDistrict(m[3])} · ${m[1]} തിയേറ്ററുകൾ · ${m[2]} സിനിമകൾ`;
-          }
-          if ((m = out.match(/^(\d+) theatres? in (.+)$/i))) {
-            return `${trDistrict(m[2])} · ${m[1]} തിയേറ്ററുകൾ`;
-          }
-          if ((m = out.match(/^(\d+) theatres? in (.+?) · (\d+) districts? · (\d+) towns?$/i))) {
-            return `${trDistrict(m[2])} · ${m[1]} തിയേറ്ററുകൾ`;
-          }
-          if ((m = out.match(/^(\d+) movies? · (\d+) theatres?$/i))) {
-            return `${m[1]} സിനിമകൾ · ${m[2]} തിയേറ്ററുകൾ`;
-          }
-          if ((m = out.match(/^(\d+) cinema theatres? listed$/i))) {
-            return `${m[1]} തിയേറ്ററുകൾ`;
-          }
-          if ((m = out.match(/^(\d+) movies? listed for today$/i))) {
-            return `ഇന്ന് ${m[1]} സിനിമകൾ`;
-          }
-          if ((m = out.match(/^(.+) lineup$/i))) {
-            return `${trDistrict(m[1])} · സിനിമകൾ`;
-          }
-          if ((m = out.match(/^(.+) theatres$/i))) {
-            return `${trDistrict(m[1])} · തിയേറ്ററുകൾ`;
-          }
-          if ((m = out.match(/^(.+) district$/i))) {
-            return `${trDistrict(m[1])} ജില്ല`;
-          }
-          if ((m = out.match(/^from (₹[\d,]+)$/i))) {
-            return `${m[1]} മുതൽ`;
-          }
-          if ((m = out.match(/^In (\d+)m$/i))) {
-            return `${m[1]} മി.`;
-          }
-          if ((m = out.match(/^(\d+) shows?$/i))) {
-            return `${m[1]} ഷോ`;
-          }
-          if ((m = out.match(/^(\d+) screens?$/i))) {
-            return `${m[1]} സ്ക്രീൻ`;
-          }
-          if ((m = out.match(/^(\d+) movies?$/i))) {
-            return `${m[1]} സിനിമ`;
-          }
-          if ((m = out.match(/^([\d,.]+(?:\s?[KM])?\+?)\s+Likes?$/i))) {
-            return `${m[1]} ${mlLabels['likes.label']}`;
-          }
-          if (out.includes('Search district or town')) {
-            return 'ജില്ലയോ സ്ഥലമോ തിരയൂ…';
-          }
-          if (out.includes('Search any movie, theatre, or town across Kerala')) {
-            return 'കേരളത്തിലെ ഏത് സിനിമയും തിയേറ്ററും സ്ഥലവും തിരയൂ…';
-          }
-          if ((m = out.match(/^Screen (\d+)$/i))) {
-            return `സ്ക്രീൻ ${m[1]}`;
-          }
-          if ((m = out.match(/^Audi (\d+)$/i))) {
-            return `ഓഡി ${m[1]}`;
-          }
-          // Translate known language names & district/state names inside metadata/addresses
-          for (const [engLang, mlLang] of Object.entries(languageMap)) {
-            if (out === engLang || out.startsWith(`${engLang} · `) || out.includes(`, ${engLang}`)) {
-              out = out.replace(new RegExp(`\\b${engLang}\\b`, 'g'), mlLang);
-            }
-          }
-          for (const [engDist, mlDist] of Object.entries(districtMap)) {
-            if (out.includes(engDist)) {
-              out = out.replace(new RegExp(`\\b${engDist}\\b`, 'g'), mlDist);
-            }
-          }
-          out = out.replace(/\bKerala\b/g, 'കേരളം').replace(/\bIndia\b/g, 'ഇന്ത്യ');
-          if (out !== trimmed) return raw.replace(trimmed, out);
-          return raw;
-        }
-
-        function translateFullDom(isMl) {
-          const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
-            acceptNode(node) {
-              const p = node.parentElement;
-              if (!p) return NodeFilter.FILTER_REJECT;
-              const tag = p.tagName;
-              if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'SVG' || tag === 'KBD') {
-                return NodeFilter.FILTER_REJECT;
-              }
-              if (p.closest('[data-i18n]')) return NodeFilter.FILTER_REJECT;
-              return NodeFilter.FILTER_ACCEPT;
-            },
-          });
-
-          let node = walker.nextNode();
-          while (node) {
-            if (!origTextNodes.has(node)) {
-              origTextNodes.set(node, node.nodeValue || '');
-            }
-            const orig = origTextNodes.get(node) || '';
-            const localNode = node.parentElement?.closest('[data-ml-text]');
-            if (isMl) {
-              if (localNode) {
-                const verifiedMl = localNode.dataset.mlText?.trim();
-                node.nodeValue = verifiedMl || orig;
-              } else {
-                node.nodeValue = translateString(orig);
-              }
-            } else {
-              node.nodeValue = orig;
-            }
-            node = walker.nextNode();
-          }
-
-          document.querySelectorAll('input[placeholder]').forEach((input) => {
-            if (!origPlaceholders.has(input)) {
-              origPlaceholders.set(input, input.getAttribute('placeholder') || '');
-            }
-            const orig = origPlaceholders.get(input) || '';
-            input.setAttribute('placeholder', isMl ? translateString(orig) : orig);
-          });
-        }
-
-        function applyLanguage(lang, animate) {
-          const isMl = lang === 'ml';
-          if (langTimer) {
-            clearTimeout(langTimer);
-            langTimer = null;
-          }
-          if (animate && !reducedMotion()) {
-            root.classList.add('lang-transitioning');
-          }
-          const runSwap = () => {
-            root.lang = isMl ? 'ml' : 'en';
-            root.dataset.lang = isMl ? 'ml' : 'en';
-            document.querySelectorAll('[data-i18n]').forEach((node) => {
-              if (!node.dataset.i18nEn) {
-                node.dataset.i18nEn = node.textContent || '';
-              }
-              const key = node.dataset.i18n || '';
-              if (isMl && mlLabels[key]) {
-                node.textContent = mlLabels[key];
-              } else if (node.dataset.i18nEn) {
-                node.textContent = node.dataset.i18nEn;
-              }
-            });
-            translateFullDom(isMl);
-            document.querySelectorAll('[data-lang-toggle]').forEach((btn) => {
-              btn.setAttribute(
-                'aria-label',
-                isMl ? 'Switch language to English' : 'Switch language to Malayalam',
-              );
-            });
-            try {
-              localStorage.setItem('showscout-lang', isMl ? 'ml' : 'en');
-            } catch {}
-          };
-
-          runSwap();
-          root.classList.remove('lang-transitioning');
-        }
-
-        function syncLanguageFromStorage() {
-          let savedLang = 'en';
-          try {
-            savedLang = localStorage.getItem('showscout-lang') === 'ml' ? 'ml' : 'en';
-          } catch {}
-          applyLanguage(savedLang, false);
-        }
-
-        syncLanguageFromStorage();
-        window.addEventListener('pageshow', syncLanguageFromStorage);
-        window.addEventListener('storage', (e) => {
-          if (e.key === 'showscout-lang') syncLanguageFromStorage();
-        });
-        document.addEventListener('astro:after-swap', syncLanguageFromStorage);
-        document.addEventListener('astro:page-load', syncLanguageFromStorage);
-
-        document.addEventListener('click', (e) => {
-          const btn = e.target instanceof Element ? e.target.closest('[data-lang-toggle]') : null;
-          if (!btn) return;
-          const next = root.dataset.lang === 'ml' ? 'en' : 'ml';
-          applyLanguage(next, true);
         });
       })();
     </script>

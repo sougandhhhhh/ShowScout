@@ -8,11 +8,11 @@ import { getAllCities, getCityBySlug, getMovieWithShows, type ShowWithDetails } 
 import BaseLayout from '@layouts/BaseLayout.astro';
 import { resolveCitySlug } from '@lib/city';
 import {
-  formatDateTabIST,
   formatInr,
   formatRuntime,
   formatShowDateIST,
   formatShowTimeIST,
+  getDateBoxLabelIST,
   getShowDateKeyIST,
 } from '@lib/format';
 
@@ -356,16 +356,30 @@ const uniqueDates = Array.from(
               class="sticky top-3 z-20 flex flex-wrap items-center gap-2.5 rounded-xl border border-line bg-canvas-elevated/95 p-3 shadow-sm backdrop-blur-md md:top-20"
             >
               {uniqueDates.length > 0 && (
-                <select
-                  id="filter-date"
-                  aria-label="Filter by date"
-                  class="min-h-[44px] rounded-lg border border-line bg-canvas px-3 py-1.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:min-h-[36px]"
-                >
-                  <option value="all">All dates</option>
-                  {uniqueDates.map((d) => (
-                    <option value={d}>{formatDateTabIST(d)}</option>
-                  ))}
-                </select>
+                <div class="flex w-full flex-wrap gap-2" role="group" aria-label="Filter by date">
+                  {uniqueDates.map((d, index) => {
+                    const box = getDateBoxLabelIST(d);
+                    const active = index === 0;
+                    return (
+                      <button
+                        type="button"
+                        data-date-box
+                        data-date={d}
+                        aria-pressed={active ? 'true' : 'false'}
+                        class={`min-h-[44px] min-w-[68px] rounded-lg border px-3 py-1 text-center transition ${
+                          active
+                            ? 'border-accent bg-accent text-accent-ink'
+                            : 'border-line bg-canvas text-ink-muted hover:border-line-strong hover:text-ink'
+                        }`}
+                      >
+                        <span class="block text-[10px] font-semibold uppercase tracking-wide">
+                          {box.relative ?? box.weekday}
+                        </span>
+                        <span class="block text-sm font-bold">{box.dayMonth}</span>
+                      </button>
+                    );
+                  })}
+                </div>
               )}
 
               <select
@@ -847,7 +861,9 @@ const uniqueDates = Array.from(
 
   <script is:inline>
     (() => {
-      const dateSelect = document.getElementById('filter-date');
+      const dateBoxes = Array.from(document.querySelectorAll('[data-date-box]'));
+      const defaultDate = dateBoxes[0]?.getAttribute('data-date') || 'all';
+      let selectedDate = defaultDate;
       const langSelect = document.getElementById('filter-language');
       const fmtSelect = document.getElementById('filter-format');
       const timeSelect = document.getElementById('filter-time');
@@ -867,8 +883,29 @@ const uniqueDates = Array.from(
       const rows = Array.from(tbody.querySelectorAll('.compare-row'));
       const cards = Array.from(mobileWrapper.querySelectorAll('.compare-card'));
 
+      const syncDateBoxes = () => {
+        for (const box of dateBoxes) {
+          const active = box.getAttribute('data-date') === selectedDate;
+          box.setAttribute('aria-pressed', active ? 'true' : 'false');
+          box.classList.toggle('border-accent', active);
+          box.classList.toggle('bg-accent', active);
+          box.classList.toggle('text-accent-ink', active);
+          box.classList.toggle('border-line', !active);
+          box.classList.toggle('bg-canvas', !active);
+          box.classList.toggle('text-ink-muted', !active);
+        }
+      };
+
+      dateBoxes.forEach((box) =>
+        box.addEventListener('click', () => {
+          selectedDate = box.getAttribute('data-date') || 'all';
+          syncDateBoxes();
+          applyFiltersAndSort();
+        }),
+      );
+
       const applyFiltersAndSort = () => {
-        const dateKey = dateSelect?.value || 'all';
+        const dateKey = selectedDate;
         const lang = langSelect?.value || 'all';
         const fmt = fmtSelect?.value || 'all';
         const timeBucket = timeSelect?.value || 'all';
@@ -924,7 +961,8 @@ const uniqueDates = Array.from(
       };
 
       const resetFilters = () => {
-        if (dateSelect) dateSelect.value = 'all';
+        selectedDate = defaultDate;
+        syncDateBoxes();
         if (langSelect) langSelect.value = 'all';
         if (fmtSelect) fmtSelect.value = 'all';
         if (timeSelect) timeSelect.value = 'all';
@@ -933,11 +971,12 @@ const uniqueDates = Array.from(
         applyFiltersAndSort();
       };
 
-      [dateSelect, langSelect, fmtSelect, timeSelect, srcSelect, sortSelect].forEach((el) => {
+      [langSelect, fmtSelect, timeSelect, srcSelect, sortSelect].forEach((el) => {
         el?.addEventListener('change', applyFiltersAndSort);
       });
       resetBtn?.addEventListener('click', resetFilters);
       emptyResetBtn?.addEventListener('click', resetFilters);
+      applyFiltersAndSort();
 
       // Side-by-side compare tray synchronization (up to 3 shows)
       const desktopChecks = Array.from(document.querySelectorAll('.compare-check'));

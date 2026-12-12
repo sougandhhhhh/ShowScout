@@ -10,12 +10,12 @@ import { getAllCities, getCityBySlug, getMovieWithShows, getTheatresForCity } fr
 import BaseLayout from '@layouts/BaseLayout.astro';
 import { resolveCitySlug } from '@lib/city';
 import {
-  formatDateTabIST,
   formatInr,
   formatReleaseDate,
   formatRuntime,
   formatShowDateIST,
   formatShowTimeIST,
+  getDateBoxLabelIST,
   getShowDateKeyIST,
 } from '@lib/format';
 
@@ -299,16 +299,30 @@ const trailerUrl = movie
               </div>
 
               {uniqueDates.length > 0 && (
-                <select
-                  id="movie-date-filter"
-                  aria-label="Filter by date"
-                  class="min-h-[44px] rounded-full border border-line bg-canvas-elevated px-3.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:min-h-[38px]"
-                >
-                  <option value="all">All dates</option>
-                  {uniqueDates.map((d) => (
-                    <option value={d}>{formatDateTabIST(d)}</option>
-                  ))}
-                </select>
+                <div class="flex w-full flex-wrap gap-2" role="group" aria-label="Filter by date">
+                  {uniqueDates.map((d, index) => {
+                    const box = getDateBoxLabelIST(d);
+                    const active = index === 0;
+                    return (
+                      <button
+                        type="button"
+                        data-date-box
+                        data-date={d}
+                        aria-pressed={active ? 'true' : 'false'}
+                        class={`min-h-[52px] min-w-[68px] rounded-control border px-3 py-1.5 text-center transition ${
+                          active
+                            ? 'border-accent bg-accent text-accent-ink'
+                            : 'border-line bg-canvas-elevated text-ink-muted hover:border-line-strong hover:text-ink'
+                        }`}
+                      >
+                        <span class="block text-[10px] font-semibold uppercase tracking-wide">
+                          {box.relative ?? box.weekday}
+                        </span>
+                        <span class="block text-sm font-bold">{box.dayMonth}</span>
+                      </button>
+                    );
+                  })}
+                </div>
               )}
 
               {uniqueFormats.length > 0 && (
@@ -536,7 +550,9 @@ const trailerUrl = movie
           });
 
           const searchInput = document.getElementById('movie-theatre-search');
-          const dateSelect = document.getElementById('movie-date-filter');
+          const dateBoxes = Array.from(document.querySelectorAll('[data-date-box]'));
+          const defaultDate = dateBoxes[0]?.getAttribute('data-date') || 'all';
+          let selectedDate = defaultDate;
           const formatSelect = document.getElementById('movie-format-filter');
           const langSelect = document.getElementById('movie-lang-filter');
           const sortSelect = document.getElementById('movie-theatre-sort');
@@ -545,9 +561,30 @@ const trailerUrl = movie
           const emptyResetBtn = document.getElementById('movie-filter-empty-reset');
           const items = Array.from(container.querySelectorAll('[data-movie-theatre-card]'));
 
+          const syncDateBoxes = () => {
+            for (const box of dateBoxes) {
+              const active = box.getAttribute('data-date') === selectedDate;
+              box.setAttribute('aria-pressed', active ? 'true' : 'false');
+              box.classList.toggle('border-accent', active);
+              box.classList.toggle('bg-accent', active);
+              box.classList.toggle('text-accent-ink', active);
+              box.classList.toggle('border-line', !active);
+              box.classList.toggle('bg-canvas-elevated', !active);
+              box.classList.toggle('text-ink-muted', !active);
+            }
+          };
+
+          dateBoxes.forEach((box) =>
+            box.addEventListener('click', () => {
+              selectedDate = box.getAttribute('data-date') || 'all';
+              syncDateBoxes();
+              applyFilters();
+            }),
+          );
+
           const applyFilters = () => {
             const q = (searchInput?.value || '').trim().toLowerCase();
-            const dateKey = dateSelect?.value || 'all';
+            const dateKey = selectedDate;
             const fmt = formatSelect?.value || 'all';
             const lang = langSelect?.value || 'all';
             const sortBy = sortSelect?.value || 'price-asc';
@@ -587,7 +624,8 @@ const trailerUrl = movie
               if (ok) visible += 1;
             }
 
-            const dirty = q !== '' || dateKey !== 'all' || fmt !== 'all' || lang !== 'all' || sortBy !== 'price-asc';
+            const dirty =
+              q !== '' || dateKey !== defaultDate || fmt !== 'all' || lang !== 'all' || sortBy !== 'price-asc';
             resetBtn?.classList.toggle('hidden', !dirty);
             if (emptyBox) {
               emptyBox.classList.toggle('hidden', visible > 0);
@@ -597,7 +635,8 @@ const trailerUrl = movie
 
           const resetAll = () => {
             if (searchInput) searchInput.value = '';
-            if (dateSelect) dateSelect.value = 'all';
+            selectedDate = defaultDate;
+            syncDateBoxes();
             if (formatSelect) formatSelect.value = 'all';
             if (langSelect) langSelect.value = 'all';
             if (sortSelect) sortSelect.value = 'price-asc';
@@ -605,7 +644,7 @@ const trailerUrl = movie
           };
 
           searchInput?.addEventListener('input', applyFilters);
-          [dateSelect, formatSelect, langSelect, sortSelect].forEach((el) => el?.addEventListener('change', applyFilters));
+          [formatSelect, langSelect, sortSelect].forEach((el) => el?.addEventListener('change', applyFilters));
           resetBtn?.addEventListener('click', resetAll);
           emptyResetBtn?.addEventListener('click', resetAll);
           applyFilters();

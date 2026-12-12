@@ -27,6 +27,17 @@ const shortDateFormatter = new Intl.DateTimeFormat('en-IN', {
   day: 'numeric',
 });
 
+const weekdayFormatter = new Intl.DateTimeFormat('en-IN', {
+  timeZone: IST_TIMEZONE,
+  weekday: 'short',
+});
+
+const dayMonthFormatter = new Intl.DateTimeFormat('en-IN', {
+  timeZone: IST_TIMEZONE,
+  day: 'numeric',
+  month: 'short',
+});
+
 const istDateKeyFormatter = new Intl.DateTimeFormat('en-CA', {
   timeZone: IST_TIMEZONE,
   year: 'numeric',
@@ -40,14 +51,23 @@ export function getShowDateKeyIST(isoUtc: string): string {
   return istDateKeyFormatter.format(date);
 }
 
-export function formatDateTabIST(dateKey: string, nowMs = Date.now()): string {
+export interface DateBoxLabel {
+  relative: string | null;
+  weekday: string;
+  dayMonth: string;
+}
+
+/** Label parts for a date box: Today/Tomorrow, weekday, and day + month. */
+export function getDateBoxLabelIST(dateKey: string, nowMs = Date.now()): DateBoxLabel {
   const todayKey = istDateKeyFormatter.format(new Date(nowMs));
   const tomorrowKey = istDateKeyFormatter.format(new Date(nowMs + 86_400_000));
   const d = new Date(`${dateKey}T12:00:00+05:30`);
-  const label = Number.isNaN(d.getTime()) ? dateKey : dateFormatter.format(d);
-  if (dateKey === todayKey) return `Today (${label})`;
-  if (dateKey === tomorrowKey) return `Tomorrow (${label})`;
-  return label;
+  const valid = !Number.isNaN(d.getTime());
+  return {
+    relative: dateKey === todayKey ? 'Today' : dateKey === tomorrowKey ? 'Tomorrow' : null,
+    weekday: valid ? weekdayFormatter.format(d) : '',
+    dayMonth: valid ? dayMonthFormatter.format(d) : dateKey,
+  };
 }
 
 export function formatShowTimeIST(isoUtc: string): string {
