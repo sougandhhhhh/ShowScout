@@ -1,9 +1,6 @@
 ---
 import type { CitySummary } from '@db/queries';
-import {
-  DISTRICT_ICON_ACTIVE,
-  DISTRICT_ICON_NORMAL,
-} from '@lib/district-icons';
+import { DISTRICT_ICONS } from '@lib/district-icons';
 import {
   DISTRICT_REGIONS,
   KERALA_DISTRICTS,
@@ -212,18 +209,7 @@ const districtPayload = KERALA_DISTRICTS.map((d) => ({
                         }`}
                         aria-hidden="true"
                       >
-                        {isSelected ? (
-                          <Fragment set:html={DISTRICT_ICON_ACTIVE[d.slug] ?? ''} />
-                        ) : (
-                          <>
-                            <span class="block group-hover:hidden group-focus-visible:hidden">
-                              <Fragment set:html={DISTRICT_ICON_NORMAL[d.slug] ?? ''} />
-                            </span>
-                            <span class="hidden group-hover:block group-focus-visible:block">
-                              <Fragment set:html={DISTRICT_ICON_ACTIVE[d.slug] ?? ''} />
-                            </span>
-                          </>
-                        )}
+                        <Fragment set:html={DISTRICT_ICONS[d.slug] ?? ''} />
                       </span>
 
                       <span class="w-full whitespace-nowrap font-title text-[12.5px] font-semibold leading-snug text-ink">
@@ -312,7 +298,7 @@ const districtPayload = KERALA_DISTRICTS.map((d) => ({
             class="city-overlay-svg hidden items-center justify-center"
             aria-hidden="true"
           >
-            <Fragment set:html={DISTRICT_ICON_ACTIVE[d.slug] ?? ''} />
+            <Fragment set:html={DISTRICT_ICONS[d.slug] ?? ''} />
           </span>
         ))}
         <span
