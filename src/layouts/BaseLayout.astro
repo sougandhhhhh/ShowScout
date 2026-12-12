@@ -81,18 +81,36 @@ const isRouteActive = (match: string) => {
     <ClientRouter />
     <script is:inline>
       (() => {
-        function applySavedTheme() {
+        function getSavedTheme() {
           try {
             const saved = localStorage.getItem('showscout-theme');
-            const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
-            const theme = saved || (prefersLight ? 'light' : 'dark');
-            document.documentElement.classList.remove('theme-transitioning', 'theme-wipe');
-            document.documentElement.classList.toggle('dark', theme === 'dark');
-            document.documentElement.style.colorScheme = theme;
+            if (saved === 'light' || saved === 'dark') return saved;
+          } catch {}
+          try {
+            const m = document.cookie.match(/(?:^|;\s*)showscout_theme=(light|dark)/);
+            if (m) return m[1];
+          } catch {}
+          try {
+            return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
           } catch {
-            document.documentElement.classList.add('dark');
-            document.documentElement.style.colorScheme = 'dark';
+            return 'dark';
           }
+        }
+
+        function applyThemeToDoc(docEl, theme) {
+          if (!docEl) return;
+          docEl.classList.remove('theme-transitioning', 'theme-wipe');
+          if (theme === 'dark') {
+            docEl.classList.add('dark');
+          } else {
+            docEl.classList.remove('dark');
+          }
+          docEl.dataset.theme = theme;
+          docEl.style.colorScheme = theme;
+        }
+
+        function applySavedTheme() {
+          applyThemeToDoc(document.documentElement, getSavedTheme());
           try {
             const activeCity = document.documentElement.dataset.city;
             if (activeCity) {
@@ -100,8 +118,25 @@ const isRouteActive = (match: string) => {
             }
           } catch {}
         }
+
         applySavedTheme();
-        window.addEventListener('pageshow', applySavedTheme);
+        if (!window.__showScoutHeadThemeInit) {
+          window.__showScoutHeadThemeInit = true;
+          window.addEventListener('pageshow', applySavedTheme);
+          document.addEventListener('astro:before-swap', (e) => {
+            const theme = getSavedTheme();
+            applyThemeToDoc(e.newDocument?.documentElement, theme);
+            const origSwap = e.swap;
+            if (typeof origSwap === 'function') {
+              e.swap = () => {
+                origSwap();
+                applyThemeToDoc(document.documentElement, theme);
+              };
+            }
+          });
+          document.addEventListener('astro:after-swap', applySavedTheme);
+          document.addEventListener('astro:page-load', applySavedTheme);
+        }
       })();
     </script>
   </head>
@@ -390,11 +425,17 @@ const isRouteActive = (match: string) => {
         const WIPE_DURATION = 550;
 
         function applyNextTheme() {
-          const isDark = root.classList.toggle('dark');
-          root.style.colorScheme = isDark ? 'dark' : 'light';
+          const docEl = document.documentElement;
+          const isDark = docEl.classList.toggle('dark');
+          const nextTheme = isDark ? 'dark' : 'light';
+          docEl.dataset.theme = nextTheme;
+          docEl.style.colorScheme = nextTheme;
           syncThemeLabels();
           try {
-            localStorage.setItem('showscout-theme', isDark ? 'dark' : 'light');
+            localStorage.setItem('showscout-theme', nextTheme);
+          } catch {}
+          try {
+            document.cookie = `showscout_theme=${nextTheme}; path=/; max-age=2592000; SameSite=Lax`;
           } catch {}
         }
 
