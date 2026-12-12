@@ -1,6 +1,7 @@
 ---
 import '@styles/global.css';
 import { ClientRouter } from 'astro:transitions';
+import DeveloperModal from '@components/DeveloperModal.astro';
 import Icon from '@components/Icon.astro';
 import LocationModal from '@components/LocationModal.astro';
 import Logo from '@components/Logo.astro';
@@ -264,7 +265,14 @@ const isRouteActive = (match: string) => {
               Support
             </button>
           )}
-          <a href="/developer" class="inline-flex min-h-[44px] items-center hover:text-ink">Developer</a>
+          <button
+            type="button"
+            data-open-developer
+            aria-haspopup="dialog"
+            class="inline-flex min-h-[44px] items-center hover:text-ink"
+          >
+            Developer
+          </button>
         </nav>
       </div>
     </footer>
@@ -323,6 +331,7 @@ const isRouteActive = (match: string) => {
     <SearchModal citySlug={citySlug} cityName={cityName} />
     <LocationModal citySlug={citySlug} cities={cities} />
     <SupportModal upiId={upiId} />
+    <DeveloperModal />
 
     <script is:inline>
       (() => {

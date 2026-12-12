@@ -1,0 +1,224 @@
+---
+import Icon from './Icon.astro';
+
+const links = [
+  { label: 'Portfolio', href: 'https://sougandhkp.me', detail: 'sougandhkp.me' },
+  { label: 'GitHub', href: 'https://github.com/sougandhhhhh', detail: '@sougandhhhhh' },
+  { label: 'LinkedIn', href: 'https://linkedin.com/in/sougandhhhhh', detail: 'in/sougandhhhhh' },
+  { label: 'Email', href: 'mailto:sougandh7ss@gmail.com', detail: 'sougandh7ss@gmail.com' },
+];
+
+const facts = ["SRMIST '28", 'Google Student Ambassador', "GSSoC '26"];
+---
+
+<div
+  id="developer-modal"
+  class="fixed inset-0 z-[80] hidden items-center justify-center overflow-y-auto bg-black/70 p-4 backdrop-blur-md"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="developer-title"
+  aria-describedby="developer-desc"
+>
+  <div
+    id="developer-card"
+    class="w-full max-w-[420px] rounded-2xl bg-gradient-to-br from-accent/60 via-line/70 to-rose-400/50 p-px shadow-2xl"
+  >
+    <div class="relative max-h-[88dvh] overflow-y-auto rounded-[15px] bg-canvas-elevated p-5 sm:p-6">
+      <button
+        type="button"
+        id="developer-close"
+        aria-label="Close developer dialog"
+        class="absolute right-3 top-3 inline-flex h-9 w-9 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-canvas-muted hover:text-ink"
+      >
+        <Icon name="x" class="h-4 w-4" />
+      </button>
+
+      <div class="flex items-center gap-3.5 pt-1 pr-8">
+        <span
+          class="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent to-rose-400 font-display text-xl font-bold text-accent-ink"
+          aria-hidden="true"
+        >
+          SK
+        </span>
+        <div class="min-w-0">
+          <h2
+            id="developer-title"
+            class="font-display text-xl font-bold tracking-tight text-ink"
+          >
+            Sougandh K P
+          </h2>
+          <p class="text-sm text-ink-muted">Full-stack developer · Kozhikode</p>
+        </div>
+      </div>
+
+      <p id="developer-desc" class="mt-4 text-sm leading-relaxed text-ink-muted">
+        I built ShowScout to put Kerala showtimes, formats and prices in one place. I am a B.Tech CSE
+        student at SRMIST, Chennai, and I build and ship real software — from URL shorteners to AI
+        code review tools.
+      </p>
+
+      <ul class="mt-4 flex flex-wrap gap-2">
+        {facts.map((fact) => (
+          <li class="rounded-full border border-line bg-canvas px-2.5 py-1 text-[11px] font-semibold text-ink">
+            {fact}
+          </li>
+        ))}
+      </ul>
+
+      <div class="mt-5 grid grid-cols-2 gap-2">
+        {links.map((link) => (
+          <a
+            href={link.href}
+            target={link.href.startsWith('http') ? '_blank' : undefined}
+            rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+            class="group flex min-h-[44px] items-center justify-between gap-2 rounded-xl border border-line bg-canvas px-3 py-2 transition-colors hover:border-accent"
+          >
+            <span class="min-w-0">
+              <span class="block text-xs font-semibold text-ink">{link.label}</span>
+              <span class="block truncate text-[11px] text-ink-subtle">{link.detail}</span>
+            </span>
+            <Icon
+              name="arrowUpRight"
+              class="h-3.5 w-3.5 shrink-0 text-ink-subtle transition-colors group-hover:text-accent"
+            />
+          </a>
+        ))}
+      </div>
+
+      <div class="mt-5 flex flex-col gap-2.5">
+        <a
+          href="https://sougandhkp.me"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-hover"
+        >
+          <span>View portfolio</span>
+          <Icon name="arrowUpRight" class="h-4 w-4" />
+        </a>
+
+        <button
+          type="button"
+          id="developer-support"
+          class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-line-strong bg-canvas-muted px-4 text-sm font-semibold text-ink transition-colors hover:border-accent hover:text-accent"
+        >
+          <Icon name="handHeart" class="h-4 w-4 text-rose-400" />
+          <span>Support ShowScout</span>
+        </button>
+      </div>
+
+      <p class="mt-4 text-center text-[11px] text-ink-subtle">
+        Built and maintained by one developer. 💛
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+  function initDeveloperModal() {
+    const modal = document.getElementById('developer-modal') as HTMLElement | null;
+    if (!modal || modal.dataset.developerReady === 'true') return;
+    modal.dataset.developerReady = 'true';
+
+    const card = document.getElementById('developer-card');
+    const closeBtn = document.getElementById('developer-close') as HTMLButtonElement | null;
+    const supportBtn = document.getElementById('developer-support') as HTMLButtonElement | null;
+    let lastTrigger: HTMLElement | null = null;
+    let previousOverflow = '';
+
+    function focusables(): HTMLElement[] {
+      if (!card) return [];
+      return Array.from(
+        card.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((el) => el.offsetParent !== null);
+    }
+
+    function openModal(trigger: HTMLElement | null) {
+      lastTrigger = trigger;
+      previousOverflow = document.body.style.overflow;
+      modal?.classList.remove('hidden');
+      modal?.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      if (card) {
+        card.classList.remove('developer-card-in');
+        void card.offsetWidth;
+        card.classList.add('developer-card-in');
+      }
+      window.setTimeout(() => closeBtn?.focus(), 30);
+    }
+
+    function closeModal() {
+      modal?.classList.add('hidden');
+      modal?.classList.remove('flex');
+      document.body.style.overflow = previousOverflow;
+      const trigger = lastTrigger;
+      lastTrigger = null;
+      trigger?.focus();
+    }
+
+    document.querySelectorAll<HTMLElement>('[data-open-developer]').forEach((btn) => {
+      btn.addEventListener('click', () => openModal(btn));
+    });
+
+    closeBtn?.addEventListener('click', closeModal);
+
+    supportBtn?.addEventListener('click', () => {
+      const trigger = document.querySelector<HTMLElement>('[data-open-support]');
+      closeModal();
+      trigger?.click();
+    });
+
+    modal.addEventListener('click', (event) => {
+      if (event.target === modal) closeModal();
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (modal.classList.contains('hidden')) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeModal();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const items = focusables();
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey && (active === first || !modal.contains(active))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (active === last || !modal.contains(active))) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+  }
+
+  initDeveloperModal();
+  document.addEventListener('astro:page-load', initDeveloperModal);
+</script>
+
+<style>
+  .developer-card-in {
+    animation: developer-pop 0.22s ease-out;
+  }
+
+  @keyframes developer-pop {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .developer-card-in {
+      animation: none;
+    }
+  }
+</style>
