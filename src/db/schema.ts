@@ -41,6 +41,13 @@ export const theatres = sqliteTable(
   (table) => [index('idx_theatres_city_id').on(table.cityId)],
 );
 
+export interface CastCrewMember {
+  name: string;
+  role: string;
+  kind?: 'cast' | 'crew';
+  profile_url?: string | null;
+}
+
 export const movies = sqliteTable('movies', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   externalId: text('external_id').unique(),
@@ -58,6 +65,7 @@ export const movies = sqliteTable('movies', {
   languages: text('languages', { mode: 'json' }).$type<string[]>().notNull().default([]),
   rating: text('rating'),
   synopsis: text('synopsis'),
+  castCrew: text('cast_crew', { mode: 'json' }).$type<CastCrewMember[]>(),
 });
 
 export const screens = sqliteTable('screens', {

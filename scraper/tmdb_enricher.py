@@ -1,0 +1,259 @@
+"""TMDB lookup and enrichment with on-disk caching and strict title+year matching."""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import time
+from difflib import SequenceMatcher
+from pathlib import Path
+from typing import Any, Optional
+
+import httpx
+from dotenv import load_dotenv
+
+load_dotenv()
+
+TMDB_SEARCH_URL = "https://api.themoviedb.org/3/search/movie"
+TMDB_CREDITS_URL = "https://api.themoviedb.org/3/movie/{tmdb_id}/credits"
+TMDB_POSTER_BASE = "https://image.tmdb.org/t/p/w500"
+TMDB_PROFILE_BASE = "https://image.tmdb.org/t/p/w185"
+DEFAULT_CACHE_PATH = Path("output/tmdb_cache.json")
+
+
+def _norm_title(title: str) -> str:
+    # Strip parenthetical tags like (1993), (Tamil), etc.
+    cleaned = re.sub(r"\([^)]*\)", "", title or "")
+    return re.sub(r"[^a-z0-9]+", " ", cleaned.lower()).strip()
+
+
+def _load_cache(cache_path: Path) -> dict[str, Any]:
+    if cache_path.exists():
+        try:
+            return json.loads(cache_path.read_text(encoding="utf-8"))
+        except Exception:
+            return {}
+    return {}
+
+
+def _save_cache(cache_path: Path, cache: dict[str, Any]) -> None:
+    cache_path.parent.mkdir(parents=True, exist_ok=True)
+    cache_path.write_text(json.dumps(cache, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+def _is_confident_match(
+    query_title: str,
+    query_year: Optional[int],
+    query_date: str,
+    candidate: dict[str, Any],
+) -> bool:
+    q_norm = _norm_title(query_title)
+    if not q_norm:
+        return False
+
+    c_title = _norm_title(candidate.get("title") or "")
+    c_orig = _norm_title(candidate.get("original_title") or "")
+    c_date = candidate.get("release_date") or ""
+    c_year = int(c_date[:4]) if len(c_date) >= 4 and c_date[:4].isdigit() else None
+
+    if query_year is not None and c_year is not None and abs(query_year - c_year) > 1:
+        return False
+
+    if q_norm in (c_title, c_orig):
+        return True
+
+    # Strip short prefix like "AOT - "
+    q_short = re.sub(r"^[a-z0-9]{2,5}\s*[-:]\s*", "", query_title, flags=re.I)
+    q_short_norm = _norm_title(q_short)
+    if q_short_norm and q_short_norm in (c_title, c_orig):
+        return True
+
+    best_sim = max(
+        SequenceMatcher(None, q_norm, c_title).ratio() if c_title else 0.0,
+        SequenceMatcher(None, q_norm, c_orig).ratio() if c_orig else 0.0,
+    )
+    if query_date and c_date and query_date == c_date:
+        return best_sim >= 0.55 or (c_title.startswith(q_norm) or q_norm.startswith(c_title))
+
+    if query_year is not None and c_year is not None and abs(query_year - c_year) <= 1:
+        return best_sim >= 0.88
+
+    return False
+
+
+def _fetch_credits(client: httpx.Client, api_key: str, tmdb_id: int) -> list[dict[str, Any]]:
+    try:
+        resp = client.get(
+            TMDB_CREDITS_URL.format(tmdb_id=tmdb_id),
+            params={"api_key": api_key},
+        )
+        if resp.status_code == 429:
+            time.sleep(2.0)
+            resp = client.get(TMDB_CREDITS_URL.format(tmdb_id=tmdb_id), params={"api_key": api_key})
+        resp.raise_for_status()
+        data = resp.json()
+    except Exception:
+        return []
+
+    people: list[dict[str, Any]] = []
+    seen: set[tuple[str, str]] = set()
+
+    # Directors first
+    for member in data.get("crew") or []:
+        if (member.get("job") or "").strip().lower() == "director":
+            name = (member.get("name") or "").strip()
+            if name and (name, "Director") not in seen:
+                seen.add((name, "Director"))
+                people.append(
+                    {
+                        "name": name,
+                        "role": "Director",
+                        "kind": "crew",
+                        "profile_url": (
+                            f"{TMDB_PROFILE_BASE}{member['profile_path']}"
+                            if member.get("profile_path")
+                            else None
+                        ),
+                    }
+                )
+
+    # Top billed cast
+    for member in (data.get("cast") or [])[:12]:
+        name = (member.get("name") or "").strip()
+        role = (member.get("character") or "Cast").strip() or "Cast"
+        if name and (name, role) not in seen:
+            seen.add((name, role))
+            people.append(
+                {
+                    "name": name,
+                    "role": role,
+                    "kind": "cast",
+                    "profile_url": (
+                        f"{TMDB_PROFILE_BASE}{member['profile_path']}"
+                        if member.get("profile_path")
+                        else None
+                    ),
+                }
+            )
+    return people
+
+
+def enrich_movies_with_tmdb(
+    movies: list[dict[str, Any]],
+    *,
+    api_key: Optional[str] = None,
+    cache_path: Path = DEFAULT_CACHE_PATH,
+) -> tuple[int, int]:
+    """Enrich movie dicts in-place with tmdb_id, synopsis, and poster_url.
+
+    Returns:
+        (matched_count, unmatched_count)
+    """
+    key = api_key or os.getenv("TMDB_API_KEY")
+    cache = _load_cache(cache_path)
+    matched = 0
+    unmatched = 0
+    dirty = False
+
+    client = httpx.Client(timeout=12.0) if key else None
+    try:
+        for m in movies:
+            title = (m.get("title") or "").strip()
+            rel_date = m.get("release_date") or ""
+            rel_year = int(rel_date[:4]) if len(rel_date) >= 4 and rel_date[:4].isdigit() else None
+            cache_key = f"{_norm_title(title)}|{rel_year or ''}"
+
+            entry = cache.get(cache_key)
+            # Re-check previously unmatched entries or matched entries missing cast_crew
+            needs_lookup = (
+                entry is None
+                or entry.get("tmdb_id") is None
+                or "cast_crew" not in entry
+            )
+            if needs_lookup and client and key and title:
+                if entry and entry.get("tmdb_id") is not None:
+                    entry["cast_crew"] = _fetch_credits(client, key, int(entry["tmdb_id"]))
+                    cache[cache_key] = entry
+                    dirty = True
+                    time.sleep(0.1)
+                else:
+                    search_q = re.sub(r"\([^)]*\)", "", title).strip()
+                    params: dict[str, Any] = {
+                        "api_key": key,
+                        "query": search_q,
+                        "include_adult": "false",
+                    }
+                    if rel_year:
+                        params["year"] = rel_year
+
+                    try:
+                        resp = client.get(TMDB_SEARCH_URL, params=params)
+                        if resp.status_code == 429:
+                            time.sleep(2.0)
+                            resp = client.get(TMDB_SEARCH_URL, params=params)
+                        resp.raise_for_status()
+                        results = resp.json().get("results") or []
+
+                        if not results and "year" in params:
+                            params.pop("year")
+                            resp = client.get(TMDB_SEARCH_URL, params=params)
+                            resp.raise_for_status()
+                            results = resp.json().get("results") or []
+
+                        if not results:
+                            short_q = re.sub(r"^[a-z0-9]{2,5}\s*[-:]\s*", "", search_q, flags=re.I).strip()
+                            if short_q and short_q != search_q:
+                                p2 = {"api_key": key, "query": short_q, "include_adult": "false"}
+                                if rel_year:
+                                    p2["year"] = rel_year
+                                results = client.get(TMDB_SEARCH_URL, params=p2).json().get("results") or []
+
+                        confident = [r for r in results if _is_confident_match(title, rel_year, rel_date, r)]
+                        if len(confident) == 1 or (
+                            len(confident) > 1
+                            and (
+                                confident[0].get("popularity", 0) > confident[1].get("popularity", 0) * 1.5
+                                or (rel_date and confident[0].get("release_date") == rel_date)
+                            )
+                        ):
+                            best = confident[0]
+                            tid = best.get("id")
+                            entry = {
+                                "tmdb_id": tid,
+                                "synopsis": (best.get("overview") or "").strip() or None,
+                                "poster_url": (
+                                    f"{TMDB_POSTER_BASE}{best['poster_path']}"
+                                    if best.get("poster_path")
+                                    else None
+                                ),
+                                "cast_crew": _fetch_credits(client, key, int(tid)) if tid else [],
+                            }
+                        else:
+                            entry = {"tmdb_id": None, "synopsis": None, "poster_url": None, "cast_crew": []}
+                    except Exception:
+                        entry = {"tmdb_id": None, "synopsis": None, "poster_url": None, "cast_crew": []}
+
+                    cache[cache_key] = entry
+                    dirty = True
+                    time.sleep(0.15)
+
+            if entry and entry.get("tmdb_id") is not None:
+                m["tmdb_id"] = entry["tmdb_id"]
+                m["cast_crew"] = entry.get("cast_crew") or []
+                if not m.get("synopsis") and entry.get("synopsis"):
+                    m["synopsis"] = entry["synopsis"]
+                if not m.get("poster_url") and entry.get("poster_url"):
+                    m["poster_url"] = entry["poster_url"]
+                matched += 1
+            else:
+                m["tmdb_id"] = None
+                m["cast_crew"] = []
+                unmatched += 1
+    finally:
+        if client:
+            client.close()
+        if dirty:
+            _save_cache(cache_path, cache)
+
+    return matched, unmatched

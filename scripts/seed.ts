@@ -44,6 +44,7 @@ interface RawMovie {
   synopsis?: string | null;
   poster_url?: string | null;
   tmdb_id?: number | null;
+  cast_crew?: schema.CastCrewMember[] | null;
 }
 
 interface RawShowtime {
@@ -559,6 +560,7 @@ async function main() {
         ? Math.round(m.runtime_minutes)
         : null;
     const titleMl = MOVIE_MALAYALAM[slugify(title)]?.normalize('NFC') ?? null;
+    const castCrew = Array.isArray(m.cast_crew) && m.cast_crew.length > 0 ? m.cast_crew : null;
 
     const candidateSlug = slugify(m.movie_id);
     const existingId = movieIdByExtId.get(m.movie_id) ?? movieBySlug.get(candidateSlug);
@@ -579,6 +581,7 @@ async function main() {
           languages,
           rating,
           synopsis,
+          castCrew,
         })
         .where(eq(schema.movies.id, existingId));
       movieIdByExtId.set(m.movie_id, existingId);
@@ -606,6 +609,7 @@ async function main() {
           languages,
           rating,
           synopsis,
+          castCrew,
         })
         .returning({ id: schema.movies.id });
       movieIdByExtId.set(m.movie_id, inserted.id);

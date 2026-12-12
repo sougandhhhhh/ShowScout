@@ -29,6 +29,13 @@
       "when": 1797058104845,
       "tag": "0003_fancy_karma",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1797063003515,
+      "tag": "0004_lively_swordsman",
+      "breakpoints": true
     }
   ]
 }
