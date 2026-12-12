@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kerala Cinema Explorer · seats.movie</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <h1>Kerala Cinema Explorer</h1>
+        <span class="subtitle">seats.movie · Read-only SQLite Snapshot Viewer</span>
+      </div>
+      <div class="topbar-controls">
+        <label class="snapshot-label" for="snapshot-select">Snapshot</label>
+        <select id="snapshot-select" aria-label="Select SQLite snapshot"></select>
+        <button id="download-all-btn" class="btn btn-primary btn-sm" title="Download all cities, theatres, movies, and showtimes for this day in one JSON file">Download All (JSON)</button>
+        <a class="btn btn-ghost btn-sm" href="/docs" target="_blank" rel="noopener">API Docs</a>
+      </div>
+    </div>
+    <nav class="nav-tabs container" role="tablist" aria-label="Primary views">
+      <button class="tab-btn active" data-tab="overview">Overview</button>
+      <button class="tab-btn" data-tab="cities">Cities &amp; Districts</button>
+      <button class="tab-btn" data-tab="theatres">Theatres</button>
+      <button class="tab-btn" data-tab="movies">Movies</button>
+      <button class="tab-btn" data-tab="showtimes">Showtimes</button>
+      <button class="tab-btn" data-tab="definitions">Data Dictionary</button>
+    </nav>
+  </header>
+
+  <main class="container main-content">
+    <!-- TAB 1: OVERVIEW -->
+    <section id="tab-overview" class="tab-panel active">
+      <div id="overview-kpis" class="kpi-grid"></div>
+      <div class="charts-grid">
+        <div class="card">
+          <div class="card-header">
+            <h3>Theatres by Ticketing Platform <span class="help-tip" data-tip="both = BookMyShow &amp; District; bms_only = BookMyShow only; district_only = District only; other_only = third-party/direct">?</span></h3>
+          </div>
+          <div id="chart-platform" class="bar-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h3>Top Screen &amp; Audio Formats</h3>
+          </div>
+          <div id="chart-formats" class="bar-list"></div>
+        </div>
+      </div>
+      <div class="charts-grid">
+        <div class="card">
+          <div class="card-header">
+            <h3>Theatres by District (Kerala)</h3>
+          </div>
+          <div id="chart-district" class="bar-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h3>Field Coverage Summary</h3>
+          </div>
+          <div id="chart-coverage" class="bar-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CITIES & DISTRICTS -->
+    <section id="tab-cities" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Cities &amp; Districts</h2>
+          <p class="muted">All Kerala cities and towns discovered on seats.movie, grouped by administrative district.</p>
+        </div>
+      </div>
+      <div id="cities-grouped" class="districts-grid"></div>
+    </section>
+
+    <!-- TAB 3: THEATRES -->
+    <section id="tab-theatres" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Theatres</h2>
+          <p class="muted" id="theatres-count-label">Loading theatres…</p>
+        </div>
+        <button id="theatres-export-btn" class="btn btn-secondary btn-sm">Export Current View (CSV)</button>
+      </div>
+      <div class="filters-bar">
+        <input id="t-q" type="search" placeholder="Search name, address, pincode…" />
+        <select id="t-district"><option value="">All Districts</option></select>
+        <select id="t-city"><option value="">All Cities</option></select>
+        <select id="t-chain"><option value="">All Chains</option></select>
+        <select id="t-platform"><option value="">All Platforms</option></select>
+        <select id="t-format"><option value="">All Formats</option></select>
+        <button id="t-reset" class="btn btn-ghost btn-sm">Reset</button>
+      </div>
+      <div class="table-wrap card">
+        <table>
+          <thead>
+            <tr>
+              <th>Theatre</th>
+              <th>Chain</th>
+              <th>City / District</th>
+              <th>Pincode</th>
+              <th>Formats <span class="help-tip" data-tip="Screen and projection formats advertised by the venue">?</span></th>
+              <th>Platform <span class="help-tip" data-tip="both = BMS &amp; District; bms_only = BookMyShow; district_only = District">?</span></th>
+            </tr>
+          </thead>
+          <tbody id="theatres-tbody"></tbody>
+        </table>
+      </div>
+      <div id="theatres-pagination" class="pagination"></div>
+    </section>
+
+    <!-- TAB 4: MOVIES -->
+    <section id="tab-movies" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Movies</h2>
+          <p class="muted" id="movies-count-label">Loading movies…</p>
+        </div>
+        <button id="movies-export-btn" class="btn btn-secondary btn-sm">Export Current View (CSV)</button>
+      </div>
+      <div class="filters-bar">
+        <input id="m-q" type="search" placeholder="Search movie title…" />
+        <select id="m-language"><option value="">All Languages</option></select>
+        <select id="m-genre"><option value="">All Genres</option></select>
+        <select id="m-cbfc"><option value="">All CBFC</option></select>
+        <select id="m-format"><option value="">All Formats</option></select>
+        <select id="m-district"><option value="">All Districts</option></select>
+        <select id="m-city"><option value="">All Cities</option></select>
+        <button id="m-reset" class="btn btn-ghost btn-sm">Reset</button>
+      </div>
+      <div class="table-wrap card">
+        <table>
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Languages</th>
+              <th>CBFC <span class="help-tip" data-tip="Central Board of Film Certification rating: U, UA, UA 7+/13+/16+, A, S">?</span></th>
+              <th>Likes / Rating <span class="help-tip" data-tip="seats.movie / BookMyShow popularity likes (not a 10-point critic score)">?</span></th>
+              <th>Runtime</th>
+              <th>Kerala Theatres</th>
+              <th>Cities</th>
+            </tr>
+          </thead>
+          <tbody id="movies-tbody"></tbody>
+        </table>
+      </div>
+      <div id="movies-pagination" class="pagination"></div>
+    </section>
+
+    <!-- TAB 5: SHOWTIMES -->
+    <section id="tab-showtimes" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Showtimes</h2>
+          <p class="muted" id="showtimes-count-label">Loading showtimes…</p>
+        </div>
+        <button id="showtimes-export-btn" class="btn btn-secondary btn-sm">Export Current View (CSV)</button>
+      </div>
+      <div class="filters-bar">
+        <select id="s-district"><option value="">All Districts</option></select>
+        <select id="s-city"><option value="">All Cities</option></select>
+        <select id="s-theatre"><option value="">All Theatres</option></select>
+        <select id="s-movie"><option value="">All Movies</option></select>
+        <select id="s-language"><option value="">All Languages</option></select>
+        <select id="s-format"><option value="">All Formats</option></select>
+        <select id="s-platform"><option value="">All Platforms</option></select>
+        <select id="s-status"><option value="">All Statuses</option></select>
+        <input id="s-pmin" type="number" min="0" placeholder="Min ₹" class="input-sm" />
+        <input id="s-pmax" type="number" min="0" placeholder="Max ₹" class="input-sm" />
+        <select id="s-sort">
+          <option value="showtime">Sort: Showtime</option>
+          <option value="price_min">Sort: Min Price</option>
+          <option value="theatre_name">Sort: Theatre Name</option>
+        </select>
+        <button id="s-reset" class="btn btn-ghost btn-sm">Reset</button>
+      </div>
+      <div id="showtimes-empty" class="empty-state card" style="display:none;"></div>
+      <div id="showtimes-table-wrap" class="table-wrap card">
+        <table>
+          <thead>
+            <tr>
+              <th>Date &amp; Time</th>
+              <th>Movie</th>
+              <th>Theatre</th>
+              <th>Format &amp; Tech <span class="help-tip" data-tip="Visual format (2D/3D/IMAX/4DX) + parsed audio/projection tags">?</span></th>
+              <th>Price (INR)</th>
+              <th>Status <span class="help-tip" data-tip="available, filling_fast, almost_full, sold_out">?</span></th>
+              <th>Platform <span class="help-tip" data-tip="Cross-platform availability + primary booking deep link">?</span></th>
+              <th>Booking</th>
+            </tr>
+          </thead>
+          <tbody id="showtimes-tbody"></tbody>
+        </table>
+      </div>
+      <div id="showtimes-pagination" class="pagination"></div>
+    </section>
+
+    <!-- TAB 6: DATA DICTIONARY -->
+    <section id="tab-definitions" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Data Dictionary &amp; Definitions</h2>
+          <p class="muted">Schema reference, enum definitions, and known data caveats for seats.movie snapshots.</p>
+        </div>
+      </div>
+      <div id="definitions-container" class="definitions-stack"></div>
+    </section>
+  </main>
+
+  <!-- DETAIL DRAWER -->
+  <div id="drawer-backdrop" class="drawer-backdrop" style="display:none;"></div>
+  <aside id="detail-drawer" class="drawer" aria-hidden="true">
+    <div class="drawer-header">
+      <h3 id="drawer-title">Details</h3>
+      <button id="drawer-close" class="btn btn-ghost btn-sm" aria-label="Close drawer">✕</button>
+    </div>
+    <div id="drawer-body" class="drawer-body"></div>
+  </aside>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

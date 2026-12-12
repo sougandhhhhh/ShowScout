@@ -1,0 +1,369 @@
+{
+  "generated_at": "2026-12-12T06:23:30.688596+00:00",
+  "cities": [
+    {
+      "city_slug": "attingal",
+      "city_name": "Attingal",
+      "district": "Thiruvananthapuram",
+      "latitude": 8.694475,
+      "longitude": 76.8188
+    },
+    {
+      "city_slug": "kochi",
+      "city_name": "Kochi",
+      "district": "Ernakulam",
+      "latitude": 10.016115,
+      "longitude": 76.304476
+    }
+  ],
+  "theatres": [
+    {
+      "theatre_id": "DSTA",
+      "name": "Dreams Attingal",
+      "primary_city_slug": "attingal",
+      "address": "Kanyakumari Highway, Panvel Kochi, Near Reliance trends, Trivandrum, Kerala 695103, India",
+      "latitude": 8.68464,
+      "longitude": 76.8232,
+      "screen_count": 3,
+      "amenities": [
+        "M-ticket"
+      ],
+      "logo_url": null,
+      "source_ids": {
+        "bms": "DSTA"
+      },
+      "raw_names": [
+        "Dreams: Attingal",
+        "Dreams"
+      ],
+      "local_logo_path": null
+    },
+    {
+      "theatre_id": "PVLC",
+      "name": "PVR Lulu",
+      "primary_city_slug": "kochi",
+      "address": "Lulu International Shopping Mall, Edappally, Nethaji Nagar, Kochi, Kerala 682024, India",
+      "latitude": 10.0281,
+      "longitude": 76.3081,
+      "screen_count": 7,
+      "amenities": [
+        "3D",
+        "4DX",
+        "Cancellation",
+        "Food",
+        "Infinity Vision",
+        "M-ticket"
+      ],
+      "logo_url": "https://assets-in.bmscdn.com/moviesmaster/movies-showtimes/v4/cinema-icon/pvr.png",
+      "source_ids": {
+        "bms": "PVLC",
+        "district": "1022294"
+      },
+      "raw_names": [
+        "PVR: Lulu Kochi (Audi 4, 9-All New 3D Projection)",
+        "PVR: Lulu Kochi"
+      ],
+      "local_logo_path": "logos/PVLC.png"
+    },
+    {
+      "theatre_id": "TGCA",
+      "name": "Ganga Cine House",
+      "primary_city_slug": "attingal",
+      "address": "Mamom, Attingal, Trivandrum, Kerala 695103, India",
+      "latitude": 8.68219,
+      "longitude": 76.8235,
+      "screen_count": 3,
+      "amenities": [
+        "4K",
+        "Dolby Atmos",
+        "Food",
+        "M-ticket"
+      ],
+      "logo_url": "https://assets-in.bmscdn.com/moviesmaster/movies-showtimes/v4/cinema-icon/ganga-complex.png",
+      "source_ids": {
+        "bms": "TGCA"
+      },
+      "raw_names": [
+        "Ganga Cine House 4K Dolby Atmos: Attingal",
+        "Ganga Cine House"
+      ],
+      "local_logo_path": "logos/TGCA.png"
+    }
+  ],
+  "movies": [
+    {
+      "movie_id": "band-of-brothers-et00526399",
+      "title": "Band of Brothers",
+      "languages": [
+        "Malayalam"
+      ],
+      "genres": [
+        "Drama",
+        "Mystery",
+        "Thriller"
+      ],
+      "cbfc_rating": "A",
+      "runtime_minutes": 117,
+      "release_date": "2026-12-11",
+      "status": "now_showing",
+      "review_rating": null,
+      "likes_text": "280+",
+      "synopsis": null,
+      "poster_url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC/et00526399-khvsayqbef-portrait.jpg",
+      "tmdb_id": 1842621
+    },
+    {
+      "movie_id": "mayan-beyond-the-shadows-et00526481",
+      "title": "Mayan - Beyond The Shadows",
+      "languages": [
+        "Malayalam"
+      ],
+      "genres": [
+        "Action",
+        "Fantasy",
+        "Mystery",
+        "Thriller"
+      ],
+      "cbfc_rating": "UA",
+      "runtime_minutes": 138,
+      "release_date": "2026-12-03",
+      "status": "now_showing",
+      "review_rating": null,
+      "likes_text": "14K+",
+      "synopsis": null,
+      "poster_url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC/et00526481-vfqcpefesr-portrait.jpg",
+      "tmdb_id": null
+    },
+    {
+      "movie_id": "ramayana-et00451914",
+      "title": "Ramayana",
+      "languages": [
+        "Hindi",
+        "Malayalam",
+        "Tamil"
+      ],
+      "genres": [
+        "Action",
+        "Adventure",
+        "Drama",
+        "Epic",
+        "Mythological"
+      ],
+      "cbfc_rating": "U",
+      "runtime_minutes": 195,
+      "release_date": "2026-11-05",
+      "status": "now_showing",
+      "review_rating": null,
+      "likes_text": "605K+",
+      "synopsis": null,
+      "poster_url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC/et00451914-guxtbqpqlr-portrait.jpg",
+      "tmdb_id": null
+    }
+  ],
+  "showtimes": [
+    {
+      "show_id": "004a9ab95e033f38060737d7f861459e75591c63",
+      "date": "2026-12-12",
+      "show_time": "12:30 PM",
+      "start_at": "2026-12-12T12:30:00+05:30",
+      "theatre_id": "PVLC",
+      "movie_id": "mayan-beyond-the-shadows-et00526481",
+      "language": "Malayalam",
+      "screen_format": "2D",
+      "audio_projection_tags": [],
+      "screen_name": "AUDI 05",
+      "prices": {
+        "district": 200,
+        "bms": 200
+      },
+      "price_min": 200,
+      "price_max": 200,
+      "status": {
+        "district": "available",
+        "bms": "available"
+      },
+      "booking_urls": {
+        "district": "https://www.district.in/movies/seat-layout/kz982lg37o3?encsessionid=1022294-49090-obeau6-kz982lg37o3&fromdate=2026-12-12&freeseating=false&fromsessions=true&type=CINEMAS&contentid=237240&utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book",
+        "bms": "https://in.bookmyshow.com/movies/kochi/seat-layout/ET00526481/PVLC/49090/20261212?utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
+      },
+      "scraped_at": "2026-12-12T06:22:42.080144+00:00"
+    },
+    {
+      "show_id": "ff42305cb0c8f9da3a1f090d5da9ddc55375437b",
+      "date": "2026-12-12",
+      "show_time": "12:50 PM",
+      "start_at": "2026-12-12T12:50:00+05:30",
+      "theatre_id": "PVLC",
+      "movie_id": "mayan-beyond-the-shadows-et00526481",
+      "language": "Malayalam",
+      "screen_format": "2D",
+      "audio_projection_tags": [],
+      "screen_name": "AUDI 08",
+      "prices": {
+        "district": 550,
+        "bms": 550
+      },
+      "price_min": 550,
+      "price_max": 550,
+      "status": {
+        "district": "available",
+        "bms": "available"
+      },
+      "booking_urls": {
+        "district": "https://www.district.in/movies/seat-layout/kz982lg37o3?encsessionid=1022294-49025-obeau6-kz982lg37o3&fromdate=2026-12-12&freeseating=false&fromsessions=true&type=CINEMAS&contentid=237240&utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book",
+        "bms": "https://in.bookmyshow.com/movies/kochi/seat-layout/ET00526481/PVLC/49025/20261212?utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
+      },
+      "scraped_at": "2026-12-12T06:22:42.080367+00:00"
+    },
+    {
+      "show_id": "9962a1fb08818b90cd49afe48c851d587f456499",
+      "date": "2026-12-12",
+      "show_time": "01:50 PM",
+      "start_at": "2026-12-12T13:50:00+05:30",
+      "theatre_id": "PVLC",
+      "movie_id": "mayan-beyond-the-shadows-et00526481",
+      "language": "Malayalam",
+      "screen_format": "2D",
+      "audio_projection_tags": [],
+      "screen_name": "AUDI 06",
+      "prices": {
+        "district": 190,
+        "bms": 190
+      },
+      "price_min": 190,
+      "price_max": 190,
+      "status": {
+        "district": "available",
+        "bms": "available"
+      },
+      "booking_urls": {
+        "district": "https://www.district.in/movies/seat-layout/kz982lg37o3?encsessionid=1022294-49042-obeau6-kz982lg37o3&fromdate=2026-12-12&freeseating=false&fromsessions=true&type=CINEMAS&contentid=237240&utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book",
+        "bms": "https://in.bookmyshow.com/movies/kochi/seat-layout/ET00526481/PVLC/49042/20261212?utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
+      },
+      "scraped_at": "2026-12-12T06:22:42.080543+00:00"
+    },
+    {
+      "show_id": "afdc46df788fbadc1ed06121e65cab65df424bde",
+      "date": "2026-12-12",
+      "show_time": "03:25 PM",
+      "start_at": "2026-12-12T15:25:00+05:30",
+      "theatre_id": "PVLC",
+      "movie_id": "mayan-beyond-the-shadows-et00526481",
+      "language": "Malayalam",
+      "screen_format": "2D",
+      "audio_projection_tags": [],
+      "screen_name": "AUDI 05",
+      "prices": {
+        "district": 200,
+        "bms": 200
+      },
+      "price_min": 200,
+      "price_max": 200,
+      "status": {
+        "district": "available",
+        "bms": "available"
+      },
+      "booking_urls": {
+        "district": "https://www.district.in/movies/seat-layout/kz982lg37o3?encsessionid=1022294-49141-obeau6-kz982lg37o3&fromdate=2026-12-12&freeseating=false&fromsessions=true&type=CINEMAS&contentid=237240&utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book",
+        "bms": "https://in.bookmyshow.com/movies/kochi/seat-layout/ET00526481/PVLC/49141/20261212?utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
+      },
+      "scraped_at": "2026-12-12T06:22:42.080721+00:00"
+    },
+    {
+      "show_id": "ac6355c54113380e1cef1050b03208199ac67e8f",
+      "date": "2026-12-12",
+      "show_time": "02:20 PM",
+      "start_at": "2026-12-12T14:20:00+05:30",
+      "theatre_id": "DSTA",
+      "movie_id": "ramayana-et00451914",
+      "language": "Malayalam",
+      "screen_format": "3D",
+      "audio_projection_tags": [],
+      "screen_name": "SCREEN 2",
+      "prices": {
+        "bms": 230
+      },
+      "price_min": 230,
+      "price_max": 230,
+      "status": {
+        "bms": "available"
+      },
+      "booking_urls": {
+        "bms": "https://in.bookmyshow.com/movies/attingal/seat-layout/ET00523989/DSTA/26764/20261212?utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
+      },
+      "scraped_at": "2026-12-12T06:22:39.781582+00:00"
+    },
+    {
+      "show_id": "767671e2c73d46f4622eba7a91c69e70a4f4474c",
+      "date": "2026-12-12",
+      "show_time": "05:50 PM",
+      "start_at": "2026-12-12T17:50:00+05:30",
+      "theatre_id": "DSTA",
+      "movie_id": "ramayana-et00451914",
+      "language": "Malayalam",
+      "screen_format": "3D",
+      "audio_projection_tags": [],
+      "screen_name": "SCREEN 2",
+      "prices": {
+        "bms": 230
+      },
+      "price_min": 230,
+      "price_max": 230,
+      "status": {
+        "bms": "available"
+      },
+      "booking_urls": {
+        "bms": "https://in.bookmyshow.com/movies/attingal/seat-layout/ET00523989/DSTA/26765/20261212?utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
+      },
+      "scraped_at": "2026-12-12T06:22:39.781759+00:00"
+    },
+    {
+      "show_id": "e2e93e14ea5dc5bd6345cd6dd06f60e8fe56befb",
+      "date": "2026-12-12",
+      "show_time": "09:20 PM",
+      "start_at": "2026-12-12T21:20:00+05:30",
+      "theatre_id": "DSTA",
+      "movie_id": "ramayana-et00451914",
+      "language": "Malayalam",
+      "screen_format": "3D",
+      "audio_projection_tags": [],
+      "screen_name": "SCREEN 2",
+      "prices": {
+        "bms": 230
+      },
+      "price_min": 230,
+      "price_max": 230,
+      "status": {
+        "bms": "available"
+      },
+      "booking_urls": {
+        "bms": "https://in.bookmyshow.com/movies/attingal/seat-layout/ET00523989/DSTA/26766/20261212?utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
+      },
+      "scraped_at": "2026-12-12T06:22:39.781866+00:00"
+    },
+    {
+      "show_id": "7691c199dc5fe63e001fc2787dd60d7d7ac0f81b",
+      "date": "2026-12-12",
+      "show_time": "01:00 PM",
+      "start_at": "2026-12-12T13:00:00+05:30",
+      "theatre_id": "DSTA",
+      "movie_id": "band-of-brothers-et00526399",
+      "language": "Malayalam",
+      "screen_format": "2D",
+      "audio_projection_tags": [],
+      "screen_name": "SCREEN 3",
+      "prices": {
+        "bms": 200
+      },
+      "price_min": 200,
+      "price_max": 200,
+      "status": {
+        "bms": "available"
+      },
+      "booking_urls": {
+        "bms": "https://in.bookmyshow.com/movies/attingal/seat-layout/ET00526399/DSTA/26812/20261212?utm_source=seats.movie&utm_medium=referral&utm_campaign=seat_booking&utm_content=book"
+      },
+      "scraped_at": "2026-12-12T06:22:39.782048+00:00"
+    }
+  ]
+}

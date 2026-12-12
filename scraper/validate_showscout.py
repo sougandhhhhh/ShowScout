@@ -1,0 +1,241 @@
+"""Validation and debug report generator for ShowScout (showscout_data.json)."""
+
+from __future__ import annotations
+
+import json
+import random
+import re
+import sys
+from collections import Counter
+from difflib import SequenceMatcher
+from pathlib import Path
+from typing import Any
+
+from seats_parsers import haversine_meters, theatre_name_similarity
+
+
+def _is_missing(val: Any) -> bool:
+    return val is None or val == "" or val == [] or val == {}
+
+
+def _norm_name(name: str) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", (name or "").lower()).strip()
+
+
+def validate_and_report(
+    data: dict[str, Any],
+    *,
+    auto_merged_pairs: list[dict[str, Any]] | None = None,
+) -> bool:
+    """Validate ShowScout JSON payload and print the 8-point debug report.
+
+    Returns True if all hard requirements pass (no broken refs, no duplicate IDs,
+    no missing required fields). Returns False otherwise.
+    """
+    cities = data.get("cities") or []
+    theatres = data.get("theatres") or []
+    movies = data.get("movies") or []
+    showtimes = data.get("showtimes") or []
+
+    city_ids = [c.get("city_slug") for c in cities]
+    theatre_ids = [t.get("theatre_id") for t in theatres]
+    movie_ids = [m.get("movie_id") for m in movies]
+    show_ids = [s.get("show_id") for s in showtimes]
+
+    city_set = {x for x in city_ids if x}
+    theatre_set = {x for x in theatre_ids if x}
+    movie_set = {x for x in movie_ids if x}
+
+    # 1. Counts & source breakdown
+    bms_only = 0
+    dist_only = 0
+    both = 0
+    for s in showtimes:
+        srcs = set((s.get("booking_urls") or {}).keys()) | set((s.get("status") or {}).keys()) | set((s.get("prices") or {}).keys())
+        has_b = "bms" in srcs
+        has_d = "district" in srcs
+        if has_b and has_d:
+            both += 1
+        elif has_b:
+            bms_only += 1
+        elif has_d:
+            dist_only += 1
+
+    tmdb_matched = sum(1 for m in movies if m.get("tmdb_id") is not None)
+    tmdb_unmatched = len(movies) - tmdb_matched
+
+    print("\n" + "=" * 78)
+    print("SHOWSCOUT VALIDATION & DEBUG REPORT")
+    print("=" * 78)
+    print(f"generated_at: {data.get('generated_at')}")
+    print("\n1. Counts & Source Breakdown:")
+    print(f"   - cities:    {len(cities)}")
+    print(f"   - theatres:  {len(theatres)}")
+    print(f"   - movies:    {len(movies)} (TMDB matched: {tmdb_matched}, unmatched: {tmdb_unmatched})")
+    print(f"   - showtimes: {len(showtimes)} (BMS only: {bms_only}, District only: {dist_only}, both: {both})")
+
+    # 2. Broken references
+    broken_refs: list[str] = []
+    for t in theatres:
+        if t.get("primary_city_slug") not in city_set:
+            broken_refs.append(f"theatre {t.get('theatre_id')} -> missing city '{t.get('primary_city_slug')}'")
+    for s in showtimes:
+        if s.get("theatre_id") not in theatre_set:
+            broken_refs.append(f"showtime {s.get('show_id')} -> missing theatre '{s.get('theatre_id')}'")
+        if s.get("movie_id") not in movie_set:
+            broken_refs.append(f"showtime {s.get('show_id')} -> missing movie '{s.get('movie_id')}'")
+
+    print(f"\n2. Broken References ({len(broken_refs)}):")
+    for ref in broken_refs[:20]:
+        print(f"   - {ref}")
+    if len(broken_refs) > 20:
+        print(f"   ... and {len(broken_refs) - 20} more")
+
+    # 3. Duplicate IDs
+    dup_ids: list[str] = []
+    for label, ids in [("city_slug", city_ids), ("theatre_id", theatre_ids), ("movie_id", movie_ids), ("show_id", show_ids)]:
+        for k, cnt in Counter(ids).items():
+            if cnt > 1 or not k:
+                dup_ids.append(f"{label}={k!r} (count={cnt})")
+
+    print(f"\n3. Duplicate / Empty IDs ({len(dup_ids)}):")
+    for d in dup_ids[:20]:
+        print(f"   - {d}")
+
+    # Required fields check
+    missing_required: list[str] = []
+    req_rules = [
+        ("cities", cities, ["city_slug", "city_name", "district"]),
+        ("theatres", theatres, ["theatre_id", "name", "primary_city_slug"]),
+        ("movies", movies, ["movie_id", "title"]),
+        ("showtimes", showtimes, ["show_id", "date", "show_time", "start_at", "theatre_id", "movie_id", "language", "screen_format", "scraped_at"]),
+    ]
+    for tbl, rows, req_fields in req_rules:
+        for idx, row in enumerate(rows):
+            for f in req_fields:
+                if row.get(f) is None or row.get(f) == "":
+                    missing_required.append(f"{tbl}[{idx}].{f} is missing/empty")
+
+    # 4. Missing-field % per field
+    print("\n4. Missing / Empty Field Percentage:")
+    field_specs = [
+        ("cities", cities, ["city_slug", "city_name", "district", "latitude", "longitude"]),
+        ("theatres", theatres, ["theatre_id", "name", "primary_city_slug", "address", "latitude", "longitude", "screen_count", "amenities", "logo_url", "local_logo_path"]),
+        ("movies", movies, ["movie_id", "title", "languages", "genres", "cbfc_rating", "runtime_minutes", "release_date", "status", "review_rating", "likes_text", "synopsis", "poster_url", "tmdb_id"]),
+        ("showtimes", showtimes, ["show_id", "date", "show_time", "start_at", "theatre_id", "movie_id", "language", "screen_format", "audio_projection_tags", "screen_name", "prices", "price_min", "price_max", "status", "booking_urls"]),
+    ]
+    for tbl, rows, fields in field_specs:
+        n = len(rows)
+        for f in fields:
+            miss = sum(1 for r in rows if _is_missing(r.get(f)))
+            pct = (miss / n * 100.0) if n else 0.0
+            print(f"   - {tbl}.{f:24s}: {pct:5.1f}% ({miss}/{n})")
+
+    # 5. Theatres outside Kerala bounding box
+    out_of_bounds: list[str] = []
+    for t in theatres:
+        lat, lng = t.get("latitude"), t.get("longitude")
+        if lat is not None and lng is not None:
+            if not (8.2 <= lat <= 12.8 and 74.8 <= lng <= 77.5):
+                out_of_bounds.append(f"{t.get('theatre_id')} ({t.get('name')}): {lat}, {lng}")
+
+    print(f"\n5. Theatres Outside Kerala Bounding Box (8.2-12.8 N, 74.8-77.5 E): {len(out_of_bounds)}")
+    for ob in out_of_bounds[:10]:
+        print(f"   - {ob}")
+
+    # 6. Possible duplicate theatres (similar name within 200m) + auto-merged report
+    merged_list = auto_merged_pairs or []
+    print(f"\n6A. Auto-Merged Theatre Pairs ({len(merged_list)}):")
+    for mp in merged_list:
+        print(
+            f"   - {mp['id_a']} ({mp['name_a']}) + {mp['id_b']} ({mp['name_b']}) "
+            f"[{mp.get('distance_m')}m, sim={mp.get('similarity')}, reason={mp.get('reason')}]"
+        )
+
+    not_merged_near: list[str] = []
+    geo_theatres = [t for t in theatres if t.get("latitude") is not None and t.get("longitude") is not None]
+    for i in range(len(geo_theatres)):
+        t1 = geo_theatres[i]
+        s1 = set((t1.get("source_ids") or {}).keys())
+        for j in range(i + 1, len(geo_theatres)):
+            t2 = geo_theatres[j]
+            dist_m = haversine_meters(t1["latitude"], t1["longitude"], t2["latitude"], t2["longitude"])
+            if dist_m <= 200.0:
+                s2 = set((t2.get("source_ids") or {}).keys())
+                sim = theatre_name_similarity(t1.get("name") or "", t2.get("name") or "")
+                if s1 and s1 == s2:
+                    reason = f"same source ({'+'.join(sorted(s1))}), sim={sim:.2f}"
+                elif sim < 0.85:
+                    reason = f"different names (sim={sim:.2f} < 0.85)"
+                else:
+                    reason = f"unmerged (sim={sim:.2f})"
+                not_merged_near.append(
+                    f"{t1['theatre_id']} ({t1['name']}) <-> {t2['theatre_id']} ({t2['name']}) [{dist_m:.0f}m | {reason}]"
+                )
+
+    print(f"\n6B. Pairs Within 200m NOT Merged ({len(not_merged_near)}):")
+    for nm in not_merged_near[:25]:
+        print(f"   - {nm}")
+    if len(not_merged_near) > 25:
+        print(f"   ... and {len(not_merged_near) - 25} more")
+
+    # 6C. Unmatched shows at merged (both-source) theatres
+    merged_theatre_ids = {
+        t["theatre_id"]
+        for t in theatres
+        if "bms" in (t.get("source_ids") or {}) and "district" in (t.get("source_ids") or {})
+    }
+    unmatched_at_merged: list[dict[str, Any]] = []
+    for s in showtimes:
+        if s.get("theatre_id") in merged_theatre_ids:
+            srcs = set((s.get("booking_urls") or {}).keys()) | set((s.get("status") or {}).keys())
+            if not ("bms" in srcs and "district" in srcs):
+                unmatched_at_merged.append(
+                    {
+                        "theatre_id": s.get("theatre_id"),
+                        "movie_id": s.get("movie_id"),
+                        "date": s.get("date"),
+                        "show_time": s.get("show_time"),
+                        "language": s.get("language"),
+                        "only_in": sorted(srcs),
+                    }
+                )
+    print(f"\n6C. Shows at Merged (BMS+District) Theatres Matched on Only One Source ({len(unmatched_at_merged)}):")
+    for um in unmatched_at_merged[:20]:
+        print(f"   - {um['theatre_id']} | {um['date']} {um['show_time']} | {um['movie_id']} ({um['language']}) -> only {um['only_in']}")
+    if len(unmatched_at_merged) > 20:
+        print(f"   ... and {len(unmatched_at_merged) - 20} more")
+
+    # 7. 3 random sample entries from each array
+    print("\n7. Random Samples (3 per array):")
+    for label, arr in [("cities", cities), ("theatres", theatres), ("movies", movies), ("showtimes", showtimes)]:
+        print(f"\n--- {label} (3 samples) ---")
+        samples = random.sample(arr, min(3, len(arr))) if arr else []
+        for item in samples:
+            print(json.dumps(item, indent=2, ensure_ascii=False))
+
+    # 8. Pass/fail gate
+    passed = (len(broken_refs) == 0) and (len(dup_ids) == 0) and (len(missing_required) == 0) and (len(out_of_bounds) == 0)
+    print("\n8. Validation Gate:", "PASSED" if passed else "FAILED")
+    if not passed:
+        print(f"   Errors: broken_refs={len(broken_refs)}, dup_ids={len(dup_ids)}, missing_required={len(missing_required)}, out_of_bounds={len(out_of_bounds)}")
+        for mr in missing_required[:10]:
+            print(f"   - {mr}")
+
+    return passed
+
+
+def main() -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    path = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("showscout_data.json")
+    if not path.exists():
+        print(f"File not found: {path}", file=sys.stderr)
+        return 1
+    data = json.loads(path.read_text(encoding="utf-8"))
+    ok = validate_and_report(data)
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
