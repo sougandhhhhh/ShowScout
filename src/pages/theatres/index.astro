@@ -21,6 +21,7 @@ const [allCities, activeCity, rawTheatreList] = await Promise.all([
 const theatreList = [...rawTheatreList].sort((a, b) =>
   (cleanTheatreName(a.name) ?? a.name).localeCompare(cleanTheatreName(b.name) ?? b.name),
 );
+const activeTheatreCount = theatreList.filter((t) => t.showCount > 0).length;
 
 const cityName = activeCity?.name ?? 'Kochi';
 
@@ -56,7 +57,7 @@ const mapTheatres: MapTheatreItem[] = theatreList.map((t) => ({
         Theatres in {cityName}
       </h1>
       <p id="theatres-count-text" class="mt-1 text-sm text-ink-muted">
-        {theatreList.length} cinema theatre{theatreList.length === 1 ? '' : 's'} listed
+        {activeTheatreCount} cinema theatre{activeTheatreCount === 1 ? '' : 's'} listed
       </p>
     </div>
 
@@ -132,14 +133,14 @@ const mapTheatres: MapTheatreItem[] = theatreList.map((t) => ({
         </select>
       )}
 
-      <select
-        id="theatres-active-select"
-        aria-label="Filter by schedule"
-        class="min-h-[44px] rounded-full border border-line bg-canvas-elevated px-3.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:min-h-[38px]"
-      >
-        <option value="all">All theatres</option>
-        <option value="showing">Showing today</option>
-      </select>
+      <label class="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-line bg-canvas-elevated px-3.5 text-xs font-medium text-ink select-none hover:border-accent sm:min-h-[38px]">
+        <input
+          id="theatres-show-empty-toggle"
+          type="checkbox"
+          class="h-3.5 w-3.5 rounded border-line bg-canvas text-accent focus:ring-accent"
+        />
+        <span>Show theatres with no shows</span>
+      </label>
 
       <select
         id="theatres-sort-select"
@@ -185,7 +186,7 @@ const mapTheatres: MapTheatreItem[] = theatreList.map((t) => ({
               data-screens={String(t.screensCount)}
               data-movies={String(t.movieCount)}
               data-name={cleanedName.toLowerCase()}
-              class="theatre-search-item group flex flex-col justify-between rounded-card border border-line bg-canvas-elevated p-5 transition hover:-translate-y-0.5 hover:border-accent/60"
+              class={`theatre-search-item group flex flex-col justify-between rounded-card border border-line bg-canvas-elevated p-5 transition hover:-translate-y-0.5 hover:border-accent/60${t.showCount === 0 ? ' hidden' : ''}`}
             >
               <div class="flex items-start gap-3">
                 <TheatreLogo name={t.name} localLogoPath={t.localLogoPath} size="md" />
@@ -260,7 +261,7 @@ const mapTheatres: MapTheatreItem[] = theatreList.map((t) => ({
       const input = document.getElementById('theatres-search-input');
       const townSelect = document.getElementById('theatres-town-select');
       const formatSelect = document.getElementById('theatres-format-select');
-      const activeSelect = document.getElementById('theatres-active-select');
+      const showEmptyToggle = document.getElementById('theatres-show-empty-toggle');
       const sortSelect = document.getElementById('theatres-sort-select');
       const resetBtn = document.getElementById('theatres-reset-btn');
       const emptyResetBtn = document.getElementById('theatres-empty-reset');
@@ -275,7 +276,7 @@ const mapTheatres: MapTheatreItem[] = theatreList.map((t) => ({
         const q = (input?.value || '').trim().toLowerCase();
         const town = townSelect?.value || 'all';
         const fmt = formatSelect?.value || 'all';
-        const active = activeSelect?.value || 'all';
+        const showEmpty = Boolean(showEmptyToggle?.checked);
         const sortBy = sortSelect?.value || 'name-asc';
 
         const sorted = [...items].sort((a, b) => {
@@ -304,13 +305,13 @@ const mapTheatres: MapTheatreItem[] = theatreList.map((t) => ({
             (!q || hay.includes(q)) &&
             (town === 'all' || elTown === town) &&
             (fmt === 'all' || fmts.includes(fmt)) &&
-            (active === 'all' || shows > 0);
+            (showEmpty || shows > 0);
 
           el.classList.toggle('hidden', !ok);
           if (ok) visible += 1;
         }
 
-        const isDirty = q !== '' || town !== 'all' || fmt !== 'all' || active !== 'all' || sortBy !== 'name-asc';
+        const isDirty = q !== '' || town !== 'all' || fmt !== 'all' || showEmpty || sortBy !== 'name-asc';
         resetBtn?.classList.toggle('hidden', !isDirty);
 
         if (countEl) {
@@ -326,13 +327,13 @@ const mapTheatres: MapTheatreItem[] = theatreList.map((t) => ({
         if (input) input.value = '';
         if (townSelect) townSelect.value = 'all';
         if (formatSelect) formatSelect.value = 'all';
-        if (activeSelect) activeSelect.value = 'all';
+        if (showEmptyToggle) showEmptyToggle.checked = false;
         if (sortSelect) sortSelect.value = 'name-asc';
         apply();
       };
 
       input?.addEventListener('input', apply);
-      [townSelect, formatSelect, activeSelect, sortSelect].forEach((el) => el?.addEventListener('change', apply));
+      [townSelect, formatSelect, showEmptyToggle, sortSelect].forEach((el) => el?.addEventListener('change', apply));
       resetBtn?.addEventListener('click', resetAll);
       emptyResetBtn?.addEventListener('click', resetAll);
 

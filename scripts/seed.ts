@@ -292,13 +292,15 @@ function addSkip(counter: Counter, reason: string) {
 }
 
 async function main() {
-  const argPath = process.argv[2] || 'showscout_data.json';
+  const args = process.argv.slice(2);
+  const dryRun = args.includes('--dry-run');
+  const argPath = args.find((a) => !a.startsWith('--')) || 'showscout_data.json';
   const datasetPath = path.isAbsolute(argPath) ? argPath : path.resolve(process.cwd(), argPath);
   if (!fs.existsSync(datasetPath)) {
     throw new Error(`Dataset file not found: ${datasetPath}`);
   }
 
-  console.log(`Reading dataset from: ${datasetPath}`);
+  console.log(`Reading dataset from: ${datasetPath}${dryRun ? ' [DRY RUN]' : ''}`);
   const raw = JSON.parse(fs.readFileSync(datasetPath, 'utf8')) as RawDataset;
 
   const dbUrl =
@@ -309,6 +311,40 @@ async function main() {
     ...(authToken ? { authToken } : {}),
   });
   const db = drizzle(client, { schema });
+
+  if (dryRun) {
+    const jsonTheatreIds = new Set(
+      (raw.theatres ?? []).map((t) => t.theatre_id).filter((id): id is string => Boolean(id)),
+    );
+    const dbTheatres = await db
+      .select({
+        id: schema.theatres.id,
+        externalId: schema.theatres.externalId,
+        name: schema.theatres.name,
+      })
+      .from(schema.theatres);
+    const staleTheatres = dbTheatres.filter(
+      (t) => !t.externalId || !jsonTheatreIds.has(t.externalId),
+    );
+    let staleShowsCount = 0;
+    if (staleTheatres.length > 0) {
+      const staleIds = staleTheatres.map((t) => t.id);
+      const res = await db
+        .select({ id: schema.shows.id })
+        .from(schema.shows)
+        .innerJoin(schema.screens, eq(schema.shows.screenId, schema.screens.id))
+        .where(inArray(schema.screens.theatreId, staleIds));
+      staleShowsCount = res.length;
+    }
+    console.log(`\n=== Dry Run: Stale Theatres Not in ${path.basename(datasetPath)} ===`);
+    console.log(
+      `Would remove ${staleTheatres.length} theatre(s) and ${staleShowsCount} showtime(s):`,
+    );
+    for (const t of staleTheatres) {
+      console.log(`  - [id=${t.id}, ext=${t.externalId ?? 'NULL'}] ${t.name}`);
+    }
+    return;
+  }
 
   const stats: Record<string, Counter> = {
     cities: { inserted: 0, updated: 0, skipped: 0, reasons: {} },
@@ -842,6 +878,35 @@ async function main() {
   });
   removedPastShows += legacyRows.rowsAffected ?? 0;
 
+  // 7b. Delete every theatre whose theatre_id (external_id) is NOT in the JSON file, and its showtimes
+  const staleTheatres = (
+    await db
+      .select({
+        id: schema.theatres.id,
+        externalId: schema.theatres.externalId,
+        name: schema.theatres.name,
+      })
+      .from(schema.theatres)
+  ).filter((t) => !t.externalId || !seenTheatres.has(t.externalId));
+
+  let removedStaleTheatreShows = 0;
+  if (staleTheatres.length > 0) {
+    const staleTheatreIds = staleTheatres.map((t) => t.id);
+    const staleTheatreShowRows = await db
+      .select({ id: schema.shows.id })
+      .from(schema.shows)
+      .innerJoin(schema.screens, eq(schema.shows.screenId, schema.screens.id))
+      .where(inArray(schema.screens.theatreId, staleTheatreIds));
+
+    if (staleTheatreShowRows.length > 0) {
+      const staleShowIds = staleTheatreShowRows.map((r) => r.id);
+      await db.delete(schema.shows).where(inArray(schema.shows.id, staleShowIds));
+      removedStaleTheatreShows = staleShowIds.length;
+    }
+
+    await db.delete(schema.theatres).where(inArray(schema.theatres.id, staleTheatreIds));
+  }
+
   // 8. Save generated_at in site_meta
   const generatedAt = raw.generated_at || nowIso;
   await db
@@ -863,6 +928,12 @@ async function main() {
     );
   }
   console.log(`shows     -> removed stale past shows: ${removedPastShows}`);
+  console.log(
+    `theatres  -> removed ${staleTheatres.length} stale theatre(s) and ${removedStaleTheatreShows} showtime(s):`,
+  );
+  for (const t of staleTheatres) {
+    console.log(`  - [id=${t.id}, ext=${t.externalId ?? 'NULL'}] ${t.name}`);
+  }
 }
 
 main().catch((err) => {
