@@ -6,6 +6,8 @@ import LocationModal from '@components/LocationModal.astro';
 import Logo from '@components/Logo.astro';
 import NoiseBackground from '@components/NoiseBackground.astro';
 import SearchModal from '@components/SearchModal.astro';
+import SupportButton from '@components/SupportButton.astro';
+import SupportModal from '@components/SupportModal.astro';
 import { getDb } from '@db/index';
 import { type CitySummary, getGeneratedAt } from '@db/queries';
 import { applyEdgeCache } from '@lib/city';
@@ -30,6 +32,9 @@ const {
 
 const pathname = Astro.url.pathname;
 applyEdgeCache(Astro.response.headers, Astro.url);
+
+const upiId = (import.meta.env.PUBLIC_UPI_ID ?? '').trim();
+const supportEnabled = upiId.length > 0;
 
 let lastUpdatedIst: string | null = null;
 try {
@@ -182,6 +187,8 @@ const isRouteActive = (match: string) => {
           <Icon name="chevronDown" class="h-3.5 w-3.5 shrink-0 text-ink-muted" />
         </button>
 
+        {supportEnabled && <SupportButton />}
+
         <button
           type="button"
           data-theme-toggle
@@ -216,6 +223,7 @@ const isRouteActive = (match: string) => {
         >
           <Icon name="search" class="h-4 w-4" />
         </button>
+        {supportEnabled && <SupportButton />}
         <button
           type="button"
           data-theme-toggle
@@ -266,6 +274,16 @@ const isRouteActive = (match: string) => {
           </p>
         </div>
         <nav class="flex flex-wrap gap-x-5 gap-y-2 text-sm text-ink-muted" aria-label="Footer">
+          {supportEnabled && (
+            <button
+              type="button"
+              data-open-support
+              aria-haspopup="dialog"
+              class="inline-flex min-h-[44px] items-center hover:text-ink"
+            >
+              Support ShowScout
+            </button>
+          )}
           <a data-i18n="footer.about" href="/about" class="inline-flex min-h-[44px] items-center hover:text-ink">About</a>
           <a data-i18n="footer.privacy" href="/privacy" class="inline-flex min-h-[44px] items-center hover:text-ink">Privacy</a>
           <a data-i18n="footer.terms" href="/terms" class="inline-flex min-h-[44px] items-center hover:text-ink">Terms</a>
@@ -326,6 +344,7 @@ const isRouteActive = (match: string) => {
 
     <SearchModal citySlug={citySlug} cityName={cityName} />
     <LocationModal citySlug={citySlug} cities={cities} />
+    <SupportModal upiId={upiId} />
 
     <script is:inline>
       (() => {

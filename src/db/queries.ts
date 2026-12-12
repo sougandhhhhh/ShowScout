@@ -140,6 +140,12 @@ interface ResolvedScope {
   districtName: string | null;
 }
 
+/** District name to canonical slug, so "Trivandrum" and "thiruvananthapuram" match. */
+function toCanonicalDistrictSlug(district: string): string {
+  const slug = toDistrictSlug(district);
+  return DISTRICT_SLUG_ALIASES[slug] ?? slug;
+}
+
 /**
  * Resolves a city/district slug to matching city IDs.
  * - If the slug matches a Kerala district (e.g. "wayanad", "idukki", "ernakulam",
@@ -160,7 +166,9 @@ async function resolveCityScope(db: ShowScoutDb, slug: string): Promise<Resolved
     })
     .from(cities);
 
-  const districtMatch = allCities.filter((c) => toDistrictSlug(c.district) === canonicalDistrict);
+  const districtMatch = allCities.filter(
+    (c) => toCanonicalDistrictSlug(c.district) === canonicalDistrict,
+  );
   const directCity = allCities.find((c) => c.slug === normalized);
 
   if (districtMatch.length > 0 && (normalized === canonicalDistrict || !directCity)) {
@@ -345,7 +353,7 @@ export async function getCityBySlug(db: ShowScoutDb, slug: string): Promise<City
     })
     .from(cities);
 
-  const districtCity = allCities.find((c) => toDistrictSlug(c.district) === canonical);
+  const districtCity = allCities.find((c) => toCanonicalDistrictSlug(c.district) === canonical);
   if (districtCity) {
     return {
       ...districtCity,

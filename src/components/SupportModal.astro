@@ -1,0 +1,362 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  upiId?: string;
+}
+
+const upiId = (Astro.props.upiId ?? '').trim();
+const enabled = upiId.length > 0;
+const upiHref = enabled
+  ? `upi://pay?pa=${encodeURIComponent(upiId)}&pn=ShowScout&cu=INR&tn=Support%20ShowScout`
+  : '#';
+---
+
+{
+  enabled && (
+    <div
+      id="support-modal"
+      class="fixed inset-0 z-[80] hidden items-center justify-center overflow-y-auto bg-black/70 p-4 backdrop-blur-md"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="support-title"
+      aria-describedby="support-desc"
+    >
+      <div
+        id="support-card"
+        class="support-card w-full max-w-[400px] rounded-2xl bg-gradient-to-br from-rose-400/50 via-line/70 to-accent/60 p-px shadow-2xl"
+      >
+        <div class="relative max-h-[88dvh] overflow-y-auto rounded-[15px] bg-canvas-elevated p-5 sm:p-6">
+          <button
+            type="button"
+            id="support-close"
+            aria-label="Close support dialog"
+            class="absolute right-3 top-3 inline-flex h-9 w-9 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-canvas-muted hover:text-ink"
+          >
+            <Icon name="x" class="h-4 w-4" />
+          </button>
+
+          <p class="mt-1 text-center text-3xl" aria-hidden="true">
+            🎬☕💛
+          </p>
+          <h2
+            id="support-title"
+            class="mt-3 text-center font-display text-2xl font-bold tracking-tight text-ink"
+          >
+            Enjoying ShowScout?
+          </h2>
+          <p id="support-desc" class="mt-2 text-center text-sm leading-relaxed text-ink-muted">
+            I built ShowScout to make finding Kerala showtimes easier, and it runs on my own pocket
+            money. If it saved you a few minutes (or a few rupees), a small chai-sized tip helps
+            keep it free and fast. Thank you for being here! 💛
+          </p>
+
+          <div class="mt-5 flex justify-center">
+            <div class="w-[224px]">
+              <div class="rounded-xl bg-white p-3 shadow-lg">
+                <img
+                  id="support-qr"
+                  src="/donate-qr.png"
+                  alt="UPI QR code for ShowScout"
+                  width="200"
+                  height="200"
+                  loading="eager"
+                  fetchpriority="low"
+                  decoding="async"
+                  class="block h-[200px] w-[200px] rounded-md"
+                  style="image-rendering: pixelated; filter: none;"
+                />
+                <div
+                  id="support-qr-fallback"
+                  class="hidden h-[200px] w-[200px] items-center justify-center rounded-md bg-white px-3 text-center text-xs font-semibold text-neutral-500"
+                >
+                  QR coming soon
+                </div>
+              </div>
+              <p class="mt-2 text-center text-xs font-semibold text-ink">
+                Scan with any UPI app
+              </p>
+              <p class="mt-0.5 text-center text-[11px] text-ink-subtle">
+                GPay · PhonePe · Paytm · BHIM
+              </p>
+            </div>
+          </div>
+
+          <div class="mt-5">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-ink-subtle">UPI ID</p>
+            <div class="mt-1.5 flex items-center gap-2 rounded-full border border-line bg-canvas p-1 pl-3.5">
+              <code id="support-upi-id" class="min-w-0 flex-1 truncate font-mono text-xs text-ink">
+                {upiId}
+              </code>
+              <button
+                type="button"
+                id="support-copy"
+                class="inline-flex min-h-[36px] shrink-0 items-center rounded-full bg-canvas-muted px-3.5 text-xs font-semibold text-ink transition-colors hover:bg-canvas-elevated hover:text-accent"
+              >
+                Copy
+              </button>
+            </div>
+            <p id="support-copy-status" class="sr-only" role="status" aria-live="polite"></p>
+          </div>
+
+          <div class="mt-5 flex flex-col gap-2.5">
+            <a
+              id="support-pay"
+              href={upiHref}
+              class="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-hover md:border md:border-line-strong md:bg-canvas md:text-ink md:hover:border-accent md:hover:text-accent"
+            >
+              <Icon name="heart" class="h-4 w-4" />
+              <span>Pay with UPI app</span>
+            </a>
+
+            <a
+              id="support-download"
+              href="/donate-qr.png"
+              download="showscout-upi-qr.png"
+              class="hidden min-h-[44px] items-center justify-center gap-2 rounded-full border border-line-strong bg-canvas-muted px-4 text-sm font-semibold text-ink transition-colors hover:border-accent hover:text-accent"
+            >
+              Download QR
+            </a>
+
+            <button
+              type="button"
+              id="support-share"
+              class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-line-strong bg-canvas-muted px-4 text-sm font-semibold text-ink transition-colors hover:border-accent hover:text-accent"
+            >
+              Share ShowScout
+            </button>
+
+            <button
+              type="button"
+              id="support-later"
+              class="inline-flex min-h-[44px] items-center justify-center rounded-full px-4 text-sm font-medium text-ink-muted transition-colors hover:text-ink"
+            >
+              Maybe later
+            </button>
+          </div>
+
+          <p class="mt-4 text-center text-[11px] text-ink-subtle">
+            No account, no pressure. Every bit helps with hosting. 🙏
+          </p>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+<script>
+  function initSupportModal() {
+    const modal = document.getElementById('support-modal') as HTMLElement | null;
+    if (!modal || modal.dataset.supportReady === 'true') return;
+    modal.dataset.supportReady = 'true';
+
+    const card = document.getElementById('support-card');
+    const closeBtn = document.getElementById('support-close') as HTMLButtonElement | null;
+    const laterBtn = document.getElementById('support-later') as HTMLButtonElement | null;
+    const titleEl = document.getElementById('support-title');
+    const copyBtn = document.getElementById('support-copy') as HTMLButtonElement | null;
+    const copyStatus = document.getElementById('support-copy-status');
+    const upiEl = document.getElementById('support-upi-id');
+    const qrImg = document.getElementById('support-qr') as HTMLImageElement | null;
+    const qrFallback = document.getElementById('support-qr-fallback');
+    const downloadBtn = document.getElementById('support-download') as HTMLAnchorElement | null;
+    const payBtn = document.getElementById('support-pay');
+    const shareBtn = document.getElementById('support-share') as HTMLButtonElement | null;
+
+    const defaultTitle = titleEl?.textContent?.trim() ?? 'Enjoying ShowScout?';
+    const shareText = 'Find Kerala movie showtimes in one place';
+    let lastTrigger: HTMLElement | null = null;
+    let previousOverflow = '';
+    let copyTimer = 0;
+    let shareTimer = 0;
+
+    function focusables(): HTMLElement[] {
+      if (!card) return [];
+      return Array.from(
+        card.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((el) => el.offsetParent !== null);
+    }
+
+    function openModal(trigger: HTMLElement | null) {
+      lastTrigger = trigger;
+      previousOverflow = document.body.style.overflow;
+      modal?.classList.remove('hidden');
+      modal?.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      if (titleEl) titleEl.textContent = defaultTitle;
+      if (copyBtn) copyBtn.textContent = 'Copy';
+      if (copyStatus) copyStatus.textContent = '';
+      if (card) {
+        card.classList.remove('support-card-in');
+        void card.offsetWidth;
+        card.classList.add('support-card-in');
+      }
+      window.setTimeout(() => closeBtn?.focus(), 30);
+    }
+
+    function closeModal() {
+      modal?.classList.add('hidden');
+      modal?.classList.remove('flex');
+      document.body.style.overflow = previousOverflow;
+      if (titleEl) titleEl.textContent = defaultTitle;
+      if (copyBtn) copyBtn.textContent = 'Copy';
+      const trigger = lastTrigger;
+      lastTrigger = null;
+      trigger?.focus();
+    }
+
+    function thankYou() {
+      if (titleEl) titleEl.textContent = 'Thank you! 💛';
+    }
+
+    async function copyText(text: string): Promise<boolean> {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        try {
+          const area = document.createElement('textarea');
+          area.value = text;
+          area.setAttribute('readonly', '');
+          area.style.position = 'fixed';
+          area.style.opacity = '0';
+          document.body.appendChild(area);
+          area.select();
+          const ok = document.execCommand('copy');
+          area.remove();
+          return ok;
+        } catch {
+          return false;
+        }
+      }
+    }
+
+    document.querySelectorAll<HTMLElement>('[data-open-support]').forEach((btn) => {
+      btn.addEventListener('click', () => openModal(btn));
+    });
+
+    closeBtn?.addEventListener('click', closeModal);
+    laterBtn?.addEventListener('click', closeModal);
+
+    modal.addEventListener('click', (event) => {
+      if (event.target === modal) closeModal();
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (modal.classList.contains('hidden')) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeModal();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const items = focusables();
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey && (active === first || !modal.contains(active))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (active === last || !modal.contains(active))) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+
+    copyBtn?.addEventListener('click', async () => {
+      const text = upiEl?.textContent?.trim() ?? '';
+      if (!text) return;
+      const ok = await copyText(text);
+      if (!ok) return;
+      thankYou();
+      if (copyBtn) copyBtn.textContent = 'Copied! ✓';
+      if (copyStatus) copyStatus.textContent = 'UPI ID copied to your clipboard.';
+      window.clearTimeout(copyTimer);
+      copyTimer = window.setTimeout(() => {
+        if (copyBtn) copyBtn.textContent = 'Copy';
+        if (copyStatus) copyStatus.textContent = '';
+      }, 2000);
+    });
+
+    payBtn?.addEventListener('click', thankYou);
+
+    shareBtn?.addEventListener('click', async () => {
+      const url = window.location.origin;
+      const shareBtnDefault = 'Share ShowScout';
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: 'ShowScout', text: shareText, url });
+          return;
+        } catch (error) {
+          if (error instanceof DOMException && error.name === 'AbortError') return;
+        }
+      }
+      const ok = await copyText(url);
+      if (!ok) return;
+      shareBtn.textContent = 'Link copied!';
+      window.clearTimeout(shareTimer);
+      shareTimer = window.setTimeout(() => {
+        shareBtn.textContent = shareBtnDefault;
+      }, 2000);
+    });
+
+    function markQrMissing() {
+      if (qrImg) qrImg.classList.add('hidden');
+      if (qrFallback) {
+        qrFallback.classList.remove('hidden');
+        qrFallback.classList.add('flex');
+      }
+      downloadBtn?.classList.add('hidden');
+      downloadBtn?.classList.remove('inline-flex');
+    }
+
+    function markQrLoaded() {
+      if (qrFallback) {
+        qrFallback.classList.add('hidden');
+        qrFallback.classList.remove('flex');
+      }
+      downloadBtn?.classList.remove('hidden');
+      downloadBtn?.classList.add('inline-flex');
+    }
+
+    if (qrImg) {
+      qrImg.addEventListener('error', markQrMissing);
+      qrImg.addEventListener('load', markQrLoaded);
+      if (qrImg.complete) {
+        if (qrImg.naturalWidth > 0) markQrLoaded();
+        else markQrMissing();
+      }
+    } else {
+      markQrMissing();
+    }
+  }
+
+  initSupportModal();
+  document.addEventListener('astro:page-load', initSupportModal);
+</script>
+
+<style>
+  .support-card-in {
+    animation: support-pop 0.22s ease-out;
+  }
+
+  @keyframes support-pop {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .support-card-in {
+      animation: none;
+    }
+  }
+</style>
