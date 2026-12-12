@@ -27,6 +27,29 @@ const shortDateFormatter = new Intl.DateTimeFormat('en-IN', {
   day: 'numeric',
 });
 
+const istDateKeyFormatter = new Intl.DateTimeFormat('en-CA', {
+  timeZone: IST_TIMEZONE,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+
+export function getShowDateKeyIST(isoUtc: string): string {
+  const date = new Date(isoUtc);
+  if (Number.isNaN(date.getTime())) return '';
+  return istDateKeyFormatter.format(date);
+}
+
+export function formatDateTabIST(dateKey: string, nowMs = Date.now()): string {
+  const todayKey = istDateKeyFormatter.format(new Date(nowMs));
+  const tomorrowKey = istDateKeyFormatter.format(new Date(nowMs + 86_400_000));
+  const d = new Date(`${dateKey}T12:00:00+05:30`);
+  const label = Number.isNaN(d.getTime()) ? dateKey : dateFormatter.format(d);
+  if (dateKey === todayKey) return `Today (${label})`;
+  if (dateKey === tomorrowKey) return `Tomorrow (${label})`;
+  return label;
+}
+
 export function formatShowTimeIST(isoUtc: string): string {
   const date = new Date(isoUtc);
   if (Number.isNaN(date.getTime())) return isoUtc;

@@ -7,7 +7,14 @@ import { getDb } from '@db/index';
 import { getAllCities, getCityBySlug, getMovieWithShows, type ShowWithDetails } from '@db/queries';
 import BaseLayout from '@layouts/BaseLayout.astro';
 import { resolveCitySlug } from '@lib/city';
-import { formatInr, formatRuntime, formatShowDateIST, formatShowTimeIST } from '@lib/format';
+import {
+  formatDateTabIST,
+  formatInr,
+  formatRuntime,
+  formatShowDateIST,
+  formatShowTimeIST,
+  getShowDateKeyIST,
+} from '@lib/format';
 
 const slug = Astro.params.slug;
 if (!slug) {
@@ -107,6 +114,9 @@ const premiumShow =
     : null;
 
 const compareIndexHref = `/compare?city=${encodeURIComponent(citySlug)}`;
+const uniqueDates = Array.from(
+  new Set(shows.map((s) => getShowDateKeyIST(s.startsAt)).filter(Boolean)),
+).sort();
 ---
 
 <BaseLayout
@@ -345,6 +355,19 @@ const compareIndexHref = `/compare?city=${encodeURIComponent(citySlug)}`;
               aria-label="Filter and sort showtimes"
               class="sticky top-3 z-20 flex flex-wrap items-center gap-2.5 rounded-xl border border-line bg-canvas-elevated/95 p-3 shadow-sm backdrop-blur-md md:top-20"
             >
+              {uniqueDates.length > 0 && (
+                <select
+                  id="filter-date"
+                  aria-label="Filter by date"
+                  class="min-h-[44px] rounded-lg border border-line bg-canvas px-3 py-1.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:min-h-[36px]"
+                >
+                  <option value="all">All dates</option>
+                  {uniqueDates.map((d) => (
+                    <option value={d}>{formatDateTabIST(d)}</option>
+                  ))}
+                </select>
+              )}
+
               <select
                 id="filter-language"
                 aria-label="Filter by language"
@@ -457,6 +480,7 @@ const compareIndexHref = `/compare?city=${encodeURIComponent(citySlug)}`;
                     {shows.map((show, idx) => {
                       const timeStr = formatShowTimeIST(show.startsAt);
                       const dateStr = formatShowDateIST(show.startsAt);
+                      const dateKey = getShowDateKeyIST(show.startsAt);
                       const timeBucket = getTimeBucket(show.startsAt);
                       const startMs = new Date(show.startsAt).getTime();
                       const minPrice = show.minPriceInr ?? 999999;
@@ -469,6 +493,7 @@ const compareIndexHref = `/compare?city=${encodeURIComponent(citySlug)}`;
                         <tr
                           class="compare-row transition-colors hover:bg-canvas-muted/40"
                           data-show-id={String(show.id)}
+                          data-date={dateKey}
                           data-lang={show.language}
                           data-format={show.format}
                           data-time-bucket={timeBucket}
@@ -627,6 +652,7 @@ const compareIndexHref = `/compare?city=${encodeURIComponent(citySlug)}`;
                 {shows.map((show, idx) => {
                   const timeStr = formatShowTimeIST(show.startsAt);
                   const dateStr = formatShowDateIST(show.startsAt);
+                  const dateKey = getShowDateKeyIST(show.startsAt);
                   const timeBucket = getTimeBucket(show.startsAt);
                   const startMs = new Date(show.startsAt).getTime();
                   const minPrice = show.minPriceInr ?? 999999;
@@ -637,6 +663,7 @@ const compareIndexHref = `/compare?city=${encodeURIComponent(citySlug)}`;
                     <article
                       class="compare-card flex flex-col gap-3 rounded-xl border border-line bg-canvas-elevated p-4"
                       data-show-id={String(show.id)}
+                      data-date={dateKey}
                       data-lang={show.language}
                       data-format={show.format}
                       data-time-bucket={timeBucket}
@@ -820,6 +847,7 @@ const compareIndexHref = `/compare?city=${encodeURIComponent(citySlug)}`;
 
   <script is:inline>
     (() => {
+      const dateSelect = document.getElementById('filter-date');
       const langSelect = document.getElementById('filter-language');
       const fmtSelect = document.getElementById('filter-format');
       const timeSelect = document.getElementById('filter-time');
@@ -840,6 +868,7 @@ const compareIndexHref = `/compare?city=${encodeURIComponent(citySlug)}`;
       const cards = Array.from(mobileWrapper.querySelectorAll('.compare-card'));
 
       const applyFiltersAndSort = () => {
+        const dateKey = dateSelect?.value || 'all';
         const lang = langSelect?.value || 'all';
         const fmt = fmtSelect?.value || 'all';
         const timeBucket = timeSelect?.value || 'all';
@@ -847,6 +876,7 @@ const compareIndexHref = `/compare?city=${encodeURIComponent(citySlug)}`;
         const sortBy = sortSelect?.value || 'time-asc';
 
         const matches = (el) => {
+          if (dateKey !== 'all' && el.getAttribute('data-date') !== dateKey) return false;
           if (lang !== 'all' && el.getAttribute('data-lang') !== lang) return false;
           if (fmt !== 'all' && el.getAttribute('data-format') !== fmt) return false;
           if (timeBucket !== 'all' && el.getAttribute('data-time-bucket') !== timeBucket) return false;
@@ -894,6 +924,7 @@ const compareIndexHref = `/compare?city=${encodeURIComponent(citySlug)}`;
       };
 
       const resetFilters = () => {
+        if (dateSelect) dateSelect.value = 'all';
         if (langSelect) langSelect.value = 'all';
         if (fmtSelect) fmtSelect.value = 'all';
         if (timeSelect) timeSelect.value = 'all';
@@ -902,7 +933,7 @@ const compareIndexHref = `/compare?city=${encodeURIComponent(citySlug)}`;
         applyFiltersAndSort();
       };
 
-      [langSelect, fmtSelect, timeSelect, srcSelect, sortSelect].forEach((el) => {
+      [dateSelect, langSelect, fmtSelect, timeSelect, srcSelect, sortSelect].forEach((el) => {
         el?.addEventListener('change', applyFiltersAndSort);
       });
       resetBtn?.addEventListener('click', resetFilters);

@@ -10,11 +10,13 @@ import { getAllCities, getCityBySlug, getMovieWithShows, getTheatresForCity } fr
 import BaseLayout from '@layouts/BaseLayout.astro';
 import { resolveCitySlug } from '@lib/city';
 import {
+  formatDateTabIST,
   formatInr,
   formatReleaseDate,
   formatRuntime,
   formatShowDateIST,
   formatShowTimeIST,
+  getShowDateKeyIST,
 } from '@lib/format';
 
 const slug = Astro.params.slug;
@@ -47,6 +49,9 @@ const uniqueFormats = Array.from(
 const uniqueShowLanguages = Array.from(
   new Set(grouped.flatMap((g) => g.shows.map((s) => s.language)).filter(Boolean)),
 ).sort((a, b) => a.localeCompare(b));
+const uniqueDates = Array.from(
+  new Set(grouped.flatMap((g) => g.shows.map((s) => getShowDateKeyIST(s.startsAt))).filter(Boolean)),
+).sort();
 const mapTheatres: MapTheatreItem[] = grouped.map((g) => {
   const meta = theatreCoordMap.get(g.theatreSlug);
   return {
@@ -250,6 +255,19 @@ const trailerUrl = movie
                 />
               </div>
 
+              {uniqueDates.length > 0 && (
+                <select
+                  id="movie-date-filter"
+                  aria-label="Filter by date"
+                  class="min-h-[44px] rounded-full border border-line bg-canvas-elevated px-3.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:min-h-[38px]"
+                >
+                  <option value="all">All dates</option>
+                  {uniqueDates.map((d) => (
+                    <option value={d}>{formatDateTabIST(d)}</option>
+                  ))}
+                </select>
+              )}
+
               {uniqueFormats.length > 0 && (
                 <select
                   id="movie-format-filter"
@@ -343,7 +361,13 @@ const trailerUrl = movie
 
                 <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {group.shows.map((show) => (
-                    <div class="flex flex-col justify-between gap-3 overflow-hidden rounded-control border border-line bg-canvas p-3.5">
+                    <div
+                      data-show-item
+                      data-date={getShowDateKeyIST(show.startsAt)}
+                      data-format={show.format}
+                      data-lang={show.language}
+                      class="flex flex-col justify-between gap-3 overflow-hidden rounded-control border border-line bg-canvas p-3.5"
+                    >
                       <div class="flex flex-wrap items-start justify-between gap-2">
                         <div>
                           <p class="font-display text-lg font-bold text-ink">
@@ -469,6 +493,7 @@ const trailerUrl = movie
           });
 
           const searchInput = document.getElementById('movie-theatre-search');
+          const dateSelect = document.getElementById('movie-date-filter');
           const formatSelect = document.getElementById('movie-format-filter');
           const langSelect = document.getElementById('movie-lang-filter');
           const sortSelect = document.getElementById('movie-theatre-sort');
@@ -479,6 +504,7 @@ const trailerUrl = movie
 
           const applyFilters = () => {
             const q = (searchInput?.value || '').trim().toLowerCase();
+            const dateKey = dateSelect?.value || 'all';
             const fmt = formatSelect?.value || 'all';
             const lang = langSelect?.value || 'all';
             const sortBy = sortSelect?.value || 'price-asc';
@@ -500,17 +526,25 @@ const trailerUrl = movie
             for (const el of sorted) {
               container.appendChild(el);
               const hay = el.getAttribute('data-search') || '';
-              const fmts = (el.getAttribute('data-formats') || '').split(',');
-              const langs = (el.getAttribute('data-langs') || '').split(',');
-              const ok =
-                (!q || hay.includes(q)) &&
-                (fmt === 'all' || fmts.includes(fmt)) &&
-                (lang === 'all' || langs.includes(lang));
+              const showNodes = Array.from(el.querySelectorAll('[data-show-item]'));
+              let matchingShows = 0;
+              for (const sNode of showNodes) {
+                const sDate = sNode.getAttribute('data-date') || '';
+                const sFmt = sNode.getAttribute('data-format') || '';
+                const sLang = sNode.getAttribute('data-lang') || '';
+                const sOk =
+                  (dateKey === 'all' || sDate === dateKey) &&
+                  (fmt === 'all' || sFmt === fmt) &&
+                  (lang === 'all' || sLang === lang);
+                sNode.classList.toggle('hidden', !sOk);
+                if (sOk) matchingShows += 1;
+              }
+              const ok = (!q || hay.includes(q)) && matchingShows > 0;
               el.classList.toggle('hidden', !ok);
               if (ok) visible += 1;
             }
 
-            const dirty = q !== '' || fmt !== 'all' || lang !== 'all' || sortBy !== 'price-asc';
+            const dirty = q !== '' || dateKey !== 'all' || fmt !== 'all' || lang !== 'all' || sortBy !== 'price-asc';
             resetBtn?.classList.toggle('hidden', !dirty);
             if (emptyBox) {
               emptyBox.classList.toggle('hidden', visible > 0);
@@ -520,6 +554,7 @@ const trailerUrl = movie
 
           const resetAll = () => {
             if (searchInput) searchInput.value = '';
+            if (dateSelect) dateSelect.value = 'all';
             if (formatSelect) formatSelect.value = 'all';
             if (langSelect) langSelect.value = 'all';
             if (sortSelect) sortSelect.value = 'price-asc';
@@ -527,7 +562,7 @@ const trailerUrl = movie
           };
 
           searchInput?.addEventListener('input', applyFilters);
-          [formatSelect, langSelect, sortSelect].forEach((el) => el?.addEventListener('change', applyFilters));
+          [dateSelect, formatSelect, langSelect, sortSelect].forEach((el) => el?.addEventListener('change', applyFilters));
           resetBtn?.addEventListener('click', resetAll);
           emptyResetBtn?.addEventListener('click', resetAll);
           applyFilters();

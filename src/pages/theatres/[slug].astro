@@ -8,7 +8,14 @@ import { getAllCities, getTheatreWithShows } from '@db/queries';
 import BaseLayout from '@layouts/BaseLayout.astro';
 import { resolveCitySlug, setCityCookie } from '@lib/city';
 import { toDistrictSlug } from '@lib/districts';
-import { formatInr, formatRuntime, formatShowTimeIST } from '@lib/format';
+import {
+  formatDateTabIST,
+  formatInr,
+  formatRuntime,
+  formatShowDateIST,
+  formatShowTimeIST,
+  getShowDateKeyIST,
+} from '@lib/format';
 
 const slug = Astro.params.slug;
 if (!slug) {
@@ -38,6 +45,9 @@ const mapUrl =
   theatre?.lat != null && theatre?.lng != null
     ? `https://www.google.com/maps/search/?api=1&query=${theatre.lat},${theatre.lng}`
     : null;
+const uniqueDates = Array.from(
+  new Set(grouped.flatMap((g) => g.shows.map((s) => getShowDateKeyIST(s.startsAt))).filter(Boolean)),
+).sort();
 ---
 
 <BaseLayout
@@ -114,9 +124,23 @@ const mapUrl =
       </section>
 
       <section>
-        <h2 class="mb-4 font-display text-2xl font-bold text-ink">
-          Today&apos;s movies ({grouped.length})
-        </h2>
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h2 class="font-display text-2xl font-bold text-ink">
+            Movies &amp; showtimes ({grouped.length})
+          </h2>
+          {uniqueDates.length > 0 && (
+            <select
+              id="theatre-date-filter"
+              aria-label="Filter by date"
+              class="min-h-[44px] rounded-full border border-line bg-canvas-elevated px-3.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:min-h-[38px]"
+            >
+              <option value="all">All dates</option>
+              {uniqueDates.map((d) => (
+                <option value={d}>{formatDateTabIST(d)}</option>
+              ))}
+            </select>
+          )}
+        </div>
 
         {grouped.length === 0 ? (
           <EmptyState
@@ -126,9 +150,9 @@ const mapUrl =
             actionLabel={`Back to ${cityName}`}
           />
         ) : (
-          <div class="space-y-4">
+          <div id="theatre-movies-container" class="space-y-4">
             {grouped.map((group) => (
-              <article class="rounded-card border border-line bg-canvas-elevated p-5">
+              <article data-theatre-movie-card class="rounded-card border border-line bg-canvas-elevated p-5">
                 <div class="flex items-start justify-between gap-4 border-b border-line pb-4">
                   <div>
                     <a
@@ -150,13 +174,19 @@ const mapUrl =
 
                 <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {group.shows.map((show) => (
-                    <div class="flex flex-col justify-between gap-2.5 overflow-hidden rounded-control border border-line bg-canvas p-3.5">
+                    <div
+                      data-theatre-show-item
+                      data-date={getShowDateKeyIST(show.startsAt)}
+                      class="flex flex-col justify-between gap-2.5 overflow-hidden rounded-control border border-line bg-canvas p-3.5"
+                    >
                       <div class="flex flex-wrap items-start justify-between gap-2">
                         <div>
                           <p class="font-display text-lg font-bold text-ink">
                             {formatShowTimeIST(show.startsAt)}
                           </p>
-                          <p class="text-[11px] text-ink-subtle">{show.screenName}</p>
+                          <p class="text-[11px] text-ink-subtle">
+                            {formatShowDateIST(show.startsAt)} · {show.screenName}
+                          </p>
                         </div>
                         <ShowBadge startsAt={show.startsAt} />
                       </div>
@@ -186,6 +216,27 @@ const mapUrl =
           </div>
         )}
       </section>
+      <script is:inline>
+        (() => {
+          const dateSelect = document.getElementById('theatre-date-filter');
+          const container = document.getElementById('theatre-movies-container');
+          if (!dateSelect || !container) return;
+          const movieCards = Array.from(container.querySelectorAll('[data-theatre-movie-card]'));
+          dateSelect.addEventListener('change', () => {
+            const key = dateSelect.value || 'all';
+            for (const card of movieCards) {
+              const showItems = Array.from(card.querySelectorAll('[data-theatre-show-item]'));
+              let visibleShows = 0;
+              for (const item of showItems) {
+                const ok = key === 'all' || item.getAttribute('data-date') === key;
+                item.classList.toggle('hidden', !ok);
+                if (ok) visibleShows += 1;
+              }
+              card.classList.toggle('hidden', visibleShows === 0);
+            }
+          });
+        })();
+      </script>
     </>
   )}
 </BaseLayout>
