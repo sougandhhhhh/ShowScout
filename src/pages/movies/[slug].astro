@@ -96,19 +96,24 @@ const trailerUrl = movie
     />
   ) : (
     <>
-      <section class="mb-10 flex flex-col gap-6 rounded-card border border-line bg-canvas-elevated p-5 sm:flex-row sm:p-7">
-        <div class="w-40 shrink-0 overflow-hidden rounded-xl bg-canvas-muted sm:w-48">
-          {movie.posterUrl ? (
+      <section class="mb-10 flex flex-col gap-6 rounded-card border border-line bg-canvas-elevated p-5 md:flex-row md:p-7">
+        <div class="relative mx-auto aspect-[2/3] w-[200px] shrink-0 self-start overflow-hidden rounded-2xl bg-canvas-muted md:sticky md:top-24 md:mx-0 md:w-[240px]">
+          {movie.posterUrl && (
             <img
               src={movie.posterUrl}
               alt={`${movie.title} poster`}
-              class="aspect-[2/3] w-full object-cover"
+              class="h-full w-full object-cover object-top"
+              onerror="this.classList.add('hidden'); this.nextElementSibling?.classList.remove('hidden'); this.nextElementSibling?.classList.add('flex');"
             />
-          ) : (
-            <div class="flex aspect-[2/3] items-center justify-center text-ink-subtle">
-              <Icon name="film" class="h-10 w-10" />
-            </div>
           )}
+          <div
+            class={`${movie.posterUrl ? 'hidden' : 'flex'} h-full w-full flex-col items-center justify-center gap-2 p-4 text-center text-ink-subtle`}
+          >
+            <Icon name="film" class="h-10 w-10" />
+            <span class="font-display text-sm font-semibold text-ink-muted line-clamp-3">
+              {movie.title}
+            </span>
+          </div>
         </div>
 
         <div class="flex flex-1 flex-col justify-center">
