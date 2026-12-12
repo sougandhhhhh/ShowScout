@@ -96,47 +96,65 @@ def _fetch_credits(client: httpx.Client, api_key: str, tmdb_id: int) -> list[dic
     except Exception:
         return []
 
-    people: list[dict[str, Any]] = []
-    seen: set[tuple[str, str]] = set()
+    # 1. Compulsory crew: Director(s) and Producer(s)
+    crew_people: list[dict[str, Any]] = []
+    seen_crew: set[tuple[str, str]] = set()
+    for target_job in ("director", "producer"):
+        for member in data.get("crew") or []:
+            job = (member.get("job") or "").strip()
+            if job.lower() == target_job:
+                name = (member.get("name") or "").strip()
+                if name and (name, job) not in seen_crew:
+                    seen_crew.add((name, job))
+                    crew_people.append(
+                        {
+                            "name": name,
+                            "role": job,
+                            "kind": "crew",
+                            "profile_url": (
+                                f"{TMDB_PROFILE_BASE}{member['profile_path']}"
+                                if member.get("profile_path")
+                                else None
+                            ),
+                        }
+                    )
+                    if target_job == "producer" and sum(1 for c in crew_people if c["role"].lower() == "producer") >= 2:
+                        break
 
-    # Directors first
-    for member in data.get("crew") or []:
-        if (member.get("job") or "").strip().lower() == "director":
-            name = (member.get("name") or "").strip()
-            if name and (name, "Director") not in seen:
-                seen.add((name, "Director"))
-                people.append(
-                    {
-                        "name": name,
-                        "role": "Director",
-                        "kind": "crew",
-                        "profile_url": (
-                            f"{TMDB_PROFILE_BASE}{member['profile_path']}"
-                            if member.get("profile_path")
-                            else None
-                        ),
-                    }
-                )
+    # Cap compulsory crew to leave room for cast, max 10 total
+    crew_people = crew_people[:4]
+    cast_slots = max(0, 10 - len(crew_people))
 
-    # Top billed cast
-    for member in (data.get("cast") or [])[:12]:
+    # 2. Cast: Actors (gender == 2) first, then Heroines (gender == 1), then others, preserving TMDB billing order
+    raw_cast = [m for m in (data.get("cast") or []) if (m.get("name") or "").strip()]
+    top_cast = raw_cast[: max(cast_slots + 6, 16)]
+    actors = [m for m in top_cast if m.get("gender") == 2]
+    heroines = [m for m in top_cast if m.get("gender") == 1]
+    others = [m for m in top_cast if m.get("gender") not in (1, 2)]
+    ordered_cast = (actors + heroines + others)[:cast_slots]
+
+    cast_people: list[dict[str, Any]] = []
+    seen_cast: set[str] = set()
+    for member in ordered_cast:
         name = (member.get("name") or "").strip()
+        if not name or name in seen_cast:
+            continue
+        seen_cast.add(name)
         role = (member.get("character") or "Cast").strip() or "Cast"
-        if name and (name, role) not in seen:
-            seen.add((name, role))
-            people.append(
-                {
-                    "name": name,
-                    "role": role,
-                    "kind": "cast",
-                    "profile_url": (
-                        f"{TMDB_PROFILE_BASE}{member['profile_path']}"
-                        if member.get("profile_path")
-                        else None
-                    ),
-                }
-            )
-    return people
+        cast_people.append(
+            {
+                "name": name,
+                "role": role,
+                "kind": "cast",
+                "profile_url": (
+                    f"{TMDB_PROFILE_BASE}{member['profile_path']}"
+                    if member.get("profile_path")
+                    else None
+                ),
+            }
+        )
+
+    return (cast_people + crew_people)[:10]
 
 
 def enrich_movies_with_tmdb(

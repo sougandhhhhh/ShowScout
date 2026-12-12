@@ -7923,12 +7923,6 @@
       "tmdb_id": 1860560,
       "cast_crew": [
         {
-          "name": "Ganesh Acharya",
-          "role": "Director",
-          "kind": "crew",
-          "profile_url": "https://image.tmdb.org/t/p/w185/xmonkmVHlfmyz7pR0LuGgFvyvNj.jpg"
-        },
-        {
           "name": "Soundarya Acharya",
           "role": "Cast",
           "kind": "cast",
@@ -7983,22 +7977,10 @@
           "profile_url": null
         },
         {
-          "name": "Rudransh Pawar",
-          "role": "Cast",
-          "kind": "cast",
-          "profile_url": null
-        },
-        {
-          "name": "Sanchi Daundkar",
-          "role": "Cast",
-          "kind": "cast",
-          "profile_url": null
-        },
-        {
-          "name": "Ananya Tekawade",
-          "role": "Cast",
-          "kind": "cast",
-          "profile_url": null
+          "name": "Ganesh Acharya",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/xmonkmVHlfmyz7pR0LuGgFvyvNj.jpg"
         }
       ]
     },
@@ -8028,12 +8010,6 @@
       "tmdb_id": 656908,
       "cast_crew": [
         {
-          "name": "Nitesh Tiwari",
-          "role": "Director",
-          "kind": "crew",
-          "profile_url": "https://image.tmdb.org/t/p/w185/h80yPI8rDKlUk29dWFFl6Is8J0P.jpg"
-        },
-        {
           "name": "Ranbir Kapoor",
           "role": "Rama / Parashurama",
           "kind": "cast",
@@ -8046,12 +8022,6 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/es8St0vl9otL1XAAZJKYmNpL3Wy.jpg"
         },
         {
-          "name": "Sai Pallavi",
-          "role": "Sita",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/qAPdGKUIUEzLibdgVCey7oKvvME.jpg"
-        },
-        {
           "name": "Ravi Dubey",
           "role": "Lakshmana",
           "kind": "cast",
@@ -8062,24 +8032,6 @@
           "role": "King Dashrath",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/xgefRNWurCiwyLSlpnDGgfMIF7H.jpg"
-        },
-        {
-          "name": "Shobana",
-          "role": "Kaikesi",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/t6niRFC3xCV6hJSuyC9ACWLSVXu.jpg"
-        },
-        {
-          "name": "Lara Dutta",
-          "role": "Kaikeyi",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/tt0qUlMx7tlDa8XyhBm6OQPurG0.jpg"
-        },
-        {
-          "name": "Rakul Preet Singh",
-          "role": "Surpanakha",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/4n4MmOFNyxKc4qMfzyapglvDDlF.jpg"
         },
         {
           "name": "Vivek Oberoi",
@@ -8100,10 +8052,22 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/rOJuahpVwaRt3caFjC5jGUC0M5S.jpg"
         },
         {
-          "name": "Indira Krishnan",
-          "role": "Kaushalya",
+          "name": "Anupam Kher",
+          "role": "Jatayu (voice)",
           "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/fbN5eUSX9UjizTfotFh8Ka6NyqV.jpg"
+          "profile_url": "https://image.tmdb.org/t/p/w185/kgU5Ap1Kf9RnicB5DMcXEZqed2f.jpg"
+        },
+        {
+          "name": "Nitesh Tiwari",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/h80yPI8rDKlUk29dWFFl6Is8J0P.jpg"
+        },
+        {
+          "name": "Namit Malhotra",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/uAMUDrZlkSruuSnXcdO9K5Mf6xU.jpg"
         }
       ]
     },
@@ -8131,22 +8095,16 @@
       "tmdb_id": 1815854,
       "cast_crew": [
         {
-          "name": "Ankur Pajni",
-          "role": "Director",
-          "kind": "crew",
-          "profile_url": null
-        },
-        {
-          "name": "Vishal Ranjan Mishra",
-          "role": "Director",
-          "kind": "crew",
-          "profile_url": null
-        },
-        {
           "name": "Vivek Oberoi",
           "role": "Cast",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/60T3Q8CsxF4kF6RIHZ1yis2Q0wA.jpg"
+        },
+        {
+          "name": "Ashish Vidhyarthi",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/iBUUpfHZIfpC5afHrHwcyGTHKQF.jpg"
         },
         {
           "name": "Nithya Menen",
@@ -8161,10 +8119,28 @@
           "profile_url": null
         },
         {
-          "name": "Ashish Vidhyarthi",
-          "role": "Cast",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/iBUUpfHZIfpC5afHrHwcyGTHKQF.jpg"
+          "name": "Ankur Pajni",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": null
+        },
+        {
+          "name": "Vishal Ranjan Mishra",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": null
+        },
+        {
+          "name": "A. Jhunjunwala",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": null
+        },
+        {
+          "name": "Shikha Karan Ahluwalia",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": null
         }
       ]
     },
@@ -8190,12 +8166,6 @@
       "tmdb_id": 1827344,
       "cast_crew": [
         {
-          "name": "Shekhar S. Jha",
-          "role": "Director",
-          "kind": "crew",
-          "profile_url": null
-        },
-        {
           "name": "Jimmy Shergill",
           "role": "Cast",
           "kind": "cast",
@@ -8206,12 +8176,6 @@
           "role": "Cast",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/cFJFOjpNn4pQIge9Ty52j1UiKmb.jpg"
-        },
-        {
-          "name": "Pranutan Bahl",
-          "role": "Cast",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/j61RcL6lcAOrcLFIX2cDMNfonIz.jpg"
         },
         {
           "name": "Gyanendra Tripathi",
@@ -8232,10 +8196,28 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/5Lr9obk6bpVrQaH8QeWDZk61AHS.jpg"
         },
         {
+          "name": "Pranutan Bahl",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/j61RcL6lcAOrcLFIX2cDMNfonIz.jpg"
+        },
+        {
           "name": "Govind Pandey",
           "role": "Cast",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/fHusdy0bJrq3VS28f5G8mt8k1sX.jpg"
+        },
+        {
+          "name": "Shekhar S. Jha",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": null
+        },
+        {
+          "name": "Rinku Singh",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": null
         }
       ]
     },
@@ -8259,18 +8241,6 @@
       "poster_url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC/et00502500-tqarskzhrs-portrait.jpg",
       "tmdb_id": 1489396,
       "cast_crew": [
-        {
-          "name": "Laxman Utekar",
-          "role": "Director",
-          "kind": "crew",
-          "profile_url": "https://image.tmdb.org/t/p/w185/tjfyze8v39C023F6OElEB33hzAF.jpg"
-        },
-        {
-          "name": "Shraddha Kapoor",
-          "role": "Vithabai Bhau Mang Narayangaonkar",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/dYLAJJjY7ViPlvXimkKjq64abE1.jpg"
-        },
         {
           "name": "Randeep Hooda",
           "role": "Maruti Pandurang Jadhav",
@@ -8296,18 +8266,6 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/jcYbmTJZolVfFknhulko7i2KHSL.jpg"
         },
         {
-          "name": "Ulka Gupta",
-          "role": "Gajra",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/vS53fJvAYuLrol8UlKOacWKvaqm.jpg"
-        },
-        {
-          "name": "Devika Daftardar",
-          "role": "Durga",
-          "kind": "cast",
-          "profile_url": null
-        },
-        {
           "name": "Ishtiyak Khan",
           "role": "Jumman",
           "kind": "cast",
@@ -8320,22 +8278,28 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/hr709lWnuBPmC9bKALWgTGTLRHe.jpg"
         },
         {
-          "name": "Akshara Singh",
-          "role": "Ratna",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/rVZCHyzMs6oxjbd9GWd381Wyvxb.jpg"
-        },
-        {
           "name": "Paritosh Sand",
           "role": "Paande",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/6hzwHFF5Msb7jhzEOWT8ICm5X9m.jpg"
         },
         {
-          "name": "Neha Sargam",
-          "role": "Madam",
-          "kind": "cast",
-          "profile_url": null
+          "name": "Laxman Utekar",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/tjfyze8v39C023F6OElEB33hzAF.jpg"
+        },
+        {
+          "name": "Dinesh Vijan",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/mYKpPjxkGvyCXMhId8HXZKAyePb.jpg"
+        },
+        {
+          "name": "Laxman Utekar",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/tjfyze8v39C023F6OElEB33hzAF.jpg"
         }
       ]
     },
@@ -8361,22 +8325,10 @@
       "tmdb_id": 1475768,
       "cast_crew": [
         {
-          "name": "Apoorva Lakhia",
-          "role": "Director",
-          "kind": "crew",
-          "profile_url": "https://image.tmdb.org/t/p/w185/sjbi6A1T1X3AMml7HOYVjJA3WuN.jpg"
-        },
-        {
           "name": "Salman Khan",
           "role": "Colonel Sandeep",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/gxKwCCcs777HzsXRpdGsBV87pXn.jpg"
-        },
-        {
-          "name": "Chitrangada Singh",
-          "role": "Sakshi",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/r9ekq6jFvY8MOpaRSORwNIYPr0P.jpg"
         },
         {
           "name": "Anoop Bikram Shahi",
@@ -8385,57 +8337,51 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/v4C8lg2C31NNNRG2Pa5T5lpgxXw.jpg"
         },
         {
-          "name": "Jason Tham",
-          "role": "Captain Manomi Khoirom",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/tx3YCLR1rp1LR1sfgAUZwsXCXls.jpg"
-        },
-        {
-          "name": "Zeyn Shaw",
-          "role": "Naik Deepesh Maurya",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/n8cgwto0CzOpOkwfyQFrXs7VF7C.jpg"
-        },
-        {
-          "name": "Vipin Bhardwaj",
-          "role": "Naib Subedar Sunil Munda",
-          "kind": "cast",
-          "profile_url": null
-        },
-        {
           "name": "Ankur Bhatia",
           "role": "Lt Col Kavi Sagar",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/aWQyoWT0a3E9AVepriYAM93zJwp.jpg"
         },
         {
-          "name": "Hemant Kher",
+          "name": "Prashant Tamang",
           "role": "Cast",
           "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/h3Ww8WDxxRGymQ6vkn2VWMVksxk.jpg"
+          "profile_url": "https://image.tmdb.org/t/p/w185/tlq8oixYQbponbZ76m8DgcZr0Cq.jpg"
         },
         {
-          "name": "Heera Sohal",
-          "role": "Meeta",
+          "name": "Gao Jin",
+          "role": "Anoop",
           "kind": "cast",
-          "profile_url": null
+          "profile_url": "https://image.tmdb.org/t/p/w185/qIdqetDfMXg9TszKOjHff9J6tNO.jpg"
         },
         {
-          "name": "Abhishree Sen",
-          "role": "Divya",
+          "name": "Rajendra Gupta",
+          "role": "Prime Minister",
           "kind": "cast",
-          "profile_url": null
+          "profile_url": "https://image.tmdb.org/t/p/w185/AkfIGMNBv1dAwhha6Xh7krVjv5o.jpg"
         },
         {
-          "name": "Tanya Desai",
-          "role": "Cast",
+          "name": "Chitrangada Singh",
+          "role": "Sakshi",
           "kind": "cast",
-          "profile_url": null
+          "profile_url": "https://image.tmdb.org/t/p/w185/r9ekq6jFvY8MOpaRSORwNIYPr0P.jpg"
         },
         {
-          "name": "Nirbhay Chaudhary",
-          "role": "Cast",
+          "name": "Jason Tham",
+          "role": "Captain Manomi Khoirom",
           "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/tx3YCLR1rp1LR1sfgAUZwsXCXls.jpg"
+        },
+        {
+          "name": "Apoorva Lakhia",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/sjbi6A1T1X3AMml7HOYVjJA3WuN.jpg"
+        },
+        {
+          "name": "Salma Khan",
+          "role": "Producer",
+          "kind": "crew",
           "profile_url": null
         }
       ]
@@ -8463,18 +8409,6 @@
       "poster_url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC/et00439706-zlqtzyrupz-portrait.jpg",
       "tmdb_id": 1003596,
       "cast_crew": [
-        {
-          "name": "Joe Russo",
-          "role": "Director",
-          "kind": "crew",
-          "profile_url": "https://image.tmdb.org/t/p/w185/mgfu3w09c3NlG3KQtluw6kwC6ri.jpg"
-        },
-        {
-          "name": "Anthony Russo",
-          "role": "Director",
-          "kind": "crew",
-          "profile_url": "https://image.tmdb.org/t/p/w185/adZKicRealrYLH3iuXclnqUqX1O.jpg"
-        },
         {
           "name": "Robert Downey Jr.",
           "role": "Victor von Doom  / Doctor Doom",
@@ -8512,40 +8446,28 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/vecvTm7SimizluJkyIwBxeLbvRm.jpg"
         },
         {
-          "name": "Florence Pugh",
-          "role": "Yelena Belova",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/qqDsryavx9rwSMhDAxW6OC7oNQg.jpg"
+          "name": "Joe Russo",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/mgfu3w09c3NlG3KQtluw6kwC6ri.jpg"
         },
         {
-          "name": "Vanessa Kirby",
-          "role": "Sue Storm / Invisible Woman",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/a8a9U00KL2JJkkekzhNnueIGKKF.jpg"
+          "name": "Anthony Russo",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/adZKicRealrYLH3iuXclnqUqX1O.jpg"
         },
         {
-          "name": "Ebon Moss-Bachrach",
-          "role": "Ben Grimm / The Thing",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/xD8GVNayMpiTZxLfahy2DseYcQq.jpg"
+          "name": "Kevin Feige",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/cQJJ24S5gAIC21ewye4Zu1oJsIi.jpg"
         },
         {
-          "name": "Wyatt Russell",
-          "role": "John Walker",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/zIldBzXdBWskPZB7x35G2hYEVDo.jpg"
-        },
-        {
-          "name": "Channing Tatum",
-          "role": "Gambit",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/4TpgnS6l8YUXSne9Av9nda6mjxY.jpg"
-        },
-        {
-          "name": "Simu Liu",
-          "role": "Shaun / Shang-Chi",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/cCx2OghLj9KN73oyRZe92i2p3Ih.jpg"
+          "name": "Jonathan Schwartz",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/vyp240KypKNXPbimx3vgUsJvYTj.jpg"
         }
       ]
     },
@@ -8596,22 +8518,10 @@
       "tmdb_id": 1170608,
       "cast_crew": [
         {
-          "name": "Denis Villeneuve",
-          "role": "Director",
-          "kind": "crew",
-          "profile_url": "https://image.tmdb.org/t/p/w185/433lXlkdMGXzrpwnKM4Ul1sln15.jpg"
-        },
-        {
           "name": "Timothée Chalamet",
           "role": "Paul Atreides",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/dFxpwRpmzpVfP1zjluH68DeQhyj.jpg"
-        },
-        {
-          "name": "Zendaya",
-          "role": "Chani",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/cc5gOrkI2vO1sAWynTjCJ1S9qIn.jpg"
         },
         {
           "name": "Jason Momoa",
@@ -8620,34 +8530,10 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/rsdpJXHtKDq4oAlWQyF01N4neBV.jpg"
         },
         {
-          "name": "Florence Pugh",
-          "role": "Princess Irulan",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/qqDsryavx9rwSMhDAxW6OC7oNQg.jpg"
-        },
-        {
-          "name": "Rebecca Ferguson",
-          "role": "Lady Jessica",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/lJloTOheuQSirSLXNA3JHsrMNfH.jpg"
-        },
-        {
           "name": "Isaach de Bankolé",
           "role": "Farok",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/aGjABQBgTA3tduuh54hzWx0aQ44.jpg"
-        },
-        {
-          "name": "Charlotte Rampling",
-          "role": "Reverend Mother Mohiam",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/7fhg5FCcl0VfYERP5D0unpybqgx.jpg"
-        },
-        {
-          "name": "Anya Taylor-Joy",
-          "role": "Alia Atreides",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/qYNofOjlRke2MlJVihmJmEdQI4v.jpg"
         },
         {
           "name": "Robert Pattinson",
@@ -8668,10 +8554,28 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/y5dhw5L3M0ZVgaJm7qA67cQGOsJ.jpg"
         },
         {
-          "name": "Ida Brooke",
-          "role": "Ghanima",
+          "name": "Josh Brolin",
+          "role": "Gurney Halleck",
           "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/e9kGzuYnYRMvRcPo0tBmIV2Phhy.jpg"
+          "profile_url": "https://image.tmdb.org/t/p/w185/7QpneI3HoZCCDVPyWx3p3t7yeo7.jpg"
+        },
+        {
+          "name": "Denis Villeneuve",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/433lXlkdMGXzrpwnKM4Ul1sln15.jpg"
+        },
+        {
+          "name": "Tanya Lapointe",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/fSIQqm9PqqyPexLDRU5WCwS76L6.jpg"
+        },
+        {
+          "name": "Mary Parent",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/jTh9ngfGF8DQvKwGM8rXSmfbQTj.jpg"
         }
       ]
     },
@@ -8697,12 +8601,6 @@
       "tmdb_id": 1503283,
       "cast_crew": [
         {
-          "name": "Santhosh Kumar",
-          "role": "Director",
-          "kind": "crew",
-          "profile_url": "https://image.tmdb.org/t/p/w185/fAgVewtC1KnsokjZgCr3RhyT4Cd.jpg"
-        },
-        {
           "name": "Manikandan",
           "role": "S. Ambethkar",
           "kind": "cast",
@@ -8713,18 +8611,6 @@
           "role": "Cast",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/7OLDmzgLHo6XLuzmai32JduTOgt.jpg"
-        },
-        {
-          "name": "Divya Sripada",
-          "role": "Malar",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/zvW7nDscEZtkZ4HBoEY6zRip9G5.jpg"
-        },
-        {
-          "name": "Unnimaya Prasad",
-          "role": "Cast",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/jXpNQ9RXPcILATbjZEQjSf3jLEs.jpg"
         },
         {
           "name": "A. Venkatesh",
@@ -8757,21 +8643,21 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/4QAdVaCP4l1BA39Fc35WwH7mv4T.jpg"
         },
         {
-          "name": "Lallu Prasath",
-          "role": "Cast",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/f6TVtddrbG1Qk1brFASrpPehpQh.jpg"
+          "name": "Santhosh Kumar",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/fAgVewtC1KnsokjZgCr3RhyT4Cd.jpg"
         },
         {
-          "name": "Gemini Mani",
-          "role": "Cast",
-          "kind": "cast",
-          "profile_url": null
+          "name": "Pa. Ranjith",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/4wnvpMpX9ZkSQaLj9PysKPIUQNr.jpg"
         },
         {
-          "name": "Raghu Esakki",
-          "role": "Cast",
-          "kind": "cast",
+          "name": "Aditi Anand",
+          "role": "Producer",
+          "kind": "crew",
           "profile_url": null
         }
       ]
@@ -8800,12 +8686,6 @@
       "tmdb_id": 1704200,
       "cast_crew": [
         {
-          "name": "Vishnu Revikumar",
-          "role": "Director",
-          "kind": "crew",
-          "profile_url": "https://image.tmdb.org/t/p/w185/rmqP94cJcppBl0BZ6tbwT9vX3fb.jpg"
-        },
-        {
           "name": "Kunchacko Boban",
           "role": "Madhuchandran 'Madhu'",
           "kind": "cast",
@@ -8830,34 +8710,10 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/reEowrr3Gw4vKFfVUOhIT4EM4Es.jpg"
         },
         {
-          "name": "Suhasini Maniratnam",
-          "role": "Dr. Uma Paul",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/24vsI41UVT3aU4mFwQUfLVGUl6o.jpg"
-        },
-        {
           "name": "Vinay Forrt",
           "role": "Balu",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/26P7CfxRs6Hay7xAkHAghDtvGzO.jpg"
-        },
-        {
-          "name": "Anu Sithara",
-          "role": "Annie",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/lVeYbJDBc1BYsanTEG7Wwwdc5Zw.jpg"
-        },
-        {
-          "name": "Kavya Ramachandran",
-          "role": "Eleena",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/w40XmMhoNZAdDrAhO9D6adtFoYy.jpg"
-        },
-        {
-          "name": "Archana Padmini",
-          "role": "Kunjalu",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/jcvgw7tbKYG1kPSW2jTsDBFNXCs.jpg"
         },
         {
           "name": "Srikant Murali",
@@ -8866,15 +8722,27 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/m82xCpAgdCzjG2D1qg1dmcj5Uhx.jpg"
         },
         {
-          "name": "Jassim Hashim",
-          "role": "Ben",
+          "name": "Shersha Sherief",
+          "role": "Georgy Paul",
           "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/iMoE1Vm9PPl7yO6X9TcVonr8vN6.jpg"
+          "profile_url": "https://image.tmdb.org/t/p/w185/ausSEfxEXMXTqaE0uxyZaUORBjH.jpg"
         },
         {
-          "name": "Nandutty",
-          "role": "Little Eleena",
-          "kind": "cast",
+          "name": "Vishnu Revikumar",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/rmqP94cJcppBl0BZ6tbwT9vX3fb.jpg"
+        },
+        {
+          "name": "Martin Prakkat",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/45kmyvW3Nc8LVsVLxZ8arSeVfD5.jpg"
+        },
+        {
+          "name": "Siby Chavara",
+          "role": "Producer",
+          "kind": "crew",
           "profile_url": null
         }
       ]
@@ -8902,22 +8770,10 @@
       "tmdb_id": 438631,
       "cast_crew": [
         {
-          "name": "Denis Villeneuve",
-          "role": "Director",
-          "kind": "crew",
-          "profile_url": "https://image.tmdb.org/t/p/w185/433lXlkdMGXzrpwnKM4Ul1sln15.jpg"
-        },
-        {
           "name": "Timothée Chalamet",
           "role": "Paul Atreides",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/dFxpwRpmzpVfP1zjluH68DeQhyj.jpg"
-        },
-        {
-          "name": "Rebecca Ferguson",
-          "role": "Lady Jessica Atreides",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/lJloTOheuQSirSLXNA3JHsrMNfH.jpg"
         },
         {
           "name": "Oscar Isaac",
@@ -8956,28 +8812,22 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/zfRID0jx8DKBluPGU9xtk9sZWUt.jpg"
         },
         {
-          "name": "Sharon Duncan-Brewster",
-          "role": "Dr. Liet Kynes",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/gp5h6rOrqBrIGgID4AMd58O6Ow6.jpg"
+          "name": "Denis Villeneuve",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/433lXlkdMGXzrpwnKM4Ul1sln15.jpg"
         },
         {
-          "name": "Chang Chen",
-          "role": "Dr. Wellington Yueh",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/tkROVkn6yoqF3AcQ4hneOursHXR.jpg"
+          "name": "Cale Boyter",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/jeRsKRHuSJcTdciWmkO6LrBULw2.jpg"
         },
         {
-          "name": "Dave Bautista",
-          "role": "Beast Rabban Harkonnen",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/snk6JiXOOoRjPtHU5VMoy6qbd32.jpg"
-        },
-        {
-          "name": "David Dastmalchian",
-          "role": "Piter de Vries",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/eLafwcpL64CqzwjjSgKpO7Rv4ae.jpg"
+          "name": "Mary Parent",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/jTh9ngfGF8DQvKwGM8rXSmfbQTj.jpg"
         }
       ]
     },
@@ -9004,22 +8854,10 @@
       "tmdb_id": 1244711,
       "cast_crew": [
         {
-          "name": "Ahammed Khabeer",
-          "role": "Director",
-          "kind": "crew",
-          "profile_url": null
-        },
-        {
           "name": "Kalidas Jayaram",
           "role": "Joel / Happy",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/hwGNxY71w6MWmULoHvhPBWtgmVw.jpg"
-        },
-        {
-          "name": "Lakshmi Jyothish",
-          "role": "Sara / Poppy",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/aaJr9yQC6DH1CqAOx6emLE1qJ0V.jpg"
         },
         {
           "name": "Lal",
@@ -9034,22 +8872,16 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/Cj4EVyDQVOgZtcRtqJqtDLMw1Y.jpg"
         },
         {
-          "name": "Sanju Sanichen",
-          "role": "Sunny",
+          "name": "Arjun Radhakrishnan",
+          "role": "Cast",
           "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/kKLx4cgQVv1eVCwWHMk9JGLuj7s.jpg"
+          "profile_url": "https://image.tmdb.org/t/p/w185/xcxu1R28Hl7bzLQagFdeUsTiHjg.jpg"
         },
         {
-          "name": "Sosamma Jacob",
-          "role": "Ruby",
+          "name": "Lakshmi Jyothish",
+          "role": "Sara / Poppy",
           "kind": "cast",
-          "profile_url": null
-        },
-        {
-          "name": "Renjit Shekar",
-          "role": "Rohit",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/khelwuUWEYfqeU65eXzI7yN7tAy.jpg"
+          "profile_url": "https://image.tmdb.org/t/p/w185/aaJr9yQC6DH1CqAOx6emLE1qJ0V.jpg"
         },
         {
           "name": "Devika Sanjay",
@@ -9058,15 +8890,27 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/ctWxXFauEPTO7auGSktGixUs9WP.jpg"
         },
         {
-          "name": "Arjun Radhakrishnan",
-          "role": "Cast",
+          "name": "Sanju Sanichen",
+          "role": "Sunny",
           "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/xcxu1R28Hl7bzLQagFdeUsTiHjg.jpg"
+          "profile_url": "https://image.tmdb.org/t/p/w185/kKLx4cgQVv1eVCwWHMk9JGLuj7s.jpg"
         },
         {
-          "name": "Lenna Paul",
-          "role": "Sifa Alumni",
-          "kind": "cast",
+          "name": "Ahammed Khabeer",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": null
+        },
+        {
+          "name": "Ahammed Khabeer",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": null
+        },
+        {
+          "name": "Jithin Stanislaus",
+          "role": "Producer",
+          "kind": "crew",
           "profile_url": null
         }
       ]
@@ -9095,22 +8939,10 @@
       "tmdb_id": 1381071,
       "cast_crew": [
         {
-          "name": "Takashi Yamazaki",
-          "role": "Director",
-          "kind": "crew",
-          "profile_url": "https://image.tmdb.org/t/p/w185/uMBvVGGHRupMpnkdveXdWA0oZwC.jpg"
-        },
-        {
           "name": "Ryunosuke Kamiki",
           "role": "Kōichi Shikishima",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/ut7ewXjdgUmgkhJ1EtbOo9tbc7s.jpg"
-        },
-        {
-          "name": "Minami Hamabe",
-          "role": "Noriko Shikishima",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/eQN8N2chINckvQDiNqzDXI0v9vN.jpg"
         },
         {
           "name": "Hidetaka Yoshioka",
@@ -9125,12 +8957,6 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/bXmBnejA48Da7LzLdJqTKSVPCwd.jpg"
         },
         {
-          "name": "Masami Nagasawa",
-          "role": "Makoto Aoyama",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/yvHhfDOral1DeyBRSzpxsoHz60t.jpg"
-        },
-        {
           "name": "Yuki Yamada",
           "role": "Shiro Mizushima",
           "kind": "cast",
@@ -9141,12 +8967,6 @@
           "role": "Seiji Akitsu",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/lPDKfLKIKDCBdqig3uhYnPjwY5h.jpg"
-        },
-        {
-          "name": "Sakura Ando",
-          "role": "Sumiko Ōta",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/k2R2ryEFEuUe2f3Dsd5yH8aRdqV.jpg"
         },
         {
           "name": "Jun Kunimura",
@@ -9161,16 +8981,22 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/4dXKZqcF1K6n6yVAGVVRlsc1RU0.jpg"
         },
         {
-          "name": "Sae Nagatani",
-          "role": "Akiko Shikishima",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/tfHWenV2BLQ7qfr6mbHIeFrETFT.jpg"
+          "name": "Takashi Yamazaki",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/uMBvVGGHRupMpnkdveXdWA0oZwC.jpg"
         },
         {
-          "name": "Munetaka Aoki",
-          "role": "Sosaku Tachibana",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/l5GdFPBBz717Kiimyqp5ieaglVo.jpg"
+          "name": "Kazuaki Kishida",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": null
+        },
+        {
+          "name": "Keichiiro Moriya",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": null
         }
       ]
     },
@@ -9195,40 +9021,16 @@
       "tmdb_id": 1822049,
       "cast_crew": [
         {
-          "name": "Jisso Jose",
-          "role": "Director",
-          "kind": "crew",
-          "profile_url": null
-        },
-        {
           "name": "Shine Tom Chacko",
           "role": "Cast",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/lIfhgkTK8bgM5jS2R91ZvCxKIwj.jpg"
         },
         {
-          "name": "Rajesh Paravoor",
-          "role": "Fr. John Manjaly",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/oSSB2RzxoDzpLIDpmyhIPTaInmI.jpg"
-        },
-        {
           "name": "Rahul Madhav",
           "role": "Fr. John Kurisinkal",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/6jW9kQ5LwptZuOUPc2muC5hwgwf.jpg"
-        },
-        {
-          "name": "Devika Krishnan",
-          "role": "Cast",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/rD4lfUT5itvm3a5l88HhxYpRRRo.jpg"
-        },
-        {
-          "name": "Gabri Jose",
-          "role": "Cast",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/l5cJjdej3w4ChbD3p0dkN0WPbr.jpg"
         },
         {
           "name": "Spadikam George",
@@ -9243,18 +9045,6 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/4Tvm8g8fcmGE69AkX3ALJoZmYoQ.jpg"
         },
         {
-          "name": "Remya Suresh",
-          "role": "Cast",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/8yYe2YBNEj0Vt2O1h8gEzyJ8N5g.jpg"
-        },
-        {
-          "name": "Bitto Davis",
-          "role": "Cast",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/hOgWT8Sr9gYDPA9MGVT1PpUqgvD.jpg"
-        },
-        {
           "name": "Harisree Martin",
           "role": "Cast",
           "kind": "cast",
@@ -9267,10 +9057,28 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/l5xXBRo5kjKiEmcHQZgb0vnPVGo.jpg"
         },
         {
+          "name": "Devika Krishnan",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/rD4lfUT5itvm3a5l88HhxYpRRRo.jpg"
+        },
+        {
+          "name": "Remya Suresh",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/8yYe2YBNEj0Vt2O1h8gEzyJ8N5g.jpg"
+        },
+        {
           "name": "Ilaa Irene",
           "role": "Cast",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/9sCLYVCWvyZuVd2gsAqisJ20DLp.jpg"
+        },
+        {
+          "name": "Jisso Jose",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": null
         }
       ]
     },
@@ -9297,12 +9105,6 @@
       "tmdb_id": 1826744,
       "cast_crew": [
         {
-          "name": "Nijeesh Sahadevan",
-          "role": "Director",
-          "kind": "crew",
-          "profile_url": null
-        },
-        {
           "name": "Dhyan Sreenivasan",
           "role": "Cast",
           "kind": "cast",
@@ -9313,12 +9115,6 @@
           "role": "Cast",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/sZ3Jj90QULclR4QEu6EnRtXzFrc.jpg"
-        },
-        {
-          "name": "Roshan Raj",
-          "role": "Cast",
-          "kind": "cast",
-          "profile_url": null
         },
         {
           "name": "Thalaivasal Vijay",
@@ -9357,22 +9153,16 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/4vDa8Q8VxZ9A6BRqY5f7rPIyIwS.jpg"
         },
         {
-          "name": "Major Ravi",
-          "role": "Cast",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/zPb8G039LUWEQLVPSFX2VHQRUcI.jpg"
+          "name": "Nijeesh Sahadevan",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": null
         },
         {
-          "name": "Nirmal Palazhi",
-          "role": "Cast",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/trWP0Ap0mRnJepUQMflKZ1KFNbR.jpg"
-        },
-        {
-          "name": "Shivaji Guruvayoor",
-          "role": "Cast",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/eFTZ6q7pOEWDywkCaHsDyOUKyfw.jpg"
+          "name": "Mottammal Rajan",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": null
         }
       ]
     },
@@ -9398,12 +9188,6 @@
       "poster_url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC/et00526591-aswhjqlydb-portrait.jpg",
       "tmdb_id": 1752428,
       "cast_crew": [
-        {
-          "name": "Jayesh Venugopal",
-          "role": "Director",
-          "kind": "crew",
-          "profile_url": null
-        },
         {
           "name": "Mukesh",
           "role": "Cast",
@@ -9453,28 +9237,16 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/97rWmHoGzFU1QfaxqRowmG0gmDP.jpg"
         },
         {
-          "name": "Kutty Akhil",
-          "role": "Cast",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/3VBM6XLenWPnqeMIhcf8aVg4gu9.jpg"
+          "name": "Jayesh Venugopal",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": null
         },
         {
-          "name": "Aneesh Gopal",
-          "role": "Cast",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/mYnnfmNDo87ucIWDA2jKpGKl7gK.jpg"
-        },
-        {
-          "name": "Tessa Joseph",
-          "role": "Cast",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/mPgwNKr6KYTYIr5sqkte504Spzh.jpg"
-        },
-        {
-          "name": "Vineeth Thattil David",
-          "role": "Cast",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/3GRoDMGPrMOBfHki8eAFYfse7kq.jpg"
+          "name": "Sijo George",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": null
         }
       ]
     },
@@ -9501,12 +9273,6 @@
       "tmdb_id": 1849729,
       "cast_crew": [
         {
-          "name": "Surendran tharoor",
-          "role": "Director",
-          "kind": "crew",
-          "profile_url": null
-        },
-        {
           "name": "Santhosh Keezhattoor",
           "role": "Cast",
           "kind": "cast",
@@ -9519,16 +9285,22 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/ny9jQwPULaSUesCQBWWherDq7dd.jpg"
         },
         {
+          "name": "Manoj Guinness",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/zscziTypK8vAbWqyaA1TwC75ida.jpg"
+        },
+        {
           "name": "Akshara Kishor",
           "role": "Cast",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/fQ0eTnt2BLGFuXpOYmTGFiTISKy.jpg"
         },
         {
-          "name": "Manoj Guinness",
-          "role": "Cast",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/zscziTypK8vAbWqyaA1TwC75ida.jpg"
+          "name": "Surendran tharoor",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": null
         }
       ]
     },
@@ -9554,12 +9326,6 @@
       "tmdb_id": 1842621,
       "cast_crew": [
         {
-          "name": "Bijoy Punnoli Iruppatil",
-          "role": "Director",
-          "kind": "crew",
-          "profile_url": null
-        },
-        {
           "name": "Roshan Basheer",
           "role": "Cast",
           "kind": "cast",
@@ -9581,6 +9347,12 @@
           "name": "Sajeev Khan",
           "role": "Cast",
           "kind": "cast",
+          "profile_url": null
+        },
+        {
+          "name": "Bijoy Punnoli Iruppatil",
+          "role": "Director",
+          "kind": "crew",
           "profile_url": null
         }
       ]
@@ -9649,22 +9421,10 @@
       "tmdb_id": 1842602,
       "cast_crew": [
         {
-          "name": "Ajith Poojappura",
-          "role": "Director",
-          "kind": "crew",
-          "profile_url": null
-        },
-        {
           "name": "Jaffer Idukki",
           "role": "Cast",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/6kkv7LDD0NIGFTKZyrgGH5KGZpR.jpg"
-        },
-        {
-          "name": "Aadhi Keshava",
-          "role": "Cast",
-          "kind": "cast",
-          "profile_url": null
         },
         {
           "name": "V. Suresh Thampanoor",
@@ -9677,6 +9437,12 @@
           "role": "Cast",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/zuwa8aKySE18dMa0cW8YqeYVxUO.jpg"
+        },
+        {
+          "name": "Aadhi Keshava",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": null
         },
         {
           "name": "Balaji Sarma",
@@ -9700,6 +9466,12 @@
           "name": "Cyriac Alenchery",
           "role": "Cast",
           "kind": "cast",
+          "profile_url": null
+        },
+        {
+          "name": "Ajith Poojappura",
+          "role": "Director",
+          "kind": "crew",
           "profile_url": null
         }
       ]
@@ -9727,40 +9499,10 @@
       "tmdb_id": 1322273,
       "cast_crew": [
         {
-          "name": "Pavan Sadineni",
-          "role": "Director",
-          "kind": "crew",
-          "profile_url": "https://image.tmdb.org/t/p/w185/cfCtYTKSIpvQByt7KtftWF3BiqN.jpg"
-        },
-        {
           "name": "Dulquer Salmaan",
           "role": "Krishna 'Kannan'",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/cKngC3leAnZRXTzg0N8N2DYn4HY.jpg"
-        },
-        {
-          "name": "Satvika Veeravalli",
-          "role": "Kalpana 'Ammu'",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/1XfbOSUiCwjuniHTc0hk4pylW7d.jpg"
-        },
-        {
-          "name": "Shruti Haasan",
-          "role": "Rohini Cariappa",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/1zYJuSccSA45VVBdgozpRcL99Rd.jpg"
-        },
-        {
-          "name": "Ruhani Sharma",
-          "role": "Bijili",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/xWHDLLMikrhmlO8xm0n5TvrQf6n.jpg"
-        },
-        {
-          "name": "Swasika",
-          "role": "Saraswati",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/fImIrOizNX8mBXFevIhyfCfbDhF.jpg"
         },
         {
           "name": "Murali Sharma",
@@ -9799,9 +9541,21 @@
           "profile_url": null
         },
         {
-          "name": "Manasi Sudhir",
-          "role": "Kalpana’s mother",
-          "kind": "cast",
+          "name": "Pavan Sadineni",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/cfCtYTKSIpvQByt7KtftWF3BiqN.jpg"
+        },
+        {
+          "name": "Ramya Gunnam",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": null
+        },
+        {
+          "name": "Sandeep Gunnam",
+          "role": "Producer",
+          "kind": "crew",
           "profile_url": null
         }
       ]
@@ -9830,28 +9584,10 @@
       "tmdb_id": 693134,
       "cast_crew": [
         {
-          "name": "Denis Villeneuve",
-          "role": "Director",
-          "kind": "crew",
-          "profile_url": "https://image.tmdb.org/t/p/w185/433lXlkdMGXzrpwnKM4Ul1sln15.jpg"
-        },
-        {
           "name": "Timothée Chalamet",
           "role": "Paul Atreides",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/dFxpwRpmzpVfP1zjluH68DeQhyj.jpg"
-        },
-        {
-          "name": "Zendaya",
-          "role": "Chani",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/cc5gOrkI2vO1sAWynTjCJ1S9qIn.jpg"
-        },
-        {
-          "name": "Rebecca Ferguson",
-          "role": "Jessica",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/lJloTOheuQSirSLXNA3JHsrMNfH.jpg"
         },
         {
           "name": "Javier Bardem",
@@ -9872,12 +9608,6 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/atdAs4pFGjUQ4m2W8kJYly7N6cC.jpg"
         },
         {
-          "name": "Florence Pugh",
-          "role": "Princess Irulan",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/qqDsryavx9rwSMhDAxW6OC7oNQg.jpg"
-        },
-        {
           "name": "Dave Bautista",
           "role": "Beast Rabban",
           "kind": "cast",
@@ -9890,22 +9620,28 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/ApgDL7nudR9T2GpjCG4vESgymO2.jpg"
         },
         {
-          "name": "Léa Seydoux",
-          "role": "Lady Margot Fenring",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/4q6xqqWLLleQrFjeqeYYV8B0fwE.jpg"
-        },
-        {
           "name": "Stellan Skarsgård",
           "role": "Baron Harkonnen",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/mW7xmtGV4y79kQGn0zkKVGDMAmw.jpg"
         },
         {
-          "name": "Charlotte Rampling",
-          "role": "Reverend Mother Mohiam",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/7fhg5FCcl0VfYERP5D0unpybqgx.jpg"
+          "name": "Denis Villeneuve",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/433lXlkdMGXzrpwnKM4Ul1sln15.jpg"
+        },
+        {
+          "name": "Cale Boyter",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/jeRsKRHuSJcTdciWmkO6LrBULw2.jpg"
+        },
+        {
+          "name": "Mary Parent",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/jTh9ngfGF8DQvKwGM8rXSmfbQTj.jpg"
         }
       ]
     },
@@ -9932,12 +9668,6 @@
       "tmdb_id": 1179380,
       "cast_crew": [
         {
-          "name": "Abhijith Joseph",
-          "role": "Director",
-          "kind": "crew",
-          "profile_url": "https://image.tmdb.org/t/p/w185/zHwaGVFNB69uKBZNM2Rq4VGR2df.jpg"
-        },
-        {
           "name": "Sandeep Pradeep",
           "role": "Samson Joseph",
           "kind": "cast",
@@ -9950,28 +9680,10 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/3sOaLataDZ8o9mIGTcv7HxaawLt.jpg"
         },
         {
-          "name": "Riyaa Jithu",
-          "role": "Ann",
-          "kind": "cast",
-          "profile_url": null
-        },
-        {
           "name": "Mukesh",
           "role": "Joseph",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/pr71Cnvv2ouNKGDRmfPoMnSgWlh.jpg"
-        },
-        {
-          "name": "Miya George",
-          "role": "Sherin Sebastian",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/uO6GaN8qNLM5FRu6KGDeooVu6LL.jpg"
-        },
-        {
-          "name": "Midhun Venugopal",
-          "role": "Jinu",
-          "kind": "cast",
-          "profile_url": null
         },
         {
           "name": "Althaf Salim",
@@ -9998,15 +9710,21 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/dTas79Xjvh1ynA0nZwuIwM1emPl.jpg"
         },
         {
-          "name": "Hipster",
-          "role": "Cast",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/zUKB1gDZiCLB3u1zEnp8W7UtYCU.jpg"
+          "name": "Abhijith Joseph",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/zHwaGVFNB69uKBZNM2Rq4VGR2df.jpg"
         },
         {
-          "name": "Vedhika Sreekumar",
-          "role": "Mishelle Sebastian",
-          "kind": "cast",
+          "name": "Sophia Paul",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/xhjireGEEQrt86zXxGUTy4CqIq0.jpg"
+        },
+        {
+          "name": "Manuel Cruz Darwin",
+          "role": "Producer",
+          "kind": "crew",
           "profile_url": null
         }
       ]
@@ -10034,22 +9752,10 @@
       "tmdb_id": 66530,
       "cast_crew": [
         {
-          "name": "Shankar",
-          "role": "Director",
-          "kind": "crew",
-          "profile_url": "https://image.tmdb.org/t/p/w185/p9fL8NqPX6m5u9cFDo8suAlunaR.jpg"
-        },
-        {
           "name": "Arjun Sarja",
           "role": "Krishnamoorthy 'Kicha'",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/fQ0yTvyDdykFxfHNYKNfRKzlCyz.jpg"
-        },
-        {
-          "name": "Madhoo",
-          "role": "Susheela 'Susi'",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/vH4fS92NFq0k2TGTPZe9I5qdPbo.jpg"
         },
         {
           "name": "M. N. Nambiar",
@@ -10070,12 +9776,6 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/mmEb8jPvyhg6BisENTxM3LQpaCr.jpg"
         },
         {
-          "name": "Subhashri",
-          "role": "Sugandhi",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/icE71nLDJmTuhmmU3xzM8HtUcsu.jpg"
-        },
-        {
           "name": "Senthil",
           "role": "Babloo",
           "kind": "cast",
@@ -10086,12 +9786,6 @@
           "role": "Ramesh",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/dvni43nbWY6J6DPh4W6CyE5oiiW.jpg"
-        },
-        {
-          "name": "Manorama",
-          "role": "Ponnammal Kicha's Mother",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/cykXsswggS5kwnDnJjZx3x8SYLa.jpg"
         },
         {
           "name": "Rajan P Dev",
@@ -10106,10 +9800,16 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/rp3JaGD554QTNzd7fAoKg742nq2.jpg"
         },
         {
-          "name": "Omakuchi Narasimhan",
-          "role": "Cast",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/rvInJYNmimctCwRDWrajmdnuqkA.jpg"
+          "name": "Shankar",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/p9fL8NqPX6m5u9cFDo8suAlunaR.jpg"
+        },
+        {
+          "name": "K. T. Kunjumon",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/poOsO2uzAM9pEU9qXJ9y7vZZ9dI.jpg"
         }
       ]
     },
@@ -10135,12 +9835,6 @@
       "tmdb_id": 1384528,
       "cast_crew": [
         {
-          "name": "Rajkumar Periasamy",
-          "role": "Director",
-          "kind": "crew",
-          "profile_url": "https://image.tmdb.org/t/p/w185/sQfHZ8FMGfdUbVNrLuE44Nff63b.jpg"
-        },
-        {
           "name": "Dhanush",
           "role": "S. Pazhanivel \"Pazhani\" / Thirukumaran \"Thiru\" / Agent D-402",
           "kind": "cast",
@@ -10151,18 +9845,6 @@
           "role": "Burma 'Siya' Karthikeyan",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/c5ewp9XtDIOwK5QWhwA7TD0GzqO.jpg"
-        },
-        {
-          "name": "Sai Pallavi",
-          "role": "ASP Nithya Reddy IPS",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/qAPdGKUIUEzLibdgVCey7oKvvME.jpg"
-        },
-        {
-          "name": "Sreeleela",
-          "role": "Roja",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/fHrQFHy9GPII2rGsImbpBg83N3p.jpg"
         },
         {
           "name": "Indrans",
@@ -10177,28 +9859,10 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/iaRC8eqliA5clpsQ50sITYoNQGG.jpg"
         },
         {
-          "name": "Renu Desai",
-          "role": "Amala",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/jP99Q1Mc6QbdlAiiIy9781XRkvG.jpg"
-        },
-        {
           "name": "Sanjay Swaroop",
           "role": "Krishnaiah",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/zVErh5DAZyNbyGoaD5ZLHsKcdal.jpg"
-        },
-        {
-          "name": "Prasanna Ramkumar",
-          "role": "Ganesha",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/8NZH2yJB3qvnbUckiQvEgJ8KPAN.jpg"
-        },
-        {
-          "name": "Saravana Kumar",
-          "role": "Thandiyappan",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/av08nng0vpXte2aTzjBbmwHUGrf.jpg"
         },
         {
           "name": "Lallu Prasath",
@@ -10211,6 +9875,24 @@
           "role": "Sevala",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/55YSphc0sahuJ9xvdRtm91k4vF2.jpg"
+        },
+        {
+          "name": "Rajkumar Periasamy",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/sQfHZ8FMGfdUbVNrLuE44Nff63b.jpg"
+        },
+        {
+          "name": "Dhanush",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/xnGKntkTDURY5mJ0sOVRI3VIDsY.jpg"
+        },
+        {
+          "name": "Shraddha Agrawal",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": null
         }
       ]
     },
@@ -10235,12 +9917,6 @@
       "tmdb_id": 48757,
       "cast_crew": [
         {
-          "name": "Suresh Krissna",
-          "role": "Director",
-          "kind": "crew",
-          "profile_url": "https://image.tmdb.org/t/p/w185/bXCNqiD39dBcCAmtuf7IZTKzMG2.jpg"
-        },
-        {
           "name": "Rajinikanth",
           "role": "Annamalai",
           "kind": "cast",
@@ -10251,18 +9927,6 @@
           "role": "Ashok",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/giugWi2EV6GYxmrkn4XKgyvjRGp.jpg"
-        },
-        {
-          "name": "Khusbhu Sundar",
-          "role": "Subu",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/cu6ABz6a7iR1hLlCvBUzDSM2vag.jpg"
-        },
-        {
-          "name": "Rekha",
-          "role": "Shanthy",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/uDjm90jaCkeoTNRHakMh1liLKwj.jpg"
         },
         {
           "name": "Radha Ravi",
@@ -10283,12 +9947,6 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/g62k2PPCRcet0PhagJxS3rFTpdK.jpg"
         },
         {
-          "name": "Manorama",
-          "role": "Sivagami",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/cykXsswggS5kwnDnJjZx3x8SYLa.jpg"
-        },
-        {
           "name": "Prabhakar",
           "role": "Don",
           "kind": "cast",
@@ -10301,16 +9959,22 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/o83gIfpvnPe4wPTtUTwA7JImqQd.jpg"
         },
         {
-          "name": "Vaishnavi",
-          "role": "Annamalai's sister",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/nKhrFHaSPdRsabbv2DafKMIaRiC.jpg"
+          "name": "Suresh Krissna",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/bXCNqiD39dBcCAmtuf7IZTKzMG2.jpg"
         },
         {
-          "name": "Karan",
-          "role": "Ashok's son",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/dBhs5LYQdenf7PmAs9jJ8Z6b6WR.jpg"
+          "name": "Pushpa Kandaswamy",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": null
+        },
+        {
+          "name": "Rajam Balachandar",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": null
         }
       ]
     },
@@ -10336,28 +10000,34 @@
       "tmdb_id": 30088,
       "cast_crew": [
         {
-          "name": "K. Viswanath",
-          "role": "Director",
-          "kind": "crew",
-          "profile_url": "https://image.tmdb.org/t/p/w185/xV2uf0Vrl8vODySAAwRjp58nbpY.jpg"
-        },
-        {
           "name": "Somayajulu J V",
           "role": "'Sankarabharanam' Sankara Sastry",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/oT1qD39zifPBixECtza4zjsnIgw.jpg"
         },
         {
-          "name": "Manju Bhargavi",
-          "role": "Tulasi",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/2hWAF3kJHKhcXGdpcfDhihLl3ql.jpg"
-        },
-        {
           "name": "Chandra Mohan",
           "role": "Kameswara Rao (Kamudu)",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/pXkbPFie2pOGgc9cd84BUz0OP4A.jpg"
+        },
+        {
+          "name": "Allu Ramalingaiah",
+          "role": "Madhava",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/tYVXmeZSgbYCuIsResUfrm2kjnz.jpg"
+        },
+        {
+          "name": "Sakshi Ranga Rao",
+          "role": "Gopalam",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/uqolLMfArFuJzk0PEVPiDWXA2gb.jpg"
+        },
+        {
+          "name": "Manju Bhargavi",
+          "role": "Tulasi",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/2hWAF3kJHKhcXGdpcfDhihLl3ql.jpg"
         },
         {
           "name": "Rajyalakshmi",
@@ -10372,33 +10042,21 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/oETAXn9y9YZ6yvCZFvzOcHBImr0.jpg"
         },
         {
-          "name": "Allu Ramalingaiah",
-          "role": "Madhava",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/tYVXmeZSgbYCuIsResUfrm2kjnz.jpg"
-        },
-        {
           "name": "Nirmalamma",
           "role": "Bamma",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/wPCRNFEEF6x2LioDJcBu0csyzid.jpg"
         },
         {
-          "name": "Sakshi Ranga Rao",
-          "role": "Gopalam",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/uqolLMfArFuJzk0PEVPiDWXA2gb.jpg"
+          "name": "K. Viswanath",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/xV2uf0Vrl8vODySAAwRjp58nbpY.jpg"
         },
         {
-          "name": "Janaki",
-          "role": "Cook",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/8xGefQ0sVOQuOgp64FTojoReQJx.jpg"
-        },
-        {
-          "name": "Pushpakumari",
-          "role": "Cast",
-          "kind": "cast",
+          "name": "Edida Nageswara Rao",
+          "role": "Producer",
+          "kind": "crew",
           "profile_url": null
         }
       ]
@@ -10427,24 +10085,6 @@
       "cast_crew": [
         {
           "name": "Nathan Fielder",
-          "role": "Director",
-          "kind": "crew",
-          "profile_url": "https://image.tmdb.org/t/p/w185/x0UOcjml8WnBfnb89QOh0iXM0w0.jpg"
-        },
-        {
-          "name": "Lance Oppenheim",
-          "role": "Director",
-          "kind": "crew",
-          "profile_url": "https://image.tmdb.org/t/p/w185/h12zgCaZ24imkZlw0nry9T9mjGD.jpg"
-        },
-        {
-          "name": "Elizabeth Holmes",
-          "role": "Self",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/s7ej8dZ7zncd4nPBrkBUbArnTJl.jpg"
-        },
-        {
-          "name": "Nathan Fielder",
           "role": "Self",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/x0UOcjml8WnBfnb89QOh0iXM0w0.jpg"
@@ -10454,12 +10094,6 @@
           "role": "Self",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/tLOCcMkylvIES7ZKFv6Dks6XmD.jpg"
-        },
-        {
-          "name": "Amanda Seyfried",
-          "role": "Self / Elizabeth Holmes",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/gtBUIpZ3dvLpOMIVORxE6sHSyZj.jpg"
         },
         {
           "name": "Christopher Abbott",
@@ -10480,34 +10114,34 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/m27JLpdojcJXaRM9gGUaomSUz0a.jpg"
         },
         {
-          "name": "Noel Anne Holmes",
-          "role": "Self",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/ja5uFBObNtfDTCq8ETefkoxoV47.jpg"
-        },
-        {
           "name": "Gary Wilmes",
           "role": "A24 Executive",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/6HdPMSnldhYWdJiH3yvWDUNDFGs.jpg"
         },
         {
-          "name": "Phillip Andre Botello",
-          "role": "A24 Executive",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/wzLtwcPc8VGYwBqeHl9d7gMVixL.jpg"
+          "name": "Nathan Fielder",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/x0UOcjml8WnBfnb89QOh0iXM0w0.jpg"
         },
         {
-          "name": "Nick Choksi",
-          "role": "Friend",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/vL3esAIG5zAghhSkBgGIBqqNqrw.jpg"
+          "name": "Lance Oppenheim",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/h12zgCaZ24imkZlw0nry9T9mjGD.jpg"
         },
         {
-          "name": "Ramesh Balwani",
-          "role": "Self (archive footage) (uncredited)",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/vdY9Cd0XYszVNPjCQC4iD3KblBG.jpg"
+          "name": "Lance Oppenheim",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/h12zgCaZ24imkZlw0nry9T9mjGD.jpg"
+        },
+        {
+          "name": "Nathan Fielder",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/x0UOcjml8WnBfnb89QOh0iXM0w0.jpg"
         }
       ]
     },
@@ -10534,22 +10168,10 @@
       "tmdb_id": 1395627,
       "cast_crew": [
         {
-          "name": "Karthik Varma Dandu",
-          "role": "Director",
-          "kind": "crew",
-          "profile_url": null
-        },
-        {
           "name": "Naga Chaitanya Akkineni",
           "role": "Cast",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/tV82v41Mj5rkIKWR5ryNFonAQKw.jpg"
-        },
-        {
-          "name": "Meenakshi Chaudhary",
-          "role": "Daksha",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/hfqnuuaLyz4BM7zc5UXKMhf4lJV.jpg"
         },
         {
           "name": "Sparsh Shrivastava",
@@ -10570,10 +10192,28 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/fWHqfjiqnORU6R2fqwiJnowujdP.jpg"
         },
         {
+          "name": "Meenakshi Chaudhary",
+          "role": "Daksha",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/hfqnuuaLyz4BM7zc5UXKMhf4lJV.jpg"
+        },
+        {
           "name": "Baby Kiara Khanna",
           "role": "Cast",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/uFMxAQ0B6vbkk4EE7BzDiKr7szp.jpg"
+        },
+        {
+          "name": "Karthik Varma Dandu",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": null
+        },
+        {
+          "name": "BVSN Prasad",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/vS385izkenW8jKvVFZvQQPIFR5o.jpg"
         }
       ]
     },
@@ -10598,22 +10238,10 @@
       "tmdb_id": 1648189,
       "cast_crew": [
         {
-          "name": "Sathyasiva",
-          "role": "Director",
-          "kind": "crew",
-          "profile_url": null
-        },
-        {
           "name": "Vijay Kumar",
           "role": "Cast",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/zdPi3cz1yBK66AZZdAoqSfCKS1y.jpg"
-        },
-        {
-          "name": "Anandhi",
-          "role": "Cast",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/gxWzJ3WM2zN1XrEWOZLQf1JyrME.jpg"
         },
         {
           "name": "Singampuli",
@@ -10622,10 +10250,22 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/aB5dVUeJU64IAatguQgbHHbUZsj.jpg"
         },
         {
-          "name": "Baby Joshika Maya",
+          "name": "Theni Murugan",
           "role": "Cast",
           "kind": "cast",
-          "profile_url": null
+          "profile_url": "https://image.tmdb.org/t/p/w185/aJPfAAZMsdQqrNTPyIQUrCQxl3N.jpg"
+        },
+        {
+          "name": "I. M. Vijayan",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/rFCrBT16tXbAjvULQ1gpRx2wjj3.jpg"
+        },
+        {
+          "name": "Anandhi",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/gxWzJ3WM2zN1XrEWOZLQf1JyrME.jpg"
         },
         {
           "name": "Subiksha Kumar",
@@ -10640,28 +10280,22 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/c2TWkplAbG78Q129WT1mrMXoPeH.jpg"
         },
         {
-          "name": "Theni Murugan",
-          "role": "Cast",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/aJPfAAZMsdQqrNTPyIQUrCQxl3N.jpg"
-        },
-        {
           "name": "Kulappulli Leela",
           "role": "Cast",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/gLDNxSJVMZa8TuTqpE85SVYr8Zw.jpg"
         },
         {
-          "name": "Ismath Banu",
-          "role": "Cast",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/1pBbJfciRFwS4WPqFa9PsNHqPOX.jpg"
+          "name": "Sathyasiva",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": null
         },
         {
-          "name": "I. M. Vijayan",
-          "role": "Cast",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/rFCrBT16tXbAjvULQ1gpRx2wjj3.jpg"
+          "name": "Saivinoth Jayakumar",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": null
         }
       ]
     },
@@ -10688,34 +10322,16 @@
       "tmdb_id": 1404362,
       "cast_crew": [
         {
-          "name": "Niranjan",
-          "role": "Director",
-          "kind": "crew",
-          "profile_url": "https://image.tmdb.org/t/p/w185/weQVqmZzcSZaMChOBdr3fpUqdw0.jpg"
-        },
-        {
           "name": "Bhaarath",
           "role": "Bhaarath",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/5TBgXpfiNwsbXaFQtZwpN6BWpb8.jpg"
         },
         {
-          "name": "Samyuktha Viswanathan",
-          "role": "Venu",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/poEXJ3oa8w41GDPahOX39gJR92U.jpg"
-        },
-        {
           "name": "Balasaravanan",
           "role": "Saravanan",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/1Hyg5Src1SQnVw9E3g0QHMUydVx.jpg"
-        },
-        {
-          "name": "Nidhi Pradeep",
-          "role": "Sandhiya",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/utOtK4WdI67rUCuLPkWXtXnI55G.jpg"
         },
         {
           "name": "Sundarrajan",
@@ -10730,18 +10346,6 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/yLg6XTpKRra164XLYypPlnn0owR.jpg"
         },
         {
-          "name": "Sibi Chakravarthy",
-          "role": "Cast",
-          "kind": "cast",
-          "profile_url": null
-        },
-        {
-          "name": "Chutti Aravind",
-          "role": "Cast",
-          "kind": "cast",
-          "profile_url": null
-        },
-        {
           "name": "Linga",
           "role": "Cast",
           "kind": "cast",
@@ -10752,6 +10356,30 @@
           "role": "Dr. R. Ravi Kumar",
           "kind": "cast",
           "profile_url": null
+        },
+        {
+          "name": "Samyuktha Viswanathan",
+          "role": "Venu",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/poEXJ3oa8w41GDPahOX39gJR92U.jpg"
+        },
+        {
+          "name": "Niranjan",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/weQVqmZzcSZaMChOBdr3fpUqdw0.jpg"
+        },
+        {
+          "name": "Sudhan Sundaram",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": null
+        },
+        {
+          "name": "Lokesh Kanagaraj",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/yym15SAcSzIe6xzxOWCgDWiSaZN.jpg"
         }
       ]
     },
@@ -10777,12 +10405,6 @@
       "cast_crew": [
         {
           "name": "Jordan Firstman",
-          "role": "Director",
-          "kind": "crew",
-          "profile_url": "https://image.tmdb.org/t/p/w185/9uC8hzZ5MmaJb0sSsOXsMWLmvrM.jpg"
-        },
-        {
-          "name": "Jordan Firstman",
           "role": "Peter Green",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/9uC8hzZ5MmaJb0sSsOXsMWLmvrM.jpg"
@@ -10794,40 +10416,10 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/xm5tTBhdtljTh4hugT4ap0HX3Rd.jpg"
         },
         {
-          "name": "Cara Delevingne",
-          "role": "Sophie",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/c4tJZGeygZf0tX2VCyOqzxICijb.jpg"
-        },
-        {
           "name": "Diego Calva",
           "role": "Oscar",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/6JrirYMMyt7xuWICSvROipsMjOm.jpg"
-        },
-        {
-          "name": "Kirby Howell-Baptiste",
-          "role": "Edison",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/hXJmhnsi6JwtlTLASj8mUMFzYdW.jpg"
-        },
-        {
-          "name": "Colleen Camp",
-          "role": "Evelyn",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/dGFq8Svh1oBRW9oRLbWfq6x9WAW.jpg"
-        },
-        {
-          "name": "Vicki Pepperdine",
-          "role": "Lydia Chestworth",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/yjB62bE4jH1KtAKDMjlicd27Em2.jpg"
-        },
-        {
-          "name": "Nigil Whyte",
-          "role": "Devon",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/hzoKJzP3gIEhuFIbtDqRYKze0jW.jpg"
         },
         {
           "name": "Eldar Isgandarov",
@@ -10836,22 +10428,40 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/qQAM7wKrppcjbfWpjS3ETX3yDJA.jpg"
         },
         {
-          "name": "Saturn Risin9",
-          "role": "Saffron",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/dN8FoFvDRwLBMYOog2n4jdtperV.jpg"
-        },
-        {
-          "name": "Miss Benny",
-          "role": "Almi",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/jLOnurv8aatAFGNrVHORFubfrud.jpg"
-        },
-        {
-          "name": "Alaska Riley",
-          "role": "Hanna",
+          "name": "Jamil Zraikat",
+          "role": "Taxi Driver",
           "kind": "cast",
           "profile_url": null
+        },
+        {
+          "name": "Ben Hannon Hubley",
+          "role": "Gay 2",
+          "kind": "cast",
+          "profile_url": null
+        },
+        {
+          "name": "Cara Delevingne",
+          "role": "Sophie",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/c4tJZGeygZf0tX2VCyOqzxICijb.jpg"
+        },
+        {
+          "name": "Jordan Firstman",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/9uC8hzZ5MmaJb0sSsOXsMWLmvrM.jpg"
+        },
+        {
+          "name": "Alex Coco",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/3NVOi312qdQLeMI7T2KsriQf36V.jpg"
+        },
+        {
+          "name": "Galen Core",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/pGQE9N1Oma6jYBQ1ppmcvDF1HwA.jpg"
         }
       ]
     },
@@ -10877,16 +10487,28 @@
       "tmdb_id": 1874723,
       "cast_crew": [
         {
+          "name": "Napoleon",
+          "role": "Arivazhagan",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/sdOwjrQI2R6ozvhZMEwSY7dXeYP.jpg"
+        },
+        {
           "name": "Thanjai JPR",
           "role": "Director",
           "kind": "crew",
           "profile_url": null
         },
         {
-          "name": "Napoleon",
-          "role": "Arivazhagan",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/sdOwjrQI2R6ozvhZMEwSY7dXeYP.jpg"
+          "name": "Dhanoosh Nepoleon",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": null
+        },
+        {
+          "name": "Gunal Nepoleon",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": null
         }
       ]
     },
@@ -10911,12 +10533,6 @@
       "tmdb_id": 1213227,
       "cast_crew": [
         {
-          "name": "Mysskin",
-          "role": "Director",
-          "kind": "crew",
-          "profile_url": "https://image.tmdb.org/t/p/w185/2g65eG5FBh9oOMAhxpfk5T6um6A.jpg"
-        },
-        {
           "name": "Vijay Sethupathi",
           "role": "Chandrababu",
           "kind": "cast",
@@ -10927,12 +10543,6 @@
           "role": "Rohit",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/p3I0tSQY3C5qZW3NzFfbpjKPNL6.jpg"
-        },
-        {
-          "name": "Shruti Haasan",
-          "role": "Savitri",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/1zYJuSccSA45VVBdgozpRcL99Rd.jpg"
         },
         {
           "name": "Yugi Sethu",
@@ -10959,12 +10569,6 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/oQgoihP26Hyg6gMFVpACRAygZli.jpg"
         },
         {
-          "name": "Ira Dayanand",
-          "role": "Merlin",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/5Pi4c0lxSny7nWHqRjKVlYlSJlf.jpg"
-        },
-        {
           "name": "Shaji Chen",
           "role": "Mathew",
           "kind": "cast",
@@ -10977,16 +10581,16 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/rp3JaGD554QTNzd7fAoKg742nq2.jpg"
         },
         {
-          "name": "Vincent Asokan",
-          "role": "Cast",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/krkYxVJCFGaI3kkmxn4YnUTuJgQ.jpg"
+          "name": "Mysskin",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/2g65eG5FBh9oOMAhxpfk5T6um6A.jpg"
         },
         {
-          "name": "Babloo Prithiveeraj",
-          "role": "Cast",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/lnRXcRebSmfJaSaRqTt91o1vkhE.jpg"
+          "name": "S. Thanu",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/2x1P2TzzXBoZqQ3xGgLyjPZzcCd.jpg"
         }
       ]
     },
@@ -11029,12 +10633,6 @@
       "tmdb_id": 1733518,
       "cast_crew": [
         {
-          "name": "Rejin S Babu",
-          "role": "Director",
-          "kind": "crew",
-          "profile_url": null
-        },
-        {
           "name": "Dileesh Pothan",
           "role": "CI Esho Mathew",
           "kind": "cast",
@@ -11053,40 +10651,10 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/eKHPNSAi40LmIqUFRw1pFLSEjxZ.jpg"
         },
         {
-          "name": "Revathy Sharma",
-          "role": "Sunset 'Celina'",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/jsvadAWNanxlJVgA8nU3jan1fO2.jpg"
-        },
-        {
-          "name": "Aditi Balan",
-          "role": "DYSP Shamna Majeed",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/1otmSjCB30YL9rFldV3kcnva6DR.jpg"
-        },
-        {
           "name": "Madhupal",
           "role": "Mathews",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/nYnnmECsmVPBQCc7BUJKIQqBx2n.jpg"
-        },
-        {
-          "name": "Lenaa",
-          "role": "Jessy",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/1qugxYSQRahuBfk8Nh6g3Qq2MAS.jpg"
-        },
-        {
-          "name": "Mokksha",
-          "role": "Rose",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/kDjSXnWdXJHxjbs0XwjSQE6lJe2.jpg"
-        },
-        {
-          "name": "Merin Philip",
-          "role": "Bathsheba 'Sheba'",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/ecbdRhiPF8v8obAUE3RE58GQAN6.jpg"
         },
         {
           "name": "Raghunath Paleri",
@@ -11105,6 +10673,24 @@
           "role": "Khalid Ahamed",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/8ThAZXd4Sjfopth5QhDpuJg7Z3q.jpg"
+        },
+        {
+          "name": "Manikuttan",
+          "role": "ASI Shahul Majeed",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/sL6Lc8oTNzh5PJe8i4iJ0aXPKZ5.jpg"
+        },
+        {
+          "name": "Rejin S Babu",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": null
+        },
+        {
+          "name": "Bassam Kadhiyar",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": null
         }
       ]
     },
@@ -11131,12 +10717,6 @@
       "tmdb_id": 1555984,
       "cast_crew": [
         {
-          "name": "Aamir Pallikkal",
-          "role": "Director",
-          "kind": "crew",
-          "profile_url": null
-        },
-        {
           "name": "Joemon Jyothir",
           "role": "Shahabaz",
           "kind": "cast",
@@ -11153,12 +10733,6 @@
           "role": "V K P",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/nHeWOa2pDeEhoo4Z730iMuTSeCl.jpg"
-        },
-        {
-          "name": "Anusree Nair",
-          "role": "Nandini",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/gI1mBmAa3IPVqn1CSej0IEiPIws.jpg"
         },
         {
           "name": "Safwan",
@@ -11191,22 +10765,16 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/hWn75a8LS0QfAakEjqBC5BltWQg.jpg"
         },
         {
-          "name": "Innocent Sonnet",
-          "role": "Tony",
-          "kind": "cast",
+          "name": "Aamir Pallikkal",
+          "role": "Director",
+          "kind": "crew",
           "profile_url": null
         },
         {
-          "name": "Siddique",
-          "role": "Pattaalam Thomasettan",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/tMv7QsmYlXAXtP75D3eIxXHpgTv.jpg"
-        },
-        {
-          "name": "Sanju Sivaram",
-          "role": "Akbar Sahib",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/AuLep2bS9iFnt0l4Nzw1H22bf6m.jpg"
+          "name": "Aamir Pallikkal",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": null
         }
       ]
     },
@@ -11232,12 +10800,6 @@
       "tmdb_id": 10757,
       "cast_crew": [
         {
-          "name": "Karan Johar",
-          "role": "Director",
-          "kind": "crew",
-          "profile_url": "https://image.tmdb.org/t/p/w185/zip1x7OXOBxXxcdYvKOgw6MnAWm.jpg"
-        },
-        {
           "name": "Amitabh Bachchan",
           "role": "Yashvardhan “Yash” Raichand",
           "kind": "cast",
@@ -11256,36 +10818,6 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/d7XGTvyYgmrsA05XOn1YtxYcuY1.jpg"
         },
         {
-          "name": "Kajol",
-          "role": "Anjali Sharma Raichand",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/h4m0TkDuEMCUNaPrQxMRyFb2AQ7.jpg"
-        },
-        {
-          "name": "Jaya Bachchan",
-          "role": "Nandini Chandran Raichand",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/gXmIdkOhJN7pa8XDR7KQJXgtXni.jpg"
-        },
-        {
-          "name": "Kareena Kapoor Khan",
-          "role": "Pooja “Poo” Sharma Raichand",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/kp9xnwDALUt6nuPBGuJHlvnxGnM.jpg"
-        },
-        {
-          "name": "Rani Mukerji",
-          "role": "Naina Kapoor",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/t82PAPb2ZGicWvHco72V2XEh0Lo.jpg"
-        },
-        {
-          "name": "Farida Jalal",
-          "role": "Sayeeda “Daijaan / DJ” Naaz",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/tJdqL4BRSAWVFX1W6cmwxFs9IFh.jpg"
-        },
-        {
           "name": "Jugal Hansraj",
           "role": "Mohit Sachdev",
           "kind": "cast",
@@ -11298,16 +10830,34 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/fMtqIj07e2HD0i5YbV91kgjrZzm.jpg"
         },
         {
-          "name": "Kavesh Majmudar",
-          "role": "Young Rohan",
-          "kind": "cast",
-          "profile_url": null
-        },
-        {
           "name": "Parzaan Dastur",
           "role": "Osman Siddiqui",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/oiUaJs2ynsXhCq6t9pDheNXrHpP.jpg"
+        },
+        {
+          "name": "Johny Lever",
+          "role": "Haldiram Rawat",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/kohAOhKr4HBln8b9P4i1kmMONyi.jpg"
+        },
+        {
+          "name": "Jibraan Khan",
+          "role": "Krishi Raichand",
+          "kind": "cast",
+          "profile_url": null
+        },
+        {
+          "name": "Karan Johar",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/zip1x7OXOBxXxcdYvKOgw6MnAWm.jpg"
+        },
+        {
+          "name": "Yash Johar",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/l2WP0xLkRSvTOouQnW0V6dRYKiW.jpg"
         }
       ]
     },
@@ -11336,12 +10886,6 @@
       "tmdb_id": 1300968,
       "cast_crew": [
         {
-          "name": "Francis Lawrence",
-          "role": "Director",
-          "kind": "crew",
-          "profile_url": "https://image.tmdb.org/t/p/w185/pyGWo5mAwZ2Koe6leB2RjKd7vmc.jpg"
-        },
-        {
           "name": "Joseph Zada",
           "role": "Haymitch Abernathy",
           "kind": "cast",
@@ -11354,34 +10898,10 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/v6WBJbm02mfzLhs8zeUzFRDtoly.jpg"
         },
         {
-          "name": "Mckenna Grace",
-          "role": "Maysilee Donner / Merrilee Donner",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/xDu93HDRDCKuzotH1Ojz2gXPjmc.jpg"
-        },
-        {
           "name": "Ralph Fiennes",
           "role": "President Snow",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/tJr9GcmGNHhLVVEH3i7QYbj6hBi.jpg"
-        },
-        {
-          "name": "Glenn Close",
-          "role": "Drusilla Sickle",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/4VHZ1GfLwN7MUgApy0LCBzdDF9L.jpg"
-        },
-        {
-          "name": "Whitney Peak",
-          "role": "Lenore Dove",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/AmfuOBQkvTmSvYNdtWDjfflkgmj.jpg"
-        },
-        {
-          "name": "Elle Fanning",
-          "role": "Effie Trinket",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/hGL46Q5bkVkQbKAT0SrXcV6ZvRg.jpg"
         },
         {
           "name": "Kieran Culkin",
@@ -11396,22 +10916,34 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/eZzlQfYpvDc649h17tXpKKQusnt.jpg"
         },
         {
-          "name": "Maya Hawke",
-          "role": "Wiress",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/7oihORN6wlSC9qKULcpVq7Kqv1l.jpg"
-        },
-        {
-          "name": "Lili Taylor",
-          "role": "Mags Flanagan",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/vWcMUi3QyvCr3QuFbjtwyPx7WtU.jpg"
-        },
-        {
           "name": "Ben Wang",
           "role": "Wyatt Callow",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/5A6JgNR9nlFVjuzJ1oOXyj2hfJo.jpg"
+        },
+        {
+          "name": "Billy Porter",
+          "role": "Magno Stift",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/3BrMhoTURtBpbPZjNxYILmxfqJP.jpg"
+        },
+        {
+          "name": "Francis Lawrence",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/pyGWo5mAwZ2Koe6leB2RjKd7vmc.jpg"
+        },
+        {
+          "name": "Nina Jacobson",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/sfgag0cl150pHNjnqCUoq81NnRs.jpg"
+        },
+        {
+          "name": "Brad Simpson",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/bk5NzfcqAKFRatLqBA9H57UPAlO.jpg"
         }
       ]
     },
@@ -11436,12 +10968,6 @@
       "tmdb_id": 19625,
       "cast_crew": [
         {
-          "name": "Rajkumar Hirani",
-          "role": "Director",
-          "kind": "crew",
-          "profile_url": "https://image.tmdb.org/t/p/w185/wNnmF3mzG7kyaTYuFr5uMpHIJSw.jpg"
-        },
-        {
           "name": "Sanjay Dutt",
           "role": "Murli Prasad Sharma \"Munna Bhai\"",
           "kind": "cast",
@@ -11460,22 +10986,10 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/5J7GiiNar9bg9rGYeA2L30JXE2W.jpg"
         },
         {
-          "name": "Gracy Singh",
-          "role": "Dr. Suman Asthana \"Chinki\"",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/nJRYXqpctHNuswpesaSm6GFsyX0.jpg"
-        },
-        {
           "name": "Sunil Dutt",
           "role": "Shri Hari Prasad Sharma",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/t7S8wplP3dPYPC8IvETVcLFBv4p.jpg"
-        },
-        {
-          "name": "Rohini Hattangadi",
-          "role": "Parvati Sharma",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/ApgSi1vZg0b0tl9ir3fERHhZUIU.jpg"
         },
         {
           "name": "Jimmy Shergill",
@@ -11496,21 +11010,21 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/ugntR3EIb0SWV1HhBK7wUtPCB1h.jpg"
         },
         {
-          "name": "Mumaith Khan",
-          "role": "Reena",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/sTXbjJxDsetdBVZrbUIB0hWhr8y.jpg"
+          "name": "Rajkumar Hirani",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/wNnmF3mzG7kyaTYuFr5uMpHIJSw.jpg"
         },
         {
-          "name": "Bomie E. Dotiwala",
-          "role": "Rustom's father",
-          "kind": "cast",
-          "profile_url": null
+          "name": "Vidhu Vinod Chopra",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/qIkXVHUETdK5pVplHMgmgrGAa0M.jpg"
         },
         {
-          "name": "Pushkar Shrotri",
-          "role": "Professor",
-          "kind": "cast",
+          "name": "Vir Chopra",
+          "role": "Producer",
+          "kind": "crew",
           "profile_url": null
         }
       ]
@@ -11539,12 +11053,6 @@
       "tmdb_id": 1433583,
       "cast_crew": [
         {
-          "name": "Padraic McKinley",
-          "role": "Director",
-          "kind": "crew",
-          "profile_url": "https://image.tmdb.org/t/p/w185/zh9r6ByHZUyqFmMJVBdDYbgFn4s.jpg"
-        },
-        {
           "name": "Ethan Hawke",
           "role": "Samuel Murphy",
           "kind": "cast",
@@ -11555,12 +11063,6 @@
           "role": "Warden Clancy",
           "kind": "cast",
           "profile_url": "https://image.tmdb.org/t/p/w185/3IBZF0qCZMZ7zJYlgrH0sQzNZV.jpg"
-        },
-        {
-          "name": "Julia Jones",
-          "role": "Anna",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/sXxhcP2UyQUnNXXi20OMpVzxtBM.jpg"
         },
         {
           "name": "Austin Amelio",
@@ -11593,28 +11095,22 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/fxTvtnpfjU5uKFKu4GoAVD1o7i0.jpg"
         },
         {
-          "name": "Avy-Berry Worrall",
-          "role": "Penny",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/u6dUJd30o0Zg9w5lQdmKluX4DAc.jpg"
+          "name": "Padraic McKinley",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/zh9r6ByHZUyqFmMJVBdDYbgFn4s.jpg"
         },
         {
-          "name": "Alec Newman",
-          "role": "Taggert",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/qbSY0vUIyc8SUuLCw7hK5CsTpvQ.jpg"
+          "name": "Simon Fields",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/dyehBdKt1qy6uLdKWVfXGrbOkav.jpg"
         },
         {
-          "name": "Cameron Brady",
-          "role": "The Man",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/fHX5ZG782D0CIktk8TrHZX0qSVO.jpg"
-        },
-        {
-          "name": "Charlie Kessler",
-          "role": "Skinny Prisoner",
-          "kind": "cast",
-          "profile_url": null
+          "name": "Nathan Fields",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/4YTuNpzGQQgd9CiN23lecHh4KZu.jpg"
         }
       ]
     },
