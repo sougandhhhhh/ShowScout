@@ -29,30 +29,41 @@ const db = getDb();
 const [allCities, activeCity, startingSoon, allCityMovies, cityTheatres] = await Promise.all([
   getAllCities(db),
   getCityBySlug(db, citySlug),
-  getShowsStartingSoon(db, citySlug, 24),
+  getShowsStartingSoon(db, citySlug, 120),
   getTrendingMovies(db, citySlug, 100),
   getTheatresForCity(db, citySlug),
 ]);
 
 const trendingMovies = allCityMovies.slice(0, 10);
-const upcomingToday = startingSoon
-  .filter((show) => getMinutesUntil(show.startsAt) >= 0)
-  .slice(0, 4);
+
+// One card per movie: keep only the show closest to now for each movie.
+const soonestShowPerMovie = (shows: typeof startingSoon) => {
+  const seenMovies = new Set<number>();
+  return shows.filter((show) => {
+    if (seenMovies.has(show.movieId)) return false;
+    seenMovies.add(show.movieId);
+    return true;
+  });
+};
+
+const upcomingToday = soonestShowPerMovie(
+  startingSoon.filter((show) => getMinutesUntil(show.startsAt) >= 0),
+).slice(0, 4);
 
 let isShowingNextDay = false;
 let upcomingShows = upcomingToday;
 
 if (upcomingShows.length === 0 && startingSoon.length > 0) {
-  const next48h = await getShowsStartingSoon(db, citySlug, 24, 48);
-  const upcomingFuture = next48h
-    .filter((show) => getMinutesUntil(show.startsAt) >= 0)
-    .slice(0, 4);
+  const next48h = await getShowsStartingSoon(db, citySlug, 120, 48);
+  const upcomingFuture = soonestShowPerMovie(
+    next48h.filter((show) => getMinutesUntil(show.startsAt) >= 0),
+  ).slice(0, 4);
   if (upcomingFuture.length > 0) {
     upcomingShows = upcomingFuture;
     isShowingNextDay = true;
   } else {
     // All seeded shows in DB were for earlier today: project tomorrow's schedule (+24h)
-    upcomingShows = startingSoon.slice(0, 4).map((show) => ({
+    upcomingShows = soonestShowPerMovie(startingSoon).slice(0, 4).map((show) => ({
       ...show,
       startsAt: new Date(new Date(show.startsAt).getTime() + 86_400_000).toISOString(),
     }));
