@@ -578,8 +578,8 @@ export async function getTrendingMovies(
     }))
     .sort(
       (a, b) =>
-        parseRatingScore(b.rating) - parseRatingScore(a.rating) ||
         b.showCount - a.showCount ||
+        parseRatingScore(b.rating) - parseRatingScore(a.rating) ||
         a.title.localeCompare(b.title),
     )
     .slice(0, limit);

@@ -21,6 +21,7 @@ import {
   formatRuntime,
   formatShowTimeIST,
   getMinutesUntil,
+  parseRatingScore,
 } from '@lib/format';
 
 const citySlug = resolveCitySlug(Astro.url, Astro.cookies);
@@ -34,7 +35,14 @@ const [allCities, activeCity, startingSoon, allCityMovies, cityTheatres] = await
   getTheatresForCity(db, citySlug),
 ]);
 
-const trendingMovies = allCityMovies.slice(0, 10);
+const trendingMovies = [...allCityMovies]
+  .sort(
+    (a, b) =>
+      b.showCount - a.showCount ||
+      parseRatingScore(b.rating) - parseRatingScore(a.rating) ||
+      a.title.localeCompare(b.title),
+  )
+  .slice(0, 10);
 
 // One card per movie: keep only the show closest to now for each movie.
 const soonestShowPerMovie = (shows: typeof startingSoon) => {

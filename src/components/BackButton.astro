@@ -1,0 +1,44 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  href: string;
+  label?: string;
+  class?: string;
+}
+
+const { href, label = 'Back', class: className = 'mb-4' } = Astro.props;
+---
+
+<a
+  href={href}
+  data-back-nav
+  class={`inline-flex min-h-[44px] w-fit items-center gap-2 text-sm font-medium text-ink-muted transition-colors hover:text-ink ${className}`}
+>
+  <Icon name="arrowLeft" class="h-4 w-4 shrink-0" />
+  <span>{label}</span>
+</a>
+
+<script>
+  function initBackButtons() {
+    document.querySelectorAll<HTMLAnchorElement>('[data-back-nav]').forEach((link) => {
+      if (link.dataset.backBound === 'true') return;
+      link.dataset.backBound = 'true';
+      link.addEventListener('click', (event) => {
+        if (window.history.length <= 1 || !document.referrer) return;
+        try {
+          const refUrl = new URL(document.referrer);
+          if (refUrl.origin === window.location.origin && refUrl.href !== window.location.href) {
+            event.preventDefault();
+            window.history.back();
+          }
+        } catch {
+          // Invalid referrer URL: fall back to the href target.
+        }
+      });
+    });
+  }
+
+  initBackButtons();
+  document.addEventListener('astro:page-load', initBackButtons);
+</script>

@@ -88,7 +88,7 @@ export default {
         sans: ['Manrope', '"Noto Sans Malayalam"', 'system-ui', 'sans-serif'],
         label: ['Manrope', '"Noto Sans Malayalam"', 'system-ui', 'sans-serif'],
         ml: ['"Noto Sans Malayalam"', 'Manrope', 'sans-serif'],
-        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+        mono: ['Manrope', '"Noto Sans Malayalam"', 'system-ui', 'sans-serif'],
       },
       fontSize: {
         'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.5px', fontWeight: '700' }],
