@@ -86,20 +86,32 @@ function getTimeBucket(iso: string): 'morning' | 'afternoon' | 'evening' | 'nigh
   return 'night';
 }
 
-function getBestPriceQuote(s: ShowWithDetails) {
-  if (s.prices.length === 0) return null;
-  return [...s.prices].sort((a, b) => a.priceInr - b.priceInr)[0];
-}
+function getHighlightBookQuotes(
+  s: ShowWithDetails,
+  mode: 'cheapest' | 'earliest' | 'premium',
+) {
+  const withUrls = s.prices.filter((p) => Boolean(p.bookingUrl));
+  if (withUrls.length === 0) return [];
+  const available = withUrls.filter((p) => p.status !== 'sold_out');
+  const pool = available.length > 0 ? available : withUrls;
 
-function getCostliestPriceQuote(s: ShowWithDetails) {
-  if (s.prices.length === 0) return null;
-  return [...s.prices].sort((a, b) => {
-    const priceDiff = b.priceInr - a.priceInr;
-    if (priceDiff !== 0) return priceDiff;
-    const aSold = a.status === 'sold_out' ? 1 : 0;
-    const bSold = b.status === 'sold_out' ? 1 : 0;
-    return aSold - bSold;
-  })[0];
+  const bySourceOrder = (a: (typeof pool)[number], b: (typeof pool)[number]) => {
+    if (mode === 'premium') {
+      const diff = b.priceInr - a.priceInr;
+      if (diff !== 0) return diff;
+    } else {
+      const diff = a.priceInr - b.priceInr;
+      if (diff !== 0) return diff;
+    }
+    return a.sourceSlug.localeCompare(b.sourceSlug);
+  };
+
+  const deduped = new Map<string, (typeof pool)[number]>();
+  for (const q of [...pool].sort(bySourceOrder)) {
+    const key = q.sourceSlug.toLowerCase();
+    if (!deduped.has(key)) deduped.set(key, q);
+  }
+  return Array.from(deduped.values());
 }
 
 // Compute 3 Highlight Picks from real DB shows
@@ -140,6 +152,36 @@ const premiumShow =
           return new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime();
         })[0]
       : null;
+
+const highlightCards = [
+  cheapestShow && {
+    show: cheapestShow,
+    mode: 'cheapest' as const,
+    i18nKey: 'compare.cheapest',
+    badgeLabel: 'Cheapest show',
+    badgeClass: 'bg-secondary-soft text-secondary',
+    metricText: formatInr(cheapestShow.minPriceInr),
+    metaText: `${formatShowTimeIST(cheapestShow.startsAt)} · ${cheapestShow.format} · ${cheapestShow.language}`,
+  },
+  earliestShow && {
+    show: earliestShow,
+    mode: 'earliest' as const,
+    i18nKey: 'compare.earliest',
+    badgeLabel: 'Earliest show',
+    badgeClass: 'bg-canvas-muted text-ink-muted',
+    metricText: formatShowTimeIST(earliestShow.startsAt),
+    metaText: `${earliestShow.minPriceInr ? `${formatInr(earliestShow.minPriceInr)} · ` : ''}${earliestShow.format} · ${earliestShow.language}`,
+  },
+  premiumShow && {
+    show: premiumShow,
+    mode: 'premium' as const,
+    i18nKey: 'compare.premium',
+    badgeLabel: 'Premium experience',
+    badgeClass: 'bg-accent/15 text-accent',
+    metricText: premiumShow.maxPriceInr ? formatInr(premiumShow.maxPriceInr) : premiumShow.format,
+    metaText: `${formatShowTimeIST(premiumShow.startsAt)} · ${premiumShow.format} · ${premiumShow.language}`,
+  },
+].filter((c): c is NonNullable<typeof c> => Boolean(c));
 
 const compareIndexHref = `/compare?city=${encodeURIComponent(citySlug)}`;
 const uniqueDates = Array.from(
@@ -243,138 +285,69 @@ const nearestDistrict =
           <>
             <!-- 2. 3 Highlight Pick Cards -->
             <section aria-label="Top show picks" class="grid grid-cols-1 gap-4 md:grid-cols-3">
-              {cheapestShow && (
-                <article class="flex flex-col justify-between gap-3 rounded-xl border border-line bg-canvas-elevated p-4">
-                  <div class="flex items-center justify-between gap-2">
-                    <span
-                      data-i18n="compare.cheapest"
-                      class="rounded-full bg-secondary-soft px-2.5 py-0.5 font-body text-[11px] font-semibold uppercase tracking-wider text-secondary"
-                    >
-                      Cheapest show
-                    </span>
-                    <span class="font-body text-lg font-bold text-ink tabular-nums">
-                      {formatInr(cheapestShow.minPriceInr)}
-                    </span>
-                  </div>
-                  <div>
-                    <h2
-                      data-ml-text={cheapestShow.theatreNameMl}
-                      class="font-headline text-base font-bold text-ink line-clamp-1"
-                    >
-                      {cheapestShow.theatreName}
-                    </h2>
-                    <p class="mt-0.5 font-body text-xs text-ink-muted tabular-nums">
-                      {formatShowTimeIST(cheapestShow.startsAt)} · {cheapestShow.format} · {cheapestShow.language}
-                    </p>
-                  </div>
-                  {(() => {
-                    const best = getBestPriceQuote(cheapestShow);
-                    return best?.bookingUrl ? (
-                      <BookButton
-                        href={best.bookingUrl}
-                        sourceSlug={best.sourceSlug}
-                        sourceName={best.sourceName}
-                      />
-                    ) : (
+              {highlightCards.map((card) => {
+                const bookQuotes = getHighlightBookQuotes(card.show, card.mode);
+                const hasDualSources = bookQuotes.length > 1;
+                const pricesDiffer =
+                  hasDualSources &&
+                  new Set(bookQuotes.map((q) => q.priceInr)).size > 1;
+                return (
+                  <article class="flex flex-col justify-between gap-3 rounded-xl border border-line bg-canvas-elevated p-4">
+                    <div class="flex items-center justify-between gap-2">
+                      <span
+                        data-i18n={card.i18nKey}
+                        class={`rounded-full px-2.5 py-0.5 font-body text-[11px] font-semibold uppercase tracking-wider ${card.badgeClass}`}
+                      >
+                        {card.badgeLabel}
+                      </span>
+                      <span class="font-body text-lg font-bold text-ink tabular-nums">
+                        {card.metricText}
+                      </span>
+                    </div>
+                    <div>
+                      <h2
+                        data-ml-text={card.show.theatreNameMl}
+                        class="font-headline text-base font-bold text-ink line-clamp-1"
+                      >
+                        {card.show.theatreName}
+                      </h2>
+                      <p class="mt-0.5 font-body text-xs text-ink-muted tabular-nums">
+                        {card.metaText}
+                      </p>
+                    </div>
+                    {bookQuotes.length === 0 ? (
                       <a
                         href="#compare-table"
                         class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-line bg-canvas-muted px-4 py-2 text-xs font-semibold text-ink hover:border-accent sm:min-h-[36px]"
                       >
                         <span>View in table</span>
                       </a>
-                    );
-                  })()}
-                </article>
-              )}
-
-              {earliestShow && (
-                <article class="flex flex-col justify-between gap-3 rounded-xl border border-line bg-canvas-elevated p-4">
-                  <div class="flex items-center justify-between gap-2">
-                    <span
-                      data-i18n="compare.earliest"
-                      class="rounded-full bg-canvas-muted px-2.5 py-0.5 font-body text-[11px] font-semibold uppercase tracking-wider text-ink-muted"
-                    >
-                      Earliest show
-                    </span>
-                    <span class="font-body text-lg font-bold text-ink tabular-nums">
-                      {formatShowTimeIST(earliestShow.startsAt)}
-                    </span>
-                  </div>
-                  <div>
-                    <h2
-                      data-ml-text={earliestShow.theatreNameMl}
-                      class="font-headline text-base font-bold text-ink line-clamp-1"
-                    >
-                      {earliestShow.theatreName}
-                    </h2>
-                    <p class="mt-0.5 font-body text-xs text-ink-muted tabular-nums">
-                      {earliestShow.minPriceInr ? `${formatInr(earliestShow.minPriceInr)} · ` : ''}
-                      {earliestShow.format} · {earliestShow.language}
-                    </p>
-                  </div>
-                  {(() => {
-                    const best = getBestPriceQuote(earliestShow);
-                    return best?.bookingUrl ? (
-                      <BookButton
-                        href={best.bookingUrl}
-                        sourceSlug={best.sourceSlug}
-                        sourceName={best.sourceName}
-                      />
+                    ) : hasDualSources ? (
+                      <div class="grid grid-cols-2 gap-2">
+                        {bookQuotes.slice(0, 2).map((q) => (
+                          <BookButton
+                            href={q.bookingUrl}
+                            sourceSlug={q.sourceSlug}
+                            sourceName={q.sourceName}
+                            priceLabel={pricesDiffer ? formatInr(q.priceInr) : undefined}
+                            size="sm"
+                            fullWidth
+                            showArrow={false}
+                            className="min-h-[42px] px-2 text-[11px] sm:min-h-[38px] sm:px-2.5 sm:text-xs"
+                          />
+                        ))}
+                      </div>
                     ) : (
-                      <a
-                        href="#compare-table"
-                        class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-line bg-canvas-muted px-4 py-2 text-xs font-semibold text-ink hover:border-accent sm:min-h-[36px]"
-                      >
-                        <span>View in table</span>
-                      </a>
-                    );
-                  })()}
-                </article>
-              )}
-
-              {premiumShow && (
-                <article class="flex flex-col justify-between gap-3 rounded-xl border border-line bg-canvas-elevated p-4">
-                  <div class="flex items-center justify-between gap-2">
-                    <span
-                      data-i18n="compare.premium"
-                      class="rounded-full bg-accent/15 px-2.5 py-0.5 font-body text-[11px] font-semibold uppercase tracking-wider text-accent"
-                    >
-                      Premium experience
-                    </span>
-                    <span class="font-body text-lg font-bold text-ink tabular-nums">
-                      {premiumShow.maxPriceInr ? formatInr(premiumShow.maxPriceInr) : premiumShow.format}
-                    </span>
-                  </div>
-                  <div>
-                    <h2
-                      data-ml-text={premiumShow.theatreNameMl}
-                      class="font-headline text-base font-bold text-ink line-clamp-1"
-                    >
-                      {premiumShow.theatreName}
-                    </h2>
-                    <p class="mt-0.5 font-body text-xs text-ink-muted tabular-nums">
-                      {formatShowTimeIST(premiumShow.startsAt)} · {premiumShow.format} · {premiumShow.language}
-                    </p>
-                  </div>
-                  {(() => {
-                    const costliest = getCostliestPriceQuote(premiumShow);
-                    return costliest?.bookingUrl ? (
                       <BookButton
-                        href={costliest.bookingUrl}
-                        sourceSlug={costliest.sourceSlug}
-                        sourceName={costliest.sourceName}
+                        href={bookQuotes[0].bookingUrl}
+                        sourceSlug={bookQuotes[0].sourceSlug}
+                        sourceName={bookQuotes[0].sourceName}
+                        fullWidth
                       />
-                    ) : (
-                      <a
-                        href="#compare-table"
-                        class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-line bg-canvas-muted px-4 py-2 text-xs font-semibold text-ink hover:border-accent sm:min-h-[36px]"
-                      >
-                        <span>View in table</span>
-                      </a>
-                    );
-                  })()}
-                </article>
-              )}
+                    )}
+                  </article>
+                );
+              })}
             </section>
 
             <!-- 3. Filter & Sort Bar (sticky on tall md+ viewports) -->

@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import Logo from './Logo.astro';
 
 interface Props {
   upiId?: string;
@@ -38,9 +39,16 @@ const upiHref = enabled
 
           <h2
             id="support-title"
-            class="mt-1 text-center font-display text-xl font-bold tracking-tight text-ink sm:text-2xl"
+            class="mt-1 flex flex-wrap items-center justify-center gap-1.5 text-center font-display text-xl font-bold tracking-tight text-ink sm:text-2xl"
           >
-            Enjoying ShowScout?
+            <span id="support-title-default" class="inline-flex flex-wrap items-center justify-center gap-1.5">
+              <span>Enjoying ShowScout</span>
+              <span class="inline-flex items-center gap-0.5">
+                <Logo size="sm" class="h-5 w-5 sm:h-6 sm:w-6" />
+                <span>?</span>
+              </span>
+            </span>
+            <span id="support-title-thanks" class="hidden">Thank you!</span>
           </h2>
           <p id="support-desc" class="mt-1.5 text-center text-xs leading-relaxed text-ink-muted sm:text-sm">
             Chetta/Chechi, one small favour!<br />
@@ -81,11 +89,11 @@ const upiHref = enabled
               id="support-copy"
               aria-label={`Copy UPI ID ${upiId}`}
               data-copied="false"
-              class="support-upi-glass group relative flex min-h-[46px] w-full items-center justify-between gap-3 overflow-hidden rounded-full px-2 pl-2.5 pr-2 text-left transition-all active:scale-[0.99]"
+              class="support-upi-box group relative flex min-h-[44px] w-full items-center justify-between gap-3 rounded-[8px] border border-line bg-canvas px-3 py-1.5 text-left transition-colors hover:border-line-strong active:scale-[0.99]"
             >
               <span class="flex min-w-0 items-center gap-2.5">
                 <span
-                  class="support-upi-emblem inline-flex shrink-0 items-center justify-center rounded-full px-2.5 py-1 font-body text-[11px] font-semibold uppercase tracking-wide"
+                  class="support-upi-label shrink-0 border-r border-line pr-2.5 font-body text-[11px] font-semibold uppercase tracking-wider text-ink-muted"
                 >
                   UPI ID
                 </span>
@@ -97,10 +105,10 @@ const upiHref = enabled
                 </span>
               </span>
 
-              <span class="support-copy-action inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-full px-2.5 text-xs font-semibold transition-all">
+              <span class="support-copy-btn inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-[6px] border border-line bg-canvas-elevated px-2.5 text-xs font-medium text-ink shadow-xs transition-colors group-hover:border-line-strong group-hover:bg-canvas-muted">
                 <svg
                   id="support-copy-icon"
-                  class="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:scale-110"
+                  class="h-3.5 w-3.5 shrink-0"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -114,7 +122,7 @@ const upiHref = enabled
                 </svg>
                 <svg
                   id="support-check-icon"
-                  class="hidden h-4 w-4 shrink-0"
+                  class="hidden h-3.5 w-3.5 shrink-0"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -189,7 +197,8 @@ const upiHref = enabled
 
     const card = document.getElementById('support-card');
     const closeBtn = document.getElementById('support-close') as HTMLButtonElement | null;
-    const titleEl = document.getElementById('support-title');
+    const titleDefaultEl = document.getElementById('support-title-default');
+    const titleThanksEl = document.getElementById('support-title-thanks');
     const copyBtn = document.getElementById('support-copy') as HTMLButtonElement | null;
     const copyLabel = document.getElementById('support-copy-label');
     const copyIcon = document.getElementById('support-copy-icon');
@@ -200,7 +209,6 @@ const upiHref = enabled
     const qrFallback = document.getElementById('support-qr-fallback');
     const payBtn = document.getElementById('support-pay');
 
-    const defaultTitle = titleEl?.textContent?.trim() ?? 'Enjoying ShowScout?';
     let lastTrigger: HTMLElement | null = null;
     let previousOverflow = '';
     let copyTimer = 0;
@@ -230,7 +238,8 @@ const upiHref = enabled
       modal?.classList.remove('hidden');
       modal?.classList.add('flex');
       document.body.style.overflow = 'hidden';
-      if (titleEl) titleEl.textContent = defaultTitle;
+      titleDefaultEl?.classList.remove('hidden');
+      titleThanksEl?.classList.add('hidden');
       setCopiedState(false);
       if (copyStatus) copyStatus.textContent = '';
       if (card) {
@@ -245,7 +254,8 @@ const upiHref = enabled
       modal?.classList.add('hidden');
       modal?.classList.remove('flex');
       document.body.style.overflow = previousOverflow;
-      if (titleEl) titleEl.textContent = defaultTitle;
+      titleDefaultEl?.classList.remove('hidden');
+      titleThanksEl?.classList.add('hidden');
       setCopiedState(false);
       const trigger = lastTrigger;
       lastTrigger = null;
@@ -253,7 +263,8 @@ const upiHref = enabled
     }
 
     function thankYou() {
-      if (titleEl) titleEl.textContent = 'Thank you!';
+      titleDefaultEl?.classList.add('hidden');
+      titleThanksEl?.classList.remove('hidden');
     }
 
     async function copyText(text: string): Promise<boolean> {
@@ -359,104 +370,13 @@ const upiHref = enabled
 </script>
 
 <style>
-  .support-upi-glass {
-    background: linear-gradient(
-      135deg,
-      rgba(255, 255, 255, 0.88) 0%,
-      rgba(232, 244, 246, 0.72) 100%
-    );
-    border: 1px solid rgba(8, 126, 139, 0.24);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.96),
-      inset 0 -1px 0 rgba(8, 126, 139, 0.08),
-      0 6px 20px -6px rgba(8, 126, 139, 0.16);
-    -webkit-backdrop-filter: blur(16px) saturate(165%);
-    backdrop-filter: blur(16px) saturate(165%);
+  .support-upi-box[data-copied="true"] {
+    border-color: var(--color-ink-muted);
   }
 
-  .support-upi-glass:hover {
-    border-color: rgba(8, 126, 139, 0.42);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 1),
-      0 10px 24px -6px rgba(8, 126, 139, 0.22);
-  }
-
-  .support-upi-glass[data-copied="true"] {
-    border-color: var(--color-accent);
-    background: linear-gradient(
-      135deg,
-      rgba(8, 126, 139, 0.14) 0%,
-      rgba(255, 255, 255, 0.92) 100%
-    );
-  }
-
-  .support-upi-emblem {
-    background: rgba(8, 126, 139, 0.12);
-    color: var(--color-accent);
-    border: 1px solid rgba(8, 126, 139, 0.18);
-  }
-
-  .support-copy-action {
-    background: rgba(8, 126, 139, 0.1);
-    color: var(--color-accent);
-    border: 1px solid rgba(8, 126, 139, 0.16);
-  }
-
-  .support-upi-glass:hover .support-copy-action {
-    background: var(--color-accent);
-    color: var(--color-accent-ink);
-    border-color: transparent;
-  }
-
-  .support-upi-glass[data-copied="true"] .support-copy-action {
-    background: var(--color-accent);
-    color: var(--color-accent-ink);
-    border-color: transparent;
-  }
-
-  :global(:root.dark) .support-upi-glass {
-    background: linear-gradient(
-      135deg,
-      rgba(255, 255, 255, 0.09) 0%,
-      rgba(104, 211, 223, 0.06) 100%
-    );
-    border-color: rgba(255, 255, 255, 0.16);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.18),
-      inset 0 -1px 0 rgba(0, 0, 0, 0.3),
-      0 8px 24px -6px rgba(0, 0, 0, 0.6);
-  }
-
-  :global(:root.dark) .support-upi-glass:hover {
-    border-color: rgba(104, 211, 223, 0.38);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.24),
-      0 10px 26px -6px rgba(104, 211, 223, 0.18);
-  }
-
-  :global(:root.dark) .support-upi-glass[data-copied="true"] {
-    border-color: var(--color-accent);
-    background: linear-gradient(
-      135deg,
-      rgba(104, 211, 223, 0.18) 0%,
-      rgba(255, 255, 255, 0.08) 100%
-    );
-  }
-
-  :global(:root.dark) .support-upi-emblem {
-    background: rgba(104, 211, 223, 0.14);
-    border-color: rgba(104, 211, 223, 0.22);
-  }
-
-  :global(:root.dark) .support-copy-action {
-    background: rgba(104, 211, 223, 0.14);
-    border-color: rgba(104, 211, 223, 0.22);
-  }
-
-  :global(:root.dark) .support-upi-glass:hover .support-copy-action,
-  :global(:root.dark) .support-upi-glass[data-copied="true"] .support-copy-action {
-    background: var(--color-accent);
-    color: var(--color-accent-ink);
+  .support-upi-box[data-copied="true"] .support-copy-btn {
+    background: var(--color-ink);
+    color: var(--color-canvas);
     border-color: transparent;
   }
 
