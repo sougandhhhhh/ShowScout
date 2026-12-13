@@ -396,10 +396,10 @@ const nearestDistrict =
                         class={`inline-flex min-h-[40px] min-w-[124px] flex-1 items-center justify-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition sm:min-h-[36px] sm:flex-none sm:min-w-[140px] sm:px-4 ${
                           active
                             ? 'border-accent bg-accent text-accent-ink'
-                            : 'border-line bg-canvas text-ink-muted hover:border-line-strong hover:text-ink'
+                            : 'border-line bg-canvas text-black dark:text-white hover:border-line-strong'
                         }`}
                       >
-                        <span class="text-[10px] uppercase tracking-wider opacity-80">
+                        <span class="text-[10px] uppercase tracking-wider">
                           {box.relative ?? box.weekday}
                         </span>
                         <span aria-hidden="true">·</span>
@@ -913,7 +913,8 @@ const nearestDistrict =
           box.classList.toggle('text-accent-ink', active);
           box.classList.toggle('border-line', !active);
           box.classList.toggle('bg-canvas', !active);
-          box.classList.toggle('text-ink-muted', !active);
+          box.classList.toggle('text-black', !active);
+          box.classList.toggle('dark:text-white', !active);
         }
       };
 
