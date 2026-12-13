@@ -42,8 +42,12 @@ const cityName = theatre?.district ?? 'Kochi';
 if (theatre) {
   setCityCookie(Astro.cookies, citySlug);
 }
-const mapUrl =
-  theatre?.lat != null && theatre?.lng != null
+const mapQuery = [cleanTheatreName(theatre?.name) ?? theatre?.name, theatre?.address]
+  .filter(Boolean)
+  .join(', ');
+const mapUrl = mapQuery
+  ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`
+  : theatre?.lat != null && theatre?.lng != null
     ? `https://www.google.com/maps/search/?api=1&query=${theatre.lat},${theatre.lng}`
     : null;
 const uniqueDates = Array.from(

@@ -106,7 +106,7 @@ const pointsJson = JSON.stringify(points).replace(/</g, '\\u003c');
                     Theatre details
                   </a>
                   <a
-                    href={`https://www.google.com/maps/search/?api=1&query=${t.lat},${t.lng}`}
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([cleaned, t.address].filter(Boolean).join(', ') || `${t.lat},${t.lng}`)}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     class="inline-flex items-center gap-0.5 font-medium text-accent hover:underline"
@@ -167,7 +167,10 @@ const pointsJson = JSON.stringify(points).replace(/</g, '\\u003c');
   });
 
   const popupHtml = (point: MapPoint) => {
-    const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${point.lat},${point.lng}`;
+    const query = [point.name, point.address].filter(Boolean).join(', ');
+    const gmapsUrl = query
+      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`
+      : `https://www.google.com/maps/search/?api=1&query=${point.lat},${point.lng}`;
     return (
       `<div class="theatre-map-popup">` +
       `<p class="theatre-map-popup__name">${escapeHtml(point.name)}</p>` +
