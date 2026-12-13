@@ -454,7 +454,12 @@ async function main() {
     const lng =
       typeof t.longitude === 'number' && Number.isFinite(t.longitude) ? t.longitude : null;
     const logoUrl = t.logo_url?.trim() || null;
-    const localLogoPath = t.local_logo_path?.trim() || null;
+    const rawLocalLogoPath = t.local_logo_path?.trim() || null;
+    const localLogoPath =
+      rawLocalLogoPath &&
+      fs.existsSync(path.resolve(process.cwd(), 'public', rawLocalLogoPath.replace(/^\/+/, '')))
+        ? rawLocalLogoPath
+        : null;
     const sourceIds = t.source_ids && typeof t.source_ids === 'object' ? t.source_ids : null;
     const rawNames = Array.isArray(t.raw_names) ? t.raw_names.filter(Boolean) : null;
     const nameMl = translateTheatreNameMl(name);
@@ -943,6 +948,14 @@ async function main() {
   for (const t of staleTheatres) {
     console.log(`  - [id=${t.id}, ext=${t.externalId ?? 'NULL'}] ${t.name}`);
   }
+
+  // Ensure SQLite WAL is flushed cleanly into data/showscout.db before exit
+  try {
+    await client.execute('PRAGMA wal_checkpoint(TRUNCATE);');
+  } catch {
+    // Ignore on remote LibSQL/Turso connections where PRAGMA wal_checkpoint may be unsupported
+  }
+  client.close();
 }
 
 main().catch((err) => {

@@ -24,8 +24,13 @@ const [allCities, activeCity, rawTheatreList] = await Promise.all([
   getTheatresForCity(db, citySlug),
 ]);
 
-const theatreList = [...rawTheatreList].sort((a, b) =>
-  (cleanTheatreName(a.name) ?? a.name).localeCompare(cleanTheatreName(b.name) ?? b.name),
+const theatreList = [...rawTheatreList].sort(
+  (a, b) =>
+    Number(Boolean(b.localLogoPath?.trim())) - Number(Boolean(a.localLogoPath?.trim())) ||
+    b.showCount - a.showCount ||
+    b.screensCount - a.screensCount ||
+    b.movieCount - a.movieCount ||
+    (cleanTheatreName(a.name) ?? a.name).localeCompare(cleanTheatreName(b.name) ?? b.name),
 );
 
 const cityName = activeCity?.name ?? 'Kochi';
@@ -148,8 +153,9 @@ const mapTheatres: MapTheatreItem[] = theatreList.map((t) => ({
         aria-label="Sort theatres"
         class="min-h-[44px] min-w-[155px] flex-1 rounded-full border border-line bg-canvas-elevated px-3.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:ml-auto sm:min-h-[38px] sm:flex-none"
       >
-        <option value="name-asc">Sort: Name (A–Z)</option>
+        <option value="logo-shows" selected>Sort: Featured (Logo &amp; shows)</option>
         <option value="shows-desc">Sort: Most shows</option>
+        <option value="name-asc">Sort: Name (A–Z)</option>
         <option value="screens-desc">Sort: Most screens</option>
         <option value="movies-desc">Sort: Most movies</option>
       </select>
@@ -188,6 +194,7 @@ const mapTheatres: MapTheatreItem[] = theatreList.map((t) => ({
               data-search={`${cleanedName} ${t.name} ${cleanedNameMl} ${t.address} ${t.cityName}`.toLowerCase()}
               data-town={t.cityName}
               data-formats={t.formats.join(',')}
+              data-has-logo={t.localLogoPath?.trim() ? '1' : '0'}
               data-shows={String(t.showCount)}
               data-screens={String(t.screensCount)}
               data-movies={String(t.movieCount)}
@@ -281,7 +288,7 @@ const mapTheatres: MapTheatreItem[] = theatreList.map((t) => ({
         const q = (input?.value || '').trim().toLowerCase();
         const town = townSelect?.value || 'all';
         const fmt = formatSelect?.value || 'all';
-        const sortBy = sortSelect?.value || 'name-asc';
+        const sortBy = sortSelect?.value || 'logo-shows';
 
         const sorted = [...items].sort((a, b) => {
           if (sortBy === 'screens-desc') {
@@ -293,7 +300,16 @@ const mapTheatres: MapTheatreItem[] = theatreList.map((t) => ({
           if (sortBy === 'name-asc') {
             return (a.getAttribute('data-name') || '').localeCompare(b.getAttribute('data-name') || '');
           }
-          return Number(b.getAttribute('data-shows')) - Number(a.getAttribute('data-shows'));
+          if (sortBy === 'shows-desc') {
+            return Number(b.getAttribute('data-shows')) - Number(a.getAttribute('data-shows'));
+          }
+          return (
+            Number(b.getAttribute('data-has-logo')) - Number(a.getAttribute('data-has-logo')) ||
+            Number(b.getAttribute('data-shows')) - Number(a.getAttribute('data-shows')) ||
+            Number(b.getAttribute('data-screens')) - Number(a.getAttribute('data-screens')) ||
+            Number(b.getAttribute('data-movies')) - Number(a.getAttribute('data-movies')) ||
+            (a.getAttribute('data-name') || '').localeCompare(b.getAttribute('data-name') || '')
+          );
         });
 
         for (const el of sorted) grid.appendChild(el);
@@ -313,7 +329,7 @@ const mapTheatres: MapTheatreItem[] = theatreList.map((t) => ({
           if (ok) visible += 1;
         }
 
-        const isDirty = q !== '' || town !== 'all' || fmt !== 'all' || sortBy !== 'name-asc';
+        const isDirty = q !== '' || town !== 'all' || fmt !== 'all' || sortBy !== 'logo-shows';
         resetBtn?.classList.toggle('hidden', !isDirty);
 
         if (countEl) {
@@ -329,7 +345,7 @@ const mapTheatres: MapTheatreItem[] = theatreList.map((t) => ({
         if (input) input.value = '';
         if (townSelect) townSelect.value = 'all';
         if (formatSelect) formatSelect.value = 'all';
-        if (sortSelect) sortSelect.value = 'name-asc';
+        if (sortSelect) sortSelect.value = 'logo-shows';
         apply();
       };
 
@@ -337,6 +353,7 @@ const mapTheatres: MapTheatreItem[] = theatreList.map((t) => ({
       [townSelect, formatSelect, sortSelect].forEach((el) => el?.addEventListener('change', apply));
       resetBtn?.addEventListener('click', resetAll);
       emptyResetBtn?.addEventListener('click', resetAll);
+      apply();
 
       const listBtn = document.getElementById('theatres-view-list');
       const boxBtn = document.getElementById('theatres-view-box');

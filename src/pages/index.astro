@@ -244,15 +244,15 @@ const nearestDistrict = isCityCompletelyEmpty
                           {show.runtimeMin ? `, ${formatRuntime(show.runtimeMin)}` : ''}
                         </span>
                       </p>
-                      {(show.certificate || show.movieRating || show.movieGenres?.length > 0) && (
+                      {(show.certificate || show.movieGenres?.length > 0 || show.movieRating) && (
                         <div class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
                           {show.certificate && <CbfcMark code={show.certificate} />}
-                          <Rating value={show.movieRating} />
                           {show.movieGenres?.length > 0 && (
                             <span class="min-w-0 truncate text-[11px] font-medium text-ink-muted">
                               {show.movieGenres.slice(0, 2).join(' · ')}
                             </span>
                           )}
+                          <Rating value={show.movieRating} />
                         </div>
                       )}
                     </div>
@@ -261,7 +261,7 @@ const nearestDistrict = isCityCompletelyEmpty
                   <div class="flex items-end justify-between gap-3 border-t border-line pt-2.5">
                     <p
                       data-ml-text={cleanedTheatreMl}
-                      class="min-w-0 flex-1 truncate text-xs font-medium text-ink-muted"
+                      class="min-w-0 flex-1 truncate text-xs font-medium text-black dark:text-white"
                     >
                       {cleanedTheatre}
                     </p>
