@@ -51,6 +51,19 @@ export function getShowDateKeyIST(isoUtc: string): string {
   return istDateKeyFormatter.format(date);
 }
 
+export function getTodayKeyIST(nowMs = Date.now()): string {
+  return istDateKeyFormatter.format(new Date(nowMs));
+}
+
+export function getTomorrowKeyIST(nowMs = Date.now()): string {
+  return istDateKeyFormatter.format(new Date(nowMs + 86_400_000));
+}
+
+export function getTodayEndISTIso(nowMs = Date.now()): string {
+  const todayKey = getTodayKeyIST(nowMs);
+  return new Date(`${todayKey}T23:59:59.999+05:30`).toISOString();
+}
+
 export interface DateBoxLabel {
   relative: string | null;
   weekday: string;

@@ -68,7 +68,9 @@ if (movie.status === 'coming_soon') {
       <div class="flex min-w-0 flex-col gap-0.5">
         <Rating value={movie.rating} />
         <span class="font-body text-[12px] tabular-nums text-ink-muted">
-          {movie.showCount} {movie.showCount === 1 ? 'show' : 'shows'} today
+          {movie.todayShowCount > 0
+            ? `${movie.todayShowCount} ${movie.todayShowCount === 1 ? 'show' : 'shows'} today`
+            : `${movie.showCount} upcoming ${movie.showCount === 1 ? 'show' : 'shows'}`}
         </span>
       </div>
       {movie.minPriceInr != null && (

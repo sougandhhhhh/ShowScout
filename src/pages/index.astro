@@ -22,6 +22,9 @@ import {
   formatRuntime,
   formatShowTimeIST,
   getMinutesUntil,
+  getShowDateKeyIST,
+  getTodayKeyIST,
+  getTomorrowKeyIST,
   parseRatingScore,
 } from '@lib/format';
 
@@ -55,32 +58,35 @@ const soonestShowPerMovie = (shows: typeof startingSoon) => {
   });
 };
 
+const todayKeyIST = getTodayKeyIST();
+const tomorrowKeyIST = getTomorrowKeyIST();
+
 const upcomingToday = soonestShowPerMovie(
-  startingSoon.filter((show) => getMinutesUntil(show.startsAt) >= 0),
+  startingSoon.filter(
+    (show) =>
+      getShowDateKeyIST(show.startsAt) === todayKeyIST && getMinutesUntil(show.startsAt) >= 0,
+  ),
 ).slice(0, 4);
 
 let isShowingNextDay = false;
 let upcomingShows = upcomingToday;
 
-if (upcomingShows.length === 0 && startingSoon.length > 0) {
+if (upcomingShows.length === 0) {
   const next48h = await getShowsStartingSoon(db, citySlug, 120, 48);
+  const futureAll = next48h.filter(
+    (show) => getMinutesUntil(show.startsAt) >= 0 && getShowDateKeyIST(show.startsAt) > todayKeyIST,
+  );
+  const firstFutureDate = futureAll[0] ? getShowDateKeyIST(futureAll[0].startsAt) : tomorrowKeyIST;
   const upcomingFuture = soonestShowPerMovie(
-    next48h.filter((show) => getMinutesUntil(show.startsAt) >= 0),
+    futureAll.filter((show) => getShowDateKeyIST(show.startsAt) === firstFutureDate),
   ).slice(0, 4);
   if (upcomingFuture.length > 0) {
     upcomingShows = upcomingFuture;
     isShowingNextDay = true;
-  } else {
-    // All seeded shows in DB were for earlier today: project tomorrow's schedule (+24h)
-    upcomingShows = soonestShowPerMovie(startingSoon).slice(0, 4).map((show) => ({
-      ...show,
-      startsAt: new Date(new Date(show.startsAt).getTime() + 86_400_000).toISOString(),
-    }));
-    isShowingNextDay = true;
   }
 }
 const cityName = activeCity?.name ?? 'Kochi';
-const totalShowsInCity = cityTheatres.reduce((sum, t) => sum + t.showCount, 0);
+const totalShowsInCity = cityTheatres.reduce((sum, t) => sum + t.todayShowCount, 0);
 const HOME_THEATRES_LIMIT = 6;
 const sortTheatresByShows = (
   a: (typeof cityTheatres)[number],

@@ -4,7 +4,7 @@ import {
   toCanonicalDistrictSlug,
   toDistrictSlug,
 } from '@lib/districts';
-import { parseRatingScore } from '@lib/format';
+import { getTodayEndISTIso, parseRatingScore } from '@lib/format';
 import { and, asc, eq, gte, inArray, lte } from 'drizzle-orm';
 import type { ShowScoutDb } from './index';
 import {
@@ -91,6 +91,7 @@ export interface TrendingMovie {
   rating: string | null;
   synopsis: string | null;
   showCount: number;
+  todayShowCount: number;
   theatreCount: number;
   minPriceInr: number | null;
   nextShowAt: string | null;
@@ -113,6 +114,7 @@ export interface TheatreSummary {
   cityNameMl: string | null;
   district: string;
   showCount: number;
+  todayShowCount: number;
   movieCount: number;
   formats: string[];
 }
@@ -551,7 +553,10 @@ export async function getTrendingMovies(
     rows.map((r) => r.showId),
   );
 
-  const nowIso = new Date(Date.now() - 15 * 60_000).toISOString();
+  const nowMs = Date.now();
+  const nowClockIso = new Date(nowMs).toISOString();
+  const todayEndIso = getTodayEndISTIso(nowMs);
+  const nowIso = new Date(nowMs - 15 * 60_000).toISOString();
   const grouped = new Map<number, TrendingMovie & { theatreSet: Set<number> }>();
 
   for (const row of rows) {
@@ -571,6 +576,7 @@ export async function getTrendingMovies(
         rating: row.rating ?? null,
         synopsis: row.synopsis,
         showCount: 0,
+        todayShowCount: 0,
         theatreCount: 0,
         minPriceInr: null,
         nextShowAt: null,
@@ -580,6 +586,9 @@ export async function getTrendingMovies(
     }
 
     entry.showCount += 1;
+    if (row.startsAt >= nowClockIso && row.startsAt <= todayEndIso) {
+      entry.todayShowCount += 1;
+    }
     entry.theatreSet.add(row.theatreId);
     if (!entry.nextShowAt && row.startsAt >= nowIso) {
       entry.nextShowAt = row.startsAt;
@@ -755,27 +764,43 @@ export async function getTheatresForCity(
 
   if (theatreRows.length === 0) return [];
 
+  const nowMs = Date.now();
+  const nowIso = new Date(nowMs).toISOString();
+  const todayEndIso = getTodayEndISTIso(nowMs);
+
   const showRows = await db
     .select({
       theatreId: theatres.id,
       movieId: shows.movieId,
       format: shows.format,
+      startsAt: shows.startsAt,
     })
     .from(shows)
     .innerJoin(screens, eq(shows.screenId, screens.id))
     .innerJoin(theatres, eq(screens.theatreId, theatres.id))
     .innerJoin(cities, eq(theatres.cityId, cities.id))
-    .where(and(inArray(cities.id, scope.cityIds), gte(shows.startsAt, new Date().toISOString())));
+    .where(and(inArray(cities.id, scope.cityIds), gte(shows.startsAt, nowIso)));
 
-  const stats = new Map<number, { showCount: number; movies: Set<number>; formats: Set<string> }>();
+  const stats = new Map<
+    number,
+    { showCount: number; todayShowCount: number; movies: Set<number>; formats: Set<string> }
+  >();
 
   for (const row of showRows) {
     let entry = stats.get(row.theatreId);
     if (!entry) {
-      entry = { showCount: 0, movies: new Set<number>(), formats: new Set<string>() };
+      entry = {
+        showCount: 0,
+        todayShowCount: 0,
+        movies: new Set<number>(),
+        formats: new Set<string>(),
+      };
       stats.set(row.theatreId, entry);
     }
     entry.showCount += 1;
+    if (row.startsAt <= todayEndIso) {
+      entry.todayShowCount += 1;
+    }
     entry.movies.add(row.movieId);
     if (row.format) entry.formats.add(row.format.split(' · ')[0]);
   }
@@ -786,6 +811,7 @@ export async function getTheatresForCity(
       ...t,
       amenities: formatAmenities(t.amenities),
       showCount: s?.showCount ?? 0,
+      todayShowCount: s?.todayShowCount ?? 0,
       movieCount: s?.movies.size ?? 0,
       formats: s ? [...s.formats].sort() : [],
     };
@@ -914,11 +940,15 @@ export async function getTheatreWithShows(
     }
   }
 
+  const todayEndIso = getTodayEndISTIso();
+  const todayShowCount = detailed.filter((s) => s.startsAt <= todayEndIso).length;
+
   return {
     theatre: {
       ...baseTheatre,
       amenities: formatAmenities(baseTheatre.amenities),
       showCount: detailed.length,
+      todayShowCount,
       movieCount: movieMap.size,
       formats: [...formatsSet].sort(),
     },
