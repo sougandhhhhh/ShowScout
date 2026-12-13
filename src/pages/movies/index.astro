@@ -7,6 +7,7 @@ import { getDb } from '@db/index';
 import {
   getAllCities,
   getCityBySlug,
+  getComingSoonMovies,
   getNearestDistrictWithShows,
   getTrendingMovies,
 } from '@db/queries';
@@ -18,15 +19,25 @@ const citySlug = resolveCitySlug(Astro.url, Astro.cookies);
 const statusParam = Astro.url.searchParams.get('status') || 'all';
 const db = getDb();
 
-const [allCities, activeCity, allMovies] = await Promise.all([
+const [allCities, activeCity, allMovies, comingSoonMovies] = await Promise.all([
   getAllCities(db),
   getCityBySlug(db, citySlug),
   getTrendingMovies(db, citySlug, 60),
+  getComingSoonMovies(db, citySlug, 10),
 ]);
+
+const mergedAllMovies = [
+  ...allMovies,
+  ...comingSoonMovies.filter((cs) => !allMovies.some((m) => m.id === cs.id)),
+];
 
 const cityName = activeCity?.name ?? 'Kochi';
 const filtered = (
-  statusParam === 'all' ? allMovies : allMovies.filter((m) => m.status === statusParam)
+  statusParam === 'coming_soon'
+    ? comingSoonMovies
+    : statusParam === 'all'
+      ? mergedAllMovies
+      : allMovies.filter((m) => m.status === statusParam)
 )
   .slice()
   .sort(
@@ -34,6 +45,7 @@ const filtered = (
       b.showCount - a.showCount ||
       b.todayShowCount - a.todayShowCount ||
       parseRatingScore(b.rating) - parseRatingScore(a.rating) ||
+      (a.releaseDate ?? '9999-12-31').localeCompare(b.releaseDate ?? '9999-12-31') ||
       a.title.localeCompare(b.title),
   );
 

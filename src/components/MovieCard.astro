@@ -70,7 +70,11 @@ if (movie.status === 'coming_soon') {
         <span class="font-body text-[12px] tabular-nums text-ink-muted">
           {movie.todayShowCount > 0
             ? `${movie.todayShowCount} ${movie.todayShowCount === 1 ? 'show' : 'shows'} today`
-            : `${movie.showCount} upcoming ${movie.showCount === 1 ? 'show' : 'shows'}`}
+            : movie.showCount > 0
+              ? `${movie.showCount} upcoming ${movie.showCount === 1 ? 'show' : 'shows'}`
+              : movie.releaseDate
+                ? `Releases ${formatShortReleaseDate(movie.releaseDate)}`
+                : 'Bookings opening soon'}
         </span>
       </div>
       {movie.minPriceInr != null && (

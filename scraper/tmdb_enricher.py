@@ -6,6 +6,7 @@ import json
 import os
 import re
 import time
+from datetime import datetime, timedelta
 from difflib import SequenceMatcher
 from pathlib import Path
 from typing import Any, Optional
@@ -16,10 +17,22 @@ from dotenv import load_dotenv
 load_dotenv()
 
 TMDB_SEARCH_URL = "https://api.themoviedb.org/3/search/movie"
+TMDB_DISCOVER_URL = "https://api.themoviedb.org/3/discover/movie"
+TMDB_UPCOMING_URL = "https://api.themoviedb.org/3/movie/upcoming"
+TMDB_DETAILS_URL = "https://api.themoviedb.org/3/movie/{tmdb_id}"
 TMDB_CREDITS_URL = "https://api.themoviedb.org/3/movie/{tmdb_id}/credits"
 TMDB_POSTER_BASE = "https://image.tmdb.org/t/p/w500"
 TMDB_PROFILE_BASE = "https://image.tmdb.org/t/p/w185"
 DEFAULT_CACHE_PATH = Path("output/tmdb_cache.json")
+
+TMDB_LANG_NAMES: dict[str, str] = {
+    "ml": "Malayalam",
+    "ta": "Tamil",
+    "hi": "Hindi",
+    "te": "Telugu",
+    "kn": "Kannada",
+    "en": "English",
+}
 
 
 def _norm_title(title: str) -> str:
@@ -82,20 +95,7 @@ def _is_confident_match(
     return False
 
 
-def _fetch_credits(client: httpx.Client, api_key: str, tmdb_id: int) -> list[dict[str, Any]]:
-    try:
-        resp = client.get(
-            TMDB_CREDITS_URL.format(tmdb_id=tmdb_id),
-            params={"api_key": api_key},
-        )
-        if resp.status_code == 429:
-            time.sleep(2.0)
-            resp = client.get(TMDB_CREDITS_URL.format(tmdb_id=tmdb_id), params={"api_key": api_key})
-        resp.raise_for_status()
-        data = resp.json()
-    except Exception:
-        return []
-
+def _build_cast_crew_from_credits(data: dict[str, Any]) -> list[dict[str, Any]]:
     # 1. Compulsory crew: Director(s) and Producer(s)
     crew_people: list[dict[str, Any]] = []
     seen_crew: set[tuple[str, str]] = set()
@@ -155,6 +155,23 @@ def _fetch_credits(client: httpx.Client, api_key: str, tmdb_id: int) -> list[dic
         )
 
     return (cast_people + crew_people)[:10]
+
+
+def _fetch_credits(client: httpx.Client, api_key: str, tmdb_id: int) -> list[dict[str, Any]]:
+    try:
+        resp = client.get(
+            TMDB_CREDITS_URL.format(tmdb_id=tmdb_id),
+            params={"api_key": api_key},
+        )
+        if resp.status_code == 429:
+            time.sleep(2.0)
+            resp = client.get(TMDB_CREDITS_URL.format(tmdb_id=tmdb_id), params={"api_key": api_key})
+        resp.raise_for_status()
+        data = resp.json()
+    except Exception:
+        return []
+
+    return _build_cast_crew_from_credits(data)
 
 
 def enrich_movies_with_tmdb(
@@ -275,3 +292,144 @@ def enrich_movies_with_tmdb(
             _save_cache(cache_path, cache)
 
     return matched, unmatched
+
+
+def _extract_in_cbfc(release_dates_payload: dict[str, Any]) -> Optional[str]:
+    for entry in release_dates_payload.get("results") or []:
+        if entry.get("iso_3166_1") == "IN":
+            for rel in entry.get("release_dates") or []:
+                cert = (rel.get("certification") or "").strip().upper()
+                if cert in ("U", "UA", "A"):
+                    return cert
+                if "U/A" in cert or "UA" in cert:
+                    return "UA"
+    return None
+
+
+def fetch_coming_soon_movies_from_tmdb(
+    existing_movies: list[dict[str, Any]],
+    today_str: str,
+    *,
+    target_count: int = 10,
+    api_key: Optional[str] = None,
+) -> tuple[list[dict[str, Any]], Optional[str]]:
+    """Fetch upcoming releases (up to target_count total coming_soon movies) directly from TMDB.
+
+    Returns:
+        (new_coming_soon_movie_dicts, error_message_if_blocked)
+    """
+    existing_coming = [m for m in existing_movies if m.get("status") == "coming_soon"]
+    needed = max(0, target_count - len(existing_coming))
+    if needed == 0:
+        return [], None
+
+    key = api_key or os.getenv("TMDB_API_KEY")
+    if not key:
+        return [], "TMDB_API_KEY is not configured."
+
+    existing_tmdb_ids = {int(m["tmdb_id"]) for m in existing_movies if m.get("tmdb_id") is not None}
+    existing_titles = {_norm_title(m.get("title") or "") for m in existing_movies if m.get("title")}
+
+    try:
+        today_dt = datetime.strptime(today_str, "%Y-%m-%d").date()
+    except Exception:
+        today_dt = datetime.utcnow().date()
+    start_date = (today_dt + timedelta(days=1)).strftime("%Y-%m-%d")
+    end_date = (today_dt + timedelta(days=180)).strftime("%Y-%m-%d")
+
+    candidates: list[dict[str, Any]] = []
+    seen_cands: set[int] = set()
+
+    try:
+        with httpx.Client(timeout=12.0) as client:
+            for lang in ("ml", "ta", "hi", "te", "en"):
+                resp = client.get(
+                    TMDB_DISCOVER_URL,
+                    params={
+                        "api_key": key,
+                        "region": "IN",
+                        "with_original_language": lang,
+                        "primary_release_date.gte": start_date,
+                        "primary_release_date.lte": end_date,
+                        "sort_by": "popularity.desc",
+                        "include_adult": "false",
+                    },
+                )
+                resp.raise_for_status()
+                for item in resp.json().get("results") or []:
+                    tid = item.get("id")
+                    if not tid or tid in seen_cands:
+                        continue
+                    seen_cands.add(int(tid))
+                    candidates.append(item)
+
+            up_resp = client.get(
+                TMDB_UPCOMING_URL,
+                params={"api_key": key, "region": "IN"},
+            )
+            if up_resp.status_code == 200:
+                for item in up_resp.json().get("results") or []:
+                    tid = item.get("id")
+                    if not tid or tid in seen_cands:
+                        continue
+                    seen_cands.add(int(tid))
+                    candidates.append(item)
+
+            added: list[dict[str, Any]] = []
+            for item in candidates:
+                if len(added) >= needed:
+                    break
+                tid = int(item["id"])
+                title = (item.get("title") or "").strip()
+                rel_date = (item.get("release_date") or "").strip()
+                poster_path = item.get("poster_path")
+                if not title or not poster_path or not rel_date or rel_date <= today_str:
+                    continue
+                if tid in existing_tmdb_ids or _norm_title(title) in existing_titles:
+                    continue
+
+                det_resp = client.get(
+                    TMDB_DETAILS_URL.format(tmdb_id=tid),
+                    params={"api_key": key, "append_to_response": "credits,release_dates"},
+                )
+                if det_resp.status_code != 200:
+                    continue
+                det = det_resp.json()
+                slug_base = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-") or "movie"
+                orig_lang_code = (det.get("original_language") or "").strip().lower()
+                langs = [TMDB_LANG_NAMES.get(orig_lang_code, "English")]
+                for sl in det.get("spoken_languages") or []:
+                    eng_name = (sl.get("english_name") or "").strip()
+                    if eng_name in TMDB_LANG_NAMES.values() and eng_name not in langs:
+                        langs.append(eng_name)
+
+                genres = [g["name"] for g in (det.get("genres") or []) if g.get("name")]
+                runtime = det.get("runtime")
+                runtime_min = int(runtime) if isinstance(runtime, int) and runtime > 0 else None
+                cast_crew = _build_cast_crew_from_credits(det.get("credits") or {})
+
+                added.append(
+                    {
+                        "movie_id": f"{slug_base}-tmdb{tid}",
+                        "title": title,
+                        "languages": langs[:4],
+                        "genres": genres[:4],
+                        "cbfc_rating": _extract_in_cbfc(det.get("release_dates") or {}),
+                        "runtime_minutes": runtime_min,
+                        "release_date": rel_date,
+                        "status": "coming_soon",
+                        "review_rating": None,
+                        "likes_text": None,
+                        "synopsis": (det.get("overview") or "").strip() or None,
+                        "poster_url": f"{TMDB_POSTER_BASE}{poster_path}",
+                        "tmdb_id": tid,
+                        "cast_crew": cast_crew,
+                    }
+                )
+                existing_tmdb_ids.add(tid)
+                existing_titles.add(_norm_title(title))
+                time.sleep(0.1)
+
+            return added, None
+    except Exception as exc:
+        return [], f"TMDB API request failed: {exc}"

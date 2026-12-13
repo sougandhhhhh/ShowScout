@@ -552,7 +552,9 @@ async function main() {
       m.synopsis?.trim() ||
       (Array.isArray(m.genres) && m.genres.length > 0
         ? m.genres.join(' · ')
-        : 'Now screening across theatres in Kerala.');
+        : status === 'coming_soon'
+          ? 'Upcoming theatrical release.'
+          : 'Now screening across theatres in Kerala.');
     const tmdbId =
       typeof m.tmdb_id === 'number' && Number.isFinite(m.tmdb_id) ? Math.round(m.tmdb_id) : null;
     const runtimeMin =

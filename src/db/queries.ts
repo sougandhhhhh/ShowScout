@@ -495,7 +495,7 @@ export async function getShowsStartingSoon(
       .innerJoin(screens, eq(shows.screenId, screens.id))
       .innerJoin(theatres, eq(screens.theatreId, theatres.id))
       .innerJoin(cities, eq(theatres.cityId, cities.id))
-      .where(inArray(cities.id, scope.cityIds))
+      .where(and(inArray(cities.id, scope.cityIds), gte(shows.startsAt, now.toISOString())))
       .orderBy(asc(shows.startsAt))
       .limit(limit);
   }
@@ -612,6 +612,127 @@ export async function getTrendingMovies(
       (a, b) =>
         b.showCount - a.showCount ||
         parseRatingScore(b.rating) - parseRatingScore(a.rating) ||
+        a.title.localeCompare(b.title),
+    )
+    .slice(0, limit);
+}
+
+export async function getComingSoonMovies(
+  db: ShowScoutDb,
+  citySlug: string,
+  limit = 10,
+): Promise<TrendingMovie[]> {
+  const movieRows = await db
+    .select()
+    .from(movies)
+    .where(eq(movies.status, 'coming_soon'))
+    .orderBy(asc(movies.releaseDate), asc(movies.title));
+
+  if (movieRows.length === 0) return [];
+
+  const scope = await resolveCityScope(db, citySlug);
+  const movieIds = movieRows.map((m) => m.id);
+  const nowMs = Date.now();
+  const nowClockIso = new Date(nowMs).toISOString();
+  const todayEndIso = getTodayEndISTIso(nowMs);
+
+  const showRows =
+    scope.cityIds.length > 0
+      ? await db
+          .select({
+            movieId: shows.movieId,
+            showId: shows.id,
+            theatreId: theatres.id,
+            startsAt: shows.startsAt,
+          })
+          .from(shows)
+          .innerJoin(screens, eq(shows.screenId, screens.id))
+          .innerJoin(theatres, eq(screens.theatreId, theatres.id))
+          .innerJoin(cities, eq(theatres.cityId, cities.id))
+          .where(
+            and(
+              inArray(movies.id, movieIds),
+              eq(shows.movieId, movies.id),
+              inArray(cities.id, scope.cityIds),
+              gte(shows.startsAt, nowClockIso),
+            ),
+          )
+          .innerJoin(movies, eq(shows.movieId, movies.id))
+          .orderBy(asc(shows.startsAt))
+      : [];
+
+  const pricesByShow = await fetchPricesByShowIds(
+    db,
+    showRows.map((r) => r.showId),
+  );
+
+  const statsByMovie = new Map<
+    number,
+    {
+      showCount: number;
+      todayShowCount: number;
+      theatreSet: Set<number>;
+      minPriceInr: number | null;
+      nextShowAt: string | null;
+    }
+  >();
+
+  for (const r of showRows) {
+    let st = statsByMovie.get(r.movieId);
+    if (!st) {
+      st = {
+        showCount: 0,
+        todayShowCount: 0,
+        theatreSet: new Set(),
+        minPriceInr: null,
+        nextShowAt: null,
+      };
+      statsByMovie.set(r.movieId, st);
+    }
+    st.showCount += 1;
+    if (r.startsAt <= todayEndIso) {
+      st.todayShowCount += 1;
+    }
+    st.theatreSet.add(r.theatreId);
+    if (!st.nextShowAt) {
+      st.nextShowAt = r.startsAt;
+    }
+    const prices = pricesByShow.get(r.showId);
+    if (prices && prices.length > 0) {
+      const lowest = prices[0].priceInr;
+      if (st.minPriceInr == null || lowest < st.minPriceInr) {
+        st.minPriceInr = lowest;
+      }
+    }
+  }
+
+  return movieRows
+    .map((m) => {
+      const st = statsByMovie.get(m.id);
+      return {
+        id: m.id,
+        slug: m.slug,
+        title: m.title,
+        titleMl: m.titleMl,
+        posterUrl: m.posterUrl,
+        runtimeMin: m.runtimeMin,
+        certificate: m.certificate,
+        status: m.status,
+        releaseDate: m.releaseDate,
+        languages: Array.isArray(m.languages) ? m.languages : [],
+        rating: m.rating ?? null,
+        synopsis: m.synopsis,
+        showCount: st?.showCount ?? 0,
+        todayShowCount: st?.todayShowCount ?? 0,
+        theatreCount: st?.theatreSet.size ?? 0,
+        minPriceInr: st?.minPriceInr ?? null,
+        nextShowAt: st?.nextShowAt ?? null,
+      };
+    })
+    .sort(
+      (a, b) =>
+        b.showCount - a.showCount ||
+        (a.releaseDate ?? '9999-12-31').localeCompare(b.releaseDate ?? '9999-12-31') ||
         a.title.localeCompare(b.title),
     )
     .slice(0, limit);

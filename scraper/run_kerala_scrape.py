@@ -32,7 +32,7 @@ from seats_parsers import (
     merge_movies_and_relink_showtimes,
     parse_showtimes_for_venue,
 )
-from tmdb_enricher import enrich_movies_with_tmdb
+from tmdb_enricher import enrich_movies_with_tmdb, fetch_coming_soon_movies_from_tmdb
 from validate_showscout import validate_and_report
 
 
@@ -457,6 +457,34 @@ async def run_pipeline(args: argparse.Namespace) -> int:
         dispatcher = None
     audit = RequestAudit()
 
+    if args.sync_coming_soon:
+        src_path = Path(args.rescrape_missing_from or args.out)
+        if not src_path.exists():
+            print(f"ERROR: Target JSON not found: {src_path}", file=sys.stderr)
+            return 1
+        data = json.loads(src_path.read_text(encoding="utf-8"))
+        movies_list = data.get("movies") or []
+        added_cs, cs_err = fetch_coming_soon_movies_from_tmdb(
+            movies_list,
+            today_ist_str,
+            target_count=args.coming_soon_limit,
+            api_key=args.tmdb_key,
+        )
+        if cs_err:
+            print(f"WARNING: Coming soon TMDB fetch failed: {cs_err}", file=sys.stderr)
+            return 1
+        movies_list.extend(added_cs)
+        data["movies"] = movies_list
+        out_path = Path(args.out)
+        tmp_path = out_path.with_suffix(".json.tmp")
+        tmp_path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+        if not validate_and_report(data):
+            print("ERROR: Validation failed after adding coming_soon movies.", file=sys.stderr)
+            return 1
+        tmp_path.replace(out_path)
+        print(f"Added {len(added_cs)} TMDB coming_soon movies -> {out_path}")
+        return 0
+
     if args.rescrape_missing_from:
         return await _run_rescrape_missing(
             args,
@@ -666,9 +694,21 @@ async def run_pipeline(args: argparse.Namespace) -> int:
         theatres,
     )
 
-    # Phase 4: TMDB enrichment (title + release year, disk cached)
+    # Phase 4: TMDB enrichment (title + release year, disk cached) + top upcoming coming_soon movies
     movie_dicts = [m.model_dump(mode="json") for m in movies]
     tmdb_matched, tmdb_unmatched = enrich_movies_with_tmdb(movie_dicts, api_key=args.tmdb_key)
+    if args.coming_soon_limit > 0:
+        added_cs, cs_err = fetch_coming_soon_movies_from_tmdb(
+            movie_dicts,
+            today_ist_str,
+            target_count=args.coming_soon_limit,
+            api_key=args.tmdb_key,
+        )
+        if cs_err:
+            print(f"[tmdb] Coming soon fetch skipped/blocked: {cs_err}", file=sys.stderr)
+        elif added_cs:
+            movie_dicts.extend(added_cs)
+            print(f"[tmdb] Added {len(added_cs)} coming_soon movies from TMDB", flush=True)
 
     payload = ShowScoutPayload(
         generated_at=utc_now_iso(),
@@ -757,6 +797,17 @@ def build_arg_parser() -> argparse.ArgumentParser:
         type=str,
         default=None,
         help="Existing showscout_data.json path: re-scrape only missing theatre/date URLs and merge",
+    )
+    parser.add_argument(
+        "--coming-soon-limit",
+        type=int,
+        default=10,
+        help="Ensure at least N coming_soon movies via TMDB (default: 10, 0 to disable)",
+    )
+    parser.add_argument(
+        "--sync-coming-soon",
+        action="store_true",
+        help="Only fetch TMDB coming_soon movies into --out JSON without re-scraping theatres",
     )
     parser.add_argument(
         "--tmdb-key",

@@ -1,6 +1,6 @@
 import { getDb } from '@db/index';
 import { searchIndex } from '@db/queries';
-import { DEFAULT_CITY_SLUG, normalizeSlug } from '@lib/city';
+import { DEFAULT_CITY_SLUG, normalizeSlug, secondsUntilMidnightIST } from '@lib/city';
 import type { APIRoute } from 'astro';
 
 export const GET: APIRoute = async ({ url }) => {
@@ -10,12 +10,15 @@ export const GET: APIRoute = async ({ url }) => {
   try {
     const db = getDb();
     const documents = await searchIndex(db, citySlug);
+    const cdnTtl = Math.min(300, Math.max(0, secondsUntilMidnightIST() - 5));
+    const cdnControl = cdnTtl >= 10 ? `public, s-maxage=${cdnTtl}` : 'no-store';
     return new Response(JSON.stringify({ city: citySlug, documents }), {
       status: 200,
       headers: {
         'Content-Type': 'application/json; charset=utf-8',
-        'Cache-Control': 'public, max-age=60, s-maxage=3600, stale-while-revalidate=86400',
-        'CDN-Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
+        'Cache-Control': 'no-cache, max-age=0, must-revalidate',
+        'CDN-Cache-Control': cdnControl,
+        'Vercel-CDN-Cache-Control': cdnControl,
       },
     });
   } catch (err) {
