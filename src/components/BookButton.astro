@@ -1,0 +1,71 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  href: string;
+  sourceSlug: string;
+  sourceName: string;
+  priceLabel?: string;
+  size?: 'sm' | 'md';
+  fullWidth?: boolean;
+  showArrow?: boolean;
+}
+
+const {
+  href,
+  sourceSlug,
+  sourceName,
+  priceLabel,
+  size = 'md',
+  fullWidth = false,
+  showArrow = true,
+} = Astro.props;
+
+const slugLower = sourceSlug.toLowerCase();
+const nameLower = sourceName.toLowerCase();
+const isBms = slugLower === 'bms' || slugLower === 'bookmyshow' || nameLower.includes('bookmyshow');
+const isDistrict = slugLower === 'district' || nameLower.includes('district');
+
+const brandClass = isBms
+  ? 'book-btn-bms border border-[#ff6b85]/40 bg-gradient-to-r from-[#e11d48] to-[#f84464] text-white shadow-sm hover:from-[#c8163e] hover:to-[#e53556]'
+  : isDistrict
+    ? 'book-btn-district border border-[#a78bfa]/40 bg-gradient-to-r from-[#1e1038] to-[#341a66] text-white shadow-sm hover:from-[#28154a] hover:to-[#41227d]'
+    : 'border border-accent/40 bg-accent text-accent-ink hover:bg-accent-hover';
+
+const sizeClass =
+  size === 'sm'
+    ? 'px-3.5 py-1.5 text-xs'
+    : 'min-h-[44px] px-4 py-2 text-xs sm:min-h-[38px]';
+---
+
+<a
+  href={href}
+  target="_blank"
+  rel="noopener noreferrer"
+  aria-label={`Book on ${sourceName}${priceLabel ? ` (${priceLabel})` : ''}`}
+  class={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${brandClass} ${sizeClass} ${fullWidth ? 'w-full' : ''}`}
+>
+  <span>Book on</span>
+  {isBms ? (
+    <span class="inline-flex items-center gap-1" aria-hidden="true">
+      <svg class="h-3.5 w-auto shrink-0" viewBox="0 0 92 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0.5" y="1.5" width="22" height="19" rx="4" fill="#ffffff" fill-opacity="0.18" stroke="#ffffff" stroke-opacity="0.55" />
+        <path d="M5.5 7.5h4.2c1.4 0 2.3.7 2.3 1.8 0 .8-.5 1.4-1.2 1.6.9.2 1.5.8 1.5 1.8 0 1.2-1 2-2.5 2H5.5V7.5zm2.1 2.9h1.8c.5 0 .8-.3.8-.7s-.3-.7-.8-.7H7.6v1.4zm0 2.8h2c.6 0 .9-.3.9-.8s-.3-.8-.9-.8h-2v1.6z" fill="#ffffff" />
+        <path d="M13.5 14.7V7.5h2.1l1.7 3.7 1.7-3.7h2.1v7.2h-1.8v-4.2l-1.4 3h-1.2l-1.4-3v4.2h-1.8z" fill="#ffffff" />
+        <text x="27" y="15.5" fill="#ffffff" font-family="Space Grotesk, Manrope, system-ui, sans-serif" font-size="11.5" font-weight="700" letter-spacing="-0.02em">bookmyshow</text>
+      </svg>
+    </span>
+  ) : isDistrict ? (
+    <span class="inline-flex items-center gap-1" aria-hidden="true">
+      <svg class="h-3.5 w-auto shrink-0" viewBox="0 0 74 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0.5" y="2" width="18" height="18" rx="5" fill="#8b5cf6" fill-opacity="0.32" stroke="#c4b5fd" stroke-opacity="0.7" />
+        <path d="M6.2 6.8h3.4c2.5 0 4.1 1.6 4.1 4.2s-1.6 4.2-4.1 4.2H6.2V6.8zm2.2 2v4.4h1.1c1.3 0 2-.8 2-2.2s-.7-2.2-2-2.2H8.4z" fill="#ffffff" />
+        <text x="23" y="15.5" fill="#ffffff" font-family="Space Grotesk, Manrope, system-ui, sans-serif" font-size="12" font-weight="700" letter-spacing="-0.02em">district</text>
+      </svg>
+    </span>
+  ) : (
+    <span>{sourceName}</span>
+  )}
+  {priceLabel && <span class="font-mono tabular-nums opacity-95">({priceLabel})</span>}
+  {showArrow && <Icon name="arrowUpRight" class="h-3.5 w-3.5 shrink-0 opacity-90" />}
+</a>
