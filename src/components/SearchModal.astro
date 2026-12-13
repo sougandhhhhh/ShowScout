@@ -51,13 +51,13 @@ sortedDistricts.forEach((d, idx) => {
   id="search-modal"
   data-city={citySlug}
   data-district-rank={JSON.stringify(districtRank)}
-  class="fixed inset-0 z-50 hidden items-start justify-center bg-black/70 px-4 pt-16 backdrop-blur-sm sm:pt-24"
+  class="fixed inset-0 z-50 hidden items-start justify-center bg-black/70 px-3 pt-3 backdrop-blur-sm sm:px-4 sm:pt-16 md:pt-24"
   role="dialog"
   aria-modal="true"
   aria-labelledby="search-modal-title"
 >
-  <div class="w-full max-w-xl overflow-hidden rounded-card border border-line-strong bg-canvas-elevated shadow-2xl">
-    <div class="flex items-center gap-3 border-b border-line px-4 py-3">
+  <div class="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-xl flex-col overflow-hidden rounded-card border border-line-strong bg-canvas-elevated shadow-2xl sm:max-h-[82dvh]">
+    <div class="flex shrink-0 items-center gap-3 border-b border-line px-4 py-2.5 sm:py-3">
       <Icon name="search" class="h-5 w-5 shrink-0 text-ink-muted" />
       <label id="search-modal-title" for="search-input" class="sr-only">
         Search movies, theatres, and cities
@@ -89,9 +89,9 @@ sortedDistricts.forEach((d, idx) => {
       <div class="skeleton-shimmer h-12 w-full rounded-control"></div>
     </div>
 
-    <ul id="search-results" class="custom-scrollbar max-h-[60dvh] divide-y divide-line overflow-y-auto"></ul>
+    <ul id="search-results" class="custom-scrollbar min-h-0 flex-1 divide-y divide-line overflow-y-auto"></ul>
 
-    <div class="flex items-center justify-between border-t border-line bg-canvas-muted/60 px-4 py-2.5 text-xs text-ink-muted">
+    <div class="flex shrink-0 items-center justify-between border-t border-line bg-canvas-muted/60 px-4 py-2.5 text-xs text-ink-muted">
       <span>Jump to any movie, theatre, or district</span>
       <span class="hidden sm:inline">Esc to close · ⌘K to open</span>
     </div>

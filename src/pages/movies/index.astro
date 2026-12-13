@@ -55,7 +55,7 @@ const uniqueCertificates = Array.from(
 >
   <header class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
     <div>
-      <h1 class="mt-1 font-display text-3xl font-bold text-ink sm:text-4xl">
+      <h1 class="mt-1 font-display text-[clamp(1.75rem,3.5vw,2.25rem)] font-bold text-ink">
         Movies in {cityName}
       </h1>
       <p id="movies-count-text" class="mt-1 text-sm text-ink-muted">
@@ -103,7 +103,7 @@ const uniqueCertificates = Array.from(
         <select
           id="movies-lang-select"
           aria-label="Filter by language"
-          class="min-h-[44px] rounded-full border border-line bg-canvas-elevated px-3.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:min-h-[38px]"
+          class="min-h-[44px] min-w-[140px] flex-1 rounded-full border border-line bg-canvas-elevated px-3.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:min-h-[38px] sm:flex-none"
         >
           <option value="all">All languages</option>
           {uniqueLanguages.map((lang) => (
@@ -116,7 +116,7 @@ const uniqueCertificates = Array.from(
         <select
           id="movies-cert-select"
           aria-label="Filter by certificate"
-          class="min-h-[44px] rounded-full border border-line bg-canvas-elevated px-3.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:min-h-[38px]"
+          class="min-h-[44px] min-w-[140px] flex-1 rounded-full border border-line bg-canvas-elevated px-3.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:min-h-[38px] sm:flex-none"
         >
           <option value="all">All certificates</option>
           {uniqueCertificates.map((cert) => (
@@ -128,7 +128,7 @@ const uniqueCertificates = Array.from(
       <select
         id="movies-playing-select"
         aria-label="Filter by schedule"
-        class="min-h-[44px] rounded-full border border-line bg-canvas-elevated px-3.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:min-h-[38px]"
+        class="min-h-[44px] min-w-[140px] flex-1 rounded-full border border-line bg-canvas-elevated px-3.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:min-h-[38px] sm:flex-none"
       >
         <option value="all">All schedules</option>
         <option value="today">Playing today</option>
@@ -137,7 +137,7 @@ const uniqueCertificates = Array.from(
       <select
         id="movies-sort-select"
         aria-label="Sort movies"
-        class="min-h-[44px] rounded-full border border-line bg-canvas-elevated px-3.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:ml-auto sm:min-h-[38px]"
+        class="min-h-[44px] min-w-[155px] flex-1 rounded-full border border-line bg-canvas-elevated px-3.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:ml-auto sm:min-h-[38px] sm:flex-none"
       >
         <option value="rating-desc">Sort: Highest rated</option>
         <option value="shows-desc">Sort: Most shows</option>
@@ -165,7 +165,7 @@ const uniqueCertificates = Array.from(
     />
   ) : (
     <>
-      <div id="movies-grid" class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+      <div id="movies-grid" class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
         {filtered.map((movie) => (
           <div
             class="movie-search-item flex h-full flex-col"

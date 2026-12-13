@@ -52,7 +52,7 @@ const mapTheatres: MapTheatreItem[] = theatreList.map((t) => ({
 >
   <header class="mb-4 flex flex-wrap items-end justify-between gap-4">
     <div>
-      <h1 class="mt-1 font-display text-3xl font-bold text-ink sm:text-4xl">
+      <h1 class="mt-1 font-display text-[clamp(1.75rem,3.5vw,2.25rem)] font-bold text-ink">
         Theatres in {cityName}
       </h1>
       <p id="theatres-count-text" class="mt-1 text-sm text-ink-muted">
@@ -110,7 +110,7 @@ const mapTheatres: MapTheatreItem[] = theatreList.map((t) => ({
         <select
           id="theatres-town-select"
           aria-label="Filter by town"
-          class="min-h-[44px] rounded-full border border-line bg-canvas-elevated px-3.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:min-h-[38px]"
+          class="min-h-[44px] min-w-[140px] flex-1 rounded-full border border-line bg-canvas-elevated px-3.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:min-h-[38px] sm:flex-none"
         >
           <option value="all">All towns</option>
           {uniqueTowns.map((town) => (
@@ -123,7 +123,7 @@ const mapTheatres: MapTheatreItem[] = theatreList.map((t) => ({
         <select
           id="theatres-format-select"
           aria-label="Filter by format"
-          class="min-h-[44px] rounded-full border border-line bg-canvas-elevated px-3.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:min-h-[38px]"
+          class="min-h-[44px] min-w-[140px] flex-1 rounded-full border border-line bg-canvas-elevated px-3.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:min-h-[38px] sm:flex-none"
         >
           <option value="all">All formats</option>
           {uniqueFormats.map((fmt) => (
@@ -135,7 +135,7 @@ const mapTheatres: MapTheatreItem[] = theatreList.map((t) => ({
       <select
         id="theatres-sort-select"
         aria-label="Sort theatres"
-        class="min-h-[44px] rounded-full border border-line bg-canvas-elevated px-3.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:ml-auto sm:min-h-[38px]"
+        class="min-h-[44px] min-w-[155px] flex-1 rounded-full border border-line bg-canvas-elevated px-3.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:ml-auto sm:min-h-[38px] sm:flex-none"
       >
         <option value="name-asc">Sort: Name (A–Z)</option>
         <option value="shows-desc">Sort: Most shows</option>

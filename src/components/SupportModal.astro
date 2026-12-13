@@ -16,7 +16,7 @@ const upiHref = enabled
   enabled && (
     <div
       id="support-modal"
-      class="fixed inset-0 z-[80] hidden items-center justify-center overflow-y-auto bg-black/70 p-4 backdrop-blur-md"
+      class="fixed inset-0 z-[80] hidden items-center justify-center overflow-hidden bg-black/70 p-3 backdrop-blur-md sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="support-title"
@@ -26,12 +26,12 @@ const upiHref = enabled
         id="support-card"
         class="support-card w-full max-w-[400px] rounded-2xl bg-gradient-to-br from-rose-400/50 via-line/70 to-accent/60 p-px shadow-2xl"
       >
-        <div class="custom-scrollbar relative max-h-[88dvh] overflow-y-auto rounded-[15px] bg-canvas-elevated p-5 sm:p-6">
+        <div class="custom-scrollbar relative max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-[15px] bg-canvas-elevated p-5 sm:max-h-[88dvh] sm:p-6">
           <button
             type="button"
             id="support-close"
             aria-label="Close support dialog"
-            class="absolute right-3 top-3 inline-flex h-9 w-9 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-canvas-muted hover:text-ink"
+            class="absolute right-2.5 top-2.5 inline-flex h-11 w-11 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-canvas-muted hover:text-ink"
           >
             <Icon name="x" class="h-4 w-4" />
           </button>

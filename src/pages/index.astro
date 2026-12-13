@@ -93,7 +93,7 @@ const topTheatres = [...cityTheatres]
   fullBleed={true}
 >
   <!-- SECTION 1 & 2: Left-Right Hero + Today's Shows Split -->
-  <section class="relative flex min-h-dvh items-center overflow-hidden px-4 pb-10 pt-8 sm:px-6 md:pb-12 md:pt-24">
+  <section class="relative flex min-h-[min(100dvh,820px)] items-center overflow-hidden px-[var(--page-gutter)] pb-10 pt-6 md:pb-12 md:pt-24">
     <div class="projector-beam pointer-events-none absolute inset-0" aria-hidden="true"></div>
 
     <div class="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center lg:gap-12">
@@ -114,7 +114,7 @@ const topTheatres = [...cityTheatres]
           <span class="h-px flex-1 bg-line" aria-hidden="true"></span>
         </div>
 
-        <h1 data-i18n="hero.title" class="text-balance font-headline text-display-lg-mobile text-ink md:text-5xl md:leading-[1.08]">
+        <h1 data-i18n="hero.title" class="text-balance font-headline text-[clamp(2rem,4.6vw,3.15rem)] font-bold leading-[1.08] tracking-tight text-ink">
           Which show today? Let&apos;s scout.
         </h1>
 
@@ -138,7 +138,7 @@ const topTheatres = [...cityTheatres]
             aria-label="Find Shows"
             class="inline-flex h-[44px] min-h-[44px] w-full flex-none shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-accent px-[18px] font-body text-label-lg leading-[1.5] text-accent-ink transition-transform hover:scale-[1.02] hover:bg-accent-hover md:w-auto"
           >
-            <span data-i18n="hero.findShows" class="inline leading-[1.5] md:max-[1099px]:hidden">Find Shows</span>
+            <span data-i18n="hero.findShows" class="inline leading-[1.5]">Find Shows</span>
             <Icon name="arrowRight" class="h-4 w-4 shrink-0" />
           </a>
         </div>
@@ -174,7 +174,7 @@ const topTheatres = [...cityTheatres]
               return (
                 <a
                   href={`/movies/${show.movieSlug}?city=${encodeURIComponent(citySlug)}`}
-                  class="group flex w-72 shrink-0 snap-start flex-col justify-between gap-3 overflow-hidden rounded-lg border border-line bg-canvas-elevated p-4 transition-colors hover:border-line-strong lg:w-auto"
+                  class="group flex w-[min(18rem,82vw)] shrink-0 snap-start flex-col justify-between gap-3 overflow-hidden rounded-lg border border-line bg-canvas-elevated p-4 transition-colors hover:border-line-strong lg:w-auto"
                 >
                   <div class="flex items-baseline justify-between gap-2">
                     <span class="font-body text-[16px] font-semibold leading-none tabular-nums text-ink">
@@ -251,7 +251,7 @@ const topTheatres = [...cityTheatres]
     </div>
   </section>
 
-  <div class="mx-auto max-w-7xl px-4 sm:px-6">
+  <div class="mx-auto max-w-7xl px-[var(--page-gutter)]">
     {trendingMovies.length === 0 && startingSoon.length === 0 ? (
       <EmptyState
         title="No shows in this town today"
@@ -279,7 +279,7 @@ const topTheatres = [...cityTheatres]
             </a>
           </div>
 
-          <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+          <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
             {trendingMovies.map((movie) => (
               <MovieCard movie={movie} citySlug={citySlug} homepageCard />
             ))}

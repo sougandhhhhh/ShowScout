@@ -339,10 +339,10 @@ const uniqueDates = Array.from(
               )}
             </section>
 
-            <!-- 3. Sticky Filter & Sort Bar -->
+            <!-- 3. Filter & Sort Bar (sticky on tall md+ viewports) -->
             <section
               aria-label="Filter and sort showtimes"
-              class="sticky top-3 z-20 flex flex-wrap items-center gap-2.5 rounded-xl border border-line bg-canvas-elevated/95 p-3 shadow-sm backdrop-blur-md md:top-20"
+              class="sticky-tall-only flex flex-wrap items-center gap-2.5 rounded-xl border border-line bg-canvas-elevated/95 p-3 shadow-sm backdrop-blur-md md:sticky md:top-20 md:z-20"
             >
               {uniqueDates.length > 0 && (
                 <div class="flex w-full flex-wrap gap-2" role="group" aria-label="Filter by date">
@@ -355,7 +355,7 @@ const uniqueDates = Array.from(
                         data-date-box
                         data-date={d}
                         aria-pressed={active ? 'true' : 'false'}
-                        class={`inline-flex min-h-[36px] min-w-[140px] items-center justify-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-semibold transition ${
+                        class={`inline-flex min-h-[40px] min-w-[124px] flex-1 items-center justify-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition sm:min-h-[36px] sm:flex-none sm:min-w-[140px] sm:px-4 ${
                           active
                             ? 'border-accent bg-accent text-accent-ink'
                             : 'border-line bg-canvas text-ink-muted hover:border-line-strong hover:text-ink'
@@ -375,7 +375,7 @@ const uniqueDates = Array.from(
               <select
                 id="filter-language"
                 aria-label="Filter by language"
-                class="min-h-[44px] rounded-lg border border-line bg-canvas px-3 py-1.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:min-h-[36px]"
+                class="min-h-[44px] min-w-[140px] flex-1 rounded-lg border border-line bg-canvas px-3 py-1.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:min-h-[36px] sm:flex-none"
               >
                 <option value="all">All languages</option>
                 {uniqueLanguages.map((l) => (
@@ -386,7 +386,7 @@ const uniqueDates = Array.from(
               <select
                 id="filter-format"
                 aria-label="Filter by format"
-                class="min-h-[44px] rounded-lg border border-line bg-canvas px-3 py-1.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:min-h-[36px]"
+                class="min-h-[44px] min-w-[140px] flex-1 rounded-lg border border-line bg-canvas px-3 py-1.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:min-h-[36px] sm:flex-none"
               >
                 <option value="all">All formats</option>
                 {uniqueFormats.map((f) => (
@@ -397,7 +397,7 @@ const uniqueDates = Array.from(
               <select
                 id="filter-time"
                 aria-label="Filter by time of day"
-                class="min-h-[44px] rounded-lg border border-line bg-canvas px-3 py-1.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:min-h-[36px]"
+                class="min-h-[44px] min-w-[140px] flex-1 rounded-lg border border-line bg-canvas px-3 py-1.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:min-h-[36px] sm:flex-none"
               >
                 <option value="all">Any time</option>
                 <option value="morning">Morning (before 12 PM)</option>
@@ -410,7 +410,7 @@ const uniqueDates = Array.from(
                 <select
                   id="filter-source"
                   aria-label="Filter by booking app"
-                  class="min-h-[44px] rounded-lg border border-line bg-canvas px-3 py-1.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:min-h-[36px]"
+                  class="min-h-[44px] min-w-[140px] flex-1 rounded-lg border border-line bg-canvas px-3 py-1.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:min-h-[36px] sm:flex-none"
                 >
                   <option value="all">All booking apps</option>
                   {bookingSources.map((src) => (
@@ -422,7 +422,7 @@ const uniqueDates = Array.from(
               <select
                 id="sort-shows"
                 aria-label="Sort showtimes"
-                class="min-h-[44px] rounded-lg border border-line bg-canvas px-3 py-1.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:ml-auto sm:min-h-[36px]"
+                class="min-h-[44px] min-w-[155px] flex-1 rounded-lg border border-line bg-canvas px-3 py-1.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:ml-auto sm:min-h-[36px] sm:flex-none"
               >
                 <option value="time-asc">Sort: Earliest first</option>
                 <option value="price-asc">Sort: Lowest price</option>
@@ -451,8 +451,12 @@ const uniqueDates = Array.from(
               </div>
 
               <!-- Desktop Table View -->
+              <p class="hidden text-[11px] font-medium text-ink-muted md:block lg:hidden">
+                Scroll horizontally inside the table to view all columns and booking buttons.
+              </p>
               <div
                 id="desktop-table-wrapper"
+                aria-label="Showtimes comparison table"
                 class="custom-scrollbar hidden overflow-x-auto rounded-xl border border-line bg-canvas-elevated md:block"
               >
                 <table class="w-full border-collapse text-left">
@@ -512,14 +516,16 @@ const uniqueDates = Array.from(
                           data-lowest-label={show.minPriceInr ? formatInr(show.minPriceInr) : '—'}
                           data-address-label={show.theatreAddress}
                         >
-                          <td class="px-4 py-3.5 align-top">
-                            <input
-                              type="checkbox"
-                              checked={idx < 3}
-                              data-show-id={String(show.id)}
-                              aria-label={`Select ${timeStr} ${show.theatreName} for comparison`}
-                              class="compare-check h-4 w-4 rounded border-line bg-canvas text-accent focus:ring-accent"
-                            />
+                          <td class="px-2 py-2 align-middle">
+                            <label class="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center">
+                              <input
+                                type="checkbox"
+                                checked={idx < 3}
+                                data-show-id={String(show.id)}
+                                aria-label={`Select ${timeStr} ${show.theatreName} for comparison`}
+                                class="compare-check h-4 w-4 rounded border-line bg-canvas text-accent focus:ring-accent"
+                              />
+                            </label>
                           </td>
                           <td class="px-3 py-3.5 align-top whitespace-nowrap">
                             <div class="font-mono text-base font-bold text-ink tabular-nums">{timeStr}</div>

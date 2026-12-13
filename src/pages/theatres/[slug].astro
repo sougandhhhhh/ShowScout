@@ -88,7 +88,7 @@ const uniqueDates = Array.from(
               <p class="text-xs font-semibold uppercase tracking-wider text-accent">
                 {theatre.cityName} · {theatre.district}
               </p>
-              <h1 data-ml-text={theatre.nameMl ?? ''} class="mt-1 font-display text-3xl font-bold text-ink sm:text-4xl">
+              <h1 data-ml-text={theatre.nameMl ?? ''} class="mt-1 break-words font-display text-2xl font-bold text-ink sm:text-3xl lg:text-4xl">
                 {theatre.name}
               </h1>
               <p class="mt-2 flex items-start gap-2 text-sm text-ink-muted">
@@ -147,7 +147,7 @@ const uniqueDates = Array.from(
                   data-date-box
                   data-date={d}
                   aria-pressed={active ? 'true' : 'false'}
-                  class={`inline-flex min-h-[36px] min-w-[140px] items-center justify-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-semibold transition ${
+                  class={`inline-flex min-h-[40px] min-w-[124px] flex-1 items-center justify-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition sm:min-h-[36px] sm:flex-none sm:min-w-[140px] sm:px-4 ${
                     active
                       ? 'border-accent bg-accent text-accent-ink'
                       : 'border-line bg-canvas-elevated text-ink-muted hover:border-line-strong hover:text-ink'

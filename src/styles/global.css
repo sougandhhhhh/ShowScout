@@ -12,6 +12,7 @@
 
 :root {
   color-scheme: light;
+  --page-gutter: clamp(1rem, 2.5vw, 1.5rem);
   --color-canvas: #f7f7fa;
   --color-canvas-elevated: #ffffff;
   --color-canvas-muted: #efeff5;
@@ -72,8 +73,15 @@
     color: var(--color-ink);
     font-family: Manrope, "Noto Sans Malayalam", system-ui, sans-serif;
     scroll-behavior: smooth;
+    scroll-padding-top: 4.5rem;
     scrollbar-gutter: stable;
     -webkit-font-smoothing: antialiased;
+  }
+
+  @media (min-width: 768px) {
+    html {
+      scroll-padding-top: 5.5rem;
+    }
   }
 
   body {
@@ -424,9 +432,17 @@ html.lang-transitioning body {
 .city-change-card {
   width: 460px;
   max-width: calc(100vw - 2rem);
-  min-height: 330px;
+  min-height: min(330px, calc(100dvh - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
   border-radius: 24px;
   animation: confirmStageIn 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (max-height: 540px) {
+  .sticky-tall-only {
+    position: static;
+  }
 }
 
 .city-change-icon-box {

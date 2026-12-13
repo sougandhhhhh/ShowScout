@@ -48,7 +48,7 @@ const aiPoints = [
 
 <div
   id="developer-modal"
-  class="fixed inset-0 z-[80] hidden items-center justify-center overflow-y-auto bg-black/70 p-4 backdrop-blur-md"
+  class="fixed inset-0 z-[80] hidden items-center justify-center overflow-hidden bg-black/70 p-3 backdrop-blur-md sm:p-4"
   role="dialog"
   aria-modal="true"
   aria-labelledby="developer-title"
@@ -58,12 +58,12 @@ const aiPoints = [
     id="developer-card"
     class="w-full max-w-[840px] rounded-2xl bg-gradient-to-br from-accent/60 via-line/70 to-rose-400/50 p-px shadow-2xl"
   >
-    <div class="custom-scrollbar relative max-h-[88dvh] overflow-y-auto rounded-[15px] bg-canvas-elevated p-5 sm:p-7">
+    <div class="custom-scrollbar relative max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-[15px] bg-canvas-elevated p-5 sm:max-h-[88dvh] sm:p-7">
       <button
         type="button"
         id="developer-close"
         aria-label="Close developer dialog"
-        class="absolute right-3 top-3 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full bg-canvas-muted/80 text-ink-muted transition-colors hover:bg-canvas-muted hover:text-ink"
+        class="absolute right-2.5 top-2.5 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full bg-canvas-muted/80 text-ink-muted transition-colors hover:bg-canvas-muted hover:text-ink"
       >
         <Icon name="x" class="h-4 w-4" />
       </button>
