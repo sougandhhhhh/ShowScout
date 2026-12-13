@@ -164,14 +164,23 @@ const availableLanguages = [
                     </p>
                   </div>
 
-                  <div class="flex items-center justify-between gap-2 border-t border-line pt-3">
-                    <span class="font-body text-xs text-ink-muted tabular-nums">
-                      {movie.minPriceInr ? `from ${formatInr(movie.minPriceInr)}` : 'Check times'}
-                    </span>
+                  <div class="flex items-end justify-between gap-2 border-t border-line pt-3">
+                    <div class="flex shrink-0 flex-col items-start gap-0.5 leading-none">
+                      {movie.minPriceInr != null ? (
+                        <>
+                          <span class="font-body text-[11px] text-ink-muted">Starting from</span>
+                          <span class="font-body text-[20px] font-semibold leading-none tabular-nums text-ink">
+                            {formatInr(movie.minPriceInr)}
+                          </span>
+                        </>
+                      ) : (
+                        <span class="font-body text-xs text-ink-muted">Check times</span>
+                      )}
+                    </div>
                     <a
                       href={detailHref}
                       data-i18n="compare.cta"
-                      class="inline-flex min-h-[44px] items-center justify-center rounded-full bg-accent px-4 py-2 text-xs font-semibold text-accent-ink transition-colors hover:bg-accent-hover sm:min-h-[34px] sm:py-1.5"
+                      class="inline-flex min-h-[44px] items-center justify-center rounded-full border border-[#5eead4]/60 bg-gradient-to-r from-[#14b8a6] via-[#2dd4bf] to-[#5eead4] px-4 py-2 text-xs font-semibold text-[#042f2e] shadow-sm transition-all hover:from-[#0d9488] hover:via-[#14b8a6] hover:to-[#2dd4bf] sm:min-h-[34px] sm:py-1.5"
                     >
                       Compare shows
                     </a>
