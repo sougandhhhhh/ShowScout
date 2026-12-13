@@ -75,7 +75,7 @@ const pointsJson = JSON.stringify(points).replace(/</g, '\\u003c');
 
     <div class="grid grid-cols-1 lg:grid-cols-12">
       <!-- Theatre Selector List -->
-      <div class="max-h-[360px] divide-y divide-line overflow-y-auto border-b border-line lg:col-span-5 lg:max-h-[440px] lg:border-b-0 lg:border-r">
+      <div class="custom-scrollbar max-h-[360px] divide-y divide-line overflow-y-auto border-b border-line lg:col-span-5 lg:max-h-[440px] lg:border-b-0 lg:border-r">
         {mappable.map((t, idx) => {
           const cleaned = cleanTheatreName(t.name);
           const cleanedMl = cleanTheatreName(t.nameMl);
