@@ -26,7 +26,7 @@ const upiHref = enabled
         id="support-card"
         class="support-card w-full max-w-[400px] rounded-2xl bg-gradient-to-br from-rose-400/50 via-line/70 to-accent/60 p-px shadow-2xl"
       >
-        <div class="custom-scrollbar relative max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-[15px] bg-canvas-elevated p-5 sm:max-h-[88dvh] sm:p-6">
+        <div class="no-scrollbar relative overflow-hidden rounded-[15px] bg-canvas-elevated p-4 sm:p-5">
           <button
             type="button"
             id="support-close"
@@ -36,44 +36,41 @@ const upiHref = enabled
             <Icon name="x" class="h-4 w-4" />
           </button>
 
-          <p class="mt-1 text-center text-3xl" aria-hidden="true">
-            🎬☕💛
-          </p>
           <h2
             id="support-title"
-            class="mt-3 text-center font-display text-2xl font-bold tracking-tight text-ink"
+            class="mt-1 text-center font-display text-xl font-bold tracking-tight text-ink sm:text-2xl"
           >
             Enjoying ShowScout?
           </h2>
-          <p id="support-desc" class="mt-2 text-center text-sm leading-relaxed text-ink-muted">
+          <p id="support-desc" class="mt-1.5 text-center text-xs leading-relaxed text-ink-muted sm:text-sm">
             I built ShowScout to make finding Kerala showtimes easier, and it runs on my own pocket
-            money. If it saved you a few minutes (or a few rupees), a small chai-sized tip helps
-            keep it free and fast. Thank you for being here! 💛
+            money. If it saved you a few minutes (or a few rupees), a small contribution helps keep
+            it free and fast. Thank you for being here!
           </p>
 
-          <div class="mt-5 flex justify-center">
+          <div class="mt-3.5 flex justify-center">
             <div class="w-[224px]">
-              <div class="rounded-xl bg-white p-3 shadow-lg">
+              <div class="rounded-xl bg-white p-1.5 shadow-lg">
                 <img
                   id="support-qr"
                   src="/donate-qr.png"
                   alt="UPI QR code for ShowScout"
-                  width="200"
-                  height="200"
+                  width="212"
+                  height="212"
                   loading="eager"
                   fetchpriority="low"
                   decoding="async"
-                  class="block h-[200px] w-[200px] rounded-md"
+                  class="block aspect-square w-full rounded-md"
                   style="image-rendering: pixelated; filter: none;"
                 />
                 <div
                   id="support-qr-fallback"
-                  class="hidden h-[200px] w-[200px] items-center justify-center rounded-md bg-white px-3 text-center text-xs font-semibold text-neutral-500"
+                  class="hidden aspect-square w-full items-center justify-center rounded-md bg-white px-3 text-center text-xs font-semibold text-neutral-500"
                 >
                   QR coming soon
                 </div>
               </div>
-              <p class="mt-2 text-center text-xs font-semibold text-ink">
+              <p class="mt-1.5 text-center text-xs font-semibold text-ink">
                 Scan with any UPI app
               </p>
               <p class="mt-0.5 text-center text-[11px] text-ink-subtle">
@@ -82,9 +79,9 @@ const upiHref = enabled
             </div>
           </div>
 
-          <div class="mt-5">
+          <div class="mt-3.5">
             <p class="text-[11px] font-semibold uppercase tracking-wider text-ink-subtle">UPI ID</p>
-            <div class="mt-1.5 flex items-center gap-2 rounded-full border border-line bg-canvas p-1 pl-3.5">
+            <div class="mt-1 flex items-center gap-2 rounded-full border border-line bg-canvas p-1 pl-3.5">
               <code id="support-upi-id" class="min-w-0 flex-1 truncate font-mono text-xs text-ink">
                 {upiId}
               </code>
@@ -99,11 +96,11 @@ const upiHref = enabled
             <p id="support-copy-status" class="sr-only" role="status" aria-live="polite"></p>
           </div>
 
-          <div class="mt-5 flex flex-col gap-2.5">
+          <div class="mt-3.5 flex flex-col gap-2">
             <a
               id="support-pay"
               href={upiHref}
-              class="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-hover md:border md:border-line-strong md:bg-canvas md:text-ink md:hover:border-accent md:hover:text-accent"
+              class="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-hover hover:text-accent-ink"
             >
               <Icon name="heart" class="h-4 w-4" />
               <span>Pay with UPI app</span>
@@ -113,31 +110,11 @@ const upiHref = enabled
               id="support-download"
               href="/donate-qr.png"
               download="showscout-upi-qr.png"
-              class="hidden min-h-[44px] items-center justify-center gap-2 rounded-full border border-line-strong bg-canvas-muted px-4 text-sm font-semibold text-ink transition-colors hover:border-accent hover:text-accent"
+              class="hidden min-h-[44px] items-center justify-center gap-2 rounded-full border border-line-strong bg-canvas-muted px-4 text-sm font-semibold text-ink transition-colors hover:border-accent hover:bg-canvas-elevated hover:text-accent"
             >
               Download QR
             </a>
-
-            <button
-              type="button"
-              id="support-share"
-              class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-line-strong bg-canvas-muted px-4 text-sm font-semibold text-ink transition-colors hover:border-accent hover:text-accent"
-            >
-              Share ShowScout
-            </button>
-
-            <button
-              type="button"
-              id="support-later"
-              class="inline-flex min-h-[44px] items-center justify-center rounded-full px-4 text-sm font-medium text-ink-muted transition-colors hover:text-ink"
-            >
-              Maybe later
-            </button>
           </div>
-
-          <p class="mt-4 text-center text-[11px] text-ink-subtle">
-            No account, no pressure. Every bit helps with hosting. 🙏
-          </p>
         </div>
       </div>
     </div>
@@ -156,7 +133,6 @@ const upiHref = enabled
 
     const card = document.getElementById('support-card');
     const closeBtn = document.getElementById('support-close') as HTMLButtonElement | null;
-    const laterBtn = document.getElementById('support-later') as HTMLButtonElement | null;
     const titleEl = document.getElementById('support-title');
     const copyBtn = document.getElementById('support-copy') as HTMLButtonElement | null;
     const copyStatus = document.getElementById('support-copy-status');
@@ -165,14 +141,11 @@ const upiHref = enabled
     const qrFallback = document.getElementById('support-qr-fallback');
     const downloadBtn = document.getElementById('support-download') as HTMLAnchorElement | null;
     const payBtn = document.getElementById('support-pay');
-    const shareBtn = document.getElementById('support-share') as HTMLButtonElement | null;
 
     const defaultTitle = titleEl?.textContent?.trim() ?? 'Enjoying ShowScout?';
-    const shareText = 'Find Kerala movie showtimes in one place';
     let lastTrigger: HTMLElement | null = null;
     let previousOverflow = '';
     let copyTimer = 0;
-    let shareTimer = 0;
 
     function focusables(): HTMLElement[] {
       if (!card) return [];
@@ -212,7 +185,7 @@ const upiHref = enabled
     }
 
     function thankYou() {
-      if (titleEl) titleEl.textContent = 'Thank you! 💛';
+      if (titleEl) titleEl.textContent = 'Thank you!';
     }
 
     async function copyText(text: string): Promise<boolean> {
@@ -242,7 +215,6 @@ const upiHref = enabled
     });
 
     closeBtn?.addEventListener('click', closeModal);
-    laterBtn?.addEventListener('click', closeModal);
 
     modal.addEventListener('click', (event) => {
       if (event.target === modal) closeModal();
@@ -286,26 +258,6 @@ const upiHref = enabled
     });
 
     payBtn?.addEventListener('click', thankYou);
-
-    shareBtn?.addEventListener('click', async () => {
-      const url = window.location.origin;
-      const shareBtnDefault = 'Share ShowScout';
-      if (navigator.share) {
-        try {
-          await navigator.share({ title: 'ShowScout', text: shareText, url });
-          return;
-        } catch (error) {
-          if (error instanceof DOMException && error.name === 'AbortError') return;
-        }
-      }
-      const ok = await copyText(url);
-      if (!ok) return;
-      shareBtn.textContent = 'Link copied!';
-      window.clearTimeout(shareTimer);
-      shareTimer = window.setTimeout(() => {
-        shareBtn.textContent = shareBtnDefault;
-      }, 2000);
-    });
 
     function markQrMissing() {
       if (qrImg) qrImg.classList.add('hidden');
