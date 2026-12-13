@@ -332,7 +332,15 @@ const districtPayload = KERALA_DISTRICTS.map((d) => ({
 <script is:inline data-astro-rerun>
   (() => {
     const modal = document.getElementById('location-modal');
-    if (!modal) return;
+    if (!modal || modal.dataset.locationReady === 'true') return;
+    modal.dataset.locationReady = 'true';
+
+    if (window.__showScoutLocationAbort) {
+      window.__showScoutLocationAbort.abort();
+    }
+    const controller = new AbortController();
+    window.__showScoutLocationAbort = controller;
+    const { signal } = controller;
 
     const closeBtn = document.getElementById('location-close');
     const searchInput = document.getElementById('location-search-input');
@@ -403,7 +411,7 @@ const districtPayload = KERALA_DISTRICTS.map((d) => ({
         overlay.classList.add('hidden');
         overlay.classList.remove('flex');
       }
-    });
+    }, { signal });
 
     function setStatus(message) {
       if (!statusEl) return;
@@ -657,7 +665,7 @@ const districtPayload = KERALA_DISTRICTS.map((d) => ({
     });
 
     document.addEventListener('keydown', (event) => {
-      if (modal.classList.contains('hidden')) return;
+      if (!modal.isConnected || modal.classList.contains('hidden')) return;
       if (event.key === 'Escape') {
         event.preventDefault();
         closeModal();
@@ -676,6 +684,6 @@ const districtPayload = KERALA_DISTRICTS.map((d) => ({
           first.focus();
         }
       }
-    });
+    }, { signal });
   })();
 </script>

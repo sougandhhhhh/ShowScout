@@ -431,6 +431,30 @@ const isRouteActive = (match: string) => {
         document.addEventListener('astro:after-swap', syncThemeFromStorage);
         document.addEventListener('astro:page-load', syncThemeFromStorage);
 
+        let navProgressTimer = 0;
+        const clearNavProgress = () => {
+          if (navProgressTimer) {
+            clearTimeout(navProgressTimer);
+            navProgressTimer = 0;
+          }
+          document.getElementById('nav-progress')?.remove();
+        };
+        document.addEventListener('astro:before-preparation', (event) => {
+          clearNavProgress();
+          event.signal?.addEventListener('abort', clearNavProgress, { once: true });
+          navProgressTimer = window.setTimeout(() => {
+            if (document.getElementById('location-progress') || document.getElementById('nav-progress')) return;
+            const bar = document.createElement('div');
+            bar.id = 'nav-progress';
+            bar.setAttribute('aria-hidden', 'true');
+            bar.innerHTML = '<span></span>';
+            document.body.append(bar);
+          }, 100);
+        });
+        document.addEventListener('astro:after-swap', clearNavProgress);
+        document.addEventListener('astro:page-load', clearNavProgress);
+        window.addEventListener('pageshow', clearNavProgress);
+
         let wiping = false;
         let wipeAnim = null;
         let safetyTimer = null;

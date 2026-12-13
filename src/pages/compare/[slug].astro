@@ -860,7 +860,7 @@ const uniqueDates = Array.from(
     )
   }
 
-  <script is:inline>
+  <script is:inline data-astro-rerun>
     (() => {
       const dateBoxes = Array.from(document.querySelectorAll('[data-date-box]'));
       const defaultDate = dateBoxes[0]?.getAttribute('data-date') || 'all';

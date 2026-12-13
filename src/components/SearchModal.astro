@@ -74,10 +74,17 @@ const { citySlug, cityName } = Astro.props;
     districtSlug?: string;
   }
 
+  let searchKeydownController: AbortController | null = null;
+  let cachedSearchCity = '';
+  let cachedOramaDb: Awaited<ReturnType<typeof create>> | null = null;
+  let cachedAllDocs: SearchDoc[] = [];
+
   function initSearchModal() {
   const modal = document.getElementById('search-modal');
   if (!modal || modal.dataset.searchInitialized === 'true') return;
   modal.dataset.searchInitialized = 'true';
+  searchKeydownController?.abort();
+  searchKeydownController = new AbortController();
   const input = document.getElementById('search-input') as HTMLInputElement | null;
   const closeBtn = document.getElementById('search-close');
   const resultsEl = document.getElementById('search-results');
@@ -159,6 +166,14 @@ const { citySlug, cityName } = Astro.props;
   async function ensureIndex() {
     if (!modal) return;
     const city = modal.dataset.city || 'kochi';
+    if (cachedOramaDb && cachedSearchCity === city) {
+      oramaDb = cachedOramaDb;
+      allDocs = cachedAllDocs;
+      loadedCity = city;
+      statusEl?.classList.add('hidden');
+      if (!input?.value.trim()) renderDocs(allDocs.slice(0, 8), '');
+      return;
+    }
     if (oramaDb && loadedCity === city) return;
     if (loadingPromise) return loadingPromise;
 
@@ -188,6 +203,9 @@ const { citySlug, cityName } = Astro.props;
         await insertMultiple(db, allDocs);
         oramaDb = db;
         loadedCity = city;
+        cachedOramaDb = db;
+        cachedAllDocs = allDocs;
+        cachedSearchCity = city;
         statusEl?.classList.add('hidden');
         renderDocs(allDocs.slice(0, 8), '');
       } catch {
@@ -257,17 +275,18 @@ const { citySlug, cityName } = Astro.props;
   });
 
   document.addEventListener('keydown', (event) => {
+    if (!modal.isConnected) return;
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
       event.preventDefault();
-      if (modal?.classList.contains('hidden')) {
+      if (modal.classList.contains('hidden')) {
         openModal();
       } else {
         closeModal();
       }
-    } else if (event.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
+    } else if (event.key === 'Escape' && !modal.classList.contains('hidden')) {
       closeModal();
     }
-  });
+  }, { signal: searchKeydownController.signal });
   }
 
   initSearchModal();

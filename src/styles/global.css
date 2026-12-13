@@ -533,6 +533,38 @@ html.lang-transitioning body {
   animation: shimmer 1.4s ease-in-out infinite;
 }
 
+#nav-progress {
+  position: fixed;
+  z-index: 60;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+#nav-progress > span {
+  display: block;
+  width: 45%;
+  height: 100%;
+  background: var(--color-accent);
+  transform-origin: left center;
+  animation: nav-progress-slide 950ms cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes nav-progress-slide {
+  0% {
+    transform: translateX(-100%) scaleX(0.6);
+  }
+  50% {
+    transform: translateX(80%) scaleX(1.1);
+  }
+  100% {
+    transform: translateX(250%) scaleX(0.6);
+  }
+}
+
 #location-progress {
   position: fixed;
   z-index: 60;
@@ -641,12 +673,49 @@ html.lang-transitioning body {
   }
 }
 
+#nav-progress {
+  position: fixed;
+  z-index: 60;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+#nav-progress > span {
+  display: block;
+  width: 45%;
+  height: 100%;
+  background: var(--color-accent);
+  transform-origin: left center;
+  animation: nav-progress-slide 950ms cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes nav-progress-slide {
+  0% {
+    transform: translateX(-100%) scaleX(0.6);
+  }
+  50% {
+    transform: translateX(80%) scaleX(1.1);
+  }
+  100% {
+    transform: translateX(250%) scaleX(0.6);
+  }
+}
+
 @media (max-width: 767px) {
   #location-progress {
     top: 3.5rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  #nav-progress > span {
+    width: 100%;
+    animation: none;
+    opacity: 0.7;
+  }
   .skeleton-shimmer {
     animation: none;
   }

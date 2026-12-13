@@ -212,10 +212,14 @@ const aiPoints = [
 </div>
 
 <script>
+  let developerKeydownController: AbortController | null = null;
+
   function initDeveloperModal() {
     const modal = document.getElementById('developer-modal') as HTMLElement | null;
     if (!modal || modal.dataset.developerReady === 'true') return;
     modal.dataset.developerReady = 'true';
+    developerKeydownController?.abort();
+    developerKeydownController = new AbortController();
 
     const card = document.getElementById('developer-card');
     const closeBtn = document.getElementById('developer-close') as HTMLButtonElement | null;
@@ -272,7 +276,7 @@ const aiPoints = [
     });
 
     document.addEventListener('keydown', (event) => {
-      if (modal.classList.contains('hidden')) return;
+      if (!modal.isConnected || modal.classList.contains('hidden')) return;
       if (event.key === 'Escape') {
         event.preventDefault();
         closeModal();
@@ -291,7 +295,7 @@ const aiPoints = [
         event.preventDefault();
         first.focus();
       }
-    });
+    }, { signal: developerKeydownController.signal });
   }
 
   initDeveloperModal();

@@ -145,10 +145,14 @@ const upiHref = enabled
 }
 
 <script>
+  let supportKeydownController: AbortController | null = null;
+
   function initSupportModal() {
     const modal = document.getElementById('support-modal') as HTMLElement | null;
     if (!modal || modal.dataset.supportReady === 'true') return;
     modal.dataset.supportReady = 'true';
+    supportKeydownController?.abort();
+    supportKeydownController = new AbortController();
 
     const card = document.getElementById('support-card');
     const closeBtn = document.getElementById('support-close') as HTMLButtonElement | null;
@@ -245,7 +249,7 @@ const upiHref = enabled
     });
 
     document.addEventListener('keydown', (event) => {
-      if (modal.classList.contains('hidden')) return;
+      if (!modal.isConnected || modal.classList.contains('hidden')) return;
       if (event.key === 'Escape') {
         event.preventDefault();
         closeModal();
@@ -264,7 +268,7 @@ const upiHref = enabled
         event.preventDefault();
         first.focus();
       }
-    });
+    }, { signal: supportKeydownController.signal });
 
     copyBtn?.addEventListener('click', async () => {
       const text = upiEl?.textContent?.trim() ?? '';
