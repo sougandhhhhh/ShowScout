@@ -1,0 +1,1 @@
+ALTER TABLE `movies` ADD `genres` text DEFAULT '[]' NOT NULL;

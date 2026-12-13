@@ -546,6 +546,7 @@ async function main() {
       Array.isArray(m.languages) && m.languages.length > 0
         ? m.languages.filter(Boolean)
         : ['Malayalam'];
+    const genres = Array.isArray(m.genres) ? m.genres.filter(Boolean) : [];
     const status = inferStatus(m.status, m.release_date);
     const rating = m.review_rating?.trim() || m.likes_text?.trim() || null;
     const synopsis =
@@ -581,6 +582,7 @@ async function main() {
           status,
           releaseDate: m.release_date ?? null,
           languages,
+          genres,
           rating,
           synopsis,
           castCrew,
@@ -609,6 +611,7 @@ async function main() {
           status,
           releaseDate: m.release_date ?? null,
           languages,
+          genres,
           rating,
           synopsis,
           castCrew,

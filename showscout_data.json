@@ -10977,6 +10977,71 @@
           "profile_url": null
         }
       ]
+    },
+    {
+      "movie_id": "red-lorry-film-festival-2027-et00526586",
+      "title": "Red Lorry Film Festival 2027",
+      "languages": [
+        "Multi-Language"
+      ],
+      "genres": [
+        "Action",
+        "Horror",
+        "Romantic",
+        "Sci-fi",
+        "Thriller"
+      ],
+      "cbfc_rating": null,
+      "runtime_minutes": null,
+      "release_date": "2027-03-19",
+      "status": "coming_soon",
+      "review_rating": null,
+      "likes_text": "270+",
+      "synopsis": null,
+      "poster_url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC/et00526586-xlftsqffuu-portrait.jpg",
+      "tmdb_id": null,
+      "cast_crew": []
+    },
+    {
+      "movie_id": "bts-world-tour-arirang-in-jakarta-live-viewing-et00526610",
+      "title": "BTS World Tour 'Arirang' in Jakarta: Live Viewing",
+      "languages": [
+        "Korean"
+      ],
+      "genres": [
+        "Drama"
+      ],
+      "cbfc_rating": "UA",
+      "runtime_minutes": null,
+      "release_date": "2026-12-29",
+      "status": "coming_soon",
+      "review_rating": null,
+      "likes_text": "3.2K+",
+      "synopsis": null,
+      "poster_url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC/et00526610-gufbrvttsa-portrait.jpg",
+      "tmdb_id": null,
+      "cast_crew": []
+    },
+    {
+      "movie_id": "shey-toh-aajo-bojhena-et00525514",
+      "title": "Shey Toh Aajo Bojhena",
+      "languages": [
+        "Bengali"
+      ],
+      "genres": [
+        "Drama",
+        "Romantic"
+      ],
+      "cbfc_rating": null,
+      "runtime_minutes": null,
+      "release_date": "2026-12-31",
+      "status": "coming_soon",
+      "review_rating": null,
+      "likes_text": "150+",
+      "synopsis": null,
+      "poster_url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC/et00525514-upxasxtxdt-portrait.jpg",
+      "tmdb_id": null,
+      "cast_crew": []
     }
   ],
   "showtimes": [

@@ -63,6 +63,7 @@ export const movies = sqliteTable('movies', {
     .default('now_showing'),
   releaseDate: text('release_date'),
   languages: text('languages', { mode: 'json' }).$type<string[]>().notNull().default([]),
+  genres: text('genres', { mode: 'json' }).$type<string[]>().notNull().default([]),
   rating: text('rating'),
   synopsis: text('synopsis'),
   castCrew: text('cast_crew', { mode: 'json' }).$type<CastCrewMember[]>(),

@@ -23,7 +23,7 @@ const [allCities, activeCity, allMovies, comingSoonMovies] = await Promise.all([
   getAllCities(db),
   getCityBySlug(db, citySlug),
   getTrendingMovies(db, citySlug, 60),
-  getComingSoonMovies(db, citySlug, 10),
+  getComingSoonMovies(db, citySlug, 5),
 ]);
 
 const mergedAllMovies = [
@@ -32,22 +32,19 @@ const mergedAllMovies = [
 ];
 
 const cityName = activeCity?.name ?? 'Kochi';
-const filtered = (
+const filtered =
   statusParam === 'coming_soon'
     ? comingSoonMovies
-    : statusParam === 'all'
-      ? mergedAllMovies
-      : allMovies.filter((m) => m.status === statusParam)
-)
-  .slice()
-  .sort(
-    (a, b) =>
-      b.showCount - a.showCount ||
-      b.todayShowCount - a.todayShowCount ||
-      parseRatingScore(b.rating) - parseRatingScore(a.rating) ||
-      (a.releaseDate ?? '9999-12-31').localeCompare(b.releaseDate ?? '9999-12-31') ||
-      a.title.localeCompare(b.title),
-  );
+    : (statusParam === 'all' ? mergedAllMovies : allMovies.filter((m) => m.status === statusParam))
+        .slice()
+        .sort(
+          (a, b) =>
+            b.showCount - a.showCount ||
+            b.todayShowCount - a.todayShowCount ||
+            parseRatingScore(b.rating) - parseRatingScore(a.rating) ||
+            (a.releaseDate ?? '9999-12-31').localeCompare(b.releaseDate ?? '9999-12-31') ||
+            a.title.localeCompare(b.title),
+        );
 
 const filters = [
   { key: 'all', label: 'All movies' },

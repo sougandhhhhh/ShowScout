@@ -25,9 +25,13 @@ from seats_discovery import (
     discover_kerala_cities,
 )
 from seats_parsers import (
+    BASE_URL,
     IST,
+    _normalize_cbfc,
+    _normalize_likes_and_rating,
     build_canonical_cities,
     deduplicate_theatres,
+    extract_city_payload,
     extract_venue_showtimes_payload,
     merge_movies_and_relink_showtimes,
     parse_showtimes_for_venue,
@@ -419,6 +423,116 @@ async def _run_rescrape_missing(
     return 0
 
 
+def _fetch_coming_soon_from_seats_metros(
+    existing_movies: list[dict[str, Any]],
+    today_str: str,
+    *,
+    target_count: int = 5,
+    tmdb_key: str | None = None,
+) -> list[dict[str, Any]]:
+    """Fallback: gather upcoming releases (> today_str) from seats.movie metros when TMDB API is unreachable."""
+    import httpx
+
+    existing_cs = [m for m in existing_movies if m.get("status") == "coming_soon"]
+    needed = max(0, target_count - len(existing_cs))
+    if needed == 0:
+        return []
+
+    existing_ids = {m.get("movie_id") for m in existing_movies if m.get("movie_id")}
+    existing_titles = {re.sub(r"[^a-z0-9]+", " ", (m.get("title") or "").lower()).strip() for m in existing_movies}
+    candidates: list[dict[str, Any]] = []
+
+    with httpx.Client(timeout=12.0, follow_redirects=True) as client:
+        for slug in ("mumbai", "national-capital-region-ncr", "bengaluru", "chennai", "hyderabad", "kolkata"):
+            if len(candidates) >= needed:
+                break
+            try:
+                resp = client.get(f"{BASE_URL}/{slug}")
+                if resp.status_code != 200:
+                    continue
+                _, raw_list = extract_city_payload(resp.text, slug)
+            except Exception:
+                continue
+            for raw in raw_list:
+                rel_date = str(raw.get("release_date") or "").strip()
+                title = str(raw.get("title") or "").strip()
+                if not title or not rel_date or rel_date <= today_str:
+                    continue
+                code = str(raw.get("event_code") or "").strip()
+                mslug = str(raw.get("slug") or "").strip()
+                mid = f"{mslug}-{code.lower()}" if mslug and code else (mslug or code or re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-"))
+                nt = re.sub(r"[^a-z0-9]+", " ", title.lower()).strip()
+                if mid in existing_ids or nt in existing_titles:
+                    continue
+                existing_ids.add(mid)
+                existing_titles.add(nt)
+                rev_rating, likes_txt = _normalize_likes_and_rating(raw.get("rating_text"))
+                poster = raw.get("poster_url") or None
+                if poster and not str(poster).startswith("https://"):
+                    poster = None
+                langs = [str(x).strip() for x in (raw.get("languages") or []) if x] or ["English"]
+                genres = [str(x).strip() for x in (raw.get("genres") or []) if x]
+                candidates.append(
+                    {
+                        "movie_id": mid,
+                        "title": title,
+                        "languages": langs,
+                        "genres": genres,
+                        "cbfc_rating": _normalize_cbfc(raw.get("certificate")),
+                        "runtime_minutes": raw.get("duration_minutes") or None,
+                        "release_date": rel_date,
+                        "status": "coming_soon",
+                        "review_rating": rev_rating,
+                        "likes_text": likes_txt,
+                        "synopsis": (raw.get("description") or "").strip() or None,
+                        "poster_url": poster,
+                        "tmdb_id": None,
+                        "cast_crew": [],
+                    }
+                )
+                if len(candidates) >= needed:
+                    break
+
+    if candidates:
+        enrich_movies_with_tmdb(candidates, api_key=tmdb_key)
+    return candidates
+
+
+def _ensure_coming_soon_movies(
+    movies_list: list[dict[str, Any]],
+    today_ist_str: str,
+    *,
+    limit: int,
+    tmdb_key: str | None,
+) -> tuple[int, str | None]:
+    """Ensure movies_list has up to `limit` coming_soon movies (TMDB first, seats.movie fallback)."""
+    if limit <= 0:
+        return 0, None
+    added_cs, cs_err = fetch_coming_soon_movies_from_tmdb(
+        movies_list,
+        today_ist_str,
+        target_count=limit,
+        api_key=tmdb_key,
+    )
+    if added_cs:
+        movies_list.extend(added_cs)
+    total_added = len(added_cs)
+
+    cur_cs_count = sum(1 for m in movies_list if m.get("status") == "coming_soon")
+    if cur_cs_count < limit:
+        fb_cs = _fetch_coming_soon_from_seats_metros(
+            movies_list,
+            today_ist_str,
+            target_count=limit,
+            tmdb_key=tmdb_key,
+        )
+        if fb_cs:
+            movies_list.extend(fb_cs)
+            total_added += len(fb_cs)
+
+    return total_added, cs_err
+
+
 async def run_pipeline(args: argparse.Namespace) -> int:
     t0 = time.monotonic()
     target_dates = (
@@ -464,16 +578,14 @@ async def run_pipeline(args: argparse.Namespace) -> int:
             return 1
         data = json.loads(src_path.read_text(encoding="utf-8"))
         movies_list = data.get("movies") or []
-        added_cs, cs_err = fetch_coming_soon_movies_from_tmdb(
+        added_cnt, cs_err = _ensure_coming_soon_movies(
             movies_list,
             today_ist_str,
-            target_count=args.coming_soon_limit,
-            api_key=args.tmdb_key,
+            limit=args.coming_soon_limit,
+            tmdb_key=args.tmdb_key,
         )
         if cs_err:
-            print(f"WARNING: Coming soon TMDB fetch failed: {cs_err}", file=sys.stderr)
-            return 1
-        movies_list.extend(added_cs)
+            print(f"[tmdb] Coming soon note: {cs_err}", file=sys.stderr)
         data["movies"] = movies_list
         out_path = Path(args.out)
         tmp_path = out_path.with_suffix(".json.tmp")
@@ -482,7 +594,8 @@ async def run_pipeline(args: argparse.Namespace) -> int:
             print("ERROR: Validation failed after adding coming_soon movies.", file=sys.stderr)
             return 1
         tmp_path.replace(out_path)
-        print(f"Added {len(added_cs)} TMDB coming_soon movies -> {out_path}")
+        cs_total = sum(1 for m in movies_list if m.get("status") == "coming_soon")
+        print(f"Added {added_cnt} coming_soon movies (total={cs_total}) -> {out_path}")
         return 0
 
     if args.rescrape_missing_from:
@@ -697,18 +810,16 @@ async def run_pipeline(args: argparse.Namespace) -> int:
     # Phase 4: TMDB enrichment (title + release year, disk cached) + top upcoming coming_soon movies
     movie_dicts = [m.model_dump(mode="json") for m in movies]
     tmdb_matched, tmdb_unmatched = enrich_movies_with_tmdb(movie_dicts, api_key=args.tmdb_key)
-    if args.coming_soon_limit > 0:
-        added_cs, cs_err = fetch_coming_soon_movies_from_tmdb(
-            movie_dicts,
-            today_ist_str,
-            target_count=args.coming_soon_limit,
-            api_key=args.tmdb_key,
-        )
-        if cs_err:
-            print(f"[tmdb] Coming soon fetch skipped/blocked: {cs_err}", file=sys.stderr)
-        elif added_cs:
-            movie_dicts.extend(added_cs)
-            print(f"[tmdb] Added {len(added_cs)} coming_soon movies from TMDB", flush=True)
+    added_cnt, cs_err = _ensure_coming_soon_movies(
+        movie_dicts,
+        today_ist_str,
+        limit=args.coming_soon_limit,
+        tmdb_key=args.tmdb_key,
+    )
+    if cs_err:
+        print(f"[tmdb] Coming soon note: {cs_err}", file=sys.stderr)
+    if added_cnt:
+        print(f"[coming_soon] Added {added_cnt} coming_soon movies", flush=True)
 
     payload = ShowScoutPayload(
         generated_at=utc_now_iso(),
@@ -801,8 +912,8 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--coming-soon-limit",
         type=int,
-        default=10,
-        help="Ensure at least N coming_soon movies via TMDB (default: 10, 0 to disable)",
+        default=5,
+        help="Ensure at least N coming_soon movies (TMDB + seats.movie fallback; default: 5, 0 to disable)",
     )
     parser.add_argument(
         "--sync-coming-soon",

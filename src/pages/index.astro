@@ -3,6 +3,7 @@ import CbfcMark from '@components/CbfcMark.astro';
 import EmptyState from '@components/EmptyState.astro';
 import Icon from '@components/Icon.astro';
 import MovieCard from '@components/MovieCard.astro';
+import Rating from '@components/Rating.astro';
 import ShowBadge from '@components/ShowBadge.astro';
 import TheatreLogo from '@components/TheatreLogo.astro';
 import { getDb } from '@db/index';
@@ -243,9 +244,15 @@ const nearestDistrict = isCityCompletelyEmpty
                           {show.runtimeMin ? `, ${formatRuntime(show.runtimeMin)}` : ''}
                         </span>
                       </p>
-                      {show.certificate && (
-                        <div class="mt-2">
-                          <CbfcMark code={show.certificate} />
+                      {(show.certificate || show.movieRating || show.movieGenres?.length > 0) && (
+                        <div class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
+                          {show.certificate && <CbfcMark code={show.certificate} />}
+                          <Rating value={show.movieRating} />
+                          {show.movieGenres?.length > 0 && (
+                            <span class="min-w-0 truncate text-[11px] font-medium text-ink-muted">
+                              {show.movieGenres.slice(0, 2).join(' · ')}
+                            </span>
+                          )}
                         </div>
                       )}
                     </div>

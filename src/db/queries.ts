@@ -60,6 +60,8 @@ export interface ShowWithDetails {
   posterUrl: string | null;
   runtimeMin: number | null;
   certificate: string | null;
+  movieRating: string | null;
+  movieGenres: string[];
   theatreId: number;
   theatreSlug: string;
   theatreName: string;
@@ -436,6 +438,8 @@ export async function getShowsStartingSoon(
       posterUrl: movies.posterUrl,
       runtimeMin: movies.runtimeMin,
       certificate: movies.certificate,
+      movieRating: movies.rating,
+      movieGenres: movies.genres,
       theatreId: theatres.id,
       theatreSlug: theatres.slug,
       theatreName: theatres.name,
@@ -476,6 +480,8 @@ export async function getShowsStartingSoon(
         posterUrl: movies.posterUrl,
         runtimeMin: movies.runtimeMin,
         certificate: movies.certificate,
+        movieRating: movies.rating,
+        movieGenres: movies.genres,
         theatreId: theatres.id,
         theatreSlug: theatres.slug,
         theatreName: theatres.name,
@@ -620,7 +626,7 @@ export async function getTrendingMovies(
 export async function getComingSoonMovies(
   db: ShowScoutDb,
   citySlug: string,
-  limit = 10,
+  limit = 5,
 ): Promise<TrendingMovie[]> {
   const movieRows = await db
     .select()
@@ -731,7 +737,6 @@ export async function getComingSoonMovies(
     })
     .sort(
       (a, b) =>
-        b.showCount - a.showCount ||
         (a.releaseDate ?? '9999-12-31').localeCompare(b.releaseDate ?? '9999-12-31') ||
         a.title.localeCompare(b.title),
     )
@@ -774,6 +779,8 @@ export async function getMovieWithShows(
       posterUrl: movies.posterUrl,
       runtimeMin: movies.runtimeMin,
       certificate: movies.certificate,
+      movieRating: movies.rating,
+      movieGenres: movies.genres,
       theatreId: theatres.id,
       theatreSlug: theatres.slug,
       theatreName: theatres.name,
@@ -991,6 +998,8 @@ export async function getTheatreWithShows(
       posterUrl: movies.posterUrl,
       runtimeMin: movies.runtimeMin,
       certificate: movies.certificate,
+      movieRating: movies.rating,
+      movieGenres: movies.genres,
       theatreId: theatres.id,
       theatreSlug: theatres.slug,
       theatreName: theatres.name,
