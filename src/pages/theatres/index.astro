@@ -5,7 +5,12 @@ import Icon from '@components/Icon.astro';
 import TheatreLogo from '@components/TheatreLogo.astro';
 import TheatreMap, { type MapTheatreItem } from '@components/TheatreMap.astro';
 import { getDb } from '@db/index';
-import { getAllCities, getCityBySlug, getTheatresForCity } from '@db/queries';
+import {
+  getAllCities,
+  getCityBySlug,
+  getNearestDistrictWithShows,
+  getTheatresForCity,
+} from '@db/queries';
 import BaseLayout from '@layouts/BaseLayout.astro';
 import { resolveCitySlug } from '@lib/city';
 import { cleanTheatreName } from '@lib/format';
@@ -24,6 +29,10 @@ const theatreList = [...rawTheatreList].sort((a, b) =>
 );
 
 const cityName = activeCity?.name ?? 'Kochi';
+const nearestDistrict =
+  theatreList.length === 0
+    ? await getNearestDistrictWithShows(db, citySlug, activeCity?.district)
+    : null;
 
 const uniqueTowns = Array.from(new Set(theatreList.map((t) => t.cityName))).sort((a, b) =>
   a.localeCompare(b),
@@ -158,9 +167,14 @@ const mapTheatres: MapTheatreItem[] = theatreList.map((t) => ({
   {theatreList.length === 0 ? (
     <EmptyState
       title="No shows in this town today"
-      description={`No theatres with active schedules were found in ${cityName}.`}
-      actionHref="/city/kochi"
-      actionLabel="View Kochi theatres"
+      description={`No theatres with active schedules were found in ${cityName}. Try ${nearestDistrict?.name ?? 'a nearby district'} instead.`}
+      citySlug={citySlug}
+      nearestName={nearestDistrict?.name}
+      nearestSlug={nearestDistrict?.slug}
+      actionHref={`/theatres?city=${encodeURIComponent(nearestDistrict?.slug ?? 'ernakulam')}`}
+      actionLabel={`View ${nearestDistrict?.name ?? 'Ernakulam'} theatres`}
+      secondaryHref={`/?city=${encodeURIComponent(nearestDistrict?.slug ?? 'ernakulam')}`}
+      secondaryLabel="Explore home"
     />
   ) : (
     <>

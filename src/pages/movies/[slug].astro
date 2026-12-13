@@ -8,7 +8,13 @@ import Rating from '@components/Rating.astro';
 import ShowBadge from '@components/ShowBadge.astro';
 import TheatreMap, { type MapTheatreItem } from '@components/TheatreMap.astro';
 import { getDb } from '@db/index';
-import { getAllCities, getCityBySlug, getMovieWithShows, getTheatresForCity } from '@db/queries';
+import {
+  getAllCities,
+  getCityBySlug,
+  getMovieWithShows,
+  getNearestDistrictWithShows,
+  getTheatresForCity,
+} from '@db/queries';
 import BaseLayout from '@layouts/BaseLayout.astro';
 import { resolveCitySlug } from '@lib/city';
 import {
@@ -43,6 +49,10 @@ if (!result) {
 const cityName = activeCity?.name ?? 'Kochi';
 const movie = result?.movie;
 const grouped = result?.groupedByTheatre ?? [];
+const nearestDistrict =
+  movie && grouped.length === 0
+    ? await getNearestDistrictWithShows(db, citySlug, activeCity?.district, movie.id)
+    : null;
 const languages = Array.isArray(movie?.languages) ? movie.languages : [];
 const castCrew = Array.isArray(movie?.castCrew) ? movie.castCrew : [];
 const theatreCoordMap = new Map(cityTheatres.map((t) => [t.slug, t]));
@@ -294,9 +304,11 @@ const trailerUrl = movie
         {grouped.length === 0 ? (
           <EmptyState
             title="No shows in this town today"
-            description={`${movie.title} doesn't have any scheduled screenings in ${cityName} today. Try switching cities.`}
-            actionHref="/city/kochi"
-            actionLabel="Try Kochi"
+            cityName={cityName}
+            citySlug={citySlug}
+            nearestName={nearestDistrict?.name}
+            nearestSlug={nearestDistrict?.slug}
+            description={`${movie.title} doesn't have any scheduled screenings in ${cityName} today. Switch to ${nearestDistrict?.name ?? 'a nearby district'} to view live timings.`}
           />
         ) : (
           <>

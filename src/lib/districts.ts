@@ -167,3 +167,51 @@ export function toDistrictSlug(name: string): string {
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
 }
+
+export const DISTRICT_SLUG_ALIASES: Record<string, string> = {
+  'thiruvananthapuram-trivandrum': 'thiruvananthapuram',
+  trivandrum: 'thiruvananthapuram',
+  cochin: 'ernakulam',
+  calicut: 'kozhikode',
+  alleppey: 'alappuzha',
+  trichur: 'thrissur',
+  palghat: 'palakkad',
+  quilon: 'kollam',
+  cannanore: 'kannur',
+};
+
+export function toCanonicalDistrictSlug(nameOrSlug: string): string {
+  const slug = toDistrictSlug(nameOrSlug);
+  return DISTRICT_SLUG_ALIASES[slug] ?? slug;
+}
+
+function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+/**
+ * Returns all other Kerala districts sorted from geographically nearest to farthest
+ * relative to the provided district/city name or slug.
+ */
+export function getNearestDistricts(originSlugOrName: string): DistrictMeta[] {
+  const raw = toCanonicalDistrictSlug(originSlugOrName);
+  const canonical = raw === 'kochi' ? 'ernakulam' : raw;
+  const origin =
+    KERALA_DISTRICTS.find((d) => d.slug === canonical) ??
+    KERALA_DISTRICTS.find((d) => d.slug === 'ernakulam') ??
+    KERALA_DISTRICTS[0];
+
+  return KERALA_DISTRICTS.filter((d) => d.slug !== origin.slug)
+    .map((d) => ({
+      district: d,
+      dist: haversineKm(origin.lat, origin.lng, d.lat, d.lng),
+    }))
+    .sort((a, b) => a.dist - b.dist)
+    .map((item) => item.district);
+}

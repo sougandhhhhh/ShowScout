@@ -9,6 +9,7 @@ import { getDb } from '@db/index';
 import {
   getAllCities,
   getCityBySlug,
+  getNearestDistrictWithShows,
   getShowsStartingSoon,
   getTheatresForCity,
   getTrendingMovies,
@@ -97,6 +98,10 @@ const theatresWithoutLogo = cityTheatres
   .filter((t) => !t.localLogoPath?.trim())
   .sort(sortTheatresByShows);
 const topTheatres = [...theatresWithLogo, ...theatresWithoutLogo].slice(0, HOME_THEATRES_LIMIT);
+const isCityCompletelyEmpty = trendingMovies.length === 0 && startingSoon.length === 0;
+const nearestDistrict = isCityCompletelyEmpty
+  ? await getNearestDistrictWithShows(db, citySlug, activeCity?.district)
+  : null;
 
 ---
 
@@ -182,6 +187,7 @@ const topTheatres = [...theatresWithLogo, ...theatresWithoutLogo].slice(0, HOME_
             description={`All scheduled screenings in ${cityName} for today have already started. Browse movies or check another Kerala district.`}
             actionHref={`/movies?city=${encodeURIComponent(citySlug)}`}
             actionLabel="Browse all movies"
+            secondaryHref={`/theatres?city=${encodeURIComponent(citySlug)}`}
           />
         ) : (
           <div class="no-scrollbar flex snap-x snap-mandatory gap-3.5 overflow-x-auto pb-2 lg:grid lg:grid-cols-2 lg:overflow-visible lg:pb-0">
@@ -269,12 +275,15 @@ const topTheatres = [...theatresWithLogo, ...theatresWithoutLogo].slice(0, HOME_
   </section>
 
   <div class="mx-auto max-w-7xl px-[var(--page-gutter)]">
-    {trendingMovies.length === 0 && startingSoon.length === 0 ? (
+    {isCityCompletelyEmpty ? (
       <EmptyState
         title="No shows in this town today"
-        description={`We couldn't find any scheduled screenings in ${cityName} for today. Try Kochi or another Kerala district above.`}
-        actionHref="/city/kochi"
-        actionLabel="Explore Kochi shows"
+        citySlug={citySlug}
+        nearestName={nearestDistrict?.name}
+        nearestSlug={nearestDistrict?.slug}
+        description={`We couldn't find any scheduled screenings in ${cityName} for today. Try ${nearestDistrict?.name ?? 'a nearby district'} instead.`}
+        actionHref={`/?city=${encodeURIComponent(nearestDistrict?.slug ?? 'ernakulam')}`}
+        actionLabel={`Explore ${nearestDistrict?.name ?? 'Ernakulam'} shows`}
       />
     ) : (
       <>

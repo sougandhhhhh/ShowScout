@@ -5,7 +5,12 @@ import EmptyState from '@components/EmptyState.astro';
 import Icon from '@components/Icon.astro';
 import Rating from '@components/Rating.astro';
 import { getDb } from '@db/index';
-import { getAllCities, getCityBySlug, getTrendingMovies } from '@db/queries';
+import {
+  getAllCities,
+  getCityBySlug,
+  getNearestDistrictWithShows,
+  getTrendingMovies,
+} from '@db/queries';
 import BaseLayout from '@layouts/BaseLayout.astro';
 import { resolveCitySlug } from '@lib/city';
 import { formatInr, formatRuntime, parseRatingScore } from '@lib/format';
@@ -42,6 +47,10 @@ const availableLanguages = [
   ...preferredLangOrder.filter((l) => langSet.has(l)),
   ...[...langSet].filter((l) => !preferredLangOrder.includes(l)),
 ];
+const nearestDistrict =
+  comparableMovies.length === 0
+    ? await getNearestDistrictWithShows(db, citySlug, activeCity?.district)
+    : null;
 ---
 
 <BaseLayout
@@ -112,7 +121,12 @@ const availableLanguages = [
 
   {
     comparableMovies.length === 0 ? (
-      <EmptyState cityName={cityName} citySlug={citySlug} />
+      <EmptyState
+        cityName={cityName}
+        citySlug={citySlug}
+        nearestName={nearestDistrict?.name}
+        nearestSlug={nearestDistrict?.slug}
+      />
     ) : (
       <>
         <section

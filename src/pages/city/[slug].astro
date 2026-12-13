@@ -8,6 +8,7 @@ import { getDb } from '@db/index';
 import {
   getAllCities,
   getCityBySlug,
+  getNearestDistrictWithShows,
   getShowsStartingSoon,
   getTheatresForCity,
   getTrendingMovies,
@@ -33,6 +34,10 @@ if (!activeCity) {
 }
 
 const cityName = activeCity?.name ?? paramSlug ?? 'Kerala';
+const isEmptyCity = !activeCity || (moviesList.length === 0 && theatreList.length === 0);
+const nearestDistrict = isEmptyCity
+  ? await getNearestDistrictWithShows(db, citySlug, activeCity?.district)
+  : null;
 ---
 
 <BaseLayout
@@ -56,16 +61,17 @@ const cityName = activeCity?.name ?? paramSlug ?? 'Kerala';
     </p>
   </header>
 
-  {!activeCity || (moviesList.length === 0 && theatreList.length === 0) ? (
+  {isEmptyCity ? (
     <EmptyState
       title="No shows in this town today"
+      citySlug={citySlug}
+      nearestName={nearestDistrict?.name}
+      nearestSlug={nearestDistrict?.slug}
       description={
         activeCity
-          ? `We don't have any scheduled shows in ${cityName} today. Pick another Kerala town below.`
-          : `We couldn't find a city named "${paramSlug}". Head back to Kochi or pick from the city selector.`
+          ? `We don't have any scheduled shows in ${cityName} today. Switch to ${nearestDistrict?.name ?? 'a nearby district'} below.`
+          : `We couldn't find a city named "${paramSlug}". Switch to ${nearestDistrict?.name ?? 'a nearby district'} or pick from the city selector.`
       }
-      actionHref="/city/kochi"
-      actionLabel="View Kochi showtimes"
     />
   ) : (
     <>

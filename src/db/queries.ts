@@ -1,3 +1,9 @@
+import {
+  DISTRICT_SLUG_ALIASES,
+  getNearestDistricts,
+  toCanonicalDistrictSlug,
+  toDistrictSlug,
+} from '@lib/districts';
 import { parseRatingScore } from '@lib/format';
 import { and, asc, eq, gte, inArray, lte } from 'drizzle-orm';
 import type { ShowScoutDb } from './index';
@@ -123,36 +129,10 @@ export interface SearchDocument {
   districtSlug?: string;
 }
 
-function toDistrictSlug(name: string): string {
-  return name
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-}
-
-const DISTRICT_SLUG_ALIASES: Record<string, string> = {
-  'thiruvananthapuram-trivandrum': 'thiruvananthapuram',
-  trivandrum: 'thiruvananthapuram',
-  cochin: 'ernakulam',
-  calicut: 'kozhikode',
-  alleppey: 'alappuzha',
-  trichur: 'thrissur',
-  palghat: 'palakkad',
-  quilon: 'kollam',
-  cannanore: 'kannur',
-};
-
 interface ResolvedScope {
   cityIds: number[];
   isDistrictScope: boolean;
   districtName: string | null;
-}
-
-/** District name to canonical slug, so "Trivandrum" and "thiruvananthapuram" match. */
-function toCanonicalDistrictSlug(district: string): string {
-  const slug = toDistrictSlug(district);
-  return DISTRICT_SLUG_ALIASES[slug] ?? slug;
 }
 
 /**
@@ -288,6 +268,49 @@ async function fetchPricesByShowIds(
   }
 
   return map;
+}
+
+export async function getNearestDistrictWithShows(
+  db: ShowScoutDb,
+  currentCitySlug: string,
+  currentDistrictName?: string | null,
+  movieId?: number,
+): Promise<{ slug: string; name: string }> {
+  let originKey = currentDistrictName?.trim() || '';
+
+  if (!originKey && currentCitySlug.trim()) {
+    const normalized = currentCitySlug.toLowerCase().trim();
+    const cityRow = await db
+      .select({ district: cities.district })
+      .from(cities)
+      .where(eq(cities.slug, normalized))
+      .limit(1);
+    originKey = cityRow[0]?.district ?? currentCitySlug;
+  }
+
+  const candidates = getNearestDistricts(originKey || 'ernakulam');
+  if (candidates.length === 0) {
+    return { slug: 'ernakulam', name: 'Ernakulam' };
+  }
+
+  const nowIso = new Date().toISOString();
+  const baseCondition =
+    movieId != null
+      ? and(gte(shows.startsAt, nowIso), eq(shows.movieId, movieId))
+      : gte(shows.startsAt, nowIso);
+
+  const activeRows = await db
+    .select({ district: cities.district })
+    .from(shows)
+    .innerJoin(screens, eq(shows.screenId, screens.id))
+    .innerJoin(theatres, eq(screens.theatreId, theatres.id))
+    .innerJoin(cities, eq(theatres.cityId, cities.id))
+    .where(baseCondition);
+
+  const activeDistricts = new Set(activeRows.map((r) => toCanonicalDistrictSlug(r.district)));
+  const best = candidates.find((d) => activeDistricts.has(d.slug)) ?? candidates[0];
+
+  return { slug: best.slug, name: best.name };
 }
 
 export async function getAllCities(db: ShowScoutDb): Promise<CitySummary[]> {

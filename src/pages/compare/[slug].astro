@@ -6,7 +6,13 @@ import EmptyState from '@components/EmptyState.astro';
 import Icon from '@components/Icon.astro';
 import Rating from '@components/Rating.astro';
 import { getDb } from '@db/index';
-import { getAllCities, getCityBySlug, getMovieWithShows, type ShowWithDetails } from '@db/queries';
+import {
+  getAllCities,
+  getCityBySlug,
+  getMovieWithShows,
+  getNearestDistrictWithShows,
+  type ShowWithDetails,
+} from '@db/queries';
 import BaseLayout from '@layouts/BaseLayout.astro';
 import { resolveCitySlug } from '@lib/city';
 import {
@@ -139,6 +145,10 @@ const compareIndexHref = `/compare?city=${encodeURIComponent(citySlug)}`;
 const uniqueDates = Array.from(
   new Set(shows.map((s) => getShowDateKeyIST(s.startsAt)).filter(Boolean)),
 ).sort();
+const nearestDistrict =
+  movie && shows.length === 0
+    ? await getNearestDistrictWithShows(db, citySlug, activeCity?.district, movie.id)
+    : null;
 ---
 
 <BaseLayout
@@ -222,7 +232,13 @@ const uniqueDates = Array.from(
         </section>
 
         {shows.length === 0 ? (
-          <EmptyState cityName={cityName} citySlug={citySlug} />
+          <EmptyState
+            cityName={cityName}
+            citySlug={citySlug}
+            nearestName={nearestDistrict?.name}
+            nearestSlug={nearestDistrict?.slug}
+            description={`${movie.title} doesn't have any scheduled showtimes in ${cityName} today. Switch to ${nearestDistrict?.name ?? 'a nearby district'} to compare live prices.`}
+          />
         ) : (
           <>
             <!-- 2. 3 Highlight Pick Cards -->

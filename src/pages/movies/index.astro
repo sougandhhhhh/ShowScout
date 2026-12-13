@@ -4,7 +4,12 @@ import EmptyState from '@components/EmptyState.astro';
 import Icon from '@components/Icon.astro';
 import MovieCard from '@components/MovieCard.astro';
 import { getDb } from '@db/index';
-import { getAllCities, getCityBySlug, getTrendingMovies } from '@db/queries';
+import {
+  getAllCities,
+  getCityBySlug,
+  getNearestDistrictWithShows,
+  getTrendingMovies,
+} from '@db/queries';
 import BaseLayout from '@layouts/BaseLayout.astro';
 import { resolveCitySlug } from '@lib/city';
 import { parseRatingScore } from '@lib/format';
@@ -45,6 +50,10 @@ const uniqueLanguages = Array.from(
 const uniqueCertificates = Array.from(
   new Set(filtered.map((m) => m.certificate?.trim()).filter((c): c is string => Boolean(c))),
 );
+const nearestDistrict =
+  allMovies.length === 0
+    ? await getNearestDistrictWithShows(db, citySlug, activeCity?.district)
+    : null;
 ---
 
 <BaseLayout
@@ -159,12 +168,23 @@ const uniqueCertificates = Array.from(
   )}
 
   {filtered.length === 0 ? (
-    <EmptyState
-      title="No shows in this town today"
-      description={`No ${statusParam === 'all' ? '' : `${statusParam.replace('_', ' ')} `}movies are scheduled in ${cityName} today.`}
-      actionHref={`/movies?city=${encodeURIComponent(citySlug)}`}
-      actionLabel="Clear filter"
-    />
+    allMovies.length === 0 ? (
+      <EmptyState
+        title="No shows in this town today"
+        cityName={cityName}
+        citySlug={citySlug}
+        nearestName={nearestDistrict?.name}
+        nearestSlug={nearestDistrict?.slug}
+      />
+    ) : (
+      <EmptyState
+        title="No shows in this town today"
+        description={`No ${statusParam === 'all' ? '' : `${statusParam.replace('_', ' ')} `}movies are scheduled in ${cityName} today.`}
+        actionHref={`/movies?city=${encodeURIComponent(citySlug)}`}
+        actionLabel="Clear filter"
+        secondaryHref={`/theatres?city=${encodeURIComponent(citySlug)}`}
+      />
+    )
   ) : (
     <>
       <div id="movies-grid" class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">

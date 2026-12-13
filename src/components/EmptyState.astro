@@ -1,4 +1,5 @@
 ---
+import { getNearestDistricts } from '@lib/districts';
 import Icon from './Icon.astro';
 
 interface Props {
@@ -6,14 +7,50 @@ interface Props {
   description?: string;
   actionHref?: string;
   actionLabel?: string;
+  secondaryHref?: string;
+  secondaryLabel?: string;
+  cityName?: string;
+  citySlug?: string;
+  nearestName?: string;
+  nearestSlug?: string;
 }
 
 const {
   title = 'No shows in this town today',
-  description = 'Try switching to another Kerala city like Kochi, Trivandrum, or Kozhikode to see live schedules.',
-  actionHref = '/city/kochi',
-  actionLabel = 'View Kochi showtimes',
+  description,
+  actionHref,
+  actionLabel,
+  secondaryHref,
+  secondaryLabel = 'Browse theatres',
+  citySlug = 'kochi',
+  nearestName,
+  nearestSlug,
 } = Astro.props;
+
+const fallbackNearest = getNearestDistricts(citySlug)[0] ?? {
+  slug: 'ernakulam',
+  name: 'Ernakulam',
+};
+const resolvedNearestSlug = nearestSlug?.trim() || fallbackNearest.slug;
+const resolvedNearestName = nearestName?.trim() || fallbackNearest.name;
+
+function buildSameRouteCityHref(targetSlug: string): string {
+  const current = Astro.url;
+  if (current.pathname.startsWith('/city/')) {
+    return `/city/${encodeURIComponent(targetSlug)}`;
+  }
+  const next = new URL(current.href);
+  next.searchParams.set('city', targetSlug);
+  return `${next.pathname}${next.search}`;
+}
+
+const resolvedDescription =
+  description ??
+  `Try switching to ${resolvedNearestName} or another nearby Kerala district to see live schedules.`;
+const resolvedActionHref = actionHref ?? buildSameRouteCityHref(resolvedNearestSlug);
+const resolvedActionLabel = actionLabel ?? `View ${resolvedNearestName} showtimes`;
+const resolvedSecondaryHref =
+  secondaryHref ?? `/theatres?city=${encodeURIComponent(resolvedNearestSlug)}`;
 ---
 
 <div class="rounded-card border border-line bg-canvas-elevated p-8 text-center sm:p-12">
@@ -21,20 +58,20 @@ const {
     <Icon name="film" class="h-6 w-6" />
   </div>
   <h3 class="font-display text-xl font-semibold text-ink">{title}</h3>
-  <p class="mx-auto mt-2 max-w-md text-sm text-ink-muted">{description}</p>
+  <p class="mx-auto mt-2 max-w-md text-sm text-ink-muted">{resolvedDescription}</p>
   <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
     <a
-      href={actionHref}
+      href={resolvedActionHref}
       class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-control bg-accent px-5 py-2.5 text-sm font-semibold text-accent-ink transition hover:bg-accent-hover"
     >
-      <span>{actionLabel}</span>
+      <span>{resolvedActionLabel}</span>
       <Icon name="arrowRight" class="h-4 w-4" />
     </a>
     <a
-      href="/theatres"
+      href={resolvedSecondaryHref}
       class="inline-flex min-h-[44px] items-center justify-center rounded-control border border-line-strong bg-canvas px-5 py-2.5 text-sm font-medium text-ink transition hover:bg-canvas-muted"
     >
-      Browse theatres
+      {secondaryLabel}
     </a>
   </div>
 </div>

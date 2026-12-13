@@ -30,8 +30,9 @@ const cityName = activeCity?.name ?? 'Kochi';
     <EmptyState
       title="We couldn't find that screen"
       description="The link may be outdated or the showtime page moved. Head back to today's Kerala showtimes."
-      actionHref="/"
+      actionHref={`/?city=${encodeURIComponent(citySlug)}`}
       actionLabel="Back to home"
+      secondaryHref={`/theatres?city=${encodeURIComponent(citySlug)}`}
     />
   </div>
 </BaseLayout>

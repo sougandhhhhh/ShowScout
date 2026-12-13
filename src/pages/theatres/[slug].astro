@@ -167,8 +167,10 @@ const uniqueDates = Array.from(
           <EmptyState
             title="No shows in this town today"
             description={`No screenings are scheduled at ${theatre.name} right now.`}
-            actionHref={`/city/${encodeURIComponent(citySlug)}`}
-            actionLabel={`Back to ${cityName}`}
+            actionHref={`/theatres?city=${encodeURIComponent(citySlug)}`}
+            actionLabel={`Browse ${cityName} theatres`}
+            secondaryHref={`/?city=${encodeURIComponent(citySlug)}`}
+            secondaryLabel={`Explore ${cityName}`}
           />
         ) : (
           <div id="theatre-movies-container" class="space-y-4">
