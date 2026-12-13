@@ -379,7 +379,20 @@ const isRouteActive = (match: string) => {
       </button>
     </nav>
 
-    <SearchModal citySlug={citySlug} cityName={cityName} />
+    <SearchModal
+      citySlug={citySlug}
+      cityName={cityName}
+      districtSlug={(() => {
+        const matched = cities.find((c) => c.slug === citySlug);
+        return matched?.district
+          ? matched.district
+              .toLowerCase()
+              .trim()
+              .replace(/[^a-z0-9]+/g, '-')
+              .replace(/^-+|-+$/g, '')
+          : undefined;
+      })()}
+    />
     <LocationModal citySlug={citySlug} cities={cities} />
     <SupportModal upiId={upiId} />
     <DeveloperModal />

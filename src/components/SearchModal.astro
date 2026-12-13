@@ -1,17 +1,56 @@
 ---
+import { KERALA_DISTRICTS, toDistrictSlug } from '@lib/districts';
 import Icon from './Icon.astro';
 
 interface Props {
   citySlug: string;
   cityName: string;
+  districtSlug?: string;
 }
 
-const { citySlug, cityName } = Astro.props;
+const { citySlug, cityName, districtSlug } = Astro.props;
+
+const CITY_DISTRICT_ALIASES: Record<string, string> = {
+  kochi: 'ernakulam',
+  trivandrum: 'thiruvananthapuram',
+};
+
+const normalizedCity = toDistrictSlug(citySlug);
+const activeDistrictSlug =
+  districtSlug || CITY_DISTRICT_ALIASES[normalizedCity] || normalizedCity;
+const activeDistrictMeta =
+  KERALA_DISTRICTS.find((d) => d.slug === activeDistrictSlug) ??
+  KERALA_DISTRICTS.find((d) => d.slug === 'ernakulam') ??
+  KERALA_DISTRICTS[0];
+
+function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const toRad = (v: number) => (v * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+const districtRank: Record<string, number> = {};
+const sortedDistricts = [...KERALA_DISTRICTS].sort((a, b) => {
+  if (a.slug === activeDistrictMeta.slug) return -1;
+  if (b.slug === activeDistrictMeta.slug) return 1;
+  return (
+    haversineKm(activeDistrictMeta.lat, activeDistrictMeta.lng, a.lat, a.lng) -
+    haversineKm(activeDistrictMeta.lat, activeDistrictMeta.lng, b.lat, b.lng)
+  );
+});
+sortedDistricts.forEach((d, idx) => {
+  districtRank[d.slug] = idx;
+});
 ---
 
 <div
   id="search-modal"
   data-city={citySlug}
+  data-district-rank={JSON.stringify(districtRank)}
   class="fixed inset-0 z-50 hidden items-start justify-center bg-black/70 px-4 pt-16 backdrop-blur-sm sm:pt-24"
   role="dialog"
   aria-modal="true"
@@ -236,10 +275,31 @@ const { citySlug, cityName } = Astro.props;
       term: q,
       properties: ['title', 'titleMl', 'subtitle', 'subtitleMl', 'keywords'],
       tolerance: 1,
-      limit: 12,
+      limit: 80,
     });
 
-    const hits = result.hits.map((hit) => hit.document as unknown as SearchDoc);
+    let districtRank: Record<string, number> = {};
+    try {
+      districtRank = JSON.parse(modal.dataset.districtRank || '{}') as Record<string, number>;
+    } catch {}
+
+    const rankFor = (doc: SearchDoc): number => {
+      if (!doc.districtSlug) return 0;
+      return typeof districtRank[doc.districtSlug] === 'number'
+        ? districtRank[doc.districtSlug]
+        : 99;
+    };
+
+    const hits = [...result.hits]
+      .sort((a, b) => {
+        const docA = a.document as unknown as SearchDoc;
+        const docB = b.document as unknown as SearchDoc;
+        const rDiff = rankFor(docA) - rankFor(docB);
+        if (rDiff !== 0) return rDiff;
+        return (b.score ?? 0) - (a.score ?? 0);
+      })
+      .slice(0, 14)
+      .map((hit) => hit.document as unknown as SearchDoc);
     renderDocs(hits, q);
   }
 
