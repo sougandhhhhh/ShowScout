@@ -21,7 +21,6 @@ const [allCities, activeCity, rawTheatreList] = await Promise.all([
 const theatreList = [...rawTheatreList].sort((a, b) =>
   (cleanTheatreName(a.name) ?? a.name).localeCompare(cleanTheatreName(b.name) ?? b.name),
 );
-const activeTheatreCount = theatreList.filter((t) => t.showCount > 0).length;
 
 const cityName = activeCity?.name ?? 'Kochi';
 
@@ -57,7 +56,7 @@ const mapTheatres: MapTheatreItem[] = theatreList.map((t) => ({
         Theatres in {cityName}
       </h1>
       <p id="theatres-count-text" class="mt-1 text-sm text-ink-muted">
-        {activeTheatreCount} cinema theatre{activeTheatreCount === 1 ? '' : 's'} listed
+        {theatreList.length} cinema theatre{theatreList.length === 1 ? '' : 's'} listed
       </p>
     </div>
 
@@ -133,15 +132,6 @@ const mapTheatres: MapTheatreItem[] = theatreList.map((t) => ({
         </select>
       )}
 
-      <label class="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-line bg-canvas-elevated px-3.5 text-xs font-medium text-ink select-none hover:border-accent sm:min-h-[38px]">
-        <input
-          id="theatres-show-empty-toggle"
-          type="checkbox"
-          class="h-3.5 w-3.5 rounded border-line bg-canvas text-accent focus:ring-accent"
-        />
-        <span>Show theatres with no shows</span>
-      </label>
-
       <select
         id="theatres-sort-select"
         aria-label="Sort theatres"
@@ -186,7 +176,7 @@ const mapTheatres: MapTheatreItem[] = theatreList.map((t) => ({
               data-screens={String(t.screensCount)}
               data-movies={String(t.movieCount)}
               data-name={cleanedName.toLowerCase()}
-              class={`theatre-search-item group flex flex-col justify-between rounded-card border border-line bg-canvas-elevated p-5 transition hover:-translate-y-0.5 hover:border-accent/60${t.showCount === 0 ? ' hidden' : ''}`}
+              class="theatre-search-item group flex flex-col justify-between rounded-card border border-line bg-canvas-elevated p-5 transition hover:-translate-y-0.5 hover:border-accent/60"
             >
               <div class="flex items-start gap-3">
                 <TheatreLogo name={t.name} localLogoPath={t.localLogoPath} size="md" />
@@ -261,7 +251,6 @@ const mapTheatres: MapTheatreItem[] = theatreList.map((t) => ({
       const input = document.getElementById('theatres-search-input');
       const townSelect = document.getElementById('theatres-town-select');
       const formatSelect = document.getElementById('theatres-format-select');
-      const showEmptyToggle = document.getElementById('theatres-show-empty-toggle');
       const sortSelect = document.getElementById('theatres-sort-select');
       const resetBtn = document.getElementById('theatres-reset-btn');
       const emptyResetBtn = document.getElementById('theatres-empty-reset');
@@ -276,7 +265,6 @@ const mapTheatres: MapTheatreItem[] = theatreList.map((t) => ({
         const q = (input?.value || '').trim().toLowerCase();
         const town = townSelect?.value || 'all';
         const fmt = formatSelect?.value || 'all';
-        const showEmpty = Boolean(showEmptyToggle?.checked);
         const sortBy = sortSelect?.value || 'name-asc';
 
         const sorted = [...items].sort((a, b) => {
@@ -299,19 +287,17 @@ const mapTheatres: MapTheatreItem[] = theatreList.map((t) => ({
           const hay = el.getAttribute('data-search') || '';
           const elTown = el.getAttribute('data-town') || '';
           const fmts = (el.getAttribute('data-formats') || '').split(',');
-          const shows = Number(el.getAttribute('data-shows') || '0');
 
           const ok =
             (!q || hay.includes(q)) &&
             (town === 'all' || elTown === town) &&
-            (fmt === 'all' || fmts.includes(fmt)) &&
-            (showEmpty || shows > 0);
+            (fmt === 'all' || fmts.includes(fmt));
 
           el.classList.toggle('hidden', !ok);
           if (ok) visible += 1;
         }
 
-        const isDirty = q !== '' || town !== 'all' || fmt !== 'all' || showEmpty || sortBy !== 'name-asc';
+        const isDirty = q !== '' || town !== 'all' || fmt !== 'all' || sortBy !== 'name-asc';
         resetBtn?.classList.toggle('hidden', !isDirty);
 
         if (countEl) {
@@ -327,13 +313,12 @@ const mapTheatres: MapTheatreItem[] = theatreList.map((t) => ({
         if (input) input.value = '';
         if (townSelect) townSelect.value = 'all';
         if (formatSelect) formatSelect.value = 'all';
-        if (showEmptyToggle) showEmptyToggle.checked = false;
         if (sortSelect) sortSelect.value = 'name-asc';
         apply();
       };
 
       input?.addEventListener('input', apply);
-      [townSelect, formatSelect, showEmptyToggle, sortSelect].forEach((el) => el?.addEventListener('change', apply));
+      [townSelect, formatSelect, sortSelect].forEach((el) => el?.addEventListener('change', apply));
       resetBtn?.addEventListener('click', resetAll);
       emptyResetBtn?.addEventListener('click', resetAll);
 
