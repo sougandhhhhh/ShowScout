@@ -6,13 +6,14 @@ import asyncio
 import random
 import re
 from dataclasses import dataclass, field
-from typing import Any, Optional
+from typing import TYPE_CHECKING, Any, Optional
 from urllib.parse import urlparse
 
 import httpx
-from crawl4ai import AsyncWebCrawler, CrawlerRunConfig, MemoryAdaptiveDispatcher
 
-from crawler_config import build_dispatcher
+if TYPE_CHECKING:
+    from crawl4ai import AsyncWebCrawler, CrawlerRunConfig, MemoryAdaptiveDispatcher
+
 from seats_parsers import (
     BASE_URL,
     KERALA_CITY_TO_DISTRICT,
@@ -47,6 +48,17 @@ NON_CITY_SLUGS = {
 }
 
 KERALA_CITY_CANDIDATES: list[str] = list(KERALA_CITY_TO_DISTRICT.keys())
+
+
+@dataclass
+class HttpxCrawlResult:
+    """Lightweight CrawlResult-compatible container returned by crawl_with_httpx."""
+
+    url: str
+    status_code: int
+    html: str
+    success: bool
+    network_requests: list[dict[str, Any]] = field(default_factory=list)
 
 
 @dataclass
@@ -105,17 +117,128 @@ def fetch_sitemap_city_slugs(timeout: float = 15.0) -> list[str]:
     return slugs
 
 
-async def crawl_with_dispatcher(
-    crawler: AsyncWebCrawler,
+async def crawl_with_httpx(
     urls: list[str],
-    run_config: CrawlerRunConfig,
     audit: RequestAudit,
     *,
-    dispatcher: Optional[MemoryAdaptiveDispatcher] = None,
+    concurrency: int = 6,
+    max_retries: int = 3,
+    timeout_s: float = 20.0,
+) -> dict[str, HttpxCrawlResult]:
+    """Fetch seats.movie SSR HTML pages directly via pooled async httpx with polite pacing & retry."""
+    if not urls:
+        return {}
+
+    results_map: dict[str, HttpxCrawlResult] = {}
+    pending = list(dict.fromkeys(urls))
+    headers = {
+        "User-Agent": (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+        ),
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9",
+    }
+
+    for attempt in range(max_retries + 1):
+        if not pending:
+            break
+
+        next_pending: list[str] = []
+        saw_block = False
+        cur_concurrency = max(1, concurrency if attempt == 0 else max(2, concurrency // 2))
+        sem = asyncio.Semaphore(cur_concurrency)
+        completed = 0
+        total = len(pending)
+
+        limits = httpx.Limits(
+            max_connections=max(4, cur_concurrency * 2),
+            max_keepalive_connections=max(2, cur_concurrency),
+        )
+        async with httpx.AsyncClient(
+            follow_redirects=True,
+            timeout=httpx.Timeout(timeout_s, connect=10.0),
+            headers=headers,
+            limits=limits,
+        ) as client:
+
+            async def _fetch_one(target_url: str) -> tuple[str, HttpxCrawlResult | None]:
+                async with sem:
+                    await asyncio.sleep(random.uniform(0.06, 0.18))
+                    audit.pages_requested += 1
+                    try:
+                        resp = await client.get(target_url)
+                        net_reqs = [{"url": str(resp.url), "status": resp.status_code}]
+                        res = HttpxCrawlResult(
+                            url=target_url,
+                            status_code=resp.status_code,
+                            html=resp.text if resp.status_code == 200 else "",
+                            success=(resp.status_code == 200 and bool(resp.text)),
+                            network_requests=net_reqs,
+                        )
+                        return target_url, res
+                    except Exception:
+                        return target_url, None
+
+            chunk_size = max(cur_concurrency * 4, 20)
+            for i in range(0, total, chunk_size):
+                chunk = pending[i : i + chunk_size]
+                batch_outcomes = await asyncio.gather(*(_fetch_one(u) for u in chunk))
+                for target_url, res in batch_outcomes:
+                    completed += 1
+                    if res is None:
+                        next_pending.append(target_url)
+                        continue
+                    is_blocked = audit.record_result(res)
+                    if is_blocked:
+                        saw_block = True
+                        next_pending.append(target_url)
+                    elif res.success:
+                        results_map[target_url] = res
+                        audit.pages_succeeded += 1
+                    elif res.status_code == 404 and attempt >= 1:
+                        # Confirmed 404 after one retry; do not loop indefinitely
+                        results_map[target_url] = res
+                    else:
+                        next_pending.append(target_url)
+
+                if completed % 40 < chunk_size or completed == total:
+                    print(
+                        f"  [httpx] attempt {attempt + 1}: {completed}/{total} URLs processed (ok={len(results_map)})",
+                        flush=True,
+                    )
+
+        pending = next_pending
+        if pending and attempt < max_retries:
+            backoff = (4.0 * (2 ** attempt)) if saw_block else (1.5 * (attempt + 1))
+            print(f"  [httpx] retrying {len(pending)} URLs after {backoff:.1f}s backoff...", flush=True)
+            await asyncio.sleep(backoff)
+
+    for url in pending:
+        if url not in results_map and url not in audit.failed_urls:
+            audit.failed_urls.append(url)
+
+    return results_map
+
+
+async def crawl_with_dispatcher(
+    crawler: Optional[Any],
+    urls: list[str],
+    run_config: Any,
+    audit: RequestAudit,
+    *,
+    dispatcher: Optional[Any] = None,
     concurrency: int = 3,
     max_retries: int = 2,
 ) -> dict[str, Any]:
-    """Crawl URLs in polite rate-limited batches with soft-block detection & retry."""
+    """Crawl URLs via direct httpx (when crawler is None) or Crawl4AI browser batches."""
+    if crawler is None:
+        return await crawl_with_httpx(
+            urls,
+            audit,
+            concurrency=concurrency,
+            max_retries=max(max_retries, 3),
+        )
     if not urls:
         return {}
 
@@ -185,12 +308,13 @@ async def crawl_with_dispatcher(
 
 
 async def discover_kerala_cities(
-    crawler: AsyncWebCrawler,
-    run_config: CrawlerRunConfig,
+    crawler: Optional[Any],
+    run_config: Any,
     audit: RequestAudit,
     *,
     only_cities: Optional[list[str]] = None,
-    dispatcher: Optional[MemoryAdaptiveDispatcher] = None,
+    dispatcher: Optional[Any] = None,
+    concurrency: int = 6,
 ) -> tuple[list[DiscoveredCity], dict[str, list[dict[str, Any]]]]:
     """Discover all Kerala cities/towns on seats.movie and their movie listings."""
     if only_cities:
@@ -217,7 +341,14 @@ async def discover_kerala_cities(
         candidate_slugs.remove("trivandrum")
 
     urls = [f"{BASE_URL}/{slug}" for slug in candidate_slugs]
-    crawled = await crawl_with_dispatcher(crawler, urls, run_config, audit, dispatcher=dispatcher)
+    crawled = await crawl_with_dispatcher(
+        crawler,
+        urls,
+        run_config,
+        audit,
+        dispatcher=dispatcher,
+        concurrency=concurrency,
+    )
 
     cities: list[DiscoveredCity] = []
     movies_by_city: dict[str, list[dict[str, Any]]] = {}
@@ -248,12 +379,13 @@ async def discover_kerala_cities(
 
 
 async def discover_city_theatres(
-    crawler: AsyncWebCrawler,
-    run_config: CrawlerRunConfig,
+    crawler: Optional[Any],
+    run_config: Any,
     cities: list[DiscoveredCity],
     audit: RequestAudit,
     *,
-    dispatcher: Optional[MemoryAdaptiveDispatcher] = None,
+    dispatcher: Optional[Any] = None,
+    concurrency: int = 6,
 ) -> dict[str, tuple[list[dict[str, Any]], dict[str, str]]]:
     """Crawl /<city>/cinemas for Kerala cities with active movies."""
     active_cities = [c for c in cities if c.movie_count > 0]
@@ -261,7 +393,14 @@ async def discover_city_theatres(
     audit.pages_skipped_dedup += skipped
 
     urls = [f"{BASE_URL}/{c.city_slug}/cinemas" for c in active_cities]
-    crawled = await crawl_with_dispatcher(crawler, urls, run_config, audit, dispatcher=dispatcher)
+    crawled = await crawl_with_dispatcher(
+        crawler,
+        urls,
+        run_config,
+        audit,
+        dispatcher=dispatcher,
+        concurrency=concurrency,
+    )
 
     venues_by_city: dict[str, tuple[list[dict[str, Any]], dict[str, str]]] = {}
     for city in cities:

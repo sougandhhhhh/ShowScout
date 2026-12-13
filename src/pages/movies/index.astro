@@ -31,8 +31,9 @@ const filtered = (
   .slice()
   .sort(
     (a, b) =>
-      parseRatingScore(b.rating) - parseRatingScore(a.rating) ||
       b.showCount - a.showCount ||
+      b.todayShowCount - a.todayShowCount ||
+      parseRatingScore(b.rating) - parseRatingScore(a.rating) ||
       a.title.localeCompare(b.title),
   );
 
@@ -70,7 +71,7 @@ const nearestDistrict =
         Movies in {cityName}
       </h1>
       <p id="movies-count-text" class="mt-1 text-sm text-ink-muted">
-        {filtered.length} movie{filtered.length === 1 ? '' : 's'} listed for today
+        {filtered.length} movie{filtered.length === 1 ? '' : 's'} listed
       </p>
     </div>
 
@@ -150,8 +151,8 @@ const nearestDistrict =
         aria-label="Sort movies"
         class="min-h-[44px] min-w-[155px] flex-1 rounded-full border border-line bg-canvas-elevated px-3.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:ml-auto sm:min-h-[38px] sm:flex-none"
       >
+        <option value="shows-desc" selected>Sort: Most shows</option>
         <option value="rating-desc">Sort: Highest rated</option>
-        <option value="shows-desc">Sort: Most shows</option>
         <option value="price-asc">Sort: Lowest price</option>
         <option value="runtime-asc">Sort: Shortest runtime</option>
         <option value="title-asc">Sort: Title (A–Z)</option>
@@ -195,6 +196,7 @@ const nearestDistrict =
             data-langs={(movie.languages ?? []).join(',')}
             data-cert={movie.certificate?.trim() ?? ''}
             data-shows={String(movie.showCount)}
+            data-today-shows={String(movie.todayShowCount)}
             data-price={String(movie.minPriceInr ?? 999999)}
             data-rating={String(parseRatingScore(movie.rating))}
             data-runtime={String(movie.runtimeMin ?? 9999)}
@@ -243,14 +245,17 @@ const nearestDistrict =
         const lang = langSelect?.value || 'all';
         const cert = certSelect?.value || 'all';
         const playing = playingSelect?.value || 'all';
-        const sortBy = sortSelect?.value || 'rating-desc';
+        const sortBy = sortSelect?.value || 'shows-desc';
 
         const sorted = [...items].sort((a, b) => {
           if (sortBy === 'price-asc') {
             return Number(a.getAttribute('data-price')) - Number(b.getAttribute('data-price'));
           }
           if (sortBy === 'rating-desc') {
-            return Number(b.getAttribute('data-rating')) - Number(a.getAttribute('data-rating'));
+            return (
+              Number(b.getAttribute('data-rating')) - Number(a.getAttribute('data-rating')) ||
+              Number(b.getAttribute('data-shows')) - Number(a.getAttribute('data-shows'))
+            );
           }
           if (sortBy === 'runtime-asc') {
             return Number(a.getAttribute('data-runtime')) - Number(b.getAttribute('data-runtime'));
@@ -258,7 +263,12 @@ const nearestDistrict =
           if (sortBy === 'title-asc') {
             return (a.getAttribute('data-title') || '').localeCompare(b.getAttribute('data-title') || '');
           }
-          return Number(b.getAttribute('data-shows')) - Number(a.getAttribute('data-shows'));
+          return (
+            Number(b.getAttribute('data-shows')) - Number(a.getAttribute('data-shows')) ||
+            Number(b.getAttribute('data-today-shows')) - Number(a.getAttribute('data-today-shows')) ||
+            Number(b.getAttribute('data-rating')) - Number(a.getAttribute('data-rating')) ||
+            (a.getAttribute('data-title') || '').localeCompare(b.getAttribute('data-title') || '')
+          );
         });
 
         for (const el of sorted) grid.appendChild(el);
@@ -268,23 +278,26 @@ const nearestDistrict =
           const hay = el.getAttribute('data-search') || '';
           const langs = (el.getAttribute('data-langs') || '').split(',');
           const elCert = el.getAttribute('data-cert') || '';
-          const shows = Number(el.getAttribute('data-shows') || '0');
+          const todayShows = Number(el.getAttribute('data-today-shows') || '0');
 
           const ok =
             (!q || hay.includes(q)) &&
             (lang === 'all' || langs.includes(lang)) &&
             (cert === 'all' || elCert === cert) &&
-            (playing === 'all' || shows > 0);
+            (playing === 'all' || todayShows > 0);
 
           el.classList.toggle('hidden', !ok);
           if (ok) visible += 1;
         }
 
-        const isDirty = q !== '' || lang !== 'all' || cert !== 'all' || playing !== 'all' || sortBy !== 'rating-desc';
+        const isDirty = q !== '' || lang !== 'all' || cert !== 'all' || playing !== 'all' || sortBy !== 'shows-desc';
         resetBtn?.classList.toggle('hidden', !isDirty);
 
         if (countEl) {
-          countEl.textContent = `${visible} ${visible === 1 ? 'movie' : 'movies'} listed for today`;
+          countEl.textContent =
+            playing === 'today'
+              ? `${visible} ${visible === 1 ? 'movie' : 'movies'} playing today`
+              : `${visible} ${visible === 1 ? 'movie' : 'movies'} listed`;
         }
         if (emptyEl) {
           emptyEl.classList.toggle('hidden', visible > 0);
@@ -297,7 +310,7 @@ const nearestDistrict =
         if (langSelect) langSelect.value = 'all';
         if (certSelect) certSelect.value = 'all';
         if (playingSelect) playingSelect.value = 'all';
-        if (sortSelect) sortSelect.value = 'rating-desc';
+        if (sortSelect) sortSelect.value = 'shows-desc';
         apply();
       };
 
@@ -305,6 +318,7 @@ const nearestDistrict =
       [langSelect, certSelect, playingSelect, sortSelect].forEach((el) => el?.addEventListener('change', apply));
       resetBtn?.addEventListener('click', resetAll);
       emptyResetBtn?.addEventListener('click', resetAll);
+      apply();
     })();
   </script>
 </BaseLayout>

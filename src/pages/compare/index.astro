@@ -27,11 +27,12 @@ const [allCities, activeCity, allMovies] = await Promise.all([
 const cityName = activeCity?.name ?? 'Kochi';
 const cityNameMl = activeCity?.nameMl ?? cityName;
 
-// Sort by highest rated first, then show count
+// Sort by number of shows descending, then today's shows, rating, and title
 const comparableMovies = [...allMovies].sort(
   (a, b) =>
-    parseRatingScore(b.rating) - parseRatingScore(a.rating) ||
     b.showCount - a.showCount ||
+    b.todayShowCount - a.todayShowCount ||
+    parseRatingScore(b.rating) - parseRatingScore(a.rating) ||
     a.title.localeCompare(b.title),
 );
 
