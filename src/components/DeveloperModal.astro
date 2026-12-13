@@ -28,7 +28,6 @@ const facts = [
   "SRMIST '28",
   'Google Student Ambassador',
   "GSSoC '26",
-  'CodeKrafters · Cyber Security',
 ];
 ---
 
@@ -42,7 +41,7 @@ const facts = [
 >
   <div
     id="developer-card"
-    class="w-full max-w-[700px] rounded-2xl bg-gradient-to-br from-accent/60 via-line/70 to-rose-400/50 p-px shadow-2xl"
+    class="w-full max-w-[740px] rounded-2xl bg-gradient-to-br from-accent/60 via-line/70 to-rose-400/50 p-px shadow-2xl"
   >
     <div class="no-scrollbar relative overflow-hidden rounded-[15px] bg-canvas-elevated p-4 sm:p-6">
       <button
@@ -54,48 +53,56 @@ const facts = [
         <Icon name="x" class="h-4 w-4" />
       </button>
 
-      <div class="grid gap-4 pt-1 sm:grid-cols-[180px_1fr] sm:gap-6 sm:pt-2">
-        <div class="flex items-center gap-3.5 sm:block">
+      <div class="grid gap-4 pt-1 sm:grid-cols-[232px_1fr] sm:items-stretch sm:gap-6 sm:pt-2">
+        <div class="flex items-center gap-3.5 sm:flex sm:h-full sm:flex-col">
           <div
-            class="aspect-square w-[88px] shrink-0 overflow-hidden rounded-2xl bg-gradient-to-br from-accent/70 via-line to-rose-400/70 p-[2px] sm:w-full"
+            id="developer-photo-frame"
+            class="aspect-square w-[92px] shrink-0 overflow-hidden rounded-2xl bg-gradient-to-br from-accent/70 via-line to-rose-400/70 p-[2px] sm:aspect-auto sm:h-full sm:w-full"
           >
             <img
               src="/dev/sougandh-kp.webp"
               alt="Sougandh K P"
-              width="180"
-              height="180"
+              width="232"
+              height="232"
               loading="eager"
               fetchpriority="low"
               decoding="async"
-              class="h-full w-full rounded-[14px] object-cover object-[center_30%]"
+              class="h-full w-full rounded-[14px] object-cover object-[center_28%]"
             />
           </div>
-          <div class="sm:mt-2.5">
-            <p class="text-[11px] font-medium text-ink-subtle sm:text-center">
+          <div class="sm:hidden">
+            <p class="text-[11px] font-medium text-black dark:text-white">
               Kozhikode ⇄ Chennai
             </p>
           </div>
         </div>
 
-        <div class="min-w-0">
-          <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-accent">
-            The developer
-          </p>
-          <h2
-            id="developer-title"
-            class="mt-1 font-display text-xl font-bold tracking-tight text-ink sm:text-2xl"
-          >
-            Sougandh K P
-          </h2>
-          <p class="mt-0.5 text-xs font-medium text-ink-muted sm:text-sm">
-            Full-stack developer · AI &amp; cloud · Google Student Ambassador
-          </p>
-          <p id="developer-desc" class="mt-2.5 text-xs leading-relaxed text-ink-muted sm:text-sm">
-            I build full-stack products and ship them to production, not just to a private repo. I
-            study B.Tech CSE at SRMIST, Chennai, represent Google as a Student Ambassador, and take
-            part in GSSoC 2026. ShowScout is my fix for a problem I hit every weekend: what plays
-            today, where, and at what price.
-          </p>
+        <div id="developer-bio-col" class="flex min-w-0 flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pr-10">
+              <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-accent">
+                The developer
+              </p>
+              <p class="hidden text-[11px] font-medium text-black dark:text-white sm:block">
+                Kozhikode ⇄ Chennai
+              </p>
+            </div>
+            <h2
+              id="developer-title"
+              class="mt-1 font-display text-xl font-bold tracking-tight text-ink sm:text-2xl"
+            >
+              Sougandh K P
+            </h2>
+            <p class="mt-0.5 text-xs font-medium text-black dark:text-white sm:text-sm">
+              Full-stack developer · AI &amp; cloud · Google Student Ambassador
+            </p>
+            <p id="developer-desc" class="mt-2.5 text-xs leading-relaxed text-ink-muted sm:text-sm">
+              I build full-stack products and ship them to production, not just to a private repo. I
+              study B.Tech CSE at SRMIST, Chennai, represent Google as a Student Ambassador, and take
+              part in GSSoC 2026. ShowScout is my fix for a problem I hit every weekend: what plays
+              today, where, and at what price.
+            </p>
+          </div>
           <ul class="mt-3 flex flex-wrap gap-1.5">
             {facts.map((fact) => (
               <li class="rounded-full border border-line bg-canvas px-2.5 py-0.5 text-[11px] font-semibold text-ink">
@@ -184,10 +191,12 @@ const facts = [
         <button
           type="button"
           id="developer-support"
-          class="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-full border border-line-strong bg-canvas-muted px-4 text-sm font-semibold text-ink transition-colors hover:border-accent hover:text-accent"
+          class="dev-support-btn group relative inline-flex min-h-[44px] flex-1 items-center justify-center gap-2.5 overflow-hidden rounded-full px-5 text-sm font-semibold text-white transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas-elevated active:scale-[0.985]"
         >
-          <Icon name="handHeart" class="h-4 w-4 text-rose-400" />
-          <span>Support ShowScout</span>
+          <span class="dev-support-emblem inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full shadow-inner transition-transform duration-200 group-hover:scale-110">
+            <Icon name="handHeart" class="h-3.5 w-3.5 text-white" />
+          </span>
+          <span class="relative z-10 tracking-tight">Support ShowScout</span>
         </button>
       </div>
     </div>
@@ -286,6 +295,49 @@ const facts = [
 </script>
 
 <style>
+  .dev-support-btn {
+    background: linear-gradient(135deg, #1b1224 0%, #3a142d 48%, #22172c 100%);
+    border: 1px solid rgba(251, 146, 60, 0.55);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 232, 200, 0.25),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+      0 6px 20px -4px rgba(244, 63, 94, 0.35),
+      0 2px 8px -2px rgba(251, 146, 60, 0.25);
+  }
+
+  .dev-support-btn::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      110deg,
+      transparent 20%,
+      rgba(255, 224, 178, 0.22) 48%,
+      rgba(255, 255, 255, 0.32) 52%,
+      transparent 80%
+    );
+    transform: translateX(-120%);
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+
+  .dev-support-btn:hover {
+    transform: translateY(-1px);
+    border-color: rgba(253, 186, 116, 0.85);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 240, 215, 0.4),
+      0 10px 28px -4px rgba(244, 63, 94, 0.48),
+      0 4px 14px -2px rgba(251, 146, 60, 0.35);
+  }
+
+  .dev-support-btn:hover::after {
+    transform: translateX(120%);
+  }
+
+  .dev-support-emblem {
+    background: linear-gradient(135deg, #f43f5e 0%, #f59e0b 100%);
+  }
+
   .developer-card-in {
     animation: developer-pop 0.22s ease-out;
   }
@@ -304,6 +356,15 @@ const facts = [
   @media (prefers-reduced-motion: reduce) {
     .developer-card-in {
       animation: none;
+    }
+
+    .dev-support-btn::after {
+      transition: none;
+      display: none;
+    }
+
+    .dev-support-btn:hover {
+      transform: none;
     }
   }
 </style>
