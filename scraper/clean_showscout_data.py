@@ -150,11 +150,17 @@ def apply_consistent_names(theatres: list[dict[str, Any]]) -> list[tuple[str, st
         base_counts[(t["primary_city_slug"], base_no_screen.lower())] += 1
         prelim.append((t, orig, cleaned, base_no_screen if scr_tok else None))
 
+    THEATRE_NAME_OVERRIDES = {
+        "1054730": "Magic Frames Cinemas, Palakkal Mall",
+    }
+
     samples: list[tuple[str, str]] = []
     for t, orig, cleaned, base_no_screen in prelim:
         final_name = cleaned
         if base_no_screen and base_counts[(t["primary_city_slug"], base_no_screen.lower())] == 1:
             final_name = base_no_screen
+        if t.get("theatre_id") in THEATRE_NAME_OVERRIDES:
+            final_name = THEATRE_NAME_OVERRIDES[t["theatre_id"]]
         t["name"] = final_name
         if orig != final_name:
             samples.append((orig, final_name))
