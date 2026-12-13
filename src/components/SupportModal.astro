@@ -40,12 +40,11 @@ const upiHref = enabled
             id="support-title"
             class="mt-1 text-center font-display text-xl font-bold tracking-tight text-ink sm:text-2xl"
           >
-            Enjoying ShowScout?
+            Back ShowScout
           </h2>
           <p id="support-desc" class="mt-1.5 text-center text-xs leading-relaxed text-ink-muted sm:text-sm">
-            I built ShowScout to make finding Kerala showtimes easier, and it runs on my own pocket
-            money. If it saved you a few minutes (or a few rupees), a small contribution helps keep
-            it free and fast. Thank you for being here!
+            Independent Kerala showtimes and ticket comparisons, built and maintained solo with
+            zero ads. Chip in if it helped you plan a show.
           </p>
 
           <div class="mt-3.5 flex justify-center">
@@ -67,28 +66,29 @@ const upiHref = enabled
                   id="support-qr-fallback"
                   class="hidden aspect-square w-full items-center justify-center rounded-md bg-white px-3 text-center text-xs font-semibold text-neutral-500"
                 >
-                  QR coming soon
+                  QR unavailable
                 </div>
               </div>
-              <p class="mt-1.5 text-center text-xs font-semibold text-ink">
-                Scan with any UPI app
-              </p>
-              <p class="mt-0.5 text-center text-[11px] text-ink-subtle">
-                GPay · PhonePe · Paytm · BHIM
+              <p class="mt-1.5 text-center text-xs font-medium text-ink-muted">
+                Scan to pay directly via UPI
               </p>
             </div>
           </div>
 
-          <div class="mt-3.5">
-            <p class="text-[11px] font-semibold uppercase tracking-wider text-ink-subtle">UPI ID</p>
-            <div class="mt-1 flex items-center gap-2 rounded-full border border-line bg-canvas p-1 pl-3.5">
-              <code id="support-upi-id" class="min-w-0 flex-1 truncate font-mono text-xs text-ink">
-                {upiId}
-              </code>
+          <div class="mt-3.5 rounded-xl border border-dashed border-line-strong bg-canvas/85 px-3.5 py-2.5">
+            <div class="flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <p class="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+                  UPI Handle
+                </p>
+                <code id="support-upi-id" class="mt-0.5 block truncate font-mono text-sm font-semibold text-ink">
+                  {upiId}
+                </code>
+              </div>
               <button
                 type="button"
                 id="support-copy"
-                class="inline-flex min-h-[36px] shrink-0 items-center rounded-full bg-canvas-muted px-3.5 text-xs font-semibold text-ink transition-colors hover:bg-canvas-elevated hover:text-accent"
+                class="inline-flex min-h-[36px] shrink-0 items-center rounded-lg border border-line bg-canvas-elevated px-3 text-xs font-semibold text-ink transition-colors hover:border-accent hover:text-accent"
               >
                 Copy
               </button>
@@ -96,23 +96,36 @@ const upiHref = enabled
             <p id="support-copy-status" class="sr-only" role="status" aria-live="polite"></p>
           </div>
 
-          <div class="mt-3.5 flex flex-col gap-2">
+          <div class="mt-3.5">
             <a
               id="support-pay"
               href={upiHref}
-              class="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-hover hover:text-accent-ink"
+              class="inline-flex min-h-[46px] w-full flex-wrap items-center justify-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-hover hover:text-accent-ink"
             >
-              <Icon name="heart" class="h-4 w-4" />
-              <span>Pay with UPI app</span>
-            </a>
-
-            <a
-              id="support-download"
-              href="/donate-qr.png"
-              download="showscout-upi-qr.png"
-              class="hidden min-h-[44px] items-center justify-center gap-2 rounded-full border border-line-strong bg-canvas-muted px-4 text-sm font-semibold text-ink transition-colors hover:border-accent hover:bg-canvas-elevated hover:text-accent"
-            >
-              Download QR
+              <span class="inline-flex items-center gap-1" aria-hidden="true">
+                <!-- GPay mark -->
+                <svg class="h-5 w-5 rounded-full bg-white p-0.5" viewBox="0 0 24 24" fill="none">
+                  <path d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4c-.2 1.2-.9 2.3-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3Z" fill="#4285F4"/>
+                  <path d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6C4.8 19.8 8.1 22 12 22Z" fill="#34A853"/>
+                  <path d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1C2.4 8.8 2 10.3 2 12s.4 3.2 1.1 4.6L6.4 14Z" fill="#FBBC05"/>
+                  <path d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.9-2.9C17 2.9 14.7 2 12 2 8.1 2 4.8 4.2 3.1 7.4L6.4 10c.8-2.3 3-4.1 5.6-4.1Z" fill="#EA4335"/>
+                </svg>
+                <!-- PhonePe mark -->
+                <svg class="h-5 w-5 rounded-full bg-[#5F259F] p-0.5" viewBox="0 0 24 24" fill="none">
+                  <path d="M7.5 8.5h9v2h-2.2c.6 1.8-.3 4.2-2.3 5.2l2.5 3.3h-2.7l-2.4-3.1V19H7.5V8.5Zm2.2 2v3.2c1.4-.2 2.3-1.2 2.1-2.5-.1-.4-.3-.7-.7-.7H9.7Z" fill="#FFFFFF"/>
+                </svg>
+                <!-- Paytm mark -->
+                <svg class="h-5 w-auto rounded-full bg-white px-1.5" viewBox="0 0 38 18" fill="none">
+                  <text x="1" y="13" fill="#002970" font-family="system-ui, sans-serif" font-size="9.5" font-weight="800">Pay</text>
+                  <text x="19" y="13" fill="#00BAF2" font-family="system-ui, sans-serif" font-size="9.5" font-weight="800">tm</text>
+                </svg>
+                <!-- BHIM mark -->
+                <svg class="h-5 w-5 rounded-full bg-white p-0.5" viewBox="0 0 24 24" fill="none">
+                  <path d="M8 4l7 8-7 8V4Z" fill="#FF7A00"/>
+                  <path d="M12.5 4l7 8-7 8 3.5-8-3.5-8Z" fill="#138808"/>
+                </svg>
+              </span>
+              <span>Pay by any UPI app</span>
             </a>
           </div>
         </div>
@@ -139,10 +152,9 @@ const upiHref = enabled
     const upiEl = document.getElementById('support-upi-id');
     const qrImg = document.getElementById('support-qr') as HTMLImageElement | null;
     const qrFallback = document.getElementById('support-qr-fallback');
-    const downloadBtn = document.getElementById('support-download') as HTMLAnchorElement | null;
     const payBtn = document.getElementById('support-pay');
 
-    const defaultTitle = titleEl?.textContent?.trim() ?? 'Enjoying ShowScout?';
+    const defaultTitle = titleEl?.textContent?.trim() ?? 'Back ShowScout';
     let lastTrigger: HTMLElement | null = null;
     let previousOverflow = '';
     let copyTimer = 0;
@@ -265,8 +277,6 @@ const upiHref = enabled
         qrFallback.classList.remove('hidden');
         qrFallback.classList.add('flex');
       }
-      downloadBtn?.classList.add('hidden');
-      downloadBtn?.classList.remove('inline-flex');
     }
 
     function markQrLoaded() {
@@ -274,8 +284,6 @@ const upiHref = enabled
         qrFallback.classList.add('hidden');
         qrFallback.classList.remove('flex');
       }
-      downloadBtn?.classList.remove('hidden');
-      downloadBtn?.classList.add('inline-flex');
     }
 
     if (qrImg) {
