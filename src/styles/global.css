@@ -30,9 +30,9 @@
   --color-status-filling: #087e8b;
   --color-status-soldout: #087e8b;
   --scrollbar-track: #efeff5;
-  --scrollbar-thumb: #848996;
-  --scrollbar-thumb-hover: #536871;
-  --scrollbar-thumb-active: #087e8b;
+  --scrollbar-thumb: #087e8b;
+  --scrollbar-thumb-hover: #066a75;
+  --scrollbar-thumb-active: #055760;
 }
 
 :root.dark {
@@ -55,9 +55,9 @@
   --color-status-filling: #68d3df;
   --color-status-soldout: #68d3df;
   --scrollbar-track: #12121a;
-  --scrollbar-thumb: #596070;
-  --scrollbar-thumb-hover: #6d8996;
-  --scrollbar-thumb-active: #68d3df;
+  --scrollbar-thumb: #68d3df;
+  --scrollbar-thumb-hover: #86e0e8;
+  --scrollbar-thumb-active: #a3eaf2;
 }
 
 @layer base {
