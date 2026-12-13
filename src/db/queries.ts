@@ -12,6 +12,14 @@ import {
   theatres,
 } from './schema';
 
+function formatAmenities(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.map((item) => {
+    const label = String(item).trim();
+    return label.toLowerCase() === 'cancellation' ? 'Cancellation available' : label;
+  });
+}
+
 export interface CitySummary {
   id: number;
   slug: string;
@@ -733,7 +741,7 @@ export async function getTheatresForCity(
     const s = stats.get(t.id);
     return {
       ...t,
-      amenities: Array.isArray(t.amenities) ? t.amenities : [],
+      amenities: formatAmenities(t.amenities),
       showCount: s?.showCount ?? 0,
       movieCount: s?.movies.size ?? 0,
       formats: s ? [...s.formats].sort() : [],
@@ -863,7 +871,7 @@ export async function getTheatreWithShows(
   return {
     theatre: {
       ...baseTheatre,
-      amenities: Array.isArray(baseTheatre.amenities) ? baseTheatre.amenities : [],
+      amenities: formatAmenities(baseTheatre.amenities),
       showCount: detailed.length,
       movieCount: movieMap.size,
       formats: [...formatsSet].sort(),
@@ -956,7 +964,7 @@ export async function searchIndex(db: ShowScoutDb, citySlug: string): Promise<Se
 
   for (const t of allTheatres) {
     const dSlug = toDistrictSlug(t.district);
-    const amenities = Array.isArray(t.amenities) ? t.amenities : [];
+    const amenities = formatAmenities(t.amenities);
     const cityMl = t.cityNameMl ?? DIST_ML[t.cityName] ?? t.cityName;
     const distMl = DIST_ML[t.district] ?? t.district;
     docs.push({
