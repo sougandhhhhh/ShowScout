@@ -921,6 +921,32 @@ async function main() {
     await db.delete(schema.theatres).where(inArray(schema.theatres.id, staleTheatreIds));
   }
 
+  // 7c. Delete stale coming_soon movies whose external_id is NOT in the JSON file and that have 0 shows
+  const activeComingShowRows = await db
+    .select({ movieId: schema.shows.movieId })
+    .from(schema.shows);
+  const movieIdsWithShows = new Set(activeComingShowRows.map((r) => r.movieId));
+  const staleComingMovies = (
+    await db
+      .select({
+        id: schema.movies.id,
+        externalId: schema.movies.externalId,
+        title: schema.movies.title,
+        status: schema.movies.status,
+      })
+      .from(schema.movies)
+      .where(eq(schema.movies.status, 'coming_soon'))
+  ).filter((m) => (!m.externalId || !seenMovies.has(m.externalId)) && !movieIdsWithShows.has(m.id));
+
+  if (staleComingMovies.length > 0) {
+    await db.delete(schema.movies).where(
+      inArray(
+        schema.movies.id,
+        staleComingMovies.map((m) => m.id),
+      ),
+    );
+  }
+
   // 8. Save generated_at in site_meta
   const generatedAt = raw.generated_at || nowIso;
   await db
@@ -948,6 +974,7 @@ async function main() {
   for (const t of staleTheatres) {
     console.log(`  - [id=${t.id}, ext=${t.externalId ?? 'NULL'}] ${t.name}`);
   }
+  console.log(`coming    -> removed ${staleComingMovies.length} stale coming_soon movie(s)`);
 
   // Ensure SQLite WAL is flushed cleanly into data/showscout.db before exit
   try {

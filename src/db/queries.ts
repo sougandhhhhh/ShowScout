@@ -737,6 +737,7 @@ export async function getComingSoonMovies(
     })
     .sort(
       (a, b) =>
+        parseRatingScore(b.rating) - parseRatingScore(a.rating) ||
         (a.releaseDate ?? '9999-12-31').localeCompare(b.releaseDate ?? '9999-12-31') ||
         a.title.localeCompare(b.title),
     )

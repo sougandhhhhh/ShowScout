@@ -1953,8 +1953,8 @@
       "longitude": 76.6793,
       "screen_count": 2,
       "amenities": [],
-      "logo_url": "https://cdn.district.in/movies-assets/images/cinema/Theatre%403x-a4b1cf60-676c-11ef-8bfd-85c2f3bcaac6.png",
-      "local_logo_path": "logos/TCPK.png",
+      "logo_url": null,
+      "local_logo_path": null,
       "source_ids": {
         "bms": "TCPK",
         "district": "9530"
@@ -4782,8 +4782,8 @@
       "amenities": [
         "M-ticket"
       ],
-      "logo_url": "https://cdn.district.in/movies-assets/images/cinema/Theatre%403x-a4b1cf60-676c-11ef-8bfd-85c2f3bcaac6.png",
-      "local_logo_path": "logos/6035.png",
+      "logo_url": null,
+      "local_logo_path": null,
       "source_ids": {
         "district": "6035"
       }
@@ -5769,8 +5769,8 @@
       "longitude": 76.6944,
       "screen_count": 2,
       "amenities": [],
-      "logo_url": "https://cdn.district.in/movies-assets/images/cinema/Theatre%403x-a4b1cf60-676c-11ef-8bfd-85c2f3bcaac6.png",
-      "local_logo_path": "logos/GMHH.png",
+      "logo_url": null,
+      "local_logo_path": null,
       "source_ids": {
         "bms": "GMHH",
         "district": "1102285"
@@ -6163,8 +6163,8 @@
         "Dolby Atmos",
         "M-ticket"
       ],
-      "logo_url": "https://cdn.district.in/movies-assets/images/cinema/Theatre%403x-a4b1cf60-676c-11ef-8bfd-85c2f3bcaac6.png",
-      "local_logo_path": "logos/24246.png",
+      "logo_url": null,
+      "local_logo_path": null,
       "source_ids": {
         "district": "24246"
       }
@@ -6235,8 +6235,8 @@
         "AC",
         "M-ticket"
       ],
-      "logo_url": "https://cdn.district.in/movies-assets/images/cinema/Theatre%403x-a4b1cf60-676c-11ef-8bfd-85c2f3bcaac6.png",
-      "local_logo_path": "logos/6121.png",
+      "logo_url": null,
+      "local_logo_path": null,
       "source_ids": {
         "district": "6121"
       }
@@ -6406,8 +6406,8 @@
       "amenities": [
         "M-ticket"
       ],
-      "logo_url": "https://cdn.district.in/movies-assets/images/cinema/Theatre%403x-a4b1cf60-676c-11ef-8bfd-85c2f3bcaac6.png",
-      "local_logo_path": "logos/1102228.png",
+      "logo_url": null,
+      "local_logo_path": null,
       "source_ids": {
         "district": "1102228"
       }
@@ -6802,8 +6802,8 @@
       "amenities": [
         "Food"
       ],
-      "logo_url": "https://cdn.district.in/movies-assets/images/cinema/Theatre%403x-a4b1cf60-676c-11ef-8bfd-85c2f3bcaac6.png",
-      "local_logo_path": "logos/JTCK.png",
+      "logo_url": null,
+      "local_logo_path": null,
       "source_ids": {
         "bms": "JTCK",
         "district": "1102287"
@@ -7392,8 +7392,8 @@
       "amenities": [
         "M-ticket"
       ],
-      "logo_url": "https://cdn.district.in/movies-assets/images/cinema/Theatre%403x-a4b1cf60-676c-11ef-8bfd-85c2f3bcaac6.png",
-      "local_logo_path": "logos/1102458.png",
+      "logo_url": null,
+      "local_logo_path": null,
       "source_ids": {
         "district": "1102458"
       }
@@ -7831,92 +7831,6 @@
     }
   ],
   "movies": [
-    {
-      "movie_id": "avengers-doomsday-et00439706",
-      "title": "Avengers: Doomsday",
-      "languages": [
-        "English",
-        "Tamil"
-      ],
-      "genres": [
-        "Action",
-        "Adventure",
-        "Fantasy",
-        "Sci-fi",
-        "Superhero"
-      ],
-      "cbfc_rating": "UA",
-      "runtime_minutes": 155,
-      "release_date": "2026-12-17",
-      "status": "coming_soon",
-      "review_rating": null,
-      "likes_text": "1.5M+",
-      "synopsis": "Beloved heroes from three distinct universes are set on a deadly collision course and face an existential threat unlike anything they've ever encountered.",
-      "poster_url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC/et00439706-zlqtzyrupz-portrait.jpg",
-      "tmdb_id": 1003596,
-      "cast_crew": [
-        {
-          "name": "Robert Downey Jr.",
-          "role": "Victor von Doom  / Doctor Doom",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/5qHNjhtjMD4YWH3UP0rm4tKwxCL.jpg"
-        },
-        {
-          "name": "Chris Evans",
-          "role": "Steve Rogers",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/3bOGNsHlrswhyW79uvIHH1V43JI.jpg"
-        },
-        {
-          "name": "Chris Hemsworth",
-          "role": "Thor",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/piQGdoIQOF3C1EI5cbYZLAW1gfj.jpg"
-        },
-        {
-          "name": "Pedro Pascal",
-          "role": "Reed Richards / Mister Fantastic",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/oKcMbVn0NJTNzQt0ClKKvVXkm60.jpg"
-        },
-        {
-          "name": "Paul Rudd",
-          "role": "Scott Lang / Ant-Man",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/6jtwNOLKy0LdsRAKwZqgYMAfd5n.jpg"
-        },
-        {
-          "name": "Anthony Mackie",
-          "role": "Sam Wilson / Captain America",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/vecvTm7SimizluJkyIwBxeLbvRm.jpg"
-        },
-        {
-          "name": "Joe Russo",
-          "role": "Director",
-          "kind": "crew",
-          "profile_url": "https://image.tmdb.org/t/p/w185/mgfu3w09c3NlG3KQtluw6kwC6ri.jpg"
-        },
-        {
-          "name": "Anthony Russo",
-          "role": "Director",
-          "kind": "crew",
-          "profile_url": "https://image.tmdb.org/t/p/w185/adZKicRealrYLH3iuXclnqUqX1O.jpg"
-        },
-        {
-          "name": "Kevin Feige",
-          "role": "Producer",
-          "kind": "crew",
-          "profile_url": "https://image.tmdb.org/t/p/w185/cQJJ24S5gAIC21ewye4Zu1oJsIi.jpg"
-        },
-        {
-          "name": "Jonathan Schwartz",
-          "role": "Producer",
-          "kind": "crew",
-          "profile_url": "https://image.tmdb.org/t/p/w185/vyp240KypKNXPbimx3vgUsJvYTj.jpg"
-        }
-      ]
-    },
     {
       "movie_id": "mr-mrs-grey-et00525360",
       "title": "Mr & Mrs Grey",
@@ -8875,91 +8789,6 @@
           "role": "Director",
           "kind": "crew",
           "profile_url": null
-        }
-      ]
-    },
-    {
-      "movie_id": "dune-part-three-et00491771",
-      "title": "Dune: Part Three",
-      "languages": [
-        "English"
-      ],
-      "genres": [
-        "Action",
-        "Adventure",
-        "Drama",
-        "Sci-Fi",
-        "Sci-fi"
-      ],
-      "cbfc_rating": "UA",
-      "runtime_minutes": 150,
-      "release_date": "2026-12-18",
-      "status": "coming_soon",
-      "review_rating": null,
-      "likes_text": "164K+",
-      "synopsis": "Nearly two decades after he seized control of the Imperium, Paul Atreides is now a ruthless Emperor, and must face the consequences of his reign as old allies return, terrifying new threats emerge, and betrayal lurks in every shadow. Haunted by visions of Imperial collapse and the reappearance of his long-lost love, Paul is drawn into a sweeping conspiracy, with Chani at the heart of its unfolding mystery. As enemies close in, Paul must confront the true cost of power and the fate of those he loves the most.",
-      "poster_url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC/et00491771-khrggwxvus-portrait.jpg",
-      "tmdb_id": 1170608,
-      "cast_crew": [
-        {
-          "name": "Timothée Chalamet",
-          "role": "Paul Atreides",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/dFxpwRpmzpVfP1zjluH68DeQhyj.jpg"
-        },
-        {
-          "name": "Jason Momoa",
-          "role": "Hayt",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/rsdpJXHtKDq4oAlWQyF01N4neBV.jpg"
-        },
-        {
-          "name": "Isaach de Bankolé",
-          "role": "Farok",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/aGjABQBgTA3tduuh54hzWx0aQ44.jpg"
-        },
-        {
-          "name": "Robert Pattinson",
-          "role": "Scytale",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/3qZ09UE7lN6AtorfXFRYpEtSY93.jpg"
-        },
-        {
-          "name": "Javier Bardem",
-          "role": "Stilgar",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/zfRID0jx8DKBluPGU9xtk9sZWUt.jpg"
-        },
-        {
-          "name": "Nakoa-Wolf Momoa",
-          "role": "Leto II",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/y5dhw5L3M0ZVgaJm7qA67cQGOsJ.jpg"
-        },
-        {
-          "name": "Josh Brolin",
-          "role": "Gurney Halleck",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/7QpneI3HoZCCDVPyWx3p3t7yeo7.jpg"
-        },
-        {
-          "name": "Denis Villeneuve",
-          "role": "Director",
-          "kind": "crew",
-          "profile_url": "https://image.tmdb.org/t/p/w185/433lXlkdMGXzrpwnKM4Ul1sln15.jpg"
-        },
-        {
-          "name": "Tanya Lapointe",
-          "role": "Producer",
-          "kind": "crew",
-          "profile_url": "https://image.tmdb.org/t/p/w185/fSIQqm9PqqyPexLDRU5WCwS76L6.jpg"
-        },
-        {
-          "name": "Mary Parent",
-          "role": "Producer",
-          "kind": "crew",
-          "profile_url": "https://image.tmdb.org/t/p/w185/jTh9ngfGF8DQvKwGM8rXSmfbQTj.jpg"
         }
       ]
     },
@@ -10979,69 +10808,425 @@
       ]
     },
     {
-      "movie_id": "red-lorry-film-festival-2027-et00526586",
-      "title": "Red Lorry Film Festival 2027",
+      "movie_id": "avengers-doomsday-et00439706",
+      "title": "Avengers: Doomsday",
       "languages": [
-        "Multi-Language"
+        "English",
+        "Tamil"
       ],
       "genres": [
         "Action",
-        "Horror",
-        "Romantic",
+        "Adventure",
+        "Fantasy",
         "Sci-fi",
+        "Superhero"
+      ],
+      "cbfc_rating": "UA",
+      "runtime_minutes": 155,
+      "release_date": "2026-12-17",
+      "status": "coming_soon",
+      "review_rating": null,
+      "likes_text": "1.5M+",
+      "synopsis": "Beloved heroes from three distinct universes are set on a deadly collision course and face an existential threat unlike anything they've ever encountered.",
+      "poster_url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC/et00439706-zlqtzyrupz-portrait.jpg",
+      "tmdb_id": 1003596,
+      "cast_crew": [
+        {
+          "name": "Robert Downey Jr.",
+          "role": "Victor von Doom  / Doctor Doom",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/5qHNjhtjMD4YWH3UP0rm4tKwxCL.jpg"
+        },
+        {
+          "name": "Chris Evans",
+          "role": "Steve Rogers",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/3bOGNsHlrswhyW79uvIHH1V43JI.jpg"
+        },
+        {
+          "name": "Chris Hemsworth",
+          "role": "Thor",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/piQGdoIQOF3C1EI5cbYZLAW1gfj.jpg"
+        },
+        {
+          "name": "Pedro Pascal",
+          "role": "Reed Richards / Mister Fantastic",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/oKcMbVn0NJTNzQt0ClKKvVXkm60.jpg"
+        },
+        {
+          "name": "Paul Rudd",
+          "role": "Scott Lang / Ant-Man",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/6jtwNOLKy0LdsRAKwZqgYMAfd5n.jpg"
+        },
+        {
+          "name": "Anthony Mackie",
+          "role": "Sam Wilson / Captain America",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/vecvTm7SimizluJkyIwBxeLbvRm.jpg"
+        },
+        {
+          "name": "Joe Russo",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/mgfu3w09c3NlG3KQtluw6kwC6ri.jpg"
+        },
+        {
+          "name": "Anthony Russo",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/adZKicRealrYLH3iuXclnqUqX1O.jpg"
+        },
+        {
+          "name": "Kevin Feige",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/cQJJ24S5gAIC21ewye4Zu1oJsIi.jpg"
+        },
+        {
+          "name": "Jonathan Schwartz",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/vyp240KypKNXPbimx3vgUsJvYTj.jpg"
+        }
+      ]
+    },
+    {
+      "movie_id": "king-et00455480",
+      "title": "King",
+      "languages": [
+        "Hindi"
+      ],
+      "genres": [
+        "Action",
         "Thriller"
       ],
       "cbfc_rating": null,
       "runtime_minutes": null,
-      "release_date": "2027-03-19",
+      "release_date": "2026-12-24",
       "status": "coming_soon",
       "review_rating": null,
-      "likes_text": "270+",
-      "synopsis": null,
-      "poster_url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC/et00526586-xlftsqffuu-portrait.jpg",
-      "tmdb_id": null,
-      "cast_crew": []
+      "likes_text": "230K+",
+      "synopsis": "Mentor and disciple embark on a perilous journey, pushing their survival skills to the limit against overwhelming odds and unforgiving environments.",
+      "poster_url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC/et00455480-fadvedvvye-portrait.jpg",
+      "tmdb_id": 1145110,
+      "cast_crew": [
+        {
+          "name": "Shah Rukh Khan",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/tKeQhSyXyzlzxNtxFq24iIvzXrC.jpg"
+        },
+        {
+          "name": "Abhishek Bachchan",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/cALtfAvfUtS0Luf8MZaSiLfFRwd.jpg"
+        },
+        {
+          "name": "Anil Kapoor",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/dwvnpiwg9m2zj0VHzlgzEotFl0G.jpg"
+        },
+        {
+          "name": "Jaideep Ahlawat",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/uILn4y8EWbMdeu71laMsh8zHY0M.jpg"
+        },
+        {
+          "name": "Raghav Juyal",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/ncJa8IBYfDknQLpjeciaQy6dXkH.jpg"
+        },
+        {
+          "name": "Abhay Verma",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/cqChBCAbcExnj5aVoyfunKgBAAi.jpg"
+        },
+        {
+          "name": "Jackie Shroff",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/1UNJypgEyuihUW2avLLVYj76jie.jpg"
+        },
+        {
+          "name": "Siddharth Anand",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/9hQ4sX2XgOWvfJFv39z4uYrisqs.jpg"
+        },
+        {
+          "name": "Gauri Khan",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/k3VBuerXy0GixEQflLgZgQKq8rF.jpg"
+        },
+        {
+          "name": "Siddharth Anand",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/9hQ4sX2XgOWvfJFv39z4uYrisqs.jpg"
+        }
+      ]
     },
     {
-      "movie_id": "bts-world-tour-arirang-in-jakarta-live-viewing-et00526610",
-      "title": "BTS World Tour 'Arirang' in Jakarta: Live Viewing",
+      "movie_id": "dune-part-three-et00491771",
+      "title": "Dune: Part Three",
       "languages": [
-        "Korean"
+        "English"
       ],
       "genres": [
-        "Drama"
+        "Action",
+        "Adventure",
+        "Drama",
+        "Sci-Fi",
+        "Sci-fi"
       ],
       "cbfc_rating": "UA",
-      "runtime_minutes": null,
-      "release_date": "2026-12-29",
+      "runtime_minutes": 150,
+      "release_date": "2026-12-18",
       "status": "coming_soon",
       "review_rating": null,
-      "likes_text": "3.2K+",
-      "synopsis": null,
-      "poster_url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC/et00526610-gufbrvttsa-portrait.jpg",
-      "tmdb_id": null,
-      "cast_crew": []
+      "likes_text": "164K+",
+      "synopsis": "Nearly two decades after he seized control of the Imperium, Paul Atreides is now a ruthless Emperor, and must face the consequences of his reign as old allies return, terrifying new threats emerge, and betrayal lurks in every shadow. Haunted by visions of Imperial collapse and the reappearance of his long-lost love, Paul is drawn into a sweeping conspiracy, with Chani at the heart of its unfolding mystery. As enemies close in, Paul must confront the true cost of power and the fate of those he loves the most.",
+      "poster_url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC/et00491771-khrggwxvus-portrait.jpg",
+      "tmdb_id": 1170608,
+      "cast_crew": [
+        {
+          "name": "Timothée Chalamet",
+          "role": "Paul Atreides",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/dFxpwRpmzpVfP1zjluH68DeQhyj.jpg"
+        },
+        {
+          "name": "Jason Momoa",
+          "role": "Hayt",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/rsdpJXHtKDq4oAlWQyF01N4neBV.jpg"
+        },
+        {
+          "name": "Isaach de Bankolé",
+          "role": "Farok",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/aGjABQBgTA3tduuh54hzWx0aQ44.jpg"
+        },
+        {
+          "name": "Robert Pattinson",
+          "role": "Scytale",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/3qZ09UE7lN6AtorfXFRYpEtSY93.jpg"
+        },
+        {
+          "name": "Javier Bardem",
+          "role": "Stilgar",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/zfRID0jx8DKBluPGU9xtk9sZWUt.jpg"
+        },
+        {
+          "name": "Nakoa-Wolf Momoa",
+          "role": "Leto II",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/y5dhw5L3M0ZVgaJm7qA67cQGOsJ.jpg"
+        },
+        {
+          "name": "Josh Brolin",
+          "role": "Gurney Halleck",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/7QpneI3HoZCCDVPyWx3p3t7yeo7.jpg"
+        },
+        {
+          "name": "Denis Villeneuve",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/433lXlkdMGXzrpwnKM4Ul1sln15.jpg"
+        },
+        {
+          "name": "Tanya Lapointe",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/fSIQqm9PqqyPexLDRU5WCwS76L6.jpg"
+        },
+        {
+          "name": "Mary Parent",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/jTh9ngfGF8DQvKwGM8rXSmfbQTj.jpg"
+        }
+      ]
     },
     {
-      "movie_id": "shey-toh-aajo-bojhena-et00525514",
-      "title": "Shey Toh Aajo Bojhena",
+      "movie_id": "jumanji-open-world-et00493813",
+      "title": "Jumanji: Open World",
       "languages": [
-        "Bengali"
+        "English"
       ],
       "genres": [
-        "Drama",
-        "Romantic"
+        "Action",
+        "Adventure",
+        "Comedy",
+        "Fantasy"
       ],
       "cbfc_rating": null,
       "runtime_minutes": null,
       "release_date": "2026-12-31",
       "status": "coming_soon",
       "review_rating": null,
-      "likes_text": "150+",
-      "synopsis": null,
-      "poster_url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC/et00525514-upxasxtxdt-portrait.jpg",
-      "tmdb_id": null,
-      "cast_crew": []
+      "likes_text": "44.7K+",
+      "synopsis": "Our heroes have escaped the ever-changing jungles of Jumanji before, but this time, the game comes home—as Jumanji breaks free of its console, unleashing its chaos into our world.",
+      "poster_url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC/et00493813-ymthlfkajx-portrait.jpg",
+      "tmdb_id": 1260649,
+      "cast_crew": [
+        {
+          "name": "Dwayne Johnson",
+          "role": "Dr. Smolder Bravestone",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/5QApZVV8FUFlVxQpIK3Ew6cqotq.jpg"
+        },
+        {
+          "name": "Kevin Hart",
+          "role": "Franklin 'Mouse' Finbar",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/byiNydUlM6oP8diA7WMvYbNM7a1.jpg"
+        },
+        {
+          "name": "Jack Black",
+          "role": "Professor Sheldon 'Shelly' Oberon",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/rtCx0fiYxJVhzXXdwZE2XRTfIKE.jpg"
+        },
+        {
+          "name": "Alex Wolff",
+          "role": "Spencer Gilpin",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/7PMu5zFOEH7PqFDzrKThgKD4Ndf.jpg"
+        },
+        {
+          "name": "Ser'Darius Blain",
+          "role": "Anthony 'Fridge' Johnson",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/4INvD4RYdjGCznboNgdyfWA6dpG.jpg"
+        },
+        {
+          "name": "Burn Gorman",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/hGmVCoFhe6FfOEvOQdQFuvEQibg.jpg"
+        },
+        {
+          "name": "Danny DeVito",
+          "role": "Eddie",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/6kO4IN7ndoIGw2JhyhAQN3SFmdx.jpg"
+        },
+        {
+          "name": "Jake Kasdan",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/6nRHjTSi2ZP0P1xZr5HA3GlzXmn.jpg"
+        },
+        {
+          "name": "Jake Kasdan",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/6nRHjTSi2ZP0P1xZr5HA3GlzXmn.jpg"
+        },
+        {
+          "name": "Dany Garcia",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/tagn66w0Y17fq7yZz5epMa7JF5M.jpg"
+        }
+      ]
+    },
+    {
+      "movie_id": "athimanoharam-et00524933",
+      "title": "Athimanoharam",
+      "languages": [
+        "Malayalam"
+      ],
+      "genres": [
+        "Crime",
+        "Drama",
+        "Family",
+        "Thriller"
+      ],
+      "cbfc_rating": null,
+      "runtime_minutes": null,
+      "release_date": "2026-12-24",
+      "status": "coming_soon",
+      "review_rating": null,
+      "likes_text": "36.4K+",
+      "synopsis": "Sub-Inspector T. S. Lovelajan and his family navigate the grueling psychological toll of law enforcement as demanding professional duties directly clash with domestic life.",
+      "poster_url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC/et00524933-vngqajhgls-portrait.jpg",
+      "tmdb_id": 1504729,
+      "cast_crew": [
+        {
+          "name": "Mohanlal",
+          "role": "T.S. Lovelajan",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/wvoBULQimwguAGPOHZ8TDoy7jBJ.jpg"
+        },
+        {
+          "name": "Binu Pappu",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/zDVvCDE3cdxrAqfZ9J0LgqXfJpY.jpg"
+        },
+        {
+          "name": "Pramod Veliyanad",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/ny9jQwPULaSUesCQBWWherDq7dd.jpg"
+        },
+        {
+          "name": "Manoj K Jayan",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/jTKRE7c208lvZLNwrLtMleiV8DS.jpg"
+        },
+        {
+          "name": "Vishnu G. Varrier",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/woOsWSnewt8eP05tIt3vFEUDel.jpg"
+        },
+        {
+          "name": "Irshad",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/fQNMwd91fjYETkiWe8QDD8wNdV.jpg"
+        },
+        {
+          "name": "Jagadish",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/ml3XX5bWPIdHUPvqhW2MYYZ8H7Y.jpg"
+        },
+        {
+          "name": "Lalu Alex",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/vK4aDoB3W68Ln730mNY9TuYcaTP.jpg"
+        },
+        {
+          "name": "Tharun Moorthy",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/zqkNQtiWDo4kkK8gLNQRC7XA6EZ.jpg"
+        },
+        {
+          "name": "Ashiq Usman",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": null
+        }
+      ]
     }
   ],
   "showtimes": [

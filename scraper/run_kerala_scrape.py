@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import base64
 import json
 import re
 import sys
@@ -423,6 +424,193 @@ async def _run_rescrape_missing(
     return 0
 
 
+_COMING_SOON_KERALA_LANGS = {"Malayalam", "English", "Hindi", "Tamil"}
+_COMING_SOON_EVENT_RE = re.compile(
+    r"\b(?:film\s+festival|festival|live\s+viewing|world\s+tour|concert|stand[-\s]?up|"
+    r"symphony|orchestra|ballet|opera|awards\s+show|comedy\s+tour|live\s+show)\b",
+    re.I,
+)
+_BMS_UPCOMING_HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+    ),
+    "x-bms-id": "1.0",
+    "x-app-code": "WEB",
+    "x-platform": "WEB",
+    "x-platform-code": "DESKTOP-WEB",
+    "x-region-code": "KOCH",
+    "x-region-slug": "kochi",
+}
+
+
+def _parse_likes_score(likes_txt: str | None) -> int:
+    m = re.search(r"([\d.,]+)\s*([KkMm]?)\+?", str(likes_txt or ""))
+    if not m:
+        return 0
+    val = float(m.group(1).replace(",", ""))
+    suf = m.group(2).upper()
+    if suf == "M":
+        val *= 1_000_000
+    elif suf == "K":
+        val *= 1_000
+    return int(val)
+
+
+def _norm_cs_title(title: str | None) -> str:
+    cleaned = re.sub(r"\([^)]*\)", "", str(title or ""))
+    return re.sub(r"[^a-z0-9]+", " ", cleaned.lower()).strip()
+
+
+def _is_valid_kerala_coming_soon_movie(movie: dict[str, Any]) -> bool:
+    title = str(movie.get("title") or "").strip()
+    if not title or _COMING_SOON_EVENT_RE.search(title):
+        return False
+    langs = {str(l).strip().title() for l in (movie.get("languages") or []) if l}
+    if not langs or not (langs & _COMING_SOON_KERALA_LANGS):
+        return False
+    return True
+
+
+def _decode_bms_card_release_date(img_url: str | None) -> str | None:
+    m_ie = re.search(r"ie-([A-Za-z0-9_=]+)", str(img_url or ""))
+    if not m_ie:
+        return None
+    try:
+        raw_b64 = m_ie.group(1)
+        raw_b64 += "=" * (-len(raw_b64) % 4)
+        decoded = base64.b64decode(raw_b64).decode("utf-8", "ignore").strip()
+        for fmt in ("%d, %b %Y", "%d %b %Y"):
+            try:
+                return datetime.strptime(decoded, fmt).strftime("%Y-%m-%d")
+            except Exception:
+                continue
+    except Exception:
+        return None
+    return None
+
+
+def _clean_bms_poster_url(img_url: str | None) -> str | None:
+    if not img_url or not str(img_url).startswith("https://"):
+        return None
+    fname = str(img_url).rsplit("/", 1)[-1].split("?")[0]
+    if fname and re.search(r"-portrait\.(?:jpg|jpeg|png|webp)$", fname, re.I):
+        return f"https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC/{fname}"
+    return str(img_url)
+
+
+def _fetch_coming_soon_from_bms_kochi(today_str: str) -> list[dict[str, Any]]:
+    """Fetch upcoming movies listed for Kochi on BookMyShow Discover API."""
+    import httpx
+
+    base = "https://in.bookmyshow.com/api/explore/v1/discover/upcoming-movies-kochi"
+    by_code: dict[str, dict[str, Any]] = {}
+
+    def _ingest_cards(cards: list[dict[str, Any]], *, force_malayalam: bool = False) -> None:
+        for c in cards:
+            an = c.get("analytics") or {}
+            if (an.get("product") or "").lower() not in ("", "movies"):
+                continue
+            code = str(an.get("event_code") or "").strip().upper()
+            title = str(an.get("title") or "").strip()
+            if not code or not title or _COMING_SOON_EVENT_RE.search(title):
+                continue
+
+            lang_raw = str(an.get("language") or "").strip().title()
+            langs: list[str] = ["Malayalam"] if force_malayalam else []
+            if lang_raw and lang_raw not in langs and lang_raw != "Multi-Language":
+                langs.append(lang_raw)
+
+            texts = [
+                str(comp.get("text") or "").strip()
+                for blk in (c.get("text") or [])
+                for comp in (blk.get("components") or [])
+                if comp.get("type") == "text"
+            ]
+            likes_raw = next((t for t in texts if "like" in t.lower()), "")
+            _, likes_txt = _normalize_likes_and_rating(likes_raw)
+            if not likes_txt:
+                m_num = re.search(r"(\d+(?:\.\d+)?[KkMm]?\+?)\s*Likes?", likes_raw, re.I)
+                likes_txt = m_num.group(1) if m_num else None
+
+            raw_genres = str(an.get("genre") or "")
+            genres = [g.strip().title() for g in raw_genres.split("|") if g.strip()]
+            if not genres and len(texts) > 1 and "like" not in texts[1].lower():
+                genres = [g.strip().title() for g in texts[1].split("/") if g.strip()]
+
+            img_url = (c.get("image") or {}).get("url")
+            rel_date = _decode_bms_card_release_date(img_url)
+            if not rel_date or rel_date <= today_str:
+                continue
+
+            cta = str(c.get("ctaUrl") or "")
+            slug_match = re.search(r"/movies/[^/]+/([^/]+)/ET", cta, re.I)
+            mslug = slug_match.group(1).lower() if slug_match else re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
+            mid = f"{mslug}-{code.lower()}" if mslug else code.lower()
+
+            if code in by_code:
+                existing = by_code[code]
+                for l in langs:
+                    if l not in existing["languages"]:
+                        existing["languages"].append(l)
+                if _parse_likes_score(likes_txt) > _parse_likes_score(existing.get("likes_text")):
+                    existing["likes_text"] = likes_txt
+                continue
+
+            by_code[code] = {
+                "movie_id": mid,
+                "title": title,
+                "languages": langs or ["Malayalam"],
+                "genres": genres[:4],
+                "cbfc_rating": None,
+                "runtime_minutes": None,
+                "release_date": rel_date,
+                "status": "coming_soon",
+                "review_rating": None,
+                "likes_text": likes_txt,
+                "synopsis": None,
+                "poster_url": _clean_bms_poster_url(img_url),
+                "tmdb_id": None,
+                "cast_crew": [],
+            }
+
+    try:
+        with httpx.Client(timeout=12.0, follow_redirects=True, headers=_BMS_UPCOMING_HEADERS) as client:
+            scroll_id = ""
+            for page in range(1, 11):
+                url = base if page == 1 else f"{base}?pageId={page}&scrollId={scroll_id}"
+                resp = client.get(url)
+                if resp.status_code != 200:
+                    break
+                payload = resp.json()
+                scroll_id = str(payload.get("scrollId") or "")
+                cards = [
+                    card
+                    for listing in (payload.get("listings") or [])
+                    for card in (listing.get("cards") or [])
+                    if (card.get("analytics") or {}).get("event_code")
+                ]
+                if not cards:
+                    break
+                _ingest_cards(cards)
+
+            # Also pull Malayalam-filtered list so Malayalam/Malayalam-dubbed releases are always tagged
+            ml_resp = client.get(f"{base}?languages=malayalam")
+            if ml_resp.status_code == 200:
+                ml_payload = ml_resp.json()
+                ml_cards = [
+                    card
+                    for listing in (ml_payload.get("listings") or [])
+                    for card in (listing.get("cards") or [])
+                    if (card.get("analytics") or {}).get("event_code")
+                ]
+                _ingest_cards(ml_cards, force_malayalam=True)
+    except Exception:
+        return []
+
+    return [m for m in by_code.values() if _is_valid_kerala_coming_soon_movie(m)]
+
+
 def _fetch_coming_soon_from_seats_metros(
     existing_movies: list[dict[str, Any]],
     today_str: str,
@@ -430,7 +618,7 @@ def _fetch_coming_soon_from_seats_metros(
     target_count: int = 5,
     tmdb_key: str | None = None,
 ) -> list[dict[str, Any]]:
-    """Fallback: gather upcoming releases (> today_str) from seats.movie metros when TMDB API is unreachable."""
+    """Fallback: gather upcoming Kerala-relevant movies (> today_str) from seats.movie metros sorted by likes."""
     import httpx
 
     existing_cs = [m for m in existing_movies if m.get("status") == "coming_soon"]
@@ -439,13 +627,11 @@ def _fetch_coming_soon_from_seats_metros(
         return []
 
     existing_ids = {m.get("movie_id") for m in existing_movies if m.get("movie_id")}
-    existing_titles = {re.sub(r"[^a-z0-9]+", " ", (m.get("title") or "").lower()).strip() for m in existing_movies}
+    existing_titles = {_norm_cs_title(m.get("title") or "") for m in existing_movies}
     candidates: list[dict[str, Any]] = []
 
     with httpx.Client(timeout=12.0, follow_redirects=True) as client:
-        for slug in ("mumbai", "national-capital-region-ncr", "bengaluru", "chennai", "hyderabad", "kolkata"):
-            if len(candidates) >= needed:
-                break
+        for slug in ("kochi", "chennai", "bengaluru", "mumbai", "national-capital-region-ncr", "hyderabad"):
             try:
                 resp = client.get(f"{BASE_URL}/{slug}")
                 if resp.status_code != 200:
@@ -456,21 +642,21 @@ def _fetch_coming_soon_from_seats_metros(
             for raw in raw_list:
                 rel_date = str(raw.get("release_date") or "").strip()
                 title = str(raw.get("title") or "").strip()
-                if not title or not rel_date or rel_date <= today_str:
+                if not title or not rel_date or rel_date <= today_str or _COMING_SOON_EVENT_RE.search(title):
+                    continue
+                langs = [str(x).strip().title() for x in (raw.get("languages") or []) if x]
+                if not (set(langs) & _COMING_SOON_KERALA_LANGS):
                     continue
                 code = str(raw.get("event_code") or "").strip()
                 mslug = str(raw.get("slug") or "").strip()
                 mid = f"{mslug}-{code.lower()}" if mslug and code else (mslug or code or re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-"))
-                nt = re.sub(r"[^a-z0-9]+", " ", title.lower()).strip()
+                nt = _norm_cs_title(title)
                 if mid in existing_ids or nt in existing_titles:
                     continue
                 existing_ids.add(mid)
                 existing_titles.add(nt)
                 rev_rating, likes_txt = _normalize_likes_and_rating(raw.get("rating_text"))
-                poster = raw.get("poster_url") or None
-                if poster and not str(poster).startswith("https://"):
-                    poster = None
-                langs = [str(x).strip() for x in (raw.get("languages") or []) if x] or ["English"]
+                poster = _clean_bms_poster_url(raw.get("poster_url"))
                 genres = [str(x).strip() for x in (raw.get("genres") or []) if x]
                 candidates.append(
                     {
@@ -490,12 +676,18 @@ def _fetch_coming_soon_from_seats_metros(
                         "cast_crew": [],
                     }
                 )
-                if len(candidates) >= needed:
-                    break
 
-    if candidates:
-        enrich_movies_with_tmdb(candidates, api_key=tmdb_key)
-    return candidates
+    candidates.sort(
+        key=lambda m: (
+            _parse_likes_score(m.get("likes_text")),
+            m.get("release_date") or "9999-12-31",
+        ),
+        reverse=True,
+    )
+    selected = candidates[:needed]
+    if selected:
+        enrich_movies_with_tmdb(selected, api_key=tmdb_key)
+    return selected
 
 
 def _ensure_coming_soon_movies(
@@ -504,33 +696,130 @@ def _ensure_coming_soon_movies(
     *,
     limit: int,
     tmdb_key: str | None,
+    showtime_movie_ids: set[str] | None = None,
 ) -> tuple[int, str | None]:
-    """Ensure movies_list has up to `limit` coming_soon movies (TMDB first, seats.movie fallback)."""
+    """Curate up to `limit` top most-liked, newly upcoming Kerala-relevant movies (never events/non-relevant regionals)."""
     if limit <= 0:
         return 0, None
-    added_cs, cs_err = fetch_coming_soon_movies_from_tmdb(
-        movies_list,
-        today_ist_str,
-        target_count=limit,
-        api_key=tmdb_key,
-    )
-    if added_cs:
-        movies_list.extend(added_cs)
-    total_added = len(added_cs)
 
-    cur_cs_count = sum(1 for m in movies_list if m.get("status") == "coming_soon")
-    if cur_cs_count < limit:
+    pinned_ids = showtime_movie_ids or set()
+    non_coming = [m for m in movies_list if m.get("status") != "coming_soon"]
+    existing_non_cs_ids = {m.get("movie_id") for m in non_coming if m.get("movie_id")}
+    existing_non_cs_titles = {_norm_cs_title(m.get("title") or "") for m in non_coming}
+
+    try:
+        today_dt = datetime.strptime(today_ist_str, "%Y-%m-%d").date()
+    except Exception:
+        today_dt = datetime.now(IST).date()
+
+    # Keep valid Kerala-relevant coming_soon movies (and anything referenced by live showtimes)
+    pool_by_title: dict[str, dict[str, Any]] = {}
+    pinned_cs: list[dict[str, Any]] = []
+    for m in movies_list:
+        if m.get("status") != "coming_soon":
+            continue
+        mid = str(m.get("movie_id") or "")
+        nt = _norm_cs_title(m.get("title") or "")
+        if mid in pinned_ids:
+            pinned_cs.append(m)
+            if nt:
+                pool_by_title[nt] = m
+        elif _is_valid_kerala_coming_soon_movie(m) and (m.get("release_date") or "") > today_ist_str and nt:
+            pool_by_title[nt] = m
+
+    # Merge fresh BMS Kochi upcoming movies (primary source for Indian likes + Kerala releases)
+    bms_cands = _fetch_coming_soon_from_bms_kochi(today_ist_str)
+    for cand in bms_cands:
+        mid = str(cand.get("movie_id") or "")
+        nt = _norm_cs_title(cand.get("title") or "")
+        if not nt or mid in existing_non_cs_ids or nt in existing_non_cs_titles:
+            continue
+        if nt in pool_by_title:
+            cur = pool_by_title[nt]
+            for l in cand.get("languages") or []:
+                if l not in (cur.get("languages") or []):
+                    cur.setdefault("languages", []).append(l)
+            if _parse_likes_score(cand.get("likes_text")) > _parse_likes_score(cur.get("likes_text")):
+                cur["likes_text"] = cand["likes_text"]
+        else:
+            pool_by_title[nt] = cand
+
+    def _window_rank(cand: dict[str, Any]) -> tuple[int, int, str]:
+        rel = str(cand.get("release_date") or "")
+        days_out = 999
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", rel):
+            try:
+                days_out = (datetime.strptime(rel, "%Y-%m-%d").date() - today_dt).days
+            except Exception:
+                pass
+        # Tier 0: newly releasing in next 35 days; Tier 1: <= 90 days; Tier 2: later
+        tier = 0 if 1 <= days_out <= 35 else (1 if 1 <= days_out <= 90 else 2)
+        return (tier, -_parse_likes_score(cand.get("likes_text")), rel or "9999-12-31")
+
+    ranked = sorted(pool_by_title.values(), key=_window_rank)
+
+    selected: list[dict[str, Any]] = []
+    seen_sel_ids: set[str] = set()
+    for m in pinned_cs:
+        mid = str(m.get("movie_id") or "")
+        if mid and mid not in seen_sel_ids:
+            seen_sel_ids.add(mid)
+            selected.append(m)
+
+    for cand in ranked:
+        if len(selected) >= limit:
+            break
+        mid = str(cand.get("movie_id") or "")
+        if mid and mid not in seen_sel_ids:
+            seen_sel_ids.add(mid)
+            selected.append(cand)
+
+    # Ensure top Malayalam upcoming release (within 45 days & >= 5K likes) is represented if displaced
+    if len(selected) >= limit and not any("Malayalam" in (m.get("languages") or []) for m in selected):
+        ml_cands = [
+            c
+            for c in ranked
+            if "Malayalam" in (c.get("languages") or [])
+            and _parse_likes_score(c.get("likes_text")) >= 5000
+            and str(c.get("movie_id") or "") not in seen_sel_ids
+        ]
+        if ml_cands:
+            for idx in range(len(selected) - 1, -1, -1):
+                if str(selected[idx].get("movie_id") or "") not in pinned_ids:
+                    seen_sel_ids.discard(str(selected[idx].get("movie_id") or ""))
+                    selected[idx] = ml_cands[0]
+                    seen_sel_ids.add(str(ml_cands[0].get("movie_id") or ""))
+                    break
+
+    cs_err: str | None = None
+    # If BMS + existing still didn't reach `limit`, fill from TMDB / seats.movie metros
+    if len(selected) < limit:
+        temp_movies = non_coming + selected
+        added_tmdb, cs_err = fetch_coming_soon_movies_from_tmdb(
+            temp_movies,
+            today_ist_str,
+            target_count=limit,
+            api_key=tmdb_key,
+        )
+        for m in added_tmdb:
+            if len(selected) < limit and _is_valid_kerala_coming_soon_movie(m):
+                selected.append(m)
+
+    if len(selected) < limit:
         fb_cs = _fetch_coming_soon_from_seats_metros(
-            movies_list,
+            non_coming + selected,
             today_ist_str,
             target_count=limit,
             tmdb_key=tmdb_key,
         )
-        if fb_cs:
-            movies_list.extend(fb_cs)
-            total_added += len(fb_cs)
+        selected.extend(fb_cs[: max(0, limit - len(selected))])
 
-    return total_added, cs_err
+    # Enrich all curated coming_soon movies via TMDB (cast_crew, synopsis, poster fallback)
+    if selected:
+        enrich_movies_with_tmdb(selected, api_key=tmdb_key)
+
+    movies_list[:] = non_coming + selected
+    return len(selected), cs_err
 
 
 async def run_pipeline(args: argparse.Namespace) -> int:
@@ -578,11 +867,13 @@ async def run_pipeline(args: argparse.Namespace) -> int:
             return 1
         data = json.loads(src_path.read_text(encoding="utf-8"))
         movies_list = data.get("movies") or []
+        show_mids = {str(s.get("movie_id") or "") for s in (data.get("showtimes") or []) if s.get("movie_id")}
         added_cnt, cs_err = _ensure_coming_soon_movies(
             movies_list,
             today_ist_str,
             limit=args.coming_soon_limit,
             tmdb_key=args.tmdb_key,
+            showtime_movie_ids=show_mids,
         )
         if cs_err:
             print(f"[tmdb] Coming soon note: {cs_err}", file=sys.stderr)
@@ -810,11 +1101,13 @@ async def run_pipeline(args: argparse.Namespace) -> int:
     # Phase 4: TMDB enrichment (title + release year, disk cached) + top upcoming coming_soon movies
     movie_dicts = [m.model_dump(mode="json") for m in movies]
     tmdb_matched, tmdb_unmatched = enrich_movies_with_tmdb(movie_dicts, api_key=args.tmdb_key)
+    show_mids = {s.movie_id for s in all_showtimes}
     added_cnt, cs_err = _ensure_coming_soon_movies(
         movie_dicts,
         today_ist_str,
         limit=args.coming_soon_limit,
         tmdb_key=args.tmdb_key,
+        showtime_movie_ids=show_mids,
     )
     if cs_err:
         print(f"[tmdb] Coming soon note: {cs_err}", file=sys.stderr)

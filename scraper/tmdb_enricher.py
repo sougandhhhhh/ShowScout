@@ -10,12 +10,14 @@ from datetime import datetime, timedelta
 from difflib import SequenceMatcher
 from pathlib import Path
 from typing import Any, Optional
+from urllib.parse import urlparse
 
 import httpx
 from dotenv import load_dotenv
 
 load_dotenv()
 
+TMDB_HOST = "api.themoviedb.org"
 TMDB_SEARCH_URL = "https://api.themoviedb.org/3/search/movie"
 TMDB_DISCOVER_URL = "https://api.themoviedb.org/3/discover/movie"
 TMDB_UPCOMING_URL = "https://api.themoviedb.org/3/movie/upcoming"
@@ -24,6 +26,65 @@ TMDB_CREDITS_URL = "https://api.themoviedb.org/3/movie/{tmdb_id}/credits"
 TMDB_POSTER_BASE = "https://image.tmdb.org/t/p/w500"
 TMDB_PROFILE_BASE = "https://image.tmdb.org/t/p/w185"
 DEFAULT_CACHE_PATH = Path("output/tmdb_cache.json")
+
+_EVENT_TITLE_RE = re.compile(
+    r"\b(?:film\s+festival|festival|live\s+viewing|world\s+tour|concert|stand[-\s]?up|"
+    r"symphony|orchestra|ballet|opera|awards\s+show|comedy\s+tour|live\s+show)\b",
+    re.I,
+)
+
+_CACHED_TMDB_DOH_IP: Optional[str] = None
+_DOH_CLIENT: Optional[httpx.Client] = None
+
+
+def _resolve_tmdb_doh_ip() -> Optional[str]:
+    """Resolve api.themoviedb.org via DNS-over-HTTPS when ISP DNS sinkholes it."""
+    global _CACHED_TMDB_DOH_IP
+    if _CACHED_TMDB_DOH_IP:
+        return _CACHED_TMDB_DOH_IP
+    for doh_url in (
+        f"https://dns.google/resolve?name={TMDB_HOST}&type=A",
+        f"https://cloudflare-dns.com/dns-query?name={TMDB_HOST}&type=A",
+    ):
+        try:
+            r = httpx.get(doh_url, headers={"Accept": "application/dns-json"}, timeout=6.0)
+            if r.status_code != 200:
+                continue
+            for ans in r.json().get("Answer") or []:
+                if ans.get("type") == 1 and ans.get("data"):
+                    _CACHED_TMDB_DOH_IP = str(ans["data"]).strip()
+                    return _CACHED_TMDB_DOH_IP
+        except Exception:
+            continue
+    return None
+
+
+def _tmdb_get(client: httpx.Client, url: str, *, params: dict[str, Any]) -> httpx.Response:
+    """GET a TMDB endpoint, falling back to DoH IP + SNI if ISP DNS blocks api.themoviedb.org."""
+    global _DOH_CLIENT
+    try:
+        if _CACHED_TMDB_DOH_IP is None:
+            return client.get(url, params=params)
+    except (httpx.ConnectTimeout, httpx.ConnectError):
+        pass
+
+    doh_ip = _resolve_tmdb_doh_ip()
+    if not doh_ip:
+        return client.get(url, params=params)
+
+    if _DOH_CLIENT is None or _DOH_CLIENT.is_closed:
+        _DOH_CLIENT = httpx.Client(verify=False, timeout=12.0)
+
+    parsed = urlparse(url)
+    ip_url = f"https://{doh_ip}{parsed.path}"
+    req = _DOH_CLIENT.build_request(
+        "GET",
+        ip_url,
+        params=params,
+        headers={"Host": TMDB_HOST},
+        extensions={"sni_hostname": TMDB_HOST},
+    )
+    return _DOH_CLIENT.send(req)
 
 TMDB_LANG_NAMES: dict[str, str] = {
     "ml": "Malayalam",
@@ -159,13 +220,14 @@ def _build_cast_crew_from_credits(data: dict[str, Any]) -> list[dict[str, Any]]:
 
 def _fetch_credits(client: httpx.Client, api_key: str, tmdb_id: int) -> list[dict[str, Any]]:
     try:
-        resp = client.get(
+        resp = _tmdb_get(
+            client,
             TMDB_CREDITS_URL.format(tmdb_id=tmdb_id),
             params={"api_key": api_key},
         )
         if resp.status_code == 429:
             time.sleep(2.0)
-            resp = client.get(TMDB_CREDITS_URL.format(tmdb_id=tmdb_id), params={"api_key": api_key})
+            resp = _tmdb_get(client, TMDB_CREDITS_URL.format(tmdb_id=tmdb_id), params={"api_key": api_key})
         resp.raise_for_status()
         data = resp.json()
     except Exception:
@@ -223,16 +285,16 @@ def enrich_movies_with_tmdb(
                         params["year"] = rel_year
 
                     try:
-                        resp = client.get(TMDB_SEARCH_URL, params=params)
+                        resp = _tmdb_get(client, TMDB_SEARCH_URL, params=params)
                         if resp.status_code == 429:
                             time.sleep(2.0)
-                            resp = client.get(TMDB_SEARCH_URL, params=params)
+                            resp = _tmdb_get(client, TMDB_SEARCH_URL, params=params)
                         resp.raise_for_status()
                         results = resp.json().get("results") or []
 
                         if not results and "year" in params:
                             params.pop("year")
-                            resp = client.get(TMDB_SEARCH_URL, params=params)
+                            resp = _tmdb_get(client, TMDB_SEARCH_URL, params=params)
                             resp.raise_for_status()
                             results = resp.json().get("results") or []
 
@@ -242,7 +304,7 @@ def enrich_movies_with_tmdb(
                                 p2 = {"api_key": key, "query": short_q, "include_adult": "false"}
                                 if rel_year:
                                     p2["year"] = rel_year
-                                results = client.get(TMDB_SEARCH_URL, params=p2).json().get("results") or []
+                                results = _tmdb_get(client, TMDB_SEARCH_URL, params=p2).json().get("results") or []
 
                         confident = [r for r in results if _is_confident_match(title, rel_year, rel_date, r)]
                         if len(confident) == 1 or (
@@ -342,8 +404,9 @@ def fetch_coming_soon_movies_from_tmdb(
 
     try:
         with httpx.Client(timeout=12.0) as client:
-            for lang in ("ml", "ta", "hi", "te", "en"):
-                resp = client.get(
+            for lang in ("ml", "en", "hi", "ta", "te"):
+                resp = _tmdb_get(
+                    client,
                     TMDB_DISCOVER_URL,
                     params={
                         "api_key": key,
@@ -363,7 +426,8 @@ def fetch_coming_soon_movies_from_tmdb(
                     seen_cands.add(int(tid))
                     candidates.append(item)
 
-            up_resp = client.get(
+            up_resp = _tmdb_get(
+                client,
                 TMDB_UPCOMING_URL,
                 params={"api_key": key, "region": "IN"},
             )
@@ -375,6 +439,8 @@ def fetch_coming_soon_movies_from_tmdb(
                     seen_cands.add(int(tid))
                     candidates.append(item)
 
+            candidates.sort(key=lambda x: float(x.get("popularity") or 0.0), reverse=True)
+
             added: list[dict[str, Any]] = []
             for item in candidates:
                 if len(added) >= needed:
@@ -383,12 +449,13 @@ def fetch_coming_soon_movies_from_tmdb(
                 title = (item.get("title") or "").strip()
                 rel_date = (item.get("release_date") or "").strip()
                 poster_path = item.get("poster_path")
-                if not title or not poster_path or not rel_date or rel_date <= today_str:
+                if not title or _EVENT_TITLE_RE.search(title) or not poster_path or not rel_date or rel_date <= today_str:
                     continue
                 if tid in existing_tmdb_ids or _norm_title(title) in existing_titles:
                     continue
 
-                det_resp = client.get(
+                det_resp = _tmdb_get(
+                    client,
                     TMDB_DETAILS_URL.format(tmdb_id=tid),
                     params={"api_key": key, "append_to_response": "credits,release_dates"},
                 )

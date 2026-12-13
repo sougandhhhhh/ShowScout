@@ -32,6 +32,7 @@ const mergedAllMovies = [
 ];
 
 const cityName = activeCity?.name ?? 'Kochi';
+const defaultSort = statusParam === 'coming_soon' ? 'rating-desc' : 'shows-desc';
 const filtered =
   statusParam === 'coming_soon'
     ? comingSoonMovies
@@ -158,10 +159,11 @@ const nearestDistrict =
       <select
         id="movies-sort-select"
         aria-label="Sort movies"
+        data-default-sort={defaultSort}
         class="min-h-[44px] min-w-[155px] flex-1 rounded-full border border-line bg-canvas-elevated px-3.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:ml-auto sm:min-h-[38px] sm:flex-none"
       >
-        <option value="shows-desc" selected>Sort: Most shows</option>
-        <option value="rating-desc">Sort: Highest rated</option>
+        <option value="shows-desc" selected={defaultSort === 'shows-desc'}>Sort: Most shows</option>
+        <option value="rating-desc" selected={defaultSort === 'rating-desc'}>Sort: Highest rated</option>
         <option value="price-asc">Sort: Lowest price</option>
         <option value="runtime-asc">Sort: Shortest runtime</option>
         <option value="title-asc">Sort: Title (A–Z)</option>
@@ -249,12 +251,14 @@ const nearestDistrict =
       const items = Array.from(grid.querySelectorAll('.movie-search-item'));
       if (!items.length) return;
 
+      const defaultSort = sortSelect?.getAttribute('data-default-sort') || 'shows-desc';
+
       const apply = () => {
         const q = (input?.value || '').trim().toLowerCase();
         const lang = langSelect?.value || 'all';
         const cert = certSelect?.value || 'all';
         const playing = playingSelect?.value || 'all';
-        const sortBy = sortSelect?.value || 'shows-desc';
+        const sortBy = sortSelect?.value || defaultSort;
 
         const sorted = [...items].sort((a, b) => {
           if (sortBy === 'price-asc') {
@@ -299,7 +303,7 @@ const nearestDistrict =
           if (ok) visible += 1;
         }
 
-        const isDirty = q !== '' || lang !== 'all' || cert !== 'all' || playing !== 'all' || sortBy !== 'shows-desc';
+        const isDirty = q !== '' || lang !== 'all' || cert !== 'all' || playing !== 'all' || sortBy !== defaultSort;
         resetBtn?.classList.toggle('hidden', !isDirty);
 
         if (countEl) {
@@ -319,7 +323,7 @@ const nearestDistrict =
         if (langSelect) langSelect.value = 'all';
         if (certSelect) certSelect.value = 'all';
         if (playingSelect) playingSelect.value = 'all';
-        if (sortSelect) sortSelect.value = 'shows-desc';
+        if (sortSelect) sortSelect.value = defaultSort;
         apply();
       };
 
