@@ -8492,7 +8492,68 @@
       "synopsis": null,
       "poster_url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC/et00526481-vfqcpefesr-portrait.jpg",
       "tmdb_id": null,
-      "cast_crew": []
+      "cast_crew": [
+        {
+          "name": "Jayasurya",
+          "role": "SI Jeson Varghese",
+          "kind": "cast",
+          "profile_url": null
+        },
+        {
+          "name": "Vijay Babu",
+          "role": "Sanju",
+          "kind": "cast",
+          "profile_url": null
+        },
+        {
+          "name": "Jibin Gopinath",
+          "role": "Ramesh",
+          "kind": "cast",
+          "profile_url": null
+        },
+        {
+          "name": "Saheer Mohammed",
+          "role": "Varkey Pappan",
+          "kind": "cast",
+          "profile_url": null
+        },
+        {
+          "name": "Nyla Usha",
+          "role": "Simi",
+          "kind": "cast",
+          "profile_url": null
+        },
+        {
+          "name": "Aiswarya Raj",
+          "role": "Priya Rajendran",
+          "kind": "cast",
+          "profile_url": null
+        },
+        {
+          "name": "Niranjana Anoop",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": null
+        },
+        {
+          "name": "Aarsha Chandini Baiju",
+          "role": "Tina Alex",
+          "kind": "cast",
+          "profile_url": null
+        },
+        {
+          "name": "Jithin K. Jose",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": null
+        },
+        {
+          "name": "Rajeev Govindan",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": null
+        }
+      ]
     },
     {
       "movie_id": "dune-part-three-et00491771",
@@ -9376,7 +9437,32 @@
       "synopsis": null,
       "poster_url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC/et00526596-zjngfxcfyd-portrait.jpg",
       "tmdb_id": null,
-      "cast_crew": []
+      "cast_crew": [
+        {
+          "name": "Santhosh Keezhattoor",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": null
+        },
+        {
+          "name": "Prarthana Nair",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": null
+        },
+        {
+          "name": "Rajeev Naduvanad",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": null
+        },
+        {
+          "name": "Prasanthkumar C",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": null
+        }
+      ]
     },
     {
       "movie_id": "reason-chapter-one-et00526555",
@@ -9397,7 +9483,68 @@
       "synopsis": null,
       "poster_url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC/et00526555-xnzkjntsbm-portrait.jpg",
       "tmdb_id": null,
-      "cast_crew": []
+      "cast_crew": [
+        {
+          "name": "Adwaith Anil",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": null
+        },
+        {
+          "name": "Shivaji Guruvayoor",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": null
+        },
+        {
+          "name": "Vinod Kovoor",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": null
+        },
+        {
+          "name": "Jayaraj Kozhikode",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": null
+        },
+        {
+          "name": "Sivadas Mattannur",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": null
+        },
+        {
+          "name": "Saji Venjaramoodu",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": null
+        },
+        {
+          "name": "Gowri Krishna",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": null
+        },
+        {
+          "name": "Vismaya Mahesh",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": null
+        },
+        {
+          "name": "Prasanth Gangadhar",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": null
+        },
+        {
+          "name": "Om Guru Creations",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": null
+        }
+      ]
     },
     {
       "movie_id": "sidhu-et00522784",
@@ -10609,8 +10756,69 @@
       "likes_text": null,
       "synopsis": null,
       "poster_url": "https://assets.movieclickscafe.in/puthettu/uploads/1796877381.jpg",
-      "tmdb_id": null,
-      "cast_crew": []
+      "tmdb_id": 30088,
+      "cast_crew": [
+        {
+          "name": "Somayajulu J V",
+          "role": "'Sankarabharanam' Sankara Sastry",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/oT1qD39zifPBixECtza4zjsnIgw.jpg"
+        },
+        {
+          "name": "Chandra Mohan",
+          "role": "Kameswara Rao (Kamudu)",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/pXkbPFie2pOGgc9cd84BUz0OP4A.jpg"
+        },
+        {
+          "name": "Allu Ramalingaiah",
+          "role": "Madhava",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/tYVXmeZSgbYCuIsResUfrm2kjnz.jpg"
+        },
+        {
+          "name": "Sakshi Ranga Rao",
+          "role": "Gopalam",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/uqolLMfArFuJzk0PEVPiDWXA2gb.jpg"
+        },
+        {
+          "name": "Manju Bhargavi",
+          "role": "Tulasi",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/2hWAF3kJHKhcXGdpcfDhihLl3ql.jpg"
+        },
+        {
+          "name": "Rajyalakshmi",
+          "role": "Sarada",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/iVQrWhfnqd45IOU1pQNmgPW8t7w.jpg"
+        },
+        {
+          "name": "Tulasi",
+          "role": "Sankaram",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/oETAXn9y9YZ6yvCZFvzOcHBImr0.jpg"
+        },
+        {
+          "name": "Nirmalamma",
+          "role": "Bamma",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/wPCRNFEEF6x2LioDJcBu0csyzid.jpg"
+        },
+        {
+          "name": "K. Viswanath",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/xV2uf0Vrl8vODySAAwRjp58nbpY.jpg"
+        },
+        {
+          "name": "Edida Nageswara Rao",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": null
+        }
+      ]
     },
     {
       "movie_id": "bouma-et00513613",
@@ -11130,7 +11338,32 @@
       "synopsis": null,
       "poster_url": "https://static.movieclickscafe.in/davis/uploads/1796909675.jpg",
       "tmdb_id": null,
-      "cast_crew": []
+      "cast_crew": [
+        {
+          "name": "Santhosh Keezhattoor",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": null
+        },
+        {
+          "name": "Prarthana Nair",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": null
+        },
+        {
+          "name": "Rajeev Naduvanad",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": null
+        },
+        {
+          "name": "Prasanthkumar C",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": null
+        }
+      ]
     },
     {
       "movie_id": "ghar-no-666-et00526567",
@@ -11153,7 +11386,68 @@
       "synopsis": null,
       "poster_url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC/et00526567-ntpsbqtktp-portrait.jpg",
       "tmdb_id": null,
-      "cast_crew": []
+      "cast_crew": [
+        {
+          "name": "Suvahhdan Angre",
+          "role": "Harry",
+          "kind": "cast",
+          "profile_url": null
+        },
+        {
+          "name": "Aditya Alankar",
+          "role": "Adv. Das",
+          "kind": "cast",
+          "profile_url": null
+        },
+        {
+          "name": "Nikhil Gamare",
+          "role": "Shamur",
+          "kind": "cast",
+          "profile_url": null
+        },
+        {
+          "name": "Pritam Rathod",
+          "role": "Lucky",
+          "kind": "cast",
+          "profile_url": null
+        },
+        {
+          "name": "Snehal Thakur",
+          "role": "Sofía",
+          "kind": "cast",
+          "profile_url": null
+        },
+        {
+          "name": "Maayaa",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": null
+        },
+        {
+          "name": "Leena Nandi",
+          "role": "Karishma",
+          "kind": "cast",
+          "profile_url": null
+        },
+        {
+          "name": "Dr. Shrawani Mahindd",
+          "role": "Mariam",
+          "kind": "cast",
+          "profile_url": null
+        },
+        {
+          "name": "Abhay Thaakuur",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": null
+        },
+        {
+          "name": "Snehal Thakur",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": null
+        }
+      ]
     },
     {
       "movie_id": "MCF-SAVITHA-675",
@@ -11170,8 +11464,69 @@
       "likes_text": null,
       "synopsis": null,
       "poster_url": "https://sfcticket.in/uploads/1796805226.jpg",
-      "tmdb_id": null,
-      "cast_crew": []
+      "tmdb_id": 1752428,
+      "cast_crew": [
+        {
+          "name": "Mukesh",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/pr71Cnvv2ouNKGDRmfPoMnSgWlh.jpg"
+        },
+        {
+          "name": "Jagadish",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/ml3XX5bWPIdHUPvqhW2MYYZ8H7Y.jpg"
+        },
+        {
+          "name": "Ashokan",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/xtluHzXM8msExrEHUYOEAiYmEqK.jpg"
+        },
+        {
+          "name": "Siddique",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/tMv7QsmYlXAXtP75D3eIxXHpgTv.jpg"
+        },
+        {
+          "name": "Indrans",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/vs5Acy2hJ4dWoM3xRGdnFKdVXzw.jpg"
+        },
+        {
+          "name": "Nirmal Palazhi",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/trWP0Ap0mRnJepUQMflKZ1KFNbR.jpg"
+        },
+        {
+          "name": "Riyas Narmakala",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/35SrhblGevF6eLrXtnhZSgyF8d1.jpg"
+        },
+        {
+          "name": "Sudheer Paravoor",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/97rWmHoGzFU1QfaxqRowmG0gmDP.jpg"
+        },
+        {
+          "name": "Jayesh Venugopal",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": null
+        },
+        {
+          "name": "Sijo George",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": null
+        }
+      ]
     }
   ],
   "showtimes": [
