@@ -210,13 +210,19 @@ const trailerUrl = movie
                     return (
                       <div class="flex items-center gap-2.5 rounded-lg border border-line bg-canvas-elevated p-2">
                         {person.profile_url ? (
-                          <img
-                            src={person.profile_url}
-                            alt={person.name}
-                            loading="lazy"
-                            decoding="async"
-                            class="h-10 w-10 shrink-0 rounded-full object-cover bg-canvas-muted"
-                          />
+                          <>
+                            <img
+                              src={person.profile_url}
+                              alt={person.name}
+                              loading="lazy"
+                              decoding="async"
+                              class="h-10 w-10 shrink-0 rounded-full object-cover bg-canvas-muted"
+                              onerror="this.classList.add('hidden');this.nextElementSibling?.classList.remove('hidden');this.nextElementSibling?.classList.add('flex');"
+                            />
+                            <div class="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-canvas-muted text-xs font-bold text-ink-muted">
+                              {initials || '?'}
+                            </div>
+                          </>
                         ) : (
                           <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-canvas-muted text-xs font-bold text-ink-muted">
                             {initials || '?'}
