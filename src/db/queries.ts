@@ -67,6 +67,7 @@ export interface ShowWithDetails {
   language: string;
   format: string;
   minPriceInr: number | null;
+  maxPriceInr: number | null;
   prices: PriceQuote[];
 }
 
@@ -231,6 +232,20 @@ export async function getGeneratedAt(db: ShowScoutDb): Promise<string | null> {
     .where(eq(siteMeta.key, 'generated_at'))
     .limit(1);
   return rows[0]?.value ?? null;
+}
+
+function getShowPriceRange(
+  prices: PriceQuote[],
+  storedMaxPrice: number | null,
+): { minPriceInr: number | null; maxPriceInr: number | null } {
+  const minPriceInr = prices.length > 0 ? prices[0].priceInr : null;
+  let maxPriceInr = storedMaxPrice ?? null;
+  for (const p of prices) {
+    if (maxPriceInr == null || p.priceInr > maxPriceInr) {
+      maxPriceInr = p.priceInr;
+    }
+  }
+  return { minPriceInr, maxPriceInr };
 }
 
 async function fetchPricesByShowIds(
@@ -408,6 +423,7 @@ export async function getShowsStartingSoon(
       startsAt: shows.startsAt,
       language: shows.language,
       format: shows.format,
+      priceMax: shows.priceMax,
     })
     .from(shows)
     .innerJoin(movies, eq(shows.movieId, movies.id))
@@ -447,6 +463,7 @@ export async function getShowsStartingSoon(
         startsAt: shows.startsAt,
         language: shows.language,
         format: shows.format,
+        priceMax: shows.priceMax,
       })
       .from(shows)
       .innerJoin(movies, eq(shows.movieId, movies.id))
@@ -463,10 +480,10 @@ export async function getShowsStartingSoon(
     rows.map((r) => r.id),
   );
 
-  return rows.map((row) => {
+  return rows.map(({ priceMax, ...row }) => {
     const prices = pricesByShow.get(row.id) ?? [];
-    const minPriceInr = prices.length > 0 ? prices[0].priceInr : null;
-    return { ...row, minPriceInr, prices };
+    const { minPriceInr, maxPriceInr } = getShowPriceRange(prices, priceMax);
+    return { ...row, minPriceInr, maxPriceInr, prices };
   });
 }
 
@@ -616,6 +633,7 @@ export async function getMovieWithShows(
       startsAt: shows.startsAt,
       language: shows.language,
       format: shows.format,
+      priceMax: shows.priceMax,
     })
     .from(shows)
     .innerJoin(movies, eq(shows.movieId, movies.id))
@@ -636,11 +654,13 @@ export async function getMovieWithShows(
     showRows.map((r) => r.id),
   );
 
-  const detailed: ShowWithDetails[] = showRows.map((row) => {
+  const detailed: ShowWithDetails[] = showRows.map(({ priceMax, ...row }) => {
     const prices = pricesByShow.get(row.id) ?? [];
+    const { minPriceInr, maxPriceInr } = getShowPriceRange(prices, priceMax);
     return {
       ...row,
-      minPriceInr: prices.length > 0 ? prices[0].priceInr : null,
+      minPriceInr,
+      maxPriceInr,
       prices,
     };
   });
@@ -813,6 +833,7 @@ export async function getTheatreWithShows(
       startsAt: shows.startsAt,
       language: shows.language,
       format: shows.format,
+      priceMax: shows.priceMax,
     })
     .from(shows)
     .innerJoin(movies, eq(shows.movieId, movies.id))
@@ -827,11 +848,13 @@ export async function getTheatreWithShows(
     showRows.map((r) => r.id),
   );
 
-  const detailed: ShowWithDetails[] = showRows.map((row) => {
+  const detailed: ShowWithDetails[] = showRows.map(({ priceMax, ...row }) => {
     const prices = pricesByShow.get(row.id) ?? [];
+    const { minPriceInr, maxPriceInr } = getShowPriceRange(prices, priceMax);
     return {
       ...row,
-      minPriceInr: prices.length > 0 ? prices[0].priceInr : null,
+      minPriceInr,
+      maxPriceInr,
       prices,
     };
   });

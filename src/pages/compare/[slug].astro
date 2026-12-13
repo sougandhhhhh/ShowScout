@@ -84,6 +84,17 @@ function getBestPriceQuote(s: ShowWithDetails) {
   return [...s.prices].sort((a, b) => a.priceInr - b.priceInr)[0];
 }
 
+function getCostliestPriceQuote(s: ShowWithDetails) {
+  if (s.prices.length === 0) return null;
+  return [...s.prices].sort((a, b) => {
+    const priceDiff = b.priceInr - a.priceInr;
+    if (priceDiff !== 0) return priceDiff;
+    const aSold = a.status === 'sold_out' ? 1 : 0;
+    const bSold = b.status === 'sold_out' ? 1 : 0;
+    return aSold - bSold;
+  })[0];
+}
+
 // Compute 3 Highlight Picks from real DB shows
 const showsWithPrice = shows.filter((s) => s.minPriceInr !== null);
 const cheapestShow =
@@ -105,14 +116,23 @@ const premiumScore = (fmt: string): number => {
   return 1;
 };
 
+const showsWithMaxPrice = shows.filter((s) => s.maxPriceInr !== null);
 const premiumShow =
-  shows.length > 0
-    ? [...shows].sort((a, b) => {
-        const diff = premiumScore(b.format) - premiumScore(a.format);
-        if (diff !== 0) return diff;
-        return (a.minPriceInr ?? 99999) - (b.minPriceInr ?? 99999);
+  showsWithMaxPrice.length > 0
+    ? [...showsWithMaxPrice].sort((a, b) => {
+        const priceDiff = (b.maxPriceInr ?? 0) - (a.maxPriceInr ?? 0);
+        if (priceDiff !== 0) return priceDiff;
+        const fmtDiff = premiumScore(b.format) - premiumScore(a.format);
+        if (fmtDiff !== 0) return fmtDiff;
+        return new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime();
       })[0]
-    : null;
+    : shows.length > 0
+      ? [...shows].sort((a, b) => {
+          const fmtDiff = premiumScore(b.format) - premiumScore(a.format);
+          if (fmtDiff !== 0) return fmtDiff;
+          return new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime();
+        })[0]
+      : null;
 
 const compareIndexHref = `/compare?city=${encodeURIComponent(citySlug)}`;
 const uniqueDates = Array.from(
@@ -301,10 +321,10 @@ const uniqueDates = Array.from(
                       data-i18n="compare.premium"
                       class="rounded-full bg-accent/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-accent"
                     >
-                      Best premium experience
+                      Premium experience
                     </span>
                     <span class="font-mono text-lg font-bold text-ink tabular-nums">
-                      {premiumShow.minPriceInr ? formatInr(premiumShow.minPriceInr) : premiumShow.format}
+                      {premiumShow.maxPriceInr ? formatInr(premiumShow.maxPriceInr) : premiumShow.format}
                     </span>
                   </div>
                   <div>
@@ -319,12 +339,12 @@ const uniqueDates = Array.from(
                     </p>
                   </div>
                   {(() => {
-                    const best = getBestPriceQuote(premiumShow);
-                    return best?.bookingUrl ? (
+                    const costliest = getCostliestPriceQuote(premiumShow);
+                    return costliest?.bookingUrl ? (
                       <BookButton
-                        href={best.bookingUrl}
-                        sourceSlug={best.sourceSlug}
-                        sourceName={best.sourceName}
+                        href={costliest.bookingUrl}
+                        sourceSlug={costliest.sourceSlug}
+                        sourceName={costliest.sourceName}
                       />
                     ) : (
                       <a
