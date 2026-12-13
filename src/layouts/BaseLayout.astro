@@ -77,6 +77,9 @@ const isRouteActive = (match: string) => {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="google" content="notranslate" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
     <meta name="showscout-version" content={appVersion} />
     <title>ShowScout</title>
     <meta name="description" content={description} />
@@ -160,6 +163,14 @@ const isRouteActive = (match: string) => {
     </script>
     <script is:inline>
       (() => {
+        try {
+          const clean = new URL(window.location.href);
+          if (clean.searchParams.has('_v')) {
+            clean.searchParams.delete('_v');
+            history.replaceState(history.state, '', clean.pathname + clean.search + clean.hash);
+          }
+        } catch {}
+
         if (window.__showScoutVersionGuard) return;
         window.__showScoutVersionGuard = true;
 
@@ -169,21 +180,49 @@ const isRouteActive = (match: string) => {
               for (const reg of regs) reg.unregister().catch(() => {});
             }).catch(() => {});
           }
+          if ('caches' in window) {
+            caches.keys().then((keys) => {
+              for (const k of keys) caches.delete(k).catch(() => {});
+            }).catch(() => {});
+          }
         } catch {}
 
-        const currentVersion = document.querySelector('meta[name="showscout-version"]')?.getAttribute('content') || '';
-        if (!currentVersion || currentVersion === 'dev') return;
+        function getCurrentVersion() {
+          return document.querySelector('meta[name="showscout-version"]')?.getAttribute('content') || '';
+        }
+
+        const initialVersion = getCurrentVersion();
+        if (!initialVersion || initialVersion === 'dev') return;
 
         let lastCheckedAt = 0;
         let checking = false;
 
+        function buildBustedUrl(targetUrl, nextVersion) {
+          try {
+            const url = new URL(
+              targetUrl ? String(targetUrl) : window.location.href,
+              window.location.origin,
+            );
+            url.searchParams.set('_v', nextVersion);
+            return url.toString();
+          } catch {
+            return '';
+          }
+        }
+
         function forceUpdate(targetUrl, nextVersion) {
           try {
-            if (sessionStorage.getItem('showscout-reloaded-for') === nextVersion) return false;
-            sessionStorage.setItem('showscout-reloaded-for', nextVersion);
+            const raw = sessionStorage.getItem('showscout-reloaded-for') || '';
+            const sep = raw.lastIndexOf(':');
+            const prevVer = sep > 0 ? raw.slice(0, sep) : raw;
+            const prevCount = sep > 0 ? Number.parseInt(raw.slice(sep + 1), 10) || 1 : 1;
+            if (prevVer === nextVersion && prevCount >= 2) return false;
+            const nextCount = prevVer === nextVersion ? prevCount + 1 : 1;
+            sessionStorage.setItem('showscout-reloaded-for', `${nextVersion}:${nextCount}`);
           } catch {}
-          if (targetUrl) {
-            window.location.replace(targetUrl);
+          const busted = buildBustedUrl(targetUrl, nextVersion);
+          if (busted) {
+            window.location.replace(busted);
           } else {
             window.location.reload();
           }
@@ -191,41 +230,68 @@ const isRouteActive = (match: string) => {
         }
 
         async function checkLatestVersion(force) {
+          const currentVersion = getCurrentVersion();
+          if (!currentVersion || currentVersion === 'dev') return;
           if (checking) return;
           const now = Date.now();
-          if (!force && now - lastCheckedAt < 20000) return;
+          if (!force && now - lastCheckedAt < 3000) return;
           lastCheckedAt = now;
           checking = true;
           try {
             const res = await fetch(`/api/version.json?t=${now}`, {
               cache: 'no-store',
               credentials: 'same-origin',
+              headers: { 'Cache-Control': 'no-cache' },
             });
             if (!res.ok) return;
             const data = await res.json();
             const latest = typeof data?.version === 'string' ? data.version : '';
-            if (latest && latest !== 'dev' && latest !== currentVersion) {
-              forceUpdate('', latest);
+            if (!latest || latest === 'dev') return;
+            if (latest === currentVersion) {
+              try {
+                const raw = sessionStorage.getItem('showscout-reloaded-for') || '';
+                if (raw.startsWith(`${latest}:`) || raw === latest) {
+                  sessionStorage.removeItem('showscout-reloaded-for');
+                }
+              } catch {}
+              return;
             }
+            forceUpdate('', latest);
           } catch {} finally {
             checking = false;
           }
         }
 
         document.addEventListener('astro:before-swap', (e) => {
+          const currentVersion = getCurrentVersion();
           const nextVersion = e.newDocument?.querySelector('meta[name="showscout-version"]')?.getAttribute('content') || '';
-          if (nextVersion && nextVersion !== 'dev' && nextVersion !== currentVersion) {
-            try {
-              if (sessionStorage.getItem('showscout-reloaded-for') === nextVersion) return;
-            } catch {}
+          if (
+            currentVersion &&
+            currentVersion !== 'dev' &&
+            nextVersion &&
+            nextVersion !== 'dev' &&
+            nextVersion !== currentVersion
+          ) {
             e.swap = () => {
               forceUpdate(e.to?.href || window.location.href, nextVersion);
             };
           }
         });
 
-        window.addEventListener('pageshow', (e) => {
-          if (e.persisted) void checkLatestVersion(true);
+        document.addEventListener('astro:page-load', () => {
+          void checkLatestVersion(false);
+        });
+
+        window.addEventListener('pageshow', () => {
+          void checkLatestVersion(true);
+        });
+
+        window.addEventListener('focus', () => {
+          void checkLatestVersion(false);
+        });
+
+        window.addEventListener('online', () => {
+          void checkLatestVersion(true);
         });
 
         document.addEventListener('visibilitychange', () => {
@@ -233,6 +299,12 @@ const isRouteActive = (match: string) => {
             void checkLatestVersion(false);
           }
         });
+
+        window.setInterval(() => {
+          if (document.visibilityState === 'visible') {
+            void checkLatestVersion(false);
+          }
+        }, 60000);
 
         void checkLatestVersion(true);
       })();

@@ -27,12 +27,13 @@ export function resolveCitySlug(url: URL, cookies: AstroCookies, explicitSlug?: 
  * URL-scoped routes (auto-purged by Vercel on each deployment).
  */
 export function applyEdgeCache(headers: Headers, url: URL): void {
-  headers.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+  headers.set('Cache-Control', 'no-cache, no-store, must-revalidate, max-age=0');
   headers.set('Pragma', 'no-cache');
+  headers.set('Expires', '0');
   if (url.searchParams.has('city') || url.pathname.startsWith('/city/')) {
-    headers.set('CDN-Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
+    headers.set('Vercel-CDN-Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
   } else {
-    headers.set('CDN-Cache-Control', 'no-store');
+    headers.set('Vercel-CDN-Cache-Control', 'no-store');
   }
 }
 
