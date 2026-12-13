@@ -22,13 +22,17 @@ export function resolveCitySlug(url: URL, cookies: AstroCookies, explicitSlug?: 
 }
 
 /**
- * Sets Vercel Edge caching headers for read-only SSR pages when the city is
- * explicitly encoded in the URL, avoiding cross-user cookie collisions.
+ * Sets browser no-store headers on all SSR HTML pages so refreshes always pick
+ * up new deployments immediately, while preserving Vercel Edge CDN caching on
+ * URL-scoped routes (auto-purged by Vercel on each deployment).
  */
 export function applyEdgeCache(headers: Headers, url: URL): void {
+  headers.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+  headers.set('Pragma', 'no-cache');
   if (url.searchParams.has('city') || url.pathname.startsWith('/city/')) {
-    headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
     headers.set('CDN-Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
+  } else {
+    headers.set('CDN-Cache-Control', 'no-store');
   }
 }
 
