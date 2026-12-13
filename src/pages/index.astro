@@ -80,15 +80,23 @@ if (upcomingShows.length === 0 && startingSoon.length > 0) {
 }
 const cityName = activeCity?.name ?? 'Kochi';
 const totalShowsInCity = cityTheatres.reduce((sum, t) => sum + t.showCount, 0);
-const topTheatres = [...cityTheatres]
-  .sort(
-    (a, b) =>
-      b.showCount - a.showCount ||
-      b.screensCount - a.screensCount ||
-      b.movieCount - a.movieCount ||
-      a.name.localeCompare(b.name),
-  )
-  .slice(0, 6);
+const HOME_THEATRES_LIMIT = 6;
+const sortTheatresByShows = (
+  a: (typeof cityTheatres)[number],
+  b: (typeof cityTheatres)[number],
+) =>
+  b.showCount - a.showCount ||
+  b.screensCount - a.screensCount ||
+  b.movieCount - a.movieCount ||
+  a.name.localeCompare(b.name);
+
+const theatresWithLogo = cityTheatres
+  .filter((t) => Boolean(t.localLogoPath?.trim()))
+  .sort(sortTheatresByShows);
+const theatresWithoutLogo = cityTheatres
+  .filter((t) => !t.localLogoPath?.trim())
+  .sort(sortTheatresByShows);
+const topTheatres = [...theatresWithLogo, ...theatresWithoutLogo].slice(0, HOME_THEATRES_LIMIT);
 
 ---
 
@@ -116,7 +124,8 @@ const topTheatres = [...cityTheatres]
             </span>
             <span aria-hidden="true">·</span>
             <span>
-              <span class="text-ink">{totalShowsInCity}</span> shows today
+              <span class="text-ink">{totalShowsInCity}</span>{' '}
+              {totalShowsInCity === 1 ? 'show' : 'shows'} left today
             </span>
           </p>
           <span class="h-px flex-1 bg-line" aria-hidden="true"></span>
