@@ -111,6 +111,7 @@ sortedDistricts.forEach((d, idx) => {
     url: string;
     keywords: string;
     districtSlug?: string;
+    likeScore?: number;
   }
 
   let searchKeydownController: AbortController | null = null;
@@ -237,9 +238,13 @@ sortedDistricts.forEach((d, idx) => {
             url: 'string',
             keywords: 'string',
             districtSlug: 'string',
+            likeScore: 'number',
           },
         });
-        await insertMultiple(db, allDocs);
+        await insertMultiple(
+          db,
+          allDocs.map((d) => ({ ...d, likeScore: d.likeScore ?? 0 })),
+        );
         oramaDb = db;
         loadedCity = city;
         cachedOramaDb = db;
@@ -296,6 +301,8 @@ sortedDistricts.forEach((d, idx) => {
         const docB = b.document as unknown as SearchDoc;
         const rDiff = rankFor(docA) - rankFor(docB);
         if (rDiff !== 0) return rDiff;
+        const lDiff = (docB.likeScore ?? 0) - (docA.likeScore ?? 0);
+        if (lDiff !== 0) return lDiff;
         return (b.score ?? 0) - (a.score ?? 0);
       })
       .slice(0, 14)

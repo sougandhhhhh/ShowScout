@@ -131,6 +131,7 @@ export interface SearchDocument {
   url: string;
   keywords: string;
   districtSlug?: string;
+  likeScore?: number;
 }
 
 interface ResolvedScope {
@@ -1103,6 +1104,7 @@ export async function searchIndex(db: ShowScoutDb, citySlug: string): Promise<Se
         languages: movies.languages,
         certificate: movies.certificate,
         status: movies.status,
+        rating: movies.rating,
       })
       .from(movies)
       .orderBy(asc(movies.title)),
@@ -1154,7 +1156,12 @@ export async function searchIndex(db: ShowScoutDb, citySlug: string): Promise<Se
     Thiruvananthapuram: 'തിരുവനന്തപുരം',
   };
 
-  for (const m of allMovies) {
+  const sortedMovies = [...allMovies].sort(
+    (a, b) =>
+      parseRatingScore(b.rating) - parseRatingScore(a.rating) || a.title.localeCompare(b.title),
+  );
+
+  for (const m of sortedMovies) {
     const langs = Array.isArray(m.languages) ? m.languages : [];
     const langsMl = langs.map((l) => LANG_ML[l] ?? l);
     docs.push({
@@ -1166,6 +1173,7 @@ export async function searchIndex(db: ShowScoutDb, citySlug: string): Promise<Se
       subtitleMl: `${langsMl.join(', ')}${m.certificate ? ` · ${m.certificate}` : ''}`,
       url: `/movies/${m.slug}?city=${encodeURIComponent(citySlug)}`,
       keywords: [m.title, m.titleMl ?? '', ...langs, ...langsMl, m.status].join(' '),
+      likeScore: parseRatingScore(m.rating),
     });
   }
 
