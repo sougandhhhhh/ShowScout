@@ -594,7 +594,7 @@ const districtPayload = KERALA_DISTRICTS.map((d) => ({
         rows.push({
           title: mlMode ? t.nameMl || t.name : t.name,
           subtitle: mlMode ? mlDist : t.district,
-          targetSlug: t.districtSlug,
+          targetSlug: t.slug,
           badge: mlMode ? mlDist : t.district,
           isSelected: t.districtSlug === activeDistrict,
         });
