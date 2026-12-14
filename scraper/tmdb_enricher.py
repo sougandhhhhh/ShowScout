@@ -157,7 +157,7 @@ def _is_confident_match(
 
 
 def _build_cast_crew_from_credits(data: dict[str, Any]) -> list[dict[str, Any]]:
-    # 1. Compulsory crew: Director(s) and Producer(s)
+    # 1. Last 2 slots allotted for Director and Producer (1 Director + 1 Producer when available)
     crew_people: list[dict[str, Any]] = []
     seen_crew: set[tuple[str, str]] = set()
     for target_job in ("director", "producer"):
@@ -179,24 +179,20 @@ def _build_cast_crew_from_credits(data: dict[str, Any]) -> list[dict[str, Any]]:
                             ),
                         }
                     )
-                    if target_job == "producer" and sum(1 for c in crew_people if c["role"].lower() == "producer") >= 2:
-                        break
+                    break
 
-    # Cap compulsory crew to leave room for cast, max 10 total
-    crew_people = crew_people[:4]
+    crew_people = crew_people[:2]
     cast_slots = max(0, 10 - len(crew_people))
 
-    # 2. Cast: Actors (gender == 2) first, then Heroines (gender == 1), then others, preserving TMDB billing order
+    # 2. Cast: preserve exact TMDB billing order (do not reorder by gender)
     raw_cast = [m for m in (data.get("cast") or []) if (m.get("name") or "").strip()]
-    top_cast = raw_cast[: max(cast_slots + 6, 16)]
-    actors = [m for m in top_cast if m.get("gender") == 2]
-    heroines = [m for m in top_cast if m.get("gender") == 1]
-    others = [m for m in top_cast if m.get("gender") not in (1, 2)]
-    ordered_cast = (actors + heroines + others)[:cast_slots]
+    raw_cast.sort(key=lambda m: m.get("order", 9999))
 
     cast_people: list[dict[str, Any]] = []
     seen_cast: set[str] = set()
-    for member in ordered_cast:
+    for member in raw_cast:
+        if len(cast_people) >= cast_slots:
+            break
         name = (member.get("name") or "").strip()
         if not name or name in seen_cast:
             continue
