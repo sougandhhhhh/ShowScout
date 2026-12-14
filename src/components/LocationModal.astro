@@ -395,7 +395,13 @@ const districtPayload = KERALA_DISTRICTS.map((d) => ({
       subcityList.replaceChildren();
 
       const districtTowns = towns
-        .filter((t) => t.districtSlug === districtSlug && t.slug !== districtSlug && t.slug !== 'thiruvananthapuram-trivandrum')
+        .filter(
+          (t) =>
+            t.districtSlug === districtSlug &&
+            t.slug !== districtSlug &&
+            t.slug !== 'trivandrum' &&
+            t.slug !== 'thiruvananthapuram-trivandrum',
+        )
         .sort((a, b) => a.name.localeCompare(b.name));
 
       const options = [
@@ -547,7 +553,9 @@ const districtPayload = KERALA_DISTRICTS.map((d) => ({
           (t.name.toLowerCase().includes(q) ||
             t.slug.includes(q) ||
             (t.nameMl && t.nameMl.includes(q))) &&
-          t.slug !== t.districtSlug,
+          t.slug !== t.districtSlug &&
+          t.slug !== 'trivandrum' &&
+          t.slug !== 'thiruvananthapuram-trivandrum',
       );
 
       // Deduplicate by town label while mapping every sub-town to its parent district
