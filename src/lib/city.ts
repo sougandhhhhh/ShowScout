@@ -43,9 +43,13 @@ export function applyEdgeCache(headers: Headers, url: URL): void {
   const isHomeRoute = url.pathname === '/' || url.pathname.startsWith('/city/');
   if (!isHomeRoute && url.searchParams.has('city')) {
     const untilMidnight = secondsUntilMidnightIST();
-    const ttl = Math.min(60, Math.max(0, untilMidnight - 5));
+    const ttl = Math.min(120, Math.max(0, untilMidnight - 5));
+    const swr = Math.min(300, Math.max(0, untilMidnight - ttl - 5));
     if (ttl >= 5) {
-      headers.set('Vercel-CDN-Cache-Control', `public, s-maxage=${ttl}`);
+      headers.set(
+        'Vercel-CDN-Cache-Control',
+        swr >= 10 ? `public, s-maxage=${ttl}, stale-while-revalidate=${swr}` : `public, s-maxage=${ttl}`,
+      );
       return;
     }
   }

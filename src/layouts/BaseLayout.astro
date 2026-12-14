@@ -723,7 +723,7 @@ const isRouteActive = (match: string) => {
       (() => {
         if (window.__showScoutLocationTransition) return;
         window.__showScoutLocationTransition = true;
-        const LOCATION_TRANSITION_MS = 1500;
+        const LOCATION_TRANSITION_MS = 150;
         let startedAt = 0;
         let activeCity = '';
         let contentSnapshot = [];

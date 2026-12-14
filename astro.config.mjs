@@ -7,7 +7,10 @@ const buildId =
 
 export default defineConfig({
   output: 'server',
-  prefetch: true,
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: 'hover',
+  },
   adapter: vercel({
     includeFiles: ['./data/showscout.db'],
   }),
