@@ -4,7 +4,7 @@ import { DISTRICT_ICONS } from '@lib/district-icons';
 import {
   DISTRICT_REGIONS,
   KERALA_DISTRICTS,
-  toDistrictSlug,
+  toCanonicalDistrictSlug,
 } from '@lib/districts';
 import Icon from './Icon.astro';
 
@@ -17,15 +17,15 @@ const { citySlug, cities } = Astro.props;
 
 const activeCityObj = cities.find((c) => c.slug === citySlug);
 const activeDistrictSlug = activeCityObj
-  ? toDistrictSlug(activeCityObj.district)
-  : toDistrictSlug(citySlug);
+  ? toCanonicalDistrictSlug(activeCityObj.district)
+  : toCanonicalDistrictSlug(citySlug);
 
 const subTownPayload = cities.map((c) => ({
   slug: c.slug,
   name: c.name,
   nameMl: c.nameMl ?? '',
   district: c.district,
-  districtSlug: toDistrictSlug(c.district),
+  districtSlug: toCanonicalDistrictSlug(c.district),
 }));
 
 const districtPayload = KERALA_DISTRICTS.map((d) => ({
@@ -395,7 +395,7 @@ const districtPayload = KERALA_DISTRICTS.map((d) => ({
       subcityList.replaceChildren();
 
       const districtTowns = towns
-        .filter((t) => t.districtSlug === districtSlug && t.slug !== districtSlug)
+        .filter((t) => t.districtSlug === districtSlug && t.slug !== districtSlug && t.slug !== 'thiruvananthapuram-trivandrum')
         .sort((a, b) => a.name.localeCompare(b.name));
 
       const options = [
