@@ -40,14 +40,7 @@ const [allCities, activeCity, startingSoon, allCityMovies, cityTheatres] = await
   getTheatresForCity(db, citySlug),
 ]);
 
-const trendingMovies = [...allCityMovies]
-  .sort(
-    (a, b) =>
-      b.showCount - a.showCount ||
-      parseRatingScore(b.rating) - parseRatingScore(a.rating) ||
-      a.title.localeCompare(b.title),
-  )
-  .slice(0, 10);
+const trendingMovies = allCityMovies.slice(0, 10);
 
 // One card per movie: keep only the show closest to now for each movie.
 const soonestShowPerMovie = (shows: typeof startingSoon) => {
@@ -89,22 +82,32 @@ if (upcomingShows.length === 0) {
 const cityName = activeCity?.name ?? 'Kochi';
 const totalShowsInCity = cityTheatres.reduce((sum, t) => sum + t.todayShowCount, 0);
 const HOME_THEATRES_LIMIT = 6;
+const isSubCitySelected = cityTheatres.some((t) => t.citySlug === citySlug) && activeCity?.district && citySlug !== activeCity.district.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 const sortTheatresByShows = (
   a: (typeof cityTheatres)[number],
   b: (typeof cityTheatres)[number],
 ) =>
+  (isSubCitySelected
+    ? Number(b.citySlug === citySlug) - Number(a.citySlug === citySlug)
+    : 0) ||
   b.showCount - a.showCount ||
   b.screensCount - a.screensCount ||
   b.movieCount - a.movieCount ||
   a.name.localeCompare(b.name);
 
-const theatresWithLogo = cityTheatres
-  .filter((t) => Boolean(t.localLogoPath?.trim()))
-  .sort(sortTheatresByShows);
-const theatresWithoutLogo = cityTheatres
-  .filter((t) => !t.localLogoPath?.trim())
-  .sort(sortTheatresByShows);
-const topTheatres = [...theatresWithLogo, ...theatresWithoutLogo].slice(0, HOME_THEATRES_LIMIT);
+const primaryCityTheatres = isSubCitySelected
+  ? cityTheatres.filter((t) => t.citySlug === citySlug)
+  : [];
+const otherCityTheatres = isSubCitySelected
+  ? cityTheatres.filter((t) => t.citySlug !== citySlug)
+  : cityTheatres;
+
+const topTheatres = [
+  ...primaryCityTheatres.filter((t) => Boolean(t.localLogoPath?.trim())).sort(sortTheatresByShows),
+  ...primaryCityTheatres.filter((t) => !t.localLogoPath?.trim()).sort(sortTheatresByShows),
+  ...otherCityTheatres.filter((t) => Boolean(t.localLogoPath?.trim())).sort(sortTheatresByShows),
+  ...otherCityTheatres.filter((t) => !t.localLogoPath?.trim()).sort(sortTheatresByShows),
+].slice(0, HOME_THEATRES_LIMIT);
 const isCityCompletelyEmpty = trendingMovies.length === 0 && startingSoon.length === 0;
 const nearestDistrict = isCityCompletelyEmpty
   ? await getNearestDistrictWithShows(db, citySlug, activeCity?.district)
