@@ -168,12 +168,28 @@ sortedDistricts.forEach((d, idx) => {
       const link = document.createElement('a');
       link.href = doc.url;
       if (doc.kind === 'city' && doc.districtSlug) {
+        const targetSlug = doc.id.startsWith('city:')
+          ? doc.id.slice(5)
+          : doc.districtSlug;
         const { pathname, search } = window.location;
         if (!pathname.startsWith('/city/') && !(pathname.startsWith('/theatres/') && pathname.length > '/theatres/'.length)) {
           const params = new URLSearchParams(search);
-          params.set('city', doc.districtSlug);
+          params.set('city', targetSlug);
           link.href = `${pathname}?${params.toString()}`;
+        } else if (pathname.startsWith('/city/')) {
+          link.href = `/city/${encodeURIComponent(targetSlug)}`;
         }
+        link.addEventListener('click', (event) => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          const navWithOverlay = (window as Window & { __showScoutNavigateWithCity?: (slug: string) => void }).__showScoutNavigateWithCity;
+          if (typeof navWithOverlay === 'function') {
+            event.preventDefault();
+            modal?.classList.add('hidden');
+            modal?.classList.remove('flex');
+            document.body.style.overflow = '';
+            navWithOverlay(targetSlug);
+          }
+        });
       }
       link.className =
         'flex min-h-[52px] items-center justify-between gap-3 px-4 py-3 transition hover:bg-canvas-muted';

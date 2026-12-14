@@ -486,6 +486,8 @@ const districtPayload = KERALA_DISTRICTS.map((d) => ({
       window.location.assign(href);
     }
 
+    window.__showScoutNavigateWithCity = navigateToDistrict;
+
     window.addEventListener('pageshow', () => {
       const overlay = document.getElementById('city-change-overlay');
       if (overlay) {
