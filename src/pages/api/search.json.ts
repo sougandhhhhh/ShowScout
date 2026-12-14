@@ -11,12 +11,12 @@ export const GET: APIRoute = async ({ url }) => {
     const db = getDb();
     const documents = await searchIndex(db, citySlug);
     const cdnTtl = Math.min(300, Math.max(0, secondsUntilMidnightIST() - 5));
-    const cdnControl = cdnTtl >= 10 ? `public, s-maxage=${cdnTtl}` : 'no-store';
+    const cdnControl = cdnTtl >= 10 ? `public, s-maxage=${cdnTtl}, stale-while-revalidate=600` : 'no-store';
     return new Response(JSON.stringify({ city: citySlug, documents }), {
       status: 200,
       headers: {
         'Content-Type': 'application/json; charset=utf-8',
-        'Cache-Control': 'no-cache, max-age=0, must-revalidate',
+        'Cache-Control': 'public, max-age=60, stale-while-revalidate=300',
         'CDN-Cache-Control': cdnControl,
         'Vercel-CDN-Cache-Control': cdnControl,
       },

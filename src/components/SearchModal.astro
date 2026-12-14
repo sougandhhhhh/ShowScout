@@ -219,7 +219,7 @@ sortedDistricts.forEach((d, idx) => {
     }
   }
 
-  async function ensureIndex() {
+  async function ensureIndex(silent = false) {
     if (!modal) return;
     const city = modal.dataset.city || 'kochi';
     if (cachedOramaDb && cachedSearchCity === city) {
@@ -227,16 +227,18 @@ sortedDistricts.forEach((d, idx) => {
       allDocs = cachedAllDocs;
       loadedCity = city;
       statusEl?.classList.add('hidden');
-      if (!input?.value.trim()) renderDocs(allDocs.slice(0, 8), '');
+      if (!silent && !input?.value.trim()) renderDocs(allDocs.slice(0, 8), '');
       return;
     }
     if (oramaDb && loadedCity === city) return;
     if (loadingPromise) return loadingPromise;
 
     loadingPromise = (async () => {
-      skeletonEl?.classList.remove('hidden');
-      statusEl?.classList.remove('hidden');
-      if (statusEl) statusEl.textContent = 'Building search index…';
+      if (!silent) {
+        skeletonEl?.classList.remove('hidden');
+        statusEl?.classList.remove('hidden');
+        if (statusEl) statusEl.textContent = 'Building search index…';
+      }
 
       try {
         const res = await fetch(`/api/search.json?city=${encodeURIComponent(city)}`);
@@ -267,9 +269,11 @@ sortedDistricts.forEach((d, idx) => {
         cachedAllDocs = allDocs;
         cachedSearchCity = city;
         statusEl?.classList.add('hidden');
-        renderDocs(allDocs.slice(0, 8), '');
+        if (!modal.classList.contains('hidden') && !input?.value.trim()) {
+          renderDocs(allDocs.slice(0, 8), '');
+        }
       } catch {
-        if (statusEl) {
+        if (!silent && statusEl) {
           statusEl.textContent = 'Unable to load search index right now.';
         }
       } finally {
@@ -346,7 +350,19 @@ sortedDistricts.forEach((d, idx) => {
 
   document.querySelectorAll('[data-open-search]').forEach((btn) => {
     btn.addEventListener('click', openModal);
+    btn.addEventListener('pointerenter', () => { void ensureIndex(true); }, { once: true });
+    btn.addEventListener('focus', () => { void ensureIndex(true); }, { once: true });
   });
+
+  // Pre-warm search index silently during browser idle so opening search is instant
+  if (typeof window !== 'undefined') {
+    const prewarm = () => { void ensureIndex(true); };
+    if ('requestIdleCallback' in window) {
+      (window as Window & { requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => void }).requestIdleCallback(prewarm, { timeout: 1500 });
+    } else {
+      setTimeout(prewarm, 900);
+    }
+  }
 
   closeBtn?.addEventListener('click', closeModal);
   modal?.addEventListener('click', (event) => {
