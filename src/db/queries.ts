@@ -137,78 +137,140 @@ export interface SearchDocument {
 
 interface ResolvedScope {
   cityIds: number[];
+  theatreIds: number[];
+  theatrePriority: Map<number, number>; // 0 = selected sub-city, 1 = same district, 2 = cross-border <= 25km
+  theatreDistanceKm: Map<number, number>;
   isDistrictScope: boolean;
   districtName: string | null;
 }
 
 /**
- * Resolves a city/district slug to matching city IDs.
- * - If the slug matches a Kerala district (e.g. "wayanad", "idukki", "ernakulam",
- *   "thiruvananthapuram-trivandrum"), all sub-cities in that district are included.
- * - If a sub-city has 0 directly assigned theatres (e.g. "munnar"), it automatically
- *   falls back to all theatres in its parent district.
+ * Resolves a city/district slug to matching cities and theatres.
+ * - District scope: all cities & theatres in that district (priority 0).
+ * - Sub-city scope: selected sub-city theatres (priority 0) + whole parent district (priority 1)
+ *   + cross-border theatres within 25 km (priority 2), so small towns always have rich results
+ *   while sorting their own theatres/movies/shows first.
  */
 async function resolveCityScope(db: ShowScoutDb, slug: string): Promise<ResolvedScope> {
   const normalized = slug.toLowerCase().trim();
   const canonicalDistrict = DISTRICT_SLUG_ALIASES[normalized] ?? normalized;
 
-  const allCities = await db
-    .select({
-      id: cities.id,
-      slug: cities.slug,
-      name: cities.name,
-      district: cities.district,
-    })
-    .from(cities);
+  const [allCities, allTheatres] = await Promise.all([
+    db
+      .select({
+        id: cities.id,
+        slug: cities.slug,
+        name: cities.name,
+        district: cities.district,
+        latitude: cities.latitude,
+        longitude: cities.longitude,
+      })
+      .from(cities),
+    db
+      .select({
+        id: theatres.id,
+        cityId: theatres.cityId,
+        lat: theatres.lat,
+        lng: theatres.lng,
+      })
+      .from(theatres),
+  ]);
 
+  const cityById = new Map(allCities.map((c) => [c.id, c]));
   const districtMatch = allCities.filter(
     (c) => toCanonicalDistrictSlug(c.district) === canonicalDistrict,
   );
   const directCity = allCities.find((c) => c.slug === normalized);
 
-  if (districtMatch.length > 0 && (normalized === canonicalDistrict || !directCity)) {
+  const isDistrictLevel =
+    districtMatch.length > 0 &&
+    (normalized === canonicalDistrict || !directCity || Boolean(DISTRICT_SLUG_ALIASES[normalized]));
+
+  if (isDistrictLevel) {
+    const cityIdSet = new Set(districtMatch.map((c) => c.id));
+    const theatreIds: number[] = [];
+    const theatrePriority = new Map<number, number>();
+    const theatreDistanceKm = new Map<number, number>();
+    for (const t of allTheatres) {
+      if (cityIdSet.has(t.cityId)) {
+        theatreIds.push(t.id);
+        theatrePriority.set(t.id, 0);
+        theatreDistanceKm.set(t.id, 0);
+      }
+    }
     return {
       cityIds: districtMatch.map((c) => c.id),
+      theatreIds,
+      theatrePriority,
+      theatreDistanceKm,
       isDistrictScope: true,
       districtName: districtMatch[0].district,
     };
   }
 
   if (directCity) {
-    // Check if the city matches a district alias like "thiruvananthapuram-trivandrum"
-    if (DISTRICT_SLUG_ALIASES[normalized] && districtMatch.length > 0) {
-      return {
-        cityIds: districtMatch.map((c) => c.id),
-        isDistrictScope: true,
-        districtName: districtMatch[0].district,
-      };
+    const targetCanonicalDist = toCanonicalDistrictSlug(directCity.district);
+    const cityIds = new Set<number>([directCity.id]);
+    const theatreIds: number[] = [];
+    const theatrePriority = new Map<number, number>();
+    const theatreDistanceKm = new Map<number, number>();
+
+    for (const c of allCities) {
+      if (toCanonicalDistrictSlug(c.district) === targetCanonicalDist) {
+        cityIds.add(c.id);
+      }
     }
 
-    const directTheatres = await db
-      .select({ id: theatres.id })
-      .from(theatres)
-      .where(eq(theatres.cityId, directCity.id))
-      .limit(1);
+    for (const t of allTheatres) {
+      const tCity = cityById.get(t.cityId);
+      const distKm =
+        directCity.latitude != null &&
+        directCity.longitude != null &&
+        t.lat != null &&
+        t.lng != null
+          ? Math.round(haversineKm(directCity.latitude, directCity.longitude, t.lat, t.lng) * 10) / 10
+          : 0;
 
-    if (directTheatres.length === 0) {
-      const siblingIds = allCities
-        .filter((c) => c.district === directCity.district)
-        .map((c) => c.id);
-      return {
-        cityIds: siblingIds,
-        isDistrictScope: true,
-        districtName: directCity.district,
-      };
+      if (t.cityId === directCity.id) {
+        theatreIds.push(t.id);
+        theatrePriority.set(t.id, 0);
+        theatreDistanceKm.set(t.id, distKm);
+      } else if (tCity && toCanonicalDistrictSlug(tCity.district) === targetCanonicalDist) {
+        theatreIds.push(t.id);
+        theatrePriority.set(t.id, 1);
+        theatreDistanceKm.set(t.id, distKm);
+      } else if (
+        directCity.latitude != null &&
+        directCity.longitude != null &&
+        t.lat != null &&
+        t.lng != null &&
+        distKm <= 25
+      ) {
+        cityIds.add(t.cityId);
+        theatreIds.push(t.id);
+        theatrePriority.set(t.id, 2);
+        theatreDistanceKm.set(t.id, distKm);
+      }
     }
 
     return {
-      cityIds: [directCity.id],
+      cityIds: [...cityIds],
+      theatreIds,
+      theatrePriority,
+      theatreDistanceKm,
       isDistrictScope: false,
       districtName: directCity.district,
     };
   }
 
-  return { cityIds: [], isDistrictScope: false, districtName: null };
+  return {
+    cityIds: [],
+    theatreIds: [],
+    theatrePriority: new Map(),
+    theatreDistanceKm: new Map(),
+    isDistrictScope: false,
+    districtName: null,
+  };
 }
 
 export async function getGeneratedAt(db: ShowScoutDb): Promise<string | null> {
@@ -424,7 +486,7 @@ export async function getShowsStartingSoon(
   lookaheadHours = 18,
 ): Promise<ShowWithDetails[]> {
   const scope = await resolveCityScope(db, citySlug);
-  if (scope.cityIds.length === 0) return [];
+  if (scope.theatreIds.length === 0) return [];
 
   const now = new Date();
   const windowStart = new Date(now.getTime() - 15 * 60_000).toISOString();
@@ -463,13 +525,13 @@ export async function getShowsStartingSoon(
     .innerJoin(cities, eq(theatres.cityId, cities.id))
     .where(
       and(
-        inArray(cities.id, scope.cityIds),
+        inArray(theatres.id, scope.theatreIds),
         gte(shows.startsAt, windowStart),
         lte(shows.startsAt, windowEnd),
       ),
     )
     .orderBy(asc(shows.startsAt))
-    .limit(limit);
+    .limit(limit * 4);
 
   if (rows.length === 0) {
     rows = await db
@@ -503,10 +565,17 @@ export async function getShowsStartingSoon(
       .innerJoin(screens, eq(shows.screenId, screens.id))
       .innerJoin(theatres, eq(screens.theatreId, theatres.id))
       .innerJoin(cities, eq(theatres.cityId, cities.id))
-      .where(and(inArray(cities.id, scope.cityIds), gte(shows.startsAt, now.toISOString())))
+      .where(and(inArray(theatres.id, scope.theatreIds), gte(shows.startsAt, now.toISOString())))
       .orderBy(asc(shows.startsAt))
-      .limit(limit);
+      .limit(limit * 4);
   }
+
+  rows.sort(
+    (a, b) =>
+      (scope.theatrePriority.get(a.theatreId) ?? 9) - (scope.theatrePriority.get(b.theatreId) ?? 9) ||
+      a.startsAt.localeCompare(b.startsAt),
+  );
+  rows = rows.slice(0, limit);
 
   const pricesByShow = await fetchPricesByShowIds(
     db,
@@ -526,7 +595,7 @@ export async function getTrendingMovies(
   limit = 16,
 ): Promise<TrendingMovie[]> {
   const scope = await resolveCityScope(db, citySlug);
-  if (scope.cityIds.length === 0) return [];
+  if (scope.theatreIds.length === 0) return [];
 
   const rows = await db
     .select({
@@ -550,8 +619,7 @@ export async function getTrendingMovies(
     .innerJoin(movies, eq(shows.movieId, movies.id))
     .innerJoin(screens, eq(shows.screenId, screens.id))
     .innerJoin(theatres, eq(screens.theatreId, theatres.id))
-    .innerJoin(cities, eq(theatres.cityId, cities.id))
-    .where(and(inArray(cities.id, scope.cityIds), gte(shows.startsAt, new Date().toISOString())))
+    .where(and(inArray(theatres.id, scope.theatreIds), gte(shows.startsAt, new Date().toISOString())))
     .orderBy(asc(shows.startsAt));
 
   if (rows.length === 0) return [];
@@ -565,9 +633,13 @@ export async function getTrendingMovies(
   const nowClockIso = new Date(nowMs).toISOString();
   const todayEndIso = getTodayEndISTIso(nowMs);
   const nowIso = new Date(nowMs - 15 * 60_000).toISOString();
-  const grouped = new Map<number, TrendingMovie & { theatreSet: Set<number> }>();
+  const grouped = new Map<
+    number,
+    TrendingMovie & { theatreSet: Set<number>; bestPriority: number; primaryShowCount: number }
+  >();
 
   for (const row of rows) {
+    const tPri = scope.theatrePriority.get(row.theatreId) ?? 9;
     let entry = grouped.get(row.movieId);
     if (!entry) {
       entry = {
@@ -589,10 +661,14 @@ export async function getTrendingMovies(
         minPriceInr: null,
         nextShowAt: null,
         theatreSet: new Set<number>(),
+        bestPriority: tPri,
+        primaryShowCount: 0,
       };
       grouped.set(row.movieId, entry);
     }
 
+    if (tPri < entry.bestPriority) entry.bestPriority = tPri;
+    if (tPri === 0) entry.primaryShowCount += 1;
     entry.showCount += 1;
     if (row.startsAt >= nowClockIso && row.startsAt <= todayEndIso) {
       entry.todayShowCount += 1;
@@ -612,16 +688,18 @@ export async function getTrendingMovies(
   }
 
   return [...grouped.values()]
-    .map(({ theatreSet, ...movie }) => ({
-      ...movie,
-      theatreCount: theatreSet.size,
-    }))
     .sort(
       (a, b) =>
+        a.bestPriority - b.bestPriority ||
+        b.primaryShowCount - a.primaryShowCount ||
         b.showCount - a.showCount ||
         parseRatingScore(b.rating) - parseRatingScore(a.rating) ||
         a.title.localeCompare(b.title),
     )
+    .map(({ theatreSet, bestPriority: _bp, primaryShowCount: _psc, ...movie }) => ({
+      ...movie,
+      theatreCount: theatreSet.size,
+    }))
     .slice(0, limit);
 }
 
@@ -768,7 +846,7 @@ export async function getMovieWithShows(
   if (!movie) return null;
 
   const scope = await resolveCityScope(db, citySlug);
-  if (scope.cityIds.length === 0) {
+  if (scope.theatreIds.length === 0) {
     return { movie, shows: [], groupedByTheatre: [] };
   }
 
@@ -806,7 +884,7 @@ export async function getMovieWithShows(
     .where(
       and(
         eq(movies.id, movie.id),
-        inArray(cities.id, scope.cityIds),
+        inArray(theatres.id, scope.theatreIds),
         gte(shows.startsAt, new Date().toISOString()),
       ),
     )
@@ -817,20 +895,28 @@ export async function getMovieWithShows(
     showRows.map((r) => r.id),
   );
 
-  const detailed: ShowWithDetails[] = showRows.map(({ priceMax, ...row }) => {
-    const prices = pricesByShow.get(row.id) ?? [];
-    const { minPriceInr, maxPriceInr } = getShowPriceRange(prices, priceMax);
-    return {
-      ...row,
-      minPriceInr,
-      maxPriceInr,
-      prices,
-    };
-  });
+  const detailed: ShowWithDetails[] = showRows
+    .map(({ priceMax, ...row }) => {
+      const prices = pricesByShow.get(row.id) ?? [];
+      const { minPriceInr, maxPriceInr } = getShowPriceRange(prices, priceMax);
+      return {
+        ...row,
+        minPriceInr,
+        maxPriceInr,
+        prices,
+      };
+    })
+    .sort(
+      (a, b) =>
+        (scope.theatrePriority.get(a.theatreId) ?? 9) - (scope.theatrePriority.get(b.theatreId) ?? 9) ||
+        (scope.theatreDistanceKm.get(a.theatreId) ?? 0) - (scope.theatreDistanceKm.get(b.theatreId) ?? 0) ||
+        a.startsAt.localeCompare(b.startsAt),
+    );
 
   const theatreMap = new Map<
     number,
     {
+      theatreId: number;
       theatreSlug: string;
       theatreName: string;
       theatreNameMl: string | null;
@@ -846,6 +932,7 @@ export async function getMovieWithShows(
       existing.shows.push(show);
     } else {
       theatreMap.set(show.theatreId, {
+        theatreId: show.theatreId,
         theatreSlug: show.theatreSlug,
         theatreName: show.theatreName,
         theatreNameMl: show.theatreNameMl,
@@ -856,10 +943,19 @@ export async function getMovieWithShows(
     }
   }
 
+  const groupedByTheatre = [...theatreMap.values()]
+    .sort(
+      (a, b) =>
+        (scope.theatrePriority.get(a.theatreId) ?? 9) - (scope.theatrePriority.get(b.theatreId) ?? 9) ||
+        (scope.theatreDistanceKm.get(a.theatreId) ?? 0) - (scope.theatreDistanceKm.get(b.theatreId) ?? 0) ||
+        a.theatreName.localeCompare(b.theatreName),
+    )
+    .map(({ theatreId: _tid, ...rest }) => rest);
+
   return {
     movie,
     shows: detailed,
-    groupedByTheatre: [...theatreMap.values()],
+    groupedByTheatre,
   };
 }
 
@@ -868,7 +964,7 @@ export async function getTheatresForCity(
   citySlug: string,
 ): Promise<TheatreSummary[]> {
   const scope = await resolveCityScope(db, citySlug);
-  if (scope.cityIds.length === 0) return [];
+  if (scope.theatreIds.length === 0) return [];
 
   const theatreRows = await db
     .select({
@@ -890,7 +986,7 @@ export async function getTheatresForCity(
     })
     .from(theatres)
     .innerJoin(cities, eq(theatres.cityId, cities.id))
-    .where(inArray(cities.id, scope.cityIds))
+    .where(inArray(theatres.id, scope.theatreIds))
     .orderBy(asc(theatres.name));
 
   if (theatreRows.length === 0) return [];
@@ -909,8 +1005,7 @@ export async function getTheatresForCity(
     .from(shows)
     .innerJoin(screens, eq(shows.screenId, screens.id))
     .innerJoin(theatres, eq(screens.theatreId, theatres.id))
-    .innerJoin(cities, eq(theatres.cityId, cities.id))
-    .where(and(inArray(cities.id, scope.cityIds), gte(shows.startsAt, nowIso)));
+    .where(and(inArray(theatres.id, scope.theatreIds), gte(shows.startsAt, nowIso)));
 
   const stats = new Map<
     number,
@@ -936,17 +1031,25 @@ export async function getTheatresForCity(
     if (row.format) entry.formats.add(row.format.split(' · ')[0]);
   }
 
-  return theatreRows.map((t) => {
-    const s = stats.get(t.id);
-    return {
-      ...t,
-      amenities: formatAmenities(t.amenities),
-      showCount: s?.showCount ?? 0,
-      todayShowCount: s?.todayShowCount ?? 0,
-      movieCount: s?.movies.size ?? 0,
-      formats: s ? [...s.formats].sort() : [],
-    };
-  });
+  return theatreRows
+    .map((t) => {
+      const s = stats.get(t.id);
+      return {
+        ...t,
+        amenities: formatAmenities(t.amenities),
+        showCount: s?.showCount ?? 0,
+        todayShowCount: s?.todayShowCount ?? 0,
+        movieCount: s?.movies.size ?? 0,
+        formats: s ? [...s.formats].sort() : [],
+      };
+    })
+    .sort(
+      (a, b) =>
+        (scope.theatrePriority.get(a.id) ?? 9) - (scope.theatrePriority.get(b.id) ?? 9) ||
+        (scope.theatreDistanceKm.get(a.id) ?? 0) - (scope.theatreDistanceKm.get(b.id) ?? 0) ||
+        b.showCount - a.showCount ||
+        a.name.localeCompare(b.name),
+    );
 }
 
 export interface NearbyTheatreSummary extends TheatreSummary {
@@ -955,98 +1058,45 @@ export interface NearbyTheatreSummary extends TheatreSummary {
 }
 
 /**
- * Returns primary theatres for a city/district plus nearby theatres within radiusKm
+ * Returns primary theatres for a city/district plus district & nearby theatres within radiusKm
  * (including cross-district venues) when browsing a specific town/sub-city.
  */
 export async function getTheatresForCityPage(
   db: ShowScoutDb,
   citySlug: string,
-  radiusKm = 25,
+  _radiusKm = 25,
 ): Promise<{
   isDistrictScope: boolean;
   primary: TheatreSummary[];
   nearby: NearbyTheatreSummary[];
 }> {
   const scope = await resolveCityScope(db, citySlug);
+  const all = await getTheatresForCity(db, citySlug);
   if (scope.isDistrictScope) {
-    const primary = await getTheatresForCity(db, citySlug);
-    return { isDistrictScope: true, primary, nearby: [] };
+    return { isDistrictScope: true, primary: all, nearby: [] };
   }
 
-  const { primary: rawPrimary, nearbyCrossBorder: rawNearby } = await getTheatresForCityWithNearby(
-    db,
-    citySlug,
-    radiusKm,
-  );
-  const allIds = [...rawPrimary, ...rawNearby].map((t) => t.id);
-  if (allIds.length === 0) {
-    return { isDistrictScope: false, primary: [], nearby: [] };
-  }
-
-  const nowMs = Date.now();
-  const nowIso = new Date(nowMs).toISOString();
-  const todayEndIso = getTodayEndISTIso(nowMs);
-
-  const showRows = await db
-    .select({
-      theatreId: theatres.id,
-      movieId: shows.movieId,
-      format: shows.format,
-      startsAt: shows.startsAt,
-    })
-    .from(shows)
-    .innerJoin(screens, eq(shows.screenId, screens.id))
-    .innerJoin(theatres, eq(screens.theatreId, theatres.id))
-    .where(and(inArray(theatres.id, allIds), gte(shows.startsAt, nowIso)));
-
-  const stats = new Map<
-    number,
-    { showCount: number; todayShowCount: number; movies: Set<number>; formats: Set<string> }
-  >();
-  for (const row of showRows) {
-    let entry = stats.get(row.theatreId);
-    if (!entry) {
-      entry = { showCount: 0, todayShowCount: 0, movies: new Set(), formats: new Set() };
-      stats.set(row.theatreId, entry);
+  const primary: TheatreSummary[] = [];
+  const nearby: NearbyTheatreSummary[] = [];
+  for (const t of all) {
+    const pri = scope.theatrePriority.get(t.id) ?? 1;
+    if (pri === 0) {
+      primary.push(t);
+    } else {
+      nearby.push({
+        ...t,
+        distanceKm: scope.theatreDistanceKm.get(t.id) ?? 0,
+        isNearbyCrossBorder: pri === 2,
+      });
     }
-    entry.showCount += 1;
-    if (row.startsAt <= todayEndIso) entry.todayShowCount += 1;
-    entry.movies.add(row.movieId);
-    if (row.format) entry.formats.add(row.format.split(' · ')[0]);
   }
-
-  const toSummary = (t: NearbyTheatreItem): NearbyTheatreSummary => {
-    const s = stats.get(t.id);
-    return {
-      id: t.id,
-      slug: t.slug,
-      name: t.name,
-      nameMl: t.nameMl,
-      address: t.address,
-      addressMl: null,
-      lat: t.lat,
-      lng: t.lng,
-      screensCount: t.screensCount,
-      amenities: t.amenities,
-      localLogoPath: t.localLogoPath,
-      citySlug: t.citySlug,
-      cityName: t.cityName,
-      cityNameMl: null,
-      district: t.district,
-      showCount: s?.showCount ?? 0,
-      todayShowCount: s?.todayShowCount ?? 0,
-      movieCount: s?.movies.size ?? 0,
-      formats: s ? [...s.formats].sort() : [],
-      distanceKm: t.distanceKm,
-      isNearbyCrossBorder: t.isNearbyCrossBorder,
-    };
-  };
-
-  return {
-    isDistrictScope: false,
-    primary: rawPrimary.map(toSummary),
-    nearby: rawNearby.map(toSummary),
-  };
+  nearby.sort(
+    (a, b) =>
+      (scope.theatrePriority.get(a.id) ?? 9) - (scope.theatrePriority.get(b.id) ?? 9) ||
+      a.distanceKm - b.distanceKm ||
+      b.showCount - a.showCount,
+  );
+  return { isDistrictScope: false, primary, nearby };
 }
 
 export async function getTheatreWithShows(

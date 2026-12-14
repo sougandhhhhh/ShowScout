@@ -253,7 +253,7 @@ const mapTheatres: MapTheatreItem[] = allVisibleTheatres.map((t) => ({
         <section class="mt-10" aria-labelledby="nearby-theatres-heading">
           <div class="mb-4 flex items-center gap-3">
             <h2 id="nearby-theatres-heading" class="font-display text-lg font-bold text-ink">
-              Nearby (within 25 km)
+              More in {activeCity?.district ?? 'District'} &amp; Nearby (within 25 km)
             </h2>
             <span class="rounded-pill border border-line bg-canvas-elevated px-2.5 py-0.5 text-xs font-medium text-ink-muted">
               {nearbyList.length} surrounding theatre{nearbyList.length === 1 ? '' : 's'}
