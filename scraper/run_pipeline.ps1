@@ -1,7 +1,8 @@
 param(
     [string]$Dates = "",
     [int]$Days = 2,
-    [switch]$RescrapeMissing
+    [switch]$RescrapeMissing,
+    [switch]$SeedDb
 )
 
 $ErrorActionPreference = "Stop"
@@ -40,3 +41,15 @@ Run-Step "4/4 Sanity check against last_good" @("sanity_check_showscout.py", $St
 Move-Item -Force $Staged $Final
 Copy-Item -Force $Final $LastGood
 Write-Host "`nSUCCESS: Promoted $Staged -> $Final and updated $LastGood." -ForegroundColor Green
+
+if ($SeedDb) {
+    $RepoRoot = Split-Path -Parent $Root
+    Copy-Item -Force $Final (Join-Path $RepoRoot "showscout_data.json")
+    Set-Location $RepoRoot
+    Write-Host "`n=== 5/5 Seeding ShowScout SQLite/Turso DB ===" -ForegroundColor Cyan
+    pnpm db:seed
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "FAILED at step: pnpm db:seed (exit code $LASTEXITCODE)." -ForegroundColor Red
+        exit $LASTEXITCODE
+    }
+}

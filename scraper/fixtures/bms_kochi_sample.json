@@ -1,0 +1,42 @@
+{
+  "theatres": [
+    {
+      "theatre_id": "PVMF",
+      "name": "PVR: Lulu, Kochi",
+      "primary_city_slug": "kochi",
+      "address": "Lulu Mall, Edappally, Kochi, Kerala 682024",
+      "latitude": 10.0261,
+      "longitude": 76.3083,
+      "screen_count": 9,
+      "amenities": ["4K", "Dolby Atmos", "Recliner", "Cancellation Available"]
+    }
+  ],
+  "movies": [
+    {
+      "movie_id": "athimanoharam-et00524933",
+      "title": "Athimanoharam",
+      "languages": ["Malayalam"],
+      "genres": ["Crime", "Drama", "Family", "Thriller"],
+      "certificate": "UA",
+      "runtime_minutes": 148,
+      "release_date": "2026-12-24",
+      "rating_text": "36.4K+ Likes",
+      "poster_url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC/et00524933-vngqajhgls-portrait.jpg"
+    }
+  ],
+  "showtimes": [
+    {
+      "theatre_id": "PVMF",
+      "movie_id": "athimanoharam-et00524933",
+      "date": "2026-12-24",
+      "show_time": "06:30 PM",
+      "language": "Malayalam",
+      "screen_format": "2D",
+      "audio_projection_tags": ["4K", "Dolby Atmos"],
+      "screen_name": "AUDI 01",
+      "price": 220,
+      "status_value": "available",
+      "booking_url": "https://in.bookmyshow.com/movies/kochi/seat-layout/ET00524933/PVMF/1001/20261224"
+    }
+  ]
+}
