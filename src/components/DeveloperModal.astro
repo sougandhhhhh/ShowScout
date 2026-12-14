@@ -114,7 +114,8 @@ const facts = [
               rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
               aria-label={link.label}
               title={link.label}
-              class="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-line bg-canvas text-ink-muted transition-colors hover:border-accent hover:bg-accent-soft hover:text-accent sm:flex-1"
+              data-social={link.kind}
+              class="dev-social-btn inline-flex h-11 w-11 items-center justify-center rounded-xl border border-line bg-canvas text-ink-muted sm:flex-1"
             >
               {link.kind === 'email' && (
                 <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -292,6 +293,87 @@ const facts = [
 </script>
 
 <style>
+  .dev-social-btn svg {
+    transition: color 180ms ease, filter 180ms ease, transform 180ms ease;
+  }
+
+  .dev-social-btn:hover svg,
+  .dev-social-btn:focus-visible svg {
+    transform: scale(1.08);
+  }
+
+  .dev-social-btn[data-social='email']:hover svg,
+  .dev-social-btn[data-social='email']:focus-visible svg {
+    color: #ea4335;
+    filter: drop-shadow(0 0 8px rgba(234, 67, 53, 0.72));
+  }
+
+  .dev-social-btn[data-social='github']:hover svg,
+  .dev-social-btn[data-social='github']:focus-visible svg {
+    color: #ffffff;
+    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.7));
+  }
+
+  :global(html:not(.dark)) .dev-social-btn[data-social='github']:hover svg,
+  :global(html:not(.dark)) .dev-social-btn[data-social='github']:focus-visible svg {
+    color: #181717;
+    filter: drop-shadow(0 0 7px rgba(24, 23, 23, 0.45));
+  }
+
+  .dev-social-btn[data-social='linkedin']:hover svg,
+  .dev-social-btn[data-social='linkedin']:focus-visible svg {
+    color: #0a66c2;
+    filter: drop-shadow(0 0 8px rgba(10, 102, 194, 0.75));
+  }
+
+  .dev-social-btn[data-social='instagram']:hover svg,
+  .dev-social-btn[data-social='instagram']:focus-visible svg {
+    color: #e4405f;
+    filter: drop-shadow(0 0 8px rgba(228, 64, 95, 0.75));
+  }
+
+  .dev-social-btn[data-social='x']:hover svg,
+  .dev-social-btn[data-social='x']:focus-visible svg {
+    color: #ffffff;
+    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.7));
+  }
+
+  :global(html:not(.dark)) .dev-social-btn[data-social='x']:hover svg,
+  :global(html:not(.dark)) .dev-social-btn[data-social='x']:focus-visible svg {
+    color: #0f1419;
+    filter: drop-shadow(0 0 7px rgba(15, 20, 25, 0.45));
+  }
+
+  .dev-social-btn[data-social='discord']:hover svg,
+  .dev-social-btn[data-social='discord']:focus-visible svg {
+    color: #5865f2;
+    filter: drop-shadow(0 0 8px rgba(88, 101, 242, 0.78));
+  }
+
+  .dev-social-btn[data-social='telegram']:hover svg,
+  .dev-social-btn[data-social='telegram']:focus-visible svg {
+    color: #26a5e4;
+    filter: drop-shadow(0 0 8px rgba(38, 165, 228, 0.78));
+  }
+
+  .dev-social-btn[data-social='snapchat']:hover svg,
+  .dev-social-btn[data-social='snapchat']:focus-visible svg {
+    color: #fffc00;
+    filter: drop-shadow(0 0 8px rgba(255, 252, 0, 0.8));
+  }
+
+  :global(html:not(.dark)) .dev-social-btn[data-social='snapchat']:hover svg,
+  :global(html:not(.dark)) .dev-social-btn[data-social='snapchat']:focus-visible svg {
+    color: #e6b800;
+    filter: drop-shadow(0 0 8px rgba(255, 220, 0, 0.85));
+  }
+
+  .dev-social-btn[data-social='facebook']:hover svg,
+  .dev-social-btn[data-social='facebook']:focus-visible svg {
+    color: #1877f2;
+    filter: drop-shadow(0 0 8px rgba(24, 119, 242, 0.78));
+  }
+
   .dev-support-btn {
     color: #ffffff;
     background: linear-gradient(135deg, #1b1224 0%, #3a142d 48%, #18232c 100%);
@@ -405,6 +487,15 @@ const facts = [
 
     .dev-support-heart {
       animation: none;
+    }
+
+    .dev-social-btn svg {
+      transition: none;
+    }
+
+    .dev-social-btn:hover svg,
+    .dev-social-btn:focus-visible svg {
+      transform: none;
     }
   }
 </style>
