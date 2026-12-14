@@ -453,7 +453,13 @@ const districtPayload = KERALA_DISTRICTS.map((d) => ({
       const overlay = document.getElementById('city-change-overlay');
       const heading = document.getElementById('city-change-heading');
       const matched = districts.find((d) => d.slug === slug);
-      const displayName = matched ? matched.name : slug;
+      const matchedTown = towns.find((t) => t.slug === slug);
+      const displayName = matched
+        ? matched.name
+        : matchedTown
+          ? matchedTown.name
+          : slug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+      const iconSlug = matched ? matched.slug : (matchedTown ? matchedTown.districtSlug : slug);
 
       modal.classList.add('hidden');
       document.body.style.overflow = '';
@@ -462,7 +468,7 @@ const districtPayload = KERALA_DISTRICTS.map((d) => ({
         overlay.setAttribute('aria-label', `Loading ${displayName}`);
         if (heading) heading.textContent = `Welcome to ${displayName}`;
         overlay.querySelectorAll('[data-overlay-icon]').forEach((el) => {
-          const match = el.getAttribute('data-overlay-icon') === slug;
+          const match = el.getAttribute('data-overlay-icon') === iconSlug;
           el.classList.toggle('hidden', !match);
           el.classList.toggle('flex', match);
         });
