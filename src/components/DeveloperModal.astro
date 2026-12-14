@@ -193,8 +193,12 @@ const facts = [
           id="developer-support"
           class="dev-support-btn group relative inline-flex min-h-[44px] flex-1 items-center justify-center gap-2.5 overflow-hidden rounded-full px-5 text-sm font-semibold text-white transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas-elevated active:scale-[0.985]"
         >
-          <span class="dev-support-emblem inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full shadow-inner transition-transform duration-200 group-hover:scale-110">
-            <Icon name="handHeart" class="h-3.5 w-3.5 text-white" />
+          <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-rose-400/80 via-rose-300/40 to-accent/80 p-px transition-transform duration-200 group-hover:scale-110">
+            <span class="inline-flex h-full w-full items-center justify-center rounded-full bg-canvas-elevated">
+              <span class="dev-support-heart inline-flex">
+                <Icon name="handHeart" class="h-4 w-4 text-rose-400" />
+              </span>
+            </span>
           </span>
           <span class="relative z-10 tracking-tight">Support ShowScout</span>
         </button>
@@ -334,8 +338,28 @@ const facts = [
     transform: translateX(120%);
   }
 
-  .dev-support-emblem {
-    background: linear-gradient(135deg, #f43f5e 0%, #f59e0b 100%);
+  .dev-support-heart {
+    transform-origin: 50% 50%;
+    animation: dev-support-heartbeat 3s ease-in-out infinite;
+  }
+
+  @keyframes dev-support-heartbeat {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    12% {
+      transform: scale(1.14);
+    }
+    24% {
+      transform: scale(1);
+    }
+    36% {
+      transform: scale(1.08);
+    }
+    48% {
+      transform: scale(1);
+    }
   }
 
   .developer-card-in {
@@ -365,6 +389,10 @@ const facts = [
 
     .dev-support-btn:hover {
       transform: none;
+    }
+
+    .dev-support-heart {
+      animation: none;
     }
   }
 </style>
