@@ -115,7 +115,7 @@ const facts = [
               aria-label={link.label}
               title={link.label}
               data-social={link.kind}
-              class="dev-social-btn inline-flex h-11 w-11 items-center justify-center rounded-xl border border-line bg-canvas text-ink-muted sm:flex-1"
+              class="dev-social-btn inline-flex h-11 w-11 items-center justify-center rounded-xl border border-line bg-canvas text-ink-muted transition-all duration-150 sm:flex-1"
             >
               {link.kind === 'email' && (
                 <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -293,85 +293,105 @@ const facts = [
 </script>
 
 <style>
-  .dev-social-btn svg {
-    transition: color 180ms ease, filter 180ms ease, transform 180ms ease;
+  .dev-social-btn:hover,
+  .dev-social-btn:focus-visible {
+    transform: translateY(-1px);
   }
 
-  .dev-social-btn:hover svg,
-  .dev-social-btn:focus-visible svg {
-    transform: scale(1.08);
-  }
-
-  .dev-social-btn[data-social='email']:hover svg,
-  .dev-social-btn[data-social='email']:focus-visible svg {
+  .dev-social-btn[data-social='email']:hover,
+  .dev-social-btn[data-social='email']:focus-visible {
     color: #ea4335;
-    filter: drop-shadow(0 0 8px rgba(234, 67, 53, 0.72));
+    border-color: rgba(234, 67, 53, 0.75);
+    background-color: rgba(234, 67, 53, 0.14);
+    box-shadow: 0 0 16px rgba(234, 67, 53, 0.45);
   }
 
-  .dev-social-btn[data-social='github']:hover svg,
-  .dev-social-btn[data-social='github']:focus-visible svg {
+  .dev-social-btn[data-social='github']:hover,
+  .dev-social-btn[data-social='github']:focus-visible {
     color: #ffffff;
-    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.7));
+    border-color: rgba(255, 255, 255, 0.72);
+    background-color: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 0 16px rgba(255, 255, 255, 0.35);
   }
 
-  :global(html:not(.dark)) .dev-social-btn[data-social='github']:hover svg,
-  :global(html:not(.dark)) .dev-social-btn[data-social='github']:focus-visible svg {
+  :global(html:not(.dark)) .dev-social-btn[data-social='github']:hover,
+  :global(html:not(.dark)) .dev-social-btn[data-social='github']:focus-visible {
     color: #181717;
-    filter: drop-shadow(0 0 7px rgba(24, 23, 23, 0.45));
+    border-color: rgba(24, 23, 23, 0.6);
+    background-color: rgba(24, 23, 23, 0.08);
+    box-shadow: 0 0 14px rgba(24, 23, 23, 0.25);
   }
 
-  .dev-social-btn[data-social='linkedin']:hover svg,
-  .dev-social-btn[data-social='linkedin']:focus-visible svg {
+  .dev-social-btn[data-social='linkedin']:hover,
+  .dev-social-btn[data-social='linkedin']:focus-visible {
     color: #0a66c2;
-    filter: drop-shadow(0 0 8px rgba(10, 102, 194, 0.75));
+    border-color: rgba(10, 102, 194, 0.8);
+    background-color: rgba(10, 102, 194, 0.16);
+    box-shadow: 0 0 16px rgba(10, 102, 194, 0.48);
   }
 
-  .dev-social-btn[data-social='instagram']:hover svg,
-  .dev-social-btn[data-social='instagram']:focus-visible svg {
+  .dev-social-btn[data-social='instagram']:hover,
+  .dev-social-btn[data-social='instagram']:focus-visible {
     color: #e4405f;
-    filter: drop-shadow(0 0 8px rgba(228, 64, 95, 0.75));
+    border-color: rgba(228, 64, 95, 0.8);
+    background-color: rgba(228, 64, 95, 0.15);
+    box-shadow: 0 0 16px rgba(228, 64, 95, 0.48);
   }
 
-  .dev-social-btn[data-social='x']:hover svg,
-  .dev-social-btn[data-social='x']:focus-visible svg {
+  .dev-social-btn[data-social='x']:hover,
+  .dev-social-btn[data-social='x']:focus-visible {
     color: #ffffff;
-    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.7));
+    border-color: rgba(255, 255, 255, 0.72);
+    background-color: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 0 16px rgba(255, 255, 255, 0.35);
   }
 
-  :global(html:not(.dark)) .dev-social-btn[data-social='x']:hover svg,
-  :global(html:not(.dark)) .dev-social-btn[data-social='x']:focus-visible svg {
+  :global(html:not(.dark)) .dev-social-btn[data-social='x']:hover,
+  :global(html:not(.dark)) .dev-social-btn[data-social='x']:focus-visible {
     color: #0f1419;
-    filter: drop-shadow(0 0 7px rgba(15, 20, 25, 0.45));
+    border-color: rgba(15, 20, 25, 0.6);
+    background-color: rgba(15, 20, 25, 0.08);
+    box-shadow: 0 0 14px rgba(15, 20, 25, 0.25);
   }
 
-  .dev-social-btn[data-social='discord']:hover svg,
-  .dev-social-btn[data-social='discord']:focus-visible svg {
+  .dev-social-btn[data-social='discord']:hover,
+  .dev-social-btn[data-social='discord']:focus-visible {
     color: #5865f2;
-    filter: drop-shadow(0 0 8px rgba(88, 101, 242, 0.78));
+    border-color: rgba(88, 101, 242, 0.8);
+    background-color: rgba(88, 101, 242, 0.16);
+    box-shadow: 0 0 16px rgba(88, 101, 242, 0.5);
   }
 
-  .dev-social-btn[data-social='telegram']:hover svg,
-  .dev-social-btn[data-social='telegram']:focus-visible svg {
+  .dev-social-btn[data-social='telegram']:hover,
+  .dev-social-btn[data-social='telegram']:focus-visible {
     color: #26a5e4;
-    filter: drop-shadow(0 0 8px rgba(38, 165, 228, 0.78));
+    border-color: rgba(38, 165, 228, 0.8);
+    background-color: rgba(38, 165, 228, 0.15);
+    box-shadow: 0 0 16px rgba(38, 165, 228, 0.48);
   }
 
-  .dev-social-btn[data-social='snapchat']:hover svg,
-  .dev-social-btn[data-social='snapchat']:focus-visible svg {
+  .dev-social-btn[data-social='snapchat']:hover,
+  .dev-social-btn[data-social='snapchat']:focus-visible {
     color: #fffc00;
-    filter: drop-shadow(0 0 8px rgba(255, 252, 0, 0.8));
+    border-color: rgba(255, 252, 0, 0.8);
+    background-color: rgba(255, 252, 0, 0.14);
+    box-shadow: 0 0 16px rgba(255, 252, 0, 0.48);
   }
 
-  :global(html:not(.dark)) .dev-social-btn[data-social='snapchat']:hover svg,
-  :global(html:not(.dark)) .dev-social-btn[data-social='snapchat']:focus-visible svg {
-    color: #e6b800;
-    filter: drop-shadow(0 0 8px rgba(255, 220, 0, 0.85));
+  :global(html:not(.dark)) .dev-social-btn[data-social='snapchat']:hover,
+  :global(html:not(.dark)) .dev-social-btn[data-social='snapchat']:focus-visible {
+    color: #b8860b;
+    border-color: rgba(234, 179, 8, 0.85);
+    background-color: rgba(255, 252, 0, 0.25);
+    box-shadow: 0 0 16px rgba(250, 204, 21, 0.55);
   }
 
-  .dev-social-btn[data-social='facebook']:hover svg,
-  .dev-social-btn[data-social='facebook']:focus-visible svg {
+  .dev-social-btn[data-social='facebook']:hover,
+  .dev-social-btn[data-social='facebook']:focus-visible {
     color: #1877f2;
-    filter: drop-shadow(0 0 8px rgba(24, 119, 242, 0.78));
+    border-color: rgba(24, 119, 242, 0.8);
+    background-color: rgba(24, 119, 242, 0.16);
+    box-shadow: 0 0 16px rgba(24, 119, 242, 0.48);
   }
 
   .dev-support-btn {
@@ -489,12 +509,8 @@ const facts = [
       animation: none;
     }
 
-    .dev-social-btn svg {
-      transition: none;
-    }
-
-    .dev-social-btn:hover svg,
-    .dev-social-btn:focus-visible svg {
+    .dev-social-btn:hover,
+    .dev-social-btn:focus-visible {
       transform: none;
     }
   }
