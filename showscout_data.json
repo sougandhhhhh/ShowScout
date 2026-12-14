@@ -1042,7 +1042,7 @@
       "raw_names": [
         "Alinkeel Cinemas 2K Atmos 7.1: Taliparamba"
       ],
-      "primary_city_slug": "payyanur",
+      "primary_city_slug": "taliparamba",
       "address": "National Highway, Taliparamba Payyanur, Main Road, Taliparamba, Kerala 670141, India",
       "latitude": 12.039735,
       "longitude": 75.356735,
@@ -1113,7 +1113,7 @@
       "raw_names": [
         "Anchani Cinemas 4K Dolby Atmos: Pallickathodu"
       ],
-      "primary_city_slug": "pala",
+      "primary_city_slug": "kottayam",
       "address": "Kodungoor Road, Mutholy Pallickathodu, Near Federal Bank Pallikathodu, Pallickathodu, Kerala 686503, India",
       "latitude": 9.604992,
       "longitude": 76.680984,
@@ -1215,7 +1215,7 @@
       "raw_names": [
         "Anurag Cinema: Shoranur"
       ],
-      "primary_city_slug": "shoranur",
+      "primary_city_slug": "palakkad",
       "address": "SH 2, Thrissur-Shoranur Road, Palakkad, Near SMP Junction, Shoranur, Kerala 679121, India",
       "latitude": 10.760443,
       "longitude": 76.275929,
@@ -1490,7 +1490,7 @@
       "raw_names": [
         "Aswathy Cineplus: Peringamala"
       ],
-      "primary_city_slug": "trivandrum",
+      "primary_city_slug": "neyyattinkara",
       "address": "C279+R9J, Pallichal, Vizhinjam Road, Pullannimukku, Peringamala, Kerala 695523, India",
       "latitude": 8.4146,
       "longitude": 77.0184,
@@ -1613,7 +1613,7 @@
       "raw_names": [
         "Baby Cinemas: Kuthuparamba"
       ],
-      "primary_city_slug": "kannur",
+      "primary_city_slug": "thalassery",
       "address": "Chovva Bypass Road, Kuthuparamba, Kuthuparamba, Kerala 670643, India",
       "latitude": 11.829891,
       "longitude": 75.563938,
@@ -1636,7 +1636,7 @@
       "raw_names": [
         "Bala Cinemas Dolby Atmos Laser Tripple Beam 3D"
       ],
-      "primary_city_slug": "palakkad",
+      "primary_city_slug": "mannarkkad",
       "address": "Palakkad Highway, Kalladikode, Near Kalladikode Police Station, Kalladikode, Kerala 678596, India",
       "latitude": 10.892597,
       "longitude": 76.540184,
@@ -1661,7 +1661,7 @@
       "raw_names": [
         "Blue Moon Theatre: Pulpally"
       ],
-      "primary_city_slug": "mananthavady",
+      "primary_city_slug": "sulthan-bathery",
       "address": "Pulpally Mullenkolly, kerala, Near Town Church (Sacred Heart Church), Pulpally, Kerala 673579, India",
       "latitude": 11.79624,
       "longitude": 76.164751,
@@ -1685,7 +1685,7 @@
       "raw_names": [
         "Bosco Cinemas: Kuravilangad"
       ],
-      "primary_city_slug": "koothattukulam",
+      "primary_city_slug": "ettumanoor",
       "address": "State Highway 1, Kurishupally, Kuravilangad, Near Global Collections, Kuravilangad, Kerala 686633, India",
       "latitude": 9.75721,
       "longitude": 76.561,
@@ -1733,7 +1733,7 @@
       "raw_names": [
         "C Cinemas: Chengannur"
       ],
-      "primary_city_slug": "chengannur",
+      "primary_city_slug": "thiruvalla",
       "address": "MC Road, Chengannur, Kerala, Opposite KSRTC Bus Stand, Chengannur, Kerala 689121, India",
       "latitude": 9.318376,
       "longitude": 76.611101,
@@ -1779,7 +1779,7 @@
       "raw_names": [
         "Casino Talkies A/C 2K 3D DOLBY SURROUND 7.1 Aluva"
       ],
-      "primary_city_slug": "aluva",
+      "primary_city_slug": "perumbavoor",
       "address": "Little Flower Ln, Periyar Nagar, Perumbavoor Aluva Road, Near Passport Office, Kochi, Kerala 683101, India",
       "latitude": 10.106828,
       "longitude": 76.363071,
@@ -1896,7 +1896,7 @@
       "raw_names": [
         "Cherthala: Kairali Sree Theatre"
       ],
-      "primary_city_slug": "cherthala",
+      "primary_city_slug": "alappuzha",
       "address": "Cherthala Road, Kodathikavala, Cherthala, Near State Bank of India, Cherthala Branch, Alappuzha, Kerala 688524, India",
       "latitude": 9.689071,
       "longitude": 76.342781,
@@ -1919,7 +1919,7 @@
         "Chhotu Maharaj Cine Cafe: Poovar, Kerala",
         "Chhotu Maharaj Cinema, Bridge Road, Trivandrum"
       ],
-      "primary_city_slug": "trivandrum",
+      "primary_city_slug": "neyyattinkara",
       "address": "Cine Cafe Restaurant and Cineplex, Bridge Road, Opposite To Thuruthil Granite, Poovar, Kerala 695525, India",
       "latitude": 8.319761,
       "longitude": 77.074271,
@@ -1968,7 +1968,7 @@
         "Cinepolis: Centre Square, Kochi",
         "Cinepolis Centre Square Mall, Ernakulam, Kochi"
       ],
-      "primary_city_slug": "kochi",
+      "primary_city_slug": "ernakulam",
       "address": "6th floor, M.G.Rroad, Ernakulam, Near Abad Plaza Hotel, Kochi, Kerala 682035, India",
       "latitude": 9.977988,
       "longitude": 76.283278,
@@ -2093,7 +2093,7 @@
         "Cinepolis: VIP Centre Square Mall, Kochi",
         "Joyalukkas Cinepolis VIP: Centre Square Mall, Kochi"
       ],
-      "primary_city_slug": "kochi",
+      "primary_city_slug": "ernakulam",
       "address": "6th Floor, M.G.Rroad, Ernakulam, Near Abad Plaza Hotel, Kochi, Kerala 682035, India",
       "latitude": 9.977988,
       "longitude": 76.283278,
@@ -2147,7 +2147,7 @@
       "raw_names": [
         "City Shivadam RGB 4K Laser 3D: Kodakara"
       ],
-      "primary_city_slug": "thrissur",
+      "primary_city_slug": "chalakudy",
       "address": "98F4+9H8, Vellikulangara Road, Kodakara, Kerala 680684, India",
       "latitude": 10.37341,
       "longitude": 76.30646,
@@ -2546,7 +2546,7 @@
       "raw_names": [
         "Dharsana Cinema Complex: Piravom"
       ],
-      "primary_city_slug": "piravom",
+      "primary_city_slug": "kochi",
       "address": "Kaduthuruthy Road, Darshana, Kerala State, Near Government High School, Kochi, Kerala 686664, India",
       "latitude": 9.873097,
       "longitude": 76.487305,
@@ -2782,7 +2782,7 @@
       "raw_names": [
         "EVM GRAND RGB Laser 4K 3D DOLBY: Cherthala"
       ],
-      "primary_city_slug": "cherthala",
+      "primary_city_slug": "alappuzha",
       "address": "Kalavamcodam, Cherthala, Kerala, Near Kulakkattu Temple, Alappuzha, Kerala 688524, India",
       "latitude": 9.707786,
       "longitude": 76.31781,
@@ -2984,7 +2984,7 @@
       "raw_names": [
         "G Cinemax Multiplex"
       ],
-      "primary_city_slug": "kattappana",
+      "primary_city_slug": "munnar",
       "address": "Munnar Kumily Highway, Nedumkandam, Near State Bank of India, Nedumkandam, Kerala 685553, India",
       "latitude": 9.838341,
       "longitude": 77.157724,
@@ -3010,7 +3010,7 @@
       "raw_names": [
         "GTracks Screen 1- Sony 4K: Kadinamkulam"
       ],
-      "primary_city_slug": "trivandrum",
+      "primary_city_slug": "attingal",
       "address": "Puthukurichy (P.O), Kaniyapuram, Near Kaniyapuram Government School, Trivandrum, Kerala 695303, India",
       "latitude": 8.6045,
       "longitude": 76.8193,
@@ -3033,7 +3033,7 @@
       "raw_names": [
         "GTracks Screen 2 Sony 4K: Kadinamkulam"
       ],
-      "primary_city_slug": "trivandrum",
+      "primary_city_slug": "attingal",
       "address": "Puthukurichy (P.O), Kaniyapuram, Near V Tracks Cinemas, Trivandrum, Kerala 695303, India",
       "latitude": 8.604246,
       "longitude": 76.815639,
@@ -3208,7 +3208,7 @@
       "raw_names": [
         "HK Cinemas: Pothencode"
       ],
-      "primary_city_slug": "trivandrum",
+      "primary_city_slug": "nedumangad",
       "address": "Kazhakoottam, Kilimanoor Road, Near State Bank of India, Trivandrum, Kerala 695584, India",
       "latitude": 8.621335,
       "longitude": 76.89951,
@@ -3228,7 +3228,7 @@
       "raw_names": [
         "Harisree Theatre 4K 3D Dolby 7.1: Kazhakkoottam"
       ],
-      "primary_city_slug": "trivandrum",
+      "primary_city_slug": "attingal",
       "address": "Vettur Road, Kazhakootam, Trivandrum, Kerala 695301, India",
       "latitude": 8.582231,
       "longitude": 76.86124,
@@ -3766,7 +3766,7 @@
       "raw_names": [
         "Karthika Fun Movies Thalikulam RGB 4K Laser Atmos"
       ],
-      "primary_city_slug": "thrissur",
+      "primary_city_slug": "irinjalakuda",
       "address": "Karthika Movies, National Highway 66, Thalikulam, Kerala 680569, India",
       "latitude": 10.44134,
       "longitude": 76.093787,
@@ -3818,7 +3818,7 @@
       "raw_names": [
         "Kavitha Theatre 4K 3D Dolby 7.1: Ernakulam"
       ],
-      "primary_city_slug": "kochi",
+      "primary_city_slug": "ernakulam",
       "address": "Paza Hotel, Mahatma Gandhi Road, Shenoys - Ernakulam, Near Abad, Kochi, Kerala 682011, India",
       "latitude": 9.978577,
       "longitude": 76.282622,
@@ -3844,7 +3844,7 @@
       "raw_names": [
         "Khans Cinema A/C: Karunagapally"
       ],
-      "primary_city_slug": "kayamkulam",
+      "primary_city_slug": "kollam",
       "address": "Alumkadavu Road, Karunagappalli, Karunagapally, Kerala 690518, India",
       "latitude": 9.054752,
       "longitude": 76.52673,
@@ -3914,7 +3914,7 @@
       "raw_names": [
         "Krishna A/C 2K Dolby 7.1Karunagappally"
       ],
-      "primary_city_slug": "kayamkulam",
+      "primary_city_slug": "kollam",
       "address": "Kottarakkara Road, Karunagappalli, Near Padanayaar Mahadeva Temple, Karunagapally, Kerala 690518, India",
       "latitude": 9.055987,
       "longitude": 76.5378,
@@ -4132,7 +4132,7 @@
       "raw_names": [
         "M Lal Cineplexx (Aashirvad): Haripad"
       ],
-      "primary_city_slug": "haripad",
+      "primary_city_slug": "alappuzha",
       "address": "National Highway 66, Haripad, Alappuzha District, Near Madhava Junction, Haripad, Kerala 690514, India",
       "latitude": 9.282093,
       "longitude": 76.452924,
@@ -4206,7 +4206,7 @@
       "raw_names": [
         "MY Cinemas RedCarpet: Kariyad"
       ],
-      "primary_city_slug": "kochi",
+      "primary_city_slug": "aluva",
       "address": "National Highway 47, Nedumbassery, Near Cochin Airport, Kariyad, Kerala 683589, India",
       "latitude": 10.161559,
       "longitude": 76.364807,
@@ -4498,7 +4498,7 @@
       "raw_names": [
         "Majestic Multiplex 4K RGB Laser: Narakkal"
       ],
-      "primary_city_slug": "kochi",
+      "primary_city_slug": "ernakulam",
       "address": "Vypin - Pallipuram Road, Narakkal, Njarackal Ernakulam, Near Narakkal Gramapanchayath Karyalayam, Kochi, Kerala 682505, India",
       "latitude": 10.044826,
       "longitude": 76.217622,
@@ -4542,7 +4542,7 @@
       "raw_names": [
         "Mars Cinemas 4K Dolby Atmos: Changaramkulam"
       ],
-      "primary_city_slug": "kunnamkulam",
+      "primary_city_slug": "ponnani",
       "address": "Kunnamkulam Road, Changaramkulam, Opposite essar pterol pump, Changaramkulam, Kerala 679591, India",
       "latitude": 10.7363,
       "longitude": 76.029,
@@ -4595,7 +4595,7 @@
       "raw_names": [
         "Matha Madhurya RGB Laser 3D Dolby Atmos: Aluva"
       ],
-      "primary_city_slug": "aluva",
+      "primary_city_slug": "perumbavoor",
       "address": "Periyar Nagar, T2/10, Perumbavoor Aluva Road, Near ICICI Bank, Kochi, Kerala 683101, India",
       "latitude": 10.107208,
       "longitude": 76.3603,
@@ -4708,7 +4708,7 @@
       "raw_names": [
         "Mridhanga Cineplex 4K Dolby Atmos: Poovar"
       ],
-      "primary_city_slug": "trivandrum",
+      "primary_city_slug": "neyyattinkara",
       "address": "Poovar Vizhinjam Road, Near Sruthi Royal Auditorium, Poovar, Kerala 695525, India",
       "latitude": 8.321204,
       "longitude": 77.063464,
@@ -4831,7 +4831,7 @@
       "raw_names": [
         "New Ragam 3D 2K Dolby Atmos: Wadakkancherry"
       ],
-      "primary_city_slug": "shoranur",
+      "primary_city_slug": "thrissur",
       "address": "SH50, Wadakkanchery,Kerala, Near Karuvanna Vishnu Siva Temple, Wadakkancherry, Kerala 680590, India",
       "latitude": 10.66908,
       "longitude": 76.246559,
@@ -5112,7 +5112,7 @@
         "PVR: Oberon Mall, Kochi",
         "PVR Oberon, Kochi (Audi 2-All New 3D Projection)"
       ],
-      "primary_city_slug": "kochi",
+      "primary_city_slug": "ernakulam",
       "address": "Survey no. 154/8.1, 8.3, 9A1, 9A2, 9B, NH Bypass, Edapally Junction, Ernakulam, Near Wildcraft, Kochi, Kerala 682024, India",
       "latitude": 10.014321,
       "longitude": 76.312319,
@@ -5233,7 +5233,7 @@
       "raw_names": [
         "Paradise Cinema: Cherthala"
       ],
-      "primary_city_slug": "cherthala",
+      "primary_city_slug": "alappuzha",
       "address": "Nedumbrakkad, Muttathu Church Road, Near M.A Bake Mart, Alappuzha, Kerala 688524, India",
       "latitude": 9.685295,
       "longitude": 76.335689,
@@ -5285,7 +5285,7 @@
       "raw_names": [
         "Penta Cinemas: Pulpally"
       ],
-      "primary_city_slug": "mananthavady",
+      "primary_city_slug": "sulthan-bathery",
       "address": "Staff Quarters, Pulpally Mullenkolly, Near BSNL Exchange, Pulpally, Kerala 673579, India",
       "latitude": 11.798632,
       "longitude": 76.163254,
@@ -5556,7 +5556,7 @@
       "raw_names": [
         "Rani Talkies 4K DOLBY ATMOS Nedumangadu"
       ],
-      "primary_city_slug": "nedumangad",
+      "primary_city_slug": "trivandrum",
       "address": "Thiruvananthapuram Thenmala Road, Pazhakutty, Nedumangad, Near Kerala Gramin Bank, Trivandrum, Kerala 695541, India",
       "latitude": 8.612305,
       "longitude": 76.997926,
@@ -5631,7 +5631,7 @@
       "raw_names": [
         "Revathy Cinemax: RGB Real Laser, Parippally"
       ],
-      "primary_city_slug": "kollam",
+      "primary_city_slug": "varkala",
       "address": "KSEB Substation, Kulamada Parippally, Near Grudeva Temple Kulamada, Kollam, Kerala 695603, India",
       "latitude": 8.81177,
       "longitude": 76.77227,
@@ -5676,7 +5676,7 @@
       "raw_names": [
         "SA Multiplex 4K 3D Dolby Atmos: Pulluvila"
       ],
-      "primary_city_slug": "trivandrum",
+      "primary_city_slug": "neyyattinkara",
       "address": "KP 1/324, Vizhinjam Poovar Road, Pulluvila, Kerala 695526, India",
       "latitude": 8.346462,
       "longitude": 77.034719,
@@ -5895,7 +5895,7 @@
       "raw_names": [
         "Sangeeta Cinema: Kochi"
       ],
-      "primary_city_slug": "kochi",
+      "primary_city_slug": "ernakulam",
       "address": "41/32, Alberts College Road, Ernakulam, Near St Thomas College, Kochi, Kerala 680018, India",
       "latitude": 9.984892,
       "longitude": 76.277495,
@@ -5918,7 +5918,7 @@
       "raw_names": [
         "Sania Cinemas: Eramalloor"
       ],
-      "primary_city_slug": "maradu",
+      "primary_city_slug": "alappuzha",
       "address": "Krishnanveli Vengezhathu Road, Ezhupunna, Near Federal Bank Eramallur Branch, Alappuzha, Kerala 688537, India",
       "latitude": 9.818709,
       "longitude": 76.312084,
@@ -6009,7 +6009,7 @@
         "Sarita Cinema RGB Laser 4K 3D ATMOS: Kochi",
         "Sarita Cinemas, Kacheripady, Kochi"
       ],
-      "primary_city_slug": "kochi",
+      "primary_city_slug": "ernakulam",
       "address": "41/32, Alberts College Road, Ernakulam, Near St Thomas College, Kochi, Kerala 680018, India",
       "latitude": 9.984892,
       "longitude": 76.277495,
@@ -6064,7 +6064,7 @@
       "raw_names": [
         "Savita Cinema: Kochi"
       ],
-      "primary_city_slug": "kochi",
+      "primary_city_slug": "ernakulam",
       "address": "41/32, Alberts College Road, Ernakulam, Near St Thomas College, Kochi, Kerala 680018, India",
       "latitude": 9.984892,
       "longitude": 76.2775,
@@ -6086,7 +6086,7 @@
         "Savitha Movie Magic, Church Road, Thrissur",
         "Savitha Movie Magic"
       ],
-      "primary_city_slug": "kunnamkulam",
+      "primary_city_slug": "thrissur",
       "address": "12/240, Church Road, Kechery, Eranellur, Near Trichur District Co-operative Bank, Thrissur, Kerala 680501, India",
       "latitude": 10.619765,
       "longitude": 76.1243,
@@ -6158,7 +6158,7 @@
       "raw_names": [
         "Shadow Cinemas: Pazhayannur"
       ],
-      "primary_city_slug": "ottapalam",
+      "primary_city_slug": "thrissur",
       "address": "Pazhayannur Road, Near Punjab National Bank, Thrissur, Kerala 680587, India",
       "latitude": 10.684458,
       "longitude": 76.425159,
@@ -6257,7 +6257,7 @@
       "raw_names": [
         "Shivadam Cinemas RGB 4K Laser Atmos Triple Beam 3D"
       ],
-      "primary_city_slug": "kodungallur",
+      "primary_city_slug": "thrissur",
       "address": "Kodungallur - Shornur Road, Urakam, Near Kurumbamkandath Finance, Thrissur, Kerala 680711, India",
       "latitude": 10.418504,
       "longitude": 76.213024,
@@ -6331,7 +6331,7 @@
       "raw_names": [
         "Sindhu Cinema: Venjaramoodu AC 2K, 3D Dolby 7.1"
       ],
-      "primary_city_slug": "trivandrum",
+      "primary_city_slug": "attingal",
       "address": "State Highway 1, Venjaramoodu, Near Hindustan Petroleum, Trivandrum, Kerala 695607, India",
       "latitude": 8.673616,
       "longitude": 76.911611,
@@ -6471,7 +6471,7 @@
       "raw_names": [
         "Sree Sailam Cine House 4K: Kadakkal"
       ],
-      "primary_city_slug": "attingal",
+      "primary_city_slug": "punalur",
       "address": "Sree Sailom Cine House, Nilamel - Madathara Road, Kadakkal, Kerala 691536, India",
       "latitude": 8.827572,
       "longitude": 76.909699,
@@ -6494,7 +6494,7 @@
       "raw_names": [
         "SreeDhanya Cinemax"
       ],
-      "primary_city_slug": "attingal",
+      "primary_city_slug": "punalur",
       "address": "Paripally Madathara Rd, Kanjirathummoodu,Kerala, Near Nithyasree Auditorium, Kadakkal, Kerala 691559, India",
       "latitude": 8.824052,
       "longitude": 76.951125,
@@ -6542,7 +6542,7 @@
       "raw_names": [
         "Sreedevi S Cinemas: Kodaly"
       ],
-      "primary_city_slug": "thrissur",
+      "primary_city_slug": "chalakudy",
       "address": "99GG+G7C, Mupliyam road, Near Pokakillath Furniture, Kodaly, Kerala 680699, India",
       "latitude": 10.376276,
       "longitude": 76.375851,
@@ -6849,7 +6849,7 @@
       "raw_names": [
         "TNP Theatre: Karunagappally"
       ],
-      "primary_city_slug": "kayamkulam",
+      "primary_city_slug": "kollam",
       "address": "National Highway 47, Near KSRTC Bus Stand, Lalaji Junction, Karunagapally, Kerala 690518, India",
       "latitude": 9.049989,
       "longitude": 76.53536,
@@ -6892,7 +6892,7 @@
       "raw_names": [
         "Thalam Theatre: Wadakkanchery"
       ],
-      "primary_city_slug": "shoranur",
+      "primary_city_slug": "thrissur",
       "address": "Shoranur Road, Ottupara Wadakkanchery Kerala, Near Bharat Petroleum, Wadakkancherry, Kerala 680582, India",
       "latitude": 10.664493,
       "longitude": 76.250492,
@@ -7317,7 +7317,7 @@
       "raw_names": [
         "Veena Varna Theatre: Mananthavady A/C 2K 3D"
       ],
-      "primary_city_slug": "mananthavady",
+      "primary_city_slug": "iritty",
       "address": "Valliyoorkavu Temple Road, Mananthavady, Near St.Josephs Mission Hospital, Mananthavady, Kerala 670645, India",
       "latitude": 11.80218,
       "longitude": 76.00805,
@@ -7420,7 +7420,7 @@
       "raw_names": [
         "Zeenath Theatre 2K A/C: Aluva"
       ],
-      "primary_city_slug": "aluva",
+      "primary_city_slug": "ernakulam",
       "address": "Aluva, Periyar Nagar, Sub Jail Road, Ernakulam, Kochi, Kerala 683101, India",
       "latitude": 10.104981,
       "longitude": 76.358934,
@@ -7442,7 +7442,7 @@
       "raw_names": [
         "ARC Abhilash Cinemas 4K, Mukkam"
       ],
-      "primary_city_slug": "kondotty",
+      "primary_city_slug": "mukkam",
       "address": "Mukkam, Kerala 673602, India",
       "latitude": 11.32282,
       "longitude": 75.99538,
@@ -7462,7 +7462,7 @@
       "raw_names": [
         "ARC Rose Cine Palace Triple Beam 3D, Agastiamuzhi, Mukkam"
       ],
-      "primary_city_slug": "kondotty",
+      "primary_city_slug": "mukkam",
       "address": "Agastiamuzhi, Mukkam, Kerala 673602, India",
       "latitude": 11.32967,
       "longitude": 75.9883,
@@ -7529,7 +7529,7 @@
       "raw_names": [
         "Ajantha Cinemas, Kakkattil"
       ],
-      "primary_city_slug": "perambra",
+      "primary_city_slug": "kozhikode",
       "address": "SH 38, Kunnummal, Kozhikode, Kakkattil, Kerala 673507, India",
       "latitude": 11.676887,
       "longitude": 75.701568,
@@ -7623,7 +7623,7 @@
       "raw_names": [
         "CNC Cinemaas RGB Laser 4K Atmos Triple Beam 3D, Tirur"
       ],
-      "primary_city_slug": "tirur",
+      "primary_city_slug": "malappuram",
       "address": "BP Angadi Bypass, Kuttippuram Road, Malappuram(Dist), Tirur, Kerala 676102, India",
       "latitude": 10.888251,
       "longitude": 75.933192,
@@ -7706,7 +7706,7 @@
       "raw_names": [
         "Chembakassery Vettukattil Cinema, Velloorkunnam, Muvattupuzha"
       ],
-      "primary_city_slug": "muvattupuzha",
+      "primary_city_slug": "pala",
       "address": "Vettukattil Cinemas, Velloorkunnam, Muvattupuzha, Kerala 686673, India",
       "latitude": 9.989841,
       "longitude": 76.578492,
@@ -7786,7 +7786,7 @@
       "raw_names": [
         "Dreamax Cinemas 2K 7. 1 Surround, Mayannur, Ottapalam"
       ],
-      "primary_city_slug": "ottapalam",
+      "primary_city_slug": "thrissur",
       "address": "Dreamax Cinemas, Chelakkara, Mayannur-Ottapalam Rd, Mayannur, Kerala, 679106, India",
       "latitude": 10.741509,
       "longitude": 76.38961,
@@ -7824,7 +7824,7 @@
       "raw_names": [
         "Galaxy Cinemas 4K Atmos Triple Beam 3D, Pookkottumpadam"
       ],
-      "primary_city_slug": "manjeri",
+      "primary_city_slug": "mannarkkad",
       "address": "Kalikavu Road, Pookkottumpadam, Malappuram, Kerala 679332, India",
       "latitude": 11.235364,
       "longitude": 76.307075,
@@ -7845,7 +7845,7 @@
       "raw_names": [
         "Ganam Theatre Complex A/C, K.P. Road, Kattanam"
       ],
-      "primary_city_slug": "kayamkulam",
+      "primary_city_slug": "alappuzha",
       "address": "IV/3, Ganam Theatre, K.P. Road, Kattanam, Alappuzha, Kerala 690503, India",
       "latitude": 9.17775,
       "longitude": 76.55598,
@@ -7865,7 +7865,7 @@
       "raw_names": [
         "Ganga Movies, Mala 4K Dolby Atmos"
       ],
-      "primary_city_slug": "angamaly",
+      "primary_city_slug": "chalakudy",
       "address": "Ganga Movies, Mala,Kerala 680732, India",
       "latitude": 10.238361,
       "longitude": 76.267443,
@@ -7947,7 +7947,7 @@
       "raw_names": [
         "Illam Cinemas 4K Dolby Atmos, Perinthalmanna Rd, Pandikkad"
       ],
-      "primary_city_slug": "nilambur",
+      "primary_city_slug": "manjeri",
       "address": "Perinthalmanna - Nilambur Rd, Pandikkad, Kerala 676521, India",
       "latitude": 11.088983,
       "longitude": 76.224228,
@@ -7970,7 +7970,7 @@
       "raw_names": [
         "Jaithra Cinemas, Madiyur, Kalpetta"
       ],
-      "primary_city_slug": "kalpetta",
+      "primary_city_slug": "thamarassery",
       "address": "Silver Hills, Madiyur, Kalpetta, Kerala 673123, India",
       "latitude": 11.61824,
       "longitude": 76.083862,
@@ -7990,7 +7990,7 @@
       "raw_names": [
         "Kairali Cinemas 4K Dolby Atmos, Calicut Road, Manjeri"
       ],
-      "primary_city_slug": "kondotty",
+      "primary_city_slug": "manjeri",
       "address": "Calicut Road, Manjeri, Kerala 676121, India",
       "latitude": 11.120615,
       "longitude": 76.113973,
@@ -8159,7 +8159,7 @@
       "raw_names": [
         "Magic Frames Cinemas, Falcon Mall 4K RGB Laser Dolby Atmos"
       ],
-      "primary_city_slug": "guruvayur",
+      "primary_city_slug": "thrissur",
       "address": "Magic Frames Cinemas, Falcon Mall, Perumpilavu, Thrissur, Kerala 680519 India",
       "latitude": 10.698636,
       "longitude": 76.093006,
@@ -8181,7 +8181,7 @@
       "raw_names": [
         "Magic Frames Cinemas RGB Laser 4K Dolby Atmos, K Mall, Kakkattil"
       ],
-      "primary_city_slug": "perambra",
+      "primary_city_slug": "kozhikode",
       "address": "K Mall, Kunnummal, Kakkattil, Kozhikode, Kerala 673506, India",
       "latitude": 11.679797,
       "longitude": 75.699895,
@@ -8326,7 +8326,7 @@
       "raw_names": [
         "Mahalakshmi DreamBig Cinemas 4K Christie Laser Atmos, SH51, Ashtamichira"
       ],
-      "primary_city_slug": "angamaly",
+      "primary_city_slug": "chalakudy",
       "address": "SH51, Ashtamichira, Kerala 680731, India",
       "latitude": 10.268819,
       "longitude": 76.278151,
@@ -8346,7 +8346,7 @@
       "raw_names": [
         "Mallika Plex Dolby Atmos, Near Feroke Old Bridge, Calicut"
       ],
-      "primary_city_slug": "kondotty",
+      "primary_city_slug": "kozhikode",
       "address": "Near Feroke, Old bridge, Cheruvannur, Kerala 673631, India",
       "latitude": 11.182591,
       "longitude": 75.829735,
@@ -8501,7 +8501,7 @@
       "raw_names": [
         "PAN CINEMAS 4K ATMOS, Arakkunnam"
       ],
-      "primary_city_slug": "piravom",
+      "primary_city_slug": "ernakulam",
       "address": "Near St. Joseph Catholic Church, Arakkunnam - Piravom Road, Ernakulam, Kerala 682313, India",
       "latitude": 9.886467,
       "longitude": 76.427152,
@@ -8543,7 +8543,7 @@
       "raw_names": [
         "Pakkanar Cinemas 2K 7.1 JBL, Cheruvathur"
       ],
-      "primary_city_slug": "payyanur",
+      "primary_city_slug": "kanhangad",
       "address": "Cheruvathur, Cheruvathur, Kerala 671313, India",
       "latitude": 12.215233,
       "longitude": 75.162866,
@@ -8602,7 +8602,7 @@
       "raw_names": [
         "Pauls Moviedom, Mala 4K Christie Real Laser, Dolby Atmos, Hugo Screen"
       ],
-      "primary_city_slug": "kodungallur",
+      "primary_city_slug": "thrissur",
       "address": "XV/691, Pauls Moviedom, C/O Ganga Movies, Mala, Thrissur, Kerala 680732, India",
       "latitude": 10.238688,
       "longitude": 76.266564,
@@ -8624,7 +8624,7 @@
       "raw_names": [
         "Pee Cee Talkies 4K Atmos, Mukkam"
       ],
-      "primary_city_slug": "kondotty",
+      "primary_city_slug": "mukkam",
       "address": "PEE CEE Road, Mukkam, Kerala 673602, India",
       "latitude": 11.321762,
       "longitude": 75.996731,
@@ -8699,7 +8699,7 @@
       "raw_names": [
         "ST Cinemas 4K Laser Dolby Atmos Golden Mall, Mattoor, Kalady"
       ],
-      "primary_city_slug": "angamaly",
+      "primary_city_slug": "kochi",
       "address": "ST Cinemas, Golden Mall, Mattoor, Kalady, Kochi, Kerala 683574, India",
       "latitude": 10.170809,
       "longitude": 76.430362,
@@ -8721,7 +8721,7 @@
       "raw_names": [
         "Sai Cineplexx, Oachira"
       ],
-      "primary_city_slug": "kayamkulam",
+      "primary_city_slug": "kollam",
       "address": "Near Primer Junction, Oachira, Kerala 690583, India",
       "latitude": 9.138178,
       "longitude": 76.51281,
@@ -8761,7 +8761,7 @@
       "raw_names": [
         "Saptha Tharang Cinema, City Central Mall, Koottanad"
       ],
-      "primary_city_slug": "guruvayur",
+      "primary_city_slug": "pattambi",
       "address": "Koottanad, Pattambi, Kerala 679533, India",
       "latitude": 10.760867,
       "longitude": 76.128734,
@@ -8904,7 +8904,7 @@
       "raw_names": [
         "The Dreamvue Cinemas, Novvo Mall, Tanur"
       ],
-      "primary_city_slug": "kondotty",
+      "primary_city_slug": "malappuram",
       "address": "The Novvo Mall, Railway Station Road, Tanur, Malappuram, Kerala 676302, India",
       "latitude": 10.978027,
       "longitude": 75.880015,
@@ -8945,7 +8945,7 @@
       "raw_names": [
         "Vismaya Cinemas 4K Dolby Atmos, LIC Road, Perinthalmanna"
       ],
-      "primary_city_slug": "mannarkkad",
+      "primary_city_slug": "perinthalmanna",
       "address": "Lic road, Malappuram (Dist),Perinthalmanna,Kerala,679322",
       "latitude": 10.978327,
       "longitude": 76.217337,

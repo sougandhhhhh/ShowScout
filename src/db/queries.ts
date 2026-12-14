@@ -949,6 +949,106 @@ export async function getTheatresForCity(
   });
 }
 
+export interface NearbyTheatreSummary extends TheatreSummary {
+  distanceKm: number;
+  isNearbyCrossBorder: boolean;
+}
+
+/**
+ * Returns primary theatres for a city/district plus nearby theatres within radiusKm
+ * (including cross-district venues) when browsing a specific town/sub-city.
+ */
+export async function getTheatresForCityPage(
+  db: ShowScoutDb,
+  citySlug: string,
+  radiusKm = 25,
+): Promise<{
+  isDistrictScope: boolean;
+  primary: TheatreSummary[];
+  nearby: NearbyTheatreSummary[];
+}> {
+  const scope = await resolveCityScope(db, citySlug);
+  if (scope.isDistrictScope) {
+    const primary = await getTheatresForCity(db, citySlug);
+    return { isDistrictScope: true, primary, nearby: [] };
+  }
+
+  const { primary: rawPrimary, nearbyCrossBorder: rawNearby } = await getTheatresForCityWithNearby(
+    db,
+    citySlug,
+    radiusKm,
+  );
+  const allIds = [...rawPrimary, ...rawNearby].map((t) => t.id);
+  if (allIds.length === 0) {
+    return { isDistrictScope: false, primary: [], nearby: [] };
+  }
+
+  const nowMs = Date.now();
+  const nowIso = new Date(nowMs).toISOString();
+  const todayEndIso = getTodayEndISTIso(nowMs);
+
+  const showRows = await db
+    .select({
+      theatreId: theatres.id,
+      movieId: shows.movieId,
+      format: shows.format,
+      startsAt: shows.startsAt,
+    })
+    .from(shows)
+    .innerJoin(screens, eq(shows.screenId, screens.id))
+    .innerJoin(theatres, eq(screens.theatreId, theatres.id))
+    .where(and(inArray(theatres.id, allIds), gte(shows.startsAt, nowIso)));
+
+  const stats = new Map<
+    number,
+    { showCount: number; todayShowCount: number; movies: Set<number>; formats: Set<string> }
+  >();
+  for (const row of showRows) {
+    let entry = stats.get(row.theatreId);
+    if (!entry) {
+      entry = { showCount: 0, todayShowCount: 0, movies: new Set(), formats: new Set() };
+      stats.set(row.theatreId, entry);
+    }
+    entry.showCount += 1;
+    if (row.startsAt <= todayEndIso) entry.todayShowCount += 1;
+    entry.movies.add(row.movieId);
+    if (row.format) entry.formats.add(row.format.split(' · ')[0]);
+  }
+
+  const toSummary = (t: NearbyTheatreItem): NearbyTheatreSummary => {
+    const s = stats.get(t.id);
+    return {
+      id: t.id,
+      slug: t.slug,
+      name: t.name,
+      nameMl: t.nameMl,
+      address: t.address,
+      addressMl: null,
+      lat: t.lat,
+      lng: t.lng,
+      screensCount: t.screensCount,
+      amenities: t.amenities,
+      localLogoPath: t.localLogoPath,
+      citySlug: t.citySlug,
+      cityName: t.cityName,
+      cityNameMl: null,
+      district: t.district,
+      showCount: s?.showCount ?? 0,
+      todayShowCount: s?.todayShowCount ?? 0,
+      movieCount: s?.movies.size ?? 0,
+      formats: s ? [...s.formats].sort() : [],
+      distanceKm: t.distanceKm,
+      isNearbyCrossBorder: t.isNearbyCrossBorder,
+    };
+  };
+
+  return {
+    isDistrictScope: false,
+    primary: rawPrimary.map(toSummary),
+    nearby: rawNearby.map(toSummary),
+  };
+}
+
 export async function getTheatreWithShows(
   db: ShowScoutDb,
   slug: string,

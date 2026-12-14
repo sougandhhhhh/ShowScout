@@ -61,21 +61,201 @@ _CHAIN_NOISE_PATTERNS: list[str] = [
     r"\bmall\b",
 ]
 
-_TOWN_ADDRESS_RULES: list[tuple[re.Pattern[str], str]] = [
-    (re.compile(r"\bvadakk[ae]ncher+y\b|\b678683\b|\bkarayankadu\b", re.I), "ottapalam"),
-    (re.compile(r"\bchalakud[yi]\b|\b680307\b|\b68037\b", re.I), "chalakudy"),
-    (re.compile(r"\bthalayolaparambu\b|\b686605\b", re.I), "kottayam"),
-    (re.compile(r"\bponnani\b|\b679577\b|\bbiyyam\b", re.I), "ponnani"),
-    (re.compile(r"\bedap+al+\b|\b679576\b", re.I), "ponnani"),
-    (re.compile(r"\bvalancher+y\b|\b676552\b", re.I), "valanchery"),
-    (re.compile(r"\bparappanangadi\b|\bchemmad\b|\b676303\b", re.I), "parappanangadi"),
-    (re.compile(r"\bkalad[yi]\b|\b683574\b", re.I), "angamaly"),
-    (re.compile(r"\banchal\b|\b691306\b|\b691581\b", re.I), "punalur"),
-    (re.compile(r"\btirur\b|\b676101\b|\b676104\b", re.I), "tirur"),
-    (re.compile(r"\bmattannur\b|\b670702\b", re.I), "mattannur"),
-    (re.compile(r"\bkecher[yi]\b|\bkunnamkulam\b|\beranellur\b|\b680501\b", re.I), "kunnamkulam"),
-    (re.compile(r"\bkanhangad\b|\b671315\b|\bhosdurg\b", re.I), "kanhangad"),
+_ROAD_CLAUSE_RE = re.compile(
+    r"(?:,\s*)?(?:[a-z0-9&'.]+\s*[-–/]\s*)*[a-z0-9&'.]+\s+(?:road|rd|highway|hwy|bypass|main\s+road|state\s+highway|national\s+highway)\b[^,]*",
+    re.I,
+)
+_LANDMARK_CLAUSE_RE = re.compile(
+    r"(?:,\s*)?\b(?:near|opp\.?|opposite|behind|beside|next\s+to|adjacent\s+to|in\s+front\s+of)\b[^,]*",
+    re.I,
+)
+_KERALA_PIN_RE = re.compile(r"\b(6[789]\d{4})\b")
+
+# Authoritative 6-digit Kerala PIN -> district overrides (border zones + exact pins)
+EXACT_PIN_TO_DISTRICT: dict[str, str] = {
+    "679563": "Thrissur",      # Kunnamkulam
+    "680582": "Thrissur",      # Wadakkanchery
+    "680590": "Thrissur",      # Wadakkanchery / Mullurkara
+    "678683": "Palakkad",      # Vadakkencherry
+    "679106": "Thrissur",      # Mayannur / Chelakkara
+    "679101": "Palakkad",      # Ottapalam
+    "679322": "Malappuram",    # Perinthalmanna
+    "690518": "Kollam",        # Karunagappally
+    "690583": "Kollam",        # Oachira
+    "690502": "Alappuzha",     # Kayamkulam
+    "690514": "Alappuzha",     # Haripad
+    "671313": "Kasaragod",     # Cheruvathur
+    "670307": "Kannur",        # Payyanur
+    "673602": "Kozhikode",     # Mukkam
+    "673631": "Kozhikode",     # Feroke / Cheruvannur
+    "673638": "Malappuram",    # Kondotty
+    "673579": "Wayanad",       # Pulpally
+    "673592": "Wayanad",       # Sulthan Bathery
+    "673121": "Wayanad",       # Kalpetta
+    "673645": "Wayanad",       # Mananthavady
+    "686605": "Kottayam",      # Thalayolaparambu
+    "686661": "Ernakulam",     # Muvattupuzha
+    "686662": "Ernakulam",     # Koothattukulam
+    "686664": "Ernakulam",     # Piravom
+    "686666": "Ernakulam",     # Kothamangalam
+    "680018": "Ernakulam",     # BMS typo for 682018 (Sarita/Savita/Sangeeta Ernakulam)
+    "689695": "Kollam",        # Pathanapuram
+}
+
+PIN_RANGE_TO_DISTRICT: list[tuple[int, int, str]] = [
+    (679575, 679591, "Malappuram"),  # Edappal, Ponnani, Biyyam, Changaramkulam
 ]
+
+PIN3_TO_DISTRICT: dict[str, str] = {
+    "695": "Thiruvananthapuram",
+    "691": "Kollam",
+    "690": "Alappuzha",
+    "689": "Pathanamthitta",
+    "688": "Alappuzha",
+    "686": "Kottayam",
+    "685": "Idukki",
+    "683": "Ernakulam",
+    "682": "Ernakulam",
+    "680": "Thrissur",
+    "679": "Palakkad",
+    "678": "Palakkad",
+    "676": "Malappuram",
+    "673": "Kozhikode",
+    "671": "Kasaragod",
+    "670": "Kannur",
+}
+
+# Border-town locality alias map constrained to (district, alias_token) -> target city_slug
+BORDER_TOWN_ALIASES: dict[tuple[str, str], str] = {
+    # Malappuram
+    ("Malappuram", "changaramkulam"): "ponnani",
+    ("Malappuram", "edappal"): "ponnani",
+    ("Malappuram", "edapal"): "ponnani",
+    ("Malappuram", "biyyam"): "ponnani",
+    ("Malappuram", "ponnani"): "ponnani",
+    ("Malappuram", "pandikkad"): "manjeri",
+    ("Malappuram", "melattur"): "perinthalmanna",
+    ("Malappuram", "angadipuram"): "perinthalmanna",
+    ("Malappuram", "perinthalmanna"): "perinthalmanna",
+    ("Malappuram", "parappanangadi"): "parappanangadi",
+    ("Malappuram", "chemmad"): "parappanangadi",
+    ("Malappuram", "valanchery"): "valanchery",
+    ("Malappuram", "valancherry"): "valanchery",
+    ("Malappuram", "tirur"): "tirur",
+    ("Malappuram", "kondotty"): "kondotty",
+    # Palakkad
+    ("Palakkad", "vadakkencherry"): "ottapalam",
+    ("Palakkad", "vadakkenchery"): "ottapalam",
+    ("Palakkad", "vadakkanchery"): "ottapalam",
+    ("Palakkad", "alathur"): "palakkad",
+    ("Palakkad", "nenmara"): "palakkad",
+    ("Palakkad", "kollengode"): "palakkad",
+    ("Palakkad", "kozhinjampara"): "palakkad",
+    ("Palakkad", "kottayi"): "palakkad",
+    ("Palakkad", "kalladikode"): "mannarkkad",
+    # Thrissur
+    ("Thrissur", "wadakkanchery"): "thrissur",
+    ("Thrissur", "wadakkancherry"): "thrissur",
+    ("Thrissur", "mayannur"): "thrissur",
+    ("Thrissur", "chelakkara"): "thrissur",
+    ("Thrissur", "amballur"): "thrissur",
+    ("Thrissur", "pudukkad"): "thrissur",
+    ("Thrissur", "thriprayar"): "thrissur",
+    ("Thrissur", "vadanappally"): "thrissur",
+    ("Thrissur", "kanjany"): "thrissur",
+    ("Thrissur", "choondal"): "kunnamkulam",
+    ("Thrissur", "perumpilavu"): "kunnamkulam",
+    ("Thrissur", "kecheri"): "kunnamkulam",
+    ("Thrissur", "kechery"): "kunnamkulam",
+    ("Thrissur", "mala"): "chalakudy",
+    ("Thrissur", "ashtamichira"): "chalakudy",
+    ("Thrissur", "kodakara"): "chalakudy",
+    ("Thrissur", "chalakudy"): "chalakudy",
+    # Kozhikode
+    ("Kozhikode", "feroke"): "feroke",
+    ("Kozhikode", "cheruvannur"): "kozhikode",
+    ("Kozhikode", "kadalundi"): "kozhikode",
+    ("Kozhikode", "mukkam"): "mukkam",
+    ("Kozhikode", "agastiamuzhi"): "mukkam",
+    ("Kozhikode", "kakkattil"): "perambra",
+    ("Kozhikode", "thottilpalam"): "perambra",
+    ("Kozhikode", "kallachi"): "vadakara",
+    ("Kozhikode", "nadapuram"): "vadakara",
+    ("Kozhikode", "edacheri"): "vadakara",
+    # Kollam
+    ("Kollam", "karunagapally"): "kollam",
+    ("Kollam", "karunagappally"): "kollam",
+    ("Kollam", "oachira"): "kollam",
+    ("Kollam", "kottiyam"): "kollam",
+    ("Kollam", "parippally"): "kollam",
+    ("Kollam", "oyoor"): "kottarakkara",
+    ("Kollam", "kadakkal"): "punalur",
+    ("Kollam", "nallila"): "kollam",
+    ("Kollam", "anchal"): "punalur",
+    ("Kollam", "pathanapuram"): "punalur",
+    # Kasaragod
+    ("Kasaragod", "cheruvathur"): "kanhangad",
+    ("Kasaragod", "parappa"): "kanhangad",
+    ("Kasaragod", "mulleria"): "kasaragod",
+    ("Kasaragod", "karmamthody"): "kasaragod",
+    # Kottayam
+    ("Kottayam", "thalayolaparambu"): "kottayam",
+    ("Kottayam", "kuravilangad"): "ettumanoor",
+    ("Kottayam", "kumarakom"): "kottayam",
+    ("Kottayam", "karukachal"): "changanassery",
+    ("Kottayam", "pallickathodu"): "kottayam",
+    ("Kottayam", "ponkunnam"): "erattupetta",
+    ("Kottayam", "mundakayam"): "erattupetta",
+    # Ernakulam
+    ("Ernakulam", "kalady"): "angamaly",
+    ("Ernakulam", "manjapra"): "angamaly",
+    ("Ernakulam", "kurumassery"): "angamaly",
+    ("Ernakulam", "mookkannoor"): "angamaly",
+    ("Ernakulam", "varapuzha"): "north-paravur",
+    ("Ernakulam", "narakkal"): "north-paravur",
+    ("Ernakulam", "cherai"): "north-paravur",
+    ("Ernakulam", "kakkanad"): "kochi",
+    ("Ernakulam", "tripunithura"): "kochi",
+    ("Ernakulam", "thripunithura"): "kochi",
+    ("Ernakulam", "edappally"): "kochi",
+    ("Ernakulam", "pattimattom"): "perumbavoor",
+    ("Ernakulam", "arakkunnam"): "piravom",
+    # Kannur
+    ("Kannur", "kuthuparamba"): "thalassery",
+    ("Kannur", "chakkarakkal"): "kannur",
+    ("Kannur", "peravoor"): "iritty",
+    ("Kannur", "kanichar"): "iritty",
+    ("Kannur", "ulikkal"): "iritty",
+    ("Kannur", "alakode"): "taliparamba",
+    # Wayanad
+    ("Wayanad", "pulpally"): "sulthan-bathery",
+    # Idukki
+    ("Idukki", "adimali"): "munnar",
+    ("Idukki", "marayur"): "munnar",
+    ("Idukki", "nedumkandam"): "kattappana",
+    ("Idukki", "kumily"): "kattappana",
+    ("Idukki", "rajakumari"): "kattappana",
+}
+
+
+def strip_road_and_landmark_clauses(text: str) -> str:
+    """Strip road/highway/bypass/near/opp clauses so road names don't hijack locality matching."""
+    s = _ROAD_CLAUSE_RE.sub(" ", text or "")
+    s = _LANDMARK_CLAUSE_RE.sub(" ", s)
+    s = re.sub(r"\s*,\s*,+", ", ", s)
+    return re.sub(r"\s+", " ", s).strip(" ,:-")
+
+
+def resolve_district_from_pin(pin: str | None) -> Optional[str]:
+    if not pin or len(pin) != 6 or not pin.isdigit():
+        return None
+    if pin in EXACT_PIN_TO_DISTRICT:
+        return EXACT_PIN_TO_DISTRICT[pin]
+    p_int = int(pin)
+    for lo, hi, dist in PIN_RANGE_TO_DISTRICT:
+        if lo <= p_int <= hi:
+            return dist
+    return PIN3_TO_DISTRICT.get(pin[:3])
 
 _VIP_TIER_RE = re.compile(r"\b(?:vip|luxe|gold|insignia|imax|4dx|director'?s?\s*cut|onyx|ice)\b", re.I)
 
@@ -316,7 +496,7 @@ def fix_cities_and_physical_locations(
     cities: list[dict[str, Any]],
     theatres: list[dict[str, Any]],
 ) -> list[dict[str, Any]]:
-    """Backfill missing city coords, normalize city names, and assign true physical city/district."""
+    """Backfill missing city coords, normalize city names, and run 4-step physical city/district resolution."""
     cities_by_slug: dict[str, dict[str, Any]] = {}
     for c in cities:
         cc = dict(c)
@@ -328,33 +508,86 @@ def fix_cities_and_physical_locations(
         cities_by_slug[slug] = cc
 
     geo_cities = [c for c in cities_by_slug.values() if c.get("latitude") is not None and c.get("longitude") is not None]
+    all_districts = sorted({c["district"] for c in cities_by_slug.values() if c.get("district")})
 
+    changed_venues: list[tuple[str, str, str, str, str, str]] = []
     for t in theatres:
         t["name"] = clean_venue_display_name(t.get("name") or "")
-        blob = f"{t.get('name') or ''} {t.get('address') or ''}"
+        old_slug = t.get("primary_city_slug") or ""
+        old_dist = (cities_by_slug.get(old_slug) or {}).get("district") or ""
 
-        # 1. Explicit town/pincode address rules first
+        raw_addr = t.get("address") or ""
+        # Step 1: Strip road/highway/landmark clauses before text matching
+        clean_locality_text = strip_road_and_landmark_clauses(f"{t['name']}, {raw_addr}")
+        clean_low = clean_locality_text.lower()
+
+        # Step 2: Determine authoritative Kerala district (PIN -> explicit district -> coords)
+        pin_m = _KERALA_PIN_RE.search(raw_addr)
+        resolved_district = resolve_district_from_pin(pin_m.group(1) if pin_m else None)
+
+        if not resolved_district:
+            for dname in all_districts:
+                if re.search(rf"\b{re.escape(dname.lower())}\b", clean_low):
+                    resolved_district = dname
+                    break
+            if not resolved_district and re.search(r"\btrivandrum\b", clean_low):
+                resolved_district = "Thiruvananthapuram"
+
+        lat, lng = t.get("latitude"), t.get("longitude")
+        if not resolved_district and lat is not None and lng is not None and geo_cities:
+            nearest_any = min(
+                geo_cities,
+                key=lambda c: haversine_meters(lat, lng, c["latitude"], c["longitude"]),
+            )
+            resolved_district = nearest_any["district"]
+
+        # Step 3: Match clean_locality_text against cities + border-town aliases within resolved_district
+        district_cities = [c for c in cities_by_slug.values() if c.get("district") == resolved_district] if resolved_district else list(cities_by_slug.values())
         matched_slug: Optional[str] = None
-        for pat, target_slug in _TOWN_ADDRESS_RULES:
-            if target_slug in cities_by_slug and pat.search(blob):
-                matched_slug = target_slug
+
+        # 3a. Exact city names in clean_locality_text (longest name first)
+        for c in sorted(district_cities, key=lambda x: len(x["city_name"]), reverse=True):
+            cname_low = c["city_name"].lower()
+            if re.search(rf"\b{re.escape(cname_low)}\b", clean_low):
+                matched_slug = c["city_slug"]
                 break
 
-        # 2. If current city is > 30 km away from venue coords, snap to nearest physical city
-        cur_slug = t.get("primary_city_slug")
-        lat, lng = t.get("latitude"), t.get("longitude")
-        if matched_slug:
+        # 3b. Statewide border-town aliases constrained to resolved_district
+        if not matched_slug and resolved_district:
+            for (dist_key, alias_tok), target_slug in sorted(
+                BORDER_TOWN_ALIASES.items(),
+                key=lambda kv: len(kv[0][1]),
+                reverse=True,
+            ):
+                if dist_key != resolved_district or target_slug not in cities_by_slug:
+                    continue
+                if re.search(rf"\b{re.escape(alias_tok)}\b", clean_low):
+                    matched_slug = target_slug
+                    break
+
+        # Step 4: Nearest in-district city fallback by Haversine distance
+        if not matched_slug and lat is not None and lng is not None:
+            geo_in_dist = [c for c in district_cities if c.get("latitude") is not None and c.get("longitude") is not None]
+            pool = geo_in_dist or geo_cities
+            if pool:
+                nearest_in_dist = min(
+                    pool,
+                    key=lambda c: haversine_meters(lat, lng, c["latitude"], c["longitude"]),
+                )
+                matched_slug = nearest_in_dist["city_slug"]
+
+        if matched_slug and matched_slug in cities_by_slug:
             t["primary_city_slug"] = matched_slug
-        elif cur_slug in cities_by_slug and lat is not None and lng is not None:
-            cur_c = cities_by_slug[cur_slug]
-            if cur_c.get("latitude") is not None and cur_c.get("longitude") is not None and geo_cities:
-                dist_cur = haversine_meters(lat, lng, cur_c["latitude"], cur_c["longitude"])
-                if dist_cur > 25000.0:
-                    nearest = min(
-                        geo_cities,
-                        key=lambda c: haversine_meters(lat, lng, c["latitude"], c["longitude"]),
-                    )
-                    t["primary_city_slug"] = nearest["city_slug"]
+
+        new_slug = t.get("primary_city_slug") or ""
+        new_dist = (cities_by_slug.get(new_slug) or {}).get("district") or ""
+        if new_slug != old_slug or new_dist != old_dist:
+            changed_venues.append((t["theatre_id"], t["name"], old_slug, old_dist, new_slug, new_dist))
+
+    if changed_venues:
+        print(f"\n[PHYSICAL LOCATION UPDATES] ({len(changed_venues)} theatres updated):")
+        for tid, tname, os_, od, ns, nd in changed_venues:
+            print(f"  {tid:8s} | {tname[:38]:38s} | {os_} ({od}) -> {ns} ({nd})")
 
     return sorted(cities_by_slug.values(), key=lambda x: x["city_name"])
 

@@ -226,8 +226,22 @@ def validate_and_report(
     from merge_kerala_sources import (
         SISTER_VENUE_WHITELIST,
         extract_numeric_sid,
+        resolve_district_from_pin,
         venue_token_similarity,
     )
+
+    city_district_map = {c.get("city_slug"): c.get("district") for c in cities}
+    pin_mismatches: list[str] = []
+    for t in theatres:
+        addr = t.get("address") or ""
+        pm = re.search(r"\b(6[789]\d{4})\b", addr)
+        if pm:
+            expected_dist = resolve_district_from_pin(pm.group(1))
+            actual_dist = city_district_map.get(t.get("primary_city_slug"))
+            if expected_dist and actual_dist and expected_dist != actual_dist:
+                pin_mismatches.append(
+                    f"{t.get('theatre_id')} ({t.get('name')}): PIN {pm.group(1)}->{expected_dist} != {t.get('primary_city_slug')} ({actual_dist})"
+                )
 
     unmerged_cross_source: list[str] = []
     for i in range(len(geo_theatres)):
@@ -301,6 +315,9 @@ def validate_and_report(
         print(f"       * {b}")
     print(f"   - coming_soon_with_shows: {len(bad_coming_soon)} {bad_coming_soon}")
     print(f"   - dup_movie_titles:       {len(dup_movie_titles)} {dup_movie_titles}")
+    print(f"   - pin_district_mismatches:{len(pin_mismatches)}")
+    for pm in pin_mismatches[:15]:
+        print(f"       * {pm}")
 
     # 9. Pass/fail gate
     passed = (
@@ -313,6 +330,7 @@ def validate_and_report(
         and (len(bad_merged_shows) == 0)
         and (len(bad_coming_soon) == 0)
         and (len(dup_movie_titles) == 0)
+        and (len(pin_mismatches) == 0)
     )
     print("\n9. Validation Gate:", "PASSED" if passed else "FAILED")
     if not passed:

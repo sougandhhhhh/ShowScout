@@ -185,3 +185,55 @@ export function parseRatingScore(raw: string | null | undefined): number {
     likes[2].toUpperCase() === 'M' ? 1_000_000 : likes[2].toUpperCase() === 'K' ? 1_000 : 1;
   return base * mult;
 }
+
+const FORMAT_ORDER: Record<string, number> = {
+  imax: 1,
+  '4dx': 2,
+  '3d': 3,
+  '2d': 4,
+  '4k laser': 5,
+  'rgb laser': 6,
+  '4k': 7,
+  'dolby atmos': 8,
+  'dolby 7.1': 9,
+};
+
+/**
+ * Deduplicate format + amenity pills case-insensitively on theatre cards,
+ * preventing repeats like "2D, 3D, 3D, 4K".
+ */
+export function dedupeTheatreBadges(
+  formats: string[],
+  amenities: string[],
+): { formats: string[]; amenities: string[] } {
+  const seen = new Set<string>();
+  const cleanFormats: string[] = [];
+
+  for (const raw of formats) {
+    const label = raw.trim();
+    if (!label) continue;
+    const key = label.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    cleanFormats.push(label);
+  }
+  cleanFormats.sort(
+    (a, b) =>
+      (FORMAT_ORDER[a.toLowerCase()] ?? 50) - (FORMAT_ORDER[b.toLowerCase()] ?? 50) ||
+      a.localeCompare(b),
+  );
+
+  const cleanAmenities: string[] = [];
+  for (const raw of amenities) {
+    const label = raw.trim();
+    if (!label) continue;
+    const key = label.toLowerCase();
+    if (seen.has(key)) continue;
+    // Also skip "4K" if "4K Laser" or "4K" is already in formats
+    if (key === '4k' && [...seen].some((s) => s.includes('4k'))) continue;
+    seen.add(key);
+    cleanAmenities.push(label);
+  }
+
+  return { formats: cleanFormats, amenities: cleanAmenities };
+}

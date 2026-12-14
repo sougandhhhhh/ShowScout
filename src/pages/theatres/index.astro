@@ -9,29 +9,34 @@ import {
   getAllCities,
   getCityBySlug,
   getNearestDistrictWithShows,
-  getTheatresForCity,
+  getTheatresForCityPage,
 } from '@db/queries';
 import BaseLayout from '@layouts/BaseLayout.astro';
 import { resolveCitySlug } from '@lib/city';
-import { cleanTheatreName } from '@lib/format';
+import { cleanTheatreName, dedupeTheatreBadges } from '@lib/format';
 
 const citySlug = resolveCitySlug(Astro.url, Astro.cookies);
 const db = getDb();
 
-const [allCities, activeCity, rawTheatreList] = await Promise.all([
+const [allCities, activeCity, pageData] = await Promise.all([
   getAllCities(db),
   getCityBySlug(db, citySlug),
-  getTheatresForCity(db, citySlug),
+  getTheatresForCityPage(db, citySlug, 25),
 ]);
 
-const theatreList = [...rawTheatreList].sort(
-  (a, b) =>
-    Number(Boolean(b.localLogoPath?.trim())) - Number(Boolean(a.localLogoPath?.trim())) ||
-    b.showCount - a.showCount ||
-    b.screensCount - a.screensCount ||
-    b.movieCount - a.movieCount ||
-    (cleanTheatreName(a.name) ?? a.name).localeCompare(cleanTheatreName(b.name) ?? b.name),
-);
+const sortTheatres = <T extends (typeof pageData.primary)[number]>(list: T[]) =>
+  [...list].sort(
+    (a, b) =>
+      Number(Boolean(b.localLogoPath?.trim())) - Number(Boolean(a.localLogoPath?.trim())) ||
+      b.showCount - a.showCount ||
+      b.screensCount - a.screensCount ||
+      b.movieCount - a.movieCount ||
+      (cleanTheatreName(a.name) ?? a.name).localeCompare(cleanTheatreName(b.name) ?? b.name),
+  );
+
+const theatreList = sortTheatres(pageData.primary);
+const nearbyList = [...pageData.nearby].sort((a, b) => a.distanceKm - b.distanceKm || b.showCount - a.showCount);
+const allVisibleTheatres = [...theatreList, ...nearbyList];
 
 const cityName = activeCity?.name ?? 'Kochi';
 const nearestDistrict =
@@ -39,13 +44,13 @@ const nearestDistrict =
     ? await getNearestDistrictWithShows(db, citySlug, activeCity?.district)
     : null;
 
-const uniqueTowns = Array.from(new Set(theatreList.map((t) => t.cityName))).sort((a, b) =>
+const uniqueTowns = Array.from(new Set(allVisibleTheatres.map((t) => t.cityName))).sort((a, b) =>
   a.localeCompare(b),
 );
-const uniqueFormats = Array.from(new Set(theatreList.flatMap((t) => t.formats))).sort((a, b) =>
+const uniqueFormats = Array.from(new Set(allVisibleTheatres.flatMap((t) => t.formats))).sort((a, b) =>
   a.localeCompare(b),
 );
-const mapTheatres: MapTheatreItem[] = theatreList.map((t) => ({
+const mapTheatres: MapTheatreItem[] = allVisibleTheatres.map((t) => ({
   id: t.id,
   slug: t.slug,
   name: t.name,
@@ -188,12 +193,13 @@ const mapTheatres: MapTheatreItem[] = theatreList.map((t) => ({
         {theatreList.map((t) => {
           const cleanedName = cleanTheatreName(t.name);
           const cleanedNameMl = cleanTheatreName(t.nameMl);
+          const badges = dedupeTheatreBadges(t.formats, t.amenities);
           return (
             <a
               href={`/theatres/${t.slug}`}
               data-search={`${cleanedName} ${t.name} ${cleanedNameMl} ${t.address} ${t.cityName}`.toLowerCase()}
               data-town={t.cityName}
-              data-formats={t.formats.join(',')}
+              data-formats={badges.formats.join(',')}
               data-has-logo={t.localLogoPath?.trim() ? '1' : '0'}
               data-shows={String(t.showCount)}
               data-screens={String(t.screensCount)}
@@ -227,12 +233,12 @@ const mapTheatres: MapTheatreItem[] = theatreList.map((t) => ({
                 <span class="rounded-pill border border-line bg-canvas px-2.5 py-0.5 font-medium tabular-nums text-ink-muted">
                   {t.showCount} show{t.showCount === 1 ? '' : 's'}
                 </span>
-                {t.formats.map((fmt) => (
+                {badges.formats.map((fmt) => (
                   <span class="rounded-pill border border-accent/30 bg-accent-soft px-2.5 py-0.5 font-semibold text-accent">
                     {fmt}
                   </span>
                 ))}
-                {t.amenities.slice(0, 3).map((amenity) => (
+                {badges.amenities.slice(0, 3).map((amenity) => (
                   <span class="rounded-pill border border-line bg-canvas-muted px-2.5 py-0.5 font-medium text-ink-muted">
                     {amenity}
                   </span>
@@ -242,6 +248,70 @@ const mapTheatres: MapTheatreItem[] = theatreList.map((t) => ({
           );
         })}
       </div>
+
+      {nearbyList.length > 0 && (
+        <section class="mt-10" aria-labelledby="nearby-theatres-heading">
+          <div class="mb-4 flex items-center gap-3">
+            <h2 id="nearby-theatres-heading" class="font-display text-lg font-bold text-ink">
+              Nearby (within 25 km)
+            </h2>
+            <span class="rounded-pill border border-line bg-canvas-elevated px-2.5 py-0.5 text-xs font-medium text-ink-muted">
+              {nearbyList.length} surrounding theatre{nearbyList.length === 1 ? '' : 's'}
+            </span>
+          </div>
+          <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {nearbyList.map((t) => {
+              const cleanedName = cleanTheatreName(t.name);
+              const cleanedNameMl = cleanTheatreName(t.nameMl);
+              const badges = dedupeTheatreBadges(t.formats, t.amenities);
+              return (
+                <a
+                  href={`/theatres/${t.slug}`}
+                  class="group flex flex-col justify-between rounded-card border border-line bg-canvas-elevated p-5 transition hover:-translate-y-0.5 hover:border-secondary/60"
+                >
+                  <div class="flex items-start gap-3">
+                    <TheatreLogo name={t.name} localLogoPath={t.localLogoPath} size="md" />
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-start justify-between gap-2">
+                        <h3 data-ml-text={cleanedNameMl} class="font-display text-lg font-semibold leading-snug text-ink group-hover:text-secondary">
+                          {cleanedName}
+                        </h3>
+                        <Icon name="chevronRight" class="mt-1 h-4 w-4 shrink-0 text-ink-subtle group-hover:text-secondary" />
+                      </div>
+                      <p class="mt-1 text-xs font-medium text-secondary">
+                        {t.distanceKm} km away · {t.cityName} · {t.district}
+                      </p>
+                      <p class="mt-1 flex items-start gap-1.5 text-xs text-ink-muted">
+                        <Icon name="mapPin" class="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-subtle" />
+                        <span class="line-clamp-2">{t.address}</span>
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="mt-4 flex flex-wrap gap-1.5 border-t border-line pt-3 text-xs">
+                    <span class="rounded-pill border border-line bg-canvas px-2.5 py-0.5 font-medium tabular-nums text-ink-muted">
+                      {t.screensCount} screen{t.screensCount === 1 ? '' : 's'}
+                    </span>
+                    <span class="rounded-pill border border-line bg-canvas px-2.5 py-0.5 font-medium tabular-nums text-ink-muted">
+                      {t.showCount} show{t.showCount === 1 ? '' : 's'}
+                    </span>
+                    {badges.formats.map((fmt) => (
+                      <span class="rounded-pill border border-accent/30 bg-accent-soft px-2.5 py-0.5 font-semibold text-accent">
+                        {fmt}
+                      </span>
+                    ))}
+                    {badges.amenities.slice(0, 3).map((amenity) => (
+                      <span class="rounded-pill border border-line bg-canvas-muted px-2.5 py-0.5 font-medium text-ink-muted">
+                        {amenity}
+                      </span>
+                    ))}
+                  </div>
+                </a>
+              );
+            })}
+          </div>
+        </section>
+      )}
       <div
         id="theatres-search-empty"
         class="hidden flex-col items-center justify-center gap-3 rounded-xl border border-line bg-canvas-elevated p-10 text-center"
