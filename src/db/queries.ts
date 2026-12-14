@@ -5,6 +5,7 @@ import {
   toDistrictSlug,
 } from '@lib/districts';
 import { getTodayEndISTIso, parseRatingScore } from '@lib/format';
+import { haversineKm } from '@lib/geo';
 import { and, asc, eq, gte, inArray, lte } from 'drizzle-orm';
 import type { ShowScoutDb } from './index';
 import {
@@ -1237,4 +1238,186 @@ export async function searchIndex(db: ShowScoutDb, citySlug: string): Promise<Se
   }
 
   return docs;
+}
+
+export interface NearbyTheatreItem {
+  id: number;
+  slug: string;
+  name: string;
+  nameMl: string | null;
+  address: string;
+  lat: number | null;
+  lng: number | null;
+  screensCount: number;
+  amenities: string[];
+  localLogoPath: string | null;
+  citySlug: string;
+  cityName: string;
+  district: string;
+  distanceKm: number;
+  isNearbyCrossBorder: boolean;
+}
+
+/**
+ * GPS / Near Me mode: return all theatres within radiusKm of (userLat, userLng)
+ * sorted by distanceKm ASC, ignoring district boundaries.
+ */
+export async function getNearbyTheatresByCoords(
+  db: ShowScoutDb,
+  userLat: number,
+  userLng: number,
+  radiusKm = 25,
+): Promise<NearbyTheatreItem[]> {
+  const rows = await db
+    .select({
+      id: theatres.id,
+      slug: theatres.slug,
+      name: theatres.name,
+      nameMl: theatres.nameMl,
+      address: theatres.address,
+      lat: theatres.lat,
+      lng: theatres.lng,
+      screensCount: theatres.screensCount,
+      amenities: theatres.amenities,
+      localLogoPath: theatres.localLogoPath,
+      citySlug: cities.slug,
+      cityName: cities.name,
+      district: cities.district,
+    })
+    .from(theatres)
+    .innerJoin(cities, eq(theatres.cityId, cities.id));
+
+  const out: NearbyTheatreItem[] = [];
+  for (const r of rows) {
+    if (r.lat == null || r.lng == null) continue;
+    const d = haversineKm(userLat, userLng, r.lat, r.lng);
+    if (d <= radiusKm) {
+      out.push({
+        ...r,
+        amenities: formatAmenities(r.amenities),
+        distanceKm: Math.round(d * 10) / 10,
+        isNearbyCrossBorder: false,
+      });
+    }
+  }
+  out.sort((a, b) => a.distanceKm - b.distanceKm);
+  return out;
+}
+
+/**
+ * City Picker mode: return primary theatres (primary_city_slug = citySlug) plus
+ * additional theatres within radiusKm of that city even if across a district border.
+ */
+export async function getTheatresForCityWithNearby(
+  db: ShowScoutDb,
+  citySlug: string,
+  radiusKm = 25,
+): Promise<{ primary: NearbyTheatreItem[]; nearbyCrossBorder: NearbyTheatreItem[] }> {
+  const targetRows = await db
+    .select({
+      id: cities.id,
+      slug: cities.slug,
+      district: cities.district,
+      latitude: cities.latitude,
+      longitude: cities.longitude,
+    })
+    .from(cities)
+    .where(eq(cities.slug, citySlug))
+    .limit(1);
+
+  const target = targetRows[0];
+  if (!target) return { primary: [], nearbyCrossBorder: [] };
+
+  const rows = await db
+    .select({
+      id: theatres.id,
+      slug: theatres.slug,
+      name: theatres.name,
+      nameMl: theatres.nameMl,
+      address: theatres.address,
+      lat: theatres.lat,
+      lng: theatres.lng,
+      screensCount: theatres.screensCount,
+      amenities: theatres.amenities,
+      localLogoPath: theatres.localLogoPath,
+      citySlug: cities.slug,
+      cityName: cities.name,
+      district: cities.district,
+    })
+    .from(theatres)
+    .innerJoin(cities, eq(theatres.cityId, cities.id));
+
+  const primary: NearbyTheatreItem[] = [];
+  const nearbyCrossBorder: NearbyTheatreItem[] = [];
+
+  for (const r of rows) {
+    const dist =
+      target.latitude != null && target.longitude != null && r.lat != null && r.lng != null
+        ? Math.round(haversineKm(target.latitude, target.longitude, r.lat, r.lng) * 10) / 10
+        : 0;
+
+    if (r.citySlug === target.slug) {
+      primary.push({
+        ...r,
+        amenities: formatAmenities(r.amenities),
+        distanceKm: dist,
+        isNearbyCrossBorder: false,
+      });
+    } else if (
+      target.latitude != null &&
+      target.longitude != null &&
+      r.lat != null &&
+      r.lng != null &&
+      dist <= radiusKm
+    ) {
+      nearbyCrossBorder.push({
+        ...r,
+        amenities: formatAmenities(r.amenities),
+        distanceKm: dist,
+        isNearbyCrossBorder: r.district !== target.district,
+      });
+    }
+  }
+
+  primary.sort((a, b) => a.distanceKm - b.distanceKm || a.name.localeCompare(b.name));
+  nearbyCrossBorder.sort((a, b) => a.distanceKm - b.distanceKm || a.name.localeCompare(b.name));
+  return { primary, nearbyCrossBorder };
+}
+
+/**
+ * District Filter mode: strict WHERE cities.district = districtName.
+ */
+export async function getTheatresByDistrict(
+  db: ShowScoutDb,
+  districtSlug: string,
+): Promise<NearbyTheatreItem[]> {
+  const canonicalSlug = toCanonicalDistrictSlug(districtSlug);
+  const allRows = await db
+    .select({
+      id: theatres.id,
+      slug: theatres.slug,
+      name: theatres.name,
+      nameMl: theatres.nameMl,
+      address: theatres.address,
+      lat: theatres.lat,
+      lng: theatres.lng,
+      screensCount: theatres.screensCount,
+      amenities: theatres.amenities,
+      localLogoPath: theatres.localLogoPath,
+      citySlug: cities.slug,
+      cityName: cities.name,
+      district: cities.district,
+    })
+    .from(theatres)
+    .innerJoin(cities, eq(theatres.cityId, cities.id));
+
+  return allRows
+    .filter((r) => toDistrictSlug(r.district) === canonicalSlug)
+    .map((r) => ({
+      ...r,
+      amenities: formatAmenities(r.amenities),
+      distanceKm: 0,
+      isNearbyCrossBorder: false,
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name));
 }

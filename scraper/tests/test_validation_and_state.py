@@ -12,7 +12,15 @@ from validate_showscout import validate_and_report
 def test_validate_and_report_detects_broken_ref() -> None:
     good_payload = {
         "generated_at": "2026-12-14T10:00:00+00:00",
-        "cities": [{"city_slug": "kochi", "city_name": "Kochi", "district": "Ernakulam"}],
+        "cities": [
+            {
+                "city_slug": "kochi",
+                "city_name": "Kochi",
+                "district": "Ernakulam",
+                "latitude": 9.931233,
+                "longitude": 76.267304,
+            }
+        ],
         "theatres": [
             {
                 "theatre_id": "PVMF",

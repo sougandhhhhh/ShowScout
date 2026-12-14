@@ -6,7 +6,13 @@ import json
 from pathlib import Path
 
 from run_kerala_scrape import _is_valid_kerala_coming_soon_movie, _parse_likes_score
-from tmdb_enricher import _build_cast_crew_from_credits
+from tmdb_enricher import (
+    _build_cast_crew_from_credits,
+    _fuzzy_match_candidates,
+    _significant_words,
+    _strip_subtitle,
+    enrich_movies_with_tmdb,
+)
 
 FIXTURES = Path(__file__).resolve().parent.parent / "fixtures"
 
@@ -59,3 +65,108 @@ def test_likes_score_parsing() -> None:
     assert _parse_likes_score("36.4K+") == 36_400
     assert _parse_likes_score("230K+ Likes") == 230_000
     assert _parse_likes_score(None) == 0
+
+
+def test_subtitle_strip_and_significant_words() -> None:
+    assert _strip_subtitle("Mayan - Beyond The Shadows") == "Mayan"
+    assert _strip_subtitle("Mayan: Chapter 1") == "Mayan"
+    assert _significant_words("Mayan - Beyond The Shadows") == ["mayan"]
+    assert _significant_words("Mayan: Chapter 1") == ["mayan", "1"]
+
+
+def test_fuzzy_match_subtitle_variant_picks_closest_date_and_checks_lang() -> None:
+    candidates = [
+        {
+            "id": 999999,
+            "title": "Mayan: Chapter 1",
+            "original_title": "Mayan",
+            "release_date": "2026-12-01",
+            "original_language": "ta",  # Wrong primary language
+            "popularity": 50.0,
+        },
+        {
+            "id": 888888,
+            "title": "Mayan",
+            "original_title": "Mayan",
+            "release_date": "2026-09-01",  # > 31 days away
+            "original_language": "ml",
+            "popularity": 80.0,
+        },
+        {
+            "id": 1654912,
+            "title": "Mayan: Chapter 1",
+            "original_title": "Mayan: Chapter 1",
+            "release_date": "2026-12-04",  # 1 day from 2026-12-03, ml
+            "original_language": "ml",
+            "popularity": 5.0,
+        },
+        {
+            "id": 777777,
+            "title": "Mayan: Part 2",
+            "original_title": "Mayan: Part 2",
+            "release_date": "2026-12-20",  # 17 days away, ml
+            "original_language": "ml",
+            "popularity": 10.0,
+        },
+    ]
+    hits = _fuzzy_match_candidates(
+        "Mayan - Beyond The Shadows",
+        "2026-12-03",
+        ["Malayalam"],
+        candidates,
+    )
+    assert [c["id"] for c in hits] == [1654912, 777777]
+
+
+def test_title_alias_override_and_unmatched_logging(tmp_path: Path, monkeypatch, capsys) -> None:
+    aliases_file = tmp_path / "title_aliases.json"
+    aliases_file.write_text(json.dumps({"Mayan - Beyond The Shadows": 1654912}), encoding="utf-8")
+    cache_file = tmp_path / "tmdb_cache.json"
+
+    class _FakeResp:
+        def __init__(self, status_code: int, payload: dict) -> None:
+            self.status_code = status_code
+            self._payload = payload
+
+        def raise_for_status(self) -> None:
+            if self.status_code >= 400:
+                raise RuntimeError(f"HTTP {self.status_code}")
+
+        def json(self) -> dict:
+            return self._payload
+
+    def _fake_tmdb_get(client, url: str, *, params: dict):
+        if "/movie/1654912" in url:
+            return _FakeResp(
+                200,
+                {
+                    "id": 1654912,
+                    "overview": "Malayalam thriller",
+                    "poster_path": "/mayan.jpg",
+                    "credits": {
+                        "cast": [{"name": "Actor One", "character": "Lead", "order": 0, "profile_path": "/a1.jpg"}],
+                        "crew": [{"name": "Dir One", "job": "Director", "profile_path": "/d1.jpg"}],
+                    },
+                },
+            )
+        return _FakeResp(200, {"results": []})
+
+    monkeypatch.setattr("tmdb_enricher._tmdb_get", _fake_tmdb_get)
+
+    movies = [
+        {"title": "Mayan - Beyond The Shadows", "release_date": "2026-12-03", "languages": ["Malayalam"]},
+        {"title": "Magic Magic Moment", "release_date": "2026-12-11", "languages": ["Malayalam"]},
+    ]
+    matched, unmatched = enrich_movies_with_tmdb(
+        movies,
+        api_key="dummy-key",
+        cache_path=cache_file,
+        aliases_path=aliases_file,
+    )
+    assert (matched, unmatched) == (1, 1)
+    assert movies[0]["tmdb_id"] == 1654912
+    assert len(movies[0]["cast_crew"]) == 2
+    assert movies[1]["tmdb_id"] is None
+    assert movies[1]["cast_crew"] == []
+    out = capsys.readouterr().out
+    assert 'unmatched_tmdb=["Magic Magic Moment"]' in out

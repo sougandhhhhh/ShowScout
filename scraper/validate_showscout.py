@@ -63,6 +63,7 @@ def validate_and_report(
 
     tmdb_matched = sum(1 for m in movies if m.get("tmdb_id") is not None)
     tmdb_unmatched = len(movies) - tmdb_matched
+    unmatched_tmdb = [m.get("title") for m in movies if m.get("tmdb_id") is None]
 
     print("\n" + "=" * 78)
     print("SHOWSCOUT VALIDATION & DEBUG REPORT")
@@ -72,6 +73,7 @@ def validate_and_report(
     print(f"   - cities:    {len(cities)}")
     print(f"   - theatres:  {len(theatres)}")
     print(f"   - movies:    {len(movies)} (TMDB matched: {tmdb_matched}, unmatched: {tmdb_unmatched})")
+    print(f"   - unmatched_tmdb: {json.dumps(unmatched_tmdb, ensure_ascii=False)}")
     print(f"   - showtimes: {len(showtimes)} (BMS only: {bms_only}, District only: {dist_only}, both: {both})")
 
     # 2. Broken references
@@ -214,11 +216,113 @@ def validate_and_report(
         for item in samples:
             print(json.dumps(item, indent=2, ensure_ascii=False))
 
-    # 8. Pass/fail gate
-    passed = (len(broken_refs) == 0) and (len(dup_ids) == 0) and (len(missing_required) == 0) and (len(out_of_bounds) == 0)
-    print("\n8. Validation Gate:", "PASSED" if passed else "FAILED")
+    # 8. Regression & data-hygiene assertions
+    null_city_coords = [
+        c.get("city_slug")
+        for c in cities
+        if c.get("latitude") is None or c.get("longitude") is None
+    ]
+
+    from merge_kerala_sources import (
+        SISTER_VENUE_WHITELIST,
+        extract_numeric_sid,
+        venue_token_similarity,
+    )
+
+    unmerged_cross_source: list[str] = []
+    for i in range(len(geo_theatres)):
+        t1 = geo_theatres[i]
+        s1 = set((t1.get("source_ids") or {}).keys())
+        for j in range(i + 1, len(geo_theatres)):
+            t2 = geo_theatres[j]
+            s2 = set((t2.get("source_ids") or {}).keys())
+            if not ((s1 == {"bms"} and s2 == {"district"}) or (s1 == {"district"} and s2 == {"bms"})):
+                continue
+            if frozenset({t1["theatre_id"], t2["theatre_id"]}) in SISTER_VENUE_WHITELIST:
+                continue
+            dist_m = haversine_meters(t1["latitude"], t1["longitude"], t2["latitude"], t2["longitude"])
+            if dist_m <= 250.0:
+                sim = venue_token_similarity(t1.get("name") or "", t2.get("name") or "")
+                if sim >= 0.70:
+                    unmerged_cross_source.append(
+                        f"{t1['theatre_id']} ({t1['name']}) <-> {t2['theatre_id']} ({t2['name']}) [{dist_m:.0f}m, sim={sim:.2f}]"
+                    )
+
+    # Detect which theatres share numeric SIDs across BMS & District
+    shared_sid_theatres: set[str] = set()
+    for s in showtimes:
+        burls = s.get("booking_urls") or {}
+        sb = extract_numeric_sid(burls.get("bms"))
+        sd = extract_numeric_sid(burls.get("district"))
+        if sb and sd and sb == sd:
+            shared_sid_theatres.add(s.get("theatre_id") or "")
+
+    bad_merged_shows: list[str] = []
+    for s in showtimes:
+        prices = s.get("prices") or {}
+        if len(prices) > 1:
+            vals = [int(v) for v in prices.values() if v is not None]
+            if vals and (max(vals) - min(vals)) > 50:
+                bad_merged_shows.append(f"{s['theatre_id']} {s['show_time']} price_gap={max(vals)-min(vals)} ({prices})")
+            if s.get("theatre_id") in shared_sid_theatres:
+                burls = s.get("booking_urls") or {}
+                sid_b = extract_numeric_sid(burls.get("bms"))
+                sid_d = extract_numeric_sid(burls.get("district"))
+                if sid_b and sid_d and sid_b != sid_d:
+                    bad_merged_shows.append(f"{s['theatre_id']} {s['show_time']} sid_mismatch bms={sid_b} dist={sid_d}")
+
+    active_mids = {s.get("movie_id") for s in showtimes}
+    bad_coming_soon = [
+        m.get("movie_id")
+        for m in movies
+        if m.get("status") == "coming_soon" and m.get("movie_id") in active_mids
+    ]
+
+    dup_movie_titles: list[str] = []
+    seen_movie_keys: dict[tuple[str, str], str] = {}
+    for m in movies:
+        mt_norm = re.sub(r"\([^)]*\)|\[[^\]]*\]", "", m.get("title") or "").strip().lower()
+        mt_norm = re.sub(r"[^a-z0-9]+", " ", mt_norm).strip()
+        lang = (m.get("languages") or [""])[0].lower()
+        k = (mt_norm, lang)
+        if mt_norm and k in seen_movie_keys:
+            dup_movie_keys_msg = f"{seen_movie_keys[k]} vs {m.get('movie_id')} ({mt_norm})"
+            dup_movie_titles.append(dup_movie_keys_msg)
+        elif mt_norm:
+            seen_movie_keys[k] = m.get("movie_id") or ""
+
+    print("\n8. Regression Assertions:")
+    print(f"   - null_city_coords:       {len(null_city_coords)} {null_city_coords}")
+    print(f"   - unmerged_cross_source:  {len(unmerged_cross_source)}")
+    for u in unmerged_cross_source[:10]:
+        print(f"       * {u}")
+    print(f"   - bad_merged_shows:       {len(bad_merged_shows)}")
+    for b in bad_merged_shows[:10]:
+        print(f"       * {b}")
+    print(f"   - coming_soon_with_shows: {len(bad_coming_soon)} {bad_coming_soon}")
+    print(f"   - dup_movie_titles:       {len(dup_movie_titles)} {dup_movie_titles}")
+
+    # 9. Pass/fail gate
+    passed = (
+        (len(broken_refs) == 0)
+        and (len(dup_ids) == 0)
+        and (len(missing_required) == 0)
+        and (len(out_of_bounds) == 0)
+        and (len(null_city_coords) == 0)
+        and (len(unmerged_cross_source) == 0)
+        and (len(bad_merged_shows) == 0)
+        and (len(bad_coming_soon) == 0)
+        and (len(dup_movie_titles) == 0)
+    )
+    print("\n9. Validation Gate:", "PASSED" if passed else "FAILED")
     if not passed:
-        print(f"   Errors: broken_refs={len(broken_refs)}, dup_ids={len(dup_ids)}, missing_required={len(missing_required)}, out_of_bounds={len(out_of_bounds)}")
+        print(
+            f"   Errors: broken_refs={len(broken_refs)}, dup_ids={len(dup_ids)}, "
+            f"missing_required={len(missing_required)}, out_of_bounds={len(out_of_bounds)}, "
+            f"null_city_coords={len(null_city_coords)}, unmerged_cross_source={len(unmerged_cross_source)}, "
+            f"bad_merged_shows={len(bad_merged_shows)}, coming_soon_with_shows={len(bad_coming_soon)}, "
+            f"dup_movie_titles={len(dup_movie_titles)}"
+        )
         for mr in missing_required[:10]:
             print(f"   - {mr}")
 

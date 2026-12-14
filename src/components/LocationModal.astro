@@ -225,6 +225,39 @@ const districtPayload = KERALA_DISTRICTS.map((d) => ({
       </div>
     </div>
   </div>
+
+  <!-- Sub-City Selection Pop-up Box (shown when a district is clicked) -->
+  <div
+    id="subcity-popup"
+    class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/55 p-4 backdrop-blur-[2px]"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="subcity-popup-title"
+  >
+    <div class="w-full max-w-[480px] overflow-hidden rounded-xl border border-line-strong bg-canvas-elevated shadow-2xl">
+      <div class="flex items-center justify-between gap-3 border-b border-line px-5 py-3.5">
+        <div class="min-w-0">
+          <p class="font-body text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+            Select town or main city
+          </p>
+          <h3 id="subcity-popup-title" class="truncate font-headline text-lg font-bold text-ink">
+            Malappuram
+          </h3>
+        </div>
+        <button
+          type="button"
+          id="subcity-popup-close"
+          class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-canvas text-ink-muted transition-colors hover:border-accent hover:text-ink"
+          aria-label="Back to all districts"
+        >
+          <Icon name="x" class="h-4 w-4" />
+        </button>
+      </div>
+      <div class="custom-scrollbar max-h-[60dvh] overflow-y-auto p-4 sm:p-5">
+        <div id="subcity-popup-list" class="grid grid-cols-2 gap-2.5"></div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <style>
@@ -331,11 +364,75 @@ const districtPayload = KERALA_DISTRICTS.map((d) => ({
     const resultsWrap = document.getElementById('location-search-results-wrap');
     const resultsList = document.getElementById('location-search-results');
     const emptyEl = document.getElementById('location-empty');
+    const subcityPopup = document.getElementById('subcity-popup');
+    const subcityTitle = document.getElementById('subcity-popup-title');
+    const subcityList = document.getElementById('subcity-popup-list');
+    const subcityClose = document.getElementById('subcity-popup-close');
 
     const activeDistrict = modal.dataset.activeDistrict || '';
     const districts = JSON.parse(modal.dataset.districts || '[]');
     const towns = JSON.parse(modal.dataset.towns || '[]');
     let lastFocused = null;
+    let lastDistrictTrigger = null;
+
+    function closeSubcityPopup() {
+      if (!subcityPopup || subcityPopup.classList.contains('hidden')) return;
+      subcityPopup.classList.add('hidden');
+      subcityPopup.classList.remove('flex');
+      if (lastDistrictTrigger && typeof lastDistrictTrigger.focus === 'function') {
+        lastDistrictTrigger.focus();
+      }
+    }
+
+    function openSubcityPopup(districtSlug, triggerEl) {
+      const dist = districts.find((d) => d.slug === districtSlug);
+      if (!dist || !subcityPopup || !subcityList) {
+        navigateToDistrict(districtSlug);
+        return;
+      }
+      lastDistrictTrigger = triggerEl || null;
+      if (subcityTitle) subcityTitle.textContent = dist.name;
+      subcityList.replaceChildren();
+
+      const districtTowns = towns
+        .filter((t) => t.districtSlug === districtSlug && t.slug !== districtSlug)
+        .sort((a, b) => a.name.localeCompare(b.name));
+
+      const options = [
+        { slug: districtSlug, label: `${dist.name} (Main)`, isMain: true },
+        ...districtTowns.map((t) => ({ slug: t.slug, label: t.name, isMain: false })),
+      ];
+
+      for (const opt of options) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = opt.isMain
+          ? 'col-span-2 flex min-h-[44px] items-center justify-between rounded-lg border border-secondary bg-secondary-soft px-4 py-2.5 text-left text-sm font-semibold text-ink transition-colors hover:bg-secondary/20'
+          : 'flex min-h-[44px] items-center justify-between rounded-lg border border-line bg-canvas px-3.5 py-2 text-left text-xs font-medium text-ink transition-colors hover:border-secondary hover:bg-canvas-muted';
+
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'truncate';
+        nameSpan.textContent = opt.label;
+        btn.appendChild(nameSpan);
+
+        if (opt.isMain) {
+          const badge = document.createElement('span');
+          badge.className = 'ml-2 shrink-0 rounded-full bg-secondary px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-light-on-secondary dark:text-dark-on-secondary';
+          badge.textContent = 'All';
+          btn.appendChild(badge);
+        }
+
+        btn.addEventListener('click', () => {
+          closeSubcityPopup();
+          navigateToDistrict(opt.slug);
+        });
+        subcityList.appendChild(btn);
+      }
+
+      subcityPopup.classList.remove('hidden');
+      subcityPopup.classList.add('flex');
+      window.setTimeout(() => subcityList.querySelector('button')?.focus(), 1);
+    }
 
     function navigateToDistrict(slug) {
       if (!slug) return;
@@ -587,7 +684,12 @@ const districtPayload = KERALA_DISTRICTS.map((d) => ({
     });
 
     modal.querySelectorAll('[data-select-district]').forEach((btn) => {
-      btn.addEventListener('click', () => navigateToDistrict(btn.dataset.selectDistrict));
+      btn.addEventListener('click', () => openSubcityPopup(btn.dataset.selectDistrict, btn));
+    });
+
+    subcityClose?.addEventListener('click', closeSubcityPopup);
+    subcityPopup?.addEventListener('click', (event) => {
+      if (event.target === subcityPopup) closeSubcityPopup();
     });
 
     closeBtn?.addEventListener('click', closeModal);
@@ -646,6 +748,10 @@ const districtPayload = KERALA_DISTRICTS.map((d) => ({
       if (!modal.isConnected || modal.classList.contains('hidden')) return;
       if (event.key === 'Escape') {
         event.preventDefault();
+        if (subcityPopup && !subcityPopup.classList.contains('hidden')) {
+          closeSubcityPopup();
+          return;
+        }
         closeModal();
         return;
       }
