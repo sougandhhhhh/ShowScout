@@ -859,7 +859,7 @@ async function main() {
     }
   }
 
-  // 7. Remove past showtimes that are no longer in the file
+  // 7. Remove stale showtimes that are no longer in the authoritative JSON dataset
   const nowMs = Date.now();
   const seenList = [...seenShowHashes];
   let removedPastShows = 0;
@@ -867,7 +867,7 @@ async function main() {
     const staleRows = await db
       .select({ id: schema.shows.id })
       .from(schema.shows)
-      .where(and(lt(schema.shows.startTs, nowMs), notInArray(schema.shows.showHash, seenList)));
+      .where(notInArray(schema.shows.showHash, seenList));
     if (staleRows.length > 0) {
       await db.delete(schema.shows).where(
         inArray(
@@ -879,16 +879,10 @@ async function main() {
     }
   }
 
-  // Also remove legacy pre-hash rows that are in the past
-  const legacyPast = await db
-    .select({ id: schema.shows.id })
-    .from(schema.shows)
-    .where(lt(schema.shows.startsAt, nowIso));
-  const legacyOnlyPast = legacyPast.filter(async () => false);
-  void legacyOnlyPast;
+  // Also remove legacy pre-hash rows
   const legacyRows = await client.execute({
-    sql: 'DELETE FROM shows WHERE show_hash IS NULL AND starts_at < ?',
-    args: [nowIso],
+    sql: 'DELETE FROM shows WHERE show_hash IS NULL',
+    args: [],
   });
   removedPastShows += legacyRows.rowsAffected ?? 0;
 
@@ -921,7 +915,7 @@ async function main() {
     await db.delete(schema.theatres).where(inArray(schema.theatres.id, staleTheatreIds));
   }
 
-  // 7c. Delete stale coming_soon movies whose external_id is NOT in the JSON file and that have 0 shows
+  // 7c. Delete stale movies whose external_id is NOT in the JSON file and that have 0 shows
   const activeComingShowRows = await db
     .select({ movieId: schema.shows.movieId })
     .from(schema.shows);
@@ -935,7 +929,6 @@ async function main() {
         status: schema.movies.status,
       })
       .from(schema.movies)
-      .where(eq(schema.movies.status, 'coming_soon'))
   ).filter((m) => (!m.externalId || !seenMovies.has(m.externalId)) && !movieIdsWithShows.has(m.id));
 
   if (staleComingMovies.length > 0) {
