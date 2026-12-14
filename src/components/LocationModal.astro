@@ -399,7 +399,7 @@ const districtPayload = KERALA_DISTRICTS.map((d) => ({
         .sort((a, b) => a.name.localeCompare(b.name));
 
       const options = [
-        { slug: districtSlug, label: `${dist.name} (Main)`, isMain: true },
+        { slug: districtSlug, label: `Entire ${dist.name}`, isMain: true },
         ...districtTowns.map((t) => ({ slug: t.slug, label: t.name, isMain: false })),
       ];
 
