@@ -48,10 +48,19 @@ if (!result) {
 }
 
 const cityName = activeCity?.name ?? 'Kochi';
+const districtName = activeCity?.district ?? cityName;
 const movie = result?.movie;
 const grouped = result?.groupedByTheatre ?? [];
 const isDistrictScope = result?.isDistrictScope ?? true;
 const defaultSort = isDistrictScope ? 'shows-desc' : 'featured';
+const primaryTheatres = isDistrictScope ? grouped : grouped.filter((g) => g.priority === 0);
+const nearbyTheatres = isDistrictScope ? [] : grouped.filter((g) => g.priority > 0);
+const theatreSections = [
+  { id: 'movie-theatres-container', isNearby: false, list: primaryTheatres },
+  ...(nearbyTheatres.length > 0
+    ? [{ id: 'movie-nearby-container', isNearby: true, list: nearbyTheatres }]
+    : []),
+];
 const nearestDistrict =
   movie && grouped.length === 0
     ? await getNearestDistrictWithShows(db, citySlug, activeCity?.district, movie.id)
@@ -403,116 +412,143 @@ const trailerUrl = movie
               </button>
             </div>
 
-            <div id="movie-theatres-container" data-view-mode="list" class="space-y-4">
-            {grouped.map((group) => {
-              const theatreMeta = theatreCoordMap.get(group.theatreSlug);
-              const groupFormats = Array.from(new Set(group.shows.map((s) => s.format)));
-              const groupLangs = Array.from(new Set(group.shows.map((s) => s.language)));
-              const prices = group.shows.flatMap((s) => s.prices.map((p) => p.priceInr));
-              const minPrice = prices.length ? Math.min(...prices) : 999999;
-              const earliest = group.shows.length
-                ? Math.min(...group.shows.map((s) => new Date(s.startsAt).getTime()))
-                : Number.MAX_SAFE_INTEGER;
-              const searchHay = `${group.theatreName} ${group.theatreAddress} ${groupFormats.join(' ')} ${groupLangs.join(' ')}`.toLowerCase();
+            {theatreSections.map((section) => {
+              const gridEl = (
+                <div id={section.id} data-view-mode="list" class="space-y-4">
+                  {section.list.map((group) => {
+                    const theatreMeta = theatreCoordMap.get(group.theatreSlug);
+                    const groupFormats = Array.from(new Set(group.shows.map((s) => s.format)));
+                    const groupLangs = Array.from(new Set(group.shows.map((s) => s.language)));
+                    const prices = group.shows.flatMap((s) => s.prices.map((p) => p.priceInr));
+                    const minPrice = prices.length ? Math.min(...prices) : 999999;
+                    const earliest = group.shows.length
+                      ? Math.min(...group.shows.map((s) => new Date(s.startsAt).getTime()))
+                      : Number.MAX_SAFE_INTEGER;
+                    const searchHay = `${group.theatreName} ${group.theatreAddress} ${groupFormats.join(' ')} ${groupLangs.join(' ')}`.toLowerCase();
 
-              return (
-              <article
-                data-movie-theatre-card
-                data-search={searchHay}
-                data-formats={groupFormats.join(',')}
-                data-langs={groupLangs.join(',')}
-                data-shows={group.shows.length}
-                data-priority={group.priority}
-                data-price={minPrice}
-                data-earliest={earliest}
-                data-name={group.theatreName}
-                class="box-border flex w-full min-w-0 flex-col overflow-hidden rounded-card border border-line bg-canvas-elevated p-5"
-              >
-                <div class="flex flex-col justify-between gap-3 border-b border-line pb-4 sm:flex-row sm:items-start">
-                  <div class="flex min-w-0 flex-1 items-start gap-3">
-                    <TheatreLogo
-                      name={group.theatreName}
-                      localLogoPath={theatreMeta?.localLogoPath ?? null}
-                      size="md"
-                      class="mt-0.5"
-                    />
-                    <div class="min-w-0 flex-1">
-                      <a
-                        data-ml-text={group.theatreNameMl ?? ''}
-                        href={`/theatres/${group.theatreSlug}`}
-                        class="block break-words font-display text-lg font-semibold leading-snug text-ink hover:text-accent"
+                    return (
+                      <article
+                        data-movie-theatre-card
+                        data-search={searchHay}
+                        data-formats={groupFormats.join(',')}
+                        data-langs={groupLangs.join(',')}
+                        data-shows={group.shows.length}
+                        data-priority={group.priority}
+                        data-price={minPrice}
+                        data-earliest={earliest}
+                        data-name={group.theatreName}
+                        class="box-border flex w-full min-w-0 flex-col overflow-hidden rounded-card border border-line bg-canvas-elevated p-5"
                       >
-                        {group.theatreName}
-                      </a>
-                      <p data-ml-text={group.theatreAddressMl ?? ''} class="mt-1 break-words text-xs leading-relaxed text-ink-muted">{group.theatreAddress}</p>
-                    </div>
-                  </div>
-                  <a
-                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${group.theatreName}, ${group.theatreAddress}`)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="inline-flex min-h-[40px] w-full shrink-0 items-center justify-center gap-2 rounded-control border border-line-strong bg-canvas px-3.5 text-sm font-medium text-ink transition hover:bg-canvas-muted sm:w-auto"
-                  >
-                    <Icon name="mapPin" class="h-4 w-4 text-accent" />
-                    <span>Open map</span>
-                  </a>
-                </div>
-
-                <div data-showtimes-grid class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {group.shows.map((show) => (
-                    <div
-                      id={`show-${show.id}`}
-                      data-show-item
-                      data-show-id={String(show.id)}
-                      data-date={getShowDateKeyIST(show.startsAt)}
-                      data-format={show.format}
-                      data-lang={show.language}
-                      data-price={String(show.minPriceInr ?? 999999)}
-                      data-starts-at={String(new Date(show.startsAt).getTime())}
-                      class="box-border flex h-full w-full min-w-0 flex-col justify-between gap-3 overflow-hidden rounded-control border border-line bg-canvas p-3.5 scroll-mt-24 transition-shadow duration-300"
-                    >
-                      <div class="flex min-w-0 flex-wrap items-start justify-between gap-2">
-                        <div class="min-w-0 flex-1">
-                          <p class="font-display text-lg font-bold text-ink">
-                            {formatShowTimeIST(show.startsAt)}
-                          </p>
-                          <p class="break-words text-[11px] leading-snug text-ink-subtle">
-                            {formatShowDateIST(show.startsAt)} · {show.screenName}
-                          </p>
-                        </div>
-                        <ShowBadge startsAt={show.startsAt} />
-                      </div>
-
-                      <div class="break-words text-xs text-ink-muted">
-                        {show.language} · {show.format}
-                      </div>
-
-                      {show.prices.length > 0 ? (
-                        <div class="flex min-w-0 flex-wrap gap-2 border-t border-line pt-2.5">
-                          {show.prices.map((p) => (
-                            <BookButton
-                              href={p.bookingUrl}
-                              sourceSlug={p.sourceSlug}
-                              sourceName={p.sourceName}
-                              priceLabel={formatInr(p.priceInr)}
-                              prefix=""
-                              size="sm"
-                              className="min-h-[36px] min-w-0 max-w-full flex-1 basis-[155px] justify-between !px-3"
+                        <div class="flex flex-col justify-between gap-3 border-b border-line pb-4 sm:flex-row sm:items-start">
+                          <div class="flex min-w-0 flex-1 items-start gap-3">
+                            <TheatreLogo
+                              name={group.theatreName}
+                              localLogoPath={theatreMeta?.localLogoPath ?? null}
+                              size="md"
+                              class="mt-0.5"
                             />
+                            <div class="min-w-0 flex-1">
+                              <a
+                                data-ml-text={group.theatreNameMl ?? ''}
+                                href={`/theatres/${group.theatreSlug}`}
+                                class="block break-words font-display text-lg font-semibold leading-snug text-ink hover:text-accent"
+                              >
+                                {group.theatreName}
+                              </a>
+                              <p data-ml-text={group.theatreAddressMl ?? ''} class="mt-1 break-words text-xs leading-relaxed text-ink-muted">{group.theatreAddress}</p>
+                            </div>
+                          </div>
+                          <a
+                            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${group.theatreName}, ${group.theatreAddress}`)}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="inline-flex min-h-[40px] w-full shrink-0 items-center justify-center gap-2 rounded-control border border-line-strong bg-canvas px-3.5 text-sm font-medium text-ink transition hover:bg-canvas-muted sm:w-auto"
+                          >
+                            <Icon name="mapPin" class="h-4 w-4 text-accent" />
+                            <span>Open map</span>
+                          </a>
+                        </div>
+
+                        <div data-showtimes-grid class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                          {group.shows.map((show) => (
+                            <div
+                              id={`show-${show.id}`}
+                              data-show-item
+                              data-show-id={String(show.id)}
+                              data-date={getShowDateKeyIST(show.startsAt)}
+                              data-format={show.format}
+                              data-lang={show.language}
+                              data-price={String(show.minPriceInr ?? 999999)}
+                              data-starts-at={String(new Date(show.startsAt).getTime())}
+                              class="box-border flex h-full w-full min-w-0 flex-col justify-between gap-3 overflow-hidden rounded-control border border-line bg-canvas p-3.5 scroll-mt-24 transition-shadow duration-300"
+                            >
+                              <div class="flex min-w-0 flex-wrap items-start justify-between gap-2">
+                                <div class="min-w-0 flex-1">
+                                  <p class="font-display text-lg font-bold text-ink">
+                                    {formatShowTimeIST(show.startsAt)}
+                                  </p>
+                                  <p class="break-words text-[11px] leading-snug text-ink-subtle">
+                                    {formatShowDateIST(show.startsAt)} · {show.screenName}
+                                  </p>
+                                </div>
+                                <ShowBadge startsAt={show.startsAt} />
+                              </div>
+
+                              <div class="break-words text-xs text-ink-muted">
+                                {show.language} · {show.format}
+                              </div>
+
+                              {show.prices.length > 0 ? (
+                                <div class="flex min-w-0 flex-wrap gap-2 border-t border-line pt-2.5">
+                                  {show.prices.map((p) => (
+                                    <BookButton
+                                      href={p.bookingUrl}
+                                      sourceSlug={p.sourceSlug}
+                                      sourceName={p.sourceName}
+                                      priceLabel={formatInr(p.priceInr)}
+                                      prefix=""
+                                      size="sm"
+                                      className="min-h-[36px] min-w-0 max-w-full flex-1 basis-[155px] justify-between !px-3"
+                                    />
+                                  ))}
+                                </div>
+                              ) : (
+                                <p class="border-t border-line pt-2.5 text-xs text-ink-subtle">
+                                  Booking link unavailable
+                                </p>
+                              )}
+                            </div>
                           ))}
                         </div>
-                      ) : (
-                        <p class="border-t border-line pt-2.5 text-xs text-ink-subtle">
-                          Booking link unavailable
-                        </p>
-                      )}
-                    </div>
-                  ))}
+                      </article>
+                    );
+                  })}
                 </div>
-              </article>
+              );
+
+              return section.isNearby ? (
+                <section
+                  id="movie-nearby-section"
+                  class={primaryTheatres.length > 0 ? 'mt-10' : 'mt-2'}
+                  aria-labelledby="movie-nearby-heading"
+                >
+                  <div class="mb-4 flex flex-wrap items-center gap-3">
+                    <h2 id="movie-nearby-heading" class="font-display text-lg font-bold text-ink">
+                      More in {districtName} &amp; Nearby (within 25 km)
+                    </h2>
+                    <span
+                      id="movie-nearby-count"
+                      class="rounded-pill border border-line bg-canvas-elevated px-2.5 py-0.5 text-xs font-medium text-ink-muted"
+                    >
+                      {section.list.length} surrounding theatre{section.list.length === 1 ? '' : 's'}
+                    </span>
+                  </div>
+                  {gridEl}
+                </section>
+              ) : (
+                gridEl
               );
             })}
-            </div>
 
             <div
               id="movie-filter-empty"
@@ -535,7 +571,11 @@ const trailerUrl = movie
                   theatres={mapTheatres}
                   citySlug={citySlug}
                   mapId="movie-osm-map"
-                  title={`Theatres playing ${movie.title} in ${cityName}`}
+                  title={
+                    isDistrictScope
+                      ? `Theatres playing ${movie.title} in ${cityName}`
+                      : `Theatres playing ${movie.title} in ${cityName} and Nearby (within 25 km)`
+                  }
                 />
               </div>
             )}
@@ -550,10 +590,14 @@ const trailerUrl = movie
           const mapBtn = document.getElementById('movie-view-map');
           const heroMapBtn = document.getElementById('toggle-movie-map-btn');
           const container = document.getElementById('movie-theatres-container');
+          const nearbySection = document.getElementById('movie-nearby-section');
+          const nearbyContainer = document.getElementById('movie-nearby-container');
+          const nearbyCountEl = document.getElementById('movie-nearby-count');
           const mapPanel = document.getElementById('movie-theatres-map');
           const showtimesSection = document.getElementById('showtimes-section');
 
           if (!container) return;
+          const viewContainers = [container, nearbyContainer].filter(Boolean);
 
           const setMode = (mode) => {
             const buttons = [
@@ -571,18 +615,25 @@ const trailerUrl = movie
             }
 
             if (mode === 'map') {
-              container.classList.add('hidden');
+              for (const vc of viewContainers) vc.classList.add('hidden');
+              nearbySection?.classList.add('hidden');
               mapPanel?.classList.remove('hidden');
             } else if (mode === 'box') {
               mapPanel?.classList.add('hidden');
-              container.dataset.viewMode = 'box';
-              container.classList.remove('hidden', 'space-y-4');
-              container.classList.add('grid', 'grid-cols-1', 'gap-4', 'lg:grid-cols-2');
+              for (const vc of viewContainers) {
+                vc.dataset.viewMode = 'box';
+                vc.classList.remove('hidden', 'space-y-4');
+                vc.classList.add('grid', 'grid-cols-1', 'gap-4', 'lg:grid-cols-2');
+              }
+              applyFilters();
             } else {
               mapPanel?.classList.add('hidden');
-              container.dataset.viewMode = 'list';
-              container.classList.remove('hidden', 'grid', 'grid-cols-1', 'gap-4', 'lg:grid-cols-2');
-              container.classList.add('space-y-4');
+              for (const vc of viewContainers) {
+                vc.dataset.viewMode = 'list';
+                vc.classList.remove('hidden', 'grid', 'grid-cols-1', 'gap-4', 'lg:grid-cols-2');
+                vc.classList.add('space-y-4');
+              }
+              applyFilters();
             }
           };
 
@@ -605,7 +656,11 @@ const trailerUrl = movie
           const resetBtn = document.getElementById('movie-filter-reset');
           const emptyBox = document.getElementById('movie-filter-empty');
           const emptyResetBtn = document.getElementById('movie-filter-empty-reset');
-          const items = Array.from(container.querySelectorAll('[data-movie-theatre-card]'));
+          const primaryItems = Array.from(container.querySelectorAll('[data-movie-theatre-card]'));
+          const nearbyItems = nearbyContainer
+            ? Array.from(nearbyContainer.querySelectorAll('[data-movie-theatre-card]'))
+            : [];
+          const items = [...primaryItems, ...nearbyItems];
 
           const syncDateBoxes = () => {
             for (const box of dateBoxes) {
@@ -662,7 +717,7 @@ const trailerUrl = movie
               metrics.set(el, { matchingShows, minPrice, earliest });
             }
 
-            const sorted = [...items].sort((a, b) => {
+            const compareCards = (a, b) => {
               const ma = metrics.get(a);
               const mb = metrics.get(b);
               if (sortBy === 'featured') {
@@ -687,16 +742,37 @@ const trailerUrl = movie
                 return (a.getAttribute('data-name') || '').localeCompare(b.getAttribute('data-name') || '');
               }
               return ma.minPrice - mb.minPrice || mb.matchingShows - ma.matchingShows;
-            });
+            };
 
-            let visible = 0;
-            for (const el of sorted) {
-              container.appendChild(el);
-              const hay = el.getAttribute('data-search') || '';
-              const { matchingShows } = metrics.get(el);
-              const ok = (!q || hay.includes(q)) && matchingShows > 0;
-              el.classList.toggle('hidden', !ok);
-              if (ok) visible += 1;
+            const renderSection = (targetContainer, list) => {
+              if (!targetContainer) return 0;
+              let sectionVisible = 0;
+              for (const el of [...list].sort(compareCards)) {
+                targetContainer.appendChild(el);
+                const hay = el.getAttribute('data-search') || '';
+                const { matchingShows } = metrics.get(el);
+                const ok = (!q || hay.includes(q)) && matchingShows > 0;
+                el.classList.toggle('hidden', !ok);
+                if (ok) sectionVisible += 1;
+              }
+              return sectionVisible;
+            };
+
+            const primaryVisible = renderSection(container, primaryItems);
+            const nearbyVisible = renderSection(nearbyContainer, nearbyItems);
+            const visible = primaryVisible + nearbyVisible;
+            const isMapMode = mapPanel && !mapPanel.classList.contains('hidden');
+
+            if (!isMapMode) {
+              container.classList.toggle('hidden', primaryVisible === 0);
+              if (nearbySection) {
+                nearbySection.classList.toggle('hidden', nearbyVisible === 0);
+                nearbySection.classList.toggle('mt-10', primaryVisible > 0);
+                nearbySection.classList.toggle('mt-2', primaryVisible === 0);
+              }
+            }
+            if (nearbyCountEl) {
+              nearbyCountEl.textContent = `${nearbyVisible} surrounding theatre${nearbyVisible === 1 ? '' : 's'}`;
             }
 
             const dirty =
@@ -746,7 +822,8 @@ const trailerUrl = movie
       </script>
 
       <style>
-        #movie-theatres-container[data-view-mode='box'] [data-showtimes-grid] {
+        #movie-theatres-container[data-view-mode='box'] [data-showtimes-grid],
+        #movie-nearby-container[data-view-mode='box'] [data-showtimes-grid] {
           grid-template-columns: repeat(auto-fill, minmax(min(100%, 215px), 1fr));
         }
       </style>

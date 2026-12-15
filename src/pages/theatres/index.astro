@@ -339,7 +339,11 @@ const mapTheatres: MapTheatreItem[] = allVisibleTheatres.map((t) => ({
           theatres={mapTheatres}
           citySlug={citySlug}
           mapId="theatres-osm-map"
-          title={`Theatres in ${cityName}`}
+          title={
+            pageData.isDistrictScope
+              ? `Theatres in ${cityName}`
+              : `Theatres in ${cityName} and Nearby (within 25 km)`
+          }
         />
       </div>
     </>
