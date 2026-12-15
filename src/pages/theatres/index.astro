@@ -92,7 +92,7 @@ const mapTheatres: MapTheatreItem[] = allVisibleTheatres.map((t) => ({
           id="theatres-view-list"
           type="button"
           aria-pressed="false"
-          class="inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold text-ink-muted transition-colors hover:text-ink"
+          class="hidden min-h-[38px] items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold text-ink-muted transition-colors hover:text-ink sm:inline-flex"
         >
           <Icon name="list" class="h-3.5 w-3.5" />
           <span>List</span>
@@ -339,7 +339,11 @@ const mapTheatres: MapTheatreItem[] = allVisibleTheatres.map((t) => ({
           theatres={mapTheatres}
           citySlug={citySlug}
           mapId="theatres-osm-map"
-          title={`Theatres in ${cityName}`}
+          title={
+            pageData.isDistrictScope
+              ? `Theatres in ${cityName}`
+              : `Theatres in ${cityName} and Nearby (within 25 km)`
+          }
         />
       </div>
     </>

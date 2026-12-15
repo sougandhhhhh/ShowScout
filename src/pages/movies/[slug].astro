@@ -265,12 +265,18 @@ const trailerUrl = movie
           </div>
 
           {grouped.length > 0 && (
-            <div class="inline-flex rounded-full border border-line bg-canvas-elevated p-1" role="group" aria-label="Showtimes view mode">
+            <div
+              class={`items-center rounded-full border border-line bg-canvas-elevated p-1 ${
+                mapTheatres.some((t) => t.lat != null && t.lng != null) ? 'inline-flex' : 'hidden sm:inline-flex'
+              }`}
+              role="group"
+              aria-label="Showtimes view mode"
+            >
               <button
                 id="movie-view-list"
                 type="button"
                 aria-pressed="true"
-                class="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-accent px-3.5 text-xs font-semibold text-accent-ink transition-colors"
+                class="hidden min-h-[36px] items-center gap-1.5 rounded-full bg-accent px-3.5 text-xs font-semibold text-accent-ink transition-colors sm:inline-flex"
               >
                 <Icon name="list" class="h-3.5 w-3.5" />
                 <span>List</span>
@@ -574,6 +580,10 @@ const trailerUrl = movie
             setMode('map');
             showtimesSection?.scrollIntoView({ behavior: 'smooth', block: 'start' });
           });
+
+          if (window.matchMedia('(max-width: 639px)').matches) {
+            setMode('box');
+          }
 
           const searchInput = document.getElementById('movie-theatre-search');
           const dateBoxes = Array.from(document.querySelectorAll('[data-date-box]'));
