@@ -18,7 +18,7 @@ const contactLinks: { kind: ContactKind; shortLabel: string; label: string; href
 
 <div
   id="developer-modal"
-  class="fixed inset-0 z-[80] hidden items-center justify-center overflow-hidden bg-black/70 p-3 backdrop-blur-md sm:p-4"
+  class="fixed inset-0 z-[80] hidden h-[100dvh] items-center justify-center overflow-hidden bg-black/70 p-3 backdrop-blur-md md:h-auto md:p-4"
   role="dialog"
   aria-modal="true"
   aria-labelledby="developer-title"
@@ -28,7 +28,7 @@ const contactLinks: { kind: ContactKind; shortLabel: string; label: string; href
     id="developer-card"
     class="developer-modal-rim w-full max-w-[840px] rounded-2xl bg-gradient-to-br from-accent/35 via-line to-secondary/35 p-px shadow-2xl"
   >
-    <div class="relative overflow-hidden rounded-[15px] bg-canvas-elevated p-3.5 sm:p-6 md:p-8">
+    <div class="relative overflow-hidden rounded-[15px] bg-canvas-elevated p-4 md:p-8">
       <button
         type="button"
         id="developer-close"
@@ -38,36 +38,37 @@ const contactLinks: { kind: ContactKind; shortLabel: string; label: string; href
         <Icon name="x" class="h-5 w-5" />
       </button>
 
-      <div class="grid grid-cols-1 items-center gap-4 md:grid-cols-12 md:gap-7">
-        <!-- Left Manifesto + Metadata + Actions + Get in Touch -->
+      <div class="grid grid-cols-1 items-center gap-3 md:grid-cols-12 md:gap-7">
+        <!-- Left Manifesto + Metadata + Actions + Connect With Me -->
         <div id="developer-bio-col" class="flex min-w-0 flex-col gap-3 md:col-span-7 md:gap-5">
-          <div class="flex items-center gap-3.5 pr-8 md:block md:pr-0">
-            <div class="aspect-square w-20 shrink-0 overflow-hidden rounded-xl border border-line bg-canvas md:hidden">
+          <div class="flex items-center gap-3.5 pr-9 md:block md:pr-0">
+            <div class="relative h-[92px] w-[76px] shrink-0 overflow-hidden rounded-xl border border-line/80 bg-canvas md:hidden">
               <div class="developer-photo-viewport h-full w-full overflow-hidden">
                 <img
                   src="/dev/sougandh-kp.webp"
                   srcset="/dev/sougandh-kp.webp 1x, /dev/sougandh-kp.webp 2x"
-                  sizes="80px"
+                  sizes="76px"
                   alt="Sougandh K P, full-stack developer"
                   width="580"
                   height="580"
                   loading="eager"
                   fetchpriority="low"
                   decoding="async"
-                  class="developer-photo-img"
+                  class="developer-photo-img object-cover object-top"
                 />
               </div>
+              <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" aria-hidden="true"></div>
             </div>
             <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-center gap-2.5 md:pr-8">
-                <span class="font-mono text-[11px] font-medium tracking-wider text-accent md:text-xs">
+                <span class="font-mono text-[10px] font-medium tracking-wider text-accent md:text-xs">
                   MEET THE DEVELOPER
                 </span>
               </div>
 
               <h2
                 id="developer-title"
-                class="mt-1 text-balance font-display text-xl font-bold leading-tight tracking-tight text-ink md:mt-3 md:text-[34px] md:leading-[40px]"
+                class="mt-1 text-balance font-display text-[clamp(1.25rem,5vw,1.5rem)] font-bold leading-tight tracking-tight text-ink md:mt-3 md:text-[34px] md:leading-[40px]"
               >
                 Built by Sougandh K P.
               </h2>
@@ -76,50 +77,50 @@ const contactLinks: { kind: ContactKind; shortLabel: string; label: string; href
 
           <p
             id="developer-desc"
-            class="text-pretty font-headline text-xs font-semibold leading-snug text-ink-muted md:text-lg"
+            class="text-pretty font-headline text-[13px] font-semibold leading-snug text-ink-muted md:text-lg"
           >
             &ldquo;Every weekend meant bouncing between multiple apps just to check showtimes,
             theatres, and ticket prices, so I built a better way.&rdquo;
           </p>
 
           <!-- Clean Typographic Metadata Strip -->
-          <div class="grid grid-cols-3 gap-2 border-y border-line py-2.5 md:gap-4 md:py-4">
-            <div class="flex flex-col gap-0.5">
-              <span class="font-mono text-[10px] font-medium text-ink-muted md:text-[11px]">ROLE</span>
-              <span class="font-body text-[11px] font-semibold text-ink md:text-xs">Full Stack Developer</span>
+          <div class="grid grid-cols-3 gap-1.5 border-y border-line py-2.5 md:gap-4 md:py-4">
+            <div class="min-w-0 flex flex-col gap-0.5">
+              <span class="font-mono text-[9px] font-medium uppercase tracking-wider text-ink-muted md:text-[11px] md:tracking-normal">ROLE</span>
+              <span class="font-body text-[10.5px] font-semibold leading-tight text-ink min-[390px]:text-[11px] md:text-xs">Full Stack Developer</span>
             </div>
-            <div class="flex flex-col gap-0.5">
-              <span class="font-mono text-[10px] font-medium text-ink-muted md:text-[11px]">STUDYING</span>
-              <span class="font-body text-[11px] font-semibold text-ink md:text-xs">B.Tech CSE @ SRM IST</span>
+            <div class="min-w-0 flex flex-col gap-0.5">
+              <span class="font-mono text-[9px] font-medium uppercase tracking-wider text-ink-muted md:text-[11px] md:tracking-normal">STUDYING</span>
+              <span class="font-body text-[10.5px] font-semibold leading-tight text-ink min-[390px]:text-[11px] md:text-xs">B.Tech CSE @ SRM IST</span>
             </div>
-            <div class="flex flex-col gap-0.5">
-              <span class="font-mono text-[10px] font-medium text-ink-muted md:text-[11px]">REGION</span>
-              <span class="font-body text-[11px] font-semibold text-ink md:text-xs">Kozhikode ⇄ Chennai</span>
+            <div class="min-w-0 flex flex-col gap-0.5">
+              <span class="font-mono text-[9px] font-medium uppercase tracking-wider text-ink-muted md:text-[11px] md:tracking-normal">REGION</span>
+              <span class="font-body text-[10.5px] font-semibold leading-tight text-ink min-[390px]:text-[11px] md:text-xs">Kozhikode ⇄ Chennai</span>
             </div>
           </div>
 
           <!-- Primary & Secondary CTAs (same site buttons) -->
-          <div class="flex flex-wrap items-center gap-2 md:gap-3">
+          <div class="grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] gap-2 md:flex md:flex-wrap md:items-center md:gap-3">
             <a
               href="https://sougandhkp.me"
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex min-h-[40px] flex-1 items-center justify-center gap-2 rounded-full bg-accent px-4 text-xs font-semibold text-accent-ink transition-colors hover:bg-accent-hover md:min-h-[44px] md:flex-initial md:px-5 md:text-sm"
+              class="inline-flex h-10 items-center justify-center gap-1 whitespace-nowrap rounded-full bg-accent px-2.5 text-[11px] font-semibold text-accent-ink transition-colors hover:bg-accent-hover min-[390px]:gap-1.5 min-[390px]:px-3 min-[390px]:text-xs md:h-auto md:min-h-[44px] md:flex-initial md:gap-2 md:px-5 md:text-sm"
             >
-              <Icon name="briefcase" class="h-4 w-4 shrink-0" />
+              <Icon name="briefcase" class="h-3.5 w-3.5 shrink-0 md:h-4 md:w-4" />
               <span>View portfolio</span>
-              <Icon name="arrowUpRight" class="h-4 w-4 shrink-0" />
+              <Icon name="arrowUpRight" class="h-3.5 w-3.5 shrink-0 md:h-4 md:w-4" />
             </a>
 
             <button
               type="button"
               id="developer-support"
-              class="dev-support-btn group relative inline-flex min-h-[40px] flex-1 items-center justify-center gap-2 overflow-hidden rounded-full px-4 text-xs font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas-elevated active:scale-[0.985] md:min-h-[44px] md:flex-initial md:gap-2.5 md:px-5 md:text-sm"
+              class="dev-support-btn group relative inline-flex h-10 items-center justify-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full px-2.5 text-[11px] font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas-elevated active:scale-[0.985] min-[390px]:px-3 min-[390px]:text-xs md:h-auto md:min-h-[44px] md:flex-initial md:gap-2.5 md:px-5 md:text-sm"
             >
-              <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-rose-400/80 via-rose-300/40 to-accent/80 p-px transition-transform duration-200 group-hover:scale-110 md:h-7 md:w-7">
+              <span class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-rose-400/80 via-rose-300/40 to-accent/80 p-px transition-transform duration-200 group-hover:scale-110 md:h-7 md:w-7">
                 <span class="inline-flex h-full w-full items-center justify-center rounded-full bg-canvas-elevated">
                   <span class="dev-support-heart inline-flex">
-                    <Icon name="handHeart" class="h-3.5 w-3.5 text-rose-400 md:h-4 md:w-4" />
+                    <Icon name="handHeart" class="h-3 w-3 text-rose-400 md:h-4 md:w-4" />
                   </span>
                 </span>
               </span>
@@ -128,9 +129,9 @@ const contactLinks: { kind: ContactKind; shortLabel: string; label: string; href
           </div>
 
           <!-- Connect With Me (same site social buttons) -->
-          <div class="flex flex-col gap-1.5 pt-0.5 md:gap-2 md:pt-1">
-            <span class="font-mono text-[10px] font-medium text-white md:text-[11px]">CONNECT WITH ME</span>
-            <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <div class="flex flex-col gap-1.5 md:gap-2 md:pt-1">
+            <span class="font-mono text-[9px] font-medium uppercase tracking-wider text-white md:text-[11px] md:tracking-normal">CONNECT WITH ME</span>
+            <div class="grid grid-cols-4 gap-1.5 md:gap-2">
               {contactLinks.map((link) => (
                 <a
                   href={link.href}
@@ -139,7 +140,7 @@ const contactLinks: { kind: ContactKind; shortLabel: string; label: string; href
                   aria-label={link.label}
                   title={link.label}
                   data-social={link.kind}
-                  class="dev-social-btn inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-full border border-line bg-canvas px-3 text-xs font-semibold text-ink-muted transition-all duration-150 md:min-h-[40px]"
+                  class="dev-social-btn inline-flex min-h-[38px] flex-col items-center justify-center gap-0.5 rounded-full border border-line bg-canvas px-1.5 py-1 text-[10px] font-semibold text-ink-muted transition-all duration-150 min-[400px]:flex-row min-[400px]:gap-1 min-[400px]:text-[11px] md:min-h-[40px] md:flex-row md:gap-1.5 md:px-3 md:text-xs"
                 >
                   {link.kind === 'email' && (
                     <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -169,6 +170,18 @@ const contactLinks: { kind: ContactKind; shortLabel: string; label: string; href
               ))}
             </div>
             <p id="developer-email-feedback" class="hidden text-center text-[11px] font-medium text-accent sm:text-left" role="status" aria-live="polite"></p>
+          </div>
+
+          <!-- Signature Footer Stamp (mobile) -->
+          <div class="flex items-center justify-between gap-3 border-t border-dashed border-line pt-2.5 md:hidden">
+            <div class="flex flex-col gap-0.5">
+              <span class="font-mono text-[9px] font-medium tracking-wider text-accent">CREATOR</span>
+              <span class="font-body text-xs font-semibold text-ink">Sougandh K P</span>
+            </div>
+            <div class="flex flex-col gap-0.5 text-right">
+              <span class="font-mono text-[9px] font-medium tabular-nums text-ink-muted">EST. 2026</span>
+              <span class="font-mono text-[10px] font-medium text-secondary">™SHOWSCOUT</span>
+            </div>
           </div>
         </div>
 
