@@ -12,6 +12,7 @@ const raw = (value ?? rating)?.trim() ?? '';
 
 let source: 'imdb' | 'bms' | 'likes' | null = null;
 let displayScore = '';
+let voteCount = '';
 
 if (raw) {
   let body = raw;
@@ -24,10 +25,11 @@ if (raw) {
   }
 
   const match = body.match(
-    /^([\d.,]+[KM]?\+?)(?:\s*\/\s*10|\s*(?:likes?|votes?|interested))?$/i,
+    /^([\d.,]+[KM]?\+?)(?:\s*\/\s*10(?:\s*\(([^)]+)\))?|\s*(?:likes?|votes?|interested))?$/i,
   );
   if (match) {
     displayScore = match[1];
+    voteCount = match[2]?.trim() ?? '';
     if (!source) {
       source = /\/\s*10/i.test(body) ? 'bms' : 'likes';
     }
@@ -56,6 +58,9 @@ if (raw) {
     ) : (
       <Icon name="thumbsUp" class="h-3.5 w-3.5 shrink-0 text-emerald-500 dark:text-emerald-400" />
     )}
-    <span>{source === 'imdb' || source === 'bms' ? `${displayScore}/10` : displayScore}</span>
+    <span>
+      {source === 'imdb' || source === 'bms' ? `${displayScore}/10` : displayScore}
+      {voteCount && <span class="text-ink-subtle">({voteCount})</span>}
+    </span>
   </span>
 )}

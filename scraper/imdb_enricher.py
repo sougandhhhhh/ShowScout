@@ -24,6 +24,28 @@ from tmdb_enricher import _norm_title, _strip_subtitle, _tmdb_get
 DEFAULT_IMDB_CACHE_PATH = Path(__file__).resolve().parent / "output" / "imdb_cache.json"
 
 
+def _format_votes(votes: Any) -> str:
+    try:
+        n = int(votes)
+    except (TypeError, ValueError):
+        return ""
+    if n <= 0:
+        return ""
+    if n >= 1_000_000:
+        return f"{n / 1_000_000:.1f}M".replace(".0M", "M")
+    if n >= 1_000:
+        return f"{n / 1_000:.1f}k".replace(".0k", "k")
+    return str(n)
+
+
+def _format_imdb_rating(avg: Any, votes: Any) -> Optional[str]:
+    if avg is None:
+        return None
+    base = f"imdb:{float(avg):.1f}/10"
+    v = _format_votes(votes)
+    return f"{base}({v})" if v else base
+
+
 def _load_cache(cache_path: Path) -> dict[str, Any]:
     if cache_path.exists():
         try:
@@ -212,7 +234,7 @@ def enrich_movies_with_imdb(
                             votes = getattr(detail, "num_votes", None)
                             entry = {
                                 "imdb_id": imdb_id,
-                                "rating": f"imdb:{float(avg):.1f}/10" if avg is not None else None,
+                                "rating": _format_imdb_rating(avg, votes),
                                 "votes": int(votes) if votes is not None else None,
                                 "cast_crew": _build_cast_crew_from_imdb(detail),
                             }
@@ -230,7 +252,13 @@ def enrich_movies_with_imdb(
             # 1st priority rating: IMDb rating if available, else keep BMS review_rating tagged as bms:
             if entry.get("rating"):
                 raw_r = str(entry["rating"])
-                m["review_rating"] = raw_r if raw_r.startswith("imdb:") else f"imdb:{raw_r}"
+                if not raw_r.startswith("imdb:"):
+                    raw_r = f"imdb:{raw_r}"
+                if "(" not in raw_r and entry.get("votes"):
+                    v_fmt = _format_votes(entry.get("votes"))
+                    if v_fmt:
+                        raw_r = f"{raw_r}({v_fmt})"
+                m["review_rating"] = raw_r
                 rating_applied += 1
             elif m.get("review_rating"):
                 raw_bms = str(m["review_rating"]).strip()

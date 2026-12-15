@@ -883,7 +883,12 @@ async def _collect_bms_scope_async(
                         m_entry["release_date"] = rd2
                     agg = ((meta.get("ratings") or {}).get("aggregatedRatingString") or "").strip()
                     if agg and not m_entry.get("review_rating"):
-                        m_entry["review_rating"] = agg
+                        v_match = re.search(r"([\d.,]+\s*[KkMm]?\+?)\s*Votes?", resp.text, re.I)
+                        if v_match:
+                            v_clean = re.sub(r"\s+", "", v_match.group(1)).replace("K", "k")
+                            m_entry["review_rating"] = f"{agg}({v_clean})"
+                        else:
+                            m_entry["review_rating"] = agg
             if not m_entry.get("_bms_cast_crew"):
                 bms_cc = _extract_bms_cast_crew_from_html(resp.text)
                 if bms_cc:
