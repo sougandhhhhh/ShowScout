@@ -456,9 +456,9 @@ const isRouteActive = (match: string) => {
     </main>
 
     <footer class="relative z-10 mt-auto border-t border-line bg-canvas-elevated pb-[calc(4.75rem+env(safe-area-inset-bottom))] md:pb-0">
-      <div class="mx-auto flex max-w-7xl flex-col gap-6 px-[var(--page-gutter)] py-8 sm:flex-row sm:items-center sm:justify-between">
+      <div class="mx-auto flex max-w-7xl flex-col items-center gap-6 px-[var(--page-gutter)] py-8 text-center sm:flex-row sm:items-center sm:justify-between sm:text-left">
         <div>
-          <p class="flex items-center gap-2 font-headline text-base font-bold text-ink">
+          <p class="flex items-center justify-center gap-2 font-headline text-base font-bold text-ink sm:justify-start">
             <Logo size="sm" />
             <span>ShowScout</span>
           </p>
@@ -467,7 +467,7 @@ const isRouteActive = (match: string) => {
           </p>
         </div>
         <nav
-          class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-ink-muted"
+          class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-ink-muted sm:justify-end"
           aria-label="Footer"
         >
           <a data-i18n="footer.about" href="/about" class="inline-flex min-h-[44px] items-center hover:text-ink">About</a>
