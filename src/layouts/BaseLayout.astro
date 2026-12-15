@@ -336,7 +336,10 @@ const isRouteActive = (match: string) => {
           class="flex shrink-0 items-center gap-2 rounded-full pr-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral lg:gap-2.5"
         >
           <Logo size="md" />
-          <span class="font-headline text-title-lg tracking-tight text-ink md:max-[880px]:hidden">ShowScout</span>
+          <span
+            class="bg-clip-text font-headline text-title-lg tracking-tight text-transparent md:max-[880px]:hidden"
+            style="background-image: linear-gradient(90deg, #387EF3 0%, #0EB77D 36%, #F79F09 70%, #F13E97 100%);"
+          >ShowScout</span>
         </a>
 
         <div class="flex items-center gap-0.5 lg:gap-1">
@@ -405,7 +408,10 @@ const isRouteActive = (match: string) => {
     <header class="sticky top-0 z-40 flex min-h-[3.5rem] items-center justify-between gap-2 border-b border-line bg-canvas/85 px-[var(--page-gutter)] pt-[env(safe-area-inset-top)] backdrop-blur-xl md:hidden">
       <a href={`/?city=${encodeURIComponent(citySlug)}`} class="flex min-h-[44px] shrink-0 items-center gap-2">
         <Logo size="md" />
-        <span class="hidden font-headline text-title-lg text-ink min-[380px]:inline">ShowScout</span>
+        <span
+          class="hidden bg-clip-text font-headline text-title-lg text-transparent min-[380px]:inline"
+          style="background-image: linear-gradient(90deg, #387EF3 0%, #0EB77D 36%, #F79F09 70%, #F13E97 100%);"
+        >ShowScout</span>
       </a>
 
       <div class="flex min-w-0 items-center gap-1.5 min-[390px]:gap-2">
@@ -463,7 +469,10 @@ const isRouteActive = (match: string) => {
         <div>
           <p class="flex items-center justify-center gap-2 font-headline text-base font-bold text-ink sm:justify-start">
             <Logo size="sm" />
-            <span>ShowScout</span>
+            <span
+              class="bg-clip-text text-transparent"
+              style="background-image: linear-gradient(90deg, #387EF3 0%, #0EB77D 36%, #F79F09 70%, #F13E97 100%);"
+            >ShowScout</span>
           </p>
           <p data-i18n="footer.tagline" class="mt-1 text-xs text-ink-muted">
             Your naadan guide to what&apos;s playing near you.
