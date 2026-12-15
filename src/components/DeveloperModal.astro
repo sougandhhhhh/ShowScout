@@ -62,27 +62,41 @@ const contactLinks: { kind: ContactKind; shortLabel: string; label: string; href
         </div>
 
         <div id="developer-bio-col" class="flex min-w-0 flex-col justify-center">
-          <div>
-            <div class="flex flex-wrap items-center justify-between gap-2 pr-10">
-              <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-accent">
-                The developer
+          <div class="space-y-3">
+            <div class="pr-10">
+              <span class="inline-flex items-center gap-1.5 rounded-full border border-accent/35 bg-accent-soft px-2.5 py-0.5 font-headline text-[10px] font-bold uppercase tracking-[0.2em] text-accent">
+                <span class="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true"></span>
+                <span>The developer</span>
+              </span>
+              <h2
+                id="developer-title"
+                class="mt-2 bg-gradient-to-r from-ink via-ink to-accent bg-clip-text font-display text-2xl font-bold tracking-tight text-transparent sm:text-[28px] sm:leading-tight"
+              >
+                Sougandh K P
+              </h2>
+              <p class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 font-headline text-xs sm:text-[13px]">
+                <span class="font-semibold text-accent">Full Stack Developer</span>
+                <span class="text-ink-subtle" aria-hidden="true">·</span>
+                <span class="font-medium text-ink">B.Tech CSE Junior @ SRMIST</span>
+                <span class="text-ink-subtle" aria-hidden="true">·</span>
+                <span class="inline-flex items-center gap-1 font-semibold text-rose-500 dark:text-rose-400">
+                  <span>Kozhikode</span>
+                  <span aria-hidden="true">⇄</span>
+                  <span>Chennai</span>
+                </span>
               </p>
             </div>
-            <h2
-              id="developer-title"
-              class="mt-1 font-display text-xl font-bold tracking-tight text-ink sm:text-2xl"
-            >
-              Sougandh K P
-            </h2>
-            <p class="mt-0.5 text-xs font-medium text-black dark:text-white sm:text-sm">
-              Full Stack Developer · B.Tech CSE Junior @ SRMIST · Kozhikode ⇄ Chennai
-            </p>
-            <p id="developer-desc" class="mt-2.5 text-xs leading-relaxed text-ink-muted sm:text-sm">
-              I got tired of checking five apps every weekend just to find out what's playing, where,
-              and for how much. So I built ShowScout, one place for showtimes and prices across Kerala
-              and Tamil Nadu. I like shipping real products end to end, from the first commit to a
-              live URL.
-            </p>
+
+            <div class="rounded-xl border border-line/80 bg-canvas/65 px-3.5 py-3 shadow-inner">
+              <p id="developer-desc" class="border-l-2 border-accent/60 pl-3 font-body text-xs leading-relaxed text-ink-muted sm:text-[13.5px]">
+                I got tired of checking five apps every weekend just to find out what's playing,
+                where, and for how much. So I built{' '}
+                <span class="font-semibold text-accent">ShowScout</span>, one place for showtimes
+                and prices across <span class="font-medium text-ink">Kerala and Tamil Nadu</span>. I
+                like shipping real products end to end,{' '}
+                <span class="font-medium text-ink">from the first commit to a live URL</span>.
+              </p>
+            </div>
           </div>
         </div>
       </div>
