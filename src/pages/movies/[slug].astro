@@ -382,8 +382,8 @@ const trailerUrl = movie
                 aria-label="Sort theatres"
                 class="min-h-[44px] min-w-[155px] flex-1 rounded-full border border-line bg-canvas-elevated px-3.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:ml-auto sm:min-h-[38px] sm:flex-none"
               >
+                <option value="shows-desc" selected>Sort: Most shows</option>
                 <option value="price-asc">Sort: Lowest price</option>
-                <option value="shows-desc">Sort: Most shows</option>
                 <option value="time-asc">Sort: Earliest show</option>
                 <option value="name-asc">Sort: Theatre (A–Z)</option>
               </select>
@@ -624,11 +624,14 @@ const trailerUrl = movie
             const dateKey = selectedDate;
             const fmt = formatSelect?.value || 'all';
             const lang = langSelect?.value || 'all';
-            const sortBy = sortSelect?.value || 'price-asc';
+            const sortBy = sortSelect?.value || 'shows-desc';
 
             const sorted = [...items].sort((a, b) => {
               if (sortBy === 'shows-desc') {
-                return Number(b.getAttribute('data-shows')) - Number(a.getAttribute('data-shows'));
+                return (
+                  Number(b.getAttribute('data-shows')) - Number(a.getAttribute('data-shows')) ||
+                  Number(a.getAttribute('data-price')) - Number(b.getAttribute('data-price'))
+                );
               }
               if (sortBy === 'time-asc') {
                 return Number(a.getAttribute('data-earliest')) - Number(b.getAttribute('data-earliest'));
@@ -662,7 +665,7 @@ const trailerUrl = movie
             }
 
             const dirty =
-              q !== '' || dateKey !== defaultDate || fmt !== 'all' || lang !== 'all' || sortBy !== 'price-asc';
+              q !== '' || dateKey !== defaultDate || fmt !== 'all' || lang !== 'all' || sortBy !== 'shows-desc';
             resetBtn?.classList.toggle('hidden', !dirty);
             if (emptyBox) {
               emptyBox.classList.toggle('hidden', visible > 0);
@@ -676,7 +679,7 @@ const trailerUrl = movie
             syncDateBoxes();
             if (formatSelect) formatSelect.value = 'all';
             if (langSelect) langSelect.value = 'all';
-            if (sortSelect) sortSelect.value = 'price-asc';
+            if (sortSelect) sortSelect.value = 'shows-desc';
             applyFilters();
           };
 
