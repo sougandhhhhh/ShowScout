@@ -79,8 +79,18 @@ const mapTheatres: MapTheatreItem[] = grouped.map((g) => {
     subtitle: `${g.shows.length} ${g.shows.length === 1 ? 'show' : 'shows'} today`,
   };
 });
-const trailerUrl = movie
-  ? `https://www.youtube.com/results?search_query=${encodeURIComponent(`${movie.title} official trailer`)}`
+const trailerYear = movie?.releaseDate?.match(/^\d{4}/)?.[0] ?? '';
+const trailerLang = movie?.languages?.[0]?.trim() ?? '';
+const trailerParts = movie
+  ? [
+      movie.title,
+      trailerYear && !movie.title.includes(trailerYear) ? trailerYear : '',
+      trailerLang && !movie.title.toLowerCase().includes(trailerLang.toLowerCase()) ? trailerLang : '',
+      'official trailer',
+    ].filter(Boolean)
+  : [];
+const trailerUrl = trailerParts.length > 0
+  ? `https://www.youtube.com/results?search_query=${encodeURIComponent(trailerParts.join(' '))}`
   : '#';
 ---
 
