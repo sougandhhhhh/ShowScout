@@ -16,7 +16,7 @@ const cityName = activeCity?.name ?? 'Kochi';
 
 <BaseLayout
   title="About — ShowScout"
-  description="About ShowScout — an independent cinema showtime and fare comparison guide for Kerala."
+  description="About ShowScout — an independent cinema showtime, theatre map, and fare comparison guide across all 14 districts of Kerala."
   citySlug={citySlug}
   cityName={cityName}
   cities={allCities}
@@ -24,49 +24,58 @@ const cityName = activeCity?.name ?? 'Kochi';
   <div class="mx-auto max-w-3xl">
     <BackButton href={`/?city=${encodeURIComponent(citySlug)}`} />
     <article class="space-y-6 rounded-card border border-line bg-canvas-elevated p-6 sm:p-10">
-    <header class="space-y-2">
-      <h1 data-i18n="about.title" class="font-display text-3xl font-bold text-ink sm:text-4xl">
-        About ShowScout
-      </h1>
-      <p data-i18n="about.p1" class="text-sm leading-relaxed text-ink-muted sm:text-base">
-        ShowScout is an independent informational directory built to help moviegoers across Kerala discover showtimes, screen formats, and ticket price ranges in one fast, clutter-free interface.
-      </p>
-    </header>
+      <header class="space-y-2">
+        <p class="font-mono text-xs font-medium uppercase tracking-wider text-accent">
+          Independent Kerala Cinema Guide
+        </p>
+        <h1 data-i18n="about.title" class="font-display text-3xl font-bold text-ink sm:text-4xl">
+          About ShowScout
+        </h1>
+        <p data-i18n="about.p1" class="text-sm leading-relaxed text-ink-muted sm:text-base">
+          ShowScout is an independent informational directory built to help moviegoers across all 14 districts of Kerala discover showtimes, screen formats, and ticket price ranges in one fast, clutter-free interface.
+        </p>
+      </header>
 
-    <section class="space-y-2.5 border-t border-line pt-5">
-      <h2 data-i18n="about.h2" class="font-display text-xl font-semibold text-ink">
-        What you can do here
-      </h2>
-      <ul class="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-ink-muted">
-        <li data-i18n="about.li1">
-          Browse daily movie schedules and theatre listings across all 14 districts of Kerala.
-        </li>
-        <li data-i18n="about.li2">
-          Compare available showtimes, screen formats, and listed ticket prices side by side before choosing where to book.
-        </li>
-        <li data-i18n="about.li3">
-          Use instant search (⌘K / Ctrl+K) and interactive theatre maps.
-        </li>
-      </ul>
-    </section>
+      <section class="space-y-2.5 border-t border-line pt-5">
+        <h2 data-i18n="about.h2" class="font-display text-xl font-semibold text-ink">
+          What ShowScout offers
+        </h2>
+        <ul class="list-disc space-y-2 pl-5 text-sm leading-relaxed text-ink-muted">
+          <li data-i18n="about.li1">
+            <span class="font-medium text-ink">District &amp; town-level discovery:</span> Browse schedules across all 14 Kerala districts and major sub-towns, with town-first <span class="font-medium text-ink">Featured</span> sorting and nearby theatre coverage.
+          </li>
+          <li data-i18n="about.li2">
+            <span class="font-medium text-ink">Clear release categories:</span> Filter movies across <span class="font-medium text-ink">Now showing</span>, <span class="font-medium text-ink">Advance booking</span> (upcoming releases with open shows), <span class="font-medium text-ink">Re-release</span>, and <span class="font-medium text-ink">Coming soon</span>.
+          </li>
+          <li data-i18n="about.li3">
+            <span class="font-medium text-ink">Side-by-side price comparison:</span> Compare base ticket fares, screen formats, and showtimes across BookMyShow and District before clicking through to book.
+          </li>
+          <li>
+            <span class="font-medium text-ink">Interactive maps, posters &amp; instant search:</span> Switch between List, Box, and interactive OpenStreetMap views, inspect IMDb/BookMyShow ratings and cast details, or jump anywhere using instant search (<span class="font-mono text-xs text-ink">⌘K</span> / <span class="font-mono text-xs text-ink">Ctrl+K</span>).
+          </li>
+        </ul>
+      </section>
 
-    <section class="space-y-2.5 border-t border-line pt-5">
-      <h2 data-i18n="about.h2b" class="font-display text-xl font-semibold text-ink">
-        Independence &amp; Non-Affiliation
-      </h2>
-      <p data-i18n="about.p2" class="text-sm leading-relaxed text-ink-muted">
-        ShowScout is solely an informational discovery and comparison guide. We do not sell tickets, process payments, manage seat inventory, or operate any cinema hall. We are not affiliated with, endorsed by, or acting as an agent for any theatre chain, film distributor, or third-party ticketing platform.
-      </p>
-    </section>
+      <section class="space-y-2.5 border-t border-line pt-5">
+        <h2 data-i18n="about.h2b" class="font-display text-xl font-semibold text-ink">
+          Independence &amp; Non-Affiliation
+        </h2>
+        <p data-i18n="about.p2" class="text-sm leading-relaxed text-ink-muted">
+          ShowScout is strictly an informational discovery and comparison tool. We do not sell tickets, process booking payments, manage seat inventory, or operate any cinema hall. ShowScout is not affiliated with, endorsed by, or acting as an agent for any theatre chain, film distributor, or third-party ticketing platform.
+        </p>
+      </section>
 
-    <section class="space-y-2.5 border-t border-line pt-5">
-      <h2 data-i18n="about.h2c" class="font-display text-xl font-semibold text-ink">
-        Editorial &amp; Data Confidentiality
-      </h2>
-      <p data-i18n="about.p3" class="text-sm leading-relaxed text-ink-muted">
-        Schedule metadata is compiled from publicly accessible theatre and listing information. To protect platform integrity and third-party agreements, ShowScout does not disclose internal data pipelines, upstream providers, or proprietary indexing methods.
-      </p>
-    </section>
-  </article>
+      <section class="space-y-2.5 border-t border-line pt-5">
+        <h2 data-i18n="about.h2c" class="font-display text-xl font-semibold text-ink">
+          Data, Accuracy &amp; Support
+        </h2>
+        <p data-i18n="about.p3" class="text-sm leading-relaxed text-ink-muted">
+          Schedule, rating, and theatre metadata is compiled from publicly accessible listing sources and refreshed periodically. Base fares shown on ShowScout do not include third-party convenience fees or taxes added at checkout. To report a wrong theatre pin, missing cinema, or schedule issue, write to{' '}
+          <a href="mailto:sougandh7ss@gmail.com" class="font-medium text-accent underline underline-offset-2 hover:text-accent-hover">
+            sougandh7ss@gmail.com
+          </a>.
+        </p>
+      </section>
+    </article>
   </div>
 </BaseLayout>
