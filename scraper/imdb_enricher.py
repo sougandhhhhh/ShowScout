@@ -1,0 +1,199 @@
+"""IMDb lookup and enrichment via pyimdb with on-disk caching.
+
+Priority rules:
+- Unreleased / coming_soon movies: never set review_rating (keep BMS likes_text only).
+- Released movies: IMDb rating (1st priority) -> BMS review_rating (2nd priority).
+- Cast & crew: TMDB (1st priority) -> IMDb via pyimdb (2nd priority fallback).
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import time
+from pathlib import Path
+from typing import Any, Optional
+
+import pyimdb
+
+from engine.time_utils import today_ist_str
+from tmdb_enricher import _norm_title, _strip_subtitle
+
+DEFAULT_IMDB_CACHE_PATH = Path(__file__).resolve().parent / "output" / "imdb_cache.json"
+
+
+def _load_cache(cache_path: Path) -> dict[str, Any]:
+    if cache_path.exists():
+        try:
+            return json.loads(cache_path.read_text(encoding="utf-8"))
+        except Exception:
+            return {}
+    return {}
+
+
+def _save_cache(cache_path: Path, cache: dict[str, Any]) -> None:
+    cache_path.parent.mkdir(parents=True, exist_ok=True)
+    cache_path.write_text(json.dumps(cache, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+def _extract_year(movie: dict[str, Any]) -> Optional[int]:
+    title = movie.get("title") or ""
+    ym = re.search(r"[\(\[]\s*(19\d{2}|20\d{2})\s*[\)\]]", title)
+    if ym:
+        return int(ym.group(1))
+    rd = (movie.get("release_date") or "").strip()
+    if len(rd) >= 4 and rd[:4].isdigit():
+        return int(rd[:4])
+    return None
+
+
+def _is_released(movie: dict[str, Any], today_str: str) -> bool:
+    if movie.get("status") == "coming_soon":
+        return False
+    rd = (movie.get("release_date") or "").strip()
+    if rd and rd > today_str:
+        return False
+    return True
+
+
+def _pick_best_imdb_hit(title: str, target_year: Optional[int], hits: list[Any]) -> Optional[Any]:
+    q_norm = _norm_title(title)
+    q_base = _norm_title(_strip_subtitle(title))
+    movie_hits = [
+        h for h in hits
+        if getattr(h, "title_type", "") in ("feature", "tvMovie", "movie", "")
+        or str(getattr(h, "kind", "")).endswith("MOVIE")
+    ] or hits
+
+    best_hit = None
+    best_score = -1
+    for h in movie_hits:
+        h_label = _norm_title(getattr(h, "label", "") or "")
+        h_year = getattr(h, "year", None)
+        if target_year is not None and h_year is not None and abs(int(target_year) - int(h_year)) > 1:
+            continue
+        score = 0
+        if h_label == q_norm:
+            score += 100
+        elif q_base and (h_label == q_base or h_label.startswith(q_base) or q_base.startswith(h_label)):
+            score += 70
+        else:
+            continue
+        if target_year is not None and h_year is not None:
+            score += 20 if int(target_year) == int(h_year) else 5
+        if score > best_score:
+            best_score = score
+            best_hit = h
+    return best_hit
+
+
+def _build_cast_crew_from_imdb(detail: Any) -> list[dict[str, Any]]:
+    credits = getattr(detail, "credits", None) or []
+    cast_people: list[dict[str, Any]] = []
+    crew_people: list[dict[str, Any]] = []
+    seen_cast: set[str] = set()
+    seen_crew: set[tuple[str, str]] = set()
+
+    for c in credits:
+        name = (getattr(c, "name", "") or "").strip()
+        cat = (getattr(c, "category", "") or "").strip().lower()
+        chars = getattr(c, "characters", None) or []
+        if not name:
+            continue
+        if cat == "director" and len(crew_people) < 2:
+            if (name, "Director") not in seen_crew:
+                seen_crew.add((name, "Director"))
+                crew_people.append({"name": name, "role": "Director", "kind": "crew", "profile_url": None})
+        elif cat in ("writer", "producer") and len(crew_people) < 2:
+            role = "Producer" if cat == "producer" else "Writer"
+            if (name, role) not in seen_crew:
+                seen_crew.add((name, role))
+                crew_people.append({"name": name, "role": role, "kind": "crew", "profile_url": None})
+        elif cat in ("cast", "actor", "actress") and name not in seen_cast:
+            seen_cast.add(name)
+            role = (chars[0] if chars else "Cast").strip() or "Cast"
+            cast_people.append({"name": name, "role": role, "kind": "cast", "profile_url": None})
+
+    crew_people = crew_people[:2]
+    cast_slots = max(0, 10 - len(crew_people))
+    return (cast_people[:cast_slots] + crew_people)[:10]
+
+
+def enrich_movies_with_imdb(
+    movies: list[dict[str, Any]],
+    *,
+    today_str: Optional[str] = None,
+    cache_path: Path = DEFAULT_IMDB_CACHE_PATH,
+) -> tuple[int, int]:
+    """Enrich movies in-place with IMDb rating (1st priority for released movies)
+    and IMDb cast/crew (2nd priority fallback when TMDB cast_crew is empty).
+
+    Returns:
+        (imdb_rating_applied_count, imdb_cast_fallback_count)
+    """
+    ref_today = today_str or today_ist_str()
+    cache = _load_cache(cache_path)
+    dirty = False
+    rating_applied = 0
+    cast_fallback = 0
+
+    for m in movies:
+        title = (m.get("title") or "").strip()
+        if not title:
+            continue
+
+        # Unreleased / coming_soon movies: never show review ratings, keep BMS likes_text only
+        if not _is_released(m, ref_today):
+            m["review_rating"] = None
+            continue
+
+        target_year = _extract_year(m)
+        cache_key = f"{_norm_title(title)}|{target_year or ''}"
+        entry = cache.get(cache_key)
+
+        if entry is None:
+            try:
+                hits = pyimdb.search_titles(re.sub(r"\([^)]*\)|\[[^\]]*\]", "", title).strip())
+                hit = _pick_best_imdb_hit(title, target_year, hits)
+                if not hit:
+                    base_q = _strip_subtitle(title)
+                    if base_q and _norm_title(base_q) != _norm_title(title):
+                        hits2 = pyimdb.search_titles(base_q)
+                        hit = _pick_best_imdb_hit(title, target_year, hits2)
+
+                if hit and getattr(hit, "imdb_id", None):
+                    detail = pyimdb.get_title_detail(hit.imdb_id)
+                    avg = getattr(detail, "average_rating", None)
+                    votes = getattr(detail, "num_votes", None)
+                    entry = {
+                        "imdb_id": hit.imdb_id,
+                        "rating": f"{float(avg):.1f}/10" if avg is not None else None,
+                        "votes": int(votes) if votes is not None else None,
+                        "cast_crew": _build_cast_crew_from_imdb(detail),
+                    }
+                else:
+                    entry = {"imdb_id": None, "rating": None, "votes": None, "cast_crew": []}
+            except Exception:
+                entry = {"imdb_id": None, "rating": None, "votes": None, "cast_crew": []}
+
+            cache[cache_key] = entry
+            dirty = True
+            time.sleep(0.15)
+
+        # 1st priority rating: IMDb rating if available, else keep BMS review_rating
+        if entry.get("rating"):
+            m["review_rating"] = entry["rating"]
+            rating_applied += 1
+
+        # 2nd priority cast/crew fallback: only if TMDB cast_crew is empty
+        if not m.get("cast_crew") and entry.get("cast_crew"):
+            m["cast_crew"] = entry["cast_crew"]
+            cast_fallback += 1
+
+    if dirty:
+        _save_cache(cache_path, cache)
+
+    if movies:
+        print(f"[IMDb summary] imdb_rating_applied={rating_applied}, imdb_cast_fallback={cast_fallback}")
+
+    return rating_applied, cast_fallback

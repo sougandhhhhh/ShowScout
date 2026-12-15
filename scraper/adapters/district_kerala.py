@@ -20,6 +20,7 @@ from clean_showscout_data import clean_theatre_name, normalize_and_verify_logos
 from engine.time_utils import today_ist_str, to_ist_iso
 from models import SourceHealthReport, utc_now_iso
 from seats_parsers import _normalize_cbfc
+from imdb_enricher import enrich_movies_with_imdb
 from tmdb_enricher import enrich_movies_with_tmdb
 
 from .base import AdapterResult
@@ -416,6 +417,7 @@ async def _collect_kerala_district_async(
         t0 = time.perf_counter()
         enrich_movies_with_tmdb(movies_list, api_key=os.getenv("TMDB_API_KEY"))
         prof["tmdb_enrich"] = time.perf_counter() - t0
+        enrich_movies_with_imdb(movies_list, today_str=target_date)
 
     if include_coming_soon:
         from run_kerala_scrape import _ensure_coming_soon_movies

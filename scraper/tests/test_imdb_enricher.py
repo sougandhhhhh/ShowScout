@@ -1,0 +1,135 @@
+"""Offline tests for IMDb rating priority and cast/crew fallback."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+
+from imdb_enricher import enrich_movies_with_imdb
+
+
+@dataclass
+class _FakeHit:
+    imdb_id: str
+    label: str
+    year: int
+    title_type: str = "feature"
+
+
+@dataclass
+class _FakeCredit:
+    name: str
+    category: str
+    characters: list[str]
+
+
+@dataclass
+class _FakeDetail:
+    average_rating: float | None
+    num_votes: int | None
+    credits: list[_FakeCredit]
+
+
+def test_imdb_rating_priority_and_unreleased_likes_only(tmp_path: Path, monkeypatch) -> None:
+    def _fake_search(q: str):
+        if "Cosmic Samson" in q:
+            return [_FakeHit("tt39139918", "Cosmic Samson", 2026)]
+        return []
+
+    def _fake_detail(tid: str):
+        if tid == "tt39139918":
+            return _FakeDetail(
+                average_rating=7.3,
+                num_votes=105,
+                credits=[
+                    _FakeCredit("Abhijith Joseph", "director", []),
+                    _FakeCredit("Sandeep Pradeep", "cast", ["Cosmic Samson"]),
+                ],
+            )
+        return _FakeDetail(None, None, [])
+
+    monkeypatch.setattr("pyimdb.search_titles", _fake_search)
+    monkeypatch.setattr("pyimdb.get_title_detail", _fake_detail)
+
+    tmdb_cast = [{"name": "TMDB Lead", "role": "Hero", "kind": "cast", "profile_url": "https://tmdb/1.jpg"}]
+    movies = [
+        {
+            "title": "Cosmic Samson",
+            "status": "now_showing",
+            "release_date": "2026-11-27",
+            "review_rating": "8.2/10",
+            "likes_text": None,
+            "cast_crew": list(tmdb_cast),
+        },
+        {
+            "title": "Local Indie Film",
+            "status": "now_showing",
+            "release_date": "2026-12-10",
+            "review_rating": "8.9/10",
+            "likes_text": None,
+            "cast_crew": [],
+        },
+        {
+            "title": "Athimanoharam",
+            "status": "coming_soon",
+            "release_date": "2026-12-24",
+            "review_rating": "9.0/10",
+            "likes_text": "38.5K+",
+            "cast_crew": [],
+        },
+    ]
+
+    rating_applied, cast_fallback = enrich_movies_with_imdb(
+        movies,
+        today_str="2026-12-15",
+        cache_path=tmp_path / "imdb_cache.json",
+    )
+
+    assert rating_applied == 1
+    assert cast_fallback == 0
+    # 1. Cosmic Samson: IMDb 7.3/10 takes 1st priority over BMS 8.2/10; TMDB cast preserved
+    assert movies[0]["review_rating"] == "7.3/10"
+    assert movies[0]["cast_crew"] == tmdb_cast
+    # 2. Local Indie Film: no IMDb rating -> keeps BMS 8.9/10
+    assert movies[1]["review_rating"] == "8.9/10"
+    # 3. Unreleased coming_soon: review_rating cleared, BMS likes_text preserved
+    assert movies[2]["review_rating"] is None
+    assert movies[2]["likes_text"] == "38.5K+"
+
+
+def test_imdb_cast_crew_fallback_when_tmdb_empty(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr(
+        "pyimdb.search_titles",
+        lambda q: [_FakeHit("tt9999999", "Reason Chapter One", 2026)],
+    )
+    monkeypatch.setattr(
+        "pyimdb.get_title_detail",
+        lambda tid: _FakeDetail(
+            average_rating=6.8,
+            num_votes=42,
+            credits=[
+                _FakeCredit("Dir Name", "director", []),
+                _FakeCredit("Actor A", "cast", ["Lead"]),
+                _FakeCredit("Actor B", "cast", ["Sidekick"]),
+            ],
+        ),
+    )
+
+    movies = [
+        {
+            "title": "Reason Chapter One",
+            "status": "now_showing",
+            "release_date": "2026-12-11",
+            "review_rating": "6.1/10",
+            "cast_crew": [],
+        }
+    ]
+    rating_applied, cast_fallback = enrich_movies_with_imdb(
+        movies,
+        today_str="2026-12-15",
+        cache_path=tmp_path / "imdb_cache.json",
+    )
+    assert (rating_applied, cast_fallback) == (1, 1)
+    assert movies[0]["review_rating"] == "6.8/10"
+    assert [c["name"] for c in movies[0]["cast_crew"]] == ["Actor A", "Actor B", "Dir Name"]
+    assert movies[0]["cast_crew"][-1]["kind"] == "crew"

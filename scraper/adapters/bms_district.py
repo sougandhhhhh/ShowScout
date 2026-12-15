@@ -24,6 +24,7 @@ from seats_parsers import (
     _normalize_likes_and_rating,
     _normalize_movie_status,
 )
+from imdb_enricher import enrich_movies_with_imdb
 from tmdb_enricher import enrich_movies_with_tmdb
 
 from .base import AdapterResult
@@ -800,6 +801,7 @@ async def _collect_bms_scope_async(
         t0 = time.perf_counter()
         enrich_movies_with_tmdb(movies_list, api_key=os.getenv("TMDB_API_KEY"))
         prof["tmdb_enrich"] = time.perf_counter() - t0
+        enrich_movies_with_imdb(movies_list, today_str=target_date)
 
     # Merge upcoming Discover movies whose release_date > target_date (e.g. Avengers: Doomsday, Dune: Part Three)
     for ext in extra_coming_candidates:

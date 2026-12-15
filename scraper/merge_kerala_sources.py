@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 from clean_showscout_data import LOCALITY_TOKENS, TECH_STRIP_PATTERNS
+from imdb_enricher import enrich_movies_with_imdb
 from seats_parsers import haversine_meters
 from tmdb_enricher import _norm_title
 
@@ -984,6 +985,7 @@ def merge_kerala_sources(
     theatres, showtimes, audit_rows = safe_dedupe_cross_source_theatres(theatres_raw, showtimes_raw)
     cities = fix_cities_and_physical_locations(list(cities_map.values()), theatres)
     movies, showtimes = safe_dedupe_movies(movies_raw, showtimes)
+    enrich_movies_with_imdb(movies)
     showtimes, merged_show_count = merge_showtimes_strict(showtimes)
 
     payload = {
