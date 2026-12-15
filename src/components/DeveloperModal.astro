@@ -155,6 +155,7 @@ const facts = [
             </a>
           ))}
         </div>
+        <p id="developer-email-feedback" class="mt-2 hidden text-center text-[11px] font-medium text-accent" role="status" aria-live="polite"></p>
       </div>
 
       <div class="mt-4 flex flex-col gap-2.5 sm:flex-row">
@@ -246,6 +247,25 @@ const facts = [
       const trigger = document.querySelector<HTMLElement>('[data-open-support]');
       closeModal();
       trigger?.click();
+    });
+
+    const emailBtn = modal.querySelector<HTMLAnchorElement>('a[data-social="email"]');
+    const emailFeedback = document.getElementById('developer-email-feedback');
+    let emailFeedbackTimer = 0;
+    emailBtn?.addEventListener('click', () => {
+      const address = 'sougandh7ss@gmail.com';
+      navigator.clipboard?.writeText(address).catch(() => {});
+      const labelSpan = emailBtn.querySelector('span');
+      if (labelSpan) labelSpan.textContent = 'Copied!';
+      if (emailFeedback) {
+        emailFeedback.textContent = `Copied ${address} to clipboard`;
+        emailFeedback.classList.remove('hidden');
+      }
+      if (emailFeedbackTimer) window.clearTimeout(emailFeedbackTimer);
+      emailFeedbackTimer = window.setTimeout(() => {
+        if (labelSpan) labelSpan.textContent = 'Email';
+        emailFeedback?.classList.add('hidden');
+      }, 2200);
     });
 
     modal.addEventListener('click', (event) => {
