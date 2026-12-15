@@ -167,7 +167,7 @@ def enrich_movies_with_imdb(
                     votes = getattr(detail, "num_votes", None)
                     entry = {
                         "imdb_id": hit.imdb_id,
-                        "rating": f"{float(avg):.1f}/10" if avg is not None else None,
+                        "rating": f"imdb:{float(avg):.1f}/10" if avg is not None else None,
                         "votes": int(votes) if votes is not None else None,
                         "cast_crew": _build_cast_crew_from_imdb(detail),
                     }
@@ -180,10 +180,15 @@ def enrich_movies_with_imdb(
             dirty = True
             time.sleep(0.15)
 
-        # 1st priority rating: IMDb rating if available, else keep BMS review_rating
+        # 1st priority rating: IMDb rating if available, else keep BMS review_rating tagged as bms:
         if entry.get("rating"):
-            m["review_rating"] = entry["rating"]
+            raw_r = str(entry["rating"])
+            m["review_rating"] = raw_r if raw_r.startswith("imdb:") else f"imdb:{raw_r}"
             rating_applied += 1
+        elif m.get("review_rating"):
+            raw_bms = str(m["review_rating"]).strip()
+            if not raw_bms.startswith(("imdb:", "bms:")):
+                m["review_rating"] = f"bms:{raw_bms}"
 
         # 2nd priority cast/crew fallback: only if TMDB cast_crew is empty
         if not m.get("cast_crew") and entry.get("cast_crew"):
@@ -197,3 +202,4 @@ def enrich_movies_with_imdb(
         print(f"[IMDb summary] imdb_rating_applied={rating_applied}, imdb_cast_fallback={cast_fallback}")
 
     return rating_applied, cast_fallback
+

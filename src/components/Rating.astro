@@ -10,21 +10,50 @@ interface Props {
 const { value, rating, class: className = '' } = Astro.props;
 const raw = (value ?? rating)?.trim() ?? '';
 
+let source: 'imdb' | 'bms' | 'likes' | null = null;
 let displayScore = '';
 
 if (raw) {
-  const match = raw.match(
+  let body = raw;
+  if (/^imdb:/i.test(raw)) {
+    source = 'imdb';
+    body = raw.slice(5).trim();
+  } else if (/^bms:/i.test(raw)) {
+    source = 'bms';
+    body = raw.slice(4).trim();
+  }
+
+  const match = body.match(
     /^([\d.,]+[KM]?\+?)(?:\s*\/\s*10|\s*(?:likes?|votes?|interested))?$/i,
   );
   if (match) {
     displayScore = match[1];
+    if (!source) {
+      source = /\/\s*10/i.test(body) ? 'bms' : 'likes';
+    }
   }
 }
 ---
 
 {displayScore && (
-  <span class={`inline-flex items-center gap-1 font-body text-xs tabular-nums text-ink-muted ${className}`}>
-    <Icon name="thumbsUp" class="h-3.5 w-3.5 shrink-0 text-emerald-500 dark:text-emerald-400" />
-    <span>{displayScore}</span>
+  <span class={`inline-flex items-center gap-1.5 font-body text-xs tabular-nums text-ink-muted ${className}`}>
+    {source === 'imdb' ? (
+      <span
+        class="inline-flex items-center rounded-[3px] bg-[#F5C518] px-1 py-[1px] font-sans text-[9.5px] font-extrabold leading-none tracking-tight text-black"
+        aria-label="IMDb rating"
+      >
+        IMDb
+      </span>
+    ) : source === 'bms' ? (
+      <span
+        class="inline-flex items-center rounded-[3px] bg-[#E53935] px-1 py-[1px] font-sans text-[9.5px] font-extrabold leading-none tracking-tight text-white"
+        aria-label="BookMyShow rating"
+      >
+        BMS
+      </span>
+    ) : (
+      <Icon name="thumbsUp" class="h-3.5 w-3.5 shrink-0 text-emerald-500 dark:text-emerald-400" />
+    )}
+    <span>{source === 'imdb' || source === 'bms' ? `${displayScore}/10` : displayScore}</span>
   </span>
 )}

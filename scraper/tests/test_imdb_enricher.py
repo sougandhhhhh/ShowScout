@@ -88,10 +88,10 @@ def test_imdb_rating_priority_and_unreleased_likes_only(tmp_path: Path, monkeypa
     assert rating_applied == 1
     assert cast_fallback == 0
     # 1. Cosmic Samson: IMDb 7.3/10 takes 1st priority over BMS 8.2/10; TMDB cast preserved
-    assert movies[0]["review_rating"] == "7.3/10"
+    assert movies[0]["review_rating"] == "imdb:7.3/10"
     assert movies[0]["cast_crew"] == tmdb_cast
     # 2. Local Indie Film: no IMDb rating -> keeps BMS 8.9/10
-    assert movies[1]["review_rating"] == "8.9/10"
+    assert movies[1]["review_rating"] == "bms:8.9/10"
     # 3. Unreleased coming_soon: review_rating cleared, BMS likes_text preserved
     assert movies[2]["review_rating"] is None
     assert movies[2]["likes_text"] == "38.5K+"
@@ -130,6 +130,7 @@ def test_imdb_cast_crew_fallback_when_tmdb_empty(tmp_path: Path, monkeypatch) ->
         cache_path=tmp_path / "imdb_cache.json",
     )
     assert (rating_applied, cast_fallback) == (1, 1)
-    assert movies[0]["review_rating"] == "6.8/10"
+    assert movies[0]["review_rating"] == "imdb:6.8/10"
     assert [c["name"] for c in movies[0]["cast_crew"]] == ["Actor A", "Actor B", "Dir Name"]
     assert movies[0]["cast_crew"][-1]["kind"] == "crew"
+
