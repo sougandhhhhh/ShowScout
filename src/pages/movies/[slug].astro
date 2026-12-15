@@ -50,6 +50,8 @@ if (!result) {
 const cityName = activeCity?.name ?? 'Kochi';
 const movie = result?.movie;
 const grouped = result?.groupedByTheatre ?? [];
+const isDistrictScope = result?.isDistrictScope ?? true;
+const defaultSort = isDistrictScope ? 'shows-desc' : 'featured';
 const nearestDistrict =
   movie && grouped.length === 0
     ? await getNearestDistrictWithShows(db, citySlug, activeCity?.district, movie.id)
@@ -380,9 +382,13 @@ const trailerUrl = movie
               <select
                 id="movie-theatre-sort"
                 aria-label="Sort theatres"
+                data-default-sort={defaultSort}
                 class="min-h-[44px] min-w-[155px] flex-1 rounded-full border border-line bg-canvas-elevated px-3.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:ml-auto sm:min-h-[38px] sm:flex-none"
               >
-                <option value="shows-desc" selected>Sort: Most shows</option>
+                {!isDistrictScope && (
+                  <option value="featured" selected>Sort: Featured</option>
+                )}
+                <option value="shows-desc" selected={isDistrictScope}>Sort: Most shows</option>
                 <option value="price-asc">Sort: Lowest price</option>
                 <option value="time-asc">Sort: Earliest show</option>
                 <option value="name-asc">Sort: Theatre (A–Z)</option>
@@ -416,6 +422,7 @@ const trailerUrl = movie
                 data-formats={groupFormats.join(',')}
                 data-langs={groupLangs.join(',')}
                 data-shows={group.shows.length}
+                data-priority={group.priority}
                 data-price={minPrice}
                 data-earliest={earliest}
                 data-name={group.theatreName}
@@ -592,6 +599,7 @@ const trailerUrl = movie
           const formatSelect = document.getElementById('movie-format-filter');
           const langSelect = document.getElementById('movie-lang-filter');
           const sortSelect = document.getElementById('movie-theatre-sort');
+          const defaultSort = sortSelect?.getAttribute('data-default-sort') || 'shows-desc';
           const resetBtn = document.getElementById('movie-filter-reset');
           const emptyBox = document.getElementById('movie-filter-empty');
           const emptyResetBtn = document.getElementById('movie-filter-empty-reset');
@@ -624,9 +632,16 @@ const trailerUrl = movie
             const dateKey = selectedDate;
             const fmt = formatSelect?.value || 'all';
             const lang = langSelect?.value || 'all';
-            const sortBy = sortSelect?.value || 'shows-desc';
+            const sortBy = sortSelect?.value || defaultSort;
 
             const sorted = [...items].sort((a, b) => {
+              if (sortBy === 'featured') {
+                return (
+                  Number(a.getAttribute('data-priority')) - Number(b.getAttribute('data-priority')) ||
+                  Number(b.getAttribute('data-shows')) - Number(a.getAttribute('data-shows')) ||
+                  Number(a.getAttribute('data-price')) - Number(b.getAttribute('data-price'))
+                );
+              }
               if (sortBy === 'shows-desc') {
                 return (
                   Number(b.getAttribute('data-shows')) - Number(a.getAttribute('data-shows')) ||
@@ -665,7 +680,7 @@ const trailerUrl = movie
             }
 
             const dirty =
-              q !== '' || dateKey !== defaultDate || fmt !== 'all' || lang !== 'all' || sortBy !== 'shows-desc';
+              q !== '' || dateKey !== defaultDate || fmt !== 'all' || lang !== 'all' || sortBy !== defaultSort;
             resetBtn?.classList.toggle('hidden', !dirty);
             if (emptyBox) {
               emptyBox.classList.toggle('hidden', visible > 0);
@@ -679,7 +694,7 @@ const trailerUrl = movie
             syncDateBoxes();
             if (formatSelect) formatSelect.value = 'all';
             if (langSelect) langSelect.value = 'all';
-            if (sortSelect) sortSelect.value = 'shows-desc';
+            if (sortSelect) sortSelect.value = defaultSort;
             applyFilters();
           };
 
