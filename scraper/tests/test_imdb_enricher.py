@@ -215,3 +215,39 @@ def test_district_4th_priority_cast_fallback_and_photo_fill() -> None:
     assert by_id["nophoto-et002"]["cast_crew"] == dist_cc
 
 
+def test_imdb_resolves_via_tmdb_external_ids_when_search_misses(tmp_path: Path, monkeypatch) -> None:
+    from imdb_enricher import enrich_movies_with_imdb
+
+    class _FakeResp:
+        status_code = 200
+        def json(self):
+            return {"imdb_id": "tt0482389"}
+
+    monkeypatch.setattr("imdb_enricher._tmdb_get", lambda client, url, params=None: _FakeResp())
+    monkeypatch.setattr("pyimdb.search_titles", lambda q: [])
+    monkeypatch.setattr(
+        "pyimdb.get_title_detail",
+        lambda tid: _FakeDetail(average_rating=7.8, num_votes=2993, credits=[]) if tid == "tt0482389" else None,
+    )
+
+    movies = [
+        {
+            "title": "Gentleman (Tamil)",
+            "status": "re_release",
+            "release_date": "1993-07-13",
+            "tmdb_id": 66530,
+            "review_rating": "bms:9.4/10",
+            "cast_crew": [{"name": "Arjun", "role": "Actor", "kind": "cast", "profile_url": None}],
+        }
+    ]
+    rating_applied, _ = enrich_movies_with_imdb(
+        movies,
+        today_str="2026-12-15",
+        cache_path=tmp_path / "imdb_cache.json",
+        tmdb_api_key="dummy-key",
+    )
+    assert rating_applied == 1
+    assert movies[0]["review_rating"] == "imdb:7.8/10"
+
+
+

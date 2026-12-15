@@ -9,15 +9,17 @@ Priority rules:
 from __future__ import annotations
 
 import json
+import os
 import re
 import time
 from pathlib import Path
 from typing import Any, Optional
 
+import httpx
 import pyimdb
 
 from engine.time_utils import today_ist_str
-from tmdb_enricher import _norm_title, _strip_subtitle
+from tmdb_enricher import _norm_title, _strip_subtitle, _tmdb_get
 
 DEFAULT_IMDB_CACHE_PATH = Path(__file__).resolve().parent / "output" / "imdb_cache.json"
 
@@ -57,8 +59,9 @@ def _is_released(movie: dict[str, Any], today_str: str) -> bool:
 
 
 def _pick_best_imdb_hit(title: str, target_year: Optional[int], hits: list[Any]) -> Optional[Any]:
-    q_norm = _norm_title(title)
-    q_base = _norm_title(_strip_subtitle(title))
+    clean_title = re.sub(r"\([^)]*\)|\[[^\]]*\]", "", title or "").strip() or title
+    q_norm = _norm_title(clean_title)
+    q_base = _norm_title(_strip_subtitle(clean_title))
     movie_hits = [
         h for h in hits
         if getattr(h, "title_type", "") in ("feature", "tvMovie", "movie", "")
@@ -124,76 +127,108 @@ def enrich_movies_with_imdb(
     *,
     today_str: Optional[str] = None,
     cache_path: Path = DEFAULT_IMDB_CACHE_PATH,
+    tmdb_api_key: Optional[str] = None,
 ) -> tuple[int, int]:
     """Enrich movies in-place with IMDb rating (1st priority for released movies)
     and IMDb cast/crew (2nd priority fallback when TMDB cast_crew is empty).
+
+    Resolves exact ``imdb_id`` via TMDB ``/movie/{tmdb_id}/external_ids`` first when
+    ``tmdb_id`` and ``TMDB_API_KEY`` are available, falling back to ``pyimdb.search_titles``.
 
     Returns:
         (imdb_rating_applied_count, imdb_cast_fallback_count)
     """
     ref_today = today_str or today_ist_str()
+    api_key = tmdb_api_key if tmdb_api_key is not None else os.getenv("TMDB_API_KEY")
     cache = _load_cache(cache_path)
     dirty = False
     rating_applied = 0
     cast_fallback = 0
 
-    for m in movies:
-        title = (m.get("title") or "").strip()
-        if not title:
-            continue
+    with httpx.Client(timeout=12.0) as tmdb_client:
+        for m in movies:
+            title = (m.get("title") or "").strip()
+            if not title:
+                continue
 
-        # Unreleased / coming_soon movies: never show review ratings, keep BMS likes_text only
-        if not _is_released(m, ref_today):
-            m["review_rating"] = None
-            continue
+            # Unreleased / coming_soon movies: never show review ratings, keep BMS likes_text only
+            if not _is_released(m, ref_today):
+                m["review_rating"] = None
+                continue
 
-        target_year = _extract_year(m)
-        cache_key = f"{_norm_title(title)}|{target_year or ''}"
-        entry = cache.get(cache_key)
+            tmdb_id = m.get("tmdb_id")
+            target_year = _extract_year(m)
+            cache_key = f"tmdb:{int(tmdb_id)}" if tmdb_id else f"{_norm_title(title)}|{target_year or ''}"
+            entry = cache.get(cache_key)
 
-        if entry is None:
-            try:
-                hits = pyimdb.search_titles(re.sub(r"\([^)]*\)|\[[^\]]*\]", "", title).strip())
-                hit = _pick_best_imdb_hit(title, target_year, hits)
-                if not hit:
-                    base_q = _strip_subtitle(title)
-                    if base_q and _norm_title(base_q) != _norm_title(title):
-                        hits2 = pyimdb.search_titles(base_q)
-                        hit = _pick_best_imdb_hit(title, target_year, hits2)
+            # Upgrade legacy title-keyed miss if tmdb_id is now available
+            if entry is None and tmdb_id:
+                legacy = cache.get(f"{_norm_title(title)}|{target_year or ''}")
+                if legacy and legacy.get("imdb_id"):
+                    entry = legacy
 
-                if hit and getattr(hit, "imdb_id", None):
-                    detail = pyimdb.get_title_detail(hit.imdb_id)
-                    avg = getattr(detail, "average_rating", None)
-                    votes = getattr(detail, "num_votes", None)
-                    entry = {
-                        "imdb_id": hit.imdb_id,
-                        "rating": f"imdb:{float(avg):.1f}/10" if avg is not None else None,
-                        "votes": int(votes) if votes is not None else None,
-                        "cast_crew": _build_cast_crew_from_imdb(detail),
-                    }
-                else:
+            if entry is None:
+                imdb_id: Optional[str] = None
+                try:
+                    # 1. Exact imdb_id lookup via TMDB external_ids (avoids title search misses)
+                    if tmdb_id and api_key:
+                        try:
+                            resp = _tmdb_get(
+                                tmdb_client,
+                                f"https://api.themoviedb.org/3/movie/{int(tmdb_id)}/external_ids",
+                                params={"api_key": api_key},
+                            )
+                            if resp.status_code == 200:
+                                imdb_id = (resp.json() or {}).get("imdb_id") or None
+                        except Exception:
+                            imdb_id = None
+
+                    # 2. Fallback: title search via pyimdb
+                    if not imdb_id:
+                        clean_q = re.sub(r"\([^)]*\)|\[[^\]]*\]", "", title).strip() or title
+                        hits = pyimdb.search_titles(clean_q)
+                        hit = _pick_best_imdb_hit(title, target_year, hits)
+                        if not hit:
+                            base_q = _strip_subtitle(clean_q)
+                            if base_q and _norm_title(base_q) != _norm_title(clean_q):
+                                hits2 = pyimdb.search_titles(base_q)
+                                hit = _pick_best_imdb_hit(title, target_year, hits2)
+                        if hit and getattr(hit, "imdb_id", None):
+                            imdb_id = hit.imdb_id
+
+                    if imdb_id:
+                        detail = pyimdb.get_title_detail(imdb_id)
+                        avg = getattr(detail, "average_rating", None)
+                        votes = getattr(detail, "num_votes", None)
+                        entry = {
+                            "imdb_id": imdb_id,
+                            "rating": f"imdb:{float(avg):.1f}/10" if avg is not None else None,
+                            "votes": int(votes) if votes is not None else None,
+                            "cast_crew": _build_cast_crew_from_imdb(detail),
+                        }
+                    else:
+                        entry = {"imdb_id": None, "rating": None, "votes": None, "cast_crew": []}
+                except Exception:
                     entry = {"imdb_id": None, "rating": None, "votes": None, "cast_crew": []}
-            except Exception:
-                entry = {"imdb_id": None, "rating": None, "votes": None, "cast_crew": []}
 
-            cache[cache_key] = entry
-            dirty = True
-            time.sleep(0.15)
+                cache[cache_key] = entry
+                dirty = True
+                time.sleep(0.15)
 
-        # 1st priority rating: IMDb rating if available, else keep BMS review_rating tagged as bms:
-        if entry.get("rating"):
-            raw_r = str(entry["rating"])
-            m["review_rating"] = raw_r if raw_r.startswith("imdb:") else f"imdb:{raw_r}"
-            rating_applied += 1
-        elif m.get("review_rating"):
-            raw_bms = str(m["review_rating"]).strip()
-            if not raw_bms.startswith(("imdb:", "bms:")):
-                m["review_rating"] = f"bms:{raw_bms}"
+            # 1st priority rating: IMDb rating if available, else keep BMS review_rating tagged as bms:
+            if entry.get("rating"):
+                raw_r = str(entry["rating"])
+                m["review_rating"] = raw_r if raw_r.startswith("imdb:") else f"imdb:{raw_r}"
+                rating_applied += 1
+            elif m.get("review_rating"):
+                raw_bms = str(m["review_rating"]).strip()
+                if not raw_bms.startswith(("imdb:", "bms:")):
+                    m["review_rating"] = f"bms:{raw_bms}"
 
-        # 2nd priority cast/crew fallback: only if TMDB cast_crew is empty
-        if not m.get("cast_crew") and entry.get("cast_crew"):
-            m["cast_crew"] = entry["cast_crew"]
-            cast_fallback += 1
+            # 2nd priority cast/crew fallback: only if TMDB cast_crew is empty
+            if not m.get("cast_crew") and entry.get("cast_crew"):
+                m["cast_crew"] = entry["cast_crew"]
+                cast_fallback += 1
 
     if dirty:
         _save_cache(cache_path, cache)
