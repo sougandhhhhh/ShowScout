@@ -1,4 +1,5 @@
 ---
+
 import Icon from './Icon.astro';
 
 interface Props {
@@ -9,6 +10,22 @@ interface Props {
 
 const { value, rating, class: className = '' } = Astro.props;
 const raw = (value ?? rating)?.trim() ?? '';
+
+function formatVotes(votesStr: string): string {
+  if (!votesStr) return '';
+  // Already formatted like "49k+", "200+", "<10", "2M+"
+  if (/^[<\d.]+[kKmM]?\+?$/.test(votesStr)) return votesStr;
+  const n = parseInt(votesStr.replace(/,/g, ''), 10);
+  if (isNaN(n) || n <= 0) return '';
+  if (n >= 1_000_000) {
+    const wholeTenths = n / 100_000;
+    return wholeTenths % 10 ? `${wholeTenths.toFixed(1)}M+` : `${Math.floor(wholeTenths / 10)}M+`;
+  }
+  if (n >= 1_000) return `${Math.floor(n / 1_000)}k+`;
+  if (n >= 100) return `${Math.floor(n / 100) * 100}+`;
+  if (n >= 10) return `${Math.floor(n / 10) * 10}+`;
+  return '<10';
+}
 
 let source: 'imdb' | 'bms' | 'likes' | null = null;
 let displayScore = '';
@@ -29,14 +46,13 @@ if (raw) {
   );
   if (match) {
     displayScore = match[1];
-    voteCount = match[2]?.trim() ?? '';
+    voteCount = formatVotes(match[2]?.trim() ?? '');
     if (!source) {
       source = /\/\s*10/i.test(body) ? 'bms' : 'likes';
     }
   }
 }
 ---
-
 {displayScore && (
   <span class={`inline-flex items-center gap-1.5 font-body text-xs tabular-nums text-ink-muted ${className}`}>
     {source === 'imdb' ? (
