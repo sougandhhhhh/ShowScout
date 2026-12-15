@@ -247,7 +247,7 @@ const nearestDistrict = isCityCompletelyEmpty
                           {show.runtimeMin ? `, ${formatRuntime(show.runtimeMin)}` : ''}
                         </span>
                       </p>
-                      {(show.certificate || show.movieGenres?.length > 0 || show.movieRating) && (
+                      {(show.certificate || show.movieGenres?.length > 0) && (
                         <div class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
                           {show.certificate && <CbfcMark code={show.certificate} />}
                           {show.movieGenres?.length > 0 && (
@@ -255,6 +255,10 @@ const nearestDistrict = isCityCompletelyEmpty
                               {show.movieGenres.slice(0, 2).join(' · ')}
                             </span>
                           )}
+                        </div>
+                      )}
+                      {show.movieRating && (
+                        <div class="mt-1">
                           <Rating value={show.movieRating} />
                         </div>
                       )}
