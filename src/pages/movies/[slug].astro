@@ -396,7 +396,7 @@ const trailerUrl = movie
               </button>
             </div>
 
-            <div id="movie-theatres-container" class="space-y-4">
+            <div id="movie-theatres-container" data-view-mode="list" class="space-y-4">
             {grouped.map((group) => {
               const groupFormats = Array.from(new Set(group.shows.map((s) => s.format)));
               const groupLangs = Array.from(new Set(group.shows.map((s) => s.language)));
@@ -417,31 +417,31 @@ const trailerUrl = movie
                 data-price={minPrice}
                 data-earliest={earliest}
                 data-name={group.theatreName}
-                class="rounded-card border border-line bg-canvas-elevated p-5"
+                class="box-border flex w-full min-w-0 flex-col overflow-hidden rounded-card border border-line bg-canvas-elevated p-5"
               >
-                <div class="flex flex-col justify-between gap-2 border-b border-line pb-4 sm:flex-row sm:items-center">
-                  <div>
+                <div class="flex flex-col justify-between gap-3 border-b border-line pb-4 sm:flex-row sm:items-start">
+                  <div class="min-w-0 flex-1">
                     <a
                       data-ml-text={group.theatreNameMl ?? ''}
                       href={`/theatres/${group.theatreSlug}`}
-                      class="font-display text-lg font-semibold text-ink hover:text-accent"
+                      class="block break-words font-display text-lg font-semibold leading-snug text-ink hover:text-accent"
                     >
                       {group.theatreName}
                     </a>
-                    <p data-ml-text={group.theatreAddressMl ?? ''} class="mt-0.5 text-xs text-ink-muted">{group.theatreAddress}</p>
+                    <p data-ml-text={group.theatreAddressMl ?? ''} class="mt-1 break-words text-xs leading-relaxed text-ink-muted">{group.theatreAddress}</p>
                   </div>
                   <a
                     href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${group.theatreName}, ${group.theatreAddress}`)}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-control border border-line-strong bg-canvas px-4 text-sm font-medium text-ink transition hover:bg-canvas-muted"
+                    class="inline-flex min-h-[40px] w-full shrink-0 items-center justify-center gap-2 rounded-control border border-line-strong bg-canvas px-3.5 text-sm font-medium text-ink transition hover:bg-canvas-muted sm:w-auto"
                   >
                     <Icon name="mapPin" class="h-4 w-4 text-accent" />
                     <span>Open map</span>
                   </a>
                 </div>
 
-                <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <div data-showtimes-grid class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {group.shows.map((show) => (
                     <div
                       id={`show-${show.id}`}
@@ -450,26 +450,26 @@ const trailerUrl = movie
                       data-date={getShowDateKeyIST(show.startsAt)}
                       data-format={show.format}
                       data-lang={show.language}
-                      class="flex flex-col justify-between gap-3 overflow-hidden rounded-control border border-line bg-canvas p-3.5 scroll-mt-24 transition-shadow duration-300"
+                      class="box-border flex h-full w-full min-w-0 flex-col justify-between gap-3 overflow-hidden rounded-control border border-line bg-canvas p-3.5 scroll-mt-24 transition-shadow duration-300"
                     >
-                      <div class="flex flex-wrap items-start justify-between gap-2">
-                        <div>
+                      <div class="flex min-w-0 flex-wrap items-start justify-between gap-2">
+                        <div class="min-w-0 flex-1">
                           <p class="font-display text-lg font-bold text-ink">
                             {formatShowTimeIST(show.startsAt)}
                           </p>
-                          <p class="text-[11px] text-ink-subtle">
+                          <p class="break-words text-[11px] leading-snug text-ink-subtle">
                             {formatShowDateIST(show.startsAt)} · {show.screenName}
                           </p>
                         </div>
                         <ShowBadge startsAt={show.startsAt} />
                       </div>
 
-                      <div class="text-xs text-ink-muted">
+                      <div class="break-words text-xs text-ink-muted">
                         {show.language} · {show.format}
                       </div>
 
                       {show.prices.length > 0 ? (
-                        <div class="flex flex-wrap gap-2 border-t border-line pt-2.5">
+                        <div class="flex min-w-0 flex-wrap gap-2 border-t border-line pt-2.5">
                           {show.prices.map((p) => (
                             <BookButton
                               href={p.bookingUrl}
@@ -477,7 +477,8 @@ const trailerUrl = movie
                               sourceName={p.sourceName}
                               priceLabel={formatInr(p.priceInr)}
                               prefix=""
-                              className="flex-1 justify-between"
+                              size="sm"
+                              className="min-h-[36px] min-w-0 max-w-full flex-1 basis-[155px] justify-between !px-3"
                             />
                           ))}
                         </div>
@@ -555,10 +556,12 @@ const trailerUrl = movie
               mapPanel?.classList.remove('hidden');
             } else if (mode === 'box') {
               mapPanel?.classList.add('hidden');
+              container.dataset.viewMode = 'box';
               container.classList.remove('hidden', 'space-y-4');
               container.classList.add('grid', 'grid-cols-1', 'gap-4', 'lg:grid-cols-2');
             } else {
               mapPanel?.classList.add('hidden');
+              container.dataset.viewMode = 'list';
               container.classList.remove('hidden', 'grid', 'grid-cols-1', 'gap-4', 'lg:grid-cols-2');
               container.classList.add('space-y-4');
             }
@@ -693,6 +696,12 @@ const trailerUrl = movie
           }
         })();
       </script>
+
+      <style>
+        #movie-theatres-container[data-view-mode='box'] [data-showtimes-grid] {
+          grid-template-columns: repeat(auto-fill, minmax(min(100%, 215px), 1fr));
+        }
+      </style>
     </>
   )}
 </BaseLayout>

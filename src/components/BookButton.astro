@@ -47,7 +47,7 @@ const sizeClass =
   target="_blank"
   rel="noopener noreferrer"
   aria-label={`${prefix}${sourceName}${priceLabel ? ` (${priceLabel})` : ''}`}
-  class={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full font-body text-xs font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${brandClass} ${sizeClass} ${fullWidth ? 'w-full' : ''} ${className}`}
+  class={`box-border inline-flex max-w-full min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full font-body text-xs font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${brandClass} ${sizeClass} ${fullWidth ? 'w-full' : ''} ${className}`}
 >
   {isBms && (
     <img
@@ -71,7 +71,7 @@ const sizeClass =
       loading="lazy"
     />
   )}
-  <span>{prefix}{sourceName}</span>
-  {priceLabel && <span class="tabular-nums">{prefix ? `(${priceLabel})` : priceLabel}</span>}
+  <span class="truncate">{prefix}{sourceName}</span>
+  {priceLabel && <span class="shrink-0 tabular-nums">{prefix ? `(${priceLabel})` : priceLabel}</span>}
   {showArrow && <Icon name="arrowUpRight" class="h-3.5 w-3.5 shrink-0 opacity-90" />}
 </a>

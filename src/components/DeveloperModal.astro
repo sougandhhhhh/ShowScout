@@ -14,12 +14,6 @@ const contactLinks: { kind: ContactKind; shortLabel: string; label: string; href
   { kind: 'linkedin', shortLabel: 'LinkedIn', label: 'LinkedIn', href: 'https://linkedin.com/in/sougandhhhhh' },
   { kind: 'instagram', shortLabel: 'Instagram', label: 'Instagram', href: 'https://instagram.com/sougandhhhhh' },
 ];
-
-const facts = [
-  "SRMIST '28",
-  'Google Student Ambassador',
-  "GSSoC '26",
-];
 ---
 
 <div
@@ -34,7 +28,7 @@ const facts = [
     id="developer-card"
     class="w-full max-w-[740px] rounded-2xl bg-gradient-to-br from-accent/60 via-line/70 to-rose-400/50 p-px shadow-2xl"
   >
-    <div class="no-scrollbar relative overflow-hidden rounded-[15px] bg-canvas-elevated p-4 sm:p-6">
+    <div class="no-scrollbar relative max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-[15px] bg-canvas-elevated p-4 sm:max-h-none sm:overflow-hidden sm:p-6">
       <button
         type="button"
         id="developer-close"
@@ -44,26 +38,30 @@ const facts = [
         <Icon name="x" class="h-4 w-4" />
       </button>
 
-      <div class="grid gap-4 pt-1 sm:grid-cols-[232px_1fr] sm:items-stretch sm:gap-6 sm:pt-2">
-        <div class="flex items-center gap-3.5 sm:flex sm:h-full sm:flex-col">
+      <div class="grid gap-4 pt-1 sm:grid-cols-[232px_1fr] sm:items-center sm:gap-6 sm:pt-2">
+        <div class="flex flex-col">
           <div
             id="developer-photo-frame"
-            class="aspect-square w-[92px] shrink-0 overflow-hidden rounded-2xl bg-gradient-to-br from-accent/70 via-line to-rose-400/70 p-[2px] sm:aspect-auto sm:h-full sm:w-full"
+            class="aspect-square w-full shrink-0 overflow-hidden rounded-2xl bg-gradient-to-br from-accent/70 via-line to-rose-400/70 p-[2px] sm:aspect-[29/31] sm:w-full"
           >
-            <img
-              src="/dev/sougandh-kp.webp"
-              alt="Sougandh K P"
-              width="232"
-              height="232"
-              loading="eager"
-              fetchpriority="low"
-              decoding="async"
-              class="h-full w-full rounded-[14px] object-cover object-[center_28%]"
-            />
+            <div class="developer-photo-viewport h-full w-full overflow-hidden rounded-[14px]">
+              <img
+                src="/dev/sougandh-kp.webp"
+                srcset="/dev/sougandh-kp.webp 1x, /dev/sougandh-kp.webp 2x"
+                sizes="(max-width: 639px) 100vw, 290px"
+                alt="Sougandh K P, full-stack developer"
+                width="580"
+                height="630"
+                loading="eager"
+                fetchpriority="low"
+                decoding="async"
+                class="developer-photo-img"
+              />
+            </div>
           </div>
         </div>
 
-        <div id="developer-bio-col" class="flex min-w-0 flex-col justify-between">
+        <div id="developer-bio-col" class="flex min-w-0 flex-col justify-center">
           <div>
             <div class="flex flex-wrap items-center justify-between gap-2 pr-10">
               <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-accent">
@@ -77,22 +75,15 @@ const facts = [
               Sougandh K P
             </h2>
             <p class="mt-0.5 text-xs font-medium text-black dark:text-white sm:text-sm">
-              Full-stack developer · AI &amp; cloud · Google Student Ambassador
+              Full Stack Developer · B.Tech CSE Junior @ SRMIST · Kozhikode ⇄ Chennai
             </p>
             <p id="developer-desc" class="mt-2.5 text-xs leading-relaxed text-ink-muted sm:text-sm">
-              I build full-stack products and ship them to production, not just to a private repo. I
-              study B.Tech CSE at SRMIST, Chennai, represent Google as a Student Ambassador, and take
-              part in GSSoC 2026. ShowScout is my fix for a problem I hit every weekend: what plays
-              today, where, and at what price.
+              I got tired of checking five apps every weekend just to find out what's playing, where,
+              and for how much. So I built ShowScout, one place for showtimes and prices across Kerala
+              and Tamil Nadu. I like shipping real products end to end, from the first commit to a
+              live URL.
             </p>
           </div>
-          <ul class="mt-3 flex flex-wrap gap-1.5">
-            {facts.map((fact) => (
-              <li class="rounded-full border border-line bg-canvas px-2.5 py-0.5 text-[11px] font-semibold text-ink">
-                {fact}
-              </li>
-            ))}
-          </ul>
         </div>
       </div>
 
@@ -503,7 +494,31 @@ const facts = [
     }
   }
 
+  .developer-photo-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 58% 38%;
+    transform: scale(1.36);
+    transform-origin: 56% 38%;
+    transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+
+  @media (hover: hover) {
+    .developer-photo-viewport:hover .developer-photo-img {
+      transform: scale(1.46);
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
+    .developer-photo-img,
+    .developer-photo-viewport:hover .developer-photo-img {
+      transform: none;
+      transition: none;
+    }
+
     .developer-card-in {
       animation: none;
     }
