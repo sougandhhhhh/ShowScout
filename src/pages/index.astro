@@ -206,7 +206,7 @@ const nearestDistrict = isCityCompletelyEmpty
               const cleanedTheatreMl = cleanTheatreName(show.theatreNameMl);
               return (
                 <a
-                  href={`/movies/${show.movieSlug}?city=${encodeURIComponent(citySlug)}`}
+                  href={`/movies/${show.movieSlug}?city=${encodeURIComponent(citySlug)}&show=${show.id}#show-${show.id}`}
                   class="group flex w-[min(18rem,82vw)] shrink-0 snap-start flex-col justify-between gap-3 overflow-hidden rounded-lg border border-line bg-canvas-elevated p-4 transition-colors hover:border-line-strong lg:w-auto"
                 >
                   <div class="flex items-baseline justify-between gap-2">
