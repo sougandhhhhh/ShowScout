@@ -617,7 +617,6 @@ const isRouteActive = (match: string) => {
         document.addEventListener('astro:after-swap', syncThemeFromStorage);
         document.addEventListener('astro:page-load', syncThemeFromStorage);
 
-        let navProgressTimer = 0;
         let slowOverlayTimer = 0;
         const SLOW_OVERLAY_THRESHOLD_MS = 350;
         const hideSlowOverlay = () => {
@@ -636,25 +635,9 @@ const isRouteActive = (match: string) => {
             }, 150);
           }
         };
-        const clearNavProgress = () => {
-          if (navProgressTimer) {
-            clearTimeout(navProgressTimer);
-            navProgressTimer = 0;
-          }
-          document.getElementById('nav-progress')?.remove();
-          hideSlowOverlay();
-        };
         document.addEventListener('astro:before-preparation', (event) => {
-          clearNavProgress();
-          event.signal?.addEventListener('abort', clearNavProgress, { once: true });
-          navProgressTimer = window.setTimeout(() => {
-            if (document.getElementById('location-progress') || document.getElementById('nav-progress')) return;
-            const bar = document.createElement('div');
-            bar.id = 'nav-progress';
-            bar.setAttribute('aria-hidden', 'true');
-            bar.innerHTML = '<span></span>';
-            document.body.append(bar);
-          }, 50);
+          hideSlowOverlay();
+          event.signal?.addEventListener('abort', hideSlowOverlay, { once: true });
           slowOverlayTimer = window.setTimeout(() => {
             const cityOverlay = document.getElementById('city-change-overlay');
             if (cityOverlay && !cityOverlay.classList.contains('hidden')) return;
@@ -665,9 +648,9 @@ const isRouteActive = (match: string) => {
             overlay.setAttribute('aria-hidden', 'false');
           }, SLOW_OVERLAY_THRESHOLD_MS);
         });
-        document.addEventListener('astro:after-swap', clearNavProgress);
-        document.addEventListener('astro:page-load', clearNavProgress);
-        window.addEventListener('pageshow', clearNavProgress);
+        document.addEventListener('astro:after-swap', hideSlowOverlay);
+        document.addEventListener('astro:page-load', hideSlowOverlay);
+        window.addEventListener('pageshow', hideSlowOverlay);
 
         let wiping = false;
         let wipeAnim = null;
