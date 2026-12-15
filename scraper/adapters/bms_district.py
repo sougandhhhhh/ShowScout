@@ -888,7 +888,7 @@ async def _collect_bms_scope_async(
                             v_clean = re.sub(r"\s+", "", v_match.group(1)).replace("K", "k")
                             m_entry["review_rating"] = f"{agg}({v_clean})"
                         else:
-                            m_entry["review_rating"] = agg
+                            m_entry["review_rating"] = f"{agg}(<10)"
             if not m_entry.get("_bms_cast_crew"):
                 bms_cc = _extract_bms_cast_crew_from_html(resp.text)
                 if bms_cc:
