@@ -79,18 +79,18 @@ const mapTheatres: MapTheatreItem[] = grouped.map((g) => {
     subtitle: `${g.shows.length} ${g.shows.length === 1 ? 'show' : 'shows'} today`,
   };
 });
-const trailerYear = movie?.releaseDate?.match(/^\d{4}/)?.[0] ?? '';
-const trailerLang = movie?.languages?.[0]?.trim() ?? '';
-const trailerParts = movie
-  ? [
-      movie.title,
-      trailerYear && !movie.title.includes(trailerYear) ? trailerYear : '',
-      trailerLang && !movie.title.toLowerCase().includes(trailerLang.toLowerCase()) ? trailerLang : '',
-      'official trailer',
-    ].filter(Boolean)
-  : [];
-const trailerUrl = trailerParts.length > 0
-  ? `https://www.youtube.com/results?search_query=${encodeURIComponent(trailerParts.join(' '))}`
+const releaseYear = movie?.releaseDate?.match(/^\d{4}/)?.[0] ?? '';
+const primaryLang = movie?.languages?.[0] ?? '';
+const trailerQuery = [
+  movie?.title,
+  releaseYear && !movie?.title.includes(releaseYear) ? releaseYear : '',
+  primaryLang && !movie?.title.toLowerCase().includes(primaryLang.toLowerCase()) ? primaryLang : '',
+  'official trailer',
+]
+  .filter(Boolean)
+  .join(' ');
+const trailerUrl = movie
+  ? `https://www.youtube.com/results?search_query=${encodeURIComponent(trailerQuery)}`
   : '#';
 ---
 
