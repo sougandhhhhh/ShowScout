@@ -259,16 +259,19 @@ def enrich_movies_with_imdb(
                 raw_r = str(entry["rating"])
                 if not raw_r.startswith("imdb:"):
                     raw_r = f"imdb:{raw_r}"
-                if "(" not in raw_r and entry.get("votes"):
+                base_r = raw_r.split("(", 1)[0].strip()
+                if entry.get("votes") is not None:
                     v_fmt = _format_votes(entry.get("votes"))
-                    if v_fmt:
-                        raw_r = f"{raw_r}({v_fmt})"
+                    raw_r = f"{base_r}({v_fmt})" if v_fmt else base_r
                 m["review_rating"] = raw_r
                 rating_applied += 1
             elif m.get("review_rating"):
                 raw_bms = str(m["review_rating"]).strip()
                 if not raw_bms.startswith(("imdb:", "bms:")):
-                    m["review_rating"] = f"bms:{raw_bms}"
+                    raw_bms = f"bms:{raw_bms}"
+                if "(" not in raw_bms and "/10" in raw_bms:
+                    raw_bms = f"{raw_bms}(<10)"
+                m["review_rating"] = raw_bms
 
             # 2nd priority cast/crew fallback: only if TMDB cast_crew is empty
             if not m.get("cast_crew") and entry.get("cast_crew"):

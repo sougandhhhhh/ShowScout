@@ -1,0 +1,49 @@
+{
+  "_comment": "Verified OpenStreetMap building/cinema coordinates overriding centroid or approximate source coordinates.",
+  "theatres": {
+    "MRSS": {
+      "name": "Mars Cinemas Changaramkulam",
+      "district": "Malappuram",
+      "latitude": 10.733824,
+      "longitude": 76.038574,
+      "previous_latitude": 10.7363,
+      "previous_longitude": 76.029,
+      "source": "OpenStreetMap",
+      "osm_id": "node/7121551330",
+      "reason": "BMS source coordinate pointed to Changaramkulam village centroid (~1.08 km west); updated to actual Mars Cinemas building on Thrissur-Kunnamkulam Road."
+    },
+    "ATKY": {
+      "name": "Anaswara Theatre",
+      "district": "Kottayam",
+      "latitude": 9.589525,
+      "longitude": 76.520225,
+      "previous_latitude": 9.58952,
+      "previous_longitude": 76.51791,
+      "source": "OpenStreetMap",
+      "osm_id": "way/402615028",
+      "reason": "BMS coordinate was ~250m west of Anaswara Theatre building on Palace Road, Thirunakkara."
+    },
+    "9368": {
+      "name": "Saptha Tharang Cinema, City Central Mall, Koottanad",
+      "district": "Palakkad",
+      "latitude": 10.762003,
+      "longitude": 76.12378,
+      "previous_latitude": 10.76087,
+      "previous_longitude": 76.12873,
+      "source": "OpenStreetMap",
+      "osm_id": "node/8887778470",
+      "reason": "District coordinate was ~555m east of Saptha Tharang Cinema at City Centre Mall, Koottanad."
+    },
+    "6035": {
+      "name": "Chand V Sreerama Movies, Pudukkad, Amballur",
+      "district": "Thrissur",
+      "latitude": 10.43405,
+      "longitude": 76.26549,
+      "previous_latitude": 10.434,
+      "previous_longitude": 76.265602,
+      "source": "OpenStreetMap",
+      "osm_id": "node/nominatim_cinema",
+      "reason": "Upgraded 3-decimal source latitude to exact 5-decimal OSM cinema building coordinates (13m refinement)."
+    }
+  }
+}

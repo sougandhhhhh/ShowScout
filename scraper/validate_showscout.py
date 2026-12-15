@@ -6,7 +6,7 @@ import json
 import random
 import re
 import sys
-from collections import Counter
+from collections import Counter, defaultdict
 from difflib import SequenceMatcher
 from pathlib import Path
 from typing import Any
@@ -133,17 +133,38 @@ def validate_and_report(
             pct = (miss / n * 100.0) if n else 0.0
             print(f"   - {tbl}.{f:24s}: {pct:5.1f}% ({miss}/{n})")
 
-    # 5. Theatres outside Kerala bounding box
+    # 5. Theatre coordinate bounds, swaps, duplicates & precision audit
     out_of_bounds: list[str] = []
-    for t in theatres:
-        lat, lng = t.get("latitude"), t.get("longitude")
-        if lat is not None and lng is not None:
-            if not (8.2 <= lat <= 12.8 and 74.8 <= lng <= 77.5):
-                out_of_bounds.append(f"{t.get('theatre_id')} ({t.get('name')}): {lat}, {lng}")
+    missing_theatre_coords: list[str] = []
+    swapped_coords: list[str] = []
+    low_precision_coords: list[str] = []
+    coord_clusters: dict[tuple[float, float], list[dict[str, Any]]] = defaultdict(list)
 
-    print(f"\n5. Theatres Outside Kerala Bounding Box (8.2-12.8 N, 74.8-77.5 E): {len(out_of_bounds)}")
-    for ob in out_of_bounds[:10]:
-        print(f"   - {ob}")
+    def _dec_places(val: float) -> int:
+        s = f"{float(val):.6f}".rstrip("0").rstrip(".")
+        return len(s.split(".")[1]) if "." in s else 0
+
+    for t in theatres:
+        tid = t.get("theatre_id") or ""
+        tname = t.get("name") or ""
+        lat, lng = t.get("latitude"), t.get("longitude")
+        if lat is None or lng is None:
+            missing_theatre_coords.append(f"{tid} ({tname})")
+            continue
+        flat, flng = float(lat), float(lng)
+        if 74.0 <= flat <= 78.0 and 8.0 <= flng <= 13.0:
+            swapped_coords.append(f"{tid} ({tname}): {flat}, {flng}")
+        if not (8.1 <= flat <= 12.9 and 74.7 <= flng <= 77.6):
+            out_of_bounds.append(f"{tid} ({tname}): {flat}, {flng}")
+        if min(_dec_places(flat), _dec_places(flng)) <= 3:
+            low_precision_coords.append(f"{tid} ({tname}): {flat}, {flng}")
+        coord_clusters[(round(flat, 5), round(flng, 5))].append(t)
+
+    print(f"\n5. Theatre Coordinate Validation (Bounds 8.1-12.9 N, 74.7-77.6 E):")
+    print(f"   - Missing coords:       {len(missing_theatre_coords)} {missing_theatre_coords[:10]}")
+    print(f"   - Swapped lat/lng:      {len(swapped_coords)} {swapped_coords[:10]}")
+    print(f"   - Out of Kerala bounds: {len(out_of_bounds)} {out_of_bounds[:10]}")
+    print(f"   - Low-precision (<=3d): {len(low_precision_coords)} {low_precision_coords[:10]}")
 
     # 6. Possible duplicate theatres (similar name within 200m) + auto-merged report
     merged_list = auto_merged_pairs or []
@@ -231,7 +252,37 @@ def validate_and_report(
     )
 
     city_district_map = {c.get("city_slug"): c.get("district") for c in cities}
+    city_coord_map = {
+        c.get("city_slug"): (float(c["latitude"]), float(c["longitude"]))
+        for c in cities
+        if c.get("latitude") is not None and c.get("longitude") is not None
+    }
     pin_mismatches: list[str] = []
+    far_from_city_50km: list[str] = []
+    unexpected_dup_coords: list[str] = []
+
+    KNOWN_CO_LOCATED_SETS = [
+        frozenset({"CPCK", "CPSK"}),
+        frozenset({"SETK", "SCKO", "SCKI"}),
+        frozenset({"ASPD", "NATP", "ATPK"}),
+        frozenset({"CCTA", "CNCT"}),
+        frozenset({"SPMT", "SPTT"}),
+        frozenset({"VRSA", "VARS"}),
+    ]
+    for coords, group in coord_clusters.items():
+        if len(group) > 1:
+            g_ids = frozenset(g.get("theatre_id") or "" for g in group)
+            is_known = any(g_ids <= ks for ks in KNOWN_CO_LOCATED_SETS) or any(
+                pair in SISTER_VENUE_WHITELIST
+                for a in range(len(group))
+                for b in range(a + 1, len(group))
+                for pair in [frozenset({group[a].get("theatre_id") or "", group[b].get("theatre_id") or ""})]
+            )
+            if not is_known:
+                unexpected_dup_coords.append(
+                    f"{coords} -> {[g.get('theatre_id') + ' (' + (g.get('name') or '') + ')' for g in group]}"
+                )
+
     for t in theatres:
         addr = t.get("address") or ""
         pm = re.search(r"\b(6[789]\d{4})\b", addr)
@@ -242,6 +293,11 @@ def validate_and_report(
                 pin_mismatches.append(
                     f"{t.get('theatre_id')} ({t.get('name')}): PIN {pm.group(1)}->{expected_dist} != {t.get('primary_city_slug')} ({actual_dist})"
                 )
+        cs = t.get("primary_city_slug")
+        if cs in city_coord_map and t.get("latitude") is not None and t.get("longitude") is not None:
+            dkm = haversine_meters(float(t["latitude"]), float(t["longitude"]), *city_coord_map[cs]) / 1000.0
+            if dkm > 50.0:
+                far_from_city_50km.append(f"{t.get('theatre_id')} ({t.get('name')}): {dkm:.1f}km from {cs}")
 
     unmerged_cross_source: list[str] = []
     for i in range(len(geo_theatres)):
@@ -318,6 +374,9 @@ def validate_and_report(
     print(f"   - pin_district_mismatches:{len(pin_mismatches)}")
     for pm in pin_mismatches[:15]:
         print(f"       * {pm}")
+    print(f"   - swapped_coords:         {len(swapped_coords)}")
+    print(f"   - unexpected_dup_coords:  {len(unexpected_dup_coords)} {unexpected_dup_coords[:5]}")
+    print(f"   - far_from_city_50km:     {len(far_from_city_50km)} {far_from_city_50km[:5]}")
 
     # 9. Pass/fail gate
     passed = (
@@ -325,6 +384,8 @@ def validate_and_report(
         and (len(dup_ids) == 0)
         and (len(missing_required) == 0)
         and (len(out_of_bounds) == 0)
+        and (len(swapped_coords) == 0)
+        and (len(unexpected_dup_coords) == 0)
         and (len(null_city_coords) == 0)
         and (len(unmerged_cross_source) == 0)
         and (len(bad_merged_shows) == 0)

@@ -59,6 +59,7 @@ const mapTheatres: MapTheatreItem[] = allVisibleTheatres.map((t) => ({
   addressMl: t.addressMl,
   lat: t.lat,
   lng: t.lng,
+  localLogoPath: t.localLogoPath,
   subtitle: `${t.screensCount} ${t.screensCount === 1 ? 'screen' : 'screens'} · ${t.showCount} ${t.showCount === 1 ? 'show' : 'shows'}`,
 }));
 ---

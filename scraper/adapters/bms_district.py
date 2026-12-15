@@ -886,6 +886,8 @@ async def _collect_bms_scope_async(
                         v_match = re.search(r"([\d.,]+\s*[KkMm]?\+?)\s*Votes?", resp.text, re.I)
                         if v_match:
                             v_clean = re.sub(r"\s+", "", v_match.group(1)).replace("K", "k")
+                            if v_clean.isdigit() and int(v_clean) < 10:
+                                v_clean = "<10"
                             m_entry["review_rating"] = f"{agg}({v_clean})"
                         else:
                             m_entry["review_rating"] = f"{agg}(<10)"

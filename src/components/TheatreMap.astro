@@ -12,6 +12,7 @@ export interface MapTheatreItem {
   addressMl?: string | null;
   lat: number | null;
   lng: number | null;
+  localLogoPath?: string | null;
   subtitle?: string;
 }
 
@@ -32,6 +33,7 @@ const {
 const mappable = theatres.filter((t) => t.lat != null && t.lng != null);
 
 interface MapPoint {
+  slug: string;
   lat: number;
   lng: number;
   name: string;
@@ -41,6 +43,7 @@ interface MapPoint {
 }
 
 const points: MapPoint[] = mappable.map((t) => ({
+  slug: t.slug,
   lat: t.lat!,
   lng: t.lng!,
   name: cleanTheatreName(t.name) ?? t.name,
@@ -85,10 +88,11 @@ const pointsJson = JSON.stringify(points).replace(/</g, '\\u003c');
               type="button"
               data-map-pin-btn
               data-index={idx}
+              data-theatre-slug={t.slug}
               aria-pressed="false"
               class="flex w-full items-start gap-3 p-3.5 text-left transition-colors hover:bg-canvas-muted/60"
             >
-              <TheatreLogo name={t.name} size="sm" class="mt-0.5" />
+              <TheatreLogo name={t.name} localLogoPath={t.localLogoPath} size="sm" class="mt-0.5" />
               <div class="min-w-0 flex-1">
                 <p data-ml-text={cleanedMl} class="font-headline text-sm font-semibold text-ink line-clamp-1">
                   {cleaned}
@@ -219,7 +223,9 @@ const pointsJson = JSON.stringify(points).replace(/</g, '\\u003c');
 
       const setActive = (index: number) => {
         markers.forEach((marker, i) => {
-          marker.getElement()?.classList.toggle('theatre-map-pin--active', i === index);
+          const active = i === index;
+          marker.setZIndexOffset(active ? 1000 : 0);
+          marker.getElement()?.classList.toggle('theatre-map-pin--active', active);
         });
         btns.forEach((btn, i) => {
           const active = i === index;
@@ -228,11 +234,15 @@ const pointsJson = JSON.stringify(points).replace(/</g, '\\u003c');
         });
       };
 
-      const select = (index: number, zoom: boolean) => {
+      const select = (index: number, zoom: boolean, scrollToBtn = false) => {
         setActive(index);
         const point = points[index];
         const marker = markers[index];
-        if (!point || !marker || !zoom) return;
+        if (!point || !marker) return;
+        if (scrollToBtn) {
+          btns[index]?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+        if (!zoom) return;
 
         const target = L.latLng(point.lat, point.lng);
         if (map.getZoom() === 15 && map.getCenter().distanceTo(target) < 5) {
@@ -266,7 +276,7 @@ const pointsJson = JSON.stringify(points).replace(/</g, '\\u003c');
         marker.bindPopup(popupHtml(point), { maxWidth: 280, minWidth: 220 });
         marker.on('click', () => {
           marker.closePopup();
-          select(i, true);
+          select(i, true, true);
         });
         markers.push(marker);
       });

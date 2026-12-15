@@ -90,8 +90,8 @@ def test_imdb_rating_priority_and_unreleased_likes_only(tmp_path: Path, monkeypa
     # 1. Cosmic Samson: IMDb 7.3/10(100+) takes 1st priority over BMS 8.2/10; TMDB cast preserved
     assert movies[0]["review_rating"] == "imdb:7.3/10(100+)"
     assert movies[0]["cast_crew"] == tmdb_cast
-    # 2. Local Indie Film: no IMDb rating -> keeps BMS 8.9/10
-    assert movies[1]["review_rating"] == "bms:8.9/10"
+    # 2. Local Indie Film: no IMDb rating -> keeps BMS 8.9/10(<10)
+    assert movies[1]["review_rating"] == "bms:8.9/10(<10)"
     # 3. Unreleased coming_soon: review_rating cleared, BMS likes_text preserved
     assert movies[2]["review_rating"] is None
     assert movies[2]["likes_text"] == "38.5K+"
@@ -285,7 +285,7 @@ def test_imdb_rejects_tv_miniseries_and_wrong_year(tmp_path: Path, monkeypatch) 
         tmdb_api_key="",
     )
     assert rating_applied == 0
-    assert movies[0]["review_rating"] == "bms:8.5/10"
+    assert movies[0]["review_rating"] == "bms:8.5/10(<10)"
 
 
 

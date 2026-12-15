@@ -93,18 +93,25 @@ EXACT_PIN_TO_DISTRICT: dict[str, str] = {
     "673579": "Wayanad",       # Pulpally
     "673592": "Wayanad",       # Sulthan Bathery
     "673121": "Wayanad",       # Kalpetta
+    "673123": "Wayanad",       # Kalpetta / Madiyur
     "673645": "Wayanad",       # Mananthavady
+    "670645": "Wayanad",       # Mananthavady (670xxx prefix overlaps Kannur)
     "686605": "Kottayam",      # Thalayolaparambu
     "686661": "Ernakulam",     # Muvattupuzha
     "686662": "Ernakulam",     # Koothattukulam
     "686664": "Ernakulam",     # Piravom
     "686666": "Ernakulam",     # Kothamangalam
+    "686673": "Ernakulam",     # Muvattupuzha / Velloorkunnam
     "680018": "Ernakulam",     # BMS typo for 682018 (Sarita/Savita/Sangeeta Ernakulam)
     "689695": "Kollam",        # Pathanapuram
 }
 
 PIN_RANGE_TO_DISTRICT: list[tuple[int, int, str]] = [
     (679575, 679591, "Malappuram"),  # Edappal, Ponnani, Biyyam, Changaramkulam
+    (679321, 679333, "Malappuram"),  # Angadipuram, Perinthalmanna, Melattur, Pookkottumpadam
+    (679350, 679357, "Malappuram"),  # Wandoor / Nilambur east Malappuram belt
+    (673121, 673123, "Wayanad"),     # Kalpetta belt
+    (673575, 673598, "Wayanad"),     # Sulthan Bathery / Pulpally / Vythiri belt
 ]
 
 PIN3_TO_DISTRICT: dict[str, str] = {
@@ -143,7 +150,11 @@ BORDER_TOWN_ALIASES: dict[tuple[str, str], str] = {
     ("Malappuram", "valanchery"): "valanchery",
     ("Malappuram", "valancherry"): "valanchery",
     ("Malappuram", "tirur"): "tirur",
+    ("Malappuram", "tanur"): "tanur",
+    ("Malappuram", "pookkottumpadam"): "nilambur",
+    ("Malappuram", "nilambur"): "nilambur",
     ("Malappuram", "kondotty"): "kondotty",
+    ("Malappuram", "kodur"): "kottakkal",
     # Palakkad
     ("Palakkad", "vadakkencherry"): "ottapalam",
     ("Palakkad", "vadakkenchery"): "ottapalam",
@@ -230,6 +241,9 @@ BORDER_TOWN_ALIASES: dict[tuple[str, str], str] = {
     ("Kannur", "alakode"): "taliparamba",
     # Wayanad
     ("Wayanad", "pulpally"): "sulthan-bathery",
+    ("Wayanad", "madiyur"): "kalpetta",
+    ("Wayanad", "kalpetta"): "kalpetta",
+    ("Wayanad", "mananthavady"): "mananthavady",
     # Idukki
     ("Idukki", "adimali"): "munnar",
     ("Idukki", "marayur"): "munnar",
@@ -493,11 +507,40 @@ def safe_dedupe_cross_source_theatres(
     return final_theatres, showtimes, audit_rows
 
 
+def _load_verified_coords() -> dict[str, dict[str, Any]]:
+    path = Path(__file__).resolve().parent / "verified_theatre_coords.json"
+    if not path.exists():
+        return {}
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        return raw.get("theatres") or {}
+    except Exception:
+        return {}
+
+
 def fix_cities_and_physical_locations(
     cities: list[dict[str, Any]],
     theatres: list[dict[str, Any]],
 ) -> list[dict[str, Any]]:
-    """Backfill missing city coords, normalize city names, and run 4-step physical city/district resolution."""
+    """Backfill missing city coords, apply verified OSM theatre coords, normalize city names, and run 4-step resolution."""
+    verified_coords = _load_verified_coords()
+    coord_updates: list[tuple[str, str, float | None, float | None, float, float, str]] = []
+    for t in theatres:
+        tid = t.get("theatre_id") or ""
+        if tid in verified_coords:
+            vc = verified_coords[tid]
+            vlat = float(vc["latitude"])
+            vlng = float(vc["longitude"])
+            olat, olng = t.get("latitude"), t.get("longitude")
+            if olat is None or olng is None or haversine_meters(float(olat), float(olng), vlat, vlng) > 2.0:
+                coord_updates.append((tid, t.get("name") or "", olat, olng, vlat, vlng, vc.get("source") or "verified"))
+                t["latitude"] = vlat
+                t["longitude"] = vlng
+    if coord_updates:
+        print(f"\n[VERIFIED COORDINATE UPDATES] ({len(coord_updates)} theatres updated):")
+        for tid, tname, olat, olng, vlat, vlng, src in coord_updates:
+            print(f"  {tid:8s} | {tname[:38]:38s} | ({olat}, {olng}) -> ({vlat}, {vlng}) [{src}]")
+
     cities_by_slug: dict[str, dict[str, Any]] = {}
     for c in cities:
         cc = dict(c)
@@ -589,6 +632,15 @@ def fix_cities_and_physical_locations(
         print(f"\n[PHYSICAL LOCATION UPDATES] ({len(changed_venues)} theatres updated):")
         for tid, tname, os_, od, ns, nd in changed_venues:
             print(f"  {tid:8s} | {tname[:38]:38s} | {os_} ({od}) -> {ns} ({nd})")
+
+    public_logos = Path(__file__).resolve().parent.parent / "public" / "logos"
+    for t in theatres:
+        tid = t.get("theatre_id") or ""
+        if not t.get("local_logo_path") and tid:
+            for ext in ("png", "jpg", "webp"):
+                if (public_logos / f"{tid}.{ext}").exists():
+                    t["local_logo_path"] = f"logos/{tid}.{ext}"
+                    break
 
     return sorted(cities_by_slug.values(), key=lambda x: x["city_name"])
 

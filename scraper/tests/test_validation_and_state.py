@@ -87,3 +87,60 @@ def test_state_store_roundtrip(tmp_path: Path) -> None:
     assert health is not None
     assert health.healthy is True
     assert health.records_collected == 2464
+
+
+def test_location_validation_swaps_duplicates_and_verified_coords() -> None:
+    from merge_kerala_sources import fix_cities_and_physical_locations, resolve_district_from_pin
+
+    assert resolve_district_from_pin("670645") == "Wayanad"
+    assert resolve_district_from_pin("686673") == "Ernakulam"
+    assert resolve_district_from_pin("679332") == "Malappuram"
+    assert resolve_district_from_pin("673123") == "Wayanad"
+    assert resolve_district_from_pin("679591") == "Malappuram"
+
+    cities = [
+        {"city_slug": "ponnani", "city_name": "Ponnani", "district": "Malappuram", "latitude": 10.7677, "longitude": 75.9259},
+        {"city_slug": "mananthavady", "city_name": "Mananthavady", "district": "Wayanad", "latitude": 11.8014, "longitude": 76.0044},
+    ]
+    theatres = [
+        {
+            "theatre_id": "MRSS",
+            "name": "Mars Cinemas Changaramkulam",
+            "primary_city_slug": "guruvayur",
+            "address": "Kunnamkulam Road, Changaramkulam, Kerala 679591, India",
+            "latitude": 10.7363,
+            "longitude": 76.029,
+        },
+        {
+            "theatre_id": "VATM",
+            "name": "Veena Varna Theatre",
+            "primary_city_slug": "iritty",
+            "address": "Valliyoorkavu Road, Mananthavady, Kerala 670645, India",
+            "latitude": 11.80218,
+            "longitude": 76.00805,
+        },
+    ]
+    fix_cities_and_physical_locations(cities, theatres)
+    assert (theatres[0]["latitude"], theatres[0]["longitude"]) == (10.733824, 76.038574)
+    assert theatres[0]["primary_city_slug"] == "ponnani"
+    assert theatres[1]["primary_city_slug"] == "mananthavady"
+
+    # Swapped coordinates must fail validate_and_report
+    swapped_payload = {
+        "generated_at": "2026-12-15T10:00:00+00:00",
+        "cities": cities,
+        "theatres": [
+            {
+                "theatre_id": "BAD1",
+                "name": "Swapped Hall",
+                "primary_city_slug": "ponnani",
+                "address": "Ponnani, Kerala 679577",
+                "latitude": 76.038574,
+                "longitude": 10.733824,
+            }
+        ],
+        "movies": [],
+        "showtimes": [],
+    }
+    assert validate_and_report(swapped_payload) is False
+

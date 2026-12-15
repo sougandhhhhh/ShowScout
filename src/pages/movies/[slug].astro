@@ -76,6 +76,7 @@ const mapTheatres: MapTheatreItem[] = grouped.map((g) => {
     addressMl: g.theatreAddressMl,
     lat: meta?.lat ?? null,
     lng: meta?.lng ?? null,
+    localLogoPath: meta?.localLogoPath ?? null,
     subtitle: `${g.shows.length} ${g.shows.length === 1 ? 'show' : 'shows'} today`,
   };
 });
