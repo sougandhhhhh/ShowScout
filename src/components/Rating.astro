@@ -45,12 +45,30 @@ if (raw) {
         IMDb
       </span>
     ) : source === 'bms' ? (
-      <span
-        class="inline-flex items-center rounded-[3px] bg-[#E53935] px-1 py-[1px] font-sans text-[9.5px] font-extrabold leading-none tracking-tight text-white"
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 28 20"
+        class="h-3.5 w-auto shrink-0"
+        role="img"
         aria-label="BookMyShow rating"
       >
-        BMS
-      </span>
+        <title>BookMyShow</title>
+        <path
+          d="M2.5 2h23A1.5 1.5 0 0 1 27 3.5V7.5a2.5 2.5 0 0 0 0 5v4a1.5 1.5 0 0 1-1.5 1.5h-23A1.5 1.5 0 0 1 1 16.5v-4a2.5 2.5 0 0 0 0-5V3.5A1.5 1.5 0 0 1 2.5 2Z"
+          fill="#F84464"
+        />
+        <text
+          x="14"
+          y="13.8"
+          text-anchor="middle"
+          fill="#FFFFFF"
+          font-family="system-ui, -apple-system, sans-serif"
+          font-size="9.5"
+          font-weight="900"
+          font-style="italic"
+          letter-spacing="-0.5"
+        >my</text>
+      </svg>
     ) : (
       <Icon name="thumbsUp" class="h-3.5 w-3.5 shrink-0 text-emerald-500 dark:text-emerald-400" />
     )}
