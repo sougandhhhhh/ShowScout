@@ -457,15 +457,15 @@ const isRouteActive = (match: string) => {
       id="main-content"
       class={
         fullBleed
-          ? 'relative z-10 w-full flex-1 pb-[calc(5.25rem+env(safe-area-inset-bottom))] md:pb-12'
-          : 'relative z-10 mx-auto w-full max-w-7xl flex-1 px-[var(--page-gutter)] pb-[calc(5.25rem+env(safe-area-inset-bottom))] pt-5 md:pb-12 md:pt-24'
+          ? 'relative z-10 w-full flex-1 pb-4 md:pb-12'
+          : 'relative z-10 mx-auto w-full max-w-7xl flex-1 px-[var(--page-gutter)] pb-6 pt-5 md:pb-12 md:pt-24'
       }
     >
       <slot />
     </main>
 
     <footer class="relative z-10 mt-auto border-t border-line bg-canvas-elevated pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0">
-      <div class="mx-auto flex max-w-7xl flex-col items-center gap-3 px-[var(--page-gutter)] py-5 text-center sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:py-8 sm:text-left">
+      <div class="mx-auto flex max-w-7xl flex-col items-center gap-2 px-[var(--page-gutter)] py-3.5 text-center sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:py-8 sm:text-left">
         <div>
           <p class="flex items-center justify-center gap-2 font-headline text-[14.5px] font-bold text-ink sm:justify-start sm:text-base">
             <Logo size="sm" class="!h-[18px] !w-[18px] sm:!h-5 sm:!w-5" />
@@ -479,19 +479,19 @@ const isRouteActive = (match: string) => {
           </p>
         </div>
         <nav
-          class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-ink-muted sm:justify-end sm:gap-x-5 sm:gap-y-2 sm:text-sm"
+          class="flex flex-wrap items-center justify-center gap-x-4 gap-y-0.5 text-xs text-white sm:justify-end sm:gap-x-5 sm:gap-y-2 sm:text-sm sm:text-ink-muted"
           aria-label="Footer"
         >
-          <a data-i18n="footer.about" href="/about" class="inline-flex min-h-[36px] items-center hover:text-ink sm:min-h-[44px]">About</a>
-          <a data-i18n="footer.terms" href="/terms" class="inline-flex min-h-[36px] items-center hover:text-ink sm:min-h-[44px]">Terms</a>
-          <a data-i18n="footer.privacy" href="/privacy" class="inline-flex min-h-[36px] items-center hover:text-ink sm:min-h-[44px]">Privacy</a>
+          <a data-i18n="footer.about" href="/about" class="inline-flex min-h-[28px] items-center hover:text-ink sm:min-h-[44px]">About</a>
+          <a data-i18n="footer.terms" href="/terms" class="inline-flex min-h-[28px] items-center hover:text-ink sm:min-h-[44px]">Terms</a>
+          <a data-i18n="footer.privacy" href="/privacy" class="inline-flex min-h-[28px] items-center hover:text-ink sm:min-h-[44px]">Privacy</a>
           <span class="hidden h-4 w-px bg-line sm:block" aria-hidden="true"></span>
           {supportEnabled && (
             <button
               type="button"
               data-open-support
               aria-haspopup="dialog"
-              class="inline-flex min-h-[36px] items-center hover:text-ink sm:min-h-[44px]"
+              class="inline-flex min-h-[28px] items-center hover:text-ink sm:min-h-[44px]"
             >
               Support
             </button>
@@ -500,7 +500,7 @@ const isRouteActive = (match: string) => {
             type="button"
             data-open-developer
             aria-haspopup="dialog"
-            class="inline-flex min-h-[36px] items-center hover:text-ink sm:min-h-[44px]"
+            class="inline-flex min-h-[28px] items-center hover:text-ink sm:min-h-[44px]"
           >
             Developer
           </button>
