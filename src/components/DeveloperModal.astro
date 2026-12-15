@@ -4,7 +4,12 @@ import Icon from './Icon.astro';
 type ContactKind = 'email' | 'github' | 'linkedin' | 'instagram';
 
 const contactLinks: { kind: ContactKind; shortLabel: string; label: string; href: string }[] = [
-  { kind: 'email', shortLabel: 'Email', label: 'Email (sougandh7ss@gmail.com)', href: 'mailto:sougandh7ss@gmail.com' },
+  {
+    kind: 'email',
+    shortLabel: 'Email',
+    label: 'Email (sougandh7ss@gmail.com)',
+    href: 'https://mail.google.com/mail/?view=cm&fs=1&to=sougandh7ss@gmail.com',
+  },
   { kind: 'github', shortLabel: 'GitHub', label: 'GitHub', href: 'https://github.com/sougandhhhhh' },
   { kind: 'linkedin', shortLabel: 'LinkedIn', label: 'LinkedIn', href: 'https://linkedin.com/in/sougandhhhhh' },
   { kind: 'instagram', shortLabel: 'Instagram', label: 'Instagram', href: 'https://instagram.com/sougandhhhhh' },
