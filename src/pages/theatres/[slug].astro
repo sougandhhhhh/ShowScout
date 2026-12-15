@@ -267,7 +267,10 @@ const uniqueDates = Array.from(
                             <span class="text-ink-subtle" aria-hidden="true">·</span>
                           )}
                           {group.releaseDate && (
-                            <span>{formatReleaseDate(group.releaseDate)}</span>
+                            <span class="inline-flex items-center gap-1">
+                              <Icon name="calendar" class="h-3.5 w-3.5 text-ink-subtle" />
+                              {formatReleaseDate(group.releaseDate)}
+                            </span>
                           )}
                         </div>
                       )}
