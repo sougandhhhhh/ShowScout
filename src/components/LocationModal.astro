@@ -667,7 +667,13 @@ const districtPayload = KERALA_DISTRICTS.map((d) => ({
       modal.classList.add('flex');
       document.body.style.overflow = 'hidden';
       setStatus('');
-      window.setTimeout(() => searchInput?.focus(), 1);
+      const shouldAutofocus =
+        window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 768;
+      if (shouldAutofocus) {
+        window.setTimeout(() => searchInput?.focus(), 1);
+      } else {
+        window.setTimeout(() => closeBtn?.focus({ preventScroll: true }), 1);
+      }
     }
 
     function closeModal() {
@@ -719,7 +725,9 @@ const districtPayload = KERALA_DISTRICTS.map((d) => ({
       if (searchInput) {
         searchInput.value = '';
         renderSearch('');
-        searchInput.focus();
+        if (window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 768) {
+          searchInput.focus();
+        }
       }
     });
 
