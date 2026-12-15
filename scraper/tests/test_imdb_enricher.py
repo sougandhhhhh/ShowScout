@@ -134,3 +134,84 @@ def test_imdb_cast_crew_fallback_when_tmdb_empty(tmp_path: Path, monkeypatch) ->
     assert [c["name"] for c in movies[0]["cast_crew"]] == ["Actor A", "Actor B", "Dir Name"]
     assert movies[0]["cast_crew"][-1]["kind"] == "crew"
 
+
+def test_district_4th_priority_cast_fallback_and_photo_fill() -> None:
+    from adapters.district_kerala import _extract_district_cast_crew_from_next_data
+    from merge_kerala_sources import safe_dedupe_movies
+
+    nd = {
+        "props": {
+            "pageProps": {
+                "data": {
+                    "serverState": {
+                        "mdpV2MovieData": {
+                            "237240": {
+                                "movie": {
+                                    "cast_info": [
+                                        {
+                                            "cast_name": "Jayasurya",
+                                            "cast_image": "https://cdn.district.in/jaya.jpg",
+                                        },
+                                        {
+                                            "cast_name": "Nyla Usha",
+                                            "cast_image": "https://cdn.district.in/nyla.jpg",
+                                        },
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    dist_cc = _extract_district_cast_crew_from_next_data(nd, 237240)
+    assert len(dist_cc) == 2
+    assert dist_cc[0] == {
+        "name": "Jayasurya",
+        "role": "Actor",
+        "kind": "cast",
+        "profile_url": "https://cdn.district.in/jaya.jpg",
+    }
+
+    # Case 1: BMS cast_crew is empty -> District fills it
+    # Case 2: BMS cast_crew has no photos -> District fills/replaces with photos
+    bms_empty = {
+        "movie_id": "indie-et001",
+        "title": "Indie Film",
+        "languages": ["Malayalam"],
+        "genres": [],
+        "runtime_minutes": 120,
+        "cast_crew": [],
+    }
+    dist_has_cast = {
+        "movie_id": "indie-dist1",
+        "title": "Indie Film",
+        "languages": ["Malayalam"],
+        "genres": [],
+        "runtime_minutes": 120,
+        "cast_crew": dist_cc,
+    }
+    bms_no_photos = {
+        "movie_id": "nophoto-et002",
+        "title": "No Photo Film",
+        "languages": ["Malayalam"],
+        "genres": [],
+        "runtime_minutes": 115,
+        "cast_crew": [{"name": "Unknown BMS", "role": "Actor", "kind": "cast", "profile_url": None}],
+    }
+    dist_with_photos = {
+        "movie_id": "nophoto-dist2",
+        "title": "No Photo Film",
+        "languages": ["Malayalam"],
+        "genres": [],
+        "runtime_minutes": 115,
+        "cast_crew": dist_cc,
+    }
+
+    merged, _ = safe_dedupe_movies([bms_empty, bms_no_photos, dist_has_cast, dist_with_photos], [])
+    by_id = {m["movie_id"]: m for m in merged}
+    assert by_id["indie-et001"]["cast_crew"] == dist_cc
+    assert by_id["nophoto-et002"]["cast_crew"] == dist_cc
+
+

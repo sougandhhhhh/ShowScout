@@ -91,7 +91,147 @@ def _extract_next_data(html: str) -> dict[str, Any]:
             return json.loads(script.string)
         except Exception:
             return {}
+
+
+def _extract_district_cast_crew_from_next_data(
+    nd: dict[str, Any], content_id: str | int | None = None
+) -> list[dict[str, Any]]:
+    """4th-priority fallback: extract cast_info from District movie page __NEXT_DATA__."""
+    props = nd.get("props") or {}
+    pp = props.get("pageProps") or {}
+    server_state = (pp.get("data") or {}).get("serverState") or {}
+    init_state = pp.get("initialState") or {}
+
+    movie_obj: dict[str, Any] = {}
+    cid_str = str(content_id).strip() if content_id is not None else ""
+    for container in (
+        server_state.get("mdpV2MovieData") or {},
+        (init_state.get("mdpV2") or {}).get("movieData") or {},
+    ):
+        if not isinstance(container, dict):
+            continue
+        if cid_str and isinstance(container.get(cid_str), dict):
+            movie_obj = (container[cid_str].get("movie") or {})
+            if movie_obj:
+                break
+        for val in container.values():
+            if isinstance(val, dict) and isinstance(val.get("movie"), dict):
+                movie_obj = val["movie"]
+                break
+        if movie_obj:
+            break
+
+    if not movie_obj:
+        for sess_map in (
+            server_state.get("movieSessions") or {},
+            (init_state.get("movies") or {}).get("movieSessions") or {},
+        ):
+            if isinstance(sess_map, dict):
+                for val in sess_map.values():
+                    if isinstance(val, dict):
+                        mv = (val.get("meta") or {}).get("movie") or {}
+                        if mv:
+                            movie_obj = mv
+                            break
+            if movie_obj:
+                break
+
+    raw_cast = movie_obj.get("cast_info") or []
+    if not isinstance(raw_cast, list):
+        return []
+
+    out: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for item in raw_cast:
+        if not isinstance(item, dict):
+            continue
+        name = str(item.get("cast_name") or item.get("name") or "").strip()
+        if not name or name.lower() in seen:
+            continue
+        seen.add(name.lower())
+        img = str(item.get("cast_image") or item.get("image") or "").strip() or None
+        out.append(
+            {
+                "name": name,
+                "role": "Actor",
+                "kind": "cast",
+                "profile_url": img,
+            }
+        )
+        if len(out) >= 10:
+            break
+    return out
     return {}
+
+
+def _extract_district_cast_crew_from_next_data(
+    nd: dict[str, Any], content_id: str | int | None = None
+) -> list[dict[str, Any]]:
+    """4th-priority fallback: extract cast_info from District movie page __NEXT_DATA__."""
+    props = nd.get("props") or {}
+    pp = props.get("pageProps") or {}
+    server_state = (pp.get("data") or {}).get("serverState") or {}
+    init_state = pp.get("initialState") or {}
+
+    movie_obj: dict[str, Any] = {}
+    cid_str = str(content_id).strip() if content_id is not None else ""
+    for container in (
+        server_state.get("mdpV2MovieData") or {},
+        (init_state.get("mdpV2") or {}).get("movieData") or {},
+    ):
+        if not isinstance(container, dict):
+            continue
+        if cid_str and isinstance(container.get(cid_str), dict):
+            movie_obj = (container[cid_str].get("movie") or {})
+            if movie_obj:
+                break
+        for val in container.values():
+            if isinstance(val, dict) and isinstance(val.get("movie"), dict):
+                movie_obj = val["movie"]
+                break
+        if movie_obj:
+            break
+
+    if not movie_obj:
+        for sess_map in (
+            server_state.get("movieSessions") or {},
+            (init_state.get("movies") or {}).get("movieSessions") or {},
+        ):
+            if isinstance(sess_map, dict):
+                for val in sess_map.values():
+                    if isinstance(val, dict):
+                        mv = (val.get("meta") or {}).get("movie") or {}
+                        if mv:
+                            movie_obj = mv
+                            break
+            if movie_obj:
+                break
+
+    raw_cast = movie_obj.get("cast_info") or []
+    if not isinstance(raw_cast, list):
+        return []
+
+    out: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for item in raw_cast:
+        if not isinstance(item, dict):
+            continue
+        name = str(item.get("cast_name") or item.get("name") or "").strip()
+        if not name or name.lower() in seen:
+            continue
+        seen.add(name.lower())
+        img = str(item.get("cast_image") or item.get("image") or "").strip() or None
+        out.append(
+            {
+                "name": name,
+                "role": "Actor",
+                "kind": "cast",
+                "profile_url": img,
+            }
+        )
+        if len(out) >= 10:
+            break
+    return out
 
 
 def _parse_district_status(status_color: Any, avail: Any) -> str:
@@ -334,8 +474,14 @@ async def _collect_kerala_district_async(
                         "poster_url": str(mv_info.get("appImgPath") or "").strip() or None,
                         "tmdb_id": None,
                         "cast_crew": [],
+                        "_district_content_id": content_id,
+                        "_district_slug": mslug,
                     }
                 m_entry = movies_by_key[mkey]
+                if not m_entry.get("_district_content_id") and content_id:
+                    m_entry["_district_content_id"] = content_id
+                if not m_entry.get("_district_slug") and mslug:
+                    m_entry["_district_slug"] = mslug
                 if lang and lang not in m_entry["languages"]:
                     m_entry["languages"].append(lang)
                 if not m_entry.get("cbfc_rating") and cbfc:
@@ -418,6 +564,34 @@ async def _collect_kerala_district_async(
         enrich_movies_with_tmdb(movies_list, api_key=os.getenv("TMDB_API_KEY"))
         prof["tmdb_enrich"] = time.perf_counter() - t0
         enrich_movies_with_imdb(movies_list, today_str=target_date)
+
+    # 4th-priority cast fallback: District movie page cast_info for movies still missing cast_crew
+    need_dist_cast = [
+        m for m in movies_list if not m.get("cast_crew") and m.get("_district_content_id") and m.get("_district_slug")
+    ]
+    if need_dist_cast:
+        async with httpx.AsyncClient(timeout=18.0, follow_redirects=True, limits=limits) as dist_client:
+            async def _fetch_dist_cast(m_entry: dict[str, Any]) -> None:
+                cid = m_entry.get("_district_content_id")
+                slug = m_entry.get("_district_slug")
+                url = f"https://www.district.in/movies/{slug}-movie-tickets-in-kochi-MV{cid}"
+                async with sem:
+                    await asyncio.sleep(random.uniform(0.08, 0.20))
+                    try:
+                        resp = await dist_client.get(url, headers=_WEB_HEADERS)
+                    except Exception:
+                        return
+                if resp.status_code != 200:
+                    return
+                cc = _extract_district_cast_crew_from_next_data(_extract_next_data(resp.text), cid)
+                if cc:
+                    m_entry["cast_crew"] = cc
+
+            await asyncio.gather(*(_fetch_dist_cast(m) for m in need_dist_cast))
+
+    for m_entry in movies_list:
+        m_entry.pop("_district_content_id", None)
+        m_entry.pop("_district_slug", None)
 
     if include_coming_soon:
         from run_kerala_scrape import _ensure_coming_soon_movies

@@ -653,8 +653,30 @@ def safe_dedupe_movies(
             for fld in ("cbfc_rating", "runtime_minutes", "review_rating", "likes_text", "synopsis", "poster_url", "tmdb_id"):
                 if not target.get(fld) and m.get(fld):
                     target[fld] = m[fld]
-            if not target.get("cast_crew") and m.get("cast_crew"):
-                target["cast_crew"] = m["cast_crew"]
+            # Priority: 1. TMDB -> 2. IMDb -> 3. BMS -> 4. District (if empty or BMS has no photos)
+            t_cc = target.get("cast_crew") or []
+            m_cc = m.get("cast_crew") or []
+            if not t_cc and m_cc:
+                target["cast_crew"] = m_cc
+            elif t_cc and m_cc:
+                m_photos = {
+                    re.sub(r"\s+", " ", str(c.get("name") or "").strip().lower()): c.get("profile_url")
+                    for c in m_cc
+                    if c.get("name") and c.get("profile_url")
+                }
+                if m_photos:
+                    updated_cc = []
+                    for c in t_cc:
+                        c_copy = dict(c)
+                        if not c_copy.get("profile_url"):
+                            key = re.sub(r"\s+", " ", str(c_copy.get("name") or "").strip().lower())
+                            if key in m_photos:
+                                c_copy["profile_url"] = m_photos[key]
+                        updated_cc.append(c_copy)
+                    if not any(c.get("profile_url") for c in updated_cc):
+                        target["cast_crew"] = m_cc
+                    else:
+                        target["cast_crew"] = updated_cc
 
     for s in showtimes:
         s["movie_id"] = relink.get(s["movie_id"], s["movie_id"])
