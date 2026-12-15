@@ -66,7 +66,7 @@ def _pick_best_imdb_hit(title: str, target_year: Optional[int], hits: list[Any])
         h for h in hits
         if getattr(h, "title_type", "") in ("feature", "tvMovie", "movie", "")
         or str(getattr(h, "kind", "")).endswith("MOVIE")
-    ] or hits
+    ]
 
     best_hit = None
     best_score = -1
@@ -198,14 +198,26 @@ def enrich_movies_with_imdb(
 
                     if imdb_id:
                         detail = pyimdb.get_title_detail(imdb_id)
-                        avg = getattr(detail, "average_rating", None)
-                        votes = getattr(detail, "num_votes", None)
-                        entry = {
-                            "imdb_id": imdb_id,
-                            "rating": f"imdb:{float(avg):.1f}/10" if avg is not None else None,
-                            "votes": int(votes) if votes is not None else None,
-                            "cast_crew": _build_cast_crew_from_imdb(detail),
-                        }
+                        d_type = (getattr(detail, "title_type", None) or "").strip()
+                        d_year = getattr(detail, "start_year", None)
+                        type_ok = d_type in ("", "movie", "feature", "tvMovie")
+                        year_ok = (
+                            m.get("status") == "re_release"
+                            or target_year is None
+                            or d_year is None
+                            or abs(int(target_year) - int(d_year)) <= 1
+                        )
+                        if type_ok and year_ok:
+                            avg = getattr(detail, "average_rating", None)
+                            votes = getattr(detail, "num_votes", None)
+                            entry = {
+                                "imdb_id": imdb_id,
+                                "rating": f"imdb:{float(avg):.1f}/10" if avg is not None else None,
+                                "votes": int(votes) if votes is not None else None,
+                                "cast_crew": _build_cast_crew_from_imdb(detail),
+                            }
+                        else:
+                            entry = {"imdb_id": None, "rating": None, "votes": None, "cast_crew": []}
                     else:
                         entry = {"imdb_id": None, "rating": None, "votes": None, "cast_crew": []}
                 except Exception:

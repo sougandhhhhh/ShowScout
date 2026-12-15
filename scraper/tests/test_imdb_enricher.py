@@ -250,4 +250,43 @@ def test_imdb_resolves_via_tmdb_external_ids_when_search_misses(tmp_path: Path, 
     assert movies[0]["review_rating"] == "imdb:7.8/10"
 
 
+def test_imdb_rejects_tv_miniseries_and_wrong_year(tmp_path: Path, monkeypatch) -> None:
+    from imdb_enricher import enrich_movies_with_imdb
+
+    class _TvHit:
+        imdb_id = "tt0185906"
+        label = "Band of Brothers"
+        year = 2001
+        title_type = "tvMiniSeries"
+
+    class _TvDetail(_FakeDetail):
+        title_type = "tvMiniSeries"
+        start_year = 2001
+
+    monkeypatch.setattr("pyimdb.search_titles", lambda q: [_TvHit()])
+    monkeypatch.setattr(
+        "pyimdb.get_title_detail",
+        lambda tid: _TvDetail(average_rating=9.4, num_votes=615779, credits=[]),
+    )
+
+    movies = [
+        {
+            "title": "Band of Brothers",
+            "status": "now_showing",
+            "release_date": "2026-12-11",
+            "review_rating": "8.5/10",
+            "cast_crew": [{"name": "Actor", "role": "Actor", "kind": "cast", "profile_url": None}],
+        }
+    ]
+    rating_applied, _ = enrich_movies_with_imdb(
+        movies,
+        today_str="2026-12-15",
+        cache_path=tmp_path / "imdb_cache.json",
+        tmdb_api_key="",
+    )
+    assert rating_applied == 0
+    assert movies[0]["review_rating"] == "bms:8.5/10"
+
+
+
 
