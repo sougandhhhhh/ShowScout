@@ -67,13 +67,15 @@ let upcomingShows = upcomingToday;
 
 if (upcomingShows.length < 3) {
   const next48h = await getShowsStartingSoon(db, citySlug, 120, 48);
-  const futureAll = next48h.filter(
-    (show) => getMinutesUntil(show.startsAt) >= 0 && getShowDateKeyIST(show.startsAt) > todayKeyIST,
-  );
+  const futureAll = next48h
+    .filter(
+      (show) => getMinutesUntil(show.startsAt) >= 0 && getShowDateKeyIST(show.startsAt) > todayKeyIST,
+    )
+    .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
   const firstFutureDate = futureAll[0] ? getShowDateKeyIST(futureAll[0].startsAt) : tomorrowKeyIST;
-  const futureSameDay = futureAll.filter(
-    (show) => getShowDateKeyIST(show.startsAt) === firstFutureDate,
-  );
+  const futureSameDay = futureAll
+    .filter((show) => getShowDateKeyIST(show.startsAt) === firstFutureDate)
+    .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
 
   if (upcomingToday.length === 0) {
     const upcomingFuture = soonestShowPerMovie(futureSameDay).slice(0, 4);
@@ -227,17 +229,24 @@ const nearestDistrict = isCityCompletelyEmpty
               return (
                 <a
                   href={`/movies/${show.movieSlug}?city=${encodeURIComponent(citySlug)}&show=${show.id}#show-${show.id}`}
-                  class="group flex w-[min(18rem,82vw)] shrink-0 snap-start flex-col justify-between gap-3 overflow-hidden rounded-lg border border-line bg-canvas-elevated p-4 transition-colors hover:border-line-strong lg:w-auto"
+                  class={`group flex w-[min(18rem,82vw)] shrink-0 snap-start flex-col justify-between gap-3 overflow-hidden rounded-lg border bg-canvas-elevated p-4 transition-colors hover:border-line-strong lg:w-auto ${
+                    isTomorrowShow || isLaterFutureShow
+                      ? 'border-dashed border-amber-500/40 dark:border-amber-400/30'
+                      : 'border-line'
+                  }`}
                 >
-                  <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2">
+                  <div class="flex items-baseline justify-between gap-2">
+                    <div class="flex items-baseline gap-1.5">
                       <span class="font-body text-[16px] font-semibold leading-none tabular-nums text-ink">
                         {formatShowTimeIST(show.startsAt)}
                       </span>
                       {(isTomorrowShow || isLaterFutureShow) && (
-                        <span class="inline-flex items-center rounded-full border border-accent/35 bg-accent-soft px-2 py-0.5 font-body text-[10px] font-semibold uppercase tracking-wide text-accent">
-                          {isTomorrowShow ? 'Tomorrow' : formatShowDateIST(show.startsAt)}
-                        </span>
+                        <>
+                          <span class="text-xs text-ink-subtle" aria-hidden="true">·</span>
+                          <span class="font-body text-xs font-semibold text-amber-600 dark:text-amber-300">
+                            {isTomorrowShow ? 'Tomorrow' : formatShowDateIST(show.startsAt)}
+                          </span>
+                        </>
                       )}
                     </div>
                     <ShowBadge startsAt={show.startsAt} />
