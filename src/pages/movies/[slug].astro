@@ -6,6 +6,7 @@ import EmptyState from '@components/EmptyState.astro';
 import Icon from '@components/Icon.astro';
 import Rating from '@components/Rating.astro';
 import ShowBadge from '@components/ShowBadge.astro';
+import TheatreLogo from '@components/TheatreLogo.astro';
 import TheatreMap, { type MapTheatreItem } from '@components/TheatreMap.astro';
 import { getDb } from '@db/index';
 import {
@@ -398,6 +399,7 @@ const trailerUrl = movie
 
             <div id="movie-theatres-container" data-view-mode="list" class="space-y-4">
             {grouped.map((group) => {
+              const theatreMeta = theatreCoordMap.get(group.theatreSlug);
               const groupFormats = Array.from(new Set(group.shows.map((s) => s.format)));
               const groupLangs = Array.from(new Set(group.shows.map((s) => s.language)));
               const prices = group.shows.flatMap((s) => s.prices.map((p) => p.priceInr));
@@ -420,15 +422,23 @@ const trailerUrl = movie
                 class="box-border flex w-full min-w-0 flex-col overflow-hidden rounded-card border border-line bg-canvas-elevated p-5"
               >
                 <div class="flex flex-col justify-between gap-3 border-b border-line pb-4 sm:flex-row sm:items-start">
-                  <div class="min-w-0 flex-1">
-                    <a
-                      data-ml-text={group.theatreNameMl ?? ''}
-                      href={`/theatres/${group.theatreSlug}`}
-                      class="block break-words font-display text-lg font-semibold leading-snug text-ink hover:text-accent"
-                    >
-                      {group.theatreName}
-                    </a>
-                    <p data-ml-text={group.theatreAddressMl ?? ''} class="mt-1 break-words text-xs leading-relaxed text-ink-muted">{group.theatreAddress}</p>
+                  <div class="flex min-w-0 flex-1 items-start gap-3">
+                    <TheatreLogo
+                      name={group.theatreName}
+                      localLogoPath={theatreMeta?.localLogoPath ?? null}
+                      size="md"
+                      class="mt-0.5"
+                    />
+                    <div class="min-w-0 flex-1">
+                      <a
+                        data-ml-text={group.theatreNameMl ?? ''}
+                        href={`/theatres/${group.theatreSlug}`}
+                        class="block break-words font-display text-lg font-semibold leading-snug text-ink hover:text-accent"
+                      >
+                        {group.theatreName}
+                      </a>
+                      <p data-ml-text={group.theatreAddressMl ?? ''} class="mt-1 break-words text-xs leading-relaxed text-ink-muted">{group.theatreAddress}</p>
+                    </div>
                   </div>
                   <a
                     href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${group.theatreName}, ${group.theatreAddress}`)}`}
