@@ -467,6 +467,8 @@ const trailerUrl = movie
                       data-date={getShowDateKeyIST(show.startsAt)}
                       data-format={show.format}
                       data-lang={show.language}
+                      data-price={String(show.minPriceInr ?? 999999)}
+                      data-starts-at={String(new Date(show.startsAt).getTime())}
                       class="box-border flex h-full w-full min-w-0 flex-col justify-between gap-3 overflow-hidden rounded-control border border-line bg-canvas p-3.5 scroll-mt-24 transition-shadow duration-300"
                     >
                       <div class="flex min-w-0 flex-wrap items-start justify-between gap-2">
@@ -634,35 +636,12 @@ const trailerUrl = movie
             const lang = langSelect?.value || 'all';
             const sortBy = sortSelect?.value || defaultSort;
 
-            const sorted = [...items].sort((a, b) => {
-              if (sortBy === 'featured') {
-                return (
-                  Number(a.getAttribute('data-priority')) - Number(b.getAttribute('data-priority')) ||
-                  Number(b.getAttribute('data-shows')) - Number(a.getAttribute('data-shows')) ||
-                  Number(a.getAttribute('data-price')) - Number(b.getAttribute('data-price'))
-                );
-              }
-              if (sortBy === 'shows-desc') {
-                return (
-                  Number(b.getAttribute('data-shows')) - Number(a.getAttribute('data-shows')) ||
-                  Number(a.getAttribute('data-price')) - Number(b.getAttribute('data-price'))
-                );
-              }
-              if (sortBy === 'time-asc') {
-                return Number(a.getAttribute('data-earliest')) - Number(b.getAttribute('data-earliest'));
-              }
-              if (sortBy === 'name-asc') {
-                return (a.getAttribute('data-name') || '').localeCompare(b.getAttribute('data-name') || '');
-              }
-              return Number(a.getAttribute('data-price')) - Number(b.getAttribute('data-price'));
-            });
-
-            let visible = 0;
-            for (const el of sorted) {
-              container.appendChild(el);
-              const hay = el.getAttribute('data-search') || '';
+            const metrics = new Map();
+            for (const el of items) {
               const showNodes = Array.from(el.querySelectorAll('[data-show-item]'));
               let matchingShows = 0;
+              let minPrice = 999999;
+              let earliest = Number.MAX_SAFE_INTEGER;
               for (const sNode of showNodes) {
                 const sDate = sNode.getAttribute('data-date') || '';
                 const sFmt = sNode.getAttribute('data-format') || '';
@@ -672,8 +651,49 @@ const trailerUrl = movie
                   (fmt === 'all' || sFmt === fmt) &&
                   (lang === 'all' || sLang === lang);
                 sNode.classList.toggle('hidden', !sOk);
-                if (sOk) matchingShows += 1;
+                if (sOk) {
+                  matchingShows += 1;
+                  const sPrice = Number(sNode.getAttribute('data-price') || '999999');
+                  const sTime = Number(sNode.getAttribute('data-starts-at') || String(Number.MAX_SAFE_INTEGER));
+                  if (sPrice < minPrice) minPrice = sPrice;
+                  if (sTime < earliest) earliest = sTime;
+                }
               }
+              metrics.set(el, { matchingShows, minPrice, earliest });
+            }
+
+            const sorted = [...items].sort((a, b) => {
+              const ma = metrics.get(a);
+              const mb = metrics.get(b);
+              if (sortBy === 'featured') {
+                return (
+                  Number(a.getAttribute('data-priority')) - Number(b.getAttribute('data-priority')) ||
+                  mb.matchingShows - ma.matchingShows ||
+                  ma.minPrice - mb.minPrice ||
+                  ma.earliest - mb.earliest
+                );
+              }
+              if (sortBy === 'shows-desc') {
+                return (
+                  mb.matchingShows - ma.matchingShows ||
+                  ma.minPrice - mb.minPrice ||
+                  ma.earliest - mb.earliest
+                );
+              }
+              if (sortBy === 'time-asc') {
+                return ma.earliest - mb.earliest || mb.matchingShows - ma.matchingShows;
+              }
+              if (sortBy === 'name-asc') {
+                return (a.getAttribute('data-name') || '').localeCompare(b.getAttribute('data-name') || '');
+              }
+              return ma.minPrice - mb.minPrice || mb.matchingShows - ma.matchingShows;
+            });
+
+            let visible = 0;
+            for (const el of sorted) {
+              container.appendChild(el);
+              const hay = el.getAttribute('data-search') || '';
+              const { matchingShows } = metrics.get(el);
               const ok = (!q || hay.includes(q)) && matchingShows > 0;
               el.classList.toggle('hidden', !ok);
               if (ok) visible += 1;
