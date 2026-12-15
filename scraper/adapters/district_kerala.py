@@ -44,9 +44,10 @@ _DISTRICT_DISCOVERY_SLUGS = (
     "kottayam", "kollam", "palakkad", "kannur", "alappuzha", "malappuram",
     "idukki", "kasaragod", "pathanamthitta", "wayanad", "aluva", "angamaly",
     "perumbavoor", "muvattupuzha", "thodupuzha", "kattappana", "kayamkulam",
-    "cherthala", "chengannur", "thiruvalla", "punalur", "attingal",
+    "cherthala", "chengannur", "thiruvalla", "punalur", "anchal", "attingal",
     "irinjalakuda", "kodungallur", "chalakudy", "guruvayur", "ottapalam",
-    "pattambi", "manjeri", "tirur", "thalassery", "payyanur", "vadakara",
+    "pattambi", "vadakkencherry", "manjeri", "tirur", "perinthalmanna", "edappal",
+    "thalassery", "payyanur", "mattannur", "vadakara", "balussery", "pala",
     "kanhangad", "sulthan-bathery", "mananthavady",
 )
 

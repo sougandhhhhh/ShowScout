@@ -494,7 +494,26 @@ async def _collect_bms_scope_async(
     seen_show_ids: set[str] = set()
     screens_per_theatre: dict[str, set[str]] = defaultdict(set)
 
-    seed_slugs = ("aluva", "kochi", "trivandrum", "kozhikode") if scope == "kerala" else ("aluva", "kochi", "angamaly")
+    seed_slugs = (
+        (
+            "trivandrum", "attingal", "nedumangad", "neyyattinkara", "varkala",
+            "kollam", "punalur", "karunagappally", "kottarakkara",
+            "pathanamthitta", "thiruvalla", "adoor",
+            "alappuzha", "cherthala", "kayamkulam", "chengannur",
+            "kottayam", "pala", "changanassery",
+            "idukki", "thodupuzha", "kattappana",
+            "kochi", "aluva", "angamaly", "muvattupuzha", "perumbavoor",
+            "thrissur", "chalakudy", "irinjalakuda", "kodungallur", "guruvayur", "kunnamkulam",
+            "palakkad", "ottapalam", "pattambi", "mannarkkad",
+            "malappuram", "manjeri", "perinthalmanna", "tirur", "kottakkal", "ponnani",
+            "kozhikode", "vadakara", "koyilandy", "mukkam",
+            "wayanad", "kalpetta", "sulthan-bathery", "mananthavady",
+            "kannur", "thalassery", "payyanur", "taliparamba",
+            "kasaragod", "kanhangad",
+        )
+        if scope == "kerala"
+        else ("aluva", "kochi", "angamaly")
+    )
     discover_regions = (
         (("kochi", "KOCH"), ("trivandrum", "TRIV"), ("kozhikode", "KOZH"), ("thrissur", "THRS"), ("ernakulam", "ERNK"))
         if scope == "kerala"
@@ -528,6 +547,21 @@ async def _collect_bms_scope_async(
                     ok_venue = _is_kerala_bms_venue(v) if scope == "kerala" else _is_ernakulam_bms_venue(v)
                     if ok_venue:
                         venue_raw_map[vc] = v
+            if scope == "kerala":
+                for m in re.finditer(
+                    r'https://in\.bookmyshow\.com/cinemas/([^/"\']+)/([^/"\']+)/([A-Z0-9]{4})',
+                    resp.text,
+                ):
+                    reg, vslug, vc = m.group(1), m.group(2), m.group(3).upper()
+                    if vc not in venue_raw_map:
+                        venue_raw_map[vc] = {
+                            "VenueCode": vc,
+                            "VenueName": vslug.replace("-", " ").title(),
+                            "City": reg.replace("-", " ").title(),
+                            "State": "Kerala",
+                            "_bms_region": reg,
+                            "_bms_slug": vslug,
+                        }
 
         async def _fetch_discover(r_slug: str, r_code: str) -> None:
             eh = {**_EXPLORE_HEADERS, "x-region-slug": r_slug, "x-region-code": r_code}
@@ -636,8 +670,8 @@ async def _collect_bms_scope_async(
 
         async def _fetch_venue(vc: str, v: dict[str, Any]) -> None:
             vname = str(v.get("VenueName") or "")
-            vslug = _slugify(vname)
-            bms_cslug = venue_city_bms_slug.get(vc, "kochi")
+            vslug = str(v.get("_bms_slug") or _slugify(vname))
+            bms_cslug = str(v.get("_bms_region") or venue_city_bms_slug.get(vc, "kochi"))
             url = f"https://in.bookmyshow.com/cinemas/{bms_cslug}/{vslug}/buytickets/{vc}/{date_code}"
             async with sem:
                 await asyncio.sleep(random.uniform(0.12, 0.35))
