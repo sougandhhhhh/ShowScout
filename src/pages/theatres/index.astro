@@ -40,7 +40,7 @@ const allVisibleTheatres = [...theatreList, ...nearbyList];
 
 const cityName = activeCity?.name ?? 'Kochi';
 const nearestDistrict =
-  theatreList.length === 0
+  allVisibleTheatres.length === 0
     ? await getNearestDistrictWithShows(db, citySlug, activeCity?.district)
     : null;
 
@@ -77,11 +77,15 @@ const mapTheatres: MapTheatreItem[] = allVisibleTheatres.map((t) => ({
         Theatres in {cityName}
       </h1>
       <p id="theatres-count-text" class="mt-1 text-sm text-ink-muted">
-        {theatreList.length} cinema theatre{theatreList.length === 1 ? '' : 's'} listed
+        {theatreList.length > 0
+          ? `${theatreList.length} cinema theatre${theatreList.length === 1 ? '' : 's'} listed`
+          : nearbyList.length > 0
+            ? `0 cinema theatres in ${cityName} · ${nearbyList.length} in ${activeCity?.district ?? 'district'} & nearby`
+            : '0 cinema theatres listed'}
       </p>
     </div>
 
-    {theatreList.length > 0 && (
+    {allVisibleTheatres.length > 0 && (
       <div class="inline-flex rounded-full border border-line bg-canvas-elevated p-1" role="group" aria-label="View mode">
         <button
           id="theatres-view-list"
@@ -114,7 +118,7 @@ const mapTheatres: MapTheatreItem[] = allVisibleTheatres.map((t) => ({
     )}
   </header>
 
-  {theatreList.length > 0 && (
+  {allVisibleTheatres.length > 0 && (
     <div class="mb-6 flex flex-wrap items-center gap-2.5">
       <div class="relative w-full sm:max-w-xs">
         <Icon name="search" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
@@ -175,7 +179,7 @@ const mapTheatres: MapTheatreItem[] = allVisibleTheatres.map((t) => ({
     </div>
   )}
 
-  {theatreList.length === 0 ? (
+  {allVisibleTheatres.length === 0 ? (
     <EmptyState
       title="No shows in this town today"
       description={`No theatres with active schedules were found in ${cityName}. Try ${nearestDistrict?.name ?? 'a nearby district'} instead.`}
@@ -189,7 +193,8 @@ const mapTheatres: MapTheatreItem[] = allVisibleTheatres.map((t) => ({
     />
   ) : (
     <>
-      <div id="theatres-grid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {theatreList.length > 0 && (
+        <div id="theatres-grid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {theatreList.map((t) => {
           const cleanedName = cleanTheatreName(t.name);
           const cleanedNameMl = cleanTheatreName(t.nameMl);
@@ -248,9 +253,10 @@ const mapTheatres: MapTheatreItem[] = allVisibleTheatres.map((t) => ({
           );
         })}
       </div>
+      )}
 
       {nearbyList.length > 0 && (
-        <section class="mt-10" aria-labelledby="nearby-theatres-heading">
+        <section id="nearby-theatres-section" class={theatreList.length > 0 ? 'mt-10' : 'mt-2'} aria-labelledby="nearby-theatres-heading">
           <div class="mb-4 flex items-center gap-3">
             <h2 id="nearby-theatres-heading" class="font-display text-lg font-bold text-ink">
               More in {activeCity?.district ?? 'District'} &amp; Nearby (within 25 km)
@@ -259,7 +265,7 @@ const mapTheatres: MapTheatreItem[] = allVisibleTheatres.map((t) => ({
               {nearbyList.length} surrounding theatre{nearbyList.length === 1 ? '' : 's'}
             </span>
           </div>
-          <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div id="nearby-theatres-grid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {nearbyList.map((t) => {
               const cleanedName = cleanTheatreName(t.name);
               const cleanedNameMl = cleanTheatreName(t.nameMl);
@@ -341,6 +347,8 @@ const mapTheatres: MapTheatreItem[] = allVisibleTheatres.map((t) => ({
   <script is:inline data-astro-rerun>
     (() => {
       const grid = document.getElementById('theatres-grid');
+      const nearbySection = document.getElementById('nearby-theatres-section');
+      const nearbyGrid = document.getElementById('nearby-theatres-grid');
       const input = document.getElementById('theatres-search-input');
       const townSelect = document.getElementById('theatres-town-select');
       const formatSelect = document.getElementById('theatres-format-select');
@@ -350,9 +358,8 @@ const mapTheatres: MapTheatreItem[] = allVisibleTheatres.map((t) => ({
       const emptyEl = document.getElementById('theatres-search-empty');
       const countEl = document.getElementById('theatres-count-text');
 
-      if (!grid) return;
-      const items = Array.from(grid.querySelectorAll('.theatre-search-item'));
-      if (!items.length) return;
+      const items = grid ? Array.from(grid.querySelectorAll('.theatre-search-item')) : [];
+      if (!items.length && !nearbyGrid) return;
 
       const apply = () => {
         const q = (input?.value || '').trim().toLowerCase();
@@ -382,7 +389,7 @@ const mapTheatres: MapTheatreItem[] = allVisibleTheatres.map((t) => ({
           );
         });
 
-        for (const el of sorted) grid.appendChild(el);
+        for (const el of sorted) grid?.appendChild(el);
 
         let visible = 0;
         for (const el of sorted) {
@@ -446,20 +453,27 @@ const mapTheatres: MapTheatreItem[] = allVisibleTheatres.map((t) => ({
         }
 
         if (mode === 'map') {
-          grid.classList.add('hidden');
+          grid?.classList.add('hidden');
+          nearbySection?.classList.add('hidden');
           mapPanel?.classList.remove('hidden');
           emptyEl?.classList.add('hidden');
           emptyEl?.classList.remove('flex');
         } else if (mode === 'list') {
           mapPanel?.classList.add('hidden');
-          grid.classList.remove('hidden', 'sm:grid-cols-2', 'lg:grid-cols-3');
-          grid.classList.add('grid-cols-1');
-          apply();
+          nearbySection?.classList.remove('hidden');
+          grid?.classList.remove('hidden', 'sm:grid-cols-2', 'lg:grid-cols-3');
+          grid?.classList.add('grid-cols-1');
+          nearbyGrid?.classList.remove('sm:grid-cols-2', 'lg:grid-cols-3');
+          nearbyGrid?.classList.add('grid-cols-1');
+          if (items.length) apply();
         } else {
           mapPanel?.classList.add('hidden');
-          grid.classList.remove('hidden', 'grid-cols-1');
-          grid.classList.add('sm:grid-cols-2', 'lg:grid-cols-3');
-          apply();
+          nearbySection?.classList.remove('hidden');
+          grid?.classList.remove('hidden', 'grid-cols-1');
+          grid?.classList.add('sm:grid-cols-2', 'lg:grid-cols-3');
+          nearbyGrid?.classList.remove('grid-cols-1');
+          nearbyGrid?.classList.add('sm:grid-cols-2', 'lg:grid-cols-3');
+          if (items.length) apply();
         }
       };
 
