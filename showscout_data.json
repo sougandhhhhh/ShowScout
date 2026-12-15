@@ -4557,8 +4557,8 @@
         "RGB Laser",
         "Laser"
       ],
-      "logo_url": null,
-      "local_logo_path": null,
+      "logo_url": "/logos/MRSS.png",
+      "local_logo_path": "logos/MRSS.png",
       "source_ids": {
         "bms": "MRSS"
       }
