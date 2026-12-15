@@ -1,27 +1,12 @@
 ---
 import Icon from './Icon.astro';
 
-type ContactKind =
-  | 'email'
-  | 'github'
-  | 'linkedin'
-  | 'instagram'
-  | 'x'
-  | 'discord'
-  | 'telegram'
-  | 'snapchat'
-  | 'facebook';
+type ContactKind = 'email' | 'linkedin' | 'instagram';
 
 const contactLinks: { kind: ContactKind; label: string; href: string }[] = [
   { kind: 'email', label: 'Email (sougandh7ss@gmail.com)', href: 'mailto:sougandh7ss@gmail.com' },
-  { kind: 'github', label: 'GitHub', href: 'https://github.com/sougandhhhhh' },
   { kind: 'linkedin', label: 'LinkedIn', href: 'https://linkedin.com/in/sougandhhhhh' },
   { kind: 'instagram', label: 'Instagram', href: 'https://instagram.com/sougandhhhhh' },
-  { kind: 'x', label: 'X', href: 'https://x.com/sougandhhhhh' },
-  { kind: 'discord', label: 'Discord', href: 'https://discord.com/users/sougandhhhhh' },
-  { kind: 'telegram', label: 'Telegram', href: 'https://t.me/sougandhhhhh' },
-  { kind: 'snapchat', label: 'Snapchat', href: 'https://snapchat.com/add/sougandhhhhh' },
-  { kind: 'facebook', label: 'Facebook', href: 'https://facebook.com/sougandhhhhh' },
 ];
 
 const facts = [
