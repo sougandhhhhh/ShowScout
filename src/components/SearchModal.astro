@@ -111,6 +111,7 @@ sortedDistricts.forEach((d, idx) => {
     url: string;
     keywords: string;
     districtSlug?: string;
+    citySlug?: string;
     likeScore?: number;
   }
 
@@ -181,7 +182,7 @@ sortedDistricts.forEach((d, idx) => {
         }
         link.addEventListener('click', (event) => {
           if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-          const navWithOverlay = (window as Window & { __showScoutNavigateWithCity?: (slug: string) => void }).__showScoutNavigateWithCity;
+          const navWithOverlay = (window as Window & { __showScoutNavigateWithCity?: (slug: string, customHref?: string) => void }).__showScoutNavigateWithCity;
           if (typeof navWithOverlay === 'function') {
             event.preventDefault();
             modal?.classList.add('hidden');
@@ -190,6 +191,24 @@ sortedDistricts.forEach((d, idx) => {
             navWithOverlay(targetSlug);
           }
         });
+      } else if (doc.kind === 'theatre') {
+        const targetCitySlug = doc.citySlug || doc.districtSlug;
+        if (targetCitySlug) {
+          const sep = doc.url.includes('?') ? '&' : '?';
+          link.href = `${doc.url}${sep}city=${encodeURIComponent(targetCitySlug)}`;
+          link.addEventListener('click', (event) => {
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            const currentCity = modal?.dataset.city || '';
+            const navWithOverlay = (window as Window & { __showScoutNavigateWithCity?: (slug: string, customHref?: string) => void }).__showScoutNavigateWithCity;
+            if (typeof navWithOverlay === 'function' && currentCity !== targetCitySlug) {
+              event.preventDefault();
+              modal?.classList.add('hidden');
+              modal?.classList.remove('flex');
+              document.body.style.overflow = '';
+              navWithOverlay(targetCitySlug, link.href);
+            }
+          });
+        }
       }
       link.className =
         'flex min-h-[52px] items-center justify-between gap-3 px-4 py-3 transition hover:bg-canvas-muted';
@@ -256,6 +275,7 @@ sortedDistricts.forEach((d, idx) => {
             url: 'string',
             keywords: 'string',
             districtSlug: 'string',
+            citySlug: 'string',
             likeScore: 'number',
           },
         });
@@ -300,7 +320,7 @@ sortedDistricts.forEach((d, idx) => {
       term: q,
       properties: ['title', 'titleMl', 'subtitle', 'subtitleMl', 'keywords'],
       tolerance: 1,
-      limit: 80,
+      limit: 200,
     });
 
     let districtRank: Record<string, number> = {};
@@ -315,18 +335,45 @@ sortedDistricts.forEach((d, idx) => {
         : 99;
     };
 
-    const hits = [...result.hits]
+    const qLow = q.toLowerCase();
+    const tokens = qLow.split(/\s+/).filter(Boolean);
+    const relevanceTier = (doc: SearchDoc): number => {
+      const titleLow = (doc.title || '').toLowerCase();
+      const titleMlLow = (doc.titleMl || '').toLowerCase();
+      if (titleLow.includes(qLow) || titleMlLow.includes(qLow)) return 0;
+      if (tokens.length > 0 && tokens.every((tk) => titleLow.includes(tk) || titleMlLow.includes(tk))) {
+        return 1;
+      }
+      const hay = [doc.title, doc.titleMl, doc.subtitle, doc.subtitleMl, doc.keywords]
+        .join(' ')
+        .toLowerCase();
+      if (tokens.length > 0 && tokens.every((tk) => hay.includes(tk))) {
+        return 2;
+      }
+      return 3;
+    };
+
+    const rawHits = result.hits.map((hit) => ({
+      doc: hit.document as unknown as SearchDoc,
+      score: hit.score ?? 0,
+      tier: relevanceTier(hit.document as unknown as SearchDoc),
+    }));
+    const hasExactOrAllTokenMatch = rawHits.some((h) => h.tier <= 2);
+    const filteredHits = hasExactOrAllTokenMatch
+      ? rawHits.filter((h) => h.tier <= 2)
+      : rawHits;
+
+    const hits = filteredHits
       .sort((a, b) => {
-        const docA = a.document as unknown as SearchDoc;
-        const docB = b.document as unknown as SearchDoc;
-        const rDiff = rankFor(docA) - rankFor(docB);
+        if (a.tier !== b.tier) return a.tier - b.tier;
+        const rDiff = rankFor(a.doc) - rankFor(b.doc);
         if (rDiff !== 0) return rDiff;
-        const lDiff = (docB.likeScore ?? 0) - (docA.likeScore ?? 0);
+        const lDiff = (b.doc.likeScore ?? 0) - (a.doc.likeScore ?? 0);
         if (lDiff !== 0) return lDiff;
-        return (b.score ?? 0) - (a.score ?? 0);
+        return b.score - a.score;
       })
       .slice(0, 14)
-      .map((hit) => hit.document as unknown as SearchDoc);
+      .map((h) => h.doc);
     renderDocs(hits, q);
   }
 

@@ -440,13 +440,14 @@ const districtPayload = KERALA_DISTRICTS.map((d) => ({
       window.setTimeout(() => subcityList.querySelector('button')?.focus(), 1);
     }
 
-    function navigateToDistrict(slug) {
+    function navigateToDistrict(slug, customHref) {
       if (!slug) return;
       const { pathname, search } = window.location;
       let href;
 
-      // On /city/[other], update the /city/[slug] segment
-      if (pathname.startsWith('/city/')) {
+      if (customHref) {
+        href = customHref;
+      } else if (pathname.startsWith('/city/')) {
         href = `/city/${encodeURIComponent(slug)}`;
       } else if (pathname.startsWith('/theatres/') && pathname.length > '/theatres/'.length) {
         href = `/?city=${encodeURIComponent(slug)}`;

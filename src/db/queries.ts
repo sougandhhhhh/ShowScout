@@ -132,6 +132,7 @@ export interface SearchDocument {
   url: string;
   keywords: string;
   districtSlug?: string;
+  citySlug?: string;
   likeScore?: number;
 }
 
@@ -1269,6 +1270,7 @@ export async function searchIndex(db: ShowScoutDb, citySlug: string): Promise<Se
         amenities: theatres.amenities,
         cityName: cities.name,
         cityNameMl: cities.nameMl,
+        citySlug: cities.slug,
         district: cities.district,
       })
       .from(theatres)
@@ -1352,6 +1354,7 @@ export async function searchIndex(db: ShowScoutDb, citySlug: string): Promise<Se
         ...amenities,
       ].join(' '),
       districtSlug: dSlug,
+      citySlug: t.citySlug,
     });
   }
 
@@ -1384,6 +1387,7 @@ export async function searchIndex(db: ShowScoutDb, citySlug: string): Promise<Se
       url: `/city/${dSlug}`,
       keywords: [c.name, c.nameMl ?? '', c.district, distMl, c.slug].join(' '),
       districtSlug: dSlug,
+      citySlug: c.slug,
     });
   }
 
