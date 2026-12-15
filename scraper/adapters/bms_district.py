@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 import httpx
+from bs4 import BeautifulSoup
 
 from clean_showscout_data import clean_theatre_name, normalize_and_verify_logos
 from engine.time_utils import today_ist_str, to_ist_iso
@@ -319,6 +320,76 @@ def _parse_lang_from_child_event(event_name: str, base_title: str) -> str:
 def _parse_bms_release_date(raw_date: str | None) -> str | None:
     if not raw_date:
         return None
+
+
+def _extract_bms_cast_crew_from_html(html: str) -> list[dict[str, Any]]:
+    """3rd-priority fallback: extract Cast (up to 8) and Director/Producer (last 2) from BMS movie HTML."""
+    soup = BeautifulSoup(html, "lxml")
+    artist_imgs = list(
+        dict.fromkeys(re.findall(r"https://assets-in\.bmscdn\.com/iedb/artist/[^\"'\\\s]+", html))
+    )
+
+    def _find_photo(name: str, href: str) -> str | None:
+        if href and href != "#" and "/person/" in href:
+            pid = href.rstrip("/").rsplit("/", 1)[-1]
+            if pid.isdigit():
+                hit = next((u for u in artist_imgs if f"-{pid}-" in u), None)
+                if hit:
+                    return hit
+        slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+        if slug:
+            return next((u for u in artist_imgs if f"/{slug}-" in u.lower()), None)
+        return None
+
+    cast_items: list[dict[str, Any]] = []
+    crew_items: list[dict[str, Any]] = []
+    seen_cast: set[str] = set()
+    seen_crew: set[tuple[str, str]] = set()
+
+    for heading in soup.find_all(["h2", "h3", "h4"]):
+        sec_title = heading.get_text(" ", strip=True)
+        if sec_title not in ("Cast", "Crew"):
+            continue
+        sec = heading.find_parent("section") or (heading.find_parent("div") and heading.find_parent("div").find_parent("div"))
+        if not sec:
+            continue
+        for a in sec.find_all("a", href=True):
+            parts = list(a.stripped_strings)
+            if not parts:
+                continue
+            person_name = parts[0].strip()
+            if not person_name:
+                continue
+            role = parts[1].strip() if len(parts) > 1 else ("Actor" if sec_title == "Cast" else "Crew")
+            photo = _find_photo(person_name, str(a.get("href") or ""))
+            if sec_title == "Cast":
+                if person_name not in seen_cast:
+                    seen_cast.add(person_name)
+                    cast_items.append(
+                        {"name": person_name, "role": role, "kind": "cast", "profile_url": photo}
+                    )
+            else:
+                r_low = role.lower()
+                if "director" in r_low and "music" not in r_low and "art" not in r_low and "cinemat" not in r_low:
+                    norm_role = "Director"
+                elif r_low == "producer" or r_low.startswith("producer"):
+                    norm_role = "Producer"
+                else:
+                    continue
+                if (person_name, norm_role) not in seen_crew:
+                    seen_crew.add((person_name, norm_role))
+                    crew_items.append(
+                        {"name": person_name, "role": norm_role, "kind": "crew", "profile_url": photo}
+                    )
+
+    final_crew: list[dict[str, Any]] = []
+    for target in ("Director", "Producer"):
+        hit = next((c for c in crew_items if c["role"] == target), None)
+        if hit:
+            final_crew.append(hit)
+    final_crew = final_crew[:2]
+    cast_slots = max(0, 10 - len(final_crew))
+    return (cast_items[:cast_slots] + final_crew)[:10]
     s = str(raw_date).strip()
     if re.match(r"^\d{4}-\d{2}-\d{2}", s):
         return s[:10]
@@ -328,6 +399,76 @@ def _parse_bms_release_date(raw_date: str | None) -> str | None:
         except ValueError:
             continue
     return None
+
+
+def _extract_bms_cast_crew_from_html(html: str) -> list[dict[str, Any]]:
+    """3rd-priority fallback: extract Cast (up to 8) and Director/Producer (last 2) from BMS movie HTML."""
+    soup = BeautifulSoup(html, "lxml")
+    artist_imgs = list(
+        dict.fromkeys(re.findall(r"https://assets-in\.bmscdn\.com/iedb/artist/[^\"'\\\s]+", html))
+    )
+
+    def _find_photo(name: str, href: str) -> str | None:
+        if href and href != "#" and "/person/" in href:
+            pid = href.rstrip("/").rsplit("/", 1)[-1]
+            if pid.isdigit():
+                hit = next((u for u in artist_imgs if f"-{pid}-" in u), None)
+                if hit:
+                    return hit
+        slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+        if slug:
+            return next((u for u in artist_imgs if f"/{slug}-" in u.lower()), None)
+        return None
+
+    cast_items: list[dict[str, Any]] = []
+    crew_items: list[dict[str, Any]] = []
+    seen_cast: set[str] = set()
+    seen_crew: set[tuple[str, str]] = set()
+
+    for heading in soup.find_all(["h2", "h3", "h4"]):
+        sec_title = heading.get_text(" ", strip=True)
+        if sec_title not in ("Cast", "Crew"):
+            continue
+        sec = heading.find_parent("section") or (heading.find_parent("div") and heading.find_parent("div").find_parent("div"))
+        if not sec:
+            continue
+        for a in sec.find_all("a", href=True):
+            parts = list(a.stripped_strings)
+            if not parts:
+                continue
+            person_name = parts[0].strip()
+            if not person_name:
+                continue
+            role = parts[1].strip() if len(parts) > 1 else ("Actor" if sec_title == "Cast" else "Crew")
+            photo = _find_photo(person_name, str(a.get("href") or ""))
+            if sec_title == "Cast":
+                if person_name not in seen_cast:
+                    seen_cast.add(person_name)
+                    cast_items.append(
+                        {"name": person_name, "role": role, "kind": "cast", "profile_url": photo}
+                    )
+            else:
+                r_low = role.lower()
+                if "director" in r_low and "music" not in r_low and "art" not in r_low and "cinemat" not in r_low:
+                    norm_role = "Director"
+                elif r_low == "producer" or r_low.startswith("producer"):
+                    norm_role = "Producer"
+                else:
+                    continue
+                if (person_name, norm_role) not in seen_crew:
+                    seen_crew.add((person_name, norm_role))
+                    crew_items.append(
+                        {"name": person_name, "role": norm_role, "kind": "crew", "profile_url": photo}
+                    )
+
+    final_crew: list[dict[str, Any]] = []
+    for target in ("Director", "Producer"):
+        hit = next((c for c in crew_items if c["role"] == target), None)
+        if hit:
+            final_crew.append(hit)
+    final_crew = final_crew[:2]
+    cast_slots = max(0, 10 - len(final_crew))
+    return (cast_items[:cast_slots] + final_crew)[:10]
 
 
 async def _collect_bms_scope_async(
@@ -743,6 +884,10 @@ async def _collect_bms_scope_async(
                     agg = ((meta.get("ratings") or {}).get("aggregatedRatingString") or "").strip()
                     if agg and not m_entry.get("review_rating"):
                         m_entry["review_rating"] = agg
+            if not m_entry.get("_bms_cast_crew"):
+                bms_cc = _extract_bms_cast_crew_from_html(resp.text)
+                if bms_cc:
+                    m_entry["_bms_cast_crew"] = bms_cc
             if not m_entry.get("review_rating") and not m_entry.get("likes_text"):
                 m_lv = re.search(r"([\d.,]+\s*[KkMm]?\+?)\s*(?:Likes?|Votes?|are interested)", resp.text, re.I)
                 if m_lv:
@@ -795,16 +940,22 @@ async def _collect_bms_scope_async(
         seen_movie_ids.add(m_entry["movie_id"])
         movies_list.append(m_entry)
 
-    # 5. Enrich with TMDB (tmdb_id, synopsis fallback, TMDB billing-order cast_crew).
-    # Never fall back to BMS HTML cast/crew if TMDB does not match.
+    # 5. Enrich Cast & Crew: 1st TMDB -> 2nd IMDb -> 3rd BMS fallback.
     if enrich_tmdb and movies_list:
         t0 = time.perf_counter()
         enrich_movies_with_tmdb(movies_list, api_key=os.getenv("TMDB_API_KEY"))
         prof["tmdb_enrich"] = time.perf_counter() - t0
         enrich_movies_with_imdb(movies_list, today_str=target_date)
 
+    # 3rd-priority cast/crew fallback: BMS only when both TMDB and IMDb returned empty
+    for m_entry in movies_list:
+        bms_cc = m_entry.pop("_bms_cast_crew", None)
+        if not m_entry.get("cast_crew") and bms_cc:
+            m_entry["cast_crew"] = bms_cc
+
     # Merge upcoming Discover movies whose release_date > target_date (e.g. Avengers: Doomsday, Dune: Part Three)
     for ext in extra_coming_candidates:
+        ext.pop("_bms_cast_crew", None)
         ext.pop("_event_code", None)
         ext.pop("_slug", None)
         rd = ext.get("release_date") or ""
