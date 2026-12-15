@@ -3,6 +3,7 @@ import BackButton from '@components/BackButton.astro';
 import BookButton from '@components/BookButton.astro';
 import EmptyState from '@components/EmptyState.astro';
 import Icon from '@components/Icon.astro';
+import Rating from '@components/Rating.astro';
 import ShowBadge from '@components/ShowBadge.astro';
 import TheatreLogo from '@components/TheatreLogo.astro';
 import { getDb } from '@db/index';
@@ -13,11 +14,13 @@ import { toDistrictSlug } from '@lib/districts';
 import {
   cleanTheatreName,
   formatInr,
+  formatReleaseDate,
   formatRuntime,
   formatShowDateIST,
   formatShowTimeIST,
   getDateBoxLabelIST,
   getShowDateKeyIST,
+  parseRatingScore,
 } from '@lib/format';
 
 const slug = Astro.params.slug;
@@ -161,31 +164,47 @@ const uniqueDates = Array.from(
           )}
         </div>
 
-        {uniqueDates.length > 0 && (
-          <div class="mb-4 flex flex-wrap gap-2" role="group" aria-label="Filter by date">
-            {uniqueDates.map((d, index) => {
-              const box = getDateBoxLabelIST(d);
-              const active = index === 0;
-              return (
-                <button
-                  type="button"
-                  data-date-box
-                  data-date={d}
-                  aria-pressed={active ? 'true' : 'false'}
-                  class={`inline-flex min-h-[40px] min-w-[124px] flex-1 items-center justify-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition sm:min-h-[36px] sm:flex-none sm:min-w-[140px] sm:px-4 ${
-                    active
-                      ? 'border-accent bg-accent text-accent-ink'
-                      : 'border-line bg-canvas-elevated text-black dark:text-white hover:border-line-strong'
-                  }`}
-                >
-                  <span class="text-[10px] uppercase tracking-wider">
-                    {box.relative ?? box.weekday}
-                  </span>
-                  <span aria-hidden="true">·</span>
-                  <span>{box.dayMonth}</span>
-                </button>
-              );
-            })}
+        {grouped.length > 0 && (
+          <div class="mb-4 flex flex-wrap items-center gap-2.5" role="region" aria-label="Filter and sort movies">
+            {uniqueDates.length > 0 && (
+              <div class="flex flex-wrap gap-2" role="group" aria-label="Filter by date">
+                {uniqueDates.map((d, index) => {
+                  const box = getDateBoxLabelIST(d);
+                  const active = index === 0;
+                  return (
+                    <button
+                      type="button"
+                      data-date-box
+                      data-date={d}
+                      aria-pressed={active ? 'true' : 'false'}
+                      class={`inline-flex min-h-[40px] min-w-[124px] flex-1 items-center justify-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition sm:min-h-[36px] sm:flex-none sm:min-w-[140px] sm:px-4 ${
+                        active
+                          ? 'border-accent bg-accent text-accent-ink'
+                          : 'border-line bg-canvas-elevated text-black dark:text-white hover:border-line-strong'
+                      }`}
+                    >
+                      <span class="text-[10px] uppercase tracking-wider">
+                        {box.relative ?? box.weekday}
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span>{box.dayMonth}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            <select
+              id="theatre-movie-sort"
+              aria-label="Sort movies"
+              class="min-h-[44px] min-w-[155px] flex-1 rounded-full border border-line bg-canvas-elevated px-3.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:ml-auto sm:min-h-[36px] sm:flex-none"
+            >
+              <option value="shows-desc" selected>Sort: Most shows</option>
+              <option value="rating-desc">Sort: Highest rated</option>
+              <option value="price-asc">Sort: Lowest price</option>
+              <option value="time-asc">Sort: Earliest show</option>
+              <option value="title-asc">Sort: Title (A–Z)</option>
+            </select>
           </div>
         )}
 
@@ -203,6 +222,8 @@ const uniqueDates = Array.from(
             {grouped.map((group) => (
               <article
                 data-theatre-movie-card
+                data-rating={String(parseRatingScore(group.movieRating))}
+                data-title={group.movieTitle.toLowerCase()}
                 class="box-border flex w-full min-w-0 flex-col overflow-hidden rounded-card border border-line bg-canvas-elevated p-5"
               >
                 <div class="flex items-start justify-between gap-4 border-b border-line pb-4">
@@ -239,9 +260,20 @@ const uniqueDates = Array.from(
                         {group.certificate ? `${group.certificate} · ` : ''}
                         {formatRuntime(group.runtimeMin)}
                       </p>
+                      {(group.movieRating || group.releaseDate) && (
+                        <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-muted">
+                          {group.movieRating && <Rating value={group.movieRating} />}
+                          {group.movieRating && group.releaseDate && (
+                            <span class="text-ink-subtle" aria-hidden="true">·</span>
+                          )}
+                          {group.releaseDate && (
+                            <span>{formatReleaseDate(group.releaseDate)}</span>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </div>
-                  <span class="shrink-0 text-xs font-medium text-ink-subtle">
+                  <span data-movie-show-count class="shrink-0 text-xs font-medium text-ink-subtle">
                     {group.shows.length} show{group.shows.length === 1 ? '' : 's'}
                   </span>
                 </div>
@@ -251,6 +283,8 @@ const uniqueDates = Array.from(
                     <div
                       data-theatre-show-item
                       data-date={getShowDateKeyIST(show.startsAt)}
+                      data-price={String(show.minPriceInr ?? 999999)}
+                      data-starts-at={String(new Date(show.startsAt).getTime())}
                       class="box-border flex h-full w-full min-w-0 flex-col justify-between gap-2.5 overflow-hidden rounded-control border border-line bg-canvas p-3.5"
                     >
                       <div class="flex flex-wrap items-start justify-between gap-2">
@@ -293,6 +327,7 @@ const uniqueDates = Array.from(
       <script is:inline data-astro-rerun>
         (() => {
           const dateBoxes = Array.from(document.querySelectorAll('[data-date-box]'));
+          const sortSelect = document.getElementById('theatre-movie-sort');
           const container = document.getElementById('theatre-movies-container');
           if (!container) return;
 
@@ -344,14 +379,60 @@ const uniqueDates = Array.from(
           };
 
           const applyDate = () => {
+            const sortBy = sortSelect?.value || 'shows-desc';
+            const metrics = new Map();
+
             for (const card of movieCards) {
               const showItems = Array.from(card.querySelectorAll('[data-theatre-show-item]'));
               let visibleShows = 0;
+              let minPrice = 999999;
+              let earliest = Number.MAX_SAFE_INTEGER;
               for (const item of showItems) {
                 const ok = selectedDate === 'all' || item.getAttribute('data-date') === selectedDate;
                 item.classList.toggle('hidden', !ok);
-                if (ok) visibleShows += 1;
+                if (ok) {
+                  visibleShows += 1;
+                  const sPrice = Number(item.getAttribute('data-price') || '999999');
+                  const sTime = Number(item.getAttribute('data-starts-at') || String(Number.MAX_SAFE_INTEGER));
+                  if (sPrice < minPrice) minPrice = sPrice;
+                  if (sTime < earliest) earliest = sTime;
+                }
               }
+              const countEl = card.querySelector('[data-movie-show-count]');
+              if (countEl) {
+                countEl.textContent = `${visibleShows} show${visibleShows === 1 ? '' : 's'}`;
+              }
+              metrics.set(card, { visibleShows, minPrice, earliest });
+            }
+
+            const sorted = [...movieCards].sort((a, b) => {
+              const ma = metrics.get(a);
+              const mb = metrics.get(b);
+              if (sortBy === 'rating-desc') {
+                return (
+                  Number(b.getAttribute('data-rating')) - Number(a.getAttribute('data-rating')) ||
+                  mb.visibleShows - ma.visibleShows
+                );
+              }
+              if (sortBy === 'price-asc') {
+                return ma.minPrice - mb.minPrice || mb.visibleShows - ma.visibleShows;
+              }
+              if (sortBy === 'time-asc') {
+                return ma.earliest - mb.earliest || mb.visibleShows - ma.visibleShows;
+              }
+              if (sortBy === 'title-asc') {
+                return (a.getAttribute('data-title') || '').localeCompare(b.getAttribute('data-title') || '');
+              }
+              return (
+                mb.visibleShows - ma.visibleShows ||
+                ma.minPrice - mb.minPrice ||
+                ma.earliest - mb.earliest
+              );
+            });
+
+            for (const card of sorted) {
+              container.appendChild(card);
+              const { visibleShows } = metrics.get(card);
               card.classList.toggle('hidden', visibleShows === 0);
             }
           };
@@ -363,6 +444,7 @@ const uniqueDates = Array.from(
               applyDate();
             }),
           );
+          sortSelect?.addEventListener('change', applyDate);
 
           applyDate();
         })();

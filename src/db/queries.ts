@@ -62,6 +62,7 @@ export interface ShowWithDetails {
   runtimeMin: number | null;
   certificate: string | null;
   movieRating: string | null;
+  movieReleaseDate?: string | null;
   movieGenres: string[];
   theatreId: number;
   theatreSlug: string;
@@ -864,6 +865,7 @@ export async function getMovieWithShows(
       runtimeMin: movies.runtimeMin,
       certificate: movies.certificate,
       movieRating: movies.rating,
+      movieReleaseDate: movies.releaseDate,
       movieGenres: movies.genres,
       theatreId: theatres.id,
       theatreSlug: theatres.slug,
@@ -1119,6 +1121,8 @@ export async function getTheatreWithShows(
     posterUrl: string | null;
     certificate: string | null;
     runtimeMin: number | null;
+    movieRating: string | null;
+    releaseDate: string | null;
     shows: ShowWithDetails[];
   }>;
 } | null> {
@@ -1159,6 +1163,7 @@ export async function getTheatreWithShows(
       runtimeMin: movies.runtimeMin,
       certificate: movies.certificate,
       movieRating: movies.rating,
+      movieReleaseDate: movies.releaseDate,
       movieGenres: movies.genres,
       theatreId: theatres.id,
       theatreSlug: theatres.slug,
@@ -1208,6 +1213,8 @@ export async function getTheatreWithShows(
       posterUrl: string | null;
       certificate: string | null;
       runtimeMin: number | null;
+      movieRating: string | null;
+      releaseDate: string | null;
       shows: ShowWithDetails[];
     }
   >();
@@ -1225,6 +1232,8 @@ export async function getTheatreWithShows(
         posterUrl: show.posterUrl,
         certificate: show.certificate,
         runtimeMin: show.runtimeMin,
+        movieRating: show.movieRating ?? null,
+        releaseDate: show.movieReleaseDate ?? null,
         shows: [show],
       });
     }
