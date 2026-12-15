@@ -9871,12 +9871,12 @@
         "Thriller"
       ],
       "cbfc_rating": "U",
-      "runtime_minutes": 155,
+      "runtime_minutes": null,
       "release_date": "1993-07-13",
       "status": "now_showing",
       "review_rating": "imdb:7.8/10(2k+)",
       "likes_text": null,
-      "synopsis": "Hyun-soo, a C.E.O of a private detective agency, visits a pension with a client asking for her dog. While waiting outside of pension, he is falsely accused of kidnapping the client. During the arrest Hyun-soo, a serious car accident occurs and people misunderstand Hyun-soo as a prosecutor instead of a suspect. To find the real criminal, Hyun-soo pretends to be a prosecutor. Hwa-jin is an elite prosecutor but demoted to the provinces while trying to catch a law firm conglomerate Do-hoon, who colluded with the prosecutor’s leadership, meets Hyun-soo. Hwa-jin finds out the case is related to Do-hoon, she begins cooperating with Hyun-soo. While cooperating is on-going, they realize that there is a dirty truth behind the crime.",
+      "synopsis": "Kicha is a modern-day Robin Hood, who along with his friend, Mani, steals from the rich to aid the poor. In society, he is a respected man who runs a small business.",
       "poster_url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC/et00118035-njycrawygd-portrait.jpg",
       "tmdb_id": 66530,
       "cast_crew": [
@@ -11309,44 +11309,7 @@
       "synopsis": null,
       "poster_url": "https://assets-in.bmscdn.com/iedb/movies/images/mobile/thumbnail/xlarge/love-bite-et00526464-1795770117.jpg",
       "tmdb_id": null,
-      "cast_crew": [
-        {
-          "name": "Bjorn Surrao",
-          "role": "Cast",
-          "kind": "cast",
-          "profile_url": null
-        },
-        {
-          "name": "Santhanam",
-          "role": "Cast",
-          "kind": "cast",
-          "profile_url": null
-        },
-        {
-          "name": "Aparna Das",
-          "role": "Cast",
-          "kind": "cast",
-          "profile_url": null
-        },
-        {
-          "name": "Motta Rajendran",
-          "role": "Cast",
-          "kind": "cast",
-          "profile_url": null
-        },
-        {
-          "name": "Selvin Raj Xavier",
-          "role": "Director",
-          "kind": "crew",
-          "profile_url": null
-        },
-        {
-          "name": "Shyam Mura",
-          "role": "Writer",
-          "kind": "crew",
-          "profile_url": null
-        }
-      ]
+      "cast_crew": []
     },
     {
       "movie_id": "king-et00455480",
