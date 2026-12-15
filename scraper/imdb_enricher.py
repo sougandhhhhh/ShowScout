@@ -32,10 +32,15 @@ def _format_votes(votes: Any) -> str:
     if n <= 0:
         return ""
     if n >= 1_000_000:
-        return f"{n / 1_000_000:.1f}M".replace(".0M", "M")
+        whole_tenths = n // 100_000
+        return (f"{whole_tenths / 10:.1f}M+" if whole_tenths % 10 else f"{whole_tenths // 10}M+")
     if n >= 1_000:
-        return f"{n / 1_000:.1f}k".replace(".0k", "k")
-    return str(n)
+        return f"{n // 1_000}k+"
+    if n >= 100:
+        return f"{(n // 100) * 100}+"
+    if n >= 10:
+        return f"{(n // 10) * 10}+"
+    return "<10"
 
 
 def _format_imdb_rating(avg: Any, votes: Any) -> Optional[str]:
