@@ -104,6 +104,7 @@ EXACT_PIN_TO_DISTRICT: dict[str, str] = {
     "686673": "Ernakulam",     # Muvattupuzha / Velloorkunnam
     "680018": "Ernakulam",     # BMS typo for 682018 (Sarita/Savita/Sangeeta Ernakulam)
     "689695": "Kollam",        # Pathanapuram
+    "689121": "Alappuzha",     # Chengannur
 }
 
 PIN_RANGE_TO_DISTRICT: list[tuple[int, int, str]] = [
@@ -135,6 +136,11 @@ PIN3_TO_DISTRICT: dict[str, str] = {
 
 # Border-town locality alias map constrained to (district, alias_token) -> target city_slug
 BORDER_TOWN_ALIASES: dict[tuple[str, str], str] = {
+    # Alappuzha
+    ("Alappuzha", "kattanam"): "kayamkulam",
+    ("Alappuzha", "eramalloor"): "cherthala",
+    ("Alappuzha", "eramallur"): "cherthala",
+    ("Alappuzha", "ezhupunna"): "cherthala",
     # Malappuram
     ("Malappuram", "changaramkulam"): "ponnani",
     ("Malappuram", "edappal"): "ponnani",
@@ -518,11 +524,8 @@ def _load_verified_coords() -> dict[str, dict[str, Any]]:
         return {}
 
 
-def fix_cities_and_physical_locations(
-    cities: list[dict[str, Any]],
-    theatres: list[dict[str, Any]],
-) -> list[dict[str, Any]]:
-    """Backfill missing city coords, apply verified OSM theatre coords, normalize city names, and run 4-step resolution."""
+def apply_verified_theatre_coords(theatres: list[dict[str, Any]]) -> list[tuple[str, str, float | None, float | None, float, float, str]]:
+    """Apply verified physical cinema coordinates from verified_theatre_coords.json."""
     verified_coords = _load_verified_coords()
     coord_updates: list[tuple[str, str, float | None, float | None, float, float, str]] = []
     for t in theatres:
@@ -540,6 +543,15 @@ def fix_cities_and_physical_locations(
         print(f"\n[VERIFIED COORDINATE UPDATES] ({len(coord_updates)} theatres updated):")
         for tid, tname, olat, olng, vlat, vlng, src in coord_updates:
             print(f"  {tid:8s} | {tname[:38]:38s} | ({olat}, {olng}) -> ({vlat}, {vlng}) [{src}]")
+    return coord_updates
+
+
+def fix_cities_and_physical_locations(
+    cities: list[dict[str, Any]],
+    theatres: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Backfill missing city coords, apply verified OSM theatre coords, normalize city names, and run 4-step resolution."""
+    apply_verified_theatre_coords(theatres)
 
     cities_by_slug: dict[str, dict[str, Any]] = {}
     for c in cities:
@@ -585,19 +597,19 @@ def fix_cities_and_physical_locations(
             )
             resolved_district = nearest_any["district"]
 
-        # Step 3: Match clean_locality_text against cities + border-town aliases within resolved_district
+        # Step 3: Collect candidate cities + border-town aliases within resolved_district and pick closest
         district_cities = [c for c in cities_by_slug.values() if c.get("district") == resolved_district] if resolved_district else list(cities_by_slug.values())
-        matched_slug: Optional[str] = None
+        candidate_slugs: list[str] = []
 
-        # 3a. Exact city names in clean_locality_text (longest name first)
+        # 3a. Exact city names in clean_locality_text
         for c in sorted(district_cities, key=lambda x: len(x["city_name"]), reverse=True):
             cname_low = c["city_name"].lower()
             if re.search(rf"\b{re.escape(cname_low)}\b", clean_low):
-                matched_slug = c["city_slug"]
-                break
+                if c["city_slug"] not in candidate_slugs:
+                    candidate_slugs.append(c["city_slug"])
 
         # 3b. Statewide border-town aliases constrained to resolved_district
-        if not matched_slug and resolved_district:
+        if resolved_district:
             for (dist_key, alias_tok), target_slug in sorted(
                 BORDER_TOWN_ALIASES.items(),
                 key=lambda kv: len(kv[0][1]),
@@ -606,8 +618,30 @@ def fix_cities_and_physical_locations(
                 if dist_key != resolved_district or target_slug not in cities_by_slug:
                     continue
                 if re.search(rf"\b{re.escape(alias_tok)}\b", clean_low):
-                    matched_slug = target_slug
-                    break
+                    if target_slug not in candidate_slugs:
+                        candidate_slugs.append(target_slug)
+
+        # 3c. Explicit PIN -> city overrides for border towns where district HQ appears in address
+        if pin_m and pin_m.group(1) == "686664" and "piravom" in cities_by_slug:
+            if "piravom" not in candidate_slugs:
+                candidate_slugs.append("piravom")
+
+        matched_slug: Optional[str] = None
+        if candidate_slugs:
+            if lat is not None and lng is not None:
+                geo_cands = [
+                    cities_by_slug[s]
+                    for s in candidate_slugs
+                    if cities_by_slug[s].get("latitude") is not None and cities_by_slug[s].get("longitude") is not None
+                ]
+                if geo_cands:
+                    matched_slug = min(
+                        geo_cands,
+                        key=lambda c: haversine_meters(lat, lng, c["latitude"], c["longitude"]),
+                    )["city_slug"]
+            if not matched_slug:
+                non_hq = [s for s in candidate_slugs if s != (resolved_district or "").lower()]
+                matched_slug = non_hq[0] if non_hq else candidate_slugs[0]
 
         # Step 4: Nearest in-district city fallback by Haversine distance
         if not matched_slug and lat is not None and lng is not None:

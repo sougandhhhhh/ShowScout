@@ -1124,6 +1124,12 @@ async def run_pipeline(args: argparse.Namespace) -> int:
     payload_dict = payload.model_dump(mode="json")
     payload_dict["movies"] = movie_dicts
 
+    from merge_kerala_sources import fix_cities_and_physical_locations
+
+    payload_dict["cities"] = fix_cities_and_physical_locations(
+        payload_dict["cities"], payload_dict["theatres"]
+    )
+
     # Print Request Audit
     elapsed = time.monotonic() - t0
     avg_reqs = (audit.total_http_requests / audit.pages_requested) if audit.pages_requested else 0.0

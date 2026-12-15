@@ -144,6 +144,8 @@ def validate_and_report(
         s = f"{float(val):.6f}".rstrip("0").rstrip(".")
         return len(s.split(".")[1]) if "." in s else 0
 
+    import math
+
     for t in theatres:
         tid = t.get("theatre_id") or ""
         tname = t.get("name") or ""
@@ -151,7 +153,13 @@ def validate_and_report(
         if lat is None or lng is None:
             missing_theatre_coords.append(f"{tid} ({tname})")
             continue
+        if not isinstance(lat, (int, float)) or not isinstance(lng, (int, float)):
+            out_of_bounds.append(f"{tid} ({tname}): invalid format {lat!r}, {lng!r}")
+            continue
         flat, flng = float(lat), float(lng)
+        if not (math.isfinite(flat) and math.isfinite(flng)):
+            out_of_bounds.append(f"{tid} ({tname}): non-finite {flat}, {flng}")
+            continue
         if 74.0 <= flat <= 78.0 and 8.0 <= flng <= 13.0:
             swapped_coords.append(f"{tid} ({tname}): {flat}, {flng}")
         if not (8.1 <= flat <= 12.9 and 74.7 <= flng <= 77.6):

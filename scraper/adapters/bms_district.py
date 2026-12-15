@@ -25,7 +25,7 @@ from seats_parsers import (
     _normalize_likes_and_rating,
     _normalize_movie_status,
 )
-from imdb_enricher import enrich_movies_with_imdb
+from imdb_enricher import _format_votes, enrich_movies_with_imdb
 from tmdb_enricher import enrich_movies_with_tmdb
 
 from .base import AdapterResult
@@ -886,9 +886,8 @@ async def _collect_bms_scope_async(
                         v_match = re.search(r"([\d.,]+\s*[KkMm]?\+?)\s*Votes?", resp.text, re.I)
                         if v_match:
                             v_clean = re.sub(r"\s+", "", v_match.group(1)).replace("K", "k")
-                            if v_clean.isdigit() and int(v_clean) < 10:
-                                v_clean = "<10"
-                            m_entry["review_rating"] = f"{agg}({v_clean})"
+                            v_fmt = _format_votes(v_clean) or "<10"
+                            m_entry["review_rating"] = f"{agg}({v_fmt})"
                         else:
                             m_entry["review_rating"] = f"{agg}(<10)"
             if not m_entry.get("_bms_cast_crew"):

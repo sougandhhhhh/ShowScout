@@ -144,3 +144,57 @@ def test_location_validation_swaps_duplicates_and_verified_coords() -> None:
     }
     assert validate_and_report(swapped_payload) is False
 
+
+def test_city_resolution_prefers_local_town_over_district_hq() -> None:
+    from merge_kerala_sources import fix_cities_and_physical_locations
+
+    cities = [
+        {"city_slug": "alappuzha", "city_name": "Alappuzha", "district": "Alappuzha", "latitude": 9.4981, "longitude": 76.3388},
+        {"city_slug": "cherthala", "city_name": "Cherthala", "district": "Alappuzha", "latitude": 9.6868, "longitude": 76.3361},
+        {"city_slug": "chengannur", "city_name": "Chengannur", "district": "Alappuzha", "latitude": 9.3183, "longitude": 76.6122},
+        {"city_slug": "kozhikode", "city_name": "Kozhikode", "district": "Kozhikode", "latitude": 11.2588, "longitude": 75.7804},
+        {"city_slug": "kochi", "city_name": "Kochi", "district": "Ernakulam", "latitude": 9.9312, "longitude": 76.2673},
+        {"city_slug": "piravom", "city_name": "Piravom", "district": "Ernakulam", "latitude": 9.8732, "longitude": 76.4914},
+    ]
+    theatres = [
+        {
+            "theatre_id": "KSTC",
+            "name": "Cherthala Kairali Sree Theatre",
+            "primary_city_slug": "alappuzha",
+            "address": "Cherthala Road, Kodathikavala, Cherthala, Alappuzha, Kerala 688524, India",
+            "latitude": 9.6889,
+            "longitude": 76.3428,
+        },
+        {
+            "theatre_id": "CCSN",
+            "name": "C Cinemas",
+            "primary_city_slug": "chengannur",
+            "address": "MC Road, Chengannur, Kerala 689121, India",
+            "latitude": 9.318376,
+            "longitude": 76.611101,
+        },
+        {
+            "theatre_id": "1054725",
+            "name": "Magic Frames Apsara",
+            "primary_city_slug": "kozhikode",
+            "address": "Railway Station Link Road, Kozhikode, Kerala 673001, India",
+            "latitude": 11.248182,
+            "longitude": 75.785297,
+        },
+        {
+            "theatre_id": "DSCC",
+            "name": "Dharsana Cinema Complex",
+            "primary_city_slug": "kochi",
+            "address": "Kaduthuruthy Road, Kochi, Kerala 686664, India",
+            "latitude": 9.8691,
+            "longitude": 76.4897,
+        },
+    ]
+    fix_cities_and_physical_locations(cities, theatres)
+    by_id = {t["theatre_id"]: t for t in theatres}
+    assert by_id["KSTC"]["primary_city_slug"] == "cherthala"
+    assert by_id["CCSN"]["primary_city_slug"] == "chengannur"
+    assert by_id["DSCC"]["primary_city_slug"] == "piravom"
+    assert (by_id["CCSN"]["latitude"], by_id["CCSN"]["longitude"]) == (9.319532, 76.612576)
+    assert (by_id["1054725"]["latitude"], by_id["1054725"]["longitude"]) == (11.247005, 75.78371)
+

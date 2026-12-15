@@ -53,7 +53,18 @@ def run_location_audit(
     cities = {c["city_slug"]: c for c in data["cities"]}
     theatres = data["theatres"]
 
-    osm_pois: list[tuple[float, float, str]] = []
+    verified_overrides: dict[str, Any] = {}
+    vc_path = Path(__file__).resolve().parent / "verified_theatre_coords.json"
+    if vc_path.exists():
+        try:
+            verified_overrides = (json.loads(vc_path.read_text(encoding="utf-8")).get("theatres") or {})
+        except Exception:
+            verified_overrides = {}
+
+    cinema_pois: list[tuple[float, float, str]] = []
+    mall_pois: list[tuple[float, float, str]] = []
+    _MALL_NAME_RE = re.compile(r"\b(?:mall|centre|center|plaza|square|arcade|complex|galleria)\b", re.I)
+
     for p in (osm_cinemas_path, osm_malls_path):
         if not p.exists():
             continue
@@ -64,12 +75,20 @@ def run_location_audit(
                 continue
             lat = el.get("lat") or (el.get("center") or {}).get("lat")
             lon = el.get("lon") or (el.get("center") or {}).get("lon")
-            if lat is not None and lon is not None:
-                osm_pois.append((float(lat), float(lon), tags.get("name") or ""))
+            if lat is None or lon is None:
+                continue
+            amenity = tags.get("amenity")
+            shop = tags.get("shop")
+            building = tags.get("building")
+            pname = tags.get("name") or ""
+            if amenity in ("cinema", "theatre") or p == osm_cinemas_path:
+                cinema_pois.append((float(lat), float(lon), pname))
+            elif (shop == "mall" or building == "mall") and _MALL_NAME_RE.search(pname):
+                mall_pois.append((float(lat), float(lon), pname))
 
     coord_groups: dict[tuple[float, float], list[str]] = defaultdict(list)
     for t in theatres:
-        if t.get("latitude") is not None and t.get("longitude") is not None:
+        if isinstance(t.get("latitude"), (int, float)) and isinstance(t.get("longitude"), (int, float)):
             coord_groups[(round(float(t["latitude"]), 5), round(float(t["longitude"]), 5))].append(
                 t["theatre_id"]
             )
@@ -78,6 +97,7 @@ def run_location_audit(
         d: {
             "total": 0,
             "osm_verified": 0,
+            "mall_verified": 0,
             "missing": 0,
             "incorrect_or_swapped": 0,
             "duplicate_sister_halls": 0,
@@ -95,6 +115,7 @@ def run_location_audit(
             {
                 "total": 0,
                 "osm_verified": 0,
+                "mall_verified": 0,
                 "missing": 0,
                 "incorrect_or_swapped": 0,
                 "duplicate_sister_halls": 0,
@@ -107,6 +128,11 @@ def run_location_audit(
         if lat is None or lng is None:
             bucket["missing"] += 1
             bucket["manual_review"].append({"theatre_id": tid, "name": t["name"], "reason": "missing_coords"})
+            continue
+
+        if not isinstance(lat, (int, float)) or not isinstance(lng, (int, float)) or not (math.isfinite(float(lat)) and math.isfinite(float(lng))):
+            bucket["incorrect_or_swapped"] += 1
+            bucket["manual_review"].append({"theatre_id": tid, "name": t["name"], "reason": "invalid_coord_format"})
             continue
 
         flat, flng = float(lat), float(lng)
@@ -126,19 +152,38 @@ def run_location_audit(
                     {"theatre_id": tid, "name": t["name"], "reason": f"pin_{pm.group(1)}_{exp}_vs_{dist}"}
                 )
 
-        if osm_pois:
-            best_d = min(_hav_m(flat, flng, ol, oln) for ol, oln, _ in osm_pois)
-            if best_d <= 400.0:
-                bucket["osm_verified"] += 1
-            else:
-                reason = "low_precision_and_no_osm_poi" if min(_dec_places(flat), _dec_places(flng)) <= 3 else "no_osm_cinema_poi_within_400m"
-                bucket["manual_review"].append(
-                    {"theatre_id": tid, "name": t["name"], "reason": reason, "nearest_osm_m": round(best_d)}
-                )
+        low_prec = min(_dec_places(flat), _dec_places(flng)) <= 3
+        best_cin = min((_hav_m(flat, flng, ol, oln) for ol, oln, _ in cinema_pois), default=999999.0)
+        best_mall = min((_hav_m(flat, flng, ol, oln) for ol, oln, _ in mall_pois), default=999999.0)
+
+        if low_prec:
+            bucket["manual_review"].append(
+                {
+                    "theatre_id": tid,
+                    "name": t["name"],
+                    "reason": "low_precision_coords",
+                    "nearest_osm_m": round(best_cin),
+                }
+            )
+        elif tid in verified_overrides or best_cin <= 400.0:
+            bucket["osm_verified"] += 1
+        elif best_mall <= 200.0:
+            bucket["osm_verified"] += 1
+            bucket["mall_verified"] += 1
+        else:
+            bucket["manual_review"].append(
+                {
+                    "theatre_id": tid,
+                    "name": t["name"],
+                    "reason": "no_osm_cinema_poi_within_400m",
+                    "nearest_osm_m": round(best_cin),
+                }
+            )
 
     report = {
         "total_theatres": len(theatres),
         "osm_verified_total": sum(v["osm_verified"] for v in by_district.values()),
+        "mall_verified_total": sum(v["mall_verified"] for v in by_district.values()),
         "missing_total": sum(v["missing"] for v in by_district.values()),
         "incorrect_or_swapped_total": sum(v["incorrect_or_swapped"] for v in by_district.values()),
         "duplicate_clusters": {f"{k[0]},{k[1]}": v for k, v in coord_groups.items() if len(v) > 1},

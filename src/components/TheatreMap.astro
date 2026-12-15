@@ -30,7 +30,13 @@ const {
   title = 'Theatres on OpenStreetMap',
 } = Astro.props;
 
-const mappable = theatres.filter((t) => t.lat != null && t.lng != null);
+const mappable = theatres.filter(
+  (t) =>
+    typeof t.lat === 'number' &&
+    typeof t.lng === 'number' &&
+    Number.isFinite(t.lat) &&
+    Number.isFinite(t.lng),
+);
 
 interface MapPoint {
   slug: string;
@@ -260,8 +266,27 @@ const pointsJson = JSON.stringify(points).replace(/</g, '\\u003c');
         setActive(-1);
       };
 
+      // Micro-offset co-located sister-hall pins (~7m) on canvas so every pin is individually clickable
+      const coordBuckets = new Map<string, number[]>();
+      points.forEach((p, idx) => {
+        const key = `${p.lat.toFixed(5)},${p.lng.toFixed(5)}`;
+        const arr = coordBuckets.get(key) ?? [];
+        arr.push(idx);
+        coordBuckets.set(key, arr);
+      });
+
       points.forEach((point, i) => {
-        const marker = L.marker([point.lat, point.lng], {
+        const key = `${point.lat.toFixed(5)},${point.lng.toFixed(5)}`;
+        const siblings = coordBuckets.get(key) ?? [i];
+        let markerLat = point.lat;
+        let markerLng = point.lng;
+        if (siblings.length > 1) {
+          const pos = siblings.indexOf(i);
+          const angle = (2 * Math.PI * pos) / siblings.length;
+          markerLat += Math.sin(angle) * 0.00006;
+          markerLng += Math.cos(angle) * 0.00007;
+        }
+        const marker = L.marker([markerLat, markerLng], {
           icon: pinIcon,
           title: point.name,
           riseOnHover: true,

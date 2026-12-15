@@ -288,5 +288,35 @@ def test_imdb_rejects_tv_miniseries_and_wrong_year(tmp_path: Path, monkeypatch) 
     assert movies[0]["review_rating"] == "bms:8.5/10(<10)"
 
 
+def test_bms_and_imdb_votes_round_down_consistently(tmp_path: Path, monkeypatch) -> None:
+    from imdb_enricher import _format_votes, enrich_movies_with_imdb
+
+    assert _format_votes(419) == "400+"
+    assert _format_votes("490+") == "400+"
+    assert _format_votes("220+") == "200+"
+    assert _format_votes("49.2k") == "49k+"
+    assert _format_votes("49.2K+") == "49k+"
+    assert _format_votes(26) == "20+"
+    assert _format_votes(7) == "<10"
+    assert _format_votes(1_500_000) == "1.5M+"
+
+    monkeypatch.setattr("pyimdb.search_titles", lambda q: [])
+    movies = [
+        {"title": "Pathira Kurukkan", "status": "now_showing", "release_date": "2026-12-11", "review_rating": "8.9/10(490+)", "cast_crew": []},
+        {"title": "Pinnale", "status": "now_showing", "release_date": "2026-12-11", "review_rating": "bms:9/10(220+)", "cast_crew": []},
+        {"title": "Old Cached", "status": "now_showing", "release_date": "2026-12-11", "review_rating": "bms:8.1/10(49.2k)", "cast_crew": []},
+    ]
+    enrich_movies_with_imdb(
+        movies,
+        today_str="2026-12-15",
+        cache_path=tmp_path / "imdb_cache.json",
+        tmdb_api_key="",
+    )
+    assert movies[0]["review_rating"] == "bms:8.9/10(400+)"
+    assert movies[1]["review_rating"] == "bms:9/10(200+)"
+    assert movies[2]["review_rating"] == "bms:8.1/10(49k+)"
+
+
+
 
 

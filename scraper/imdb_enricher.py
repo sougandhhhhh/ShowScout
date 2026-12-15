@@ -25,10 +25,26 @@ DEFAULT_IMDB_CACHE_PATH = Path(__file__).resolve().parent / "output" / "imdb_cac
 
 
 def _format_votes(votes: Any) -> str:
-    try:
-        n = int(votes)
-    except (TypeError, ValueError):
+    if votes is None:
         return ""
+    if isinstance(votes, (int, float)):
+        n = int(votes)
+    else:
+        s = str(votes).strip()
+        if not s:
+            return ""
+        if re.fullmatch(r"<\d+", s):
+            return s
+        m = re.fullmatch(r"([\d.,]+)\s*([kKmM])?\+?", s)
+        if not m:
+            return ""
+        try:
+            num_part = float(m.group(1).replace(",", ""))
+        except ValueError:
+            return ""
+        unit = (m.group(2) or "").lower()
+        mult = 1_000_000 if unit == "m" else 1_000 if unit == "k" else 1
+        n = int(num_part * mult)
     if n <= 0:
         return ""
     if n >= 1_000_000:
@@ -269,7 +285,11 @@ def enrich_movies_with_imdb(
                 raw_bms = str(m["review_rating"]).strip()
                 if not raw_bms.startswith(("imdb:", "bms:")):
                     raw_bms = f"bms:{raw_bms}"
-                if "(" not in raw_bms and "/10" in raw_bms:
+                vm = re.match(r"^(.*?\b\d+(?:\.\d+)?/10)\s*\(([^)]+)\)\s*$", raw_bms)
+                if vm:
+                    v_fmt = _format_votes(vm.group(2))
+                    raw_bms = f"{vm.group(1)}({v_fmt})" if v_fmt else vm.group(1)
+                elif "(" not in raw_bms and "/10" in raw_bms:
                     raw_bms = f"{raw_bms}(<10)"
                 m["review_rating"] = raw_bms
 

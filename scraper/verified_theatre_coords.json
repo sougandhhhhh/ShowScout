@@ -44,6 +44,39 @@
       "source": "OpenStreetMap",
       "osm_id": "node/nominatim_cinema",
       "reason": "Upgraded 3-decimal source latitude to exact 5-decimal OSM cinema building coordinates (13m refinement)."
+    },
+    "CCSN": {
+      "name": "C Cinemas",
+      "district": "Alappuzha",
+      "latitude": 9.319532,
+      "longitude": 76.612576,
+      "previous_latitude": 9.318376,
+      "previous_longitude": 76.611101,
+      "source": "OpenStreetMap",
+      "osm_id": "way/897807555",
+      "reason": "Source coordinate was ~207m southwest of actual C Cinemas building opposite KSRTC Bus Stand, Chengannur."
+    },
+    "1054725": {
+      "name": "Magic Frames Apsara",
+      "district": "Kozhikode",
+      "latitude": 11.247005,
+      "longitude": 75.78371,
+      "previous_latitude": 11.248182,
+      "previous_longitude": 75.785297,
+      "source": "OpenStreetMap",
+      "osm_id": "way/798807575",
+      "reason": "Source coordinate was ~217m northeast of Magic Frames Apsara 4K Theatre on Railway Station Link Road, Kozhikode."
+    },
+    "1088548": {
+      "name": "Magic Frames Kalpana Cinemas",
+      "district": "Kannur",
+      "latitude": 11.980867,
+      "longitude": 75.671653,
+      "previous_latitude": 11.981445,
+      "previous_longitude": 75.672722,
+      "source": "OpenStreetMap",
+      "osm_id": "node/7510289143",
+      "reason": "Source coordinate was ~133m northeast of Kalpana Cinema building in Keezhur, Iritty."
     }
   }
 }

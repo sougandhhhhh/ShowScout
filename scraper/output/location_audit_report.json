@@ -1,0 +1,452 @@
+{
+  "total_theatres": 354,
+  "osm_verified_total": 308,
+  "mall_verified_total": 8,
+  "missing_total": 0,
+  "incorrect_or_swapped_total": 0,
+  "duplicate_clusters": {
+    "10.77741,76.65334": [
+      "ASPD",
+      "NATP"
+    ],
+    "9.97799,76.28328": [
+      "CPCK",
+      "CPSK"
+    ],
+    "12.03448,75.36272": [
+      "CCTA",
+      "CNCT"
+    ],
+    "9.98489,76.2775": [
+      "SETK",
+      "SCKO",
+      "SCKI"
+    ],
+    "8.48227,76.94854": [
+      "SPMT",
+      "SPTT"
+    ],
+    "8.9239,76.91512": [
+      "VRSA",
+      "VARS"
+    ]
+  },
+  "manual_review_total": 46,
+  "districts": {
+    "Thiruvananthapuram": {
+      "total": 38,
+      "osm_verified": 31,
+      "mall_verified": 2,
+      "missing": 0,
+      "incorrect_or_swapped": 0,
+      "duplicate_sister_halls": 2,
+      "manual_review": [
+        {
+          "theatre_id": "ACXN",
+          "name": "Anu Cinemax Neyyattinkara, Nellimoodu",
+          "reason": "low_precision_coords",
+          "nearest_osm_m": 5278
+        },
+        {
+          "theatre_id": "ASWT",
+          "name": "Aswathy Cineplus Peringamala",
+          "reason": "no_osm_cinema_poi_within_400m",
+          "nearest_osm_m": 2476
+        },
+        {
+          "theatre_id": "CHTI",
+          "name": "Chhotu Maharaj Cine Cafe Poovar, Kerala",
+          "reason": "no_osm_cinema_poi_within_400m",
+          "nearest_osm_m": 9639
+        },
+        {
+          "theatre_id": "IMPM",
+          "name": "IMP Big Screen",
+          "reason": "no_osm_cinema_poi_within_400m",
+          "nearest_osm_m": 5122
+        },
+        {
+          "theatre_id": "MCPR",
+          "name": "Mridhanga Cineplex Poovar",
+          "reason": "no_osm_cinema_poi_within_400m",
+          "nearest_osm_m": 9653
+        },
+        {
+          "theatre_id": "SMXP",
+          "name": "SA Multiplex Pulluvila",
+          "reason": "no_osm_cinema_poi_within_400m",
+          "nearest_osm_m": 8402
+        },
+        {
+          "theatre_id": "SSST",
+          "name": "Sree Kaleeswary Sree Saraswathy, Kaliyikkav",
+          "reason": "no_osm_cinema_poi_within_400m",
+          "nearest_osm_m": 7065
+        }
+      ]
+    },
+    "Kollam": {
+      "total": 29,
+      "osm_verified": 28,
+      "mall_verified": 2,
+      "missing": 0,
+      "incorrect_or_swapped": 0,
+      "duplicate_sister_halls": 2,
+      "manual_review": [
+        {
+          "theatre_id": "SRDC",
+          "name": "SreeDhanya Cinemax",
+          "reason": "no_osm_cinema_poi_within_400m",
+          "nearest_osm_m": 4571
+        }
+      ]
+    },
+    "Pathanamthitta": {
+      "total": 9,
+      "osm_verified": 7,
+      "mall_verified": 0,
+      "missing": 0,
+      "incorrect_or_swapped": 0,
+      "duplicate_sister_halls": 0,
+      "manual_review": [
+        {
+          "theatre_id": "SRLT",
+          "name": "Sreelakshmi Theatre Ranni",
+          "reason": "no_osm_cinema_poi_within_400m",
+          "nearest_osm_m": 12796
+        },
+        {
+          "theatre_id": "UPTP",
+          "name": "Upasana Theatre Ranni",
+          "reason": "no_osm_cinema_poi_within_400m",
+          "nearest_osm_m": 11679
+        }
+      ]
+    },
+    "Alappuzha": {
+      "total": 19,
+      "osm_verified": 18,
+      "mall_verified": 0,
+      "missing": 0,
+      "incorrect_or_swapped": 0,
+      "duplicate_sister_halls": 0,
+      "manual_review": [
+        {
+          "theatre_id": "SCSL",
+          "name": "SV Cinemas",
+          "reason": "no_osm_cinema_poi_within_400m",
+          "nearest_osm_m": 1184
+        }
+      ]
+    },
+    "Kottayam": {
+      "total": 22,
+      "osm_verified": 20,
+      "mall_verified": 0,
+      "missing": 0,
+      "incorrect_or_swapped": 0,
+      "duplicate_sister_halls": 0,
+      "manual_review": [
+        {
+          "theatre_id": "BOCK",
+          "name": "Bosco Cinemas Kuravilangad",
+          "reason": "low_precision_coords",
+          "nearest_osm_m": 506
+        },
+        {
+          "theatre_id": "VVCK",
+          "name": "Velvet View Cinemas Kumarakom",
+          "reason": "no_osm_cinema_poi_within_400m",
+          "nearest_osm_m": 9225
+        }
+      ]
+    },
+    "Idukki": {
+      "total": 11,
+      "osm_verified": 9,
+      "mall_verified": 0,
+      "missing": 0,
+      "incorrect_or_swapped": 0,
+      "duplicate_sister_halls": 0,
+      "manual_review": [
+        {
+          "theatre_id": "CDCM",
+          "name": "Chandana Cinema Marayur",
+          "reason": "no_osm_cinema_poi_within_400m",
+          "nearest_osm_m": 23999
+        },
+        {
+          "theatre_id": "EVCK",
+          "name": "EVM Cinemas Kumily",
+          "reason": "no_osm_cinema_poi_within_400m",
+          "nearest_osm_m": 426
+        }
+      ]
+    },
+    "Ernakulam": {
+      "total": 49,
+      "osm_verified": 45,
+      "mall_verified": 0,
+      "missing": 0,
+      "incorrect_or_swapped": 0,
+      "duplicate_sister_halls": 5,
+      "manual_review": [
+        {
+          "theatre_id": "FSMA",
+          "name": "Four Star Movies Manjapra",
+          "reason": "no_osm_cinema_poi_within_400m",
+          "nearest_osm_m": 4473
+        },
+        {
+          "theatre_id": "JMAX",
+          "name": "J MAX PATTIMATTOM",
+          "reason": "no_osm_cinema_poi_within_400m",
+          "nearest_osm_m": 5465
+        },
+        {
+          "theatre_id": "PCVB",
+          "name": "PVR Oberon Mall",
+          "reason": "no_osm_cinema_poi_within_400m",
+          "nearest_osm_m": 1621
+        },
+        {
+          "theatre_id": "1033632",
+          "name": "ST Cinemas Golden Mall, Mattoor, Kalady",
+          "reason": "no_osm_cinema_poi_within_400m",
+          "nearest_osm_m": 1396
+        }
+      ]
+    },
+    "Thrissur": {
+      "total": 48,
+      "osm_verified": 43,
+      "mall_verified": 2,
+      "missing": 0,
+      "incorrect_or_swapped": 0,
+      "duplicate_sister_halls": 0,
+      "manual_review": [
+        {
+          "theatre_id": "ZCBB",
+          "name": "B Cinemas Vylathoor",
+          "reason": "no_osm_cinema_poi_within_400m",
+          "nearest_osm_m": 4937
+        },
+        {
+          "theatre_id": "FMOT",
+          "name": "Fun Movies",
+          "reason": "no_osm_cinema_poi_within_400m",
+          "nearest_osm_m": 4791
+        },
+        {
+          "theatre_id": "GCDT",
+          "name": "Ganam Cinemas",
+          "reason": "no_osm_cinema_poi_within_400m",
+          "nearest_osm_m": 2861
+        },
+        {
+          "theatre_id": "1035939",
+          "name": "D Cinemas",
+          "reason": "no_osm_cinema_poi_within_400m",
+          "nearest_osm_m": 615
+        },
+        {
+          "theatre_id": "1102311",
+          "name": "Magic Frames Cinemas, Falcon Mall",
+          "reason": "no_osm_cinema_poi_within_400m",
+          "nearest_osm_m": 5945
+        }
+      ]
+    },
+    "Palakkad": {
+      "total": 40,
+      "osm_verified": 33,
+      "mall_verified": 0,
+      "missing": 0,
+      "incorrect_or_swapped": 0,
+      "duplicate_sister_halls": 2,
+      "manual_review": [
+        {
+          "theatre_id": "AKCP",
+          "name": "Avishkar Cinemas Kottayi",
+          "reason": "no_osm_cinema_poi_within_400m",
+          "nearest_osm_m": 519
+        },
+        {
+          "theatre_id": "CKMC",
+          "name": "CKM Victory Cinemas Peringottukurissi",
+          "reason": "no_osm_cinema_poi_within_400m",
+          "nearest_osm_m": 3692
+        },
+        {
+          "theatre_id": "MFCP",
+          "name": "Magic Frames Cinemas",
+          "reason": "no_osm_cinema_poi_within_400m",
+          "nearest_osm_m": 580
+        },
+        {
+          "theatre_id": "SYCS",
+          "name": "Syndicate Cinemas Koppam",
+          "reason": "no_osm_cinema_poi_within_400m",
+          "nearest_osm_m": 8013
+        },
+        {
+          "theatre_id": "TCGU",
+          "name": "T MAX CINEPLEX",
+          "reason": "no_osm_cinema_poi_within_400m",
+          "nearest_osm_m": 17629
+        },
+        {
+          "theatre_id": "GMHH",
+          "name": "Gowry Movie House, Kollengode",
+          "reason": "no_osm_cinema_poi_within_400m",
+          "nearest_osm_m": 747
+        },
+        {
+          "theatre_id": "1039949",
+          "name": "Milan Cinemas, Nayadikunnu",
+          "reason": "no_osm_cinema_poi_within_400m",
+          "nearest_osm_m": 592
+        }
+      ]
+    },
+    "Malappuram": {
+      "total": 28,
+      "osm_verified": 24,
+      "mall_verified": 0,
+      "missing": 0,
+      "incorrect_or_swapped": 0,
+      "duplicate_sister_halls": 0,
+      "manual_review": [
+        {
+          "theatre_id": "DCMJ",
+          "name": "Devaki Cinemax",
+          "reason": "no_osm_cinema_poi_within_400m",
+          "nearest_osm_m": 468
+        },
+        {
+          "theatre_id": "PITP",
+          "name": "Pallavi Theatre",
+          "reason": "no_osm_cinema_poi_within_400m",
+          "nearest_osm_m": 575
+        },
+        {
+          "theatre_id": "1088219",
+          "name": "CNC Cinemaas",
+          "reason": "no_osm_cinema_poi_within_400m",
+          "nearest_osm_m": 2556
+        },
+        {
+          "theatre_id": "1004634",
+          "name": "Chembakassery Rimi Cinemas, Manjeri Road, Melattur",
+          "reason": "no_osm_cinema_poi_within_400m",
+          "nearest_osm_m": 5791
+        }
+      ]
+    },
+    "Kozhikode": {
+      "total": 29,
+      "osm_verified": 22,
+      "mall_verified": 1,
+      "missing": 0,
+      "incorrect_or_swapped": 0,
+      "duplicate_sister_halls": 0,
+      "manual_review": [
+        {
+          "theatre_id": "CMCT",
+          "name": "City Mall Cinemas",
+          "reason": "no_osm_cinema_poi_within_400m",
+          "nearest_osm_m": 9883
+        },
+        {
+          "theatre_id": "DMCK",
+          "name": "Dream Cinema Kallachi",
+          "reason": "no_osm_cinema_poi_within_400m",
+          "nearest_osm_m": 3415
+        },
+        {
+          "theatre_id": "KMTV",
+          "name": "Kirthi Mudra",
+          "reason": "no_osm_cinema_poi_within_400m",
+          "nearest_osm_m": 690
+        },
+        {
+          "theatre_id": "1054730",
+          "name": "Magic Frames Cinemas",
+          "reason": "no_osm_cinema_poi_within_400m",
+          "nearest_osm_m": 782
+        },
+        {
+          "theatre_id": "1054736",
+          "name": "Magic Frames Cinemas, K Mall, Kakkattil",
+          "reason": "no_osm_cinema_poi_within_400m",
+          "nearest_osm_m": 436
+        },
+        {
+          "theatre_id": "31792",
+          "name": "Mallika Plex",
+          "reason": "no_osm_cinema_poi_within_400m",
+          "nearest_osm_m": 2411
+        },
+        {
+          "theatre_id": "1094680",
+          "name": "New BM Cinemas, Thottilpalam",
+          "reason": "no_osm_cinema_poi_within_400m",
+          "nearest_osm_m": 5889
+        }
+      ]
+    },
+    "Wayanad": {
+      "total": 6,
+      "osm_verified": 6,
+      "mall_verified": 1,
+      "missing": 0,
+      "incorrect_or_swapped": 0,
+      "duplicate_sister_halls": 0,
+      "manual_review": []
+    },
+    "Kannur": {
+      "total": 19,
+      "osm_verified": 17,
+      "mall_verified": 0,
+      "missing": 0,
+      "incorrect_or_swapped": 0,
+      "duplicate_sister_halls": 2,
+      "manual_review": [
+        {
+          "theatre_id": "CTKR",
+          "name": "Cinepolis Secura Centre",
+          "reason": "no_osm_cinema_poi_within_400m",
+          "nearest_osm_m": 4014
+        },
+        {
+          "theatre_id": "1102458",
+          "name": "Movie Max, Chakkarakkal",
+          "reason": "no_osm_cinema_poi_within_400m",
+          "nearest_osm_m": 6984
+        }
+      ]
+    },
+    "Kasaragod": {
+      "total": 7,
+      "osm_verified": 5,
+      "mall_verified": 0,
+      "missing": 0,
+      "incorrect_or_swapped": 0,
+      "duplicate_sister_halls": 0,
+      "manual_review": [
+        {
+          "theatre_id": "KICS",
+          "name": "Kaveri Cinemas Karmamthody",
+          "reason": "no_osm_cinema_poi_within_400m",
+          "nearest_osm_m": 16758
+        },
+        {
+          "theatre_id": "1102330",
+          "name": "Magic Frames Cinemas, Parappa",
+          "reason": "no_osm_cinema_poi_within_400m",
+          "nearest_osm_m": 16085
+        }
+      ]
+    }
+  }
+}

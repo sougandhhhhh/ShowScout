@@ -13,13 +13,26 @@ const raw = (value ?? rating)?.trim() ?? '';
 
 function formatVotes(votesStr: string): string {
   if (!votesStr) return '';
-  // Already formatted like "49k+", "200+", "<10", "2M+"
-  if (/^[<]|\+$|[kKmM]/.test(votesStr)) return votesStr;
-  const n = parseInt(votesStr.replace(/,/g, ''), 10);
-  if (isNaN(n) || n <= 0) return '';
+  const trimmed = votesStr.trim();
+  if (/^<\d+$/.test(trimmed)) return trimmed;
+
+  const compactMatch = trimmed.match(/^([\d.,]+)\s*([kKmM])?\+?$/);
+  if (!compactMatch) return trimmed;
+
+  const numPart = Number.parseFloat(compactMatch[1].replace(/,/g, ''));
+  if (!Number.isFinite(numPart) || numPart <= 0) return '';
+
+  const unit = compactMatch[2]?.toLowerCase();
+  const n = Math.floor(
+    unit === 'm' ? numPart * 1_000_000 : unit === 'k' ? numPart * 1_000 : numPart,
+  );
+  if (n <= 0) return '';
+
   if (n >= 1_000_000) {
-    const wholeTenths = n / 100_000;
-    return wholeTenths % 10 ? `${wholeTenths.toFixed(1)}M+` : `${Math.floor(wholeTenths / 10)}M+`;
+    const wholeTenths = Math.floor(n / 100_000);
+    return wholeTenths % 10
+      ? `${(wholeTenths / 10).toFixed(1)}M+`
+      : `${Math.floor(wholeTenths / 10)}M+`;
   }
   if (n >= 1_000) return `${Math.floor(n / 1_000)}k+`;
   if (n >= 100) return `${Math.floor(n / 100) * 100}+`;
