@@ -736,7 +736,7 @@ def safe_dedupe_movies(
             for gn in m.get("genres") or []:
                 if gn not in target["genres"]:
                     target["genres"].append(gn)
-            for fld in ("cbfc_rating", "runtime_minutes", "review_rating", "likes_text", "synopsis", "poster_url", "tmdb_id"):
+            for fld in ("cbfc_rating", "runtime_minutes", "release_date", "review_rating", "likes_text", "synopsis", "poster_url", "tmdb_id"):
                 if not target.get(fld) and m.get(fld):
                     target[fld] = m[fld]
             # Priority: 1. TMDB -> 2. IMDb -> 3. BMS -> 4. District (if empty or BMS has no photos)

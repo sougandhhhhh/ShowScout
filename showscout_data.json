@@ -8737,7 +8737,7 @@
       ],
       "cbfc_rating": "UA",
       "runtime_minutes": 152,
-      "release_date": null,
+      "release_date": "2026-11-26",
       "status": "now_showing",
       "review_rating": "imdb:7.6/10(1k+)",
       "likes_text": null,
@@ -8821,7 +8821,7 @@
       ],
       "cbfc_rating": "A",
       "runtime_minutes": 111,
-      "release_date": null,
+      "release_date": "2026-12-11",
       "status": "now_showing",
       "review_rating": "imdb:6.5/10(100+)",
       "likes_text": null,
@@ -8879,7 +8879,7 @@
       ],
       "cbfc_rating": "UA",
       "runtime_minutes": 172,
-      "release_date": null,
+      "release_date": "2026-12-04",
       "status": "now_showing",
       "review_rating": "imdb:9.1/10(9k+)",
       "likes_text": null,
@@ -8962,7 +8962,7 @@
       ],
       "cbfc_rating": "UA",
       "runtime_minutes": 158,
-      "release_date": null,
+      "release_date": "2026-12-04",
       "status": "now_showing",
       "review_rating": "imdb:9.1/10(1k+)",
       "likes_text": null,
@@ -9045,7 +9045,7 @@
       ],
       "cbfc_rating": "UA",
       "runtime_minutes": 138,
-      "release_date": null,
+      "release_date": "2026-12-03",
       "status": "now_showing",
       "review_rating": "imdb:7.4/10(400+)",
       "likes_text": null,
@@ -9129,73 +9129,73 @@
       ],
       "cbfc_rating": "U",
       "runtime_minutes": 195,
-      "release_date": null,
+      "release_date": "2026-11-05",
       "status": "now_showing",
-      "review_rating": "imdb:7.2/10(<10)",
+      "review_rating": "imdb:8.1/10(49k+)",
       "likes_text": null,
       "synopsis": "This is not just an ordinary story. It contains the teachings of the ancient sages, which are presented through an allegorical narrative combined with philosophy and bhakti. The characters of Rama, Sita, Lakshmana, Bharata, Hanuman and Ravana are integral parts of the cultural consciousness of India.",
       "poster_url": "https://assets-in.bmscdn.com/iedb/movies/images/mobile/thumbnail/xlarge/namit-malhotra-s-ramayana-et00523158-1792999999.jpg",
-      "tmdb_id": 1252019,
+      "tmdb_id": 656908,
       "cast_crew": [
         {
-          "name": "Gennadi Pechnikov",
-          "role": "Cast",
+          "name": "Ranbir Kapoor",
+          "role": "Rama / Parashurama",
           "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/9Dna2BDimtB9ekoRFVFgVGz5Bbb.jpg"
+          "profile_url": "https://image.tmdb.org/t/p/w185/ymYNHV9luwgyrw17NXHqbOWTQkg.jpg"
         },
         {
-          "name": "Margarita Kupriyanova",
-          "role": "Cast",
+          "name": "Yash",
+          "role": "Dashanan Ravana",
           "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/kwMHbaI8grVIMC9YJNuDczxxaLw.jpg"
+          "profile_url": "https://image.tmdb.org/t/p/w185/es8St0vl9otL1XAAZJKYmNpL3Wy.jpg"
         },
         {
-          "name": "Ivan Voronov",
-          "role": "Cast",
+          "name": "Sai Pallavi",
+          "role": "Sita",
           "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/r3zjB7NQYk5xLA1YtHivpHuBpZV.jpg"
+          "profile_url": "https://image.tmdb.org/t/p/w185/qAPdGKUIUEzLibdgVCey7oKvvME.jpg"
         },
         {
-          "name": "Boris Chukaev",
-          "role": "Cast",
+          "name": "Ravi Dubey",
+          "role": "Lakshmana",
           "kind": "cast",
-          "profile_url": null
+          "profile_url": "https://image.tmdb.org/t/p/w185/dUhZ0E8nchBkjYV0okWfj4BLxy2.jpg"
         },
         {
-          "name": "Galina Stepanova",
-          "role": "Cast",
+          "name": "Arun Govil",
+          "role": "King Dashrath",
           "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/r9yNfkIq6CHyIXxrh1KlUIfmUSL.jpg"
+          "profile_url": "https://image.tmdb.org/t/p/w185/xgefRNWurCiwyLSlpnDGgfMIF7H.jpg"
         },
         {
-          "name": "Valeria Menikovskaya",
-          "role": "Cast",
+          "name": "Shobana",
+          "role": "Kaikesi",
           "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/qzCMysnlCfKmqnvGIywHZbATBfA.jpg"
+          "profile_url": "https://image.tmdb.org/t/p/w185/t6niRFC3xCV6hJSuyC9ACWLSVXu.jpg"
         },
         {
-          "name": "Vladimir Poluparnev",
-          "role": "Cast",
+          "name": "Lara Dutta",
+          "role": "Kaikeyi",
           "kind": "cast",
-          "profile_url": null
+          "profile_url": "https://image.tmdb.org/t/p/w185/tt0qUlMx7tlDa8XyhBm6OQPurG0.jpg"
         },
         {
-          "name": "Yuriy Luchenko",
-          "role": "Cast",
+          "name": "Rakul Preet Singh",
+          "role": "Surpanakha",
           "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/i18b5suHTkfJDYFuDI6sjxdRnDP.jpg"
+          "profile_url": "https://image.tmdb.org/t/p/w185/4n4MmOFNyxKc4qMfzyapglvDDlF.jpg"
         },
         {
-          "name": "Mikhail Androsov",
-          "role": "Cast",
-          "kind": "cast",
-          "profile_url": null
-        },
-        {
-          "name": "Vladimir Grave",
+          "name": "Nitesh Tiwari",
           "role": "Director",
           "kind": "crew",
-          "profile_url": null
+          "profile_url": "https://image.tmdb.org/t/p/w185/h80yPI8rDKlUk29dWFFl6Is8J0P.jpg"
+        },
+        {
+          "name": "Namit Malhotra",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/uAMUDrZlkSruuSnXcdO9K5Mf6xU.jpg"
         }
       ]
     },
@@ -9211,7 +9211,7 @@
       ],
       "cbfc_rating": "UA",
       "runtime_minutes": 178,
-      "release_date": null,
+      "release_date": "2026-11-20",
       "status": "now_showing",
       "review_rating": "imdb:8.6/10(14k+)",
       "likes_text": null,
@@ -9293,7 +9293,7 @@
       ],
       "cbfc_rating": "A",
       "runtime_minutes": 177,
-      "release_date": null,
+      "release_date": "2026-11-27",
       "status": "now_showing",
       "review_rating": "imdb:8.6/10(90k+)",
       "likes_text": null,
@@ -9376,7 +9376,7 @@
       ],
       "cbfc_rating": "UA",
       "runtime_minutes": 154,
-      "release_date": null,
+      "release_date": "2026-12-04",
       "status": "now_showing",
       "review_rating": "imdb:8.2/10(19k+)",
       "likes_text": null,
@@ -9458,7 +9458,7 @@
       ],
       "cbfc_rating": "UA",
       "runtime_minutes": 129,
-      "release_date": null,
+      "release_date": "2026-12-10",
       "status": "now_showing",
       "review_rating": "bms:9/10(200+)",
       "likes_text": null,
@@ -9541,7 +9541,7 @@
       ],
       "cbfc_rating": "U",
       "runtime_minutes": 210,
-      "release_date": null,
+      "release_date": "2001-12-14",
       "status": "now_showing",
       "review_rating": "imdb:7.5/10(64k+)",
       "likes_text": null,
@@ -9623,7 +9623,7 @@
       ],
       "cbfc_rating": "UA",
       "runtime_minutes": 159,
-      "release_date": null,
+      "release_date": "2026-11-20",
       "status": "now_showing",
       "review_rating": "imdb:8.6/10(2k+)",
       "likes_text": null,
@@ -9686,7 +9686,7 @@
           "profile_url": "https://image.tmdb.org/t/p/w185/cfCtYTKSIpvQByt7KtftWF3BiqN.jpg"
         },
         {
-          "name": "Ramya Gunnam",
+          "name": "Sandeep Gunnam",
           "role": "Producer",
           "kind": "crew",
           "profile_url": null
@@ -9706,7 +9706,7 @@
       ],
       "cbfc_rating": "UA",
       "runtime_minutes": 146,
-      "release_date": null,
+      "release_date": "2026-12-04",
       "status": "now_showing",
       "review_rating": "imdb:8.8/10(2k+)",
       "likes_text": null,
@@ -9788,7 +9788,7 @@
       ],
       "cbfc_rating": "UA",
       "runtime_minutes": 128,
-      "release_date": null,
+      "release_date": "2026-11-27",
       "status": "now_showing",
       "review_rating": "imdb:8.2/10(900+)",
       "likes_text": null,
@@ -9872,73 +9872,73 @@
       ],
       "cbfc_rating": "U",
       "runtime_minutes": 155,
-      "release_date": null,
+      "release_date": "1993-07-13",
       "status": "now_showing",
-      "review_rating": "imdb:5.8/10(400+)",
+      "review_rating": "imdb:7.8/10(2k+)",
       "likes_text": null,
       "synopsis": "Hyun-soo, a C.E.O of a private detective agency, visits a pension with a client asking for her dog. While waiting outside of pension, he is falsely accused of kidnapping the client. During the arrest Hyun-soo, a serious car accident occurs and people misunderstand Hyun-soo as a prosecutor instead of a suspect. To find the real criminal, Hyun-soo pretends to be a prosecutor. Hwa-jin is an elite prosecutor but demoted to the provinces while trying to catch a law firm conglomerate Do-hoon, who colluded with the prosecutor’s leadership, meets Hyun-soo. Hwa-jin finds out the case is related to Do-hoon, she begins cooperating with Hyun-soo. While cooperating is on-going, they realize that there is a dirty truth behind the crime.",
       "poster_url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC/et00118035-njycrawygd-portrait.jpg",
-      "tmdb_id": 848198,
+      "tmdb_id": 66530,
       "cast_crew": [
         {
-          "name": "Ju Ji-hoon",
-          "role": "Ji Hyun-soo",
+          "name": "Arjun Sarja",
+          "role": "Krishnamoorthy 'Kicha'",
           "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/7PYfUrBBXhYv5PIsTalJhjbRteg.jpg"
+          "profile_url": "https://image.tmdb.org/t/p/w185/fQ0yTvyDdykFxfHNYKNfRKzlCyz.jpg"
         },
         {
-          "name": "Park Sung-woong",
-          "role": "Kwon Do-hoon",
+          "name": "Madhoo",
+          "role": "Susheela 'Susi'",
           "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/m6k3SCs4ppc73PaYQuGsVctmGTg.jpg"
+          "profile_url": "https://image.tmdb.org/t/p/w185/vH4fS92NFq0k2TGTPZe9I5qdPbo.jpg"
         },
         {
-          "name": "Choi Sung-eun",
-          "role": "Kim Hwa-jin",
+          "name": "M. N. Nambiar",
+          "role": "Ramesh's Father",
           "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/sbtcXMrHoFVyX2Mw5s5NDryaUaM.jpg"
+          "profile_url": "https://image.tmdb.org/t/p/w185/neeF4jM09EaRB70PZJHDLogPEoN.jpg"
         },
         {
-          "name": "Park Hae-eun",
-          "role": "I-rang",
+          "name": "Goundamani",
+          "role": "Mani",
           "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/zQi2Lkb1Npttz85s9zbtU6MxXaG.jpg"
+          "profile_url": "https://image.tmdb.org/t/p/w185/4EKoMyisk7wGdBYqhsTwu5D1fZf.jpg"
         },
         {
-          "name": "Kang Hong-suk",
-          "role": "Chang-mo",
+          "name": "Charan Raj",
+          "role": "Azhagar Nambi",
           "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/zsFLX87yKye13rW7YZ2ZmjlH7Gy.jpg"
+          "profile_url": "https://image.tmdb.org/t/p/w185/mmEb8jPvyhg6BisENTxM3LQpaCr.jpg"
         },
         {
-          "name": "Lee Dal",
-          "role": "Pil-yong",
+          "name": "Subhashri",
+          "role": "Sugandhi",
           "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/wvsLHglVVWsklbnmBEk6pAwhJOs.jpg"
+          "profile_url": "https://image.tmdb.org/t/p/w185/icE71nLDJmTuhmmU3xzM8HtUcsu.jpg"
         },
         {
-          "name": "Kwon Han-sol",
-          "role": "Joo-young",
+          "name": "Senthil",
+          "role": "Babloo",
           "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/gsClcgw50ZBuujaS4AE2qPklEfG.jpg"
+          "profile_url": "https://image.tmdb.org/t/p/w185/4p0yBgR0tmfVi8evBBG5epJtVIs.jpg"
         },
         {
-          "name": "Lee Seo-hwan",
-          "role": "Manager Lee",
+          "name": "Vineeth Radhakrishnan",
+          "role": "Ramesh",
           "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/xy6JlnuWWtEgb4I6tPuTpYc7hxp.jpg"
+          "profile_url": "https://image.tmdb.org/t/p/w185/dvni43nbWY6J6DPh4W6CyE5oiiW.jpg"
         },
         {
-          "name": "Park Ji-hoon",
-          "role": "Myeong-ho",
-          "kind": "cast",
-          "profile_url": "https://image.tmdb.org/t/p/w185/a1lhJxxIBlJL7roIDY4dOEoRMML.jpg"
-        },
-        {
-          "name": "Kim Kyoung-won",
+          "name": "Shankar",
           "role": "Director",
           "kind": "crew",
-          "profile_url": null
+          "profile_url": "https://image.tmdb.org/t/p/w185/p9fL8NqPX6m5u9cFDo8suAlunaR.jpg"
+        },
+        {
+          "name": "K. T. Kunjumon",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/poOsO2uzAM9pEU9qXJ9y7vZZ9dI.jpg"
         }
       ]
     },
@@ -9955,37 +9955,61 @@
       ],
       "cbfc_rating": "UA",
       "runtime_minutes": 120,
-      "release_date": null,
+      "release_date": "2026-12-11",
       "status": "now_showing",
       "review_rating": "bms:8.8/10(500+)",
       "likes_text": null,
-      "synopsis": null,
+      "synopsis": "When a bizarre crisis traps two police officers, a Hindu monk, and a traditional Muslim man together, their unlikely alliance sparks a chain of humorous misadventures as they try to escape.",
       "poster_url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC/et00526591-aswhjqlydb-portrait.jpg",
-      "tmdb_id": null,
+      "tmdb_id": 1752428,
       "cast_crew": [
         {
-          "name": "Siddique",
+          "name": "Mukesh",
           "role": "Cast",
           "kind": "cast",
-          "profile_url": null
-        },
-        {
-          "name": "Indrans",
-          "role": "Cast",
-          "kind": "cast",
-          "profile_url": null
-        },
-        {
-          "name": "Vineeth Thattil David",
-          "role": "Cast",
-          "kind": "cast",
-          "profile_url": null
+          "profile_url": "https://image.tmdb.org/t/p/w185/pr71Cnvv2ouNKGDRmfPoMnSgWlh.jpg"
         },
         {
           "name": "Jagadish",
           "role": "Cast",
           "kind": "cast",
-          "profile_url": null
+          "profile_url": "https://image.tmdb.org/t/p/w185/ml3XX5bWPIdHUPvqhW2MYYZ8H7Y.jpg"
+        },
+        {
+          "name": "Ashokan",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/xtluHzXM8msExrEHUYOEAiYmEqK.jpg"
+        },
+        {
+          "name": "Siddique",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/tMv7QsmYlXAXtP75D3eIxXHpgTv.jpg"
+        },
+        {
+          "name": "Indrans",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/vs5Acy2hJ4dWoM3xRGdnFKdVXzw.jpg"
+        },
+        {
+          "name": "Nirmal Palazhi",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/trWP0Ap0mRnJepUQMflKZ1KFNbR.jpg"
+        },
+        {
+          "name": "Riyas Narmakala",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/35SrhblGevF6eLrXtnhZSgyF8d1.jpg"
+        },
+        {
+          "name": "Sudheer Paravoor",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/97rWmHoGzFU1QfaxqRowmG0gmDP.jpg"
         },
         {
           "name": "Jayesh Venugopal",
@@ -9994,8 +10018,8 @@
           "profile_url": null
         },
         {
-          "name": "Nikhil Jinan",
-          "role": "Writer",
+          "name": "Sijo George",
+          "role": "Producer",
           "kind": "crew",
           "profile_url": null
         }
@@ -10013,7 +10037,7 @@
       ],
       "cbfc_rating": "UA",
       "runtime_minutes": 122,
-      "release_date": null,
+      "release_date": "2026-11-27",
       "status": "now_showing",
       "review_rating": "imdb:7.3/10(100+)",
       "likes_text": null,
@@ -10096,7 +10120,7 @@
       ],
       "cbfc_rating": "UA",
       "runtime_minutes": 124,
-      "release_date": null,
+      "release_date": "2026-12-11",
       "status": "now_showing",
       "review_rating": "bms:5.5/10(<10)",
       "likes_text": null,
@@ -10179,7 +10203,7 @@
       ],
       "cbfc_rating": "U",
       "runtime_minutes": 133,
-      "release_date": null,
+      "release_date": "2026-12-11",
       "status": "now_showing",
       "review_rating": "imdb:9.2/10(1k+)",
       "likes_text": null,
@@ -10261,7 +10285,7 @@
       ],
       "cbfc_rating": "A",
       "runtime_minutes": 117,
-      "release_date": null,
+      "release_date": "2026-12-11",
       "status": "now_showing",
       "review_rating": "imdb:9.4/10(<10)",
       "likes_text": null,
@@ -10313,7 +10337,7 @@
       ],
       "cbfc_rating": "UA",
       "runtime_minutes": 154,
-      "release_date": null,
+      "release_date": "2026-12-11",
       "status": "now_showing",
       "review_rating": "bms:6.5/10(<10)",
       "likes_text": null,
@@ -10353,7 +10377,7 @@
       ],
       "cbfc_rating": "U",
       "runtime_minutes": 134,
-      "release_date": null,
+      "release_date": "2026-12-11",
       "status": "now_showing",
       "review_rating": "bms:8.7/10(<10)",
       "likes_text": null,
@@ -10374,7 +10398,7 @@
       ],
       "cbfc_rating": "UA",
       "runtime_minutes": 132,
-      "release_date": null,
+      "release_date": "2026-12-11",
       "status": "now_showing",
       "review_rating": "imdb:9.0/10(1k+)",
       "likes_text": null,
@@ -10456,47 +10480,71 @@
       ],
       "cbfc_rating": "U",
       "runtime_minutes": 143,
-      "release_date": null,
+      "release_date": "1980-02-02",
       "status": "now_showing",
       "review_rating": "imdb:8.8/10(2k+)",
       "likes_text": null,
-      "synopsis": null,
+      "synopsis": "Sankara Shastri is a devout and famous classical singer who finds a fan in Tulasi, a prostitute's daughter. She wants to devote herself to his service, but her mother has other plans for her.",
       "poster_url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC/et00488627-dnwcaazsfz-portrait.jpg",
-      "tmdb_id": null,
+      "tmdb_id": 30088,
       "cast_crew": [
         {
-          "name": "J.V. Somayajulu",
-          "role": "Shankara Sastry",
+          "name": "Somayajulu J V",
+          "role": "'Sankarabharanam' Sankara Sastry",
           "kind": "cast",
-          "profile_url": null
+          "profile_url": "https://image.tmdb.org/t/p/w185/oT1qD39zifPBixECtza4zjsnIgw.jpg"
         },
         {
           "name": "Manju Bhargavi",
           "role": "Tulasi",
           "kind": "cast",
-          "profile_url": null
+          "profile_url": "https://image.tmdb.org/t/p/w185/2hWAF3kJHKhcXGdpcfDhihLl3ql.jpg"
+        },
+        {
+          "name": "Chandra Mohan",
+          "role": "Kameswara Rao (Kamudu)",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/pXkbPFie2pOGgc9cd84BUz0OP4A.jpg"
+        },
+        {
+          "name": "Rajyalakshmi",
+          "role": "Sarada",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/iVQrWhfnqd45IOU1pQNmgPW8t7w.jpg"
         },
         {
           "name": "Tulasi",
           "role": "Sankaram",
           "kind": "cast",
-          "profile_url": null
+          "profile_url": "https://image.tmdb.org/t/p/w185/oETAXn9y9YZ6yvCZFvzOcHBImr0.jpg"
         },
         {
           "name": "Allu Ramalingaiah",
-          "role": "Cast",
+          "role": "Madhava",
           "kind": "cast",
-          "profile_url": null
+          "profile_url": "https://image.tmdb.org/t/p/w185/tYVXmeZSgbYCuIsResUfrm2kjnz.jpg"
+        },
+        {
+          "name": "Nirmalamma",
+          "role": "Bamma",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/wPCRNFEEF6x2LioDJcBu0csyzid.jpg"
+        },
+        {
+          "name": "Sakshi Ranga Rao",
+          "role": "Gopalam",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/uqolLMfArFuJzk0PEVPiDWXA2gb.jpg"
         },
         {
           "name": "K. Viswanath",
           "role": "Director",
           "kind": "crew",
-          "profile_url": null
+          "profile_url": "https://image.tmdb.org/t/p/w185/xV2uf0Vrl8vODySAAwRjp58nbpY.jpg"
         },
         {
-          "name": "Jandhyala",
-          "role": "Writer",
+          "name": "Edida Nageswara Rao",
+          "role": "Producer",
           "kind": "crew",
           "profile_url": null
         }
@@ -10516,9 +10564,9 @@
       ],
       "cbfc_rating": "UA",
       "runtime_minutes": 150,
-      "release_date": null,
+      "release_date": "2026-12-18",
       "status": "now_showing",
-      "review_rating": "bms:8.8/10(22k+)",
+      "review_rating": null,
       "likes_text": "172K+",
       "synopsis": "Nearly two decades after he seized control of the Imperium, Paul Atreides is now a ruthless Emperor, and must face the consequences of his reign as old allies return, terrifying new threats emerge, and betrayal lurks in every shadow. Haunted by visions of Imperial collapse and the reappearance of his long-lost love, Paul is drawn into a sweeping conspiracy, with Chani at the heart of its unfolding mystery. As enemies close in, Paul must confront the true cost of power and the fate of those he loves the most.",
       "poster_url": "https://assets-in.bmscdn.com/iedb/movies/images/mobile/thumbnail/xlarge/dune-part-three-et00526402-1796981477.jpg",
@@ -10598,7 +10646,7 @@
       ],
       "cbfc_rating": "UA",
       "runtime_minutes": 163,
-      "release_date": null,
+      "release_date": "1992-06-27",
       "status": "now_showing",
       "review_rating": "imdb:7.7/10(2k+)",
       "likes_text": null,
@@ -10680,7 +10728,7 @@
       ],
       "cbfc_rating": "UA",
       "runtime_minutes": 110,
-      "release_date": null,
+      "release_date": "2026-12-11",
       "status": "now_showing",
       "review_rating": "bms:6.3/10(<10)",
       "likes_text": null,
@@ -10701,7 +10749,7 @@
       ],
       "cbfc_rating": "A",
       "runtime_minutes": 123,
-      "release_date": null,
+      "release_date": "2026-12-11",
       "status": "now_showing",
       "review_rating": "imdb:8.1/10(7k+)",
       "likes_text": null,
@@ -10783,7 +10831,7 @@
       ],
       "cbfc_rating": "A",
       "runtime_minutes": 115,
-      "release_date": null,
+      "release_date": "2026-11-12",
       "status": "now_showing",
       "review_rating": "imdb:7.2/10(1k+)",
       "likes_text": null,
@@ -10951,7 +10999,7 @@
       ],
       "cbfc_rating": "UA",
       "runtime_minutes": 140,
-      "release_date": null,
+      "release_date": "2026-11-20",
       "status": "now_showing",
       "review_rating": "imdb:7.8/10(36k+)",
       "likes_text": null,
@@ -11033,7 +11081,7 @@
       ],
       "cbfc_rating": "UA",
       "runtime_minutes": 147,
-      "release_date": null,
+      "release_date": "2026-12-04",
       "status": "now_showing",
       "review_rating": "imdb:6.4/10(200+)",
       "likes_text": null,
@@ -11116,7 +11164,7 @@
       ],
       "cbfc_rating": "UA",
       "runtime_minutes": 111,
-      "release_date": null,
+      "release_date": "2026-12-11",
       "status": "now_showing",
       "review_rating": "bms:10/10(<10)",
       "likes_text": null,
@@ -11171,7 +11219,7 @@
       ],
       "cbfc_rating": "UA",
       "runtime_minutes": 155,
-      "release_date": null,
+      "release_date": "2026-12-17",
       "status": "now_showing",
       "review_rating": null,
       "likes_text": "1.5M+",
