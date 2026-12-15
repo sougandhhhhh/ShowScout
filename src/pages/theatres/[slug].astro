@@ -133,6 +133,32 @@ const uniqueDates = Array.from(
           <h2 class="font-display text-2xl font-bold text-ink">
             Movies &amp; showtimes ({grouped.length})
           </h2>
+          {grouped.length > 0 && (
+            <div
+              class="inline-flex items-center rounded-full border border-line bg-canvas-elevated p-1"
+              role="group"
+              aria-label="Layout view"
+            >
+              <button
+                id="theatre-view-list"
+                type="button"
+                aria-pressed="true"
+                class="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-accent px-3.5 text-xs font-semibold text-accent-ink transition-colors"
+              >
+                <Icon name="list" class="h-3.5 w-3.5" />
+                <span>List</span>
+              </button>
+              <button
+                id="theatre-view-box"
+                type="button"
+                aria-pressed="false"
+                class="inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold text-ink-muted transition-colors hover:text-ink"
+              >
+                <Icon name="layoutGrid" class="h-3.5 w-3.5" />
+                <span>Box</span>
+              </button>
+            </div>
+          )}
         </div>
 
         {uniqueDates.length > 0 && (
@@ -173,34 +199,59 @@ const uniqueDates = Array.from(
             secondaryLabel={`Explore ${cityName}`}
           />
         ) : (
-          <div id="theatre-movies-container" class="space-y-4">
+          <div id="theatre-movies-container" data-view-mode="list" class="space-y-4">
             {grouped.map((group) => (
-              <article data-theatre-movie-card class="rounded-card border border-line bg-canvas-elevated p-5">
+              <article
+                data-theatre-movie-card
+                class="box-border flex w-full min-w-0 flex-col overflow-hidden rounded-card border border-line bg-canvas-elevated p-5"
+              >
                 <div class="flex items-start justify-between gap-4 border-b border-line pb-4">
-                  <div>
+                  <div class="flex min-w-0 flex-1 items-start gap-3.5">
                     <a
-                      data-ml-text={group.movieTitleMl ?? ''}
                       href={`/movies/${group.movieSlug}?city=${encodeURIComponent(citySlug)}`}
-                      class="font-display text-lg font-semibold text-ink hover:text-accent"
+                      class="block aspect-[2/3] w-12 shrink-0 overflow-hidden rounded-[6px] border border-line bg-canvas-muted"
+                      tabindex="-1"
+                      aria-hidden="true"
                     >
-                      {group.movieTitle}
+                      {group.posterUrl ? (
+                        <img
+                          src={group.posterUrl}
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                          class="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <div class="flex h-full w-full items-center justify-center text-ink-subtle">
+                          <Icon name="film" class="h-5 w-5" />
+                        </div>
+                      )}
                     </a>
-                    <p class="mt-0.5 text-xs text-ink-muted">
-                      {group.certificate ? `${group.certificate} · ` : ''}
-                      {formatRuntime(group.runtimeMin)}
-                    </p>
+                    <div class="min-w-0 flex-1">
+                      <a
+                        data-ml-text={group.movieTitleMl ?? ''}
+                        href={`/movies/${group.movieSlug}?city=${encodeURIComponent(citySlug)}`}
+                        class="block break-words font-display text-lg font-semibold leading-snug text-ink hover:text-accent"
+                      >
+                        {group.movieTitle}
+                      </a>
+                      <p class="mt-0.5 text-xs text-ink-muted">
+                        {group.certificate ? `${group.certificate} · ` : ''}
+                        {formatRuntime(group.runtimeMin)}
+                      </p>
+                    </div>
                   </div>
                   <span class="shrink-0 text-xs font-medium text-ink-subtle">
                     {group.shows.length} show{group.shows.length === 1 ? '' : 's'}
                   </span>
                 </div>
 
-                <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <div data-showtimes-grid class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {group.shows.map((show) => (
                     <div
                       data-theatre-show-item
                       data-date={getShowDateKeyIST(show.startsAt)}
-                      class="flex flex-col justify-between gap-2.5 overflow-hidden rounded-control border border-line bg-canvas p-3.5"
+                      class="box-border flex h-full w-full min-w-0 flex-col justify-between gap-2.5 overflow-hidden rounded-control border border-line bg-canvas p-3.5"
                     >
                       <div class="flex flex-wrap items-start justify-between gap-2">
                         <div>
@@ -244,6 +295,36 @@ const uniqueDates = Array.from(
           const dateBoxes = Array.from(document.querySelectorAll('[data-date-box]'));
           const container = document.getElementById('theatre-movies-container');
           if (!container) return;
+
+          const listBtn = document.getElementById('theatre-view-list');
+          const boxBtn = document.getElementById('theatre-view-box');
+          const setMode = (mode) => {
+            const buttons = [
+              { el: listBtn, key: 'list' },
+              { el: boxBtn, key: 'box' },
+            ];
+            for (const b of buttons) {
+              if (!b.el) continue;
+              const active = b.key === mode;
+              b.el.setAttribute('aria-pressed', active ? 'true' : 'false');
+              b.el.classList.toggle('bg-accent', active);
+              b.el.classList.toggle('text-accent-ink', active);
+              b.el.classList.toggle('text-ink-muted', !active);
+            }
+            if (mode === 'box') {
+              container.dataset.viewMode = 'box';
+              container.classList.remove('space-y-4');
+              container.classList.add('grid', 'grid-cols-1', 'gap-4', 'lg:grid-cols-2');
+            } else {
+              container.dataset.viewMode = 'list';
+              container.classList.remove('grid', 'grid-cols-1', 'gap-4', 'lg:grid-cols-2');
+              container.classList.add('space-y-4');
+            }
+          };
+
+          listBtn?.addEventListener('click', () => setMode('list'));
+          boxBtn?.addEventListener('click', () => setMode('box'));
+
           const defaultDate = dateBoxes[0]?.getAttribute('data-date') || 'all';
           let selectedDate = defaultDate;
           const movieCards = Array.from(container.querySelectorAll('[data-theatre-movie-card]'));
@@ -286,6 +367,12 @@ const uniqueDates = Array.from(
           applyDate();
         })();
       </script>
+
+      <style>
+        #theatre-movies-container[data-view-mode='box'] [data-showtimes-grid] {
+          grid-template-columns: repeat(auto-fill, minmax(min(100%, 215px), 1fr));
+        }
+      </style>
     </>
   )}
 </BaseLayout>
