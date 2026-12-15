@@ -14,7 +14,7 @@ const raw = (value ?? rating)?.trim() ?? '';
 function formatVotes(votesStr: string): string {
   if (!votesStr) return '';
   // Already formatted like "49k+", "200+", "<10", "2M+"
-  if (/^[<\d.]+[kKmM]?\+?$/.test(votesStr)) return votesStr;
+  if (/^[<]|\+$|[kKmM]/.test(votesStr)) return votesStr;
   const n = parseInt(votesStr.replace(/,/g, ''), 10);
   if (isNaN(n) || n <= 0) return '';
   if (n >= 1_000_000) {
