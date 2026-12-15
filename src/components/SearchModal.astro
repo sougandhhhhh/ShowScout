@@ -385,7 +385,13 @@ sortedDistricts.forEach((d, idx) => {
     ensureIndex().then(() => {
       if (input?.value) runQuery(input.value);
     });
-    window.setTimeout(() => input?.focus(), 1);
+    const shouldAutofocus =
+      window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 768;
+    if (shouldAutofocus) {
+      window.setTimeout(() => input?.focus(), 1);
+    } else {
+      window.setTimeout(() => closeBtn?.focus({ preventScroll: true }), 1);
+    }
   }
 
   function closeModal() {

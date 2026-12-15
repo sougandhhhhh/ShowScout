@@ -1,0 +1,1243 @@
+{
+  "Sri Kalidas M Plex, Thiruvananthapuram, Kerala": [],
+  "V Cinemas Sree Devi Durga, Palakkad, Kerala": [],
+  "PVR Mymoon, Ernakulam, Kerala": [],
+  "New Central Talkies and Thripun, Ernakulam, Kerala": [],
+  "PVR Oberon Mall, Ernakulam, Kerala": [],
+  "Mars Cinemas Changaramkulam, Malappuram, Kerala": [
+    {
+      "place_id": 253892980,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "way",
+      "osm_id": 762171254,
+      "lat": "10.7333846",
+      "lon": "76.0385297",
+      "class": "amenity",
+      "type": "cinema",
+      "place_rank": 30,
+      "importance": 2.708857862206481e-05,
+      "addresstype": "amenity",
+      "name": "Mars Cinemas",
+      "display_name": "Mars Cinemas, Thrissur – kunnamkuklam road, Ponnani, Malappuram, Kerala, 679591, India",
+      "boundingbox": [
+        "10.7330622",
+        "10.7340741",
+        "76.0383686",
+        "76.0387357"
+      ]
+    },
+    {
+      "place_id": 252973596,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "node",
+      "osm_id": 7121551330,
+      "lat": "10.7338239",
+      "lon": "76.0385740",
+      "class": "amenity",
+      "type": "cinema",
+      "place_rank": 30,
+      "importance": 2.708857862206481e-05,
+      "addresstype": "amenity",
+      "name": "Mars Cinemas",
+      "display_name": "Mars Cinemas, Thrissur – kunnamkuklam road, Ponnani, Malappuram, Kerala, 679591, India",
+      "boundingbox": [
+        "10.7337739",
+        "10.7338739",
+        "76.0385240",
+        "76.0386240"
+      ]
+    },
+    {
+      "place_id": 254044077,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "node",
+      "osm_id": 8890564218,
+      "lat": "10.7339270",
+      "lon": "76.0385340",
+      "class": "amenity",
+      "type": "theatre",
+      "place_rank": 30,
+      "importance": 2.708857862206481e-05,
+      "addresstype": "amenity",
+      "name": "Mars Cinemas",
+      "display_name": "Mars Cinemas, Thrissur – kunnamkuklam road, Ponnani, Malappuram, Kerala, 679591, India",
+      "boundingbox": [
+        "10.7338770",
+        "10.7339770",
+        "76.0384840",
+        "76.0385840"
+      ]
+    }
+  ],
+  "Saptha Tharang Cinema  City Central Mall  Koottanad, Palakkad, Kerala": [],
+  "Saptha Tharang   Kannichirakkal Mall  Koottanad, Palakkad, Kerala": [],
+  "Cinemas  Karukachal, Kottayam, Kerala": [
+    {
+      "place_id": 254110817,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "way",
+      "osm_id": 783672145,
+      "lat": "9.5005799",
+      "lon": "76.6384748",
+      "class": "amenity",
+      "type": "cinema",
+      "place_rank": 30,
+      "importance": 5.657206073086164e-05,
+      "addresstype": "amenity",
+      "name": "Shaan Theater,Karukachal",
+      "display_name": "Shaan Theater,Karukachal, Changanassery - Vazhoor Road, Karukachal, Changanassery, Kottayam, Kerala, 686540, India",
+      "boundingbox": [
+        "9.5003973",
+        "9.5006427",
+        "76.6382668",
+        "76.6385872"
+      ]
+    }
+  ],
+  "Anaswara Theatre, Kottayam, Kerala": [
+    {
+      "place_id": 254586687,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "way",
+      "osm_id": 402615028,
+      "lat": "9.5895332",
+      "lon": "76.5201848",
+      "class": "amenity",
+      "type": "cinema",
+      "place_rank": 30,
+      "importance": 5.657206073086164e-05,
+      "addresstype": "amenity",
+      "name": "Anaswara Theatre",
+      "display_name": "Anaswara Theatre, Palace Road, Vayaskarakunnu, Central junction, Nagampadam, Kottayam, Kerala, 686001, India",
+      "boundingbox": [
+        "9.5893659",
+        "9.5896846",
+        "76.5199511",
+        "76.5204982"
+      ]
+    },
+    {
+      "place_id": 254586794,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "way",
+      "osm_id": 909238563,
+      "lat": "9.5894884",
+      "lon": "76.5201912",
+      "class": "amenity",
+      "type": "cinema",
+      "place_rank": 30,
+      "importance": 5.657206073086164e-05,
+      "addresstype": "amenity",
+      "name": "Anaswara theatre",
+      "display_name": "Anaswara theatre, Palace Road, Vayaskarakunnu, Central junction, Nagampadam, Kottayam, Kerala, 686001, India",
+      "boundingbox": [
+        "9.5894063",
+        "9.5895837",
+        "76.5200272",
+        "76.5203566"
+      ]
+    }
+  ],
+  "Thrilok Cinemas, Pathanamthitta, Kerala": [
+    {
+      "place_id": 256684031,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "way",
+      "osm_id": 635747094,
+      "lat": "9.2192667",
+      "lon": "76.6792699",
+      "class": "amenity",
+      "type": "cinema",
+      "place_rank": 30,
+      "importance": 4.4551003280644197e-05,
+      "addresstype": "amenity",
+      "name": "Thrilok Cinemas",
+      "display_name": "Thrilok Cinemas, MC Road, Mynapallil, Nellimoottilpadi, Pandalam, Adoor, Pathanamthitta, Kerala, 689501, India",
+      "boundingbox": [
+        "9.2191714",
+        "9.2193034",
+        "76.6791186",
+        "76.6794230"
+      ]
+    }
+  ],
+  "Raviraj Complex Kozhinjampara, Palakkad, Kerala": [],
+  "Savitha Movie Magic  Kecheri, Thrissur, Kerala": [],
+  "Bosco Cinemas Kuravilangad, Kottayam, Kerala": [],
+  "Anu Cinemax Neyyattinkara  Nellimoodu, Thiruvananthapuram, Kerala": [],
+  "Chand V Sreerama Movies  Pudukkad  Amballur, Thrissur, Kerala": [],
+  "Aura Cinemas, Kannur, Kerala": [
+    {
+      "place_id": 253118111,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "node",
+      "osm_id": 8848162411,
+      "lat": "11.9015065",
+      "lon": "75.7305213",
+      "class": "amenity",
+      "type": "cinema",
+      "place_rank": 30,
+      "importance": 4.6139467460090297e-05,
+      "addresstype": "amenity",
+      "name": "Aura Cinemas",
+      "display_name": "Aura Cinemas, Iritty - Nedumpoil Road, Edathotty, Perumpunna, Kunithalamukku, Peravoor, Iritty, Kannur, Kerala, 670673, India",
+      "boundingbox": [
+        "11.9014565",
+        "11.9015565",
+        "75.7304713",
+        "75.7305713"
+      ]
+    }
+  ],
+  "City Mall Cinemas, Kozhikode, Kerala": [],
+  "DREAM MALL  CINEMAS, Idukki, Kerala": [],
+  "Surabhi Cinemas, Kozhikode, Kerala": [],
+  "Thai Lakshmi Cinema, Kollam, Kerala": [],
+  "ARC Abhilash Cinemas, Kozhikode, Kerala": [],
+  "D Cinemas, Thrissur, Kerala": [
+    {
+      "place_id": 253307538,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "way",
+      "osm_id": 486815496,
+      "lat": "10.2961390",
+      "lon": "76.3364971",
+      "class": "building",
+      "type": "cinema",
+      "place_rank": 30,
+      "importance": 4.7019913023529677e-05,
+      "addresstype": "building",
+      "name": "D Cinemas",
+      "display_name": "D Cinemas, Salem - Kochi - Kanyakumari Highway, Thachudaparambu, Chalakudy, Chalakkudy, Thrissur, Kerala, 680307, India",
+      "boundingbox": [
+        "10.2959179",
+        "10.2963318",
+        "76.3362322",
+        "76.3368133"
+      ]
+    }
+  ],
+  "Cinemas, Kozhikode, Kerala": [
+    {
+      "place_id": 434523168,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "node",
+      "osm_id": 14451598960,
+      "lat": "11.2598703",
+      "lon": "75.7868780",
+      "class": "amenity",
+      "type": "cafe",
+      "place_rank": 30,
+      "importance": 6.17311360341347e-05,
+      "addresstype": "amenity",
+      "name": "Mirage Cinemas",
+      "display_name": "Mirage Cinemas, Indira Gandhi Road, Tazhekkod, Thiruthiyad, Kozhikode, Kerala, 673004, India",
+      "boundingbox": [
+        "11.2598203",
+        "11.2599203",
+        "75.7868280",
+        "75.7869280"
+      ]
+    },
+    {
+      "place_id": 252677023,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "node",
+      "osm_id": 7473755893,
+      "lat": "11.1783998",
+      "lon": "75.8659041",
+      "class": "amenity",
+      "type": "theatre",
+      "place_rank": 30,
+      "importance": 6.17311360341347e-05,
+      "addresstype": "amenity",
+      "name": "suabhi cinemas",
+      "display_name": "suabhi cinemas, Old NH17 Road, Ramanattukara, Kozhikode, Kerala, 673633, India",
+      "boundingbox": [
+        "11.1783498",
+        "11.1784498",
+        "75.8658541",
+        "75.8659541"
+      ]
+    },
+    {
+      "place_id": 252844663,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "node",
+      "osm_id": 7519299690,
+      "lat": "11.6628682",
+      "lon": "75.6178463",
+      "class": "amenity",
+      "type": "cinema",
+      "place_rank": 30,
+      "importance": 4.777523460741615e-05,
+      "addresstype": "amenity",
+      "name": "Veechee Cinemas",
+      "display_name": "Veechee Cinemas, Vadakara - Nadapuram Road, Elambilayi Lakshmveed Colony, Vengoli, Purameri, Vadakara, Kozhikode, Kerala, 673503, India",
+      "boundingbox": [
+        "11.6628182",
+        "11.6629182",
+        "75.6177963",
+        "75.6178963"
+      ]
+    }
+  ],
+  "Pee Cee Talkies, Kozhikode, Kerala": [],
+  "V Cinema, Ernakulam, Kerala": [
+    {
+      "place_id": 254046041,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "node",
+      "osm_id": 7332571703,
+      "lat": "9.8541994",
+      "lon": "76.5935537",
+      "class": "amenity",
+      "type": "theatre",
+      "place_rank": 30,
+      "importance": 5.014343480578344e-05,
+      "addresstype": "amenity",
+      "name": "V Cinema - Screen 1 & 2 വി സിനിമ",
+      "display_name": "V Cinema - Screen 1 & 2 വി സിനിമ, old mc road, Pazhe Road Colony, Ward Bappuji, Koothattukulam, Muvattupuzha, Ernakulam, Kerala, 686662, India",
+      "boundingbox": [
+        "9.8541494",
+        "9.8542494",
+        "76.5935037",
+        "76.5936037"
+      ]
+    },
+    {
+      "place_id": 253696902,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "way",
+      "osm_id": 408508495,
+      "lat": "10.0447826",
+      "lon": "76.2176104",
+      "class": "amenity",
+      "type": "cinema",
+      "place_rank": 30,
+      "importance": 6.39986266879838e-05,
+      "addresstype": "amenity",
+      "name": "Majestic Multiplex Theatre",
+      "display_name": "Majestic Multiplex Theatre, V P Road, Narakkal, Near Narakkal Panchayat Office, Njarackal, Ernakulam,, Keral, Ernakulam,, Kerala 680505, Vypin - Pallippuram Road, Thekkinezhath, Njarackal, Kochi, Ernakulam, Kerala, 682505, India",
+      "boundingbox": [
+        "10.0444724",
+        "10.0449978",
+        "76.2172280",
+        "76.2179033"
+      ]
+    }
+  ],
+  "New Central Talkies, Thripunithura, Kerala": [],
+  "Central Talkies, Thripunithura, Kerala": [],
+  "Saptha Tharang, Koottanad, Kerala": [
+    {
+      "place_id": 252905002,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "node",
+      "osm_id": 8887778470,
+      "lat": "10.7620026",
+      "lon": "76.1237797",
+      "class": "amenity",
+      "type": "cinema",
+      "place_rank": 30,
+      "importance": 4.6562142366628786e-05,
+      "addresstype": "amenity",
+      "name": "Saptha Tharang",
+      "display_name": "Saptha Tharang, Perumbilavu-Nilambur Road, Koottanad, Pattambi, Palakkad, Kerala, 679533, India",
+      "boundingbox": [
+        "10.7619526",
+        "10.7620526",
+        "76.1237297",
+        "76.1238297"
+      ]
+    }
+  ],
+  "City Central Mall, Koottanad, Kerala": [],
+  "Shaan Theater, Karukachal, Kerala": [
+    {
+      "place_id": 253853182,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "way",
+      "osm_id": 783672145,
+      "lat": "9.5005799",
+      "lon": "76.6384748",
+      "class": "amenity",
+      "type": "cinema",
+      "place_rank": 30,
+      "importance": 5.657206073086164e-05,
+      "addresstype": "amenity",
+      "name": "Shaan Theater,Karukachal",
+      "display_name": "Shaan Theater,Karukachal, Changanassery - Vazhoor Road, Karukachal, Changanassery, Kottayam, Kerala, 686540, India",
+      "boundingbox": [
+        "9.5003973",
+        "9.5006427",
+        "76.6382668",
+        "76.6385872"
+      ]
+    }
+  ],
+  "Karukachal, Kottayam, Kerala": [
+    {
+      "place_id": 254277306,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "node",
+      "osm_id": 2917286073,
+      "lat": "9.5011646",
+      "lon": "76.6383610",
+      "class": "place",
+      "type": "town",
+      "place_rank": 18,
+      "importance": 0.41523351747267634,
+      "addresstype": "town",
+      "name": "Karukachal",
+      "display_name": "Karukachal, Changanassery, Kottayam, Kerala, 686540, India",
+      "boundingbox": [
+        "9.4611646",
+        "9.5411646",
+        "76.5983610",
+        "76.6783610"
+      ]
+    }
+  ],
+  "Bosco Cinemas, Kuravilangad, Kerala": [],
+  "Kuravilangad, Kottayam, Kerala": [
+    {
+      "place_id": 253507507,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "node",
+      "osm_id": 10549077366,
+      "lat": "9.7573135",
+      "lon": "76.5615919",
+      "class": "place",
+      "type": "town",
+      "place_rank": 18,
+      "importance": 0.4183902988676434,
+      "addresstype": "town",
+      "name": "Kuravilangad",
+      "display_name": "Kuravilangad, Meenachil, Kottayam, Kerala, 686633, India",
+      "boundingbox": [
+        "9.7173135",
+        "9.7973135",
+        "76.5215919",
+        "76.6015919"
+      ]
+    }
+  ],
+  "Anu Cinemax, Nellimoodu, Kerala": [],
+  "Nellimoodu, Thiruvananthapuram, Kerala": [
+    {
+      "place_id": 254144994,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "node",
+      "osm_id": 8751988073,
+      "lat": "8.3789469",
+      "lon": "77.0463312",
+      "class": "place",
+      "type": "village",
+      "place_rank": 19,
+      "importance": 0.14673073701075756,
+      "addresstype": "village",
+      "name": "Nellimoodu",
+      "display_name": "Nellimoodu, Neyyattinkara, Thiruvananthapuram, Kerala, 695524, India",
+      "boundingbox": [
+        "8.3589469",
+        "8.3989469",
+        "77.0263312",
+        "77.0663312"
+      ]
+    },
+    {
+      "place_id": 254265063,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "way",
+      "osm_id": 933733036,
+      "lat": "8.3792025",
+      "lon": "77.0466307",
+      "class": "shop",
+      "type": "fishing",
+      "place_rank": 30,
+      "importance": 6.407034409089826e-05,
+      "addresstype": "shop",
+      "name": "Nellimoodu Market",
+      "display_name": "Nellimoodu Market, Nellimoodu, Balaramapuram Poovar Road, EMS Colony, Poovar, Nellimoodu, Neyyattinkara, Thiruvananthapuram, Kerala, 695524, India",
+      "boundingbox": [
+        "8.3791227",
+        "8.3792956",
+        "77.0465635",
+        "77.0466968"
+      ]
+    },
+    {
+      "place_id": 253977050,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "node",
+      "osm_id": 7391988433,
+      "lat": "8.3758436",
+      "lon": "77.0469684",
+      "class": "shop",
+      "type": "beauty",
+      "place_rank": 30,
+      "importance": 6.407034409089826e-05,
+      "addresstype": "shop",
+      "name": "Nellimoodu",
+      "display_name": "Nellimoodu, Balaramapuram Poovar Road, EMS Colony, Poovar, Nellimoodu, Neyyattinkara, Thiruvananthapuram, Kerala, 695526, India",
+      "boundingbox": [
+        "8.3757936",
+        "8.3758936",
+        "77.0469184",
+        "77.0470184"
+      ]
+    }
+  ],
+  "Chand V Sreerama, Amballur, Thrissur, Kerala": [
+    {
+      "place_id": 254066571,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "way",
+      "osm_id": 951929869,
+      "lat": "10.4340461",
+      "lon": "76.2654944",
+      "class": "amenity",
+      "type": "cinema",
+      "place_rank": 30,
+      "importance": 5.933699549854303e-05,
+      "addresstype": "amenity",
+      "name": "Chand V Sreerama Movies",
+      "display_name": "Chand V Sreerama Movies, Theatre road, Amballur, Mukundapuram, Thrissur, Kerala, 680302, India",
+      "boundingbox": [
+        "10.4339261",
+        "10.4341424",
+        "76.2653155",
+        "76.2656656"
+      ]
+    }
+  ],
+  "Amballur, Thrissur, Kerala": [
+    {
+      "place_id": 253209455,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "node",
+      "osm_id": 11292954051,
+      "lat": "10.4328693",
+      "lon": "76.2655735",
+      "class": "place",
+      "type": "village",
+      "place_rank": 19,
+      "importance": 0.09078915819201436,
+      "addresstype": "village",
+      "name": "Amballur",
+      "display_name": "Amballur, Mukundapuram, Thrissur, Kerala, 680302, India",
+      "boundingbox": [
+        "10.4128693",
+        "10.4528693",
+        "76.2455735",
+        "76.2855735"
+      ]
+    },
+    {
+      "place_id": 253416089,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "relation",
+      "osm_id": 12821294,
+      "lat": "10.4387150",
+      "lon": "76.2685144",
+      "class": "boundary",
+      "type": "local_authority",
+      "place_rank": 25,
+      "importance": 0.06672600366216525,
+      "addresstype": "local_authority",
+      "name": "Amballur",
+      "display_name": "Amballur, Thalore, Amballur, Mukundapuram, Thrissur, Kerala, India",
+      "boundingbox": [
+        "10.4337384",
+        "10.4438313",
+        "76.2638445",
+        "76.2758865"
+      ]
+    },
+    {
+      "place_id": 250058263,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "node",
+      "osm_id": 1484066823,
+      "lat": "10.4325884",
+      "lon": "76.2659761",
+      "class": "junction",
+      "type": "yes",
+      "place_rank": 30,
+      "importance": 5.933699549854303e-05,
+      "addresstype": "junction",
+      "name": "Amballur",
+      "display_name": "Amballur, Salem - Kochi - Kanyakumari Highway, Thalore, Puthukkad, Mukundapuram, Thrissur, Kerala, 680302, India",
+      "boundingbox": [
+        "10.4325384",
+        "10.4326384",
+        "76.2659261",
+        "76.2660261"
+      ]
+    }
+  ],
+  "City Mall, Thamarassery, Kerala": [],
+  "Dream Mall, Thodupuzha, Kerala": [
+    {
+      "place_id": 254780765,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "way",
+      "osm_id": 1019018670,
+      "lat": "9.9008927",
+      "lon": "76.7135166",
+      "class": "building",
+      "type": "retail",
+      "place_rank": 30,
+      "importance": 4.878843366135679e-05,
+      "addresstype": "building",
+      "name": "Dream Mall",
+      "display_name": "Dream Mall, Thodupuzha Vadakkumuri Road, Mangattukavala, Thodupuzha, Idukki, Kerala, 685584, India",
+      "boundingbox": [
+        "9.9006168",
+        "9.9011273",
+        "76.7131998",
+        "76.7138277"
+      ]
+    }
+  ],
+  "Surabhi Mall, Ramanattukara, Kerala": [
+    {
+      "place_id": 252632128,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "way",
+      "osm_id": 746627311,
+      "lat": "11.1782217",
+      "lon": "75.8658772",
+      "class": "shop",
+      "type": "mall",
+      "place_rank": 30,
+      "importance": 6.17311360341347e-05,
+      "addresstype": "shop",
+      "name": "surabhi mall",
+      "display_name": "surabhi mall, Old NH17 Road, Ramanattukara, Kozhikode, Kerala, 673633, India",
+      "boundingbox": [
+        "11.1779506",
+        "11.1784687",
+        "75.8656975",
+        "75.8661104"
+      ]
+    },
+    {
+      "place_id": 252769962,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "node",
+      "osm_id": 7388216988,
+      "lat": "11.1782842",
+      "lon": "75.8659584",
+      "class": "shop",
+      "type": "mall",
+      "place_rank": 30,
+      "importance": 6.17311360341347e-05,
+      "addresstype": "shop",
+      "name": "surabhi mall",
+      "display_name": "surabhi mall, Old NH17 Road, Ramanattukara, Kozhikode, Kerala, 673633, India",
+      "boundingbox": [
+        "11.1782342",
+        "11.1783342",
+        "75.8659084",
+        "75.8660084"
+      ]
+    }
+  ],
+  "Thai Lakshmi, Punalur, Kerala": [],
+  "Abhilash, Mukkam, Kerala": [
+    {
+      "place_id": 253995797,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "node",
+      "osm_id": 289869175,
+      "lat": "11.3224830",
+      "lon": "75.9948040",
+      "class": "junction",
+      "type": "yes",
+      "place_rank": 30,
+      "importance": 4.4551003280644197e-05,
+      "addresstype": "junction",
+      "name": "Abhilash Junction",
+      "display_name": "Abhilash Junction, Quilandy - Thamarassery - Edavanna Road, Kuttippala, Agastianmuzhi, Mukkam, Kozhikode, Kerala, 673602, India",
+      "boundingbox": [
+        "11.3224330",
+        "11.3225330",
+        "75.9947540",
+        "75.9948540"
+      ]
+    },
+    {
+      "place_id": 253174603,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "node",
+      "osm_id": 8739653828,
+      "lat": "11.3226826",
+      "lon": "75.9954200",
+      "class": "amenity",
+      "type": "theatre",
+      "place_rank": 30,
+      "importance": 4.4551003280644197e-05,
+      "addresstype": "amenity",
+      "name": "Abhilash 4K Dolby 7.1",
+      "display_name": "Abhilash 4K Dolby 7.1, Mukkam Road, Kuttippala, Agastianmuzhi, Mukkam, Kozhikode, Kerala, 673602, India",
+      "boundingbox": [
+        "11.3226326",
+        "11.3227326",
+        "75.9953700",
+        "75.9954700"
+      ]
+    }
+  ],
+  "Mukkam, Kozhikode, Kerala": [
+    {
+      "place_id": 252710510,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "node",
+      "osm_id": 10211197422,
+      "lat": "11.3224777",
+      "lon": "75.9948764",
+      "class": "place",
+      "type": "town",
+      "place_rank": 18,
+      "importance": 0.3915604223356184,
+      "addresstype": "town",
+      "name": "Mukkam",
+      "display_name": "Mukkam, Kozhikode, Kerala, 673602, India",
+      "boundingbox": [
+        "11.2824777",
+        "11.3624777",
+        "75.9548764",
+        "76.0348764"
+      ]
+    }
+  ],
+  "Pee Cee, Mukkam, Kerala": [],
+  "Kozhinjampara, Palakkad, Kerala": [
+    {
+      "place_id": 259403614,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "node",
+      "osm_id": 3775334844,
+      "lat": "10.7384301",
+      "lon": "76.8338651",
+      "class": "place",
+      "type": "town",
+      "place_rank": 18,
+      "importance": 0.34499484463742425,
+      "addresstype": "town",
+      "name": "Kozhinjampara",
+      "display_name": "Kozhinjampara, Chittur, Palakkad, Kerala, 678555, India",
+      "boundingbox": [
+        "10.6984301",
+        "10.7784301",
+        "76.7938651",
+        "76.8738651"
+      ]
+    },
+    {
+      "place_id": 252847190,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "way",
+      "osm_id": 1195544309,
+      "lat": "10.7467991",
+      "lon": "76.7457614",
+      "class": "waterway",
+      "type": "stream",
+      "place_rank": 22,
+      "importance": 0.10672270771343555,
+      "addresstype": "stream",
+      "name": "kozhinjampara",
+      "display_name": "kozhinjampara, Elappully, Palakkad, Kerala, 678622, India",
+      "boundingbox": [
+        "10.7424662",
+        "10.7500528",
+        "76.7454664",
+        "76.7467796"
+      ]
+    },
+    {
+      "place_id": 253208701,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "way",
+      "osm_id": 1195547426,
+      "lat": "10.7424662",
+      "lon": "76.7455524",
+      "class": "waterway",
+      "type": "stream",
+      "place_rank": 22,
+      "importance": 0.10672270771343555,
+      "addresstype": "stream",
+      "name": "kozhinjampara",
+      "display_name": "kozhinjampara, Polpulli, Palakkad, Kerala, 678622, India",
+      "boundingbox": [
+        "10.7423565",
+        "10.7434728",
+        "76.7430466",
+        "76.7479628"
+      ]
+    }
+  ],
+  "Savitha, Kecheri, Thrissur, Kerala": [
+    {
+      "place_id": 252944514,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "way",
+      "osm_id": 758297384,
+      "lat": "10.6196899",
+      "lon": "76.1242993",
+      "class": "amenity",
+      "type": "theatre",
+      "place_rank": 30,
+      "importance": 5.933699549854303e-05,
+      "addresstype": "amenity",
+      "name": "savitha",
+      "display_name": "savitha, Kuranchery - Velur Road, Thalakkottukara, Kecheri, Kunnamkulam, Thrissur, Kerala, 680501, India",
+      "boundingbox": [
+        "10.6195184",
+        "10.6198559",
+        "76.1242225",
+        "76.1243776"
+      ]
+    }
+  ],
+  "Kecheri, Thrissur, Kerala": [
+    {
+      "place_id": 253508456,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "node",
+      "osm_id": 10857656604,
+      "lat": "10.6183230",
+      "lon": "76.1214150",
+      "class": "place",
+      "type": "village",
+      "place_rank": 19,
+      "importance": 0.1467260036621652,
+      "addresstype": "village",
+      "name": "Kecheri",
+      "display_name": "Kecheri, Kunnamkulam, Thrissur, Kerala, 680501, India",
+      "boundingbox": [
+        "10.5983230",
+        "10.6383230",
+        "76.1014150",
+        "76.1414150"
+      ]
+    }
+  ],
+  "Palakkal Mall, Kunnamangalam, Kerala": [],
+  "Kunnamangalam, Kozhikode, Kerala": [
+    {
+      "place_id": 252806771,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "node",
+      "osm_id": 1753666642,
+      "lat": "11.3046779",
+      "lon": "75.8785617",
+      "class": "place",
+      "type": "village",
+      "place_rank": 19,
+      "importance": 0.1467283978027008,
+      "addresstype": "village",
+      "name": "Kunnamangalam",
+      "display_name": "Kunnamangalam, Kozhikode, Kerala, 673571, India",
+      "boundingbox": [
+        "11.2846779",
+        "11.3246779",
+        "75.8585617",
+        "75.8985617"
+      ]
+    },
+    {
+      "place_id": 252856899,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "relation",
+      "osm_id": 14361446,
+      "lat": "11.2795206",
+      "lon": "75.9189139",
+      "class": "boundary",
+      "type": "political",
+      "place_rank": 25,
+      "importance": 0.06672839780270085,
+      "addresstype": "political",
+      "name": "Kunnamangalam",
+      "display_name": "Kunnamangalam, Peruvayal, Kozhikode, Kerala, India",
+      "boundingbox": [
+        "11.2048402",
+        "11.3537631",
+        "75.8053758",
+        "75.9800968"
+      ]
+    },
+    {
+      "place_id": 252736895,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "relation",
+      "osm_id": 11320913,
+      "lat": "11.3032599",
+      "lon": "75.8818822",
+      "class": "boundary",
+      "type": "local_authority",
+      "place_rank": 25,
+      "importance": 0.06672839780270085,
+      "addresstype": "local_authority",
+      "name": "Kunnamangalam",
+      "display_name": "Kunnamangalam, Varattiakkal, Kozhikode, Kerala, 673571, India",
+      "boundingbox": [
+        "11.2668236",
+        "11.3400549",
+        "75.8540638",
+        "75.9238684"
+      ]
+    }
+  ],
+  "Anu Cinemax Neyyattinkara, Thiruvananthapuram, Kerala": [],
+  "Aswathy Cineplus Peringamala, Thiruvananthapuram, Kerala": [],
+  "Avishkar Cinemas Kottayi, Palakkad, Kerala": [],
+  "Avishkar  Kottayi, Palakkad, Kerala": [],
+  "CKM Victory Cinemas Peringottukurissi, Palakkad, Kerala": [],
+  "CKM Victory  Peringottukurissi, Palakkad, Kerala": [
+    {
+      "place_id": 251443023,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "way",
+      "osm_id": 836123727,
+      "lat": "10.7565270",
+      "lon": "76.5009128",
+      "class": "building",
+      "type": "yes",
+      "place_rank": 30,
+      "importance": 5.6041046768856604e-05,
+      "addresstype": "building",
+      "name": "Victory_CKM",
+      "display_name": "Victory_CKM, Kuzhalmannam - Perinkottukurushi Road, Narangaparambu Colony, Perinkottukurushi, Alathur, Palakkad, Kerala, 678574, India",
+      "boundingbox": [
+        "10.7563522",
+        "10.7566965",
+        "76.5007999",
+        "76.5010307"
+      ]
+    }
+  ],
+  "Chandana Cinema Marayur, Idukki, Kerala": [],
+  "Chandana  Marayur, Idukki, Kerala": [],
+  "Chhotu Maharaj Cine Cafe Poovar, Thiruvananthapuram, Kerala": [],
+  "Chhotu Maharaj Cine Cafe Poovar  Kerala, Thiruvananthapuram, Kerala": [],
+  "Cinepolis Secura Centre, Kannur, Kerala": [],
+  "City Mall, Kozhikode, Kerala": [
+    {
+      "place_id": 252586868,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "node",
+      "osm_id": 5601012880,
+      "lat": "11.2591344",
+      "lon": "75.7844487",
+      "class": "shop",
+      "type": "mall",
+      "place_rank": 30,
+      "importance": 6.17311360341347e-05,
+      "addresstype": "shop",
+      "name": "City tower",
+      "display_name": "City tower, Indira Gandhi Road, Tazhekkod, Thiruthiyad, Kozhikode, Kerala, 673001, India",
+      "boundingbox": [
+        "11.2590844",
+        "11.2591844",
+        "75.7843987",
+        "75.7844987"
+      ]
+    }
+  ],
+  "Dream Cinema Kallachi, Kozhikode, Kerala": [],
+  "Dream  Kallachi, Kozhikode, Kerala": [],
+  "EVM Cinemas Kumily, Idukki, Kerala": [],
+  "EVM  Kumily, Idukki, Kerala": [],
+  "Four Star Movies Manjapra, Ernakulam, Kerala": [],
+  "Four Star  Manjapra, Ernakulam, Kerala": [],
+  "Fun Movies, Thrissur, Kerala": [],
+  "Fun, Thrissur, Kerala": [
+    {
+      "place_id": 253137288,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "node",
+      "osm_id": 7076808541,
+      "lat": "10.4203542",
+      "lon": "76.1049888",
+      "class": "amenity",
+      "type": "cafe",
+      "place_rank": 30,
+      "importance": 5.933699549854303e-05,
+      "addresstype": "amenity",
+      "name": "fun juice",
+      "display_name": "fun juice, NH-66, Edamuttam, Chavakkad, Thrissur, Kerala, 680567, India",
+      "boundingbox": [
+        "10.4203042",
+        "10.4204042",
+        "76.1049388",
+        "76.1050388"
+      ]
+    }
+  ],
+  "Ganam Cinemas, Thrissur, Kerala": [],
+  "Ganam, Thrissur, Kerala": [],
+  "IMP Big Screen, Thiruvananthapuram, Kerala": [],
+  "J MAX PATTIMATTOM, Ernakulam, Kerala": [
+    {
+      "place_id": 253324523,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "way",
+      "osm_id": 1172674380,
+      "lat": "10.0230893",
+      "lon": "76.4502800",
+      "class": "building",
+      "type": "commercial",
+      "place_rank": 30,
+      "importance": 5.014343480578344e-05,
+      "addresstype": "building",
+      "name": "J Max",
+      "display_name": "J Max, Ernakulam-muvattupuzha road, Athani, Pattimattom, Kunnathunad, Ernakulam, Kerala, 683562, India",
+      "boundingbox": [
+        "10.0229357",
+        "10.0232342",
+        "76.4501191",
+        "76.4504377"
+      ]
+    }
+  ],
+  "Kaveri Cinemas Karmamthody, Kasaragod, Kerala": [],
+  "Kaveri  Karmamthody, Kasaragod, Kerala": [],
+  "Mridhanga Cineplex Poovar, Thiruvananthapuram, Kerala": [],
+  "Mridhanga  Poovar, Thiruvananthapuram, Kerala": [],
+  "Pallavi Theatre, Malappuram, Kerala": [],
+  "Pallavi, Malappuram, Kerala": [
+    {
+      "place_id": 252841558,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "way",
+      "osm_id": 957553093,
+      "lat": "11.1903663",
+      "lon": "75.8666375",
+      "class": "building",
+      "type": "house",
+      "place_rank": 30,
+      "importance": 6.17311360341347e-05,
+      "addresstype": "building",
+      "name": "PALLAVI HOUSE CHATHANTHODI",
+      "display_name": "PALLAVI HOUSE CHATHANTHODI, Parammal-Kuttoolangadi Road, Kondotty, Malappuram, Kerala, 673632, India",
+      "boundingbox": [
+        "11.1903362",
+        "11.1903888",
+        "75.8666170",
+        "75.8666553"
+      ]
+    }
+  ],
+  "SA Multiplex Pulluvila, Thiruvananthapuram, Kerala": [],
+  "SA  Pulluvila, Thiruvananthapuram, Kerala": [
+    {
+      "place_id": 254611980,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "node",
+      "osm_id": 10928106772,
+      "lat": "8.3439381",
+      "lon": "77.0364708",
+      "class": "place",
+      "type": "village",
+      "place_rank": 19,
+      "importance": 0.14671574502174406,
+      "addresstype": "village",
+      "name": "Pulluvila",
+      "display_name": "Pulluvila, Neyyattinkara, Thiruvananthapuram, Kerala, 695526, India",
+      "boundingbox": [
+        "8.3239381",
+        "8.3639381",
+        "77.0164708",
+        "77.0564708"
+      ]
+    }
+  ],
+  "SV Cinemas, Alappuzha, Kerala": [],
+  "SV, Alappuzha, Kerala": [
+    {
+      "place_id": 435221712,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "way",
+      "osm_id": 1591387613,
+      "lat": "9.4653626",
+      "lon": "76.3394588",
+      "class": "shop",
+      "type": "motorcycle",
+      "place_rank": 30,
+      "importance": 5.472266727698203e-05,
+      "addresstype": "shop",
+      "name": "sv motors",
+      "display_name": "sv motors, NH-66, Thiruvambadi, Kalarcode, Alappuzha, Ambalappuzha, Alappuzha, Kerala, 688001, India",
+      "boundingbox": [
+        "9.4652465",
+        "9.4654842",
+        "76.3393620",
+        "76.3395544"
+      ]
+    },
+    {
+      "place_id": 253699468,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "way",
+      "osm_id": 984821028,
+      "lat": "9.1792415",
+      "lon": "76.6834215",
+      "class": "amenity",
+      "type": "school",
+      "place_rank": 30,
+      "importance": 4.929198138394777e-05,
+      "addresstype": "amenity",
+      "name": "Government SV Higher Seconary School, Kudassanad(Thandanuvila)",
+      "display_name": "Government SV Higher Seconary School, Kudassanad(Thandanuvila), Kurampala-Pazhakulam Road, Kudassanad, Mavelikkara, Alappuzha, Kerala, 689512, India",
+      "boundingbox": [
+        "9.1787122",
+        "9.1796749",
+        "76.6831435",
+        "76.6837467"
+      ]
+    }
+  ],
+  "Sree Kaleeswary Sree Saraswathy, Thiruvananthapuram, Kerala": [],
+  "Sree Kaleeswary Sree Saraswathy  Kaliyikkav, Thiruvananthapuram, Kerala": [],
+  "SreeDhanya Cinemax, Kollam, Kerala": [],
+  "Sreelakshmi Theatre Ranni, Pathanamthitta, Kerala": [],
+  "Sreelakshmi  Ranni, Pathanamthitta, Kerala": [],
+  "Syndicate Cinemas Koppam, Palakkad, Kerala": [],
+  "Syndicate  Koppam, Palakkad, Kerala": [],
+  "T MAX CINEPLEX, Palakkad, Kerala": [],
+  "T MAX, Palakkad, Kerala": [],
+  "Upasana Theatre Ranni, Pathanamthitta, Kerala": [],
+  "Upasana  Ranni, Pathanamthitta, Kerala": [
+    {
+      "place_id": 253503402,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "way",
+      "osm_id": 812761334,
+      "lat": "9.3809454",
+      "lon": "76.7793677",
+      "class": "waterway",
+      "type": "weir",
+      "place_rank": 20,
+      "importance": 0.1333807057297627,
+      "addresstype": "weir",
+      "name": "Upasana kadavu Check Dam across Valiyathodu",
+      "display_name": "Upasana kadavu Check Dam across Valiyathodu, Mamukku, Chethomkara, Ranni, Pathanamthitta, Kerala, 689674, India",
+      "boundingbox": [
+        "9.3809182",
+        "9.3809725",
+        "76.7793231",
+        "76.7794123"
+      ]
+    }
+  ],
+  "Velvet View Cinemas Kumarakom, Kottayam, Kerala": [],
+  "Velvet View  Kumarakom, Kottayam, Kerala": [],
+  "CNC Cinemaas, Malappuram, Kerala": [],
+  "Chembakassery Rimi Cinemas, Palakkad, Kerala": [],
+  "Chembakassery Rimi   Manjeri Road  Melattur, Palakkad, Kerala": [],
+  "Gowry Movie House, Palakkad, Kerala": [],
+  "Gowry Movie House  Kollengode, Palakkad, Kerala": [],
+  "Magic Frames Cinemas, Kozhikode, Kerala": [
+    {
+      "place_id": 253162064,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "way",
+      "osm_id": 798807575,
+      "lat": "11.2470412",
+      "lon": "75.7837173",
+      "class": "amenity",
+      "type": "cinema",
+      "place_rank": 30,
+      "importance": 6.17311360341347e-05,
+      "addresstype": "amenity",
+      "name": "Magic Frames Apsara 4K Theatre",
+      "display_name": "Magic Frames Apsara 4K Theatre, Railway Station Link Road, Markazudaawa, Palayam, Kozhikode, Kerala, 673001, India",
+      "boundingbox": [
+        "11.2468104",
+        "11.2471991",
+        "75.7835752",
+        "75.7838442"
+      ]
+    },
+    {
+      "place_id": 250533965,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "node",
+      "osm_id": 564311009,
+      "lat": "11.2515946",
+      "lon": "75.7821465",
+      "class": "amenity",
+      "type": "cinema",
+      "place_rank": 30,
+      "importance": 6.17311360341347e-05,
+      "addresstype": "amenity",
+      "name": "Magic Frames Radha Theatre",
+      "display_name": "Magic Frames Radha Theatre, P M Thaj Road., Kottaparambu, Mananchira, Kozhikode, Kerala, 673001, India",
+      "boundingbox": [
+        "11.2515446",
+        "11.2516446",
+        "75.7820965",
+        "75.7821965"
+      ]
+    }
+  ],
+  "Magic Frames Cinemas, Thrissur, Kerala": [],
+  "Falcon Mall, Thrissur, Kerala": [],
+  "Magic Frames Cinemas, Kasaragod, Kerala": [],
+  "Parappa, Kasaragod, Kerala": [
+    {
+      "place_id": 252605089,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "node",
+      "osm_id": 13702277557,
+      "lat": "12.5742353",
+      "lon": "75.2645777",
+      "class": "place",
+      "type": "hamlet",
+      "place_rank": 20,
+      "importance": 0.13337083466849772,
+      "addresstype": "hamlet",
+      "name": "Parappa",
+      "display_name": "Parappa, Baithandka, Kasaragod, Kerala, 671543, India",
+      "boundingbox": [
+        "12.5542353",
+        "12.5942353",
+        "75.2445777",
+        "75.2845777"
+      ]
+    },
+    {
+      "place_id": 250940134,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "node",
+      "osm_id": 13112884216,
+      "lat": "12.5018945",
+      "lon": "75.2031778",
+      "class": "place",
+      "type": "quarter",
+      "place_rank": 20,
+      "importance": 0.13337083466849772,
+      "addresstype": "quarter",
+      "name": "Parappa",
+      "display_name": "Parappa, Chayithadukkam, Kasaragod, Kerala, India",
+      "boundingbox": [
+        "12.4918945",
+        "12.5118945",
+        "75.1931778",
+        "75.2131778"
+      ]
+    }
+  ],
+  "Mallika Plex, Kozhikode, Kerala": [],
+  "Milan Cinemas, Palakkad, Kerala": [],
+  "Milan   Nayadikunnu, Palakkad, Kerala": [],
+  "Movie Max, Kannur, Kerala": [],
+  "Movie Max  Chakkarakkal, Kannur, Kerala": [],
+  "New BM Cinemas, Kozhikode, Kerala": [],
+  "New BM   Thottilpalam, Kozhikode, Kerala": [],
+  "ST Cinemas Golden Mall, Ernakulam, Kerala": [],
+  "ST  Golden Mall  Mattoor  Kalady, Ernakulam, Kerala": []
+}

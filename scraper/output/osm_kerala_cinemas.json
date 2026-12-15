@@ -1,0 +1,7040 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-15T09:16:19Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 343437123,
+  "lat": 11.0143859,
+  "lon": 76.9539019,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Maruti Theatre"
+  }
+},
+{
+  "type": "node",
+  "id": 344473259,
+  "lat": 10.5224684,
+  "lon": 76.2138301,
+  "tags": {
+    "addr:city": "THRISSUR",
+    "addr:postcode": "680001",
+    "addr:street": "Swaraj Round",
+    "amenity": "cinema",
+    "name": "Georgettan's Raagam Movie Theatre",
+    "screen": "1"
+  }
+},
+{
+  "type": "node",
+  "id": 344473932,
+  "lat": 10.5244685,
+  "lon": 76.2108974,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Ramdas & Ravikrishna Cinemas"
+  }
+},
+{
+  "type": "node",
+  "id": 472268738,
+  "lat": 11.4096254,
+  "lon": 76.7089537,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Alankar Theatre"
+  }
+},
+{
+  "type": "node",
+  "id": 506864249,
+  "lat": 10.3506891,
+  "lon": 76.2137135,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Mass Movies"
+  }
+},
+{
+  "type": "node",
+  "id": 564311009,
+  "lat": 11.2515946,
+  "lon": 75.7821465,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Magic Frames Radha Theatre",
+    "start_date": "1938"
+  }
+},
+{
+  "type": "node",
+  "id": 661025270,
+  "lat": 11.2913918,
+  "lon": 75.8184081,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Leela Theatre",
+    "opening_hours": "closed"
+  }
+},
+{
+  "type": "node",
+  "id": 676823539,
+  "lat": 11.2554376,
+  "lon": 75.7846416,
+  "tags": {
+    "addr:postcode": "673001",
+    "addr:street": "Pavamani Road",
+    "amenity": "cinema",
+    "name": "ARC Coronation 4K Dolby Atmos Theatre"
+  }
+},
+{
+  "type": "node",
+  "id": 803272028,
+  "lat": 10.9986469,
+  "lon": 76.9683790,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Shanti"
+  }
+},
+{
+  "type": "node",
+  "id": 803667755,
+  "lat": 11.0064640,
+  "lon": 76.9566829,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Archana"
+  }
+},
+{
+  "type": "node",
+  "id": 832782206,
+  "lat": 11.0190234,
+  "lon": 76.9640509,
+  "tags": {
+    "addr:city": "Gandhipuram",
+    "addr:district": "Coimbatore",
+    "addr:housenumber": "167",
+    "addr:postcode": "641012",
+    "addr:street": "Dr.Rajendhra Prasad Road",
+    "amenity": "cinema",
+    "name": "Kerpagam Complex"
+  }
+},
+{
+  "type": "node",
+  "id": 1080741373,
+  "lat": 11.4406664,
+  "lon": 75.6950965,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Dwaraka"
+  }
+},
+{
+  "type": "node",
+  "id": 1080744516,
+  "lat": 11.4395619,
+  "lon": 75.6990417,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Ambadi"
+  }
+},
+{
+  "type": "node",
+  "id": 1099232255,
+  "lat": 12.5075447,
+  "lon": 74.9938938,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Roopesh theater"
+  }
+},
+{
+  "type": "node",
+  "id": 1135613865,
+  "lat": 9.6893461,
+  "lon": 76.7756766,
+  "tags": {
+    "addr:city": "Erattupetta",
+    "addr:street": "Ettumanoor - Erattupetta - Poonjar Road",
+    "amenity": "cinema",
+    "name": "Surya Theatre"
+  }
+},
+{
+  "type": "node",
+  "id": 1190898898,
+  "lat": 9.9431723,
+  "lon": 76.3725420,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Mahima",
+    "name:ml": "മഹിമ"
+  }
+},
+{
+  "type": "node",
+  "id": 1190898905,
+  "lat": 9.9450639,
+  "lon": 76.3754173,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Neelima",
+    "name:ml": "നീലിമ"
+  }
+},
+{
+  "type": "node",
+  "id": 1195407531,
+  "lat": 10.1112635,
+  "lon": 76.4740701,
+  "tags": {
+    "amenity": "cinema"
+  }
+},
+{
+  "type": "node",
+  "id": 1197490056,
+  "lat": 12.8727207,
+  "lon": 74.8482403,
+  "tags": {
+    "amenity": "cinema",
+    "drive_in": "no",
+    "name": "Jyothi Talkies",
+    "screen": "1"
+  }
+},
+{
+  "type": "node",
+  "id": 1237550819,
+  "lat": 8.7333697,
+  "lon": 76.7290132,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Vimala Theatre (Cinema)"
+  }
+},
+{
+  "type": "node",
+  "id": 1237550823,
+  "lat": 8.7332695,
+  "lon": 76.7294073,
+  "tags": {
+    "amenity": "cinema",
+    "name": "S R Theatre (Cinema)"
+  }
+},
+{
+  "type": "node",
+  "id": 1298295874,
+  "lat": 11.0070121,
+  "lon": 76.9541249,
+  "tags": {
+    "amenity": "cinema"
+  }
+},
+{
+  "type": "node",
+  "id": 1453410085,
+  "lat": 12.8654856,
+  "lon": 74.8380969,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Central Talkies"
+  }
+},
+{
+  "type": "node",
+  "id": 1464060691,
+  "lat": 12.5278024,
+  "lon": 76.8883910,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Gurushree Theatre",
+    "name:kn": "ಗುರುಶ್ರೀ"
+  }
+},
+{
+  "type": "node",
+  "id": 1470832693,
+  "lat": 11.2951786,
+  "lon": 76.9391994,
+  "tags": {
+    "addr:city": "mettupalayam",
+    "addr:city:ta": "மேட்டுப்பாளையம்",
+    "addr:postcode": "641301",
+    "addr:street": "Mettupalayam-Coimbatore Road",
+    "amenity": "cinema",
+    "name": "Abirami Theater",
+    "name:ta": "அபிராமி திரையரங்கம்"
+  }
+},
+{
+  "type": "node",
+  "id": 1470928245,
+  "lat": 11.1700474,
+  "lon": 76.9519428,
+  "tags": {
+    "addr:district": "coimbatore",
+    "addr:district:ta": "கோயம்புத்தூர்",
+    "addr:street": "Mettupalayam Road",
+    "addr:street:ta": "மேட்டுப்பாளையம் சாலை",
+    "amenity": "cinema",
+    "amenity:ta": "திரையரங்கம்",
+    "name": "Lakshmi Cinema Hall",
+    "name:ta": "லட்சுமி திரையரங்கம்",
+    "opening_hours": "Mo-Su 10:00-21:00"
+  }
+},
+{
+  "type": "node",
+  "id": 1472158237,
+  "lat": 9.9775138,
+  "lon": 76.3160457,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Q-Cinemas",
+    "name:ml": "ക്യു-സിനിമാസ്"
+  }
+},
+{
+  "type": "node",
+  "id": 1473262943,
+  "lat": 11.2999479,
+  "lon": 76.9414921,
+  "tags": {
+    "addr:city": "Mettupalayam",
+    "addr:city:ta": "மேட்டுப்பாளையம்",
+    "addr:postcode": "641301",
+    "addr:street": "Annur Road",
+    "addr:street:ta": "அன்னூர் சாலை",
+    "alt_name": "sri sakthi cinemas",
+    "amenity": "cinema",
+    "name": "Shri Sakthi Theatre",
+    "name:ta": "ஸ்ரீ சக்தி திரையரங்கு"
+  }
+},
+{
+  "type": "node",
+  "id": 1474730761,
+  "lat": 10.9940195,
+  "lon": 76.9640378,
+  "tags": {
+    "amenity": "cinema",
+    "name": "CARNATIC THEATRE"
+  }
+},
+{
+  "type": "node",
+  "id": 1474801639,
+  "lat": 10.9918423,
+  "lon": 76.9606784,
+  "tags": {
+    "amenity": "cinema",
+    "name": "NASS THEATRE"
+  }
+},
+{
+  "type": "node",
+  "id": 1474862634,
+  "lat": 9.9786868,
+  "lon": 76.2826142,
+  "tags": {
+    "amenity": "cinema",
+    "check_date": "2023-01-23",
+    "name": "Kavitha Cinemas",
+    "wheelchair": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 1553222708,
+  "lat": 10.8853196,
+  "lon": 76.0736263,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Sreekumar"
+  }
+},
+{
+  "type": "node",
+  "id": 1553416507,
+  "lat": 10.8975403,
+  "lon": 76.0758087,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Polpular Movies"
+  }
+},
+{
+  "type": "node",
+  "id": 1553416509,
+  "lat": 10.8973894,
+  "lon": 76.0754988,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Popular Paradise"
+  }
+},
+{
+  "type": "node",
+  "id": 1574263692,
+  "lat": 12.2976200,
+  "lon": 76.6643121,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Sathyam Cinema"
+  }
+},
+{
+  "type": "node",
+  "id": 1574690540,
+  "lat": 10.3020385,
+  "lon": 76.3381816,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Akkara Cinema"
+  }
+},
+{
+  "type": "node",
+  "id": 1575106333,
+  "lat": 12.2800807,
+  "lon": 76.6461717,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Skyline"
+  }
+},
+{
+  "type": "node",
+  "id": 1575106352,
+  "lat": 12.2802328,
+  "lon": 76.6461368,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Sterling"
+  }
+},
+{
+  "type": "node",
+  "id": 1586529763,
+  "lat": 11.0945236,
+  "lon": 77.3555316,
+  "tags": {
+    "amenity": "cinema"
+  }
+},
+{
+  "type": "node",
+  "id": 1607342398,
+  "lat": 11.2387921,
+  "lon": 77.4860166,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Santhi Theatre"
+  }
+},
+{
+  "type": "node",
+  "id": 1625077130,
+  "lat": 8.6044951,
+  "lon": 77.0044618,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Surya",
+    "name:ml": "സൂരൃ സിനി ഹൗസ്"
+  }
+},
+{
+  "type": "node",
+  "id": 1625361427,
+  "lat": 8.6113923,
+  "lon": 76.9975744,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Sree Saraswathy Theatre",
+    "survey:date": "2020-01-25"
+  }
+},
+{
+  "type": "node",
+  "id": 1625361428,
+  "lat": 8.6123099,
+  "lon": 76.9979338,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Rani Talkies",
+    "name:ml": "റാണി",
+    "survey:date": "2020-01-25",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 1645775395,
+  "lat": 12.3214224,
+  "lon": 76.6207690,
+  "tags": {
+    "amenity": "cinema",
+    "name": "DRC"
+  }
+},
+{
+  "type": "node",
+  "id": 1681690423,
+  "lat": 11.7499863,
+  "lon": 75.4907174,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Chitravani Theatre"
+  }
+},
+{
+  "type": "node",
+  "id": 1681692360,
+  "lat": 11.7462731,
+  "lon": 75.4954274,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Liberty cine complex"
+  }
+},
+{
+  "type": "node",
+  "id": 1681693105,
+  "lat": 11.7469099,
+  "lon": 75.5059795,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Liberty Movie House"
+  }
+},
+{
+  "type": "node",
+  "id": 1683009777,
+  "lat": 8.4396065,
+  "lon": 76.9588431,
+  "tags": {
+    "amenity": "cinema"
+  }
+},
+{
+  "type": "node",
+  "id": 1690031706,
+  "lat": 12.0346290,
+  "lon": 75.3626971,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Classic Theatre",
+    "screen": "2"
+  }
+},
+{
+  "type": "node",
+  "id": 1693235819,
+  "lat": 8.5664053,
+  "lon": 76.8750859,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Krishna Theatre"
+  }
+},
+{
+  "type": "node",
+  "id": 1722008614,
+  "lat": 11.8711281,
+  "lon": 75.3612489,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Kavitha"
+  }
+},
+{
+  "type": "node",
+  "id": 1722008621,
+  "lat": 11.8697135,
+  "lon": 75.3591192,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Sangeetha"
+  }
+},
+{
+  "type": "node",
+  "id": 1722009206,
+  "lat": 11.8711728,
+  "lon": 75.3614358,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Little Kavitha"
+  }
+},
+{
+  "type": "node",
+  "id": 1750616435,
+  "lat": 12.5107550,
+  "lon": 74.9898468,
+  "tags": {
+    "addr:city": "Kasaragod",
+    "addr:postcode": "671124",
+    "addr:street": "Madhur -Kasaragod Road",
+    "amenity": "cinema",
+    "name": "Cine Krishna",
+    "payment:cash": "yes",
+    "payment:credit_cards": "yes",
+    "payment:debit_cards": "yes",
+    "payment:mastercard": "yes",
+    "payment:visa": "yes",
+    "screen": "1"
+  }
+},
+{
+  "type": "node",
+  "id": 1771126713,
+  "lat": 11.1104299,
+  "lon": 77.3394530,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Pushpa Theatre"
+  }
+},
+{
+  "type": "node",
+  "id": 1771169759,
+  "lat": 10.4551164,
+  "lon": 77.5115786,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Sami Theatre"
+  }
+},
+{
+  "type": "node",
+  "id": 1771171877,
+  "lat": 10.4547049,
+  "lon": 77.5190137,
+  "tags": {
+    "amenity": "cinema",
+    "check_date": "2024-07-28"
+  }
+},
+{
+  "type": "node",
+  "id": 1798383949,
+  "lat": 12.3019019,
+  "lon": 76.6511622,
+  "tags": {
+    "amenity": "cinema",
+    "source": "Gayatri"
+  }
+},
+{
+  "type": "node",
+  "id": 1813679375,
+  "lat": 12.8828771,
+  "lon": 75.0308896,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Multiplex"
+  }
+},
+{
+  "type": "node",
+  "id": 1813679503,
+  "lat": 11.1174847,
+  "lon": 77.3503095,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Dhanalaxmi Theatre"
+  }
+},
+{
+  "type": "node",
+  "id": 1813682051,
+  "lat": 11.1045988,
+  "lon": 77.3475200,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Universal Theatre"
+  }
+},
+{
+  "type": "node",
+  "id": 1813682215,
+  "lat": 11.1057568,
+  "lon": 77.3488396,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Jothi Theatre"
+  }
+},
+{
+  "type": "node",
+  "id": 1813693398,
+  "lat": 11.0986451,
+  "lon": 77.3442477,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Diamond Theatre"
+  }
+},
+{
+  "type": "node",
+  "id": 1814765836,
+  "lat": 11.2468256,
+  "lon": 77.4997838,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Arasan Theatre",
+    "payment:cash": "yes",
+    "screen": "1"
+  }
+},
+{
+  "type": "node",
+  "id": 1825902937,
+  "lat": 10.5935747,
+  "lon": 76.0365216,
+  "tags": {
+    "amenity": "cinema",
+    "designation": "Cinema",
+    "name": "Appas Theatres"
+  }
+},
+{
+  "type": "node",
+  "id": 1825903628,
+  "lat": 10.5950958,
+  "lon": 76.0484596,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Balakrishna Theatres"
+  }
+},
+{
+  "type": "node",
+  "id": 1830473555,
+  "lat": 10.4520803,
+  "lon": 77.5176485,
+  "tags": {
+    "amenity": "cinema",
+    "check_date": "2024-07-28",
+    "name": "Valluvar Theatre"
+  }
+},
+{
+  "type": "node",
+  "id": 1830473560,
+  "lat": 10.4522280,
+  "lon": 77.5171227,
+  "tags": {
+    "amenity": "cinema",
+    "check_date": "2024-07-28",
+    "name": "Cine Valluvar Theatre"
+  }
+},
+{
+  "type": "node",
+  "id": 1830473563,
+  "lat": 10.4482714,
+  "lon": 77.5191156,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Sandhana Krishna Theatre"
+  }
+},
+{
+  "type": "node",
+  "id": 1837274712,
+  "lat": 11.1479887,
+  "lon": 77.3502817,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Abirami Theatre"
+  }
+},
+{
+  "type": "node",
+  "id": 1891207176,
+  "lat": 8.9190036,
+  "lon": 77.3737640,
+  "tags": {
+    "amenity": "cinema"
+  }
+},
+{
+  "type": "node",
+  "id": 1906470542,
+  "lat": 9.9846037,
+  "lon": 76.2776535,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Saritha Savitha Sangeetha"
+  }
+},
+{
+  "type": "node",
+  "id": 2006120772,
+  "lat": 12.3088220,
+  "lon": 76.6540163,
+  "tags": {
+    "amenity": "cinema",
+    "brand": "PVR Cinemas",
+    "brand:wikidata": "Q3359908",
+    "designation": "PVR Cinemas",
+    "name": "PVR Cinemas",
+    "short_name": "PVR",
+    "source": "INDIA"
+  }
+},
+{
+  "type": "node",
+  "id": 2127443697,
+  "lat": 11.2597575,
+  "lon": 75.7882427,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Film City Multiplex"
+  }
+},
+{
+  "type": "node",
+  "id": 2320548618,
+  "lat": 11.3029353,
+  "lon": 76.9348441,
+  "tags": {
+    "addr:country": "IN",
+    "addr:district": "coimbatore",
+    "addr:place": "Mettupalayam",
+    "addr:postcode": "641301",
+    "addr:state": "TN",
+    "addr:street": "Mettupalayam to Bathirakaliamman Koil",
+    "amenity": "cinema",
+    "amenity:ta": "திரையரங்கு",
+    "check_date:opening_hours": "2026-07-27",
+    "name": "Sivam Theatre",
+    "name:ta": "சிவம் திரையரங்கம்",
+    "opening_hours": "Mo-Su 10:00-22:00",
+    "screen": "1",
+    "toilets": "yes",
+    "toilets:access": "customers"
+  }
+},
+{
+  "type": "node",
+  "id": 2322728638,
+  "lat": 12.8755826,
+  "lon": 77.5952263,
+  "tags": {
+    "amenity": "cinema",
+    "brand": "Cinepolis",
+    "brand:wikidata": "Q5686673",
+    "name": "Cinepolis",
+    "website": "http://www.cinepolisindia.com/",
+    "wheelchair": "limited"
+  }
+},
+{
+  "type": "node",
+  "id": 2391343058,
+  "lat": 9.9538714,
+  "lon": 76.2474584,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Ajantha Theaters"
+  }
+},
+{
+  "type": "node",
+  "id": 2391343078,
+  "lat": 9.9594658,
+  "lon": 76.2448422,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Kokers Theatre"
+  }
+},
+{
+  "type": "node",
+  "id": 2436248979,
+  "lat": 9.3122926,
+  "lon": 77.5496577,
+  "tags": {
+    "addr:city": "Sankarankoil",
+    "addr:housename": "Geethalaya",
+    "addr:postcode": "627756",
+    "addr:street": "Geethalaya Theatre Road",
+    "amenity": "cinema",
+    "name": "Geethalaya"
+  }
+},
+{
+  "type": "node",
+  "id": 2467803026,
+  "lat": 12.7608788,
+  "lon": 75.2067511,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Aruna Theatre",
+    "name:kn": "ಅರುಣಾ"
+  }
+},
+{
+  "type": "node",
+  "id": 2470697997,
+  "lat": 12.8711099,
+  "lon": 74.8429212,
+  "tags": {
+    "amenity": "cinema",
+    "brand": "Cinepolis",
+    "brand:wikidata": "Q5686673",
+    "name": "Cinepolis"
+  }
+},
+{
+  "type": "node",
+  "id": 2497052757,
+  "lat": 9.2494079,
+  "lon": 76.5403004,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Vallakkalil",
+    "name:ml": "വള്ളക്കാലില്ൽ"
+  }
+},
+{
+  "type": "node",
+  "id": 2497053195,
+  "lat": 9.2492691,
+  "lon": 76.5407961,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Sandra Theatre"
+  }
+},
+{
+  "type": "node",
+  "id": 2567490217,
+  "lat": 9.9768764,
+  "lon": 76.2846128,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Shenoys"
+  }
+},
+{
+  "type": "node",
+  "id": 2617279152,
+  "lat": 8.2459002,
+  "lon": 77.3205634,
+  "tags": {
+    "amenity": "cinema"
+  }
+},
+{
+  "type": "node",
+  "id": 2644149423,
+  "lat": 10.8850352,
+  "lon": 76.0735244,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Pavithra"
+  }
+},
+{
+  "type": "node",
+  "id": 2848812568,
+  "lat": 10.3445190,
+  "lon": 76.2108387,
+  "tags": {
+    "addr:city": "Irinjalakuda",
+    "amenity": "cinema",
+    "name": "Sindhu Theatre"
+  }
+},
+{
+  "type": "node",
+  "id": 2848830682,
+  "lat": 10.3463124,
+  "lon": 76.2070485,
+  "tags": {
+    "addr:city": "Irinjalakuda",
+    "amenity": "cinema",
+    "name": "Akkara Movies"
+  }
+},
+{
+  "type": "node",
+  "id": 2883013289,
+  "lat": 9.7126578,
+  "lon": 76.6849509,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Universal Theatre"
+  }
+},
+{
+  "type": "node",
+  "id": 2884932454,
+  "lat": 11.3528006,
+  "lon": 76.2965269,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Kalasagar Theatre"
+  }
+},
+{
+  "type": "node",
+  "id": 2896625062,
+  "lat": 9.7535179,
+  "lon": 77.1122650,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Aishwarya Cinema Theatre",
+    "survey:date": "2021-11-11"
+  }
+},
+{
+  "type": "node",
+  "id": 2914591447,
+  "lat": 9.7138977,
+  "lon": 76.6892322,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Maharani & Yuvarani Theaters"
+  }
+},
+{
+  "type": "node",
+  "id": 2917038124,
+  "lat": 9.9799402,
+  "lon": 76.5838696,
+  "tags": {
+    "addr:city": "കിഴക്കേക്കര, മുവാറ്റുപുഴ",
+    "addr:city:ml": "മുവാറ്റുപുഴ",
+    "addr:postcode": "686661",
+    "addr:street": "Main Eastern highway",
+    "addr:street:ml": "മെയിൻ ഈസ്റ്റേൺ ഹൈവേ",
+    "amenity": "cinema",
+    "name": "EVM Latha Theatre",
+    "name:ml": "ഇവിഎം ലത തിയേറ്റർ",
+    "phone": "+914852835054",
+    "screen": "2",
+    "website": "https://in.bookmyshow.com/cinemas/muva/evm-latha-4k-3d-rgb-pure-laser-71-muvattupuzha/buytickets/EVMC/"
+  }
+},
+{
+  "type": "node",
+  "id": 2920148491,
+  "lat": 9.4906385,
+  "lon": 76.3370176,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Raiban Cine House"
+  }
+},
+{
+  "type": "node",
+  "id": 2920191097,
+  "lat": 9.4426776,
+  "lon": 76.5430380,
+  "tags": {
+    "addr:city": "changanacherry",
+    "addr:housenumber": "anu abhinaya theatre",
+    "addr:postcode": "686105",
+    "addr:street": "private bus stand",
+    "amenity": "cinema",
+    "ele": "3",
+    "name": "Anu Abhinaya Theatres",
+    "opening_hours": "24/7",
+    "payment:cash": "yes",
+    "payment:credit_cards": "yes",
+    "payment:debit_cards": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 2936623514,
+  "lat": 10.5937792,
+  "lon": 76.0383146,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Jayasree"
+  }
+},
+{
+  "type": "node",
+  "id": 3028236993,
+  "lat": 11.5401779,
+  "lon": 75.8436770,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Thomson Theatre",
+    "name:ml": "തോംസണ്‍ തീയേറ്റര്‍"
+  }
+},
+{
+  "type": "node",
+  "id": 3257937910,
+  "lat": 10.5917825,
+  "lon": 76.0405364,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Devaki theatre"
+  }
+},
+{
+  "type": "node",
+  "id": 3390754893,
+  "lat": 12.3102276,
+  "lon": 76.6493661,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Rajkamal Theater",
+    "name:kn": "ರಾಜಕಮಲ್"
+  }
+},
+{
+  "type": "node",
+  "id": 3391973989,
+  "lat": 9.7614440,
+  "lon": 76.5626941,
+  "tags": {
+    "addr:postcode": "686633",
+    "amenity": "cinema",
+    "name": "Ashoka Theater"
+  }
+},
+{
+  "type": "node",
+  "id": 3779821003,
+  "lat": 10.7889770,
+  "lon": 75.9623177,
+  "tags": {
+    "addr:city": "Ponnani",
+    "addr:district": "Malappuram",
+    "addr:postcode": "679577",
+    "addr:street": "Edappal - Ponnani Road",
+    "amenity": "cinema",
+    "name": "Aiswarya Movies",
+    "name:ml": "ഐശ്വര്യ മൂവീസ്",
+    "screen": "2"
+  }
+},
+{
+  "type": "node",
+  "id": 3961281698,
+  "lat": 11.0776456,
+  "lon": 76.9419778,
+  "tags": {
+    "addr:city": "coimbatore",
+    "addr:district": "coimbatore",
+    "addr:place": "thudiyalur",
+    "addr:postcode": "641034",
+    "addr:state": "tamilnadu",
+    "addr:street": "Mettupalayam-Coimbatore Road",
+    "amenity": "cinema",
+    "amenity:ta": "திரையரங்கம்",
+    "name": "Murugan cinemas",
+    "name:ta": "முருகன் திரையரங்கம்",
+    "opening_hours": "Mo-Su 10:00-22:30",
+    "payment:cash": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 4011339635,
+  "lat": 9.4951012,
+  "lon": 76.3270251,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Nasriya Fahad Fasil House"
+  }
+},
+{
+  "type": "node",
+  "id": 4061850002,
+  "lat": 10.9773929,
+  "lon": 76.1979954,
+  "tags": {
+    "amenity": "cinema"
+  }
+},
+{
+  "type": "node",
+  "id": 4101739151,
+  "lat": 9.0494419,
+  "lon": 76.5353087,
+  "tags": {
+    "addr:city": "Karunagappally",
+    "addr:postcode": "690518",
+    "addr:street": "Lalaji Junction Karunagapally",
+    "air_conditioning": "yes",
+    "amenity": "cinema",
+    "name": "Carinval Cinemas H&J Mall Karunagapally",
+    "payment:cash": "yes",
+    "payment:credit_cards": "yes",
+    "payment:debit_cards": "yes",
+    "phone": "+914762626323"
+  }
+},
+{
+  "type": "node",
+  "id": 4124951205,
+  "lat": 10.7009741,
+  "lon": 75.9591118,
+  "tags": {
+    "amenity": "cinema"
+  }
+},
+{
+  "type": "node",
+  "id": 4175065618,
+  "lat": 11.5635604,
+  "lon": 75.7561378,
+  "tags": {
+    "addr:street": "Main Road",
+    "amenity": "cinema",
+    "description": "Varsha Theatre, Perambra",
+    "name": "Varsha Theatre",
+    "opening_hours": "Mo-Su 13:00-22:30",
+    "phone": "+91 496 261 0553"
+  }
+},
+{
+  "type": "node",
+  "id": 4308325191,
+  "lat": 10.7890466,
+  "lon": 76.0080732,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Govinda Cinemas"
+  }
+},
+{
+  "type": "node",
+  "id": 4332337410,
+  "lat": 9.9768790,
+  "lon": 76.2847974,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Little Shenoy's"
+  }
+},
+{
+  "type": "node",
+  "id": 4355226573,
+  "lat": 11.1508118,
+  "lon": 76.9436343,
+  "tags": {
+    "amenity": "cinema",
+    "amenity:ta": "திரையரங்கம்",
+    "name": "jeyanthi theatre",
+    "name:ta": "ஜெயந்தி திரையரங்கம்",
+    "opening_hours": "Mo-Su 10:30-21:00"
+  }
+},
+{
+  "type": "node",
+  "id": 4468782789,
+  "lat": 10.1954384,
+  "lon": 76.3862779,
+  "tags": {
+    "addr:postcode": "683574",
+    "addr:street": "High Way Connection Road",
+    "amenity": "cinema",
+    "name": "Carnival Cinemas",
+    "name:en": "Carnival Cinemas"
+  }
+},
+{
+  "type": "node",
+  "id": 4515351497,
+  "lat": 10.6471117,
+  "lon": 76.0725259,
+  "tags": {
+    "addr:street": "Kuamkulam Road",
+    "amenity": "cinema",
+    "name": "RH Cinema Theater",
+    "name:en": "RH CinemaMovie theater"
+  }
+},
+{
+  "type": "node",
+  "id": 4570963190,
+  "lat": 10.9780650,
+  "lon": 75.8768010,
+  "tags": {
+    "amenity": "cinema",
+    "name": "PVS Film City",
+    "name:en": "PVS Film City"
+  }
+},
+{
+  "type": "node",
+  "id": 4571630641,
+  "lat": 10.9876080,
+  "lon": 76.9363951,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Ram Theatre"
+  }
+},
+{
+  "type": "node",
+  "id": 4581285662,
+  "lat": 10.9782631,
+  "lon": 76.2217054,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Sangeetha Theatre"
+  }
+},
+{
+  "type": "node",
+  "id": 4582215689,
+  "lat": 10.0415947,
+  "lon": 76.3154443,
+  "tags": {
+    "addr:housenumber": "106",
+    "addr:postcode": "682033",
+    "addr:street": "Salem-Kochi-Kanyakumari Highway",
+    "amenity": "cinema",
+    "email": "cinepluscinema16@gmail.com",
+    "internet_access": "wlan",
+    "name": "Cineplus Cinemas",
+    "name:en": "CINEPLUS CINEMAS",
+    "opening_hours": "24/7",
+    "operator": "BIJU MV",
+    "phone": "+91-9946263540",
+    "website": "http://www.cinepluscinemas.com"
+  }
+},
+{
+  "type": "node",
+  "id": 4657727889,
+  "lat": 10.2149531,
+  "lon": 76.2002476,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Shilpi Theatre",
+    "name:ml": "ശില്പി തിയേറ്റര്‍"
+  }
+},
+{
+  "type": "node",
+  "id": 4680754672,
+  "lat": 11.2584737,
+  "lon": 75.7826089,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Kairali  Theatre"
+  }
+},
+{
+  "type": "node",
+  "id": 4739435915,
+  "lat": 10.2312953,
+  "lon": 76.1969390,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Carnival Cinimas"
+  }
+},
+{
+  "type": "node",
+  "id": 4763918922,
+  "lat": 9.6226529,
+  "lon": 76.5447388,
+  "tags": {
+    "amenity": "cinema",
+    "name": "sankranthi location",
+    "name:en": "sankranthi location"
+  }
+},
+{
+  "type": "node",
+  "id": 4829735832,
+  "lat": 9.2493587,
+  "lon": 76.5407938,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Santhosh Theatre",
+    "name:en": "Santhosh Theatre"
+  }
+},
+{
+  "type": "node",
+  "id": 5041047545,
+  "lat": 10.7297805,
+  "lon": 76.4271728,
+  "tags": {
+    "addr:city": "Thiruvilwamala",
+    "addr:postcode": "680588",
+    "addr:street": "Thiruvilwamala Chungam",
+    "amenity": "cinema",
+    "name": "SM Theatre",
+    "opening_hours": "Mo-Su 14:00-24:00"
+  }
+},
+{
+  "type": "node",
+  "id": 5127642200,
+  "lat": 9.5652971,
+  "lon": 76.7563228,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Focus theater",
+    "name:ml": "ഫോക്കസ് തീയേറ്റർ"
+  }
+},
+{
+  "type": "node",
+  "id": 5273385505,
+  "lat": 11.6601099,
+  "lon": 76.1671373,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Thriveni Theatre"
+  }
+},
+{
+  "type": "node",
+  "id": 5414143221,
+  "lat": 11.7452114,
+  "lon": 75.4953308,
+  "tags": {
+    "addr:postcode": "670101",
+    "addr:street": "Jubilee Road",
+    "amenity": "cinema",
+    "name": "Carnival Cinema",
+    "phone": "+91-4902321255"
+  }
+},
+{
+  "type": "node",
+  "id": 5699948465,
+  "lat": 10.0282890,
+  "lon": 76.3080928,
+  "tags": {
+    "amenity": "cinema",
+    "name": "PVR Cinemas"
+  }
+},
+{
+  "type": "node",
+  "id": 6450500295,
+  "lat": 10.5863853,
+  "lon": 77.2519316,
+  "tags": {
+    "amenity": "cinema",
+    "name:en": "Anusham"
+  }
+},
+{
+  "type": "node",
+  "id": 6670014773,
+  "lat": 11.2350999,
+  "lon": 76.3071916,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Galaxy Cinemas-Multiplex Theatre"
+  }
+},
+{
+  "type": "node",
+  "id": 6917390409,
+  "lat": 12.5061652,
+  "lon": 74.9901794,
+  "tags": {
+    "addr:street": "Mangalore-Kasargode Highway",
+    "amenity": "cinema",
+    "name": "Moviemax"
+  }
+},
+{
+  "type": "node",
+  "id": 7076746803,
+  "lat": 10.6512959,
+  "lon": 76.0673778,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Little Bhavana 2K 3D"
+  }
+},
+{
+  "type": "node",
+  "id": 7104209606,
+  "lat": 10.4243418,
+  "lon": 76.1314557,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Deva Movies 4K Dolby Atmos , Peringottukara"
+  }
+},
+{
+  "type": "node",
+  "id": 7121551330,
+  "lat": 10.7338239,
+  "lon": 76.0385740,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Mars Cinemas"
+  }
+},
+{
+  "type": "node",
+  "id": 7121888764,
+  "lat": 10.9076642,
+  "lon": 75.9206538,
+  "tags": {
+    "amenity": "cinema",
+    "name": "In Media Poongottukulam"
+  }
+},
+{
+  "type": "node",
+  "id": 7128171725,
+  "lat": 8.5053719,
+  "lon": 77.0888884,
+  "tags": {
+    "amenity": "cinema",
+    "name": "swaram layam cinimas"
+  }
+},
+{
+  "type": "node",
+  "id": 7130220048,
+  "lat": 8.4974768,
+  "lon": 76.9373957,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Carnival Artech Cinemas",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7197004917,
+  "lat": 9.6049276,
+  "lon": 76.6805752,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Anchani Cinemas"
+  }
+},
+{
+  "type": "node",
+  "id": 7211945784,
+  "lat": 10.1686672,
+  "lon": 76.4429308,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Jawahar Theatre"
+  }
+},
+{
+  "type": "node",
+  "id": 7273755185,
+  "lat": 9.9399133,
+  "lon": 76.3311839,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Nucleus Mall Multiplex",
+    "screen": "2"
+  }
+},
+{
+  "type": "node",
+  "id": 7334488723,
+  "lat": 9.5549093,
+  "lon": 76.7891722,
+  "tags": {
+    "air_conditioning": "no",
+    "amenity": "cinema",
+    "name": "Grand opera",
+    "screen": "1",
+    "toilets": "yes",
+    "toilets:access": "customers"
+  }
+},
+{
+  "type": "node",
+  "id": 7335071404,
+  "lat": 10.0383336,
+  "lon": 76.3063333,
+  "tags": {
+    "amenity": "cinema",
+    "name": "vanitha vineetha cineplex"
+  }
+},
+{
+  "type": "node",
+  "id": 7346754714,
+  "lat": 9.2654309,
+  "lon": 76.7889340,
+  "tags": {
+    "addr:city": "pathanamthitta",
+    "addr:postcode": "689645",
+    "addr:street": "Pathanamthitta Ring Road",
+    "air_conditioning": "yes",
+    "amenity": "cinema",
+    "name": "Dhanya Remya Theatre",
+    "opening_hours": "Mo-Su 09:00-22:00",
+    "payment:credit_cards": "yes",
+    "payment:mastercard": "yes",
+    "payment:visa": "yes",
+    "screen": "4"
+  }
+},
+{
+  "type": "node",
+  "id": 7388489246,
+  "lat": 10.9922765,
+  "lon": 76.4624837,
+  "tags": {
+    "amenity": "cinema",
+    "name": "aradhana"
+  }
+},
+{
+  "type": "node",
+  "id": 7452961939,
+  "lat": 9.0546945,
+  "lon": 76.5267879,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Khans Carnival theatre"
+  }
+},
+{
+  "type": "node",
+  "id": 7463015580,
+  "lat": 8.5705110,
+  "lon": 76.8841165,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Moviemax cinemas"
+  }
+},
+{
+  "type": "node",
+  "id": 7465393268,
+  "lat": 10.1615421,
+  "lon": 76.3648487,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Carnival Cinemas Red Carpet"
+  }
+},
+{
+  "type": "node",
+  "id": 7465539784,
+  "lat": 10.1801809,
+  "lon": 76.3309268,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Kripa Movies"
+  }
+},
+{
+  "type": "node",
+  "id": 7466339425,
+  "lat": 10.0629791,
+  "lon": 76.6202931,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Ann Cinema",
+    "screen": "1"
+  }
+},
+{
+  "type": "node",
+  "id": 7468529979,
+  "lat": 9.5866732,
+  "lon": 76.5212903,
+  "tags": {
+    "addr:city": "kottayam",
+    "addr:postcode": "686001",
+    "addr:street": "Palace Road",
+    "amenity": "cinema",
+    "name": "Dhanya Remya Theater"
+  }
+},
+{
+  "type": "node",
+  "id": 7473531188,
+  "lat": 9.3409699,
+  "lon": 76.5343700,
+  "tags": {
+    "air_conditioning": "yes",
+    "amenity": "cinema",
+    "level": "3",
+    "name": "Aashirvad Cineplex",
+    "screen": "3",
+    "website": "https://www.aashirvadcinemas.in/"
+  }
+},
+{
+  "type": "node",
+  "id": 7475227177,
+  "lat": 9.9750955,
+  "lon": 76.2981918,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Silicon Movie Box"
+  }
+},
+{
+  "type": "node",
+  "id": 7483910828,
+  "lat": 9.9817400,
+  "lon": 76.5788527,
+  "tags": {
+    "addr:city": "മുവാറ്റുപുഴ",
+    "addr:housenumber": "ഗ്രാൻഡ് സെന്റർ മാൽ",
+    "addr:postcode": "686661",
+    "addr:street": "അരമന ജംഗ്ഷൻ",
+    "amenity": "cinema",
+    "name": "Aashirvad Cineplex",
+    "name:ml": "ആശിർവാദ് സിനിപ്ലക്സ്",
+    "website": "https://aashirvadcinemas.in/"
+  }
+},
+{
+  "type": "node",
+  "id": 7492242826,
+  "lat": 9.6895135,
+  "lon": 76.7770794,
+  "tags": {
+    "addr:place": "Erattupetta",
+    "addr:street": "Police station road",
+    "amenity": "cinema",
+    "name": "Rajan's Metro Theatre"
+  }
+},
+{
+  "type": "node",
+  "id": 7497925403,
+  "lat": 11.2575018,
+  "lon": 75.7849873,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Ganga theatre"
+  }
+},
+{
+  "type": "node",
+  "id": 7498890405,
+  "lat": 8.9283998,
+  "lon": 76.7067502,
+  "tags": {
+    "addr:city": "Nedumpana",
+    "addr:postcode": "691515",
+    "amenity": "cinema",
+    "name": "JB Cinemas",
+    "screen": "2"
+  }
+},
+{
+  "type": "node",
+  "id": 7500444862,
+  "lat": 11.9917874,
+  "lon": 75.6753362,
+  "tags": {
+    "amenity": "cinema",
+    "changing_table": "limited",
+    "name": "new India",
+    "operator:type": "private",
+    "screen": "1",
+    "toilets": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7500444866,
+  "lat": 11.9919260,
+  "lon": 75.6749005,
+  "tags": {
+    "amenity": "cinema",
+    "name": "New India paradise",
+    "operator:type": "private",
+    "toilets": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7500825767,
+  "lat": 11.9293320,
+  "lon": 75.3467683,
+  "tags": {
+    "amenity": "cinema",
+    "name": "vanaja film theater"
+  }
+},
+{
+  "type": "node",
+  "id": 7510289143,
+  "lat": 11.9808669,
+  "lon": 75.6716525,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Kalpana"
+  }
+},
+{
+  "type": "node",
+  "id": 7516064904,
+  "lat": 11.8769860,
+  "lon": 75.3575387,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Savitha Film City"
+  }
+},
+{
+  "type": "node",
+  "id": 7517789747,
+  "lat": 8.6041521,
+  "lon": 76.8155398,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Gtracks Screen 2"
+  }
+},
+{
+  "type": "node",
+  "id": 7517789782,
+  "lat": 8.6045847,
+  "lon": 76.8195275,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Gtracks Cinema"
+  }
+},
+{
+  "type": "node",
+  "id": 7519299690,
+  "lat": 11.6628682,
+  "lon": 75.6178463,
+  "tags": {
+    "addr:street": "Vadakara - Nadapuram Road",
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Veechee Cinemas",
+    "screen": "1",
+    "toilets": "yes",
+    "toilets:access": "customers"
+  }
+},
+{
+  "type": "node",
+  "id": 7528370025,
+  "lat": 10.0309368,
+  "lon": 76.3096218,
+  "tags": {
+    "addr:city": "Kochi",
+    "addr:district": "Ernakulam",
+    "addr:street": "V P Marakkar Road",
+    "air_conditioning": "yes",
+    "amenity": "cinema",
+    "description": "Air-conditioned cinema with 4 screens.\nRGB Laser 4K 3D ATMOS & 2K DOLBY 5.1 AND DOLBY 7.1",
+    "name": "Vanitha-Veneetha Cineplex",
+    "payment:cash": "yes",
+    "payment:credit_cards": "yes",
+    "payment:debit_cards": "yes",
+    "payment:google_pay": "yes",
+    "screen": "4",
+    "website": "https://vanithaveneethacineplex.business.site/"
+  }
+},
+{
+  "type": "node",
+  "id": 7631297222,
+  "lat": 11.4497013,
+  "lon": 75.8298848,
+  "tags": {
+    "addr:city": "Balussery",
+    "addr:postcode": "673612",
+    "addr:street": "Balussery - Poonath - Koottalida Road",
+    "amenity": "cinema",
+    "name": "Sandhya Cine House",
+    "screen": "2"
+  }
+},
+{
+  "type": "node",
+  "id": 7638018587,
+  "lat": 10.9982161,
+  "lon": 76.4643471,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Chembakassery Okas Theater, Mannarkkad"
+  }
+},
+{
+  "type": "node",
+  "id": 7648843412,
+  "lat": 8.4898985,
+  "lon": 77.0767135,
+  "tags": {
+    "amenity": "cinema"
+  }
+},
+{
+  "type": "node",
+  "id": 8204451903,
+  "lat": 9.9756314,
+  "lon": 76.5801183,
+  "tags": {
+    "addr:city": "മൂവാറ്റുപുഴ",
+    "addr:postcode": "686661",
+    "addr:street": "നൂറ്റിമുപ്പത്തെ ജംഗ്ഷൻ",
+    "amenity": "cinema",
+    "name": "സിനിപോയിൻ്റ് മൾട്ടിപ്ലെക്സ്",
+    "name:en": "Cinepoint Multiplex",
+    "opening_hours": "Mo-Su 09:00-01:00",
+    "phone": "+914852832456",
+    "screen": "2"
+  }
+},
+{
+  "type": "node",
+  "id": 8327103947,
+  "lat": 10.4777830,
+  "lon": 76.1164627,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Cinema next to Simla Bar"
+  }
+},
+{
+  "type": "node",
+  "id": 8345433450,
+  "lat": 9.3195156,
+  "lon": 76.6124758,
+  "tags": {
+    "amenity": "cinema",
+    "name": "C Cinemas"
+  }
+},
+{
+  "type": "node",
+  "id": 8408062344,
+  "lat": 9.6728572,
+  "lon": 76.5562796,
+  "tags": {
+    "amenity": "cinema",
+    "name": "LOTUS THEATRE"
+  }
+},
+{
+  "type": "node",
+  "id": 8441022888,
+  "lat": 9.2653289,
+  "lon": 76.7890054,
+  "tags": {
+    "amenity": "cinema"
+  }
+},
+{
+  "type": "node",
+  "id": 8441263082,
+  "lat": 9.2649436,
+  "lon": 76.7893602,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Trinity movie max"
+  }
+},
+{
+  "type": "node",
+  "id": 8542868418,
+  "lat": 9.7977696,
+  "lon": 77.1041170,
+  "tags": {
+    "amenity": "cinema",
+    "payment:online": "yes",
+    "phone": "+91-6525886556",
+    "screen": "1",
+    "survey:date": "2021-03-21",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 8542868517,
+  "lat": 9.7987502,
+  "lon": 77.1039150,
+  "tags": {
+    "amenity": "cinema",
+    "survey:date": "2021-03-20"
+  }
+},
+{
+  "type": "node",
+  "id": 8668423950,
+  "lat": 9.9849474,
+  "lon": 76.2775552,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Saritha Savitha Sangeetha Movies"
+  }
+},
+{
+  "type": "node",
+  "id": 8846344014,
+  "lat": 10.3767581,
+  "lon": 76.3644430,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Sri Lakshmi Cinema Theater"
+  }
+},
+{
+  "type": "node",
+  "id": 8848162411,
+  "lat": 11.9015065,
+  "lon": 75.7305213,
+  "tags": {
+    "addr:city": "Peravoor",
+    "addr:street": "Peravoor",
+    "amenity": "cinema",
+    "name": "Aura Cinemas"
+  }
+},
+{
+  "type": "node",
+  "id": 8850687374,
+  "lat": 10.3763711,
+  "lon": 76.3757242,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Sree Devi Theater Kodaly"
+  }
+},
+{
+  "type": "node",
+  "id": 8857089076,
+  "lat": 10.2253795,
+  "lon": 76.4134176,
+  "tags": {
+    "addr:city": "Angamaly",
+    "addr:postcode": "683577",
+    "addr:street": "Mookkannoor",
+    "air_conditioning": "yes",
+    "amenity": "cinema",
+    "name": "JM Movies",
+    "screen": "1"
+  }
+},
+{
+  "type": "node",
+  "id": 8857293203,
+  "lat": 10.3734272,
+  "lon": 76.3063699,
+  "tags": {
+    "amenity": "cinema",
+    "name": "City Chembakassey Cinemas 4K 3D"
+  }
+},
+{
+  "type": "node",
+  "id": 8868433747,
+  "lat": 10.7594725,
+  "lon": 76.1270229,
+  "tags": {
+    "addr:postcode": "679533",
+    "amenity": "cinema",
+    "name": "Kenzoplex"
+  }
+},
+{
+  "type": "node",
+  "id": 8887778470,
+  "lat": 10.7620026,
+  "lon": 76.1237797,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Saptha Tharang"
+  }
+},
+{
+  "type": "node",
+  "id": 8900446198,
+  "lat": 10.0759611,
+  "lon": 76.2720199,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Davison Theatre"
+  }
+},
+{
+  "type": "node",
+  "id": 8938199098,
+  "lat": 9.9597472,
+  "lon": 76.2893720,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Kanoos Cinema"
+  }
+},
+{
+  "type": "node",
+  "id": 8950384009,
+  "lat": 9.5440439,
+  "lon": 76.8768860,
+  "tags": {
+    "addr:city": "Mundakayam",
+    "addr:postcode": "686513",
+    "amenity": "cinema",
+    "name": "RD Cinemas",
+    "phone": "+91-4828273123"
+  }
+},
+{
+  "type": "node",
+  "id": 9007507797,
+  "lat": 10.5124187,
+  "lon": 76.0614000,
+  "tags": {
+    "addr:city": "Engandiyoor",
+    "addr:postcode": "680615",
+    "addr:street": "E Tippusultan Rd",
+    "amenity": "cinema"
+  }
+},
+{
+  "type": "node",
+  "id": 9070391459,
+  "lat": 9.9756282,
+  "lon": 76.5795029,
+  "tags": {
+    "addr:city": "മൂവാറ്റുപുഴ",
+    "addr:postcode": "686661",
+    "addr:street": "നൂറ്റിമുപ്പത്തെ ജംഗ്ഷൻ",
+    "air_conditioning": "yes",
+    "amenity": "cinema",
+    "name": "ഐസക്ക് മരിയ തീയ്യേറ്റർ",
+    "name:en": "Issac Maria Theatre",
+    "opening_hours": "Mo-Su 06:30-01:30",
+    "phone": "+914852836465",
+    "screen": "2"
+  }
+},
+{
+  "type": "node",
+  "id": 9072639717,
+  "lat": 10.5281939,
+  "lon": 76.2140585,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Kairali Sree",
+    "screen": "2",
+    "survey:date": "2021-09-08"
+  }
+},
+{
+  "type": "node",
+  "id": 9433652725,
+  "lat": 8.8897429,
+  "lon": 76.5858401,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Carnival Cinemas"
+  }
+},
+{
+  "type": "node",
+  "id": 9790730303,
+  "lat": 11.2580289,
+  "lon": 75.7929516,
+  "tags": {
+    "addr:city": "Kozhikode",
+    "addr:district": "Kozhikode",
+    "addr:postcode": "673016",
+    "air_conditioning": "yes",
+    "amenity": "cinema",
+    "brand": "Cinepolis",
+    "brand:wikidata": "Q5686673",
+    "name": "Cinepolis",
+    "website": "https://www.cinepolisindia.com"
+  }
+},
+{
+  "type": "node",
+  "id": 9790941302,
+  "lat": 11.2700744,
+  "lon": 75.8442131,
+  "tags": {
+    "addr:street": "Mavoor-Medical College Road",
+    "amenity": "cinema",
+    "name": "EMAX CINEMA"
+  }
+},
+{
+  "type": "node",
+  "id": 10102431917,
+  "lat": 10.6471179,
+  "lon": 76.5637396,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Sneha Cinemas"
+  }
+},
+{
+  "type": "node",
+  "id": 10218087959,
+  "lat": 12.7193707,
+  "lon": 77.2744809,
+  "tags": {
+    "amenity": "cinema",
+    "check_date": "2022-11-25",
+    "source": "survey"
+  }
+},
+{
+  "type": "node",
+  "id": 10235855715,
+  "lat": 12.8881316,
+  "lon": 77.5629401,
+  "tags": {
+    "amenity": "cinema",
+    "brand": "PVR Cinemas",
+    "brand:wikidata": "Q3359908",
+    "name": "PVR Superplex",
+    "operator": "PVR",
+    "screen": "12",
+    "short_name": "PVR"
+  }
+},
+{
+  "type": "node",
+  "id": 10539826249,
+  "lat": 9.7096593,
+  "lon": 76.6740982,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Puthettu Cinemas",
+    "website": "https://www.puthettucinemas.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 10893466239,
+  "lat": 10.0631812,
+  "lon": 76.6278952,
+  "tags": {
+    "amenity": "cinema",
+    "name": "G cinema"
+  }
+},
+{
+  "type": "node",
+  "id": 11013408597,
+  "lat": 11.0460106,
+  "lon": 77.0415375,
+  "tags": {
+    "addr:city": "Coimbatore",
+    "addr:postcode": "641014",
+    "amenity": "cinema",
+    "name": "Broadway Cinemas",
+    "screen": "9",
+    "wheelchair": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 11056510605,
+  "lat": 8.5103165,
+  "lon": 76.9561225,
+  "tags": {
+    "amenity": "cinema",
+    "name": "3D Theatre"
+  }
+},
+{
+  "type": "node",
+  "id": 11063130506,
+  "lat": 8.6545840,
+  "lon": 76.9317499,
+  "tags": {
+    "amenity": "cinema",
+    "name": "5D Theater",
+    "operator": "Happy Land"
+  }
+},
+{
+  "type": "node",
+  "id": 11276868305,
+  "lat": 10.0630034,
+  "lon": 76.6201778,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Jawahar Cinema",
+    "screen": "1"
+  }
+},
+{
+  "type": "node",
+  "id": 11276868306,
+  "lat": 10.0629791,
+  "lon": 76.6201393,
+  "tags": {
+    "amenity": "cinema",
+    "name": "EVM Talkies",
+    "screen": "1"
+  }
+},
+{
+  "type": "node",
+  "id": 11348915661,
+  "lat": 11.2587242,
+  "lon": 75.7826229,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Sree Theatre"
+  }
+},
+{
+  "type": "node",
+  "id": 11348918045,
+  "lat": 11.2536401,
+  "lon": 75.7790320,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Crown Theatre Audi 2"
+  }
+},
+{
+  "type": "node",
+  "id": 11348918046,
+  "lat": 11.2534396,
+  "lon": 75.7790631,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Crown Theatre Audi 1"
+  }
+},
+{
+  "type": "node",
+  "id": 11411646970,
+  "lat": 10.5338496,
+  "lon": 76.9873181,
+  "tags": {
+    "amenity": "cinema"
+  }
+},
+{
+  "type": "node",
+  "id": 11472421298,
+  "lat": 9.9440308,
+  "lon": 76.3166383,
+  "tags": {
+    "amenity": "cinema",
+    "brand": "PVR Cinemas",
+    "brand:short": "PVR",
+    "brand:wikidata": "Q3359908",
+    "name": "PVR Cinemas",
+    "opening_hours": "Mo-Su,PH 09:00-22:00",
+    "short_name": "PVR"
+  }
+},
+{
+  "type": "node",
+  "id": 11962809426,
+  "lat": 10.7805148,
+  "lon": 75.9362121,
+  "tags": {
+    "addr:city": "Ponnani",
+    "addr:district": "Malappuram",
+    "addr:postcode": "679577",
+    "addr:street": "Chanthappadi - Pallappuram Road",
+    "amenity": "cinema",
+    "name": "Pournami Theatre",
+    "screen": "1"
+  }
+},
+{
+  "type": "node",
+  "id": 12160392817,
+  "lat": 12.8915567,
+  "lon": 77.5977606,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Cinepolis SJR Arekere"
+  }
+},
+{
+  "type": "node",
+  "id": 12195053250,
+  "lat": 10.7832000,
+  "lon": 75.9490063,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Dreambig Sakthi Theatre 4K 3D",
+    "phone": "04942666381"
+  }
+},
+{
+  "type": "node",
+  "id": 12325679696,
+  "lat": 11.2349131,
+  "lon": 75.8069589,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Kalpaka Theater"
+  }
+},
+{
+  "type": "node",
+  "id": 12794813503,
+  "lat": 9.0923139,
+  "lon": 76.8558705,
+  "tags": {
+    "amenity": "cinema",
+    "check_date": "2025-04-28",
+    "name": "Aashirvad Cineplexx"
+  }
+},
+{
+  "type": "node",
+  "id": 13037433255,
+  "lat": 11.0788771,
+  "lon": 77.3413376,
+  "tags": {
+    "amenity": "cinema",
+    "name": "TamilNadu Cinemas Screen"
+  }
+},
+{
+  "type": "node",
+  "id": 13037433256,
+  "lat": 11.0791781,
+  "lon": 77.3411683,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Saranya Theatre Screen"
+  }
+},
+{
+  "type": "node",
+  "id": 13059445671,
+  "lat": 11.0224662,
+  "lon": 77.2593136,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Arnothaya Cinemax"
+  }
+},
+{
+  "type": "node",
+  "id": 13246355679,
+  "lat": 9.0204804,
+  "lon": 76.9185015,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Deva Carnival Cinemas"
+  }
+},
+{
+  "type": "node",
+  "id": 13307596041,
+  "lat": 8.8866191,
+  "lon": 76.5888258,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Gmax Cinemas"
+  }
+},
+{
+  "type": "node",
+  "id": 13805552964,
+  "lat": 11.1548280,
+  "lon": 77.3096182,
+  "tags": {
+    "amenity": "cinema",
+    "check_date": "2026-05-07"
+  }
+},
+{
+  "type": "node",
+  "id": 13805552978,
+  "lat": 11.1253159,
+  "lon": 77.3293294,
+  "tags": {
+    "amenity": "cinema",
+    "check_date": "2026-05-07"
+  }
+},
+{
+  "type": "node",
+  "id": 13820564821,
+  "lat": 10.0068351,
+  "lon": 76.3547853,
+  "tags": {
+    "amenity": "cinema",
+    "branch": "Kakkanad",
+    "brand": "Magic Frames",
+    "name": "Magic Frames Cinemas, Kakkanad"
+  }
+},
+{
+  "type": "node",
+  "id": 14022104021,
+  "lat": 11.0448849,
+  "lon": 76.9458028,
+  "tags": {
+    "air_conditioning": "yes",
+    "amenity": "cinema",
+    "name": "Sri Sakthi Kalpana Cinemas",
+    "opening_hours": "Mo-Su 10:00-22:30",
+    "screen": "2",
+    "toilets": "yes",
+    "toilets:access": "customers"
+  }
+},
+{
+  "type": "node",
+  "id": 14060834071,
+  "lat": 9.4983464,
+  "lon": 76.3430902,
+  "tags": {
+    "amenity": "cinema",
+    "name": "AEC Cinemas"
+  }
+},
+{
+  "type": "node",
+  "id": 14071793059,
+  "lat": 9.8722042,
+  "lon": 76.4865694,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Ashirvad Cinemas"
+  }
+},
+{
+  "type": "node",
+  "id": 14344846873,
+  "lat": 8.7035365,
+  "lon": 77.4618365,
+  "tags": {
+    "amenity": "cinema",
+    "name": "Sri Balaji Theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 33282446,
+  "center": {
+    "lat": 11.4146178,
+    "lon": 76.7088028
+  },
+  "tags": {
+    "amenity": "cinema",
+    "name": "Assembly rooms theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 108757181,
+  "center": {
+    "lat": 11.2800998,
+    "lon": 77.5807293
+  },
+  "tags": {
+    "amenity": "cinema",
+    "name": "Nallabas Theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 114930103,
+  "center": {
+    "lat": 12.0935358,
+    "lon": 76.5554202
+  },
+  "tags": {
+    "amenity": "cinema"
+  }
+},
+{
+  "type": "way",
+  "id": 120386372,
+  "center": {
+    "lat": 8.4851275,
+    "lon": 76.9489710
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Central Theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 133849107,
+  "center": {
+    "lat": 9.5038260,
+    "lon": 76.3281689
+  },
+  "tags": {
+    "amenity": "cinema",
+    "name": "Pankaj"
+  }
+},
+{
+  "type": "way",
+  "id": 133854692,
+  "center": {
+    "lat": 9.4916557,
+    "lon": 76.3391389
+  },
+  "tags": {
+    "amenity": "cinema",
+    "name": "Seethas"
+  }
+},
+{
+  "type": "way",
+  "id": 134106294,
+  "center": {
+    "lat": 12.3313104,
+    "lon": 76.6007299
+  },
+  "tags": {
+    "amenity": "cinema",
+    "name": "Hinkal Tent"
+  }
+},
+{
+  "type": "way",
+  "id": 146489254,
+  "center": {
+    "lat": 12.3622004,
+    "lon": 76.5958849
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "building:colour": "#5194ab",
+    "building:levels": "4",
+    "name": "Multiplex",
+    "roof:colour": "#5194ab",
+    "roof:shape": "dome"
+  }
+},
+{
+  "type": "way",
+  "id": 152972561,
+  "center": {
+    "lat": 11.4100143,
+    "lon": 76.7049854
+  },
+  "tags": {
+    "amenity": "cinema",
+    "name": "liberty theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 164559539,
+  "center": {
+    "lat": 12.8722856,
+    "lon": 74.8415492
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Suchitra Talkies",
+    "name:kn": "ಸುಚಿತ್ರಾ"
+  }
+},
+{
+  "type": "way",
+  "id": 176639156,
+  "center": {
+    "lat": 11.2535251,
+    "lon": 75.7790475
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Crown Theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 188316230,
+  "center": {
+    "lat": 10.7729557,
+    "lon": 76.6561844
+  },
+  "tags": {
+    "amenity": "cinema",
+    "check_date": "2026-10-21",
+    "name": "V Cinemas",
+    "name:en": "V Cinemas"
+  }
+},
+{
+  "type": "way",
+  "id": 188584991,
+  "center": {
+    "lat": 10.7841273,
+    "lon": 76.6457686
+  },
+  "tags": {
+    "amenity": "cinema",
+    "check_date": "2026-11-05",
+    "name": "CNC V Cinemas",
+    "name:en": "CNC V Cinemas"
+  }
+},
+{
+  "type": "way",
+  "id": 188912095,
+  "center": {
+    "lat": 11.2611571,
+    "lon": 75.9505185
+  },
+  "tags": {
+    "amenity": "cinema",
+    "name": "Mavoor Deeda"
+  }
+},
+{
+  "type": "way",
+  "id": 191231187,
+  "center": {
+    "lat": 11.0001658,
+    "lon": 76.9721213
+  },
+  "tags": {
+    "amenity": "cinema",
+    "name": "KG Big Cinema"
+  }
+},
+{
+  "type": "way",
+  "id": 192583471,
+  "center": {
+    "lat": 10.7774463,
+    "lon": 76.6532775
+  },
+  "tags": {
+    "amenity": "cinema",
+    "check_date": "2026-10-25",
+    "name": "Aroma Theatre Screen 2",
+    "name:en": "Aroma Theatre Screen 2"
+  }
+},
+{
+  "type": "way",
+  "id": 192583475,
+  "center": {
+    "lat": 10.7771924,
+    "lon": 76.6531796
+  },
+  "tags": {
+    "amenity": "cinema",
+    "check_date": "2026-10-25",
+    "name": "Aroma Theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 192583480,
+  "center": {
+    "lat": 10.7775409,
+    "lon": 76.6536972
+  },
+  "tags": {
+    "amenity": "cinema",
+    "check_date": "2026-10-25",
+    "name": "Priya Theatre",
+    "name:en": "Priya Theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 192583481,
+  "center": {
+    "lat": 10.7750670,
+    "lon": 76.6536350
+  },
+  "tags": {
+    "addr:street": "near municipal busstand,palakkad",
+    "amenity": "cinema",
+    "check_date": "2026-10-24",
+    "name": "Sathya Theatre",
+    "name:ta": "சத்யா திரையரங்கம்",
+    "opening_hours": "Mo-Su 11:00-21:00",
+    "parking": "yes",
+    "phone": "+91-4912534816"
+  }
+},
+{
+  "type": "way",
+  "id": 192583482,
+  "center": {
+    "lat": 10.7771249,
+    "lon": 76.6536282
+  },
+  "tags": {
+    "amenity": "cinema",
+    "check_date": "2026-10-25",
+    "name": "Priyathama Theatre",
+    "name:en": "Priyathama Theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 192583487,
+  "center": {
+    "lat": 10.7769286,
+    "lon": 76.6535865
+  },
+  "tags": {
+    "amenity": "cinema",
+    "check_date": "2026-10-25",
+    "name": "Priyadarshini Theatre",
+    "name:en": "Priyadarshini Theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 193439360,
+  "center": {
+    "lat": 12.3106989,
+    "lon": 76.6570605
+  },
+  "tags": {
+    "addr:city": "Mysuru",
+    "addr:street": "Chandragupta Road",
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Sangam Theatre",
+    "name:kn": "ಸಂಗಮ"
+  }
+},
+{
+  "type": "way",
+  "id": 209733736,
+  "center": {
+    "lat": 12.8672288,
+    "lon": 74.8387163
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Roopavani",
+    "name:kn": "ರೂಪವಾಣಿ"
+  }
+},
+{
+  "type": "way",
+  "id": 234855095,
+  "center": {
+    "lat": 10.9167494,
+    "lon": 75.9250081
+  },
+  "tags": {
+    "amenity": "cinema",
+    "name": "Central Theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 235654578,
+  "center": {
+    "lat": 8.4822714,
+    "lon": 76.9486118
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Sree Padmanabha Theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 238291065,
+  "center": {
+    "lat": 8.4890841,
+    "lon": 76.9529213
+  },
+  "tags": {
+    "air_conditioning": "yes",
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Kairali Sree Nila",
+    "name:ml": "കൈരളി സ്രീ നിള",
+    "operator": "Kerala State Film Development Corporation",
+    "payment:cash": "yes",
+    "payment:credit_cards": "yes",
+    "screen": "3",
+    "wheelchair": "designated"
+  }
+},
+{
+  "type": "way",
+  "id": 243514642,
+  "center": {
+    "lat": 8.8896615,
+    "lon": 76.5867218
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Gmax 4K Utsav"
+  }
+},
+{
+  "type": "way",
+  "id": 244451968,
+  "center": {
+    "lat": 8.8860871,
+    "lon": 76.5904687
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Grand & Prince Theaters"
+  }
+},
+{
+  "type": "way",
+  "id": 245764557,
+  "center": {
+    "lat": 10.2905276,
+    "lon": 76.3352711
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "commercial",
+    "name": "Agastya Cinema"
+  }
+},
+{
+  "type": "way",
+  "id": 256426848,
+  "center": {
+    "lat": 8.8914259,
+    "lon": 76.6036084
+  },
+  "tags": {
+    "addr:district": "Kollam",
+    "addr:street": "Kadappakkada - Kappalandimukku Road",
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Dhanya Remya theatre",
+    "screen": "2"
+  }
+},
+{
+  "type": "way",
+  "id": 257229077,
+  "center": {
+    "lat": 11.7985453,
+    "lon": 76.0061059
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Lakshmi Talkies"
+  }
+},
+{
+  "type": "way",
+  "id": 257229139,
+  "center": {
+    "lat": 11.8024435,
+    "lon": 76.0081371
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Veena"
+  }
+},
+{
+  "type": "way",
+  "id": 257229149,
+  "center": {
+    "lat": 11.8046394,
+    "lon": 76.0055253
+  },
+  "tags": {
+    "addr:city": "mananthavady",
+    "addr:postcode": "670645",
+    "addr:street": "Kalpetta Road",
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Jose Theatre",
+    "screen": "2"
+  }
+},
+{
+  "type": "way",
+  "id": 257315168,
+  "center": {
+    "lat": 11.8105615,
+    "lon": 76.0051326
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Maruthi Theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 258458370,
+  "center": {
+    "lat": 11.8022159,
+    "lon": 76.0080730
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Varna"
+  }
+},
+{
+  "type": "way",
+  "id": 285388746,
+  "center": {
+    "lat": 11.3086874,
+    "lon": 75.8817586
+  },
+  "tags": {
+    "addr:city": "Kozhikode",
+    "addr:postcode": "673571",
+    "addr:street": "Kunnamangalam",
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Sindhu Theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 287982089,
+  "center": {
+    "lat": 11.4440449,
+    "lon": 75.6919060
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "terrace",
+    "name": "Krishna Theatre",
+    "survey:date": "2014-05-24"
+  }
+},
+{
+  "type": "way",
+  "id": 294125984,
+  "center": {
+    "lat": 12.3106148,
+    "lon": 75.0957503
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Vinayaka Paradise"
+  }
+},
+{
+  "type": "way",
+  "id": 294125985,
+  "center": {
+    "lat": 12.3110401,
+    "lon": 75.0954571
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Sree Vinayaka"
+  }
+},
+{
+  "type": "way",
+  "id": 294125986,
+  "center": {
+    "lat": 12.3111419,
+    "lon": 75.0956456
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "New Vinayaka"
+  }
+},
+{
+  "type": "way",
+  "id": 294125987,
+  "center": {
+    "lat": 12.3113861,
+    "lon": 75.0957709
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Theater"
+  }
+},
+{
+  "type": "way",
+  "id": 294322559,
+  "center": {
+    "lat": 12.3208911,
+    "lon": 75.0852073
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Deepthi",
+    "name:ml": "ദീപ്തി"
+  }
+},
+{
+  "type": "way",
+  "id": 294635921,
+  "center": {
+    "lat": 12.3060453,
+    "lon": 75.0961674
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Vinayaka Golden Mall Multiplex(VGM)"
+  }
+},
+{
+  "type": "way",
+  "id": 311852707,
+  "center": {
+    "lat": 12.3110806,
+    "lon": 76.6538458
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Prabha Theatre",
+    "name:kn": "ಪ್ರಭ"
+  }
+},
+{
+  "type": "way",
+  "id": 312537965,
+  "center": {
+    "lat": 12.3029783,
+    "lon": 76.6473004
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Shantala Talkies",
+    "name:kn": "ಶಾಂತಲ ಟಾಕಿಸ್"
+  }
+},
+{
+  "type": "way",
+  "id": 315320942,
+  "center": {
+    "lat": 12.2996972,
+    "lon": 76.6342457
+  },
+  "tags": {
+    "addr:city": "Mysuru",
+    "addr:street": "Kantharaje Urs Road",
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Saraswathi Talkies",
+    "name:kn": "ಸರಸ್ವತಿ"
+  }
+},
+{
+  "type": "way",
+  "id": 315621557,
+  "center": {
+    "lat": 12.3089470,
+    "lon": 76.6570481
+  },
+  "tags": {
+    "addr:city": "Mysuru",
+    "addr:street": "Sri Harsha Road",
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Opera Theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 315622419,
+  "center": {
+    "lat": 12.3087886,
+    "lon": 76.6596390
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Lido"
+  }
+},
+{
+  "type": "way",
+  "id": 316003315,
+  "center": {
+    "lat": 12.3342763,
+    "lon": 76.6318915
+  },
+  "tags": {
+    "addr:city": "Mysuru",
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Gokul Theater",
+    "name:kn": "ಗೋಕುಲ"
+  }
+},
+{
+  "type": "way",
+  "id": 316747479,
+  "center": {
+    "lat": 12.3085983,
+    "lon": 76.6590796
+  },
+  "tags": {
+    "addr:city": "Mysuru",
+    "addr:street": "Bangalore Nilgiri Road",
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Woodlands"
+  }
+},
+{
+  "type": "way",
+  "id": 316747480,
+  "center": {
+    "lat": 12.3095068,
+    "lon": 76.6586594
+  },
+  "tags": {
+    "addr:city": "Mysuru",
+    "addr:street": "Bangalore Nilgiri Road",
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Ranjith",
+    "name:kn": "ರಂಜಿತ್"
+  }
+},
+{
+  "type": "way",
+  "id": 319060211,
+  "center": {
+    "lat": 12.2963813,
+    "lon": 76.6521589
+  },
+  "tags": {
+    "addr:city": "Mysuru",
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Padma Talkies",
+    "name:kn": "ಪದ್ಮ ಟಾಕೀಸ್"
+  }
+},
+{
+  "type": "way",
+  "id": 319705601,
+  "center": {
+    "lat": 12.8707398,
+    "lon": 74.8348989
+  },
+  "tags": {
+    "amenity": "cinema",
+    "name": "Srinivasa Talkies",
+    "name:kn": "ಶ್ರೀನಿವಾಸ ಟಾಕಿಸ್"
+  }
+},
+{
+  "type": "way",
+  "id": 325150697,
+  "center": {
+    "lat": 11.2897101,
+    "lon": 75.7750707
+  },
+  "tags": {
+    "air_conditioning": "yes",
+    "amenity": "cinema",
+    "building": "yes",
+    "description": "Modern & vibrant cinema featuring a concession stand & 3 screening rooms.",
+    "name": "Regal Theaters",
+    "opening_hours": "Mo-Su 10:00-22:00",
+    "opening_hours:covid19": "off",
+    "payment:cash": "yes",
+    "payment:credit_cards": "yes",
+    "screen": "3"
+  }
+},
+{
+  "type": "way",
+  "id": 327810219,
+  "center": {
+    "lat": 8.8845119,
+    "lon": 76.5947934
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Pranavam Theatre 4K"
+  }
+},
+{
+  "type": "way",
+  "id": 331984752,
+  "center": {
+    "lat": 12.3102799,
+    "lon": 76.6494108
+  },
+  "tags": {
+    "amenity": "cinema"
+  }
+},
+{
+  "type": "way",
+  "id": 334449336,
+  "center": {
+    "lat": 12.7938517,
+    "lon": 76.2446215
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Channabika Cinema Theatre",
+    "name:kn": "ಚನ್ನಂಬಿಕಾ ತಿಹೇಟರ್"
+  }
+},
+{
+  "type": "way",
+  "id": 342902710,
+  "center": {
+    "lat": 10.3792397,
+    "lon": 76.2193001
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Varna Theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 343172976,
+  "center": {
+    "lat": 12.5257692,
+    "lon": 76.9159666
+  },
+  "tags": {
+    "amenity": "cinema"
+  }
+},
+{
+  "type": "way",
+  "id": 346419655,
+  "center": {
+    "lat": 9.9817670,
+    "lon": 76.2825412
+  },
+  "tags": {
+    "air_conditioning": "yes",
+    "amenity": "cinema",
+    "building": "commercial",
+    "cinema:3D": "yes",
+    "name": "Padma Cinema",
+    "nohousenumber": "yes",
+    "toilets": "yes",
+    "toilets:access": "customers",
+    "wheelchair": "limited"
+  }
+},
+{
+  "type": "way",
+  "id": 352994495,
+  "center": {
+    "lat": 9.0930875,
+    "lon": 76.8590126
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Seema Theatre",
+    "name:ml": "സീമാ"
+  }
+},
+{
+  "type": "way",
+  "id": 363250322,
+  "center": {
+    "lat": 10.7603192,
+    "lon": 76.2735769
+  },
+  "tags": {
+    "addr:city": "Shornur",
+    "addr:housenumber": "18/216",
+    "addr:postcode": "679121",
+    "addr:street": "Shornur - Perinthalmanna Road",
+    "amenity": "cinema",
+    "building": "yes",
+    "description": "Building of a Theatre",
+    "name": "M Lal Cine Plex Aashirvad Cinemas",
+    "screen": "3",
+    "source": "Survey"
+  }
+},
+{
+  "type": "way",
+  "id": 363250346,
+  "center": {
+    "lat": 10.7604746,
+    "lon": 76.2759171
+  },
+  "tags": {
+    "addr:city": "Shornur",
+    "addr:housenumber": "18/300(1)",
+    "addr:postcode": "679121",
+    "addr:street": "Shornur - Perinthalmanna Road",
+    "amenity": "cinema",
+    "building": "yes",
+    "description": "Building of a Theatre",
+    "name": "Anurag Theatre",
+    "screen": "2",
+    "source": "survey"
+  }
+},
+{
+  "type": "way",
+  "id": 363464976,
+  "center": {
+    "lat": 10.1438656,
+    "lon": 76.2209335
+  },
+  "tags": {
+    "amenity": "cinema",
+    "name": "Prabhus Theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 363604996,
+  "center": {
+    "lat": 10.2009988,
+    "lon": 76.2033208
+  },
+  "tags": {
+    "addr:city": "Kottapuram",
+    "addr:postcode": "680669",
+    "addr:street": "Kottapuram Thuruthipuram Road",
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Menaka Theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 363624503,
+  "center": {
+    "lat": 10.2249392,
+    "lon": 76.1999704
+  },
+  "tags": {
+    "addr:city": "Kodungallur",
+    "addr:postcode": "680664",
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Sreekaleeswary Cinemas",
+    "screen": "2"
+  }
+},
+{
+  "type": "way",
+  "id": 365457551,
+  "center": {
+    "lat": 10.7699051,
+    "lon": 76.3769701
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Imperial Cinema"
+  }
+},
+{
+  "type": "way",
+  "id": 373170789,
+  "center": {
+    "lat": 10.7805999,
+    "lon": 76.4775872
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Pathiripala Cinema Theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 373173742,
+  "center": {
+    "lat": 10.7731044,
+    "lon": 76.3736262
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Lakshmi Cinema"
+  }
+},
+{
+  "type": "way",
+  "id": 373173822,
+  "center": {
+    "lat": 10.7712889,
+    "lon": 76.3730687
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Jazz Cinema"
+  }
+},
+{
+  "type": "way",
+  "id": 373569687,
+  "center": {
+    "lat": 11.8299154,
+    "lon": 75.5638572
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Baby Cinemas, Koothuparamba"
+  }
+},
+{
+  "type": "way",
+  "id": 373857124,
+  "center": {
+    "lat": 10.7820912,
+    "lon": 76.2803414
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Geetha Cinema"
+  }
+},
+{
+  "type": "way",
+  "id": 374137863,
+  "center": {
+    "lat": 10.7440168,
+    "lon": 76.8293554
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Raviraj Cinema"
+  }
+},
+{
+  "type": "way",
+  "id": 374137866,
+  "center": {
+    "lat": 10.8151163,
+    "lon": 76.8585700
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Dhanalakshmi Cinema"
+  }
+},
+{
+  "type": "way",
+  "id": 374785165,
+  "center": {
+    "lat": 10.7736520,
+    "lon": 76.4258592
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Ladder Cinemas"
+  }
+},
+{
+  "type": "way",
+  "id": 374785166,
+  "center": {
+    "lat": 10.7737377,
+    "lon": 76.4260604
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Ladder Cinemas"
+  }
+},
+{
+  "type": "way",
+  "id": 374785167,
+  "center": {
+    "lat": 10.7734624,
+    "lon": 76.4261086
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Ladder Cinemas"
+  }
+},
+{
+  "type": "way",
+  "id": 374903992,
+  "center": {
+    "lat": 10.8768037,
+    "lon": 76.3128894
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Delight Cinema",
+    "opening_hours": "PH,Mo-Su 10:00-00:30"
+  }
+},
+{
+  "type": "way",
+  "id": 374903993,
+  "center": {
+    "lat": 10.8798525,
+    "lon": 76.3146786
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Plaza Cinema, Cherpulassery"
+  }
+},
+{
+  "type": "way",
+  "id": 376043058,
+  "center": {
+    "lat": 10.7000284,
+    "lon": 76.7377567
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "kairali sree Theatre",
+    "payment:cash": "yes",
+    "payment:credit_cards": "yes",
+    "screen": "2"
+  }
+},
+{
+  "type": "way",
+  "id": 377248767,
+  "center": {
+    "lat": 10.8795481,
+    "lon": 76.3102880
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Devi Movies RR Cinemas",
+    "opening_hours": "PH,Mo-Su 10:00-24:00"
+  }
+},
+{
+  "type": "way",
+  "id": 377412649,
+  "center": {
+    "lat": 10.9225256,
+    "lon": 75.9295641
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Chithrasagar Cinema"
+  }
+},
+{
+  "type": "way",
+  "id": 377444005,
+  "center": {
+    "lat": 11.1193103,
+    "lon": 76.1190258
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Sree Krishna Theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 377828623,
+  "center": {
+    "lat": 11.0455004,
+    "lon": 75.8641578
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Jayakerala Cinema Theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 402293335,
+  "center": {
+    "lat": 9.5860578,
+    "lon": 76.5245517
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "cinema",
+    "name": "Asha and Abhilash"
+  }
+},
+{
+  "type": "way",
+  "id": 402293348,
+  "center": {
+    "lat": 9.5861053,
+    "lon": 76.5241494
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "cinema",
+    "name": "Anand Theater"
+  }
+},
+{
+  "type": "way",
+  "id": 402615028,
+  "center": {
+    "lat": 9.5895253,
+    "lon": 76.5202247
+  },
+  "tags": {
+    "amenity": "cinema",
+    "name": "Anaswara Theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 402945221,
+  "center": {
+    "lat": 9.5866663,
+    "lon": 76.5213076
+  },
+  "tags": {
+    "amenity": "cinema",
+    "name": "Remya and Dhanya THeatre complex"
+  }
+},
+{
+  "type": "way",
+  "id": 403924485,
+  "center": {
+    "lat": 10.9763115,
+    "lon": 76.2004215
+  },
+  "tags": {
+    "amenity": "cinema",
+    "name": "Chithralaya Movies"
+  }
+},
+{
+  "type": "way",
+  "id": 403929210,
+  "center": {
+    "lat": 10.9695136,
+    "lon": 76.2267591
+  },
+  "tags": {
+    "amenity": "cinema",
+    "name": "KC Cine Movies"
+  }
+},
+{
+  "type": "way",
+  "id": 404016638,
+  "center": {
+    "lat": 10.9783001,
+    "lon": 76.2217630
+  },
+  "tags": {
+    "amenity": "cinema",
+    "name": "Sangeetha teatre"
+  }
+},
+{
+  "type": "way",
+  "id": 404118706,
+  "center": {
+    "lat": 8.4875343,
+    "lon": 76.9551687
+  },
+  "tags": {
+    "amenity": "cinema",
+    "name": "New Theatre",
+    "name:zh": "新影院"
+  }
+},
+{
+  "type": "way",
+  "id": 404452455,
+  "center": {
+    "lat": 10.9782366,
+    "lon": 76.2173172
+  },
+  "tags": {
+    "addr:city": "Perinthalmanna",
+    "addr:postcode": "679322",
+    "amenity": "cinema",
+    "name": "Vismaya cinemas",
+    "screen": "4"
+  }
+},
+{
+  "type": "way",
+  "id": 408508495,
+  "center": {
+    "lat": 10.0447351,
+    "lon": 76.2175657
+  },
+  "tags": {
+    "addr:city": "ernakulam",
+    "addr:housenumber": "V P Road, Narakkal, Near Narakkal Panchayat Office, Njarackal, Ernakulam,, Keral, Ernakulam,, Kerala 680505",
+    "addr:postcode": "682505",
+    "addr:street": "Vypin - Pallippuram Road",
+    "amenity": "cinema",
+    "cinema:3D": "yes",
+    "name": "Majestic Multiplex Theatre",
+    "payment:cards": "yes",
+    "payment:cash": "yes",
+    "payment:credit_cards": "yes",
+    "payment:debit_cards": "yes",
+    "payment:mastercard": "yes",
+    "payment:notes": "yes",
+    "payment:visa": "yes",
+    "phone": "+91-484 249 2399",
+    "screen": "3"
+  }
+},
+{
+  "type": "way",
+  "id": 409515295,
+  "center": {
+    "lat": 9.9467643,
+    "lon": 76.2556125
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "EVM",
+    "name:ml": "ഈവിഎം"
+  }
+},
+{
+  "type": "way",
+  "id": 437247201,
+  "center": {
+    "lat": 11.1203904,
+    "lon": 76.1139639
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Kairali Cinema"
+  }
+},
+{
+  "type": "way",
+  "id": 437659014,
+  "center": {
+    "lat": 8.5822267,
+    "lon": 76.8612265
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Harisree Theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 441834488,
+  "center": {
+    "lat": 10.5857406,
+    "lon": 76.1723441
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "cinema",
+    "name": "Lakshmi Movies Varadiam"
+  }
+},
+{
+  "type": "way",
+  "id": 444523592,
+  "center": {
+    "lat": 10.7603451,
+    "lon": 76.2747111
+  },
+  "tags": {
+    "addr:city": "Shornur",
+    "addr:housenumber": "18/217",
+    "addr:postcode": "679121",
+    "addr:street": "Shornur - Perinthalmanna Road",
+    "amenity": "cinema",
+    "building": "yes",
+    "description": "Building of a  Theatre",
+    "name": "Suma Theatre",
+    "source": "survey"
+  }
+},
+{
+  "type": "way",
+  "id": 445624235,
+  "center": {
+    "lat": 10.9888829,
+    "lon": 76.4536171
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Pratiba Cinema"
+  }
+},
+{
+  "type": "way",
+  "id": 449304869,
+  "center": {
+    "lat": 10.7735550,
+    "lon": 76.6414939
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Central Cinema"
+  }
+},
+{
+  "type": "way",
+  "id": 449843506,
+  "center": {
+    "lat": 10.8041056,
+    "lon": 76.1849164
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Babu Cinema"
+  }
+},
+{
+  "type": "way",
+  "id": 450603005,
+  "center": {
+    "lat": 9.5551362,
+    "lon": 76.7921655
+  },
+  "tags": {
+    "addr:city": "Kanjirapalli",
+    "addr:street": "Theatre Road",
+    "air_conditioning": "no",
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Baby theatre",
+    "payment:cash": "yes",
+    "phone": "+91 4828 202 126",
+    "screen": "1"
+  }
+},
+{
+  "type": "way",
+  "id": 451280971,
+  "center": {
+    "lat": 10.6645393,
+    "lon": 76.2504582
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Thalam Cinema"
+  }
+},
+{
+  "type": "way",
+  "id": 459393862,
+  "center": {
+    "lat": 10.6168632,
+    "lon": 76.3915891
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Gijo Cinema"
+  }
+},
+{
+  "type": "way",
+  "id": 460013575,
+  "center": {
+    "lat": 9.5549040,
+    "lon": 76.7891733
+  },
+  "tags": {
+    "amenity": "cinema",
+    "name": "Grand Opera Theater"
+  }
+},
+{
+  "type": "way",
+  "id": 461696407,
+  "center": {
+    "lat": 11.0342161,
+    "lon": 76.9274081
+  },
+  "tags": {
+    "amenity": "cinema",
+    "amenity:ta": "திரையரங்கம்",
+    "building": "yes",
+    "name": "Krithika Cinema Hall",
+    "name:ta": "கிருத்திகா திரையரங்கம்"
+  }
+},
+{
+  "type": "way",
+  "id": 475101794,
+  "center": {
+    "lat": 10.7366469,
+    "lon": 76.8335600
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Vrindavan Cinema"
+  }
+},
+{
+  "type": "way",
+  "id": 475101795,
+  "center": {
+    "lat": 10.7368366,
+    "lon": 76.8328567
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Cowmalaya Cinema"
+  }
+},
+{
+  "type": "way",
+  "id": 477665991,
+  "center": {
+    "lat": 11.2865686,
+    "lon": 76.2400161
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Fairyland Cinema"
+  }
+},
+{
+  "type": "way",
+  "id": 477808306,
+  "center": {
+    "lat": 11.2739134,
+    "lon": 76.2277927
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Rajeswari Theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 485461851,
+  "center": {
+    "lat": 10.5897521,
+    "lon": 76.4764187
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "CVM Cinema"
+  }
+},
+{
+  "type": "way",
+  "id": 485461852,
+  "center": {
+    "lat": 10.5897833,
+    "lon": 76.4814698
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "KAM Movie"
+  }
+},
+{
+  "type": "way",
+  "id": 485785859,
+  "center": {
+    "lat": 10.5904594,
+    "lon": 76.4868022
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Sobha Cinema"
+  }
+},
+{
+  "type": "way",
+  "id": 497332987,
+  "center": {
+    "lat": 10.9595171,
+    "lon": 76.8018304
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Gokulam Cinema"
+  }
+},
+{
+  "type": "way",
+  "id": 512949671,
+  "center": {
+    "lat": 10.5251905,
+    "lon": 76.2015085
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Bindu Cinema"
+  }
+},
+{
+  "type": "way",
+  "id": 531409773,
+  "center": {
+    "lat": 10.3500430,
+    "lon": 76.2126796
+  },
+  "tags": {
+    "addr:city": "irinjalakuda",
+    "addr:postcode": "680121",
+    "addr:street": "Kattoor Bypass road",
+    "amenity": "cinema",
+    "building": "yes",
+    "layer": "1",
+    "name": "Chembakassery Multi Mall"
+  }
+},
+{
+  "type": "way",
+  "id": 532570478,
+  "center": {
+    "lat": 11.8770981,
+    "lon": 75.3574980
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Savitha Film City"
+  }
+},
+{
+  "type": "way",
+  "id": 532712402,
+  "center": {
+    "lat": 11.8747933,
+    "lon": 75.3735852
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "NS"
+  }
+},
+{
+  "type": "way",
+  "id": 536422477,
+  "center": {
+    "lat": 9.3766928,
+    "lon": 76.5566012
+  },
+  "tags": {
+    "amenity": "cinema",
+    "name": "New Jacobs Movie Theater"
+  }
+},
+{
+  "type": "way",
+  "id": 537192733,
+  "center": {
+    "lat": 9.3898505,
+    "lon": 76.5776065
+  },
+  "tags": {
+    "addr:postcode": "689101",
+    "addr:street": "Thiruvalla - Mallappally Road",
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Chilanka Theaters",
+    "payment:cash": "yes",
+    "payment:debit_cards": "yes",
+    "payment:visa": "yes",
+    "screen": "1"
+  }
+},
+{
+  "type": "way",
+  "id": 543782602,
+  "center": {
+    "lat": 12.6538422,
+    "lon": 77.2015852
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Shivananda Theater",
+    "name:kn": "ಶಿವಾನಂದ ಚಿತ್ರಮಂದಿರ"
+  }
+},
+{
+  "type": "way",
+  "id": 543782603,
+  "center": {
+    "lat": 12.6456272,
+    "lon": 77.1947394
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Balaji Theatre",
+    "name:kn": "ಬಾಲಾಜಿ ಚಿತ್ರಮಂದಿರ"
+  }
+},
+{
+  "type": "way",
+  "id": 543790308,
+  "center": {
+    "lat": 12.6583917,
+    "lon": 77.2047419
+  },
+  "tags": {
+    "addr:city": "Channapatna",
+    "addr:postcode": "562160",
+    "amenity": "cinema",
+    "building": "commercial",
+    "name": "Lakshmi Theatre",
+    "name:kn": "ಲಕ್ಷ್ಮಿ ಕಲಾಮಂದಿರ"
+  }
+},
+{
+  "type": "way",
+  "id": 551805502,
+  "center": {
+    "lat": 8.1941175,
+    "lon": 77.4251750
+  },
+  "tags": {
+    "amenity": "cinema",
+    "landuse": "commercial",
+    "name": "Pioneer Vasantham Palace"
+  }
+},
+{
+  "type": "way",
+  "id": 553610274,
+  "center": {
+    "lat": 10.9932001,
+    "lon": 76.9610105
+  },
+  "tags": {
+    "amenity": "cinema",
+    "landuse": "commercial",
+    "name": "R.V.Complex"
+  }
+},
+{
+  "type": "way",
+  "id": 561533374,
+  "center": {
+    "lat": 10.5503053,
+    "lon": 76.1836306
+  },
+  "tags": {
+    "addr:city": "thrissur",
+    "addr:postcode": "680553",
+    "addr:unit": "2nd Floor, Sobha City",
+    "amenity": "cinema",
+    "brand": "INOX Leisure",
+    "brand:wikidata": "Q5972349",
+    "brand:wikipedia": "en:INOX Leisure Limited",
+    "name": "Inox Sobha",
+    "opening_hours": "Mo-Su 08:00-22:00",
+    "payment:cash": "yes",
+    "payment:credit_cards": "yes",
+    "short_name": "INOX"
+  }
+},
+{
+  "type": "way",
+  "id": 578706810,
+  "center": {
+    "lat": 10.6997094,
+    "lon": 76.7457930
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Sowdambika Theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 586685506,
+  "center": {
+    "lat": 9.9768609,
+    "lon": 76.2845844
+  },
+  "tags": {
+    "addr:city": "Ernakulam",
+    "addr:postcode": "682035",
+    "addr:street": "Mahatma Gandhi Road",
+    "amenity": "cinema",
+    "building": "cinema",
+    "building:levels": "4",
+    "name": "Shenoys"
+  }
+},
+{
+  "type": "way",
+  "id": 618410647,
+  "center": {
+    "lat": 10.3763575,
+    "lon": 76.3757365
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Sree Devi Theater"
+  }
+},
+{
+  "type": "way",
+  "id": 618634685,
+  "center": {
+    "lat": 10.3015961,
+    "lon": 76.3362418
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Surabhi Movie Theater"
+  }
+},
+{
+  "type": "way",
+  "id": 619577133,
+  "center": {
+    "lat": 9.8223942,
+    "lon": 76.2989056
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Rekha Movie House"
+  }
+},
+{
+  "type": "way",
+  "id": 620322732,
+  "center": {
+    "lat": 9.6852673,
+    "lon": 76.3356761
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Paradise"
+  }
+},
+{
+  "type": "way",
+  "id": 622943440,
+  "center": {
+    "lat": 10.0310954,
+    "lon": 76.3095206
+  },
+  "tags": {
+    "addr:city": "Kochi",
+    "addr:district": "Ernakulam",
+    "addr:postcode": "682024",
+    "addr:street": "V P Marakkar Road",
+    "air_conditioning": "yes",
+    "amenity": "cinema",
+    "building": "yes",
+    "description": "Air-conditioned cinema with 4 screens.\nRGB Laser 4K 3D ATMOS & 2K DOLBY 5.1 AND DOLBY 7.1",
+    "name": "Veneetha Cineplex",
+    "payment:cash": "yes",
+    "payment:credit_cards": "yes",
+    "payment:debit_cards": "yes",
+    "payment:google_pay": "yes",
+    "screen": "2",
+    "website": "https://vanithaveneethacineplex.business.site/"
+  }
+},
+{
+  "type": "way",
+  "id": 622943442,
+  "center": {
+    "lat": 10.0308064,
+    "lon": 76.3095282
+  },
+  "tags": {
+    "addr:city": "Kochi",
+    "addr:district": "Ernakulam",
+    "addr:postcode": "682024",
+    "addr:street": "V P Marakkar Road",
+    "air_conditioning": "yes",
+    "amenity": "cinema",
+    "building": "yes",
+    "description": "Air-conditioned cinema with 4 screens.\nRGB Laser 4K 3D ATMOS & 2K DOLBY 5.1 AND DOLBY 7.1",
+    "name": "Vanitha Cineplex",
+    "payment:cash": "yes",
+    "payment:credit_cards": "yes",
+    "payment:debit_cards": "yes",
+    "payment:google_pay": "yes",
+    "screen": "2",
+    "website": "https://vanithaveneethacineplex.business.site/"
+  }
+},
+{
+  "type": "way",
+  "id": 622962395,
+  "center": {
+    "lat": 10.1136158,
+    "lon": 76.4793029
+  },
+  "tags": {
+    "addr:city": "Perumbavoor",
+    "addr:postcode": "683542",
+    "addr:street": "Perumbavoor-Nellimolam Road",
+    "amenity": "cinema",
+    "building": "yes",
+    "building:levels": "2",
+    "name": "ashirvad film complex"
+  }
+},
+{
+  "type": "way",
+  "id": 624637344,
+  "center": {
+    "lat": 9.9440233,
+    "lon": 76.2824553
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Sagarika Cinema"
+  }
+},
+{
+  "type": "way",
+  "id": 625715422,
+  "center": {
+    "lat": 10.6514885,
+    "lon": 76.0673186
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Bavana Theatre 2K 3D"
+  }
+},
+{
+  "type": "way",
+  "id": 635747094,
+  "center": {
+    "lat": 9.2192374,
+    "lon": 76.6792708
+  },
+  "tags": {
+    "addr:city": "PANDALAM",
+    "addr:housenumber": "Thrilok Cinemas",
+    "addr:postcode": "689501",
+    "addr:street": "MC Road",
+    "amenity": "cinema",
+    "building": "yes",
+    "fixme": "Survey opening_hours was \"12\"",
+    "name": "Thrilok Cinemas",
+    "payment:cash": "yes",
+    "payment:credit_cards": "yes",
+    "payment:mastercard": "yes",
+    "screen": "3"
+  }
+},
+{
+  "type": "way",
+  "id": 648650014,
+  "center": {
+    "lat": 8.4854273,
+    "lon": 76.9485963
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Ajantha Theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 648772035,
+  "center": {
+    "lat": 11.4515041,
+    "lon": 75.7701647
+  },
+  "tags": {
+    "addr:city": "Ulliyeri",
+    "addr:postcode": "673323",
+    "addr:street": "Puthiyangadi - Koothuparamba Road",
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Sangeetha Theatre",
+    "note": "Not operating at present"
+  }
+},
+{
+  "type": "way",
+  "id": 660750878,
+  "center": {
+    "lat": 10.2149138,
+    "lon": 76.2002532
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "ശില്പി തിയേറ്റര്‍"
+  }
+},
+{
+  "type": "way",
+  "id": 663430272,
+  "center": {
+    "lat": 11.0019133,
+    "lon": 77.5640889
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Anand Theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 663430273,
+  "center": {
+    "lat": 11.0022322,
+    "lon": 77.5588881
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Sorgam Theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 663430275,
+  "center": {
+    "lat": 11.0102932,
+    "lon": 77.5535471
+  },
+  "tags": {
+    "addr:city": "Kangeyam",
+    "addr:postcode": "638701",
+    "addr:street": "Tiruppur road",
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Chenniyappa Theatre",
+    "payment:cash": "yes",
+    "payment:online_booking": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 685241412,
+  "center": {
+    "lat": 11.0805100,
+    "lon": 76.8695353
+  },
+  "tags": {
+    "addr:city": "coimbatore",
+    "addr:country": "IN",
+    "addr:district": "coimbatore",
+    "addr:place": "Chinna Thadagam",
+    "addr:postcode": "641108",
+    "addr:state": "tamilnadu",
+    "addr:street": "Thadagam Road",
+    "amenity": "cinema",
+    "level": "0",
+    "name": "sri balaji theatre",
+    "name:ta": "ஸ்ரீ பாலாஜி திரையரங்கம்",
+    "screen": "1",
+    "toilets": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 736695774,
+  "center": {
+    "lat": 9.2652296,
+    "lon": 76.7890391
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "building:levels": "2",
+    "name": "Dhanya remya Theatre",
+    "smoking": "isolated"
+  }
+},
+{
+  "type": "way",
+  "id": 737539204,
+  "center": {
+    "lat": 8.4882726,
+    "lon": 76.9500217
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Sreekumar Theatre",
+    "name:ml": "ശ്രീകുമാർ തീയേറ്റർ"
+  }
+},
+{
+  "type": "way",
+  "id": 737539205,
+  "center": {
+    "lat": 8.4882268,
+    "lon": 76.9502015
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Sree Vishakh Theatre",
+    "name:ml": "ശ്രീ വിശാഖ് തീയേറ്റർ"
+  }
+},
+{
+  "type": "way",
+  "id": 747865779,
+  "center": {
+    "lat": 10.7891338,
+    "lon": 76.0079611
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Govinda Cinemas"
+  }
+},
+{
+  "type": "way",
+  "id": 755486228,
+  "center": {
+    "lat": 11.9313508,
+    "lon": 75.5811761
+  },
+  "tags": {
+    "addr:city": "Palottupalli",
+    "addr:postcode": "670702",
+    "addr:street": "Thalassery - Coorg Highway",
+    "amenity": "cinema",
+    "building": "yes",
+    "building:levels": "2",
+    "name": "Sahina Cinemas",
+    "opening_hours": "Mo-Su 09:00-24:00",
+    "operator": "Sahina",
+    "screen": "2",
+    "toilets": "yes",
+    "wheelchair": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 757520579,
+  "center": {
+    "lat": 9.9794774,
+    "lon": 76.2768357
+  },
+  "tags": {
+    "addr:street": "Shanmugham Road",
+    "alt_name": "Shridhar Theatre;Sridhar Theatre;Sridhar Cinemas",
+    "amenity": "cinema",
+    "building": "commercial",
+    "name": "Sridar Cinemas",
+    "nohousenumber": "yes",
+    "screen": "1"
+  }
+},
+{
+  "type": "way",
+  "id": 758560776,
+  "center": {
+    "lat": 10.1447822,
+    "lon": 76.2354790
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Kairali Sree Theatre, North Paravur",
+    "phone": "+91-484 244 2118"
+  }
+},
+{
+  "type": "way",
+  "id": 758560777,
+  "center": {
+    "lat": 10.1484242,
+    "lon": 76.2355181
+  },
+  "tags": {
+    "amenity": "cinema",
+    "name": "Shafaz",
+    "phone": "+91-484 244 2606"
+  }
+},
+{
+  "type": "way",
+  "id": 758758941,
+  "center": {
+    "lat": 11.2224572,
+    "lon": 76.8895770
+  },
+  "tags": {
+    "addr:place": "Bujanganur",
+    "amenity": "cinema",
+    "area": "yes",
+    "changing_table": "no",
+    "check_date:opening_hours": "2022-12-08",
+    "name": "Ganesh theater",
+    "name:ta": "கணேஷ் திரையரங்கம்",
+    "opening_hours": "Mo-Su 10:15-21:15",
+    "screen": "1",
+    "toilets": "yes",
+    "toilets:access": "customers",
+    "toilets:wheelchair": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 760472313,
+  "center": {
+    "lat": 10.6485798,
+    "lon": 76.0680690
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Thavoos"
+  }
+},
+{
+  "type": "way",
+  "id": 761371228,
+  "center": {
+    "lat": 8.4885211,
+    "lon": 76.9461983
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Aries Plex SL Cinemas",
+    "screen": "6"
+  }
+},
+{
+  "type": "way",
+  "id": 761396065,
+  "center": {
+    "lat": 10.7832098,
+    "lon": 75.9488288
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 761431485,
+  "center": {
+    "lat": 10.8081129,
+    "lon": 75.9587173
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Alankar Movie Theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 762171254,
+  "center": {
+    "lat": 10.7335682,
+    "lon": 76.0385522
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Mars Cinemas"
+  }
+},
+{
+  "type": "way",
+  "id": 763019641,
+  "center": {
+    "lat": 8.4871316,
+    "lon": 76.9486491
+  },
+  "tags": {
+    "air_conditioning": "yes",
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "SPI Kripa Cinemas",
+    "payment:cash": "yes",
+    "payment:credit_cards": "yes",
+    "payment:debit_cards": "yes",
+    "screen": "2"
+  }
+},
+{
+  "type": "way",
+  "id": 763021883,
+  "center": {
+    "lat": 8.4908146,
+    "lon": 76.9459220
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Dhanya Remya Theatre",
+    "screen": "2"
+  }
+},
+{
+  "type": "way",
+  "id": 764334523,
+  "center": {
+    "lat": 9.5140902,
+    "lon": 76.3386395
+  },
+  "tags": {
+    "addr:city": "Alappuzha",
+    "addr:street": "Alappuzha - Thannermukkam Road",
+    "amenity": "cinema",
+    "name": "PAN Cinemas",
+    "payment:cash": "yes",
+    "payment:credit_cards": "yes",
+    "payment:mastercard": "yes",
+    "screen": "3"
+  }
+},
+{
+  "type": "way",
+  "id": 764500775,
+  "center": {
+    "lat": 9.4920318,
+    "lon": 76.3343043
+  },
+  "tags": {
+    "addr:street": "Palace Road",
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Seethas cinemas",
+    "payment:cash": "yes",
+    "screen": "1"
+  }
+},
+{
+  "type": "way",
+  "id": 774620702,
+  "center": {
+    "lat": 10.1066134,
+    "lon": 76.3632728
+  },
+  "tags": {
+    "addr:city": "Aluva",
+    "addr:postcode": "683101",
+    "addr:street": "Aluva-Perumbavoor Road",
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Casino Theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 783672145,
+  "center": {
+    "lat": 9.5005200,
+    "lon": 76.6384270
+  },
+  "tags": {
+    "addr:postcode": "686540",
+    "addr:street": "Changanassery - Vazhoor Road",
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Shaan Theater,Karukachal"
+  }
+},
+{
+  "type": "way",
+  "id": 783932194,
+  "center": {
+    "lat": 9.8720628,
+    "lon": 76.4865619
+  },
+  "tags": {
+    "air_conditioning": "yes",
+    "amenity": "cinema",
+    "building": "yes",
+    "layer": "1",
+    "name": "Ashirvad Cinemas"
+  }
+},
+{
+  "type": "way",
+  "id": 786144744,
+  "center": {
+    "lat": 9.6837933,
+    "lon": 76.6102099
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Sree Murugan Theater"
+  }
+},
+{
+  "type": "way",
+  "id": 787849195,
+  "center": {
+    "lat": 10.0629368,
+    "lon": 76.6201273
+  },
+  "tags": {
+    "addr:city": "Kothamangalam",
+    "addr:postcode": "686691",
+    "addr:street": "Aluva - Munnar Road",
+    "air_conditioning": "yes",
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "ANN cinema complex",
+    "opening_hours": "Mo-Su 08:00-22:00",
+    "payment:cash": "yes",
+    "payment:debit_cards": "yes",
+    "screen": "3"
+  }
+},
+{
+  "type": "way",
+  "id": 787855122,
+  "center": {
+    "lat": 8.8126411,
+    "lon": 76.6716843
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 790278450,
+  "center": {
+    "lat": 9.7155154,
+    "lon": 76.6894899
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 790380145,
+  "center": {
+    "lat": 10.7769438,
+    "lon": 76.6465690
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Gowder"
+  }
+},
+{
+  "type": "way",
+  "id": 796252313,
+  "center": {
+    "lat": 9.2830224,
+    "lon": 76.4447778
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "SN theater",
+    "screen": "2"
+  }
+},
+{
+  "type": "way",
+  "id": 796878310,
+  "center": {
+    "lat": 10.6844988,
+    "lon": 76.4249573
+  },
+  "tags": {
+    "amenity": "cinema",
+    "cinema:3D": "yes",
+    "drive_in": "yes",
+    "name": "Shadow cinemas, pazhayannur",
+    "screen": "2",
+    "toilets": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 797376162,
+  "center": {
+    "lat": 11.2150047,
+    "lon": 76.1388237
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Edavanna sangam theater"
+  }
+},
+{
+  "type": "way",
+  "id": 797650199,
+  "center": {
+    "lat": 9.9756360,
+    "lon": 76.5795073
+  },
+  "tags": {
+    "addr:city": "മൂവാറ്റുപുഴ",
+    "addr:postcode": "686661",
+    "addr:street": "നൂറ്റിമുപ്പത്തെ ജംഗ്ഷൻ",
+    "air_conditioning": "yes",
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "ഐസക്ക് മരിയ തീയ്യേറ്റർ",
+    "name:en": "Issac Maria Theatre",
+    "opening_hours": "Mo-Su 06:30-01:30",
+    "phone": "+914852836465",
+    "screen": "2"
+  }
+},
+{
+  "type": "way",
+  "id": 797655284,
+  "center": {
+    "lat": 8.7435350,
+    "lon": 76.7217053
+  },
+  "tags": {
+    "addr:city": "Varkala",
+    "addr:district": "Thiruvananthapuram",
+    "addr:postcode": "695141",
+    "addr:street": "Varkala - Parippally - Madathara Road",
+    "air_conditioning": "yes",
+    "amenity": "cinema",
+    "mobile": "09037138123",
+    "name": "Star cinema",
+    "payment:cash": "yes",
+    "payment:credit_cards": "yes",
+    "payment:debit_cards": "yes",
+    "payment:upi": "yes",
+    "wheelchair": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 797763591,
+  "center": {
+    "lat": 9.0041888,
+    "lon": 76.7730684
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Minerva"
+  }
+},
+{
+  "type": "way",
+  "id": 797851193,
+  "center": {
+    "lat": 9.9488160,
+    "lon": 76.3478416
+  },
+  "tags": {
+    "addr:city": "Tripunithura",
+    "addr:postcode": "682301",
+    "addr:street": "NH85",
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Central Talkies",
+    "opening_hours": "Mo-Su 09:00-12:00"
+  }
+},
+{
+  "type": "way",
+  "id": 797865317,
+  "center": {
+    "lat": 8.6997387,
+    "lon": 76.8142984
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "SR Theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 797875574,
+  "center": {
+    "lat": 11.7962414,
+    "lon": 76.1647931
+  },
+  "tags": {
+    "addr:postcode": "673579",
+    "addr:street": "Pulpally-Perikkallor_Kabanigiri_Marakkadav_Seethamount Road",
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Blue Moon Theater 2K 3D Dolby Atmos"
+  }
+},
+{
+  "type": "way",
+  "id": 797893881,
+  "center": {
+    "lat": 11.7986531,
+    "lon": 76.1632973
+  },
+  "tags": {
+    "addr:city": "Pulpally",
+    "addr:postcode": "673579",
+    "addr:street": "Pulpally-Perikkallor_Kabanigiri_Marakkadav_Seethamount Road",
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Penta Cinemas 2K 3D"
+  }
+},
+{
+  "type": "way",
+  "id": 797914977,
+  "center": {
+    "lat": 8.5664097,
+    "lon": 76.8750707
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Krishna theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 797938068,
+  "center": {
+    "lat": 11.6000520,
+    "lon": 75.5859104
+  },
+  "tags": {
+    "addr:city": "Vadakara",
+    "addr:street": "Old NH Road",
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Ashoka CNC",
+    "opening_hours:covid19": "off",
+    "payment:cash": "yes",
+    "payment:credit_cards": "yes",
+    "screen": "2"
+  }
+},
+{
+  "type": "way",
+  "id": 797949279,
+  "center": {
+    "lat": 9.9684622,
+    "lon": 77.1495299
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Mar Basil Theater"
+  }
+},
+{
+  "type": "way",
+  "id": 798078287,
+  "center": {
+    "lat": 9.4984787,
+    "lon": 76.3430879
+  },
+  "tags": {
+    "addr:city": "Alappuzha",
+    "addr:district": "Alappuzha",
+    "addr:postcode": "688011",
+    "addr:street": "Cullan Road",
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "AEC Cinemas",
+    "screen": "2"
+  }
+},
+{
+  "type": "way",
+  "id": 798629308,
+  "center": {
+    "lat": 9.8382172,
+    "lon": 77.1576669
+  },
+  "tags": {
+    "addr:city": "nedumkandam",
+    "addr:postcode": "685553",
+    "air_conditioning": "yes",
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "G Cinemax 4k Ultra H D 3D Multiplex",
+    "payment:cash": "yes",
+    "payment:debit_cards": "yes",
+    "payment:mastercard": "yes",
+    "payment:visa": "yes",
+    "screen": "3"
+  }
+},
+{
+  "type": "way",
+  "id": 798703083,
+  "center": {
+    "lat": 10.1070702,
+    "lon": 76.3602952
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Matha Madhurya Theater"
+  }
+},
+{
+  "type": "way",
+  "id": 798807575,
+  "center": {
+    "lat": 11.2470048,
+    "lon": 75.7837097
+  },
+  "tags": {
+    "addr:city": "Kozhikode",
+    "addr:postcode": "673001",
+    "addr:street": "KOZHIKODE",
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Magic Frames Apsara 4K Theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 798910885,
+  "center": {
+    "lat": 11.2349871,
+    "lon": 75.8069655
+  },
+  "tags": {
+    "addr:city": "Kozhikode",
+    "addr:postcode": "673007",
+    "addr:street": "Mankave",
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Kalpaka Theater",
+    "payment:cash": "yes",
+    "screen": "1"
+  }
+},
+{
+  "type": "way",
+  "id": 799175769,
+  "center": {
+    "lat": 11.6762355,
+    "lon": 75.7019049
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Ajantha Cinemas",
+    "screen": "2"
+  }
+},
+{
+  "type": "way",
+  "id": 799175775,
+  "center": {
+    "lat": 11.6819043,
+    "lon": 75.6965138
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "BM cinemas"
+  }
+},
+{
+  "type": "way",
+  "id": 799193446,
+  "center": {
+    "lat": 9.8188646,
+    "lon": 76.3119908
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Sania Cinemas",
+    "screen": "2"
+  }
+},
+{
+  "type": "way",
+  "id": 799301832,
+  "center": {
+    "lat": 9.7585975,
+    "lon": 77.1167232
+  },
+  "tags": {
+    "addr:city": "Kattappana",
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Sagara Theatre Kattappana",
+    "screen": "2",
+    "survey:date": "2021-11-10"
+  }
+},
+{
+  "type": "way",
+  "id": 799308032,
+  "center": {
+    "lat": 9.8535339,
+    "lon": 76.9615195
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Greenland Cinemas"
+  }
+},
+{
+  "type": "way",
+  "id": 799326289,
+  "center": {
+    "lat": 9.7535239,
+    "lon": 77.1122912
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "survey:date": "2021-11-11"
+  }
+},
+{
+  "type": "way",
+  "id": 799430595,
+  "center": {
+    "lat": 9.5870562,
+    "lon": 76.5224350
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Anupama Theater"
+  }
+},
+{
+  "type": "way",
+  "id": 799719706,
+  "center": {
+    "lat": 11.3616739,
+    "lon": 76.0085269
+  },
+  "tags": {
+    "addr:city": "Thiruvambady",
+    "addr:postcode": "673603",
+    "addr:street": "OMASSERY-THIRUVAMBADY ROAD",
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Harison Theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 800024803,
+  "center": {
+    "lat": 11.6707238,
+    "lon": 75.7257709
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Nirmala Theatre",
+    "screen": "2"
+  }
+},
+{
+  "type": "way",
+  "id": 800288242,
+  "center": {
+    "lat": 12.1083983,
+    "lon": 75.2123718
+  },
+  "tags": {
+    "amenity": "cinema",
+    "name": "Aradhana theater"
+  }
+},
+{
+  "type": "way",
+  "id": 800303536,
+  "center": {
+    "lat": 10.8015039,
+    "lon": 76.1663750
+  },
+  "tags": {
+    "amenity": "cinema",
+    "name": "Krishna & Dev Cineplex"
+  }
+},
+{
+  "type": "way",
+  "id": 800484853,
+  "center": {
+    "lat": 11.1816058,
+    "lon": 75.8076555
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "shaji theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 800616903,
+  "center": {
+    "lat": 11.2585241,
+    "lon": 75.7825692
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Kerala State Film Development Corporation (KSFDC)"
+  }
+},
+{
+  "type": "way",
+  "id": 800633016,
+  "center": {
+    "lat": 9.1544390,
+    "lon": 76.7335662
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Smitha Cinema Theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 800811581,
+  "center": {
+    "lat": 8.4808837,
+    "lon": 76.9715643
+  },
+  "tags": {
+    "amenity": "cinema",
+    "changing_table": "limited",
+    "changing_table:count": "3",
+    "cinema:3D": "yes",
+    "drive_in": "yes",
+    "min_age": "6",
+    "name": "cinepolo",
+    "opening_hours": "10:00",
+    "screen": "6",
+    "toilets:access": "yes",
+    "toilets:wheelchair": "limited",
+    "wheelchair": "limited"
+  }
+},
+{
+  "type": "way",
+  "id": 801713745,
+  "center": {
+    "lat": 8.9282793,
+    "lon": 76.7069147
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 801827117,
+  "center": {
+    "lat": 12.2152113,
+    "lon": 75.1622412
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Pakkanar"
+  }
+},
+{
+  "type": "way",
+  "id": 801873403,
+  "center": {
+    "lat": 10.3444582,
+    "lon": 76.2108399
+  },
+  "tags": {
+    "amenity": "cinema",
+    "cinema:3D": "yes",
+    "name": "SINDHU HALL",
+    "opening_hours": "Mo-Su 09:00-12:00,13:30-22:30; Sa-Su 09:00-22:45; PH closed",
+    "toilets": "yes",
+    "toilets:access": "customers"
+  }
+},
+{
+  "type": "way",
+  "id": 801975638,
+  "center": {
+    "lat": 11.5117653,
+    "lon": 75.6216486
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Reshmi theater"
+  }
+},
+{
+  "type": "way",
+  "id": 801984184,
+  "center": {
+    "lat": 9.2543121,
+    "lon": 76.5450082
+  },
+  "tags": {
+    "amenity": "cinema",
+    "changing_table": "no",
+    "name": "Prathibha theatre",
+    "screen": "1",
+    "toilets": "yes",
+    "toilets:access": "private",
+    "toilets:wheelchair": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 802376661,
+  "center": {
+    "lat": 8.9044968,
+    "lon": 76.6235303
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Partha-Sarathy"
+  }
+},
+{
+  "type": "way",
+  "id": 802803097,
+  "center": {
+    "lat": 11.1950232,
+    "lon": 76.2430303
+  },
+  "tags": {
+    "addr:city": "Wandoor",
+    "addr:district": "malappuram",
+    "addr:postcode": "679328",
+    "air_conditioning": "yes",
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Harihar Film City wanddor",
+    "payment:cash": "yes",
+    "payment:upi": "yes",
+    "screen": "3"
+  }
+},
+{
+  "type": "way",
+  "id": 802890844,
+  "center": {
+    "lat": 10.5977928,
+    "lon": 76.4813029
+  },
+  "tags": {
+    "amenity": "cinema",
+    "name": "jayabharath",
+    "opening_hours": "24/7",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 803033366,
+  "center": {
+    "lat": 11.5576475,
+    "lon": 75.7586232
+  },
+  "tags": {
+    "amenity": "cinema",
+    "min_age": "3",
+    "name": "Alankar Movies",
+    "opening_hours": "Mo-Su 10:00-24:00,13:30-18:30,13:30-22:00; PH closed; 24/7",
+    "screen": "2",
+    "toilets": "yes",
+    "wheelchair": "designated"
+  }
+},
+{
+  "type": "way",
+  "id": 803426678,
+  "center": {
+    "lat": 11.1303202,
+    "lon": 76.1149983
+  },
+  "tags": {
+    "amenity": "cinema",
+    "name": "Sreedevi cine palace"
+  }
+},
+{
+  "type": "way",
+  "id": 803551756,
+  "center": {
+    "lat": 10.5900522,
+    "lon": 76.4762688
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Thankam",
+    "opening_hours": "24/7",
+    "wheelchair": "designated"
+  }
+},
+{
+  "type": "way",
+  "id": 803554589,
+  "center": {
+    "lat": 10.1896817,
+    "lon": 76.2495379
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Manu Movie Theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 803585832,
+  "center": {
+    "lat": 10.1050348,
+    "lon": 76.3589027
+  },
+  "tags": {
+    "amenity": "cinema",
+    "name": "zeenath"
+  }
+},
+{
+  "type": "way",
+  "id": 803601542,
+  "center": {
+    "lat": 12.0379537,
+    "lon": 75.6659989
+  },
+  "tags": {
+    "amenity": "cinema",
+    "changing_table": "no",
+    "changing_table:count": "1",
+    "changing_table:fee": "no",
+    "name": "ulikkal multiplex theator",
+    "opening_hours": "Mo-Su",
+    "screen": "2",
+    "toilets:access": "customers",
+    "toilets:wheelchair": "yes",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 803678501,
+  "center": {
+    "lat": 8.6041436,
+    "lon": 76.8155335
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "GTracks Screen 2"
+  }
+},
+{
+  "type": "way",
+  "id": 803678505,
+  "center": {
+    "lat": 8.6045687,
+    "lon": 76.8195073
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Gtracks Screen 1"
+  }
+},
+{
+  "type": "way",
+  "id": 804112450,
+  "center": {
+    "lat": 10.8064791,
+    "lon": 76.1899344
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Alex Cinemas"
+  }
+},
+{
+  "type": "way",
+  "id": 804112451,
+  "center": {
+    "lat": 10.8063414,
+    "lon": 76.1897707
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Alex Cinemas"
+  }
+},
+{
+  "type": "way",
+  "id": 804289400,
+  "center": {
+    "lat": 8.6079042,
+    "lon": 77.0019456
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "surya paradise"
+  }
+},
+{
+  "type": "way",
+  "id": 804326818,
+  "center": {
+    "lat": 10.9982657,
+    "lon": 76.0029835
+  },
+  "tags": {
+    "addr:city": "KOTTAKKAL",
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Sangeetha Theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 804326819,
+  "center": {
+    "lat": 11.0003594,
+    "lon": 76.0081527
+  },
+  "tags": {
+    "addr:city": "kottakkal",
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Leena Theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 804326859,
+  "center": {
+    "lat": 10.8837883,
+    "lon": 76.0765735
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "building:levels": "1",
+    "name": "Karthika Movies 4K Dolby Atoms",
+    "operator:type": "private"
+  }
+},
+{
+  "type": "way",
+  "id": 804812399,
+  "center": {
+    "lat": 11.6618686,
+    "lon": 76.2557641
+  },
+  "tags": {
+    "amenity": "cinema",
+    "name": "aishwarya complex"
+  }
+},
+{
+  "type": "way",
+  "id": 804812430,
+  "center": {
+    "lat": 11.6624069,
+    "lon": 76.2557951
+  },
+  "tags": {
+    "amenity": "cinema",
+    "name": "aishwarya athulya theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 809972891,
+  "center": {
+    "lat": 11.6126455,
+    "lon": 76.0822927
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Ananthaveera"
+  }
+},
+{
+  "type": "way",
+  "id": 817841836,
+  "center": {
+    "lat": 10.9982207,
+    "lon": 76.4642148
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Okas Theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 819032423,
+  "center": {
+    "lat": 8.4898725,
+    "lon": 77.0766860
+  },
+  "tags": {
+    "amenity": "cinema",
+    "name": "SREE KALIDAS MPLEX"
+  }
+},
+{
+  "type": "way",
+  "id": 822284352,
+  "center": {
+    "lat": 11.8798417,
+    "lon": 75.3691170
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Ambili theatre",
+    "opening_hours:covid19": "closed",
+    "screen": "2"
+  }
+},
+{
+  "type": "way",
+  "id": 830265251,
+  "center": {
+    "lat": 10.9457665,
+    "lon": 76.1380648
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Sreevalsam Movies"
+  }
+},
+{
+  "type": "way",
+  "id": 830287200,
+  "center": {
+    "lat": 11.3191694,
+    "lon": 75.8014995
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Jayasree Theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 830287389,
+  "center": {
+    "lat": 8.8747946,
+    "lon": 76.7744981
+  },
+  "tags": {
+    "addr:city": "Oyoor",
+    "addr:postcode": "691537",
+    "air_conditioning": "yes",
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "NVP Cinemas 4K 3D",
+    "payment:cash": "yes",
+    "payment:credit_cards": "yes",
+    "payment:phone_app": "yes",
+    "screen": "1"
+  }
+},
+{
+  "type": "way",
+  "id": 834249451,
+  "center": {
+    "lat": 8.4995383,
+    "lon": 76.9579701
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Kalabhavan Theatre",
+    "opening_hours:covid19": "closed",
+    "phone": "+914712322314"
+  }
+},
+{
+  "type": "way",
+  "id": 835279544,
+  "center": {
+    "lat": 10.1546909,
+    "lon": 76.3549984
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Amala Theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 845589622,
+  "center": {
+    "lat": 8.5006482,
+    "lon": 77.0770493
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "JV Cinemas"
+  }
+},
+{
+  "type": "way",
+  "id": 845797621,
+  "center": {
+    "lat": 10.7802628,
+    "lon": 75.9403965
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Davison Theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 846674701,
+  "center": {
+    "lat": 11.6002449,
+    "lon": 75.5881854
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "CNC Kerala Coir",
+    "screen": "2"
+  }
+},
+{
+  "type": "way",
+  "id": 846723798,
+  "center": {
+    "lat": 11.5977867,
+    "lon": 75.5866374
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "CNC Film House",
+    "screen": "2"
+  }
+},
+{
+  "type": "way",
+  "id": 847950146,
+  "center": {
+    "lat": 11.6603499,
+    "lon": 76.1670276
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Thriveni"
+  }
+},
+{
+  "type": "way",
+  "id": 848974161,
+  "center": {
+    "lat": 10.7893629,
+    "lon": 75.9496639
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Alankar Cinemas",
+    "screen": "3"
+  }
+},
+{
+  "type": "way",
+  "id": 864640687,
+  "center": {
+    "lat": 9.1777037,
+    "lon": 76.5559785
+  },
+  "tags": {
+    "air_conditioning": "yes",
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Ganam Theater Complex",
+    "screen": "4"
+  }
+},
+{
+  "type": "way",
+  "id": 877774583,
+  "center": {
+    "lat": 11.2864469,
+    "lon": 76.2397496
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "fairyland screen 3&4"
+  }
+},
+{
+  "type": "way",
+  "id": 881896626,
+  "center": {
+    "lat": 8.3055624,
+    "lon": 77.2230820
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Anand Theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 884102444,
+  "center": {
+    "lat": 9.7078376,
+    "lon": 76.3178786
+  },
+  "tags": {
+    "addr:city": "Cherthala",
+    "addr:postcode": "688531",
+    "addr:street": "Salem-Kochi-Kanyakumari Road",
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "EVM Grand Cinemas 4K",
+    "payment:card": "yes",
+    "payment:cash": "yes",
+    "screen": "3"
+  }
+},
+{
+  "type": "way",
+  "id": 884137605,
+  "center": {
+    "lat": 10.4182783,
+    "lon": 76.2124844
+  },
+  "tags": {
+    "amenity": "cinema",
+    "name": "Shivadham Cinemas",
+    "payment:cash": "yes",
+    "payment:upi": "yes",
+    "screen": "2"
+  }
+},
+{
+  "type": "way",
+  "id": 884162553,
+  "center": {
+    "lat": 9.2821410,
+    "lon": 76.4528172
+  },
+  "tags": {
+    "addr:city": "Haripad",
+    "addr:postcode": "690514",
+    "addr:street": "Salem-Kochi-Kanyakumari Road",
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "M LAL Cineplex"
+  }
+},
+{
+  "type": "way",
+  "id": 891957961,
+  "center": {
+    "lat": 10.8974211,
+    "lon": 76.0756364
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 892255709,
+  "center": {
+    "lat": 11.0082976,
+    "lon": 76.3477953
+  },
+  "tags": {
+    "addr:city": "Alanallur",
+    "addr:postcode": "678601",
+    "addr:street": "Alanallur-Mannarkkad Road",
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Phar"
+  }
+},
+{
+  "type": "way",
+  "id": 894634051,
+  "center": {
+    "lat": 11.9056558,
+    "lon": 75.7841931
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Dev Cinemas,Kanichar"
+  }
+},
+{
+  "type": "way",
+  "id": 895145995,
+  "center": {
+    "lat": 11.6526634,
+    "lon": 75.6017867
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Indhira Theater",
+    "opening_hours": "PH,Mo-Su 09:30-22:30"
+  }
+},
+{
+  "type": "way",
+  "id": 895158919,
+  "center": {
+    "lat": 10.7651073,
+    "lon": 76.5442200
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "KRV Cinema Theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 895824909,
+  "center": {
+    "lat": 10.6647677,
+    "lon": 76.2503172
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Cinema Theater",
+    "payment:cash": "yes",
+    "payment:credit_cards": "yes",
+    "payment:debit_cards": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 897807555,
+  "center": {
+    "lat": 9.3195316,
+    "lon": 76.6125758
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "C Cinemas"
+  }
+},
+{
+  "type": "way",
+  "id": 898068786,
+  "center": {
+    "lat": 9.4485488,
+    "lon": 77.5596008
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Meenakshi Cinemas"
+  }
+},
+{
+  "type": "way",
+  "id": 898068787,
+  "center": {
+    "lat": 9.4481678,
+    "lon": 77.5529123
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Shanthi Cinemas"
+  }
+},
+{
+  "type": "way",
+  "id": 898068788,
+  "center": {
+    "lat": 9.4483035,
+    "lon": 77.5524233
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Shanthi Cinemas"
+  }
+},
+{
+  "type": "way",
+  "id": 898068789,
+  "center": {
+    "lat": 9.4395606,
+    "lon": 77.5555172
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Chitra Theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 898068790,
+  "center": {
+    "lat": 9.4423378,
+    "lon": 77.5585777
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Jeya Anand Theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 905397409,
+  "center": {
+    "lat": 9.6728446,
+    "lon": 76.5562877
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "LOTUS  THEATRE"
+  }
+},
+{
+  "type": "way",
+  "id": 905509063,
+  "center": {
+    "lat": 10.2209992,
+    "lon": 76.2009611
+  },
+  "tags": {
+    "addr:city": "Kodungallur",
+    "addr:postcode": "680664",
+    "air_conditioning": "yes",
+    "amenity": "cinema",
+    "landuse": "commercial",
+    "name": "Asoka Theater",
+    "website": "https://www.asokatheatres.com/"
+  }
+},
+{
+  "type": "way",
+  "id": 909238563,
+  "center": {
+    "lat": 9.5894950,
+    "lon": 76.5201919
+  },
+  "tags": {
+    "amenity": "cinema",
+    "name": "Anaswara theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 923035131,
+  "center": {
+    "lat": 9.8388003,
+    "lon": 76.7453663
+  },
+  "tags": {
+    "addr:city": "muttom",
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "shakthi theater"
+  }
+},
+{
+  "type": "way",
+  "id": 930523295,
+  "center": {
+    "lat": 8.5138147,
+    "lon": 77.0194433
+  },
+  "tags": {
+    "addr:city": "peyad",
+    "addr:district": "Thiruvanathapuram",
+    "addr:postcode": "695573",
+    "addr:street": "Peyad Junction, Thiruvananthapuram Neyyar Dam Road",
+    "amenity": "cinema",
+    "building": "commercial",
+    "contact:facebook": "https://www.facebook.com/spcinemas",
+    "email": "spcinemaspeyad@gmail.com",
+    "name": "SP Cinemas & Convention Centre",
+    "phone": "0471 228 9053",
+    "screen": "2",
+    "website": "https://in.bookmyshow.com/cinemas-list/sp-cinemas-trivandrum/all-regions/sptv"
+  }
+},
+{
+  "type": "way",
+  "id": 943952254,
+  "center": {
+    "lat": 11.3290368,
+    "lon": 75.9879593
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "fixme": "please check if cinema is correct",
+    "name": "Rose Cinemas 4K 3D DOLBY ATMOS"
+  }
+},
+{
+  "type": "way",
+  "id": 948705803,
+  "center": {
+    "lat": 12.2742475,
+    "lon": 75.3607598
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "AK Cinema Theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 951929869,
+  "center": {
+    "lat": 10.4340342,
+    "lon": 76.2654906
+  },
+  "tags": {
+    "addr:postcode": "680302",
+    "addr:street": "Amballur",
+    "amenity": "cinema",
+    "building": "yes",
+    "check_date": "2023-06-11",
+    "name": "Chand V Sreerama Movies",
+    "payment:mastercard": "yes",
+    "payment:visa": "yes",
+    "screen": "2",
+    "website": "https://chandvsreerama.com/index.html"
+  }
+},
+{
+  "type": "way",
+  "id": 952025756,
+  "center": {
+    "lat": 12.1777865,
+    "lon": 75.1904830
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Leena Talkies (closed)"
+  }
+},
+{
+  "type": "way",
+  "id": 952075980,
+  "center": {
+    "lat": 10.4296200,
+    "lon": 76.2669045
+  },
+  "tags": {
+    "addr:street": "Amballur",
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Sree Lakshmi Cinemas",
+    "opening_hours:covid19": "closed",
+    "payment:cash": "yes",
+    "payment:maestro": "yes",
+    "payment:mastercard": "yes",
+    "payment:visa": "yes",
+    "screen": "3"
+  }
+},
+{
+  "type": "way",
+  "id": 952263178,
+  "center": {
+    "lat": 10.4233542,
+    "lon": 76.3353183
+  },
+  "tags": {
+    "addr:street": "Varandarappilly",
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Davis Theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 953908671,
+  "center": {
+    "lat": 10.2686720,
+    "lon": 76.2787048
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Mahalakshmi Theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 954499907,
+  "center": {
+    "lat": 10.7895886,
+    "lon": 76.0076384
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Sarada Movies"
+  }
+},
+{
+  "type": "way",
+  "id": 954772971,
+  "center": {
+    "lat": 11.1549137,
+    "lon": 75.8473890
+  },
+  "tags": {
+    "addr:city": "Mannoor Valavu",
+    "addr:district": "Kozhikode",
+    "addr:housenumber": "8/567",
+    "addr:postcode": "673328",
+    "addr:street": "Calicut - Feroke - Kadalundi Road",
+    "amenity": "cinema",
+    "building": "yes",
+    "description": "Second DTS-X Theatre in Kerala Screen 1 : 4K RGB  Real Laser + DTS-X Screen 2: 2K RGB Laser + Dolby 7.1",
+    "name": "Chithra Cineplex 4K Real Laser dtsX",
+    "payment:cash": "yes",
+    "payment:upi": "yes",
+    "payment:upi_qr": "yes",
+    "payment:website": "yes",
+    "screen": "2",
+    "website": "https://chithracineplex.com/"
+  }
+},
+{
+  "type": "way",
+  "id": 955174072,
+  "center": {
+    "lat": 10.0797839,
+    "lon": 76.2701570
+  },
+  "tags": {
+    "amenity": "cinema",
+    "name": "M Cinemas"
+  }
+},
+{
+  "type": "way",
+  "id": 957902437,
+  "center": {
+    "lat": 10.9915933,
+    "lon": 76.4672194
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "sivasakthi cinemas"
+  }
+},
+{
+  "type": "way",
+  "id": 957920369,
+  "center": {
+    "lat": 10.9922973,
+    "lon": 76.4624424
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "aradhana theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 958159987,
+  "center": {
+    "lat": 11.1779013,
+    "lon": 76.0016595
+  },
+  "tags": {
+    "addr:city": "Kizhisseri",
+    "addr:postcode": "673641",
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Raagam Theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 963549187,
+  "center": {
+    "lat": 10.0759866,
+    "lon": 76.2720528
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 974036369,
+  "center": {
+    "lat": 10.1931986,
+    "lon": 76.3882009
+  },
+  "tags": {
+    "addr:city": "Angamaly",
+    "addr:district": "Ernakulam",
+    "addr:postcode": "683572",
+    "addr:street": "TB Junction road",
+    "amenity": "cinema",
+    "building": "commercial",
+    "name": "Pathuva Cinemas",
+    "name:ml": "പാദുവ സിനിമാസ്"
+  }
+},
+{
+  "type": "way",
+  "id": 985959611,
+  "center": {
+    "lat": 12.3056455,
+    "lon": 76.6657436
+  },
+  "tags": {
+    "amenity": "cinema",
+    "name": "Regency"
+  }
+},
+{
+  "type": "way",
+  "id": 1009670164,
+  "center": {
+    "lat": 9.4420820,
+    "lon": 76.5445676
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1018830618,
+  "center": {
+    "lat": 9.8910437,
+    "lon": 76.7075090
+  },
+  "tags": {
+    "air_conditioning": "yes",
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Aashirvad Cineplexx",
+    "screen": "4",
+    "website": "https://www.aashirvadcinemas.in"
+  }
+},
+{
+  "type": "way",
+  "id": 1041080115,
+  "center": {
+    "lat": 10.8402539,
+    "lon": 76.8391739
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Mahalekshmi Theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 1041371148,
+  "center": {
+    "lat": 10.7413032,
+    "lon": 76.3901625
+  },
+  "tags": {
+    "air_conditioning": "yes",
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Dreamax",
+    "payment:cash": "yes",
+    "payment:contactless": "yes",
+    "payment:credit_cards": "yes",
+    "payment:debit_cards": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1092820302,
+  "center": {
+    "lat": 12.3012784,
+    "lon": 76.6505840
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Lakshmi Talkies",
+    "name:kn": "ಲಕ್ಷ್ಮಿ ಟಾಕೀಸ್"
+  }
+},
+{
+  "type": "way",
+  "id": 1101046089,
+  "center": {
+    "lat": 12.0346459,
+    "lon": 75.3626639
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1106007558,
+  "center": {
+    "lat": 9.0160052,
+    "lon": 76.9389779
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Aries Plex"
+  }
+},
+{
+  "type": "way",
+  "id": 1135687888,
+  "center": {
+    "lat": 11.0031960,
+    "lon": 77.0606100
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "SRK Miraj Cinemas",
+    "name:ta": "எஸ்ஆர்கெ மிராஜ் சினிமாஸ்",
+    "screen": "5",
+    "wikidata": "Q30639326",
+    "wikipedia": "en:Miraj Cinemas"
+  }
+},
+{
+  "type": "way",
+  "id": 1153490281,
+  "center": {
+    "lat": 10.1956101,
+    "lon": 76.3864476
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "layer": "-1"
+  }
+},
+{
+  "type": "way",
+  "id": 1171309740,
+  "center": {
+    "lat": 9.7534909,
+    "lon": 77.1162465
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Santosh Theatre",
+    "name:ml": "സന്തോഷ് തിയേറ്റർ"
+  }
+},
+{
+  "type": "way",
+  "id": 1245218254,
+  "center": {
+    "lat": 10.8841249,
+    "lon": 76.0765875
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Karthika Film city"
+  }
+},
+{
+  "type": "way",
+  "id": 1248293136,
+  "center": {
+    "lat": 11.0137014,
+    "lon": 77.0024487
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "COSMOS Cinema 4K",
+    "source": "microsoft/BuildingFootprints"
+  }
+},
+{
+  "type": "way",
+  "id": 1305508632,
+  "center": {
+    "lat": 11.0594426,
+    "lon": 77.0952593
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Maharaja Multiplex"
+  }
+},
+{
+  "type": "way",
+  "id": 1305508633,
+  "center": {
+    "lat": 11.0598701,
+    "lon": 77.0946956
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Maharaja Multiplex"
+  }
+},
+{
+  "type": "way",
+  "id": 1317025008,
+  "center": {
+    "lat": 9.6889958,
+    "lon": 76.3428714
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Kairali Sree Cinema Theatre",
+    "opening_hours": "24/7",
+    "payment:cash": "yes",
+    "payment:upi": "yes",
+    "screen": "2"
+  }
+},
+{
+  "type": "way",
+  "id": 1418676892,
+  "center": {
+    "lat": 11.0971232,
+    "lon": 77.3551231
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Usha Theatre"
+  }
+},
+{
+  "type": "way",
+  "id": 1418676909,
+  "center": {
+    "lat": 11.0789627,
+    "lon": 77.3414023
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "TamilNadu Cinemas"
+  }
+},
+{
+  "type": "way",
+  "id": 1418676911,
+  "center": {
+    "lat": 11.1058166,
+    "lon": 77.3510558
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Sri Shakthi Cinemas",
+    "payment:cash": "yes",
+    "payment:credit_cards": "yes",
+    "payment:debit_cards": "yes",
+    "payment:upi": "yes",
+    "screen": "7"
+  }
+},
+{
+  "type": "way",
+  "id": 1432600215,
+  "center": {
+    "lat": 12.8750716,
+    "lon": 77.5701896
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Vinayaka Theater",
+    "name:kn": "ವಿನಾಯಕ",
+    "payment:cash": "yes",
+    "payment:upi": "yes",
+    "screen": "1"
+  }
+},
+{
+  "type": "way",
+  "id": 1537105174,
+  "center": {
+    "lat": 9.5139769,
+    "lon": 76.3388491
+  },
+  "tags": {
+    "addr:postcode": "688013",
+    "addr:street": "vatikad road",
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "PAN CINEMAS",
+    "screen": "3"
+  }
+},
+{
+  "type": "way",
+  "id": 1545934439,
+  "center": {
+    "lat": 9.4984303,
+    "lon": 76.3431498
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "AEC Cinema"
+  }
+},
+{
+  "type": "way",
+  "id": 1547090884,
+  "center": {
+    "lat": 9.8722245,
+    "lon": 76.4864390
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1550335056,
+  "center": {
+    "lat": 8.8111736,
+    "lon": 76.7722488
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Revathy Cinemax"
+  }
+},
+{
+  "type": "way",
+  "id": 1578265215,
+  "center": {
+    "lat": 9.7004782,
+    "lon": 76.4755053
+  },
+  "tags": {
+    "addr:city": "Kallara",
+    "addr:district": "Kottayam",
+    "addr:housenumber": "PF2G+774",
+    "addr:postcode": "686611",
+    "addr:street": "Kallara - Neendoor - Pravattom Road",
+    "amenity": "cinema",
+    "building": "yes",
+    "contact:instagram": "https://www.instagram.com/goodwill_cinemas?igsh=MXcybXg5bDUybGR2aA==",
+    "name": "Goodwill Cinemas Kallara",
+    "phone": "04812924444"
+  }
+},
+{
+  "type": "way",
+  "id": 1590758751,
+  "center": {
+    "lat": 10.8732467,
+    "lon": 76.4375544
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Dreamvue Cinemas Kadampazhipuram"
+  }
+},
+{
+  "type": "relation",
+  "id": 11073695,
+  "center": {
+    "lat": 11.2111307,
+    "lon": 75.8065959
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Raja Talkies",
+    "type": "multipolygon"
+  }
+},
+{
+  "type": "relation",
+  "id": 11925216,
+  "center": {
+    "lat": 11.0381157,
+    "lon": 76.0701758
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Rachana",
+    "type": "multipolygon"
+  }
+},
+{
+  "type": "relation",
+  "id": 11925217,
+  "center": {
+    "lat": 11.0382750,
+    "lon": 76.0702447
+  },
+  "tags": {
+    "amenity": "cinema",
+    "building": "yes",
+    "name": "Naveen",
+    "type": "multipolygon"
+  }
+}
+
+  ]
+}

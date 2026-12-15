@@ -13,17 +13,18 @@ import {
 } from '@db/queries';
 import BaseLayout from '@layouts/BaseLayout.astro';
 import { resolveCitySlug } from '@lib/city';
-import { parseRatingScore } from '@lib/format';
+import { getTodayKeyIST, isAdvanceBookingMovie, parseRatingScore } from '@lib/format';
 
 const citySlug = resolveCitySlug(Astro.url, Astro.cookies);
 const statusParam = Astro.url.searchParams.get('status') || 'all';
 const db = getDb();
+const todayKey = getTodayKeyIST();
 
 const [allCities, activeCity, allMovies, comingSoonMovies] = await Promise.all([
   getAllCities(db),
   getCityBySlug(db, citySlug),
   getTrendingMovies(db, citySlug, 60),
-  getComingSoonMovies(db, citySlug, 5),
+  getComingSoonMovies(db, citySlug, 20),
 ]);
 
 const mergedAllMovies = [
@@ -33,25 +34,33 @@ const mergedAllMovies = [
 
 const cityName = activeCity?.name ?? 'Kochi';
 const defaultSort = statusParam === 'coming_soon' ? 'rating-desc' : 'shows-desc';
+const sortMovies = (a: (typeof mergedAllMovies)[number], b: (typeof mergedAllMovies)[number]) =>
+  b.showCount - a.showCount ||
+  b.todayShowCount - a.todayShowCount ||
+  parseRatingScore(b.rating) - parseRatingScore(a.rating) ||
+  (a.releaseDate ?? '9999-12-31').localeCompare(b.releaseDate ?? '9999-12-31') ||
+  a.title.localeCompare(b.title);
+
 const filtered =
   statusParam === 'coming_soon'
-    ? comingSoonMovies
-    : (statusParam === 'all' ? mergedAllMovies : allMovies.filter((m) => m.status === statusParam))
-        .slice()
-        .sort(
-          (a, b) =>
-            b.showCount - a.showCount ||
-            b.todayShowCount - a.todayShowCount ||
-            parseRatingScore(b.rating) - parseRatingScore(a.rating) ||
-            (a.releaseDate ?? '9999-12-31').localeCompare(b.releaseDate ?? '9999-12-31') ||
-            a.title.localeCompare(b.title),
-        );
+    ? comingSoonMovies.filter((m) => !isAdvanceBookingMovie(m, todayKey))
+    : statusParam === 'advance_booking'
+      ? mergedAllMovies.filter((m) => isAdvanceBookingMovie(m, todayKey)).slice().sort(sortMovies)
+      : statusParam === 'now_showing'
+        ? allMovies
+            .filter((m) => m.status === 'now_showing' && !isAdvanceBookingMovie(m, todayKey))
+            .slice()
+            .sort(sortMovies)
+        : (statusParam === 'all' ? mergedAllMovies : allMovies.filter((m) => m.status === statusParam))
+            .slice()
+            .sort(sortMovies);
 
 const filters = [
   { key: 'all', label: 'All movies' },
   { key: 'now_showing', label: 'Now showing' },
-  { key: 'coming_soon', label: 'Coming soon' },
+  { key: 'advance_booking', label: 'Advance booking' },
   { key: 're_release', label: 'Re-release' },
+  { key: 'coming_soon', label: 'Coming soon' },
 ];
 
 const uniqueLanguages = Array.from(

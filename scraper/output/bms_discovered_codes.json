@@ -1,0 +1,968 @@
+{
+  "RRMP": {
+    "code": "RRMP",
+    "region": "punalur",
+    "slug": "ramraj-movies",
+    "seed": "punalur"
+  },
+  "TALP": {
+    "code": "TALP",
+    "region": "punalur",
+    "slug": "nakshathra-thai-lakshmi-cinemas-punalur",
+    "seed": "punalur"
+  },
+  "APCX": {
+    "code": "APCX",
+    "region": "punalur",
+    "slug": "ariesplex-punalur-rgb-laser-4k-atmos",
+    "seed": "punalur"
+  },
+  "CDDP": {
+    "code": "CDDP",
+    "region": "punalur",
+    "slug": "deva-carnival-cinemas-d-mall-punalur",
+    "seed": "punalur"
+  },
+  "NVPK": {
+    "code": "NVPK",
+    "region": "kollam",
+    "slug": "nvp-cinema-ac-oyoor-4k-3d",
+    "seed": "kollam"
+  },
+  "RYCP": {
+    "code": "RYCP",
+    "region": "kollam",
+    "slug": "revathy-cinemax-rgb-real-laser-parippally",
+    "seed": "kollam"
+  },
+  "MYRP": {
+    "code": "MYRP",
+    "region": "kollam",
+    "slug": "my-cinemas-rp-mall-kollam",
+    "seed": "kollam"
+  },
+  "PPAK": {
+    "code": "PPAK",
+    "region": "kollam",
+    "slug": "partha-movie-houses-4k-atmos",
+    "seed": "kollam"
+  },
+  "AKCH": {
+    "code": "AKCH",
+    "region": "kollam",
+    "slug": "ashok-cine-house-paravur",
+    "seed": "kollam"
+  },
+  "JBCS": {
+    "code": "JBCS",
+    "region": "kollam",
+    "slug": "jb-cinemas-4k-3d-nallila",
+    "seed": "kollam"
+  },
+  "DNKM": {
+    "code": "DNKM",
+    "region": "kollam",
+    "slug": "dhanya-remya-kollam",
+    "seed": "kollam"
+  },
+  "USKO": {
+    "code": "USKO",
+    "region": "kollam",
+    "slug": "usha-ac-cinema-2k-3d-kollam",
+    "seed": "kollam"
+  },
+  "GXCK": {
+    "code": "GXCK",
+    "region": "kollam",
+    "slug": "gmax-cinemas-jerome-3d-71-jbl-kollam",
+    "seed": "kollam"
+  },
+  "PRMC": {
+    "code": "PRMC",
+    "region": "kollam",
+    "slug": "pranavam-ac-cinemas-4k-kollam",
+    "seed": "kollam"
+  },
+  "VVVL": {
+    "code": "VVVL",
+    "region": "varkala",
+    "slug": "vimala-cinemas-4k-atmos-varkala",
+    "seed": "varkala"
+  },
+  "VCHA": {
+    "code": "VCHA",
+    "region": "attingal",
+    "slug": "vaishaka-cine-house-attingal",
+    "seed": "attingal"
+  },
+  "TMMP": {
+    "code": "TMMP",
+    "region": "pathanamthitta",
+    "slug": "trinity-movie-max-pathanamthitta",
+    "seed": "pathanamthitta"
+  },
+  "DNRP": {
+    "code": "DNRP",
+    "region": "pathanamthitta",
+    "slug": "dhanya-remya-pathanamthitta",
+    "seed": "pathanamthitta"
+  },
+  "SRLT": {
+    "code": "SRLT",
+    "region": "pathanamthitta",
+    "slug": "sreelakshmi-theatre-ranni",
+    "seed": "pathanamthitta"
+  },
+  "SCIP": {
+    "code": "SCIP",
+    "region": "pathanamthitta",
+    "slug": "s-cinemas-konni",
+    "seed": "pathanamthitta"
+  },
+  "TMMA": {
+    "code": "TMMA",
+    "region": "pathanamthitta",
+    "slug": "aiswarya-2k-dolby-atmos-pathanamthitta",
+    "seed": "pathanamthitta"
+  },
+  "UPTP": {
+    "code": "UPTP",
+    "region": "pathanamthitta",
+    "slug": "upasana-theatre-ranni",
+    "seed": "pathanamthitta"
+  },
+  "VRSA": {
+    "code": "VRSA",
+    "region": "anchal",
+    "slug": "varsha-movies-4k-anchal",
+    "seed": "anchal"
+  },
+  "ASCX": {
+    "code": "ASCX",
+    "region": "thiruvalla",
+    "slug": "aashirvad-cineplexx-kadappra",
+    "seed": "thiruvalla"
+  },
+  "CCTV": {
+    "code": "CCTV",
+    "region": "thiruvalla",
+    "slug": "chilanka-cinemas-thiruvalla",
+    "seed": "thiruvalla"
+  },
+  "NJCT": {
+    "code": "NJCT",
+    "region": "thiruvalla",
+    "slug": "new-jacobs-cinemas-enhanced-4k-thiruvalla",
+    "seed": "thiruvalla"
+  },
+  "SEEA": {
+    "code": "SEEA",
+    "region": "alappuzha",
+    "slug": "seethas-theatre-ac-2k-alappuzha",
+    "seed": "alappuzha"
+  },
+  "SANI": {
+    "code": "SANI",
+    "region": "alappuzha",
+    "slug": "sania-cinemas-eramalloor",
+    "seed": "alappuzha"
+  },
+  "PKTA": {
+    "code": "PKTA",
+    "region": "alappuzha",
+    "slug": "pankaj-theatre-alappuzha",
+    "seed": "alappuzha"
+  },
+  "PRCC": {
+    "code": "PRCC",
+    "region": "alappuzha",
+    "slug": "paradise-cinema-cherthala",
+    "seed": "alappuzha"
+  },
+  "RCHA": {
+    "code": "RCHA",
+    "region": "alappuzha",
+    "slug": "raiban-cine-house-alleppey",
+    "seed": "alappuzha"
+  },
+  "KSTR": {
+    "code": "KSTR",
+    "region": "alappuzha",
+    "slug": "kairali-sree-theater-alappuzha",
+    "seed": "alappuzha"
+  },
+  "EGCA": {
+    "code": "EGCA",
+    "region": "alappuzha",
+    "slug": "evm-grand-rgb-laser-4k-3d-dolby-cherthala",
+    "seed": "alappuzha"
+  },
+  "KSTC": {
+    "code": "KSTC",
+    "region": "alappuzha",
+    "slug": "cherthala-kairali-sree-theatre",
+    "seed": "alappuzha"
+  },
+  "SCSL": {
+    "code": "SCSL",
+    "region": "kayamkulam",
+    "slug": "sv-cinemas-kayamkulam",
+    "seed": "kayamkulam"
+  },
+  "RTND": {
+    "code": "RTND",
+    "region": "trivandrum",
+    "slug": "rani-talkies-4k-dolby-atmos-nedumangadu",
+    "seed": "trivandrum"
+  },
+  "ASLC": {
+    "code": "ASLC",
+    "region": "trivandrum",
+    "slug": "ariesplex-sl-cinemas-cinionic-dolby-atmos",
+    "seed": "trivandrum"
+  },
+  "CMTT": {
+    "code": "CMTT",
+    "region": "trivandrum",
+    "slug": "cinepolis-mot-trivandrum",
+    "seed": "trivandrum"
+  },
+  "SCMV": {
+    "code": "SCMV",
+    "region": "trivandrum",
+    "slug": "empire-sr-cinemas-4k-laser-dolby-atmos-varkala",
+    "seed": "trivandrum"
+  },
+  "ACTC": {
+    "code": "ACTC",
+    "region": "trivandrum",
+    "slug": "artech-cinemas-4k-laser-dolby-atmos-trivandrum",
+    "seed": "trivandrum"
+  },
+  "SKMK": {
+    "code": "SKMK",
+    "region": "thiruvananthapuram-trivandrum",
+    "slug": "sri-kalidas-m-plex-4k-rgb-laser-atmos-kattakkada",
+    "seed": "trivandrum"
+  },
+  "TGNT": {
+    "code": "TGNT",
+    "region": "thiruvananthapuram-trivandrum",
+    "slug": "new-theatre-4k-rgb-laser-dolby-atmos-trivandrum",
+    "seed": "trivandrum"
+  },
+  "KSNT": {
+    "code": "KSNT",
+    "region": "thiruvananthapuram-trivandrum",
+    "slug": "kairali-sree-nila-rgb-laser-4k-dolby-atmos",
+    "seed": "trivandrum"
+  },
+  "JBCA": {
+    "code": "JBCA",
+    "region": "thiruvananthapuram-trivandrum",
+    "slug": "thapasya-cine-house-attingal",
+    "seed": "trivandrum"
+  },
+  "HSTK": {
+    "code": "HSTK",
+    "region": "thiruvananthapuram-trivandrum",
+    "slug": "harisree-theatre-4k-3d-dolby-71-kazhakkoottam",
+    "seed": "trivandrum"
+  },
+  "CCSN": {
+    "code": "CCSN",
+    "region": "chengannur",
+    "slug": "c-cinemas-chengannur",
+    "seed": "chengannur"
+  },
+  "JETP": {
+    "code": "JETP",
+    "region": "pala",
+    "slug": "jos-ac-2k3d-71-dolby-sound-pala",
+    "seed": "pala"
+  },
+  "UNSP": {
+    "code": "UNSP",
+    "region": "pala",
+    "slug": "universal-theatre-ac-4k-3d-dolby-71-sound-pala",
+    "seed": "pala"
+  },
+  "DNCY": {
+    "code": "DNCY",
+    "region": "changanassery",
+    "slug": "dhanya-remya-changanassery",
+    "seed": "changanassery"
+  },
+  "ABCN": {
+    "code": "ABCN",
+    "region": "changanassery",
+    "slug": "abhinaya-cinemas-changanassery",
+    "seed": "changanassery"
+  },
+  "APSC": {
+    "code": "APSC",
+    "region": "changanassery",
+    "slug": "apsara-theatre-dolby-71-changanassery",
+    "seed": "changanassery"
+  },
+  "ABTK": {
+    "code": "ABTK",
+    "region": "kottayam",
+    "slug": "abhilash-theatre-4k-rgb-laser-3d-kottayam",
+    "seed": "kottayam"
+  },
+  "MMTR": {
+    "code": "MMTR",
+    "region": "kottayam",
+    "slug": "dhanya-remya-kottayam",
+    "seed": "kottayam"
+  },
+  "ATYY": {
+    "code": "ATYY",
+    "region": "kottayam",
+    "slug": "anand-theatre-4k-rgb-laser-dolbyatmos-3d-kottayam",
+    "seed": "kottayam"
+  },
+  "ATKT": {
+    "code": "ATKT",
+    "region": "kottayam",
+    "slug": "anupama-theatre-dolby-71-kottayam",
+    "seed": "kottayam"
+  },
+  "ASTK": {
+    "code": "ASTK",
+    "region": "kottayam",
+    "slug": "asha-theatre-kottayam",
+    "seed": "kottayam"
+  },
+  "ASCT": {
+    "code": "ASCT",
+    "region": "thodupuzha",
+    "slug": "aashirvad-cineplexx-thodupuzha",
+    "seed": "thodupuzha"
+  },
+  "AWCT": {
+    "code": "AWCT",
+    "region": "thodupuzha",
+    "slug": "silver-hills-naxa-cinemas-4k-dolby-atmos",
+    "seed": "thodupuzha"
+  },
+  "DCCU": {
+    "code": "DCCU",
+    "region": "thodupuzha",
+    "slug": "dream-mall-naxa-cinemas-rgb-laser-dolby-71",
+    "seed": "thodupuzha"
+  },
+  "SATK": {
+    "code": "SATK",
+    "region": "kattappana",
+    "slug": "sagara-theatre-4k-atmos-kattappana",
+    "seed": "kattappana"
+  },
+  "ACKP": {
+    "code": "ACKP",
+    "region": "kattappana",
+    "slug": "aiswarya-cinemas-4k-atmos-kattappana",
+    "seed": "kattappana"
+  },
+  "SSCS": {
+    "code": "SSCS",
+    "region": "kattappana",
+    "slug": "santhosh-cinema-dolby-71-kattappana",
+    "seed": "kattappana"
+  },
+  "CETA": {
+    "code": "CETA",
+    "region": "kochi",
+    "slug": "central-talkies-rgb-laser-4k-3d-dolby-atmos",
+    "seed": "kochi"
+  },
+  "PCNM": {
+    "code": "PCNM",
+    "region": "kochi",
+    "slug": "pan-cinemas-nucleus-mall-4k-atmos",
+    "seed": "kochi"
+  },
+  "CPSK": {
+    "code": "CPSK",
+    "region": "kochi",
+    "slug": "joyalukkas-cinepolis-vip-centre-square-mallkochi",
+    "seed": "kochi"
+  },
+  "GCFK": {
+    "code": "GCFK",
+    "region": "kochi",
+    "slug": "g-cinemas-fort-kochi-4k-dolby-atmos",
+    "seed": "kochi"
+  },
+  "NTTR": {
+    "code": "NTTR",
+    "region": "kochi",
+    "slug": "new-central-talkies-rgb-laser-4k-3d-dolby-atmos",
+    "seed": "kochi"
+  },
+  "PCVB": {
+    "code": "PCVB",
+    "region": "kochi",
+    "slug": "pvr-oberon-kochi-audi-2all-new-3d-projection",
+    "seed": "kochi"
+  },
+  "SETK": {
+    "code": "SETK",
+    "region": "kochi",
+    "slug": "sangeeta-cinema-kochi",
+    "seed": "kochi"
+  },
+  "VMHE": {
+    "code": "VMHE",
+    "region": "kochi",
+    "slug": "vanitha-cineplex-rgb-laser-4k-3d-atmos-edappally",
+    "seed": "kochi"
+  },
+  "CAIS": {
+    "code": "CAIS",
+    "region": "kochi",
+    "slug": "casino-talkies-ac-real-laser-3d-dolby-71-aluva",
+    "seed": "kochi"
+  },
+  "KSNP": {
+    "code": "KSNP",
+    "region": "kochi",
+    "slug": "kairali-sree-theater-north-parvur",
+    "seed": "kochi"
+  },
+  "JMMA": {
+    "code": "JMMA",
+    "region": "angamaly",
+    "slug": "jm-movies-josh-mall-mookkannoor-angamaly",
+    "seed": "angamaly"
+  },
+  "FSMA": {
+    "code": "FSMA",
+    "region": "angamaly",
+    "slug": "four-star-movies-manjapra-angamaly",
+    "seed": "angamaly"
+  },
+  "MYCA": {
+    "code": "MYCA",
+    "region": "angamaly",
+    "slug": "my-cinemas-ksrt-complex-angamaly-kerala",
+    "seed": "angamaly"
+  },
+  "HGSM": {
+    "code": "HGSM",
+    "region": "muvattupuzha",
+    "slug": "highstreet-cinema-canton-highstreet-muvattupuzha",
+    "seed": "muvattupuzha"
+  },
+  "EVMC": {
+    "code": "EVMC",
+    "region": "muvattupuzha",
+    "slug": "evm-latha-4k-3d-rgb-pure-laser-71-muvattupuzha",
+    "seed": "muvattupuzha"
+  },
+  "AXMC": {
+    "code": "AXMC",
+    "region": "muvattupuzha",
+    "slug": "aashirvad-cineplexx-grandcentremall-muvattupuzha",
+    "seed": "muvattupuzha"
+  },
+  "ANNK": {
+    "code": "ANNK",
+    "region": "kothamangalam",
+    "slug": "ann-cinema-complex-4k-3d-dolby-atmos-rgb-laser",
+    "seed": "kothamangalam"
+  },
+  "GCAK": {
+    "code": "GCAK",
+    "region": "kothamangalam",
+    "slug": "g-cinemas-kothamangalam-4k-3d-dolby-atmos",
+    "seed": "kothamangalam"
+  },
+  "LMCK": {
+    "code": "LMCK",
+    "region": "kodungallur",
+    "slug": "lakshmi-cinemas-4k-laser-dolby-atmos-kodungallur",
+    "seed": "kodungallur"
+  },
+  "DCAK": {
+    "code": "DCAK",
+    "region": "kodungallur",
+    "slug": "d-cinemaa-mughal-mall-barco-4k-laser-kodungallur",
+    "seed": "kodungallur"
+  },
+  "SCKG": {
+    "code": "SCKG",
+    "region": "kodungallur",
+    "slug": "sreekaleeswary-cinemas-4k-laser-dolby-atmos",
+    "seed": "kodungallur"
+  },
+  "VKGP": {
+    "code": "VKGP",
+    "region": "guruvayur",
+    "slug": "vkg-cinemas-4k-rgb-laser-dolby-atmos-pavaratty",
+    "seed": "guruvayur"
+  },
+  "DCGO": {
+    "code": "DCGO",
+    "region": "guruvayur",
+    "slug": "devaky-cinemas-rgb-laser-3d-atmos-guruvayoor",
+    "seed": "guruvayur"
+  },
+  "JKCM": {
+    "code": "JKCM",
+    "region": "irinjalakuda",
+    "slug": "jk-cinemas-4k-rgb-laser-atmos-irinjalakuda",
+    "seed": "irinjalakuda"
+  },
+  "MMVI": {
+    "code": "MMVI",
+    "region": "irinjalakuda",
+    "slug": "mas-movies-irinjalakuda",
+    "seed": "irinjalakuda"
+  },
+  "ZCBB": {
+    "code": "ZCBB",
+    "region": "kunnamkulam",
+    "slug": "b-cinemas-vylathoor4k-rgb-laser-3d-dolby-atmos",
+    "seed": "kunnamkulam"
+  },
+  "TVKK": {
+    "code": "TVKK",
+    "region": "kunnamkulam",
+    "slug": "thavoos-theatre-ac-2k-dolby-71-kunnamkulam",
+    "seed": "kunnamkulam"
+  },
+  "CNCV": {
+    "code": "CNCV",
+    "region": "palakkad",
+    "slug": "cnc-cinemas-4k-atmos-chunnambuthara-palakkad",
+    "seed": "palakkad"
+  },
+  "PCPK": {
+    "code": "PCPK",
+    "region": "palakkad",
+    "slug": "priya-cinemas-complex-4k-atmos-laser-3d-palakkad",
+    "seed": "palakkad"
+  },
+  "DRVC": {
+    "code": "DRVC",
+    "region": "palakkad",
+    "slug": "dreamvue-cinemas-kadampazhipuram",
+    "seed": "palakkad"
+  },
+  "AKCP": {
+    "code": "AKCP",
+    "region": "palakkad",
+    "slug": "avishkar-cinemas-dolby-atmos-kottayi",
+    "seed": "palakkad"
+  },
+  "ASPD": {
+    "code": "ASPD",
+    "region": "palakkad",
+    "slug": "aroma-screen-2-palakkad",
+    "seed": "palakkad"
+  },
+  "ATPK": {
+    "code": "ATPK",
+    "region": "palakkad",
+    "slug": "aroma-theatre-palakkad",
+    "seed": "palakkad"
+  },
+  "NATP": {
+    "code": "NATP",
+    "region": "palakkad",
+    "slug": "new-aroma-theatre-palakkad",
+    "seed": "palakkad"
+  },
+  "KLRT": {
+    "code": "KLRT",
+    "region": "palakkad",
+    "slug": "kairali-sree-theatre-chittur",
+    "seed": "palakkad"
+  },
+  "CKMC": {
+    "code": "CKMC",
+    "region": "palakkad",
+    "slug": "ckm-victory-cinemas-peringottukurissi",
+    "seed": "palakkad"
+  },
+  "SMHO": {
+    "code": "SMHO",
+    "region": "palakkad",
+    "slug": "sathya-movie-house-3d-dolby-atmos-palakkad",
+    "seed": "palakkad"
+  },
+  "DXEC": {
+    "code": "DXEC",
+    "region": "ottapalam",
+    "slug": "dreamax-e-cinemas-mayannur",
+    "seed": "ottapalam"
+  },
+  "LCSO": {
+    "code": "LCSO",
+    "region": "ottapalam",
+    "slug": "ladder-cinemas-ottapalam-4k-dolby-atmos2k-71",
+    "seed": "ottapalam"
+  },
+  "JTEO": {
+    "code": "JTEO",
+    "region": "ottapalam",
+    "slug": "jass-theatre-ottapalam",
+    "seed": "ottapalam"
+  },
+  "MLCK": {
+    "code": "MLCK",
+    "region": "shoranur",
+    "slug": "m-lal-aashirvad-cineplexx-shoranur",
+    "seed": "shoranur"
+  },
+  "ANTS": {
+    "code": "ANTS",
+    "region": "shoranur",
+    "slug": "anurag-cinema-shoranur",
+    "seed": "shoranur"
+  },
+  "AXMP": {
+    "code": "AXMP",
+    "region": "pattambi",
+    "slug": "alex-movies-christe-rbe-laser-pattambi",
+    "seed": "pattambi"
+  },
+  "MFCP": {
+    "code": "MFCP",
+    "region": "pattambi",
+    "slug": "magic-frames-cinemas-4k-laser-3d-atmos-pattambi",
+    "seed": "pattambi"
+  },
+  "KCPM": {
+    "code": "KCPM",
+    "region": "pattambi",
+    "slug": "krishna-cineplex-4k-rgb-laser-3d-dolby-atmos",
+    "seed": "pattambi"
+  },
+  "EVMM": {
+    "code": "EVMM",
+    "region": "adimali",
+    "slug": "evm-matha-cinema-adimali",
+    "seed": "adimali"
+  },
+  "JSRS": {
+    "code": "JSRS",
+    "region": "thrissur",
+    "slug": "jos-theatre-4k-rgb-laser-atmos-thrissur",
+    "seed": "thrissur"
+  },
+  "FMOT": {
+    "code": "FMOT",
+    "region": "thrissur",
+    "slug": "fun-movies-thrissur",
+    "seed": "thrissur"
+  },
+  "DCCT": {
+    "code": "DCCT",
+    "region": "thrissur",
+    "slug": "deepa-cinema-4k-rgb-laser-dts-x-viyyur",
+    "seed": "thrissur"
+  },
+  "KSTT": {
+    "code": "KSTT",
+    "region": "thrissur",
+    "slug": "kairali-sree-rgb-laser-4k-dolby-atmos-thrissur",
+    "seed": "thrissur"
+  },
+  "SDTU": {
+    "code": "SDTU",
+    "region": "thrissur",
+    "slug": "shivadam-cinemas-rgb-4k-laser-atmos-triple-beam-3d",
+    "seed": "thrissur"
+  },
+  "RGTR": {
+    "code": "RGTR",
+    "region": "thrissur",
+    "slug": "ragam-theatre-4k-rgb-laser-dolby-atmos-thrissur",
+    "seed": "thrissur"
+  },
+  "BRKT": {
+    "code": "BRKT",
+    "region": "thrissur",
+    "slug": "brahmakulam-theatre-4k-dolby-atmos-kanjany",
+    "seed": "thrissur"
+  },
+  "INSC": {
+    "code": "INSC",
+    "region": "thrissur",
+    "slug": "inox-sobha-city-mall",
+    "seed": "thrissur"
+  },
+  "RDMH": {
+    "code": "RDMH",
+    "region": "thrissur",
+    "slug": "ramdas-movie-house-thrissur",
+    "seed": "thrissur"
+  },
+  "SILM": {
+    "code": "SILM",
+    "region": "thrissur",
+    "slug": "simla-movies-2k-dolby-71-kanjany",
+    "seed": "thrissur"
+  },
+  "JBTV": {
+    "code": "JBTV",
+    "region": "vadakkencherry",
+    "slug": "jayabharath-theatre-vadakkencherry",
+    "seed": "vadakkencherry"
+  },
+  "KDCN": {
+    "code": "KDCN",
+    "region": "vadakkencherry",
+    "slug": "dreambig-cinemas-mayukh-vadakkencherry",
+    "seed": "vadakkencherry"
+  },
+  "PICP": {
+    "code": "PICP",
+    "region": "perinthalmanna",
+    "slug": "palaxi-cinemas-perinthalmanna",
+    "seed": "perinthalmanna"
+  },
+  "LRCM": {
+    "code": "LRCM",
+    "region": "manjeri",
+    "slug": "ladder-cinemas-manjeri",
+    "seed": "manjeri"
+  },
+  "DCMJ": {
+    "code": "DCMJ",
+    "region": "manjeri",
+    "slug": "devaki-cinemax-manjeri",
+    "seed": "manjeri"
+  },
+  "SCPP": {
+    "code": "SCPP",
+    "region": "manjeri",
+    "slug": "sreedevi-cine-palace-manjeri",
+    "seed": "manjeri"
+  },
+  "SMED": {
+    "code": "SMED",
+    "region": "edappal",
+    "slug": "sarada-movies-edappal",
+    "seed": "edappal"
+  },
+  "MRSS": {
+    "code": "MRSS",
+    "region": "changaramkulam",
+    "slug": "mars-cinemas-4k-dolby-atmos-changaramkulam",
+    "seed": "changaramkulam"
+  },
+  "EMCC": {
+    "code": "EMCC",
+    "region": "kozhikode",
+    "slug": "e-max-cinemas-dolby-atmos-rgb-laser-calicut",
+    "seed": "kozhikode"
+  },
+  "JTKZ": {
+    "code": "JTKZ",
+    "region": "kozhikode",
+    "slug": "surabhi-cinemas-4k-dolby-atmos-kozhikode",
+    "seed": "kozhikode"
+  },
+  "MBDC": {
+    "code": "MBDC",
+    "region": "kozhikode",
+    "slug": "miraj-cinemas-blue-diamond-mall-calicut",
+    "seed": "kozhikode"
+  },
+  "KLSK": {
+    "code": "KLSK",
+    "region": "kozhikode",
+    "slug": "kairali-sree-theatre-kozhikode",
+    "seed": "kozhikode"
+  },
+  "ACKZ": {
+    "code": "ACKZ",
+    "region": "kozhikode",
+    "slug": "arc-coronation-4k-dolby-atmos",
+    "seed": "kozhikode"
+  },
+  "CGGM": {
+    "code": "CGGM",
+    "region": "kozhikode",
+    "slug": "cinepolis-gokulam-galleria-mall",
+    "seed": "kozhikode"
+  },
+  "PAXA": {
+    "code": "PAXA",
+    "region": "kozhikode",
+    "slug": "palaxi-cinemas-hilite-mall-kozhikode",
+    "seed": "kozhikode"
+  },
+  "TNTC": {
+    "code": "TNTC",
+    "region": "kozhikode",
+    "slug": "the-crown-theatre-calicut",
+    "seed": "kozhikode"
+  },
+  "AVCK": {
+    "code": "AVCK",
+    "region": "kozhikode",
+    "slug": "aashirvad-cineplexx-kozhikode",
+    "seed": "kozhikode"
+  },
+  "JTCK": {
+    "code": "JTCK",
+    "region": "kozhikode",
+    "slug": "regal-cinemas-kozhikode",
+    "seed": "kozhikode"
+  },
+  "ACNC": {
+    "code": "ACNC",
+    "region": "vadakara",
+    "slug": "ashok-cnc-4k-dolby-atmos-tripple-beam-3d-vadakara",
+    "seed": "vadakara"
+  },
+  "KMTV": {
+    "code": "KMTV",
+    "region": "vadakara",
+    "slug": "kirthi-mudra-4k-rgb-laser-dolby-atmos",
+    "seed": "vadakara"
+  },
+  "PFCJ": {
+    "code": "PFCJ",
+    "region": "vadakara",
+    "slug": "one2one-plus-film-city-4k-3d-dolby-atmos-vadakara",
+    "seed": "vadakara"
+  },
+  "VCEI": {
+    "code": "VCEI",
+    "region": "vadakara",
+    "slug": "veechee-cinemas-edacheri",
+    "seed": "vadakara"
+  },
+  "CMCT": {
+    "code": "CMCT",
+    "region": "thamarassery",
+    "slug": "city-mall-cinemas-thamarassery",
+    "seed": "thamarassery"
+  },
+  "VATM": {
+    "code": "VATM",
+    "region": "mananthavady",
+    "slug": "veena-varna-theatre-mananthavady-ac-2k-3d",
+    "seed": "mananthavady"
+  },
+  "SNMY": {
+    "code": "SNMY",
+    "region": "mananthavady",
+    "slug": "maruthi-cinemas-ss-cinemaz-4k-mananthavady",
+    "seed": "mananthavady"
+  },
+  "PFCM": {
+    "code": "PFCM",
+    "region": "sulthan-bathery",
+    "slug": "mint-cinemas-ac-2k-3d-sulthan-bathery",
+    "seed": "sulthan-bathery"
+  },
+  "CTKR": {
+    "code": "CTKR",
+    "region": "kannur",
+    "slug": "cinepolis-secura-centre-kannur",
+    "seed": "kannur"
+  },
+  "LCKR": {
+    "code": "LCKR",
+    "region": "kannur",
+    "slug": "liberty-cinema-kannur-ambili-theatre",
+    "seed": "kannur"
+  },
+  "ALCT": {
+    "code": "ALCT",
+    "region": "taliparamba",
+    "slug": "alinkeel-cinema-rgb-laser-4k-3d-atmos-taliparamba",
+    "seed": "taliparamba"
+  },
+  "CCTA": {
+    "code": "CCTA",
+    "region": "taliparamba",
+    "slug": "classic-cinema-rgb-laser-4k-3d-dolby-taliparamba",
+    "seed": "taliparamba"
+  },
+  "CNCT": {
+    "code": "CNCT",
+    "region": "taliparamba",
+    "slug": "crown-cinema-2k-dolby-taliparamba",
+    "seed": "taliparamba"
+  },
+  "STIP": {
+    "code": "STIP",
+    "region": "payyanur",
+    "slug": "shanthi-cinemas-payyanur",
+    "seed": "payyanur"
+  },
+  "RICP": {
+    "code": "RICP",
+    "region": "payyanur",
+    "slug": "rajadhani-cinemas-payyannur",
+    "seed": "payyanur"
+  },
+  "SISP": {
+    "code": "SISP",
+    "region": "payyanur",
+    "slug": "sumangali-cinemas-payyannur",
+    "seed": "payyanur"
+  },
+  "ACPR": {
+    "code": "ACPR",
+    "region": "payyanur",
+    "slug": "archana-cineplex-rgb-laser-4k-3d-atmos-payyanur",
+    "seed": "payyanur"
+  },
+  "ACMR": {
+    "code": "ACMR",
+    "region": "mattannur",
+    "slug": "aura-cinemas-mattannur",
+    "seed": "mattannur"
+  },
+  "MCFD": {
+    "code": "MCFD",
+    "region": "thalassery",
+    "slug": "magic-frames-downtown-mall-thalassery",
+    "seed": "thalassery"
+  },
+  "LPTY": {
+    "code": "LPTY",
+    "region": "thalassery",
+    "slug": "liberty-paradise-thalassery",
+    "seed": "thalassery"
+  },
+  "DTPT": {
+    "code": "DTPT",
+    "region": "kanhangad",
+    "slug": "deepthi-cinemas-ac-2k-dolby-atmos-kanhangad",
+    "seed": "kanhangad"
+  },
+  "VGMM": {
+    "code": "VGMM",
+    "region": "kanhangad",
+    "slug": "vgm-multiplex-rgb-laser-dolby-3d",
+    "seed": "kanhangad"
+  },
+  "VKTK": {
+    "code": "VKTK",
+    "region": "kanhangad",
+    "slug": "vinayaka-theater-complex-2k-ac-dolby-71",
+    "seed": "kanhangad"
+  },
+  "MACK": {
+    "code": "MACK",
+    "region": "kasaragod",
+    "slug": "moviemax-circle-kasaragod",
+    "seed": "kasaragod"
+  },
+  "MBBT": {
+    "code": "MBBT",
+    "region": "kasaragod",
+    "slug": "magic-frames-mehboob-theatre-complex-4k-kasaragod",
+    "seed": "kasaragod"
+  }
+}

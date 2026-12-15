@@ -65,18 +65,37 @@ const upcomingToday = soonestShowPerMovie(
 let isShowingNextDay = false;
 let upcomingShows = upcomingToday;
 
-if (upcomingShows.length === 0) {
+if (upcomingShows.length < 3) {
   const next48h = await getShowsStartingSoon(db, citySlug, 120, 48);
-  const futureAll = next48h.filter(
-    (show) => getMinutesUntil(show.startsAt) >= 0 && getShowDateKeyIST(show.startsAt) > todayKeyIST,
-  );
+  const futureAll = next48h
+    .filter(
+      (show) => getMinutesUntil(show.startsAt) >= 0 && getShowDateKeyIST(show.startsAt) > todayKeyIST,
+    )
+    .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
   const firstFutureDate = futureAll[0] ? getShowDateKeyIST(futureAll[0].startsAt) : tomorrowKeyIST;
-  const upcomingFuture = soonestShowPerMovie(
-    futureAll.filter((show) => getShowDateKeyIST(show.startsAt) === firstFutureDate),
-  ).slice(0, 4);
-  if (upcomingFuture.length > 0) {
-    upcomingShows = upcomingFuture;
-    isShowingNextDay = true;
+  const futureSameDay = futureAll
+    .filter((show) => getShowDateKeyIST(show.startsAt) === firstFutureDate)
+    .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+
+  if (upcomingToday.length === 0) {
+    const upcomingFuture = soonestShowPerMovie(futureSameDay).slice(0, 4);
+    if (upcomingFuture.length > 0) {
+      upcomingShows = upcomingFuture;
+      isShowingNextDay = true;
+    }
+  } else if (futureSameDay.length > 0) {
+    const combinedUnique = soonestShowPerMovie([...upcomingToday, ...futureSameDay]);
+    if (combinedUnique.length < 4) {
+      const seenShowIds = new Set(combinedUnique.map((s) => s.id));
+      for (const s of futureSameDay) {
+        if (!seenShowIds.has(s.id)) {
+          combinedUnique.push(s);
+          seenShowIds.add(s.id);
+          if (combinedUnique.length >= 4) break;
+        }
+      }
+    }
+    upcomingShows = combinedUnique.slice(0, 4);
   }
 }
 const cityName = activeCity?.name ?? 'Kochi';
@@ -204,15 +223,33 @@ const nearestDistrict = isCityCompletelyEmpty
             {upcomingShows.map((show) => {
               const cleanedTheatre = cleanTheatreName(show.theatreName);
               const cleanedTheatreMl = cleanTheatreName(show.theatreNameMl);
+              const showDateKey = getShowDateKeyIST(show.startsAt);
+              const isTomorrowShow = showDateKey === tomorrowKeyIST;
+              const isLaterFutureShow = showDateKey > tomorrowKeyIST;
+              const showFutureHighlight = !isShowingNextDay && (isTomorrowShow || isLaterFutureShow);
               return (
                 <a
                   href={`/movies/${show.movieSlug}?city=${encodeURIComponent(citySlug)}&show=${show.id}#show-${show.id}`}
-                  class="group flex w-[min(18rem,82vw)] shrink-0 snap-start flex-col justify-between gap-3 overflow-hidden rounded-lg border border-line bg-canvas-elevated p-4 transition-colors hover:border-line-strong lg:w-auto"
+                  class={`group flex w-[min(18rem,82vw)] shrink-0 snap-start flex-col justify-between gap-3 overflow-hidden rounded-lg border bg-canvas-elevated p-4 transition-colors hover:border-line-strong lg:w-auto ${
+                    showFutureHighlight
+                      ? 'border-dashed border-amber-500/40 dark:border-amber-400/30'
+                      : 'border-line'
+                  }`}
                 >
                   <div class="flex items-baseline justify-between gap-2">
-                    <span class="font-body text-[16px] font-semibold leading-none tabular-nums text-ink">
-                      {formatShowTimeIST(show.startsAt)}
-                    </span>
+                    <div class="flex items-baseline gap-1.5">
+                      <span class="font-body text-[16px] font-semibold leading-none tabular-nums text-ink">
+                        {formatShowTimeIST(show.startsAt)}
+                      </span>
+                      {showFutureHighlight && (
+                        <>
+                          <span class="text-xs text-ink-subtle" aria-hidden="true">·</span>
+                          <span class="font-body text-xs font-semibold text-amber-600 dark:text-amber-300">
+                            {isTomorrowShow ? 'Tomorrow' : formatShowDateIST(show.startsAt)}
+                          </span>
+                        </>
+                      )}
+                    </div>
                     <ShowBadge startsAt={show.startsAt} />
                   </div>
 

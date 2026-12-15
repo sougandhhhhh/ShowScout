@@ -1,0 +1,16 @@
+name: Local DeepSeek Coding
+version: 1.0.0
+schema: v1
+
+models:
+  - name: DeepSeek V4.1 Flash 9B
+    provider: ollama
+    model: eriktonon/deepseek-v4.1-flash-1017:9b
+    apiBase: http://localhost:11434
+    roles:
+      - chat
+      - edit
+      - apply
+    defaultCompletionOptions:
+      contextLength: 4096
+      temperature: 0.2

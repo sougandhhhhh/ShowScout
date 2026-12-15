@@ -317,6 +317,19 @@ def test_bms_and_imdb_votes_round_down_consistently(tmp_path: Path, monkeypatch)
     assert movies[2]["review_rating"] == "bms:8.1/10(49k+)"
 
 
+def test_safe_dedupe_movies_preserves_release_date() -> None:
+    from merge_kerala_sources import safe_dedupe_movies
+
+    movies = [
+        {"movie_id": "ramayana-dist1", "title": "Ramayana", "languages": ["Malayalam"], "genres": [], "release_date": None},
+        {"movie_id": "ramayana-et1", "title": "Ramayana", "languages": ["Malayalam"], "genres": ["Action"], "release_date": "2026-11-05"},
+    ]
+    merged, _ = safe_dedupe_movies(movies, [])
+    assert len(merged) == 1
+    assert merged[0]["release_date"] == "2026-11-05"
+
+
+
 
 
 

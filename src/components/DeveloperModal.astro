@@ -26,167 +26,186 @@ const contactLinks: { kind: ContactKind; shortLabel: string; label: string; href
 >
   <div
     id="developer-card"
-    class="w-full max-w-[740px] rounded-2xl bg-gradient-to-br from-accent/60 via-line/70 to-rose-400/50 p-px shadow-2xl"
+    class="developer-modal-rim w-full max-w-[840px] rounded-2xl bg-gradient-to-br from-accent/35 via-line to-secondary/35 p-px shadow-2xl"
   >
-    <div class="relative overflow-hidden rounded-[15px] bg-canvas-elevated p-3.5 sm:p-6">
+    <div class="relative overflow-hidden rounded-[15px] bg-canvas-elevated p-3.5 sm:p-6 md:p-8">
       <button
         type="button"
         id="developer-close"
         aria-label="Close developer dialog"
-        class="absolute right-2.5 top-2.5 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full bg-canvas-muted/80 text-ink-muted transition-colors hover:bg-canvas-muted hover:text-ink sm:h-10 sm:w-10"
+        class="absolute right-3 top-3 z-10 inline-flex h-9 w-9 items-center justify-center rounded-lg text-ink-muted transition-all duration-150 hover:scale-110 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:right-4 md:top-4"
       >
-        <Icon name="x" class="h-4 w-4" />
+        <Icon name="x" class="h-5 w-5" />
       </button>
 
-      <div class="grid grid-cols-[84px_1fr] items-center gap-3.5 pt-0.5 sm:grid-cols-[232px_1fr] sm:gap-6 sm:pt-2">
-        <div class="flex flex-col">
-          <div
-            id="developer-photo-frame"
-            class="aspect-square w-[84px] shrink-0 overflow-hidden rounded-xl bg-gradient-to-br from-accent/70 via-line to-rose-400/70 p-[2px] sm:aspect-[29/31] sm:w-full sm:rounded-2xl"
+      <div class="grid grid-cols-1 items-center gap-4 md:grid-cols-12 md:gap-7">
+        <!-- Left Manifesto + Metadata + Actions + Get in Touch -->
+        <div id="developer-bio-col" class="flex min-w-0 flex-col gap-3 md:col-span-7 md:gap-5">
+          <div class="flex items-center gap-3.5 pr-8 md:block md:pr-0">
+            <div class="aspect-square w-20 shrink-0 overflow-hidden rounded-xl border border-line bg-canvas md:hidden">
+              <div class="developer-photo-viewport h-full w-full overflow-hidden">
+                <img
+                  src="/dev/sougandh-kp.webp"
+                  srcset="/dev/sougandh-kp.webp 1x, /dev/sougandh-kp.webp 2x"
+                  sizes="80px"
+                  alt="Sougandh K P, full-stack developer"
+                  width="580"
+                  height="580"
+                  loading="eager"
+                  fetchpriority="low"
+                  decoding="async"
+                  class="developer-photo-img"
+                />
+              </div>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-2.5 md:pr-8">
+                <span class="font-mono text-[11px] font-medium tracking-wider text-accent md:text-xs">
+                  MEET THE DEVELOPER
+                </span>
+              </div>
+
+              <h2
+                id="developer-title"
+                class="mt-1 text-balance font-display text-xl font-bold leading-tight tracking-tight text-ink md:mt-3 md:text-[34px] md:leading-[40px]"
+              >
+                Built by Sougandh K P.
+              </h2>
+            </div>
+          </div>
+
+          <p
+            id="developer-desc"
+            class="text-pretty font-headline text-xs font-semibold leading-snug text-ink-muted md:text-lg"
           >
-            <div class="developer-photo-viewport h-full w-full overflow-hidden rounded-[10px] sm:rounded-[14px]">
-              <img
-                src="/dev/sougandh-kp.webp"
-                srcset="/dev/sougandh-kp.webp 1x, /dev/sougandh-kp.webp 2x"
-                sizes="(max-width: 639px) 84px, 290px"
-                alt="Sougandh K P, full-stack developer"
-                width="580"
-                height="630"
-                loading="eager"
-                fetchpriority="low"
-                decoding="async"
-                class="developer-photo-img"
-              />
+            &ldquo;Every weekend meant bouncing between multiple apps just to check showtimes,
+            theatres, and ticket prices, so I built a better way.&rdquo;
+          </p>
+
+          <!-- Clean Typographic Metadata Strip -->
+          <div class="grid grid-cols-3 gap-2 border-y border-line py-2.5 md:gap-4 md:py-4">
+            <div class="flex flex-col gap-0.5">
+              <span class="font-mono text-[10px] font-medium text-ink-muted md:text-[11px]">ROLE</span>
+              <span class="font-body text-[11px] font-semibold text-ink md:text-xs">Full Stack Developer</span>
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <span class="font-mono text-[10px] font-medium text-ink-muted md:text-[11px]">STUDYING</span>
+              <span class="font-body text-[11px] font-semibold text-ink md:text-xs">B.Tech CSE @ SRM IST</span>
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <span class="font-mono text-[10px] font-medium text-ink-muted md:text-[11px]">REGION</span>
+              <span class="font-body text-[11px] font-semibold text-ink md:text-xs">Kozhikode ⇄ Chennai</span>
             </div>
           </div>
-        </div>
 
-        <div id="developer-bio-col" class="flex min-w-0 flex-col justify-center">
-          <div>
-            <div class="flex flex-wrap items-center justify-between gap-2 pr-9 sm:pr-10">
-              <p class="text-[10px] font-semibold uppercase tracking-[0.22em] text-accent sm:text-[11px]">
-                The developer
-              </p>
-            </div>
-            <h2
-              id="developer-title"
-              class="mt-0.5 font-display text-lg font-bold tracking-tight text-ink sm:mt-1 sm:text-2xl"
-            >
-              Sougandh K P
-            </h2>
-            <p class="mt-0.5 text-[11px] font-medium leading-snug text-black dark:text-white sm:text-sm">
-              Full Stack Developer · B.Tech CSE Junior @ SRMIST · Kozhikode ⇄ Chennai
-            </p>
-            <p id="developer-desc" class="mt-2.5 hidden text-xs leading-relaxed text-ink-muted sm:block sm:text-sm">
-              I got tired of checking five apps every weekend just to find out what's playing, where,
-              and for how much. So I built ShowScout, one place for showtimes and prices across Kerala
-              and Tamil Nadu. I like shipping real products end to end, from the first commit to a
-              live URL.
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <p class="mt-3 text-xs leading-relaxed text-ink-muted sm:hidden">
-        I got tired of checking five apps every weekend just to find out what's playing, where,
-        and for how much. So I built ShowScout, one place for showtimes and prices across Kerala
-        and Tamil Nadu. I like shipping real products end to end, from the first commit to a
-        live URL.
-      </p>
-
-      <div class="mt-3 border-t border-line pt-3 sm:mt-4 sm:pt-4">
-        <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {contactLinks.map((link) => (
+          <!-- Primary & Secondary CTAs (same site buttons) -->
+          <div class="flex flex-wrap items-center gap-2 md:gap-3">
             <a
-              href={link.href}
-              target={link.href.startsWith('http') ? '_blank' : undefined}
-              rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-              aria-label={link.label}
-              title={link.label}
-              data-social={link.kind}
-              class="dev-social-btn inline-flex min-h-[38px] items-center justify-center gap-2 rounded-xl border border-line bg-canvas px-3 text-xs font-semibold text-ink-muted transition-all duration-150 sm:min-h-[44px]"
+              href="https://sougandhkp.me"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex min-h-[40px] flex-1 items-center justify-center gap-2 rounded-full bg-accent px-4 text-xs font-semibold text-accent-ink transition-colors hover:bg-accent-hover md:min-h-[44px] md:flex-initial md:px-5 md:text-sm"
             >
-              {link.kind === 'email' && (
-                <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect width="20" height="16" x="2" y="4" rx="2" />
-                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-                </svg>
-              )}
-              {link.kind === 'github' && (
-                <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
-                </svg>
-              )}
-              {link.kind === 'linkedin' && (
-                <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z" />
-                </svg>
-              )}
-              {link.kind === 'instagram' && (
-                <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-                  <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
-                </svg>
-              )}
-              <span>{link.shortLabel}</span>
-              {link.kind === 'x' && (
-                <svg class="h-[17px] w-[17px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.45-6.231Zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77Z" />
-                </svg>
-              )}
-              {link.kind === 'discord' && (
-                <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03ZM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418Zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418Z" />
-                </svg>
-              )}
-              {link.kind === 'telegram' && (
-                <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0Zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635Z" />
-                </svg>
-              )}
-              {link.kind === 'snapchat' && (
-                <svg class="h-[21px] w-[21px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M12 3c-2.8 0-4.8 2-4.8 4.9v2.2c-.5-.2-1.1-.1-1.4.3-.4.5-.1 1.2.6 1.4.4.1.7.3.7.7-.2 1-.9 2-2.4 2.5-.6.2-.8.9-.3 1.4.7.7 1.7 1.1 2.7 1.2.3 0 .5.3.6.6.2.7.7 1.1 1.4 1.1.8 0 1.4-.5 2.9-.5s2.1.5 2.9.5c.7 0 1.2-.4 1.4-1.1.1-.3.3-.6.6-.6 1-.1 2-.5 2.7-1.2.5-.5.3-1.2-.3-1.4-1.5-.5-2.2-1.5-2.4-2.5 0-.4.3-.6.7-.7.7-.2 1-.9.6-1.4-.3-.4-.9-.5-1.4-.3V7.9C16.8 5 14.8 3 12 3Z" />
-                </svg>
-              )}
-              {link.kind === 'facebook' && (
-                <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12Z" />
-                </svg>
-              )}
+              <Icon name="briefcase" class="h-4 w-4 shrink-0" />
+              <span>View portfolio</span>
+              <Icon name="arrowUpRight" class="h-4 w-4 shrink-0" />
             </a>
-          ))}
-        </div>
-        <p id="developer-email-feedback" class="mt-2 hidden text-center text-[11px] font-medium text-accent" role="status" aria-live="polite"></p>
-      </div>
 
-      <div class="mt-3 flex flex-col gap-2 sm:mt-4 sm:flex-row sm:gap-2.5">
-        <a
-          href="https://sougandhkp.me"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex min-h-[40px] flex-1 items-center justify-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-hover sm:min-h-[44px]"
-        >
-          <Icon name="briefcase" class="h-4 w-4 shrink-0" />
-          <span>View portfolio</span>
-          <Icon name="arrowUpRight" class="h-4 w-4" />
-        </a>
-
-        <button
-          type="button"
-          id="developer-support"
-          class="dev-support-btn group relative inline-flex min-h-[40px] flex-1 items-center justify-center gap-2.5 overflow-hidden rounded-full px-5 text-sm font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas-elevated active:scale-[0.985] sm:min-h-[44px]"
-        >
-          <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-rose-400/80 via-rose-300/40 to-accent/80 p-px transition-transform duration-200 group-hover:scale-110">
-            <span class="inline-flex h-full w-full items-center justify-center rounded-full bg-canvas-elevated">
-              <span class="dev-support-heart inline-flex">
-                <Icon name="handHeart" class="h-4 w-4 text-rose-400" />
+            <button
+              type="button"
+              id="developer-support"
+              class="dev-support-btn group relative inline-flex min-h-[40px] flex-1 items-center justify-center gap-2 overflow-hidden rounded-full px-4 text-xs font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas-elevated active:scale-[0.985] md:min-h-[44px] md:flex-initial md:gap-2.5 md:px-5 md:text-sm"
+            >
+              <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-rose-400/80 via-rose-300/40 to-accent/80 p-px transition-transform duration-200 group-hover:scale-110 md:h-7 md:w-7">
+                <span class="inline-flex h-full w-full items-center justify-center rounded-full bg-canvas-elevated">
+                  <span class="dev-support-heart inline-flex">
+                    <Icon name="handHeart" class="h-3.5 w-3.5 text-rose-400 md:h-4 md:w-4" />
+                  </span>
+                </span>
               </span>
-            </span>
-          </span>
-          <span class="relative z-10 tracking-tight">Support ShowScout</span>
-        </button>
+              <span class="relative z-10 tracking-tight">Support ShowScout</span>
+            </button>
+          </div>
+
+          <!-- Get in Touch (same site social buttons) -->
+          <div class="flex flex-col gap-1.5 pt-0.5 md:gap-2 md:pt-1">
+            <span class="font-mono text-[10px] font-medium text-white md:text-[11px]">GET IN TOUCH</span>
+            <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {contactLinks.map((link) => (
+                <a
+                  href={link.href}
+                  target={link.href.startsWith('http') ? '_blank' : undefined}
+                  rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                  aria-label={link.label}
+                  title={link.label}
+                  data-social={link.kind}
+                  class="dev-social-btn inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-full border border-line bg-canvas px-3 text-xs font-semibold text-ink-muted transition-all duration-150 md:min-h-[40px]"
+                >
+                  {link.kind === 'email' && (
+                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect width="20" height="16" x="2" y="4" rx="2" />
+                      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                    </svg>
+                  )}
+                  {link.kind === 'github' && (
+                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
+                    </svg>
+                  )}
+                  {link.kind === 'linkedin' && (
+                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z" />
+                    </svg>
+                  )}
+                  {link.kind === 'instagram' && (
+                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                    </svg>
+                  )}
+                  <span>{link.shortLabel}</span>
+                </a>
+              ))}
+            </div>
+            <p id="developer-email-feedback" class="hidden text-center text-[11px] font-medium text-accent sm:text-left" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <!-- Right Backstage Ticket-Stub Credential (desktop) -->
+        <aside class="hidden md:block md:col-span-5">
+          <div class="flex flex-col overflow-hidden rounded-xl border border-line bg-canvas-muted/60">
+            <div
+              id="developer-photo-frame"
+              class="aspect-square w-full overflow-hidden bg-canvas"
+            >
+              <div class="developer-photo-viewport h-full w-full overflow-hidden">
+                <img
+                  src="/dev/sougandh-kp.webp"
+                  srcset="/dev/sougandh-kp.webp 1x, /dev/sougandh-kp.webp 2x"
+                  sizes="(max-width: 767px) 100vw, 340px"
+                  alt="Sougandh K P, full-stack developer"
+                  width="580"
+                  height="580"
+                  loading="eager"
+                  fetchpriority="low"
+                  decoding="async"
+                  class="developer-photo-img"
+                />
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-3 border-t border-dashed border-line bg-canvas/60 px-4 py-3.5">
+              <div class="flex flex-col gap-0.5">
+                <span class="font-mono text-[11px] font-medium text-accent">CREATOR</span>
+                <span class="font-body text-sm font-semibold text-ink">Sougandh K P</span>
+              </div>
+              <div class="flex flex-col gap-0.5 text-right">
+                <span class="font-mono text-[11px] font-medium tabular-nums text-ink-muted">EST.2026</span>
+                <span class="font-mono text-[11px] font-medium text-secondary">™SHOWSCOUT</span>
+              </div>
+            </div>
+          </div>
+        </aside>
       </div>
     </div>
   </div>
@@ -303,6 +322,13 @@ const contactLinks: { kind: ContactKind; shortLabel: string; label: string; href
 </script>
 
 <style>
+  .developer-modal-rim {
+    box-shadow:
+      -1px 0 32px rgba(104, 211, 223, 0.14),
+      1px 0 32px rgba(255, 90, 95, 0.14),
+      0 24px 64px rgba(0, 0, 0, 0.55);
+  }
+
   .dev-social-btn:hover,
   .dev-social-btn:focus-visible {
     transform: translateY(-1px);

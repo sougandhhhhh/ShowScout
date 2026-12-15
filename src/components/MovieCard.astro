@@ -1,6 +1,6 @@
 ---
 import type { TrendingMovie } from '@db/queries';
-import { formatInr, formatRuntime, formatShortReleaseDate } from '@lib/format';
+import { formatInr, formatRuntime, formatShortReleaseDate, isAdvanceBookingMovie } from '@lib/format';
 import CbfcMark from './CbfcMark.astro';
 import Icon from './Icon.astro';
 import Rating from './Rating.astro';
@@ -15,7 +15,9 @@ const { movie, citySlug } = Astro.props;
 const href = `/movies/${movie.slug}?city=${encodeURIComponent(citySlug)}`;
 
 let statusLabel = 'Now showing';
-if (movie.status === 'coming_soon') {
+if (isAdvanceBookingMovie(movie)) {
+  statusLabel = 'Advance booking';
+} else if (movie.status === 'coming_soon') {
   const shortDate = formatShortReleaseDate(movie.releaseDate);
   statusLabel = shortDate ? `Coming ${shortDate}` : 'Coming soon';
 } else if (movie.status === 're_release') {

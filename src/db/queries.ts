@@ -62,6 +62,7 @@ export interface ShowWithDetails {
   runtimeMin: number | null;
   certificate: string | null;
   movieRating: string | null;
+  movieReleaseDate?: string | null;
   movieGenres: string[];
   theatreId: number;
   theatreSlug: string;
@@ -832,12 +833,14 @@ export async function getMovieWithShows(
 ): Promise<{
   movie: typeof movies.$inferSelect;
   shows: ShowWithDetails[];
+  isDistrictScope: boolean;
   groupedByTheatre: Array<{
     theatreSlug: string;
     theatreName: string;
     theatreNameMl: string | null;
     theatreAddress: string;
     theatreAddressMl: string | null;
+    priority: number;
     shows: ShowWithDetails[];
   }>;
 } | null> {
@@ -848,7 +851,7 @@ export async function getMovieWithShows(
 
   const scope = await resolveCityScope(db, citySlug);
   if (scope.theatreIds.length === 0) {
-    return { movie, shows: [], groupedByTheatre: [] };
+    return { movie, shows: [], isDistrictScope: scope.isDistrictScope, groupedByTheatre: [] };
   }
 
   const showRows = await db
@@ -862,6 +865,7 @@ export async function getMovieWithShows(
       runtimeMin: movies.runtimeMin,
       certificate: movies.certificate,
       movieRating: movies.rating,
+      movieReleaseDate: movies.releaseDate,
       movieGenres: movies.genres,
       theatreId: theatres.id,
       theatreSlug: theatres.slug,
@@ -945,17 +949,21 @@ export async function getMovieWithShows(
   }
 
   const groupedByTheatre = [...theatreMap.values()]
+    .map(({ theatreId, ...rest }) => ({
+      ...rest,
+      priority: scope.theatrePriority.get(theatreId) ?? 9,
+    }))
     .sort(
       (a, b) =>
-        (scope.theatrePriority.get(a.theatreId) ?? 9) - (scope.theatrePriority.get(b.theatreId) ?? 9) ||
-        (scope.theatreDistanceKm.get(a.theatreId) ?? 0) - (scope.theatreDistanceKm.get(b.theatreId) ?? 0) ||
+        a.priority - b.priority ||
+        b.shows.length - a.shows.length ||
         a.theatreName.localeCompare(b.theatreName),
-    )
-    .map(({ theatreId: _tid, ...rest }) => rest);
+    );
 
   return {
     movie,
     shows: detailed,
+    isDistrictScope: scope.isDistrictScope,
     groupedByTheatre,
   };
 }
@@ -1113,6 +1121,8 @@ export async function getTheatreWithShows(
     posterUrl: string | null;
     certificate: string | null;
     runtimeMin: number | null;
+    movieRating: string | null;
+    releaseDate: string | null;
     shows: ShowWithDetails[];
   }>;
 } | null> {
@@ -1153,6 +1163,7 @@ export async function getTheatreWithShows(
       runtimeMin: movies.runtimeMin,
       certificate: movies.certificate,
       movieRating: movies.rating,
+      movieReleaseDate: movies.releaseDate,
       movieGenres: movies.genres,
       theatreId: theatres.id,
       theatreSlug: theatres.slug,
@@ -1202,6 +1213,8 @@ export async function getTheatreWithShows(
       posterUrl: string | null;
       certificate: string | null;
       runtimeMin: number | null;
+      movieRating: string | null;
+      releaseDate: string | null;
       shows: ShowWithDetails[];
     }
   >();
@@ -1219,6 +1232,8 @@ export async function getTheatreWithShows(
         posterUrl: show.posterUrl,
         certificate: show.certificate,
         runtimeMin: show.runtimeMin,
+        movieRating: show.movieRating ?? null,
+        releaseDate: show.movieReleaseDate ?? null,
         shows: [show],
       });
     }
