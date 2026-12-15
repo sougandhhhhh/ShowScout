@@ -6,6 +6,7 @@ import Icon from '@components/Icon.astro';
 import LocationModal from '@components/LocationModal.astro';
 import Logo from '@components/Logo.astro';
 import NoiseBackground from '@components/NoiseBackground.astro';
+import RouteLoadingOverlay from '@components/RouteLoadingOverlay.astro';
 import SearchModal from '@components/SearchModal.astro';
 import SupportButton from '@components/SupportButton.astro';
 import SupportModal from '@components/SupportModal.astro';
@@ -565,6 +566,7 @@ const isRouteActive = (match: string) => {
       })()}
     />
     <LocationModal citySlug={citySlug} cities={cities} />
+    <RouteLoadingOverlay />
     <SupportModal upiId={upiId} />
     <DeveloperModal />
 
@@ -616,12 +618,31 @@ const isRouteActive = (match: string) => {
         document.addEventListener('astro:page-load', syncThemeFromStorage);
 
         let navProgressTimer = 0;
+        let slowOverlayTimer = 0;
+        const SLOW_OVERLAY_THRESHOLD_MS = 350;
+        const hideSlowOverlay = () => {
+          if (slowOverlayTimer) {
+            clearTimeout(slowOverlayTimer);
+            slowOverlayTimer = 0;
+          }
+          const overlay = document.getElementById('route-loading-overlay');
+          if (!overlay) return;
+          if (overlay.classList.contains('is-visible')) {
+            overlay.classList.remove('is-visible');
+            overlay.classList.add('is-dismissing');
+            overlay.setAttribute('aria-hidden', 'true');
+            window.setTimeout(() => {
+              overlay.classList.remove('is-dismissing');
+            }, 150);
+          }
+        };
         const clearNavProgress = () => {
           if (navProgressTimer) {
             clearTimeout(navProgressTimer);
             navProgressTimer = 0;
           }
           document.getElementById('nav-progress')?.remove();
+          hideSlowOverlay();
         };
         document.addEventListener('astro:before-preparation', (event) => {
           clearNavProgress();
@@ -633,7 +654,16 @@ const isRouteActive = (match: string) => {
             bar.setAttribute('aria-hidden', 'true');
             bar.innerHTML = '<span></span>';
             document.body.append(bar);
-          }, 100);
+          }, 50);
+          slowOverlayTimer = window.setTimeout(() => {
+            const cityOverlay = document.getElementById('city-change-overlay');
+            if (cityOverlay && !cityOverlay.classList.contains('hidden')) return;
+            const overlay = document.getElementById('route-loading-overlay');
+            if (!overlay) return;
+            overlay.classList.remove('is-dismissing');
+            overlay.classList.add('is-visible');
+            overlay.setAttribute('aria-hidden', 'false');
+          }, SLOW_OVERLAY_THRESHOLD_MS);
         });
         document.addEventListener('astro:after-swap', clearNavProgress);
         document.addEventListener('astro:page-load', clearNavProgress);
