@@ -88,7 +88,13 @@ const cityName = activeCity?.name ?? 'Kochi';
         </h2>
         <p data-i18n="privacy.p6" class="text-sm leading-relaxed text-ink-muted">
           Because ShowScout does not require registration or build personal profiles, we do not knowingly collect profile data from minors, though hosting infrastructure may still process standard request metadata transiently. To ask about limited technical processing, request correction or deletion of emailed correspondence where applicable, or raise a privacy concern under India&apos;s Digital Personal Data Protection Act framework, contact{' '}
-          <a href="mailto:showscoutindia@protonmail.com" class="font-medium text-accent underline underline-offset-2 hover:text-accent-hover">
+          <a
+            href="https://mail.google.com/mail/?view=cm&fs=1&to=showscoutindia@protonmail.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            onclick="navigator.clipboard?.writeText('showscoutindia@protonmail.com').catch(()=>{})"
+            class="font-medium text-accent underline underline-offset-2 hover:text-accent-hover"
+          >
             showscoutindia@protonmail.com
           </a>.
         </p>

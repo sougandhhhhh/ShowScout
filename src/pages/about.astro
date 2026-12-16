@@ -68,7 +68,13 @@ const cityName = activeCity?.name ?? 'Kochi';
         </h2>
         <p data-i18n="about.p3" class="text-sm leading-relaxed text-ink-muted">
           Schedule, rating, and theatre metadata is compiled from publicly accessible listing sources and refreshed periodically. Coverage and live showtime availability vary by district and town, and not every cinema has active listings at all times. Base fares shown on ShowScout do not include third-party convenience fees or taxes added at checkout. To report a wrong theatre pin, missing cinema, or schedule issue, write to{' '}
-          <a href="mailto:showscoutindia@protonmail.com" class="font-medium text-accent underline underline-offset-2 hover:text-accent-hover">
+          <a
+            href="https://mail.google.com/mail/?view=cm&fs=1&to=showscoutindia@protonmail.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            onclick="navigator.clipboard?.writeText('showscoutindia@protonmail.com').catch(()=>{})"
+            class="font-medium text-accent underline underline-offset-2 hover:text-accent-hover"
+          >
             showscoutindia@protonmail.com
           </a>.
         </p>
