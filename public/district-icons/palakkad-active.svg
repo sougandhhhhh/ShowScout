@@ -1,12 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Palakkad">
-<path fill="#BA1A23" d="M14 54V32h10v22zM40 54V32h10v22zM24 54V42h16v12z"/>
-<g fill="none" stroke="#474B54" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-<path d="M8 54h48"/>
-<path d="M14 54V32h10v22"/>
-<path d="M40 54V32h10v22"/>
-<path d="M14 32l5-8 5 8M40 32l5-8 5 8"/>
-<path d="M24 54V42h16v12"/>
-<path d="M29 54v-5a3 3 0 0 1 6 0v5"/>
-<path d="M17 42h4M43 42h4"/>
-</g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 64" fill="none" stroke="#22D3EE" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" width="80" height="64" role="img" aria-label="Palakkad"><style>.landmark-fill{fill:rgba(104,211,223,0.78)}.landmark-cutout{fill:#16161F}</style><path d="M15 26V14M15 14l-4-2M15 14l4-2M15 14l-2.5-3.5M15 14l2.5-3.5M15 14v-4"></path> <path d="M65 26V12M65 12l-4.5-2M65 12l4.5-2M65 12l-3-3.5M65 12l3-3.5M65 12v-4"></path> <path class="landmark-fill" d="M10 50V26h3.5v2.5h3.5V26h3.5v2.5H24V26h4v24H10z"></path> <path class="landmark-fill" d="M52 50V26h4v2.5h3.5V26h3.5v2.5h3.5V26H70v24H52z"></path> <path class="landmark-fill" d="M28 50V22h3.5v2.5h3.5V22h3.5v2.5h3V22h3.5v2.5h3.5V22H52v28H28z"></path> <path d="M10 50V26h3.5v2.5h3.5V26h3.5v2.5H24V26h4"></path> <path d="M52 26h4v2.5h3.5V26h3.5v2.5h3.5V26H70v24"></path> <path d="M28 50V22h3.5v2.5h3.5V22h3.5v2.5h3V22h3.5v2.5h3.5V22H52v28"></path> <path d="M10 35h18M10 42h18M52 35h18M52 42h18M28 31h24"></path> <path d="M15 38v2M22 38v2M58 38v2M65 38v2M34 26v2.5M46 26v2.5"></path> <path class="landmark-cutout" d="M34.5 50V39a5.5 5.5 0 0 1 11 0v11h-11z"></path> <path d="M34.5 50V39a5.5 5.5 0 0 1 11 0v11"></path> <path d="M40 33.5V50"></path> <path d="M6 50h68M12 54.5h56"></path></svg>

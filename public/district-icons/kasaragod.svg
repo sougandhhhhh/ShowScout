@@ -1,14 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Kasaragod">
-<style>.fill{fill:transparent}</style>
-<path class="fill" d="M18 52h28V40H18z"/>
-<g fill="none" stroke="#474B54" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-<path d="M8 52h48"/>
-<path d="M18 52V40a14 14 0 0 1 28 0v12"/>
-<path d="M16 40h32"/>
-<path d="M26 40V28h12v12"/>
-<path d="M24 28l8-8 8 8"/>
-<path d="M30 34h4"/>
-<path d="M29 52v-4a3 3 0 0 1 6 0v4"/>
-<path d="M8 58h14M42 58h14"/>
-</g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 64" fill="none" stroke="#474B54" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" width="80" height="64" role="img" aria-label="Kasaragod"><style>.landmark-fill{fill:transparent}.landmark-cutout{fill:#FFFFFF}</style><path d="M18 32V20M18 20c-3-2-6-1.5-8 0M18 20c3-2 6-1.5 8 0M18 20c-2-3.5-4.5-4-6.5-3M18 20c2-3.5 4.5-4 6.5-3"></path> <path class="landmark-fill" d="M10 49V32h3v2.5h3.5V32h3.5v2.5h3.5V32h3.5v2.5h3V49H10z"></path> <path class="landmark-fill" d="M30 49V23h3.5v2.5h3.5V23h4v2.5h4V23h4v2.5h4V23h3.5v2.5H60V23h3v26H30z"></path> <path class="landmark-fill" d="M41 23v-8h3v2h3v-2h3v2h3v-2h3v8H41z"></path> <path d="M10 49V32h3v2.5h3.5V32h3.5v2.5h3.5V32h3.5v2.5h3"></path> <path d="M30 49V23h3.5v2.5h3.5V23h4v2.5h4V23h4v2.5h4V23h3.5v2.5H60V23h3v26"></path> <path d="M41 23v-8h3v2h3v-2h3v2h3v-2h3v8"></path> <path d="M10 39h20M10 44h20M30 30h33M30 36h33M30 42h33"></path> <path d="M15 35v2M22 35v2M36 26v2.5M45 26v2.5M54 26v2.5M48.5 18v2.5"></path> <path class="landmark-cutout" d="M42.5 49v-9.5a4 4 0 0 1 8 0V49h-8z"></path> <path d="M42.5 49v-9.5a4 4 0 0 1 8 0V49"></path> <path d="M46.5 35.5V49"></path> <path d="M6 49h68"></path> <path d="M10 53.5c4-1.5 8-1.5 12 0s8 1.5 12 0 8-1.5 12 0 8 1.5 12 0 6-1 8 0"></path> <path d="M18 57c3.5-1.2 7-1.2 10.5 0s7 1.2 10.5 0 7-1.2 10.5 0 7 1.2 10.5 0"></path></svg>

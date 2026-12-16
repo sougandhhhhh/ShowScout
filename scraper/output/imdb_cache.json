@@ -1705,5 +1705,152 @@
         "profile_url": null
       }
     ]
+  },
+  "jaathakan|": {
+    "imdb_id": "tt53313099",
+    "rating": null,
+    "votes": 0,
+    "cast_crew": [
+      {
+        "name": "M R Gopakumar",
+        "role": "Cast",
+        "kind": "cast",
+        "profile_url": null
+      },
+      {
+        "name": "Harilal",
+        "role": "Cast",
+        "kind": "cast",
+        "profile_url": null
+      },
+      {
+        "name": "Kanishk",
+        "role": "Cast",
+        "kind": "cast",
+        "profile_url": null
+      },
+      {
+        "name": "Nobel Kumar",
+        "role": "Cast",
+        "kind": "cast",
+        "profile_url": null
+      },
+      {
+        "name": "RMR Zayir Pathan",
+        "role": "Director",
+        "kind": "crew",
+        "profile_url": null
+      },
+      {
+        "name": "RMR Zayir Pathan",
+        "role": "Writer",
+        "kind": "crew",
+        "profile_url": null
+      }
+    ]
+  },
+  "kuruppinte kuzhimaadam|": {
+    "imdb_id": null,
+    "rating": null,
+    "votes": null,
+    "cast_crew": []
+  },
+  "aot|2026": {
+    "imdb_id": null,
+    "rating": null,
+    "votes": null,
+    "cast_crew": []
+  },
+  "tmdb:1675315": {
+    "imdb_id": "tt42480032",
+    "rating": null,
+    "votes": 0,
+    "cast_crew": [
+      {
+        "name": "Bjorn Surrao",
+        "role": "Cast",
+        "kind": "cast",
+        "profile_url": null
+      },
+      {
+        "name": "Santhanam",
+        "role": "Cast",
+        "kind": "cast",
+        "profile_url": null
+      },
+      {
+        "name": "Aparna Das",
+        "role": "Cast",
+        "kind": "cast",
+        "profile_url": null
+      },
+      {
+        "name": "Motta Rajendran",
+        "role": "Cast",
+        "kind": "cast",
+        "profile_url": null
+      },
+      {
+        "name": "Selvin Raj Xavier",
+        "role": "Director",
+        "kind": "crew",
+        "profile_url": null
+      },
+      {
+        "name": "Shyam Mura",
+        "role": "Writer",
+        "kind": "crew",
+        "profile_url": null
+      }
+    ]
+  },
+  "kuruppinte kuzhimaadam|2026": {
+    "imdb_id": null,
+    "rating": null,
+    "votes": null,
+    "cast_crew": []
+  },
+  "jaathakan|2026": {
+    "imdb_id": "tt53313099",
+    "rating": null,
+    "votes": 0,
+    "cast_crew": [
+      {
+        "name": "M R Gopakumar",
+        "role": "Cast",
+        "kind": "cast",
+        "profile_url": null
+      },
+      {
+        "name": "Harilal",
+        "role": "Cast",
+        "kind": "cast",
+        "profile_url": null
+      },
+      {
+        "name": "Kanishk",
+        "role": "Cast",
+        "kind": "cast",
+        "profile_url": null
+      },
+      {
+        "name": "Nobel Kumar",
+        "role": "Cast",
+        "kind": "cast",
+        "profile_url": null
+      },
+      {
+        "name": "RMR Zayir Pathan",
+        "role": "Director",
+        "kind": "crew",
+        "profile_url": null
+      },
+      {
+        "name": "RMR Zayir Pathan",
+        "role": "Writer",
+        "kind": "crew",
+        "profile_url": null
+      }
+    ]
   }
 }

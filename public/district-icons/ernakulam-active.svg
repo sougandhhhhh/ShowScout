@@ -1,12 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Ernakulam">
-<path fill="#BA1A23" d="M22 44h20V30H22z"/>
-<g fill="none" stroke="#474B54" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-<path d="M8 52h48"/>
-<path d="M14 52V44h36v8"/>
-<path d="M22 44V30M42 44V30"/>
-<path d="M32 18L20 30h24z"/>
-<path d="M32 18v-4"/>
-<path d="M6 52l16-22M58 52L42 30"/>
-<path d="M8 58h12M44 58h12"/>
-</g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 64" fill="none" stroke="#22D3EE" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" width="80" height="64" role="img" aria-label="Ernakulam"><style>.landmark-fill{fill:rgba(104,211,223,0.78)}.landmark-cutout{fill:#16161F}</style><path d="M55 50V40h15v10"></path> <path d="M53 40l9.5-6 9.5 6"></path> <path d="M60 44v6M65 44v6"></path> <path class="landmark-fill" d="M12 34l18-16 18 16c-5 4-11 6-18 6s-13-2-18-6z"></path> <path d="M12 34l18-16 18 16c-5 4-11 6-18 6s-13-2-18-6z"></path> <path d="M30 18v22M21 26l9 13M39 26l-9 13M17 31c8 3 18 3 26 0"></path> <path d="M30 18l24 14M44 50V26M49 50l-5-24M38 50l6-24"></path> <path d="M54 32l8 9"></path> <path d="M58 37v6M62 41v5"></path> <circle class="landmark-fill" cx="58" cy="44" r="2"></circle> <circle class="landmark-fill" cx="62" cy="47" r="2"></circle> <path d="M8 50h64"></path> <path d="M10 54.5c4.5-1.5 9-1.5 13.5 0s9 1.5 13.5 0 9-1.5 13.5 0 9 1.5 13.5 0"></path> <path d="M16 58c4-1.2 8-1.2 12 0s8 1.2 12 0 8-1.2 12 0"></path></svg>

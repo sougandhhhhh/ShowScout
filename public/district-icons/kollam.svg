@@ -1,14 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Kollam">
-<style>.fill{fill:transparent}</style>
-<path class="fill" d="M24 54h16l-2-30H26z"/>
-<g fill="none" stroke="#474B54" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-<path d="M12 54h40"/>
-<path d="M22 54l3-30h14l3 30"/>
-<path d="M24 44h16M25 34h14"/>
-<path d="M21 24h22"/>
-<path d="M26 24v-6h12v6"/>
-<path d="M26 18l6-6 6 6"/>
-<path d="M24 16l-8-4M40 16l8-4"/>
-<path d="M29 54v-5a3 3 0 0 1 6 0v5"/>
-</g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 64" fill="none" stroke="#474B54" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" width="80" height="64" role="img" aria-label="Kollam"><style>.landmark-fill{fill:transparent}.landmark-cutout{fill:#FFFFFF}</style><path class="landmark-fill" d="M15 51V39h13v12H15zM52 51V39h13v12H52z"></path> <path class="landmark-fill" d="M28 51V20h24v31H28z"></path> <path class="landmark-fill" d="M25 20l15-11 15 11H25z"></path> <path d="M15 51V39h13M52 39h13v12"></path> <path d="M28 51V20h24v31"></path> <path d="M25 20h30l-15-11-15 11zM40 5.5V9"></path> <path d="M26 35h28M13 39h15M52 39h15"></path> <path d="M31 20v31M49 20v31"></path> <circle class="landmark-cutout" cx="40" cy="27.5" r="5"></circle> <circle cx="40" cy="27.5" r="5"></circle> <path d="M40 24.5v3l2 1.2"></path> <path class="landmark-cutout" d="M35 51v-8.5a5 5 0 0 1 10 0V51H35z"></path> <path d="M35 51v-8.5a5 5 0 0 1 10 0V51"></path> <path d="M19 51v-6a2.5 2.5 0 0 1 5 0v6M56 51v-6a2.5 2.5 0 0 1 5 0v6"></path> <path d="M8 51h64M14 55h52"></path></svg>

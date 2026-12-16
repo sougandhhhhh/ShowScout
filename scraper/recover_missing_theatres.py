@@ -30,12 +30,15 @@ from adapters.district_kerala import (
     _parse_district_status,
 )
 from clean_showscout_data import clean_theatre_name
-from engine.time_utils import to_ist_iso
+from engine.time_utils import IST, to_ist_iso
 from models import utc_now_iso
-from seats_parsers import _normalize_cbfc
+from seats_parsers import _normalize_cbfc, haversine_meters, theatre_name_similarity
 from tmdb_enricher import _norm_title
 
-DATES = ("2026-12-16", "2026-12-17", "2026-12-18")
+from datetime import datetime as _dt, timedelta as _td
+
+_START_IST = _dt.now(IST).date()
+DATES = tuple((_START_IST + _td(days=i)).strftime("%Y-%m-%d") for i in range(7))
 
 EXTRA_BMS_TARGETS: list[tuple[str, str, str]] = [
     ("MCTD", "trivandrum", "mt-cineplex-4k-dolby-atmos-pothencode"),
@@ -537,6 +540,44 @@ async def main() -> None:
             recovered_theatres.append(t)
             recovered_movies.extend(ms)
             recovered_shows.extend(ss)
+
+    # Remap recovered theatres that duplicate an existing venue (same coords < 100m or same normalized name)
+    remapped_tid: dict[str, str] = {}
+    kept_recovered_theatres: list[dict[str, Any]] = []
+    for t in recovered_theatres:
+        tid = t["theatre_id"]
+        if tid in existing_theatres:
+            remapped_tid[tid] = tid
+            continue
+        dup_id = None
+        t_lat, t_lng = t.get("latitude"), t.get("longitude")
+        t_norm = re.sub(r"[^a-z0-9]+", " ", (t.get("name") or "").lower()).strip()
+        for e in existing_theatres.values():
+            e_norm = re.sub(r"[^a-z0-9]+", " ", (e.get("name") or "").lower()).strip()
+            if t_norm and t_norm == e_norm:
+                dup_id = e["theatre_id"]
+                break
+            e_lat, e_lng = e.get("latitude"), e.get("longitude")
+            if None not in (t_lat, t_lng, e_lat, e_lng):
+                try:
+                    dist_m = haversine_meters(float(t_lat), float(t_lng), float(e_lat), float(e_lng))
+                    if dist_m <= 5.0:
+                        dup_id = e["theatre_id"]
+                        break
+                    if dist_m <= 150.0 and theatre_name_similarity(t.get("name") or "", e.get("name") or "") >= 0.90:
+                        dup_id = e["theatre_id"]
+                        break
+                except (TypeError, ValueError):
+                    pass
+        if dup_id:
+            remapped_tid[tid] = dup_id
+            continue
+        remapped_tid[tid] = tid
+        kept_recovered_theatres.append(t)
+
+    for s in recovered_shows:
+        s["theatre_id"] = remapped_tid.get(s["theatre_id"], s["theatre_id"])
+    recovered_theatres = kept_recovered_theatres
 
     # Link recovered movies to existing movies by normalized title so we reuse IMDb/TMDB metadata
     norm_to_existing_mid: dict[str, str] = {}

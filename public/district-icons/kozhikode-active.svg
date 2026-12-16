@@ -1,13 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Kozhikode">
-<path fill="#BA1A23" d="M18 52h28v-8H18z"/>
-<g fill="none" stroke="#474B54" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-<path d="M6 54h52"/>
-<path d="M12 46h40"/>
-<path d="M18 46v8M32 46v8M46 46v8"/>
-<path d="M18 46q7-8 14 0M32 46q7-8 14 0"/>
-<path d="M18 34v8M46 34v8"/>
-<circle cx="18" cy="32" r="2"/>
-<circle cx="46" cy="32" r="2"/>
-<path d="M8 58h12M44 58h12"/>
-</g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 64" fill="none" stroke="#22D3EE" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" width="80" height="64" role="img" aria-label="Kozhikode"><style>.landmark-fill{fill:rgba(104,211,223,0.78)}.landmark-cutout{fill:#16161F}</style><path class="landmark-fill" d="M32 50l3.5-28h9L48 50H32z"></path> <rect class="landmark-fill" x="34.5" y="13" width="11" height="6.5" rx="0.5"></rect> <path d="M32 50l3.5-28h9L48 50"></path> <path d="M32.5 22h15M33.5 19.5h13v2.5h-13z"></path> <path d="M34.5 13h11v6.5h-11zM38 13v6.5M42 13v6.5"></path> <path d="M33.5 13l6.5-5.5 6.5 5.5M40 5.5v2"></path> <path d="M34.7 29h10.6M33.8 36h12.4M32.9 43h14.2"></path> <path class="landmark-cutout" d="M37.5 50v-5a2.5 2.5 0 0 1 5 0v5h-5z"></path> <path d="M37.5 50v-5a2.5 2.5 0 0 1 5 0v5"></path> <path d="M23 16h6M51 16h6M24.5 10.5l4.5 2.5M55.5 10.5l-4.5 2.5M24.5 21.5l4.5-2.5M55.5 21.5l-4.5-2.5"></path> <path d="M10 46h22M48 46h22"></path> <path d="M13 46v4M20 46v4M27 46v4M53 46v4M60 46v4M67 46v4"></path> <path d="M13 50a3.5 3.5 0 0 1 7 0M20 50a3.5 3.5 0 0 1 7 0M53 50a3.5 3.5 0 0 1 7 0M60 50a3.5 3.5 0 0 1 7 0"></path> <path d="M8 50h64"></path> <path d="M12 54.5c4-1.5 8-1.5 12 0s8 1.5 12 0 8-1.5 12 0 8 1.5 12 0 6-1 8 0"></path></svg>

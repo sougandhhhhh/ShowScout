@@ -1,13 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Thrissur">
-<style>.fill{fill:transparent}</style>
-<path class="fill" d="M18 50h28V38H18z"/>
-<g fill="none" stroke="#474B54" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-<path d="M10 54h44"/>
-<path d="M14 54v-4h36v4"/>
-<path d="M18 50V38a14 14 0 0 1 28 0v12"/>
-<path d="M16 38h32"/>
-<path d="M32 24v-6"/>
-<circle cx="32" cy="15" r="3"/>
-<path d="M28 50v-6a4 4 0 0 1 8 0v6"/>
-</g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 64" fill="none" stroke="#474B54" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" width="80" height="64" role="img" aria-label="Thrissur"><style>.landmark-fill{fill:transparent}.landmark-cutout{fill:#FFFFFF}</style><path class="landmark-fill" d="M16 50V36h48v14H16z"></path> <path class="landmark-fill" d="M10 36c4-2 8-6 11-10h38c3 4 7 8 11 10H10z"></path> <path class="landmark-fill" d="M23 26V19h34v7H23z"></path> <path class="landmark-fill" d="M18 19c4-2 8-6 12-10h20c4 4 8 8 12 10H18z"></path> <path d="M16 50V36h48v14"></path> <path d="M10 36c4-2 8-6 11-10h38c3 4 7 8 11 10H10z"></path> <path d="M23 26V19h34v7"></path> <path d="M18 19c4-2 8-6 12-10h20c4 4 8 8 12 10H18z"></path> <path d="M32 6v3M40 5v4M48 6v3"></path> <path d="M26 26l-4 10M33 26l-2 10M47 26l2 10M54 26l4 10"></path> <path d="M33 9l-3 10M40 9v10M47 9l3 10"></path> <path class="landmark-cutout" d="M34 50V40h12v10H34z"></path> <path d="M34 50V40h12v10M40 40v10"></path> <path d="M20 40v6M24 40v6M28 40v6M52 40v6M56 40v6M60 40v6"></path> <path d="M8 50h64M14 54h52"></path></svg>

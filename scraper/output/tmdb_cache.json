@@ -3375,31 +3375,67 @@
     "cast_crew": []
   },
   "mayan beyond the shadows|": {
-    "tmdb_id": 721466,
-    "synopsis": "Ghosts aren't real. That's why Drexler Faust and his Beyond the Shadows crew fake them for their show. Wanting more fans, Drex and the gang head to the Chetco River Lodge to explore the paranormal activity of the massacred Native spirits from before. The only problem this time - the ghosts are REAL.",
-    "poster_url": "https://image.tmdb.org/t/p/w500/BzY3SAT7QsatiYPtNJgi7UG5nJ.jpg",
+    "tmdb_id": 1654912,
+    "synopsis": "Jeson, a struggling police officer investigates a mysterious case and must confront reverse worshippers who travel through society's dark paths.",
+    "poster_url": "https://image.tmdb.org/t/p/w500/fuJCtKp5eoNNJR00mzrxKXVAOFZ.jpg",
     "cast_crew": [
       {
-        "name": "Ella Anderson",
-        "role": "Holly",
+        "name": "Jayasurya",
+        "role": "Jeson Varghese",
         "kind": "cast",
-        "profile_url": "https://image.tmdb.org/t/p/w185/b6CizosCCz6kpTkBYNkBqcJyPGe.jpg"
+        "profile_url": "https://image.tmdb.org/t/p/w185/m3M0skefVc1wMJBKW5CMjKt4orJ.jpg"
       },
       {
-        "name": "Tyler Roy Roberts",
-        "role": "Drexler Faust",
+        "name": "Nyla Usha",
+        "role": "Simi / Shosha",
         "kind": "cast",
-        "profile_url": "https://image.tmdb.org/t/p/w185/uggqgU0O0uH6cEj7Oew0kCygwSN.jpg"
+        "profile_url": "https://image.tmdb.org/t/p/w185/8k5OhuVdhp8kTXSxCQ9KZDtHSCn.jpg"
       },
       {
-        "name": "Apostolos Gliarmis",
-        "role": "Lou",
+        "name": "Vijay Babu",
+        "role": "Sanju / Thommankunj",
         "kind": "cast",
-        "profile_url": null
+        "profile_url": "https://image.tmdb.org/t/p/w185/8ThAZXd4Sjfopth5QhDpuJg7Z3q.jpg"
       },
       {
-        "name": "David James Gustafson",
+        "name": "Gibin Gopinath",
+        "role": "Ramesh",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/je8EsU7Y41kserdqGKKS4daDN8C.jpg"
+      },
+      {
+        "name": "Aiswarya Raj",
+        "role": "Priya Rajendran",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/6Rbr0AIKPkbd03mltSqT64xfSvS.jpg"
+      },
+      {
+        "name": "Arsha Baiju",
+        "role": "Teena",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/aWAg939Hs1dDxDxSaq67gnqhvE6.jpg"
+      },
+      {
+        "name": "Vishnu Agasthya",
+        "role": "Outha Paappan",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/ixiM5uFuc6CGud3j43oIgbvKiZB.jpg"
+      },
+      {
+        "name": "James Eliya",
+        "role": "Father of Teena",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/gs7FxTeGhu1AK3NkKwsqHniu0rF.jpg"
+      },
+      {
+        "name": "Jithin K Jose",
         "role": "Director",
+        "kind": "crew",
+        "profile_url": "https://image.tmdb.org/t/p/w185/f7nWwykvW0bBx9KL5WRoWZbN8mf.jpg"
+      },
+      {
+        "name": "Rajeev Govindan",
+        "role": "Producer",
         "kind": "crew",
         "profile_url": null
       }
@@ -4691,28 +4727,272 @@
     "cast_crew": []
   },
   "gentleman|2026": {
-    "tmdb_id": null,
-    "synopsis": null,
-    "poster_url": null,
-    "cast_crew": []
+    "tmdb_id": 66530,
+    "synopsis": "Kicha is a modern-day Robin Hood, who along with his friend, Mani, steals from the rich to aid the poor. In society, he is a respected man who runs a small business.",
+    "poster_url": "https://image.tmdb.org/t/p/w500/dCQ5YBMRGhTuDvbpeOx5NWGqt5J.jpg",
+    "cast_crew": [
+      {
+        "name": "Arjun Sarja",
+        "role": "Krishnamoorthy 'Kicha'",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/fQ0yTvyDdykFxfHNYKNfRKzlCyz.jpg"
+      },
+      {
+        "name": "Madhoo",
+        "role": "Susheela 'Susi'",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/vH4fS92NFq0k2TGTPZe9I5qdPbo.jpg"
+      },
+      {
+        "name": "M. N. Nambiar",
+        "role": "Ramesh's Father",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/neeF4jM09EaRB70PZJHDLogPEoN.jpg"
+      },
+      {
+        "name": "Goundamani",
+        "role": "Mani",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/4EKoMyisk7wGdBYqhsTwu5D1fZf.jpg"
+      },
+      {
+        "name": "Charan Raj",
+        "role": "Azhagar Nambi",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/mmEb8jPvyhg6BisENTxM3LQpaCr.jpg"
+      },
+      {
+        "name": "Subhashri",
+        "role": "Sugandhi",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/icE71nLDJmTuhmmU3xzM8HtUcsu.jpg"
+      },
+      {
+        "name": "Senthil",
+        "role": "Babloo",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/4p0yBgR0tmfVi8evBBG5epJtVIs.jpg"
+      },
+      {
+        "name": "Vineeth Radhakrishnan",
+        "role": "Ramesh",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/dvni43nbWY6J6DPh4W6CyE5oiiW.jpg"
+      },
+      {
+        "name": "Shankar",
+        "role": "Director",
+        "kind": "crew",
+        "profile_url": "https://image.tmdb.org/t/p/w185/p9fL8NqPX6m5u9cFDo8suAlunaR.jpg"
+      },
+      {
+        "name": "K. T. Kunjumon",
+        "role": "Producer",
+        "kind": "crew",
+        "profile_url": "https://image.tmdb.org/t/p/w185/poOsO2uzAM9pEU9qXJ9y7vZZ9dI.jpg"
+      }
+    ]
   },
   "sankarabharanam|2026": {
-    "tmdb_id": null,
-    "synopsis": null,
-    "poster_url": null,
-    "cast_crew": []
+    "tmdb_id": 30088,
+    "synopsis": "Sankara Shastri is a devout and famous classical singer who finds a fan in Tulasi, a prostitute's daughter. She wants to devote herself to his service, but her mother has other plans for her.",
+    "poster_url": "https://image.tmdb.org/t/p/w500/9LDbi3KsrpBQL48uXIPWTYsdjyF.jpg",
+    "cast_crew": [
+      {
+        "name": "Somayajulu J V",
+        "role": "'Sankarabharanam' Sankara Sastry",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/oT1qD39zifPBixECtza4zjsnIgw.jpg"
+      },
+      {
+        "name": "Manju Bhargavi",
+        "role": "Tulasi",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/2hWAF3kJHKhcXGdpcfDhihLl3ql.jpg"
+      },
+      {
+        "name": "Chandra Mohan",
+        "role": "Kameswara Rao (Kamudu)",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/pXkbPFie2pOGgc9cd84BUz0OP4A.jpg"
+      },
+      {
+        "name": "Rajyalakshmi",
+        "role": "Sarada",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/iVQrWhfnqd45IOU1pQNmgPW8t7w.jpg"
+      },
+      {
+        "name": "Tulasi",
+        "role": "Sankaram",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/oETAXn9y9YZ6yvCZFvzOcHBImr0.jpg"
+      },
+      {
+        "name": "Allu Ramalingaiah",
+        "role": "Madhava",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/tYVXmeZSgbYCuIsResUfrm2kjnz.jpg"
+      },
+      {
+        "name": "Nirmalamma",
+        "role": "Bamma",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/wPCRNFEEF6x2LioDJcBu0csyzid.jpg"
+      },
+      {
+        "name": "Sakshi Ranga Rao",
+        "role": "Gopalam",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/uqolLMfArFuJzk0PEVPiDWXA2gb.jpg"
+      },
+      {
+        "name": "K. Viswanath",
+        "role": "Director",
+        "kind": "crew",
+        "profile_url": "https://image.tmdb.org/t/p/w185/xV2uf0Vrl8vODySAAwRjp58nbpY.jpg"
+      },
+      {
+        "name": "Edida Nageswara Rao",
+        "role": "Producer",
+        "kind": "crew",
+        "profile_url": null
+      }
+    ]
   },
   "annamalai|2026": {
-    "tmdb_id": null,
-    "synopsis": null,
-    "poster_url": null,
-    "cast_crew": []
+    "tmdb_id": 48757,
+    "synopsis": "A class-divided friendship goes through highs and lows through several decades.",
+    "poster_url": "https://image.tmdb.org/t/p/w500/e96hSrmolvJ2SiaxlDNs3Ye2WEo.jpg",
+    "cast_crew": [
+      {
+        "name": "Rajinikanth",
+        "role": "Annamalai",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/cQBcrXqcQPfXOQfNfgO3slJM2xi.jpg"
+      },
+      {
+        "name": "Sarath Babu",
+        "role": "Ashok",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/giugWi2EV6GYxmrkn4XKgyvjRGp.jpg"
+      },
+      {
+        "name": "Khusbhu Sundar",
+        "role": "Subu",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/cu6ABz6a7iR1hLlCvBUzDSM2vag.jpg"
+      },
+      {
+        "name": "Rekha",
+        "role": "Shanthy",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/uDjm90jaCkeoTNRHakMh1liLKwj.jpg"
+      },
+      {
+        "name": "Radha Ravi",
+        "role": "Gangadharan",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/tyL3XTRkbJVqyVDIE6dHFmv7R4d.jpg"
+      },
+      {
+        "name": "Janagaraj",
+        "role": "Panchachalam",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/tYtzehaD4QhVYWG5gadcEFIAON1.jpg"
+      },
+      {
+        "name": "Nizhalgal Ravi",
+        "role": "Satkunam",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/g62k2PPCRcet0PhagJxS3rFTpdK.jpg"
+      },
+      {
+        "name": "Manorama",
+        "role": "Sivagami",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/cykXsswggS5kwnDnJjZx3x8SYLa.jpg"
+      },
+      {
+        "name": "Suresh Krissna",
+        "role": "Director",
+        "kind": "crew",
+        "profile_url": "https://image.tmdb.org/t/p/w185/bXCNqiD39dBcCAmtuf7IZTKzMG2.jpg"
+      },
+      {
+        "name": "Pushpa Kandaswamy",
+        "role": "Producer",
+        "kind": "crew",
+        "profile_url": null
+      }
+    ]
   },
   "kabhi khushi kabhie gham|2026": {
-    "tmdb_id": null,
-    "synopsis": null,
-    "poster_url": null,
-    "cast_crew": []
+    "tmdb_id": 10757,
+    "synopsis": "Years after his father disowns his adopted brother for marrying a woman of lower social standing, a young man goes on a mission to reunite his family.",
+    "poster_url": "https://image.tmdb.org/t/p/w500/eJrD94E1msYEa0DygvkvdEKpChm.jpg",
+    "cast_crew": [
+      {
+        "name": "Amitabh Bachchan",
+        "role": "Yashvardhan “Yash” Raichand",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/u69PvpWqGkywSm0YjFiw77j9eqS.jpg"
+      },
+      {
+        "name": "Shah Rukh Khan",
+        "role": "Rahul Raichand",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/tKeQhSyXyzlzxNtxFq24iIvzXrC.jpg"
+      },
+      {
+        "name": "Hrithik Roshan",
+        "role": "Rohan Raichand",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/d7XGTvyYgmrsA05XOn1YtxYcuY1.jpg"
+      },
+      {
+        "name": "Kajol",
+        "role": "Anjali Sharma Raichand",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/h4m0TkDuEMCUNaPrQxMRyFb2AQ7.jpg"
+      },
+      {
+        "name": "Jaya Bachchan",
+        "role": "Nandini Chandran Raichand",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/gXmIdkOhJN7pa8XDR7KQJXgtXni.jpg"
+      },
+      {
+        "name": "Kareena Kapoor Khan",
+        "role": "Pooja “Poo” Sharma Raichand",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/kp9xnwDALUt6nuPBGuJHlvnxGnM.jpg"
+      },
+      {
+        "name": "Rani Mukerji",
+        "role": "Naina Kapoor",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/t82PAPb2ZGicWvHco72V2XEh0Lo.jpg"
+      },
+      {
+        "name": "Farida Jalal",
+        "role": "Sayeeda “Daijaan / DJ” Naaz",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/tJdqL4BRSAWVFX1W6cmwxFs9IFh.jpg"
+      },
+      {
+        "name": "Karan Johar",
+        "role": "Director",
+        "kind": "crew",
+        "profile_url": "https://image.tmdb.org/t/p/w185/zip1x7OXOBxXxcdYvKOgw6MnAWm.jpg"
+      },
+      {
+        "name": "Yash Johar",
+        "role": "Producer",
+        "kind": "crew",
+        "profile_url": "https://image.tmdb.org/t/p/w185/l2WP0xLkRSvTOouQnW0V6dRYKiW.jpg"
+      }
+    ]
   },
   "dune part one|2026": {
     "tmdb_id": 1170608,
@@ -4780,5 +5060,383 @@
         "profile_url": "https://image.tmdb.org/t/p/w185/fSIQqm9PqqyPexLDRU5WCwS76L6.jpg"
       }
     ]
+  },
+  "prempaatta|": {
+    "tmdb_id": 1555984,
+    "synopsis": "Set during a college National Service Scheme (NSS) camp near the Kerala–Karnataka border. The story follows a lively group of students led by Shahabaz and fellow camper Aliya whose week of community service quickly turns into chaotic.",
+    "poster_url": "https://image.tmdb.org/t/p/w500/kbNRSO0EUGQCva5mKh0iLbmTNMI.jpg",
+    "cast_crew": [
+      {
+        "name": "Joemon Jyothir",
+        "role": "Shahabaz",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/prwllSgqHxG5c8yQGtXGnH5LbPh.jpg"
+      },
+      {
+        "name": "Saiju Kurup",
+        "role": "Akash Vellathooval",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/4NMeGiBEBjkmBcX5PStRHFOcrOu.jpg"
+      },
+      {
+        "name": "Rajesh Madhavan",
+        "role": "V K P",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/nHeWOa2pDeEhoo4Z730iMuTSeCl.jpg"
+      },
+      {
+        "name": "Anusree Nair",
+        "role": "Nandini",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/gI1mBmAa3IPVqn1CSej0IEiPIws.jpg"
+      },
+      {
+        "name": "Safwan",
+        "role": "Tinu Thampi",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/wnzhCqrroICH06U7pG0Rwr4O5Z7.jpg"
+      },
+      {
+        "name": "Junaiz",
+        "role": "Sainu",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/bg5HQwtsgQMUJ3HYnBokyZxb92j.jpg"
+      },
+      {
+        "name": "Hanan Shaah",
+        "role": "Cast",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/ml2cv1MpoWiPRAXklnoQ5Lx0PDQ.jpg"
+      },
+      {
+        "name": "Aswin Vijayan",
+        "role": "GV",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/tQr1JxONJWhmlK4Rm6IymflfEE6.jpg"
+      },
+      {
+        "name": "Aamir Pallikkal",
+        "role": "Director",
+        "kind": "crew",
+        "profile_url": null
+      },
+      {
+        "name": "Aamir Pallikkal",
+        "role": "Producer",
+        "kind": "crew",
+        "profile_url": null
+      }
+    ]
+  },
+  "reason chapter one|": {
+    "tmdb_id": null,
+    "synopsis": null,
+    "poster_url": null,
+    "cast_crew": []
+  },
+  "thevar|": {
+    "tmdb_id": 1826744,
+    "synopsis": "Three young people from diverse backgrounds pursue their dreams until a mystical statue rumored to have miraculous powers disrupts their paths, sparking a chain of comedic and magical happenings.",
+    "poster_url": "https://image.tmdb.org/t/p/w500/6U8MkwIrqPxk3tN8zM7DeCajcX9.jpg",
+    "cast_crew": [
+      {
+        "name": "Dhyan Sreenivasan",
+        "role": "Cast",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/5osJr8O74M3dq5GqbOfDGuSAIJx.jpg"
+      },
+      {
+        "name": "Shaheen Siddique",
+        "role": "Cast",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/sZ3Jj90QULclR4QEu6EnRtXzFrc.jpg"
+      },
+      {
+        "name": "Roshan Raj",
+        "role": "Cast",
+        "kind": "cast",
+        "profile_url": null
+      },
+      {
+        "name": "Thalaivasal Vijay",
+        "role": "Cast",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/2mlbBSwHF2nzlPpVnjXpTKLaoxQ.jpg"
+      },
+      {
+        "name": "Kalabhavan Shajohn",
+        "role": "Cast",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/AeiCzOHp0lo426jJGpwJ2CWwISy.jpg"
+      },
+      {
+        "name": "Devan",
+        "role": "Cast",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/TSAMYfaw3yWAXWO3cuqehIkYbO.jpg"
+      },
+      {
+        "name": "Harisree Ashokan",
+        "role": "Cast",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/hWdZVNJA7sYnF9P8RBNDGhlAZ9D.jpg"
+      },
+      {
+        "name": "Sunil Sukhada",
+        "role": "Cast",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/qgamc1v6ROT3zn6bSMs2vS6U7ht.jpg"
+      },
+      {
+        "name": "Nijeesh Sahadevan",
+        "role": "Director",
+        "kind": "crew",
+        "profile_url": null
+      },
+      {
+        "name": "Mottammal Rajan",
+        "role": "Producer",
+        "kind": "crew",
+        "profile_url": null
+      }
+    ]
+  },
+  "geng gila gila|": {
+    "tmdb_id": 1849729,
+    "synopsis": null,
+    "poster_url": "https://image.tmdb.org/t/p/w500/v5Z2VjefATnB98zmM254C4TLwxx.jpg",
+    "cast_crew": [
+      {
+        "name": "Santhosh Keezhattoor",
+        "role": "Cast",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/fl39fT0fSTeLCaJAsbybXgHMVUw.jpg"
+      },
+      {
+        "name": "Pramod Veliyanad",
+        "role": "Cast",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/ny9jQwPULaSUesCQBWWherDq7dd.jpg"
+      },
+      {
+        "name": "Akshara Kishor",
+        "role": "Cast",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/fQ0eTnt2BLGFuXpOYmTGFiTISKy.jpg"
+      },
+      {
+        "name": "Manoj Guinness",
+        "role": "Cast",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/zscziTypK8vAbWqyaA1TwC75ida.jpg"
+      },
+      {
+        "name": "Surendran tharoor",
+        "role": "Director",
+        "kind": "crew",
+        "profile_url": null
+      }
+    ]
+  },
+  "arivu|": {
+    "tmdb_id": 1648189,
+    "synopsis": "Against generations of oppression that denied Adivasi women the right to education, one teacher rises with an mission to empower them through learning.",
+    "poster_url": "https://image.tmdb.org/t/p/w500/uTwLkB4tzKOn9PqBwxEdbYAK4MH.jpg",
+    "cast_crew": [
+      {
+        "name": "Vijay Kumar",
+        "role": "Cast",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/zdPi3cz1yBK66AZZdAoqSfCKS1y.jpg"
+      },
+      {
+        "name": "Anandhi",
+        "role": "Cast",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/gxWzJ3WM2zN1XrEWOZLQf1JyrME.jpg"
+      },
+      {
+        "name": "Singampuli",
+        "role": "Cast",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/aB5dVUeJU64IAatguQgbHHbUZsj.jpg"
+      },
+      {
+        "name": "Baby Joshika Maya",
+        "role": "Cast",
+        "kind": "cast",
+        "profile_url": null
+      },
+      {
+        "name": "Subiksha Kumar",
+        "role": "Cast",
+        "kind": "cast",
+        "profile_url": null
+      },
+      {
+        "name": "Deepa Shankar",
+        "role": "Cast",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/c2TWkplAbG78Q129WT1mrMXoPeH.jpg"
+      },
+      {
+        "name": "Theni Murugan",
+        "role": "Cast",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/aJPfAAZMsdQqrNTPyIQUrCQxl3N.jpg"
+      },
+      {
+        "name": "Kulappulli Leela",
+        "role": "Cast",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/gLDNxSJVMZa8TuTqpE85SVYr8Zw.jpg"
+      },
+      {
+        "name": "Sathyasiva",
+        "role": "Director",
+        "kind": "crew",
+        "profile_url": null
+      },
+      {
+        "name": "Saivinoth Jayakumar",
+        "role": "Producer",
+        "kind": "crew",
+        "profile_url": null
+      }
+    ]
+  },
+  "love war|2027": {
+    "tmdb_id": 1235057,
+    "synopsis": "Two strong-willed Army officers find their lives intertwined with a woman, forming a complicated love triangle.",
+    "poster_url": "https://image.tmdb.org/t/p/w500/eNNsYveQyZduWb37KG8WMOlaVgJ.jpg",
+    "cast_crew": [
+      {
+        "name": "Ranbir Kapoor",
+        "role": "Samar",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/ymYNHV9luwgyrw17NXHqbOWTQkg.jpg"
+      },
+      {
+        "name": "Alia Bhatt",
+        "role": "Rozy",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/lAgBZgHKTo6amIO9CfNxUbm1usH.jpg"
+      },
+      {
+        "name": "Vicky Kaushal",
+        "role": "Karam",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/hKSa4DWEAD7DYhABYGwjPmxdpAY.jpg"
+      },
+      {
+        "name": "Supriya Pathak",
+        "role": "Cast",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/cDvNa9XL425kBiyT4xqRGM8kK4H.jpg"
+      },
+      {
+        "name": "Ashutosh Rana",
+        "role": "Cast",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/jFlhAoEP3KGEXO3SXCA4YLM2Goc.jpg"
+      },
+      {
+        "name": "Krishna Abhishek",
+        "role": "Cast",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/2wJ0f2nJXUdVQ7R6NHQdXiIu4YE.jpg"
+      },
+      {
+        "name": "Sanjay Leela Bhansali",
+        "role": "Director",
+        "kind": "crew",
+        "profile_url": "https://image.tmdb.org/t/p/w185/aQ1TFMLCvemgbfH5BkIwfg20mf4.jpg"
+      },
+      {
+        "name": "Sanjay Leela Bhansali",
+        "role": "Producer",
+        "kind": "crew",
+        "profile_url": "https://image.tmdb.org/t/p/w185/aQ1TFMLCvemgbfH5BkIwfg20mf4.jpg"
+      }
+    ]
+  },
+  "the pride of bharat chhatrapati shivaji maharaj|2027": {
+    "tmdb_id": 1263040,
+    "synopsis": "Follows Shivaji Maharaj through his major battles and victories, the sacrifices that come with them and lesser known episodes from his life. The narrative centers on his skill as a military strategist, his leadership and his idea of Swarajya.",
+    "poster_url": "https://image.tmdb.org/t/p/w500/A4DaAilEzMr9FqNdgPz0KHrakK3.jpg",
+    "cast_crew": [
+      {
+        "name": "Rishab Shetty",
+        "role": "Chhatrapati Shivaji Maharaj",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/eRaOUg2B02XH1l6P4juGzaPDr3u.jpg"
+      },
+      {
+        "name": "Bhumi Pednekar",
+        "role": "Belawadi Mallamma",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/bdTjdiCRdnQJOUFoLcAsZKhcb64.jpg"
+      },
+      {
+        "name": "Vivek Oberoi",
+        "role": "Cast",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/60T3Q8CsxF4kF6RIHZ1yis2Q0wA.jpg"
+      },
+      {
+        "name": "Arjun Rampal",
+        "role": "Cast",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/1F81WNcVV5cW9O4D5Otk1Y2WHV9.jpg"
+      },
+      {
+        "name": "Shefali Shah",
+        "role": "Rajmata Jijabai",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/9F8UGARvP7w10Chq5povDPHpfUC.jpg"
+      },
+      {
+        "name": "Sandeep Singh",
+        "role": "Director",
+        "kind": "crew",
+        "profile_url": null
+      },
+      {
+        "name": "Sandeep Singh",
+        "role": "Producer",
+        "kind": "crew",
+        "profile_url": null
+      }
+    ]
+  },
+  "love bite|": {
+    "tmdb_id": null,
+    "synopsis": null,
+    "poster_url": null,
+    "cast_crew": []
+  },
+  "jaathakan|": {
+    "tmdb_id": null,
+    "synopsis": null,
+    "poster_url": null,
+    "cast_crew": []
+  },
+  "kuruppinte kuzhimaadam|": {
+    "tmdb_id": null,
+    "synopsis": null,
+    "poster_url": null,
+    "cast_crew": []
+  },
+  "kuruppinte kuzhimaadam|2026": {
+    "tmdb_id": null,
+    "synopsis": null,
+    "poster_url": null,
+    "cast_crew": []
+  },
+  "jaathakan|2026": {
+    "tmdb_id": null,
+    "synopsis": null,
+    "poster_url": null,
+    "cast_crew": []
   }
 }

@@ -1,15 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Malappuram">
-<style>.fill{fill:transparent}</style>
-<path class="fill" d="M18 54h28V42H18z"/>
-<g fill="none" stroke="#474B54" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-<path d="M8 54h48"/>
-<path d="M18 54V42h28v12"/>
-<path d="M18 42a14 14 0 0 1 28 0"/>
-<path d="M32 28v-4"/>
-<circle cx="32" cy="21" r="3"/>
-<path d="M14 54V32M10 32l4-6 4 6"/>
-<path d="M50 54V32M46 32l4-6 4 6"/>
-<path d="M27 54v-6a5 5 0 0 1 10 0v6"/>
-<path d="M21 46h2M41 46h2"/>
-</g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 64" fill="none" stroke="#474B54" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" width="80" height="64" role="img" aria-label="Malappuram"><style>.landmark-fill{fill:transparent}.landmark-cutout{fill:#FFFFFF}</style><path d="M8 50c8-6 14-18 22-22M72 50c-8-6-14-18-22-22"></path> <path class="landmark-fill" d="M14 50V30h12v20H14zM54 50V30h12v20H54z"></path> <path class="landmark-fill" d="M26 50V24h28v26H26z"></path> <path class="landmark-fill" d="M31 24c0-5 4-9 9-9s9 4 9 9H31z"></path> <path d="M14 50V30h12M54 30h12v20"></path> <path d="M26 50V24h28v26"></path> <path d="M24 24h32M12 30h14M54 30h14"></path> <path d="M31 24c0-5 4-9 9-9s9 4 9 9M40 11v4"></path> <path d="M26 24v-4.5c0-1.5 1-2.5 2-2.5s2 1 2 2.5V24M50 24v-4.5c0-1.5 1-2.5 2-2.5s2 1 2 2.5V24"></path> <path class="landmark-cutout" d="M33 50V37c0-4 3.1-7 7-7s7 3 7 7v13H33z"></path> <path d="M33 50V37c0-4 3.1-7 7-7s7 3 7 7v13"></path> <path d="M18 42v-5a2 2 0 0 1 4 0v5M58 42v-5a2 2 0 0 1 4 0v5"></path> <path d="M30 28h20"></path> <path d="M8 50h64M12 54.5c9-2 18-2 28 0s19 2 28 0"></path></svg>

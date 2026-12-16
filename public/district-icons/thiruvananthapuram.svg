@@ -1,15 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="9.5 16.5 45 45" width="64" height="64" role="img" aria-label="Thiruvananthapuram">
-<style>.fill{fill:transparent}</style>
-<path class="fill" d="M20 54h24V46H20z"/>
-<g fill="none" stroke="#474B54" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-<path d="M14 54h36"/>
-<path d="M20 54V46h24v8"/>
-<path d="M18 46h28"/>
-<path d="M20 46l4-8h16l4 8"/>
-<path d="M24 38l4-8h8l4 8"/>
-<path d="M28 30h8"/>
-<path d="M32 30v-6"/>
-<path d="M28 54v-4a4 4 0 0 1 8 0v4"/>
-<path d="M22 50h2M40 50h2"/>
-</g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 64" fill="none" stroke="#474B54" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" width="80" height="64" role="img" aria-label="Thiruvananthapuram"><style>.landmark-fill{fill:transparent}.landmark-cutout{fill:#FFFFFF}</style><path class="landmark-fill" d="M16 51l3-7h42l3 7H16z"></path> <path class="landmark-fill" d="M20 44l2.5-6h35l2.5 6H20z"></path> <path class="landmark-fill" d="M23 38l2-5.5h30l2 5.5H23z"></path> <path class="landmark-fill" d="M25.5 32.5l2-5.5h25l2 5.5h-29z"></path> <path class="landmark-fill" d="M28 27l2-5h20l2 5H28z"></path> <path class="landmark-fill" d="M30 22l2-5h16l2 5H30z"></path> <path d="M16 51l3-7h42l3 7"></path> <path d="M20 44l2.5-6h35l2.5 6"></path> <path d="M23 38l2-5.5h30l2 5.5"></path> <path d="M25.5 32.5l2-5.5h25l2 5.5"></path> <path d="M28 27l2-5h20l2 5"></path> <path d="M30 22l2-5h16l2 5"></path> <path class="landmark-fill" d="M31 17v-3.5c0-1.5 4-2.5 9-2.5s9 1 9 2.5V17H31z"></path> <path d="M31 17v-3.5c0-1.5 4-2.5 9-2.5s9 1 9 2.5V17"></path> <path d="M33 8.5v2.5M36.5 8v2.5M40 7.5v3M43.5 8v2.5M47 8.5v2.5"></path> <path d="M26 40v4M31 40v4M49 40v4M54 40v4"></path> <path d="M29 34.5v3.5M35 34.5v3.5M40 34.5v3.5M45 34.5v3.5M51 34.5v3.5"></path> <path d="M32 29v3.5M40 29v3.5M48 29v3.5"></path> <path d="M34 24v3M40 24v3M46 24v3"></path> <path class="landmark-cutout" d="M35.5 51v-8.5h9V51h-9z"></path> <path d="M35.5 51v-8.5h9V51M40 42.5V51"></path> <path d="M8 51h64M14 55h52"></path></svg>
