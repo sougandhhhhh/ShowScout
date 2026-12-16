@@ -181,6 +181,7 @@ def _is_confident_match(
     query_year: Optional[int],
     query_date: str,
     candidate: dict[str, Any],
+    languages: list[str] | None = None,
 ) -> bool:
     q_norm = _norm_title(query_title)
     if not q_norm:
@@ -192,6 +193,13 @@ def _is_confident_match(
     c_year = int(c_date[:4]) if len(c_date) >= 4 and c_date[:4].isdigit() else None
 
     if query_year is not None and c_year is not None and abs(query_year - c_year) > 1:
+        return False
+
+    # Reject same-title foreign films when movie languages are known
+    # (e.g. Russian "Ramayana" 1976 or Korean "Gentleman" 2022).
+    expected_codes = set(_movie_lang_codes(languages))
+    c_lang = (candidate.get("original_language") or "").strip().lower()
+    if expected_codes and c_lang and c_lang not in expected_codes:
         return False
 
     if q_norm in (c_title, c_orig):
@@ -234,8 +242,7 @@ def _fuzzy_match_candidates(
         return []
     q_prefix = q_sig[:2]
 
-    expected_codes = _movie_lang_codes(languages)
-    primary_code = expected_codes[0] if expected_codes else None
+    expected_codes = set(_movie_lang_codes(languages))
 
     matched: list[tuple[int, float, dict[str, Any]]] = []
     for cand in results:
@@ -246,10 +253,9 @@ def _fuzzy_match_candidates(
         if day_diff > 31:
             continue
 
-        if primary_code:
-            cand_lang = (cand.get("original_language") or "").strip().lower()
-            if cand_lang != primary_code:
-                continue
+        cand_lang = (cand.get("original_language") or "").strip().lower()
+        if expected_codes and cand_lang and cand_lang not in expected_codes:
+            continue
 
         title_hit = False
         for raw_ct in (cand.get("title") or "", cand.get("original_title") or ""):
@@ -363,6 +369,10 @@ def _fetch_movie_entry_by_id(client: httpx.Client, api_key: str, tmdb_id: int) -
         det = resp.json()
         return {
             "tmdb_id": int(det.get("id") or tmdb_id),
+            "title": (det.get("title") or "").strip() or None,
+            "original_title": (det.get("original_title") or "").strip() or None,
+            "release_date": (det.get("release_date") or "").strip() or None,
+            "original_language": (det.get("original_language") or "").strip().lower() or None,
             "synopsis": (det.get("overview") or "").strip() or None,
             "poster_url": (
                 f"{TMDB_POSTER_BASE}{det['poster_path']}"
@@ -373,6 +383,38 @@ def _fetch_movie_entry_by_id(client: httpx.Client, api_key: str, tmdb_id: int) -
         }
     except Exception:
         return {"tmdb_id": None, "synopsis": None, "poster_url": None, "cast_crew": []}
+
+
+def _entry_is_valid_for_movie(entry: dict[str, Any] | None, movie: dict[str, Any]) -> bool:
+    """Validate a cached TMDB entry against the movie's title and languages.
+
+    Legacy entries without metadata are treated as invalid so they are
+    re-verified against TMDB instead of being trusted forever.
+    """
+    if not entry or entry.get("tmdb_id") is None:
+        return False
+    has_title = bool(entry.get("title") or entry.get("original_title"))
+    has_lang = bool(entry.get("original_language"))
+    has_date = bool(entry.get("release_date"))
+    if not (has_title or has_lang or has_date):
+        return False
+
+    expected_codes = set(_movie_lang_codes(movie.get("languages")))
+    e_lang = (entry.get("original_language") or "").strip().lower()
+    if expected_codes and e_lang and e_lang not in expected_codes:
+        return False
+
+    if has_title:
+        q_norm = _norm_title(movie.get("title") or "")
+        q_base = _norm_title(_strip_subtitle(movie.get("title") or ""))
+        cand_norms = {
+            n for n in (_norm_title(entry.get("title") or ""), _norm_title(entry.get("original_title") or "")) if n
+        }
+        if q_norm and cand_norms and q_norm not in cand_norms and q_base not in cand_norms:
+            best_sim = max(SequenceMatcher(None, q_norm, c).ratio() for c in cand_norms)
+            if best_sim < 0.6:
+                return False
+    return True
 
 
 def _search_tmdb_results(
@@ -436,6 +478,7 @@ def enrich_movies_with_tmdb(
             alias_id = aliases.get(norm_t)
 
             entry = cache.get(cache_key)
+            entry_valid = _entry_is_valid_for_movie(entry, m)
             if alias_id is not None:
                 needs_lookup = (
                     entry is None
@@ -443,11 +486,12 @@ def enrich_movies_with_tmdb(
                     or "cast_crew" not in entry
                 )
             else:
-                # Re-check previously unmatched entries or matched entries missing cast_crew
+                # Re-check unmatched entries, missing cast_crew, or invalid/stale matches
                 needs_lookup = (
                     entry is None
                     or entry.get("tmdb_id") is None
                     or "cast_crew" not in entry
+                    or not entry_valid
                 )
 
             if needs_lookup and client and key and title:
@@ -458,7 +502,7 @@ def enrich_movies_with_tmdb(
                     cache[cache_key] = entry
                     dirty = True
                     time.sleep(0.1)
-                elif entry and entry.get("tmdb_id") is not None:
+                elif entry and entry.get("tmdb_id") is not None and entry_valid:
                     entry["cast_crew"] = _fetch_credits(client, key, int(entry["tmdb_id"]))
                     cache[cache_key] = entry
                     dirty = True
@@ -476,7 +520,8 @@ def enrich_movies_with_tmdb(
                             if short_q and short_q != search_q:
                                 results = _search_tmdb_results(client, key, short_q, query_year)
 
-                        confident = [r for r in results if _is_confident_match(title, query_year, rel_date, r)]
+                        langs = m.get("languages")
+                        confident = [r for r in results if _is_confident_match(title, query_year, rel_date, r, langs)]
                         if not confident:
                             base_q = _strip_subtitle(search_q)
                             if base_q and _norm_title(base_q) != _norm_title(search_q):
@@ -486,7 +531,7 @@ def enrich_movies_with_tmdb(
                                     if er.get("id") not in seen_ids:
                                         results.append(er)
                                         seen_ids.add(er.get("id"))
-                                confident = [r for r in results if _is_confident_match(title, query_year, rel_date, r)]
+                                confident = [r for r in results if _is_confident_match(title, query_year, rel_date, r, langs)]
 
                         best: Optional[dict[str, Any]] = None
                         if len(confident) == 1 or (
@@ -512,6 +557,10 @@ def enrich_movies_with_tmdb(
                             tid = best.get("id")
                             entry = {
                                 "tmdb_id": tid,
+                                "title": (best.get("title") or "").strip() or None,
+                                "original_title": (best.get("original_title") or "").strip() or None,
+                                "release_date": (best.get("release_date") or "").strip() or None,
+                                "original_language": (best.get("original_language") or "").strip().lower() or None,
                                 "synopsis": (best.get("overview") or "").strip() or None,
                                 "poster_url": (
                                     f"{TMDB_POSTER_BASE}{best['poster_path']}"

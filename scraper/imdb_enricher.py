@@ -19,7 +19,7 @@ import httpx
 import pyimdb
 
 from engine.time_utils import today_ist_str
-from tmdb_enricher import _norm_title, _strip_subtitle, _tmdb_get
+from tmdb_enricher import _movie_lang_codes, _norm_title, _strip_subtitle, _tmdb_get
 
 DEFAULT_IMDB_CACHE_PATH = Path(__file__).resolve().parent / "output" / "imdb_cache.json"
 
@@ -218,11 +218,33 @@ def enrich_movies_with_imdb(
                         try:
                             resp = _tmdb_get(
                                 tmdb_client,
-                                f"https://api.themoviedb.org/3/movie/{int(tmdb_id)}/external_ids",
-                                params={"api_key": api_key},
+                                f"https://api.themoviedb.org/3/movie/{int(tmdb_id)}",
+                                params={"api_key": api_key, "append_to_response": "external_ids"},
                             )
                             if resp.status_code == 200:
-                                imdb_id = (resp.json() or {}).get("imdb_id") or None
+                                det = resp.json() or {}
+                                # Guard: do not trust a TMDB id whose language contradicts the movie.
+                                expected = set(_movie_lang_codes(m.get("languages")))
+                                det_lang = (det.get("original_language") or "").strip().lower()
+                                det_title = (det.get("title") or det.get("original_title") or "").strip()
+                                mismatch = bool(expected and det_lang and det_lang not in expected)
+                                if not mismatch and det_title and det.get("id") is not None:
+                                    q_norm = _norm_title(title)
+                                    d_norm = _norm_title(det.get("title") or "")
+                                    d_orig = _norm_title(det.get("original_title") or "")
+                                    if q_norm and q_norm not in (d_norm, d_orig):
+                                        from difflib import SequenceMatcher
+                                        sim = max(
+                                            SequenceMatcher(None, q_norm, d_norm).ratio() if d_norm else 0.0,
+                                            SequenceMatcher(None, q_norm, d_orig).ratio() if d_orig else 0.0,
+                                        )
+                                        if sim < 0.6:
+                                            mismatch = True
+                                if mismatch:
+                                    imdb_id = None
+                                else:
+                                    ext = det.get("external_ids") or det
+                                    imdb_id = (ext.get("imdb_id") if isinstance(ext, dict) else None) or None
                         except Exception:
                             imdb_id = None
 

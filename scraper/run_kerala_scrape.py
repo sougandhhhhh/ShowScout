@@ -1150,6 +1150,17 @@ async def run_pipeline(args: argparse.Namespace) -> int:
     tmp_path.write_text(json.dumps(payload_dict, indent=2, ensure_ascii=False), encoding="utf-8")
 
     ok = validate_and_report(payload_dict, auto_merged_pairs=dedup_stats.get("auto_merged_pairs"))
+
+    # Guard against wrong TMDB/IMDb matches (e.g. same-title foreign film)
+    from verify_movie_matches import verify_movies
+
+    match_issues = verify_movies(payload_dict)
+    match_failures = [i for i in match_issues if i.get("reasons") or i.get("reason")]
+    if match_issues:
+        print("Movie match verification:", json.dumps(match_issues, ensure_ascii=False))
+    if match_failures:
+        print(f"ERROR: {len(match_failures)} movie TMDB/IMDb match issue(s)", file=sys.stderr)
+        ok = False
     if not ok:
         print(f"\nERROR: Validation failed. Previous {out_path} was NOT overwritten (staged at {tmp_path}).", file=sys.stderr)
         return 1

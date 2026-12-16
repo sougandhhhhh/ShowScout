@@ -265,7 +265,11 @@
         "kind": "crew",
         "profile_url": "https://image.tmdb.org/t/p/w185/uAMUDrZlkSruuSnXcdO9K5Mf6xU.jpg"
       }
-    ]
+    ],
+    "title": "Ramayana",
+    "original_title": "Ramayana",
+    "release_date": null,
+    "original_language": "hi"
   },
   "aot aakasamlo oka tara|2026": {
     "tmdb_id": 1322273,
@@ -2629,7 +2633,11 @@
         "kind": "crew",
         "profile_url": "https://image.tmdb.org/t/p/w185/poOsO2uzAM9pEU9qXJ9y7vZZ9dI.jpg"
       }
-    ]
+    ],
+    "title": "Gentleman",
+    "original_title": "Gentleman",
+    "release_date": "1993-07-13",
+    "original_language": "ta"
   },
   "jailer 2|2026": {
     "tmdb_id": 1234139,
@@ -3441,73 +3449,6 @@
       }
     ]
   },
-  "ramayana|": {
-    "tmdb_id": 1252019,
-    "synopsis": "This is not just an ordinary story. It contains the teachings of the ancient sages, which are presented through an allegorical narrative combined with philosophy and bhakti. The characters of Rama, Sita, Lakshmana, Bharata, Hanuman and Ravana are integral parts of the cultural consciousness of India.",
-    "poster_url": "https://image.tmdb.org/t/p/w500/bk7Y6vlm7eKb051iWUWuiCmDBMd.jpg",
-    "cast_crew": [
-      {
-        "name": "Gennadi Pechnikov",
-        "role": "Cast",
-        "kind": "cast",
-        "profile_url": "https://image.tmdb.org/t/p/w185/9Dna2BDimtB9ekoRFVFgVGz5Bbb.jpg"
-      },
-      {
-        "name": "Margarita Kupriyanova",
-        "role": "Cast",
-        "kind": "cast",
-        "profile_url": "https://image.tmdb.org/t/p/w185/kwMHbaI8grVIMC9YJNuDczxxaLw.jpg"
-      },
-      {
-        "name": "Ivan Voronov",
-        "role": "Cast",
-        "kind": "cast",
-        "profile_url": "https://image.tmdb.org/t/p/w185/r3zjB7NQYk5xLA1YtHivpHuBpZV.jpg"
-      },
-      {
-        "name": "Boris Chukaev",
-        "role": "Cast",
-        "kind": "cast",
-        "profile_url": null
-      },
-      {
-        "name": "Galina Stepanova",
-        "role": "Cast",
-        "kind": "cast",
-        "profile_url": "https://image.tmdb.org/t/p/w185/r9yNfkIq6CHyIXxrh1KlUIfmUSL.jpg"
-      },
-      {
-        "name": "Valeria Menikovskaya",
-        "role": "Cast",
-        "kind": "cast",
-        "profile_url": "https://image.tmdb.org/t/p/w185/qzCMysnlCfKmqnvGIywHZbATBfA.jpg"
-      },
-      {
-        "name": "Vladimir Poluparnev",
-        "role": "Cast",
-        "kind": "cast",
-        "profile_url": null
-      },
-      {
-        "name": "Yuriy Luchenko",
-        "role": "Cast",
-        "kind": "cast",
-        "profile_url": "https://image.tmdb.org/t/p/w185/i18b5suHTkfJDYFuDI6sjxdRnDP.jpg"
-      },
-      {
-        "name": "Mikhail Androsov",
-        "role": "Cast",
-        "kind": "cast",
-        "profile_url": null
-      },
-      {
-        "name": "Vladimir Grave",
-        "role": "Director",
-        "kind": "crew",
-        "profile_url": null
-      }
-    ]
-  },
   "kabhi khushi kabhie gham|": {
     "tmdb_id": 10757,
     "synopsis": "Years after his father disowns his adopted brother for marrying a woman of lower social standing, a young man goes on a mission to reunite his family.",
@@ -3974,73 +3915,6 @@
         "role": "Producer",
         "kind": "crew",
         "profile_url": "https://image.tmdb.org/t/p/w185/4wnvpMpX9ZkSQaLj9PysKPIUQNr.jpg"
-      }
-    ]
-  },
-  "gentleman|": {
-    "tmdb_id": 848198,
-    "synopsis": "Hyun-soo, a C.E.O of a private detective agency, visits a pension with a client asking for her dog. While waiting outside of pension, he is falsely accused of kidnapping the client. During the arrest Hyun-soo, a serious car accident occurs and people misunderstand Hyun-soo as a prosecutor instead of a suspect. To find the real criminal, Hyun-soo pretends to be a prosecutor. Hwa-jin is an elite prosecutor but demoted to the provinces while trying to catch a law firm conglomerate Do-hoon, who colluded with the prosecutor’s leadership, meets Hyun-soo. Hwa-jin finds out the case is related to Do-hoon, she begins cooperating with Hyun-soo. While cooperating is on-going, they realize that there is a dirty truth behind the crime.",
-    "poster_url": "https://image.tmdb.org/t/p/w500/bTyD004PndbO9xu9p2aBlmp9xQT.jpg",
-    "cast_crew": [
-      {
-        "name": "Ju Ji-hoon",
-        "role": "Ji Hyun-soo",
-        "kind": "cast",
-        "profile_url": "https://image.tmdb.org/t/p/w185/7PYfUrBBXhYv5PIsTalJhjbRteg.jpg"
-      },
-      {
-        "name": "Park Sung-woong",
-        "role": "Kwon Do-hoon",
-        "kind": "cast",
-        "profile_url": "https://image.tmdb.org/t/p/w185/m6k3SCs4ppc73PaYQuGsVctmGTg.jpg"
-      },
-      {
-        "name": "Choi Sung-eun",
-        "role": "Kim Hwa-jin",
-        "kind": "cast",
-        "profile_url": "https://image.tmdb.org/t/p/w185/sbtcXMrHoFVyX2Mw5s5NDryaUaM.jpg"
-      },
-      {
-        "name": "Park Hae-eun",
-        "role": "I-rang",
-        "kind": "cast",
-        "profile_url": "https://image.tmdb.org/t/p/w185/zQi2Lkb1Npttz85s9zbtU6MxXaG.jpg"
-      },
-      {
-        "name": "Kang Hong-suk",
-        "role": "Chang-mo",
-        "kind": "cast",
-        "profile_url": "https://image.tmdb.org/t/p/w185/zsFLX87yKye13rW7YZ2ZmjlH7Gy.jpg"
-      },
-      {
-        "name": "Lee Dal",
-        "role": "Pil-yong",
-        "kind": "cast",
-        "profile_url": "https://image.tmdb.org/t/p/w185/wvsLHglVVWsklbnmBEk6pAwhJOs.jpg"
-      },
-      {
-        "name": "Kwon Han-sol",
-        "role": "Joo-young",
-        "kind": "cast",
-        "profile_url": "https://image.tmdb.org/t/p/w185/gsClcgw50ZBuujaS4AE2qPklEfG.jpg"
-      },
-      {
-        "name": "Lee Seo-hwan",
-        "role": "Manager Lee",
-        "kind": "cast",
-        "profile_url": "https://image.tmdb.org/t/p/w185/xy6JlnuWWtEgb4I6tPuTpYc7hxp.jpg"
-      },
-      {
-        "name": "Park Ji-hoon",
-        "role": "Myeong-ho",
-        "kind": "cast",
-        "profile_url": "https://image.tmdb.org/t/p/w185/a1lhJxxIBlJL7roIDY4dOEoRMML.jpg"
-      },
-      {
-        "name": "Kim Kyoung-won",
-        "role": "Director",
-        "kind": "crew",
-        "profile_url": null
       }
     ]
   },
@@ -5438,5 +5312,76 @@
     "synopsis": null,
     "poster_url": null,
     "cast_crew": []
+  },
+  "gentleman tamil|": {
+    "tmdb_id": 66530,
+    "synopsis": "Kicha is a modern-day Robin Hood, who along with his friend, Mani, steals from the rich to aid the poor. In society, he is a respected man who runs a small business.",
+    "poster_url": "https://image.tmdb.org/t/p/w500/dCQ5YBMRGhTuDvbpeOx5NWGqt5J.jpg",
+    "cast_crew": [
+      {
+        "name": "Arjun Sarja",
+        "role": "Krishnamoorthy 'Kicha'",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/fQ0yTvyDdykFxfHNYKNfRKzlCyz.jpg"
+      },
+      {
+        "name": "Madhoo",
+        "role": "Susheela 'Susi'",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/vH4fS92NFq0k2TGTPZe9I5qdPbo.jpg"
+      },
+      {
+        "name": "M. N. Nambiar",
+        "role": "Ramesh's Father",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/neeF4jM09EaRB70PZJHDLogPEoN.jpg"
+      },
+      {
+        "name": "Goundamani",
+        "role": "Mani",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/4EKoMyisk7wGdBYqhsTwu5D1fZf.jpg"
+      },
+      {
+        "name": "Charan Raj",
+        "role": "Azhagar Nambi",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/mmEb8jPvyhg6BisENTxM3LQpaCr.jpg"
+      },
+      {
+        "name": "Subhashri",
+        "role": "Sugandhi",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/icE71nLDJmTuhmmU3xzM8HtUcsu.jpg"
+      },
+      {
+        "name": "Senthil",
+        "role": "Babloo",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/4p0yBgR0tmfVi8evBBG5epJtVIs.jpg"
+      },
+      {
+        "name": "Vineeth Radhakrishnan",
+        "role": "Ramesh",
+        "kind": "cast",
+        "profile_url": "https://image.tmdb.org/t/p/w185/dvni43nbWY6J6DPh4W6CyE5oiiW.jpg"
+      },
+      {
+        "name": "Shankar",
+        "role": "Director",
+        "kind": "crew",
+        "profile_url": "https://image.tmdb.org/t/p/w185/p9fL8NqPX6m5u9cFDo8suAlunaR.jpg"
+      },
+      {
+        "name": "K. T. Kunjumon",
+        "role": "Producer",
+        "kind": "crew",
+        "profile_url": "https://image.tmdb.org/t/p/w185/poOsO2uzAM9pEU9qXJ9y7vZZ9dI.jpg"
+      }
+    ],
+    "title": "Gentleman",
+    "original_title": "Gentleman",
+    "release_date": "1993-07-13",
+    "original_language": "ta"
   }
 }

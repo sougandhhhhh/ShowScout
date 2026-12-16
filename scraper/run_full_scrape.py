@@ -238,6 +238,17 @@ def main() -> int:
     out_sql = OUT_DIR / f"kerala_bms_district_{tag}.sql"
     payload, _audit = merge_kerala_sources(bms_path, dist_path, out_json, out_db, out_sql)
     ok = validate_and_report(payload)
+
+    # Guard against wrong TMDB/IMDb matches (e.g. same-title foreign film)
+    from verify_movie_matches import verify_movies
+
+    match_issues = verify_movies(payload)
+    match_failures = [i for i in match_issues if i.get("reasons") or i.get("reason")]
+    if match_issues:
+        print("Movie match verification:", json.dumps(match_issues, ensure_ascii=False))
+    if match_failures:
+        print(f"ERROR: {len(match_failures)} movie TMDB/IMDb match issue(s)", file=sys.stderr)
+        ok = False
     by_date: dict[str, int] = defaultdict(int)
     for s in payload.get("showtimes") or []:
         by_date[s.get("date") or "?"] += 1

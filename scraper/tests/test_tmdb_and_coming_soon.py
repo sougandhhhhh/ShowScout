@@ -8,7 +8,9 @@ from pathlib import Path
 from run_kerala_scrape import _is_valid_kerala_coming_soon_movie, _parse_likes_score
 from tmdb_enricher import (
     _build_cast_crew_from_credits,
+    _entry_is_valid_for_movie,
     _fuzzy_match_candidates,
+    _is_confident_match,
     _significant_words,
     _strip_subtitle,
     enrich_movies_with_tmdb,
@@ -170,3 +172,142 @@ def test_title_alias_override_and_unmatched_logging(tmp_path: Path, monkeypatch,
     assert movies[1]["cast_crew"] == []
     out = capsys.readouterr().out
     assert 'unmatched_tmdb=["Magic Magic Moment"]' in out
+
+
+def test_confident_match_rejects_wrong_language_same_title() -> None:
+    russian = {
+        "id": 1252019,
+        "title": "Ramayana",
+        "original_title": "Ramayana",
+        "release_date": "1976-06-06",
+        "original_language": "ru",
+    }
+    correct = {
+        "id": 656908,
+        "title": "Ramayana",
+        "original_title": "Ramayana",
+        "release_date": "2026-12-17",
+        "original_language": "hi",
+    }
+    assert _is_confident_match("Ramayana", 2026, "2026-12-17", russian, ["Malayalam", "Hindi"]) is False
+    assert _is_confident_match("Ramayana", 2026, "2026-12-17", correct, ["Malayalam", "Hindi"]) is True
+    korean = {
+        "id": 848198,
+        "title": "Gentleman",
+        "release_date": "2022-12-28",
+        "original_language": "ko",
+    }
+    assert _is_confident_match("Gentleman (Tamil)", None, "2026-12-17", korean, ["Tamil"]) is False
+
+
+def test_invalid_cached_entry_triggers_refresh_and_language_filter(tmp_path: Path, monkeypatch) -> None:
+    class _Resp:
+        def __init__(self, payload):
+            self.status_code = 200
+            self._payload = payload
+
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return self._payload
+
+    def _fake_tmdb_get(client, url, *, params):
+        if "/search/movie" in url:
+            return _Resp(
+                {
+                    "results": [
+                        {
+                            "id": 1252019,
+                            "title": "Ramayana",
+                            "original_title": "Ramayana",
+                            "release_date": "1976-06-06",
+                            "original_language": "ru",
+                            "overview": "wrong",
+                            "poster_path": "/wrong.jpg",
+                            "popularity": 99.0,
+                        },
+                        {
+                            "id": 656908,
+                            "title": "Ramayana",
+                            "original_title": "Ramayana",
+                            "release_date": "2026-12-17",
+                            "original_language": "hi",
+                            "overview": "right",
+                            "poster_path": "/right.jpg",
+                            "popularity": 50.0,
+                        },
+                    ]
+                }
+            )
+        if "/movie/656908/credits" in url:
+            return _Resp(
+                {
+                    "cast": [{"name": "Ranbir Kapoor", "character": "Rama", "order": 0, "profile_path": "/r.jpg"}],
+                    "crew": [{"name": "Nitesh Tiwari", "job": "Director", "profile_path": "/n.jpg"}],
+                }
+            )
+        return _Resp({})
+
+    import tmdb_enricher
+
+    monkeypatch.setattr(tmdb_enricher, "_tmdb_get", _fake_tmdb_get)
+    aliases_file = tmp_path / "aliases.json"
+    aliases_file.write_text("{}", encoding="utf-8")
+    cache_file = tmp_path / "tmdb_cache.json"
+    cache_file.write_text(
+        json.dumps(
+            {
+                "ramayana|2026": {
+                    "tmdb_id": 1252019,
+                    "title": "Ramayana",
+                    "original_language": "ru",
+                    "release_date": "1976-06-06",
+                    "synopsis": "wrong",
+                    "poster_url": None,
+                    "cast_crew": [],
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+    movies = [
+        {
+            "title": "Ramayana",
+            "release_date": "2026-12-17",
+            "languages": ["Malayalam", "Hindi"],
+            "tmdb_id": None,
+            "cast_crew": [],
+        }
+    ]
+    matched, unmatched = enrich_movies_with_tmdb(
+        movies,
+        api_key="dummy-key",
+        cache_path=cache_file,
+        aliases_path=aliases_file,
+    )
+    assert (matched, unmatched) == (1, 0)
+    assert movies[0]["tmdb_id"] == 656908
+    assert movies[0]["cast_crew"][0]["name"] == "Ranbir Kapoor"
+
+
+def test_cache_entry_requires_metadata_and_language_match() -> None:
+    movie = {"title": "Ramayana", "languages": ["Malayalam", "Hindi"]}
+    legacy = {"tmdb_id": 656908, "synopsis": "x", "poster_url": None, "cast_crew": []}
+    assert _entry_is_valid_for_movie(legacy, movie) is False
+    wrong = {
+        "tmdb_id": 1252019,
+        "title": "Ramayana",
+        "release_date": "1976-06-06",
+        "original_language": "ru",
+        "cast_crew": [],
+    }
+    assert _entry_is_valid_for_movie(wrong, movie) is False
+    good = {
+        "tmdb_id": 656908,
+        "title": "Ramayana",
+        "release_date": "2026-12-17",
+        "original_language": "hi",
+        "cast_crew": [],
+    }
+    assert _entry_is_valid_for_movie(good, movie) is True
