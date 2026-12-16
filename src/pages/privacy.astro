@@ -29,7 +29,7 @@ const cityName = activeCity?.name ?? 'Kochi';
           Privacy Policy
         </h1>
         <p data-i18n="privacy.p1" class="text-sm leading-relaxed text-ink-muted">
-          ShowScout is built on strict data minimization. We do not require user accounts, do not collect names, email addresses, or phone numbers, do not use advertising trackers or cross-site tracking pixels, and never sell or rent visitor data.
+          ShowScout is built on strict data minimization. We do not require user accounts, do not collect registration details such as names, email addresses, or phone numbers, do not use advertising trackers or cross-site tracking pixels, and never sell or rent visitor data. Like any web service, limited technical request metadata (such as IP address) is processed by our hosting layer to deliver pages, and optional browser location may be processed locally on your device.
         </p>
       </header>
 
@@ -47,7 +47,7 @@ const cityName = activeCity?.name ?? 'Kochi';
           2. Optional Geolocation (&ldquo;Use my location&rdquo;)
         </h2>
         <p data-i18n="privacy.p3" class="text-sm leading-relaxed text-ink-muted">
-          Location access is completely optional. If you click &ldquo;Use my location&rdquo; in the location picker and grant browser permission, your approximate coordinates are sent ephemerally to ShowScout&apos;s nearby-lookup endpoint solely to calculate distance to Kerala districts and cinemas in real time. Your coordinates are not stored in any database, tied to a user profile, or retained after the lookup completes.
+          Location access is completely optional. When you click &ldquo;Use my location&rdquo; in the location picker and grant browser permission, your browser calculates the nearest Kerala district <span class="font-medium text-ink">entirely on your device</span>. Your GPS coordinates are not sent to ShowScout&apos;s servers or stored in any database by that feature.
         </p>
       </section>
 
@@ -65,7 +65,8 @@ const cityName = activeCity?.name ?? 'Kochi';
           4. Hosting Logs &amp; Third-Party Assets
         </h2>
         <p data-i18n="privacy.p4" class="text-sm leading-relaxed text-ink-muted">
-          Our edge hosting provider may briefly process standard HTTP request metadata (such as IP address, request path, and user-agent) to serve pages, mitigate abuse, and maintain uptime. Additionally, when your browser loads interactive map tiles (OpenStreetMap) or movie artwork and theatre logos from third-party CDNs, those providers receive standard browser network requests governed by their own policies.
+          ShowScout is hosted on Vercel, whose edge infrastructure transiently processes standard HTTP request metadata (such as IP address, request path, and user-agent) to serve pages, mitigate abuse, and maintain uptime under{' '}
+          <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer" class="font-medium text-accent underline underline-offset-2 hover:text-accent-hover">Vercel&apos;s Privacy Policy</a>. ShowScout does not export, profile, or retain personal server logs in its own database. Additionally, when your browser loads interactive map tiles (<a href="https://osmfoundation.org/wiki/Privacy_Policy" target="_blank" rel="noopener noreferrer" class="font-medium text-accent underline underline-offset-2 hover:text-accent-hover">OpenStreetMap Foundation</a>) or movie artwork and theatre logos from third-party CDNs, those providers receive standard browser network requests governed by their own policies.
         </p>
       </section>
 
@@ -74,7 +75,10 @@ const cityName = activeCity?.name ?? 'Kochi';
           5. Outbound Third-Party Links
         </h2>
         <p data-i18n="privacy.p5" class="text-sm leading-relaxed text-ink-muted">
-          Booking buttons, Google Maps links, trailer links, and external developer links take you off ShowScout to independent third-party platforms (such as BookMyShow, District, Google Maps, or YouTube). ShowScout does not control those services, and their respective privacy policies and terms apply once you leave our site.
+          Booking buttons, map links, trailer links, and external developer links take you off ShowScout to independent third-party platforms, including{' '}
+          <a href="https://in.bookmyshow.com/privacy" target="_blank" rel="noopener noreferrer" class="font-medium text-accent underline underline-offset-2 hover:text-accent-hover">BookMyShow</a>,{' '}
+          <a href="https://www.district.in/policies/privacy" target="_blank" rel="noopener noreferrer" class="font-medium text-accent underline underline-offset-2 hover:text-accent-hover">District</a>,{' '}
+          <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" class="font-medium text-accent underline underline-offset-2 hover:text-accent-hover">Google Maps / YouTube</a>, and GitHub. ShowScout does not control those services, and their respective privacy policies and terms apply once you leave our site.
         </p>
       </section>
 
@@ -83,7 +87,7 @@ const cityName = activeCity?.name ?? 'Kochi';
           6. Children&apos;s Privacy, Your Rights &amp; Contact
         </h2>
         <p data-i18n="privacy.p6" class="text-sm leading-relaxed text-ink-muted">
-          Because ShowScout does not require registration or collect personal data, we do not knowingly collect personal information from minors. For any privacy questions or data inquiries under applicable law (including India&apos;s Digital Personal Data Protection Act), contact{' '}
+          Because ShowScout does not require registration or store user profiles, we do not knowingly collect personal information from minors. If you have questions about what limited technical data may be processed, wish to request correction or deletion of information you shared by email, or want to raise a privacy concern (including under India&apos;s Digital Personal Data Protection Act framework as it takes effect), please write to{' '}
           <a href="mailto:showscoutindia@protonmail.com" class="font-medium text-accent underline underline-offset-2 hover:text-accent-hover">
             showscoutindia@protonmail.com
           </a>.
