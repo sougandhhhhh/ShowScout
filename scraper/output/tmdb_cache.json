@@ -131,7 +131,11 @@
         "kind": "crew",
         "profile_url": null
       }
-    ]
+    ],
+    "title": "Mayan - Chapter 1",
+    "original_title": "മായൻ  - Chapter 1",
+    "release_date": "2026-12-03",
+    "original_language": "ml"
   },
   "hail mary|2026": {
     "tmdb_id": 1704200,
@@ -198,7 +202,11 @@
         "kind": "crew",
         "profile_url": "https://image.tmdb.org/t/p/w185/45kmyvW3Nc8LVsVLxZ8arSeVfD5.jpg"
       }
-    ]
+    ],
+    "title": "Hail Mary",
+    "original_title": "ഹെയ്ൽ മേരി",
+    "release_date": "2026-11-26",
+    "original_language": "ml"
   },
   "ramayana|2026": {
     "tmdb_id": 656908,
@@ -266,9 +274,9 @@
         "profile_url": "https://image.tmdb.org/t/p/w185/uAMUDrZlkSruuSnXcdO9K5Mf6xU.jpg"
       }
     ],
-    "title": "Ramayana",
-    "original_title": "Ramayana",
-    "release_date": null,
+    "title": "Ramayana: Rise of a Legend",
+    "original_title": "रामायणम्",
+    "release_date": "2026-11-05",
     "original_language": "hi"
   },
   "aot aakasamlo oka tara|2026": {
@@ -336,7 +344,11 @@
         "kind": "crew",
         "profile_url": null
       }
-    ]
+    ],
+    "title": "Aakasamlo Oka Tara",
+    "original_title": "ఆకాశం లో ఒక తార",
+    "release_date": "2026-11-20",
+    "original_language": "te"
   },
   "pathira kurukkan|2026": {
     "tmdb_id": 1752428,
@@ -403,7 +415,11 @@
         "kind": "crew",
         "profile_url": null
       }
-    ]
+    ],
+    "title": "Paathira Kurukkan",
+    "original_title": "പാതിരാ കുറുക്കൻ",
+    "release_date": "2026-12-11",
+    "original_language": "ml"
   },
   "thevar|2026": {
     "tmdb_id": 1826744,
@@ -470,7 +486,11 @@
         "kind": "crew",
         "profile_url": null
       }
-    ]
+    ],
+    "title": "Thevar",
+    "original_title": "തേവർ",
+    "release_date": "2026-12-11",
+    "original_language": "ml"
   },
   "pinnale|2026": {
     "tmdb_id": 1822049,
@@ -537,7 +557,11 @@
         "kind": "crew",
         "profile_url": null
       }
-    ]
+    ],
+    "title": "Pinnale",
+    "original_title": "പിന്നാലെ",
+    "release_date": "2026-12-10",
+    "original_language": "ml"
   },
   "cosmic samson|2026": {
     "tmdb_id": 1179380,
@@ -604,7 +628,11 @@
         "kind": "crew",
         "profile_url": "https://image.tmdb.org/t/p/w185/xhjireGEEQrt86zXxGUTy4CqIq0.jpg"
       }
-    ]
+    ],
+    "title": "Cosmic Samson",
+    "original_title": "കോസ്മിക് സാംസൺ",
+    "release_date": "2026-11-27",
+    "original_language": "ml"
   },
   "many many happy returns|2026": {
     "tmdb_id": 1244711,
@@ -671,7 +699,11 @@
         "kind": "crew",
         "profile_url": null
       }
-    ]
+    ],
+    "title": "Many Many Happy Returns",
+    "original_title": "മെനി മെനി ഹാപ്പി റിട്ടേൺസ്",
+    "release_date": "2026-12-04",
+    "original_language": "ml"
   },
   "band of brothers|2026": {
     "tmdb_id": 1842621,
@@ -745,7 +777,11 @@
         "kind": "crew",
         "profile_url": null
       }
-    ]
+    ],
+    "title": "Geng Gila Gila",
+    "original_title": "ഗെങ് ഗില ഗില",
+    "release_date": "2026-12-11",
+    "original_language": "ml"
   },
   "magic magic moment|2026": {
     "tmdb_id": null,
@@ -885,7 +921,11 @@
         "kind": "crew",
         "profile_url": null
       }
-    ]
+    ],
+    "title": "Prempaatta",
+    "original_title": "പ്രേംപാറ്റ",
+    "release_date": "2026-11-27",
+    "original_language": "ml"
   },
   "avengers doomsday|2026": {
     "tmdb_id": 1003596,
@@ -952,7 +992,11 @@
         "kind": "crew",
         "profile_url": "https://image.tmdb.org/t/p/w185/cQJJ24S5gAIC21ewye4Zu1oJsIi.jpg"
       }
-    ]
+    ],
+    "title": "Avengers: Doomsday",
+    "original_title": "Avengers: Doomsday",
+    "release_date": "2026-12-16",
+    "original_language": "en"
   },
   "dune part three|2026": {
     "tmdb_id": 1170608,
@@ -1019,7 +1063,11 @@
         "kind": "crew",
         "profile_url": "https://image.tmdb.org/t/p/w185/fSIQqm9PqqyPexLDRU5WCwS76L6.jpg"
       }
-    ]
+    ],
+    "title": "Dune: Part Three",
+    "original_title": "Dune: Part Three",
+    "release_date": "2026-12-15",
+    "original_language": "en"
   },
   "makkal kaavalan|2026": {
     "tmdb_id": 1503283,
@@ -1086,7 +1134,11 @@
         "kind": "crew",
         "profile_url": "https://image.tmdb.org/t/p/w185/4wnvpMpX9ZkSQaLj9PysKPIUQNr.jpg"
       }
-    ]
+    ],
+    "title": "Makkal Kaavalan",
+    "original_title": "மக்கள் காவலன்",
+    "release_date": "2026-12-04",
+    "original_language": "ta"
   },
   "eetha|2026": {
     "tmdb_id": 1489396,
@@ -1153,7 +1205,11 @@
         "kind": "crew",
         "profile_url": "https://image.tmdb.org/t/p/w185/mYKpPjxkGvyCXMhId8HXZKAyePb.jpg"
       }
-    ]
+    ],
+    "title": "Eetha",
+    "original_title": "ईथा",
+    "release_date": "2026-12-04",
+    "original_language": "hi"
   },
   "dune|2021": {
     "tmdb_id": 438631,
@@ -1426,7 +1482,11 @@
         "kind": "crew",
         "profile_url": "https://image.tmdb.org/t/p/w185/l2WP0xLkRSvTOouQnW0V6dRYKiW.jpg"
       }
-    ]
+    ],
+    "title": "Kabhi Khushi Kabhie Gham",
+    "original_title": "कभी ख़ुशी कभी ग़म",
+    "release_date": "2001-12-14",
+    "original_language": "hi"
   },
   "o m operation mole|2026": {
     "tmdb_id": 1384528,
@@ -1493,7 +1553,11 @@
         "kind": "crew",
         "profile_url": "https://image.tmdb.org/t/p/w185/xnGKntkTDURY5mJ0sOVRI3VIDsY.jpg"
       }
-    ]
+    ],
+    "title": "O.M: Operation Mole",
+    "original_title": "ஓ.ம்: ஆபரேஷன் மோல்",
+    "release_date": "2026-11-19",
+    "original_language": "ta"
   },
   "train|2026": {
     "tmdb_id": 1213227,
@@ -1627,7 +1691,11 @@
         "kind": "crew",
         "profile_url": null
       }
-    ]
+    ],
+    "title": "Annamalai",
+    "original_title": "அண்ணாமலை",
+    "release_date": "1992-06-27",
+    "original_language": "ta"
   },
   "sankarabharanam|1980": {
     "tmdb_id": 30088,
@@ -1694,7 +1762,11 @@
         "kind": "crew",
         "profile_url": null
       }
-    ]
+    ],
+    "title": "Sankarabharanam",
+    "original_title": "శంకరాభరణం",
+    "release_date": "1980-02-02",
+    "original_language": "te"
   },
   "maatrubhumi may war rest in peace|2026": {
     "tmdb_id": 1475768,
@@ -1962,7 +2034,11 @@
         "kind": "crew",
         "profile_url": null
       }
-    ]
+    ],
+    "title": "Arivu",
+    "original_title": "அறிவு",
+    "release_date": "2026-12-11",
+    "original_language": "ta"
   },
   "mr bhaarath|2026": {
     "tmdb_id": 1404362,
@@ -2029,7 +2105,11 @@
         "kind": "crew",
         "profile_url": null
       }
-    ]
+    ],
+    "title": "Mr. Bhaarath",
+    "original_title": "மிஸ்டர் பாரத்",
+    "release_date": "2026-12-11",
+    "original_language": "ta"
   },
   "club kid|2026": {
     "tmdb_id": 1585239,
@@ -2635,8 +2715,8 @@
       }
     ],
     "title": "Gentleman",
-    "original_title": "Gentleman",
-    "release_date": "1993-07-13",
+    "original_title": "ஜென்டில்மேன்",
+    "release_date": "1993-07-30",
     "original_language": "ta"
   },
   "jailer 2|2026": {
@@ -2789,7 +2869,11 @@
         "kind": "crew",
         "profile_url": "https://image.tmdb.org/t/p/w185/k3VBuerXy0GixEQflLgZgQKq8rF.jpg"
       }
-    ]
+    ],
+    "title": "King",
+    "original_title": "किंग",
+    "release_date": "2026-12-24",
+    "original_language": "hi"
   },
   "jumanji open world|2026": {
     "tmdb_id": 1260649,
@@ -2856,7 +2940,11 @@
         "kind": "crew",
         "profile_url": "https://image.tmdb.org/t/p/w185/6nRHjTSi2ZP0P1xZr5HA3GlzXmn.jpg"
       }
-    ]
+    ],
+    "title": "Jumanji: Open World",
+    "original_title": "Jumanji: Open World",
+    "release_date": "2026-12-23",
+    "original_language": "en"
   },
   "athimanoharam|2026": {
     "tmdb_id": 1504729,
@@ -2923,7 +3011,11 @@
         "kind": "crew",
         "profile_url": null
       }
-    ]
+    ],
+    "title": "Athimanoharam",
+    "original_title": "അതിമനോഹരം",
+    "release_date": "2026-12-24",
+    "original_language": "ml"
   },
   "avengers doomsday|": {
     "tmdb_id": 1003596,
@@ -2990,7 +3082,11 @@
         "kind": "crew",
         "profile_url": "https://image.tmdb.org/t/p/w185/cQJJ24S5gAIC21ewye4Zu1oJsIi.jpg"
       }
-    ]
+    ],
+    "title": "Avengers: Doomsday",
+    "original_title": "Avengers: Doomsday",
+    "release_date": "2026-12-16",
+    "original_language": "en"
   },
   "dune part three|": {
     "tmdb_id": 1170608,
@@ -3057,7 +3153,11 @@
         "kind": "crew",
         "profile_url": "https://image.tmdb.org/t/p/w185/fSIQqm9PqqyPexLDRU5WCwS76L6.jpg"
       }
-    ]
+    ],
+    "title": "Dune: Part Three",
+    "original_title": "Dune: Part Three",
+    "release_date": "2026-12-15",
+    "original_language": "en"
   },
   "pathira kurukkan|": {
     "tmdb_id": null,
@@ -3130,7 +3230,11 @@
         "kind": "crew",
         "profile_url": null
       }
-    ]
+    ],
+    "title": "Pinnale",
+    "original_title": "പിന്നാലെ",
+    "release_date": "2026-12-10",
+    "original_language": "ml"
   },
   "club kid|": {
     "tmdb_id": 1585239,
@@ -3264,7 +3368,11 @@
         "kind": "crew",
         "profile_url": null
       }
-    ]
+    ],
+    "title": "Mr. Bhaarath",
+    "original_title": "மிஸ்டர் பாரத்",
+    "release_date": "2026-12-11",
+    "original_language": "ta"
   },
   "mr mrs grey|": {
     "tmdb_id": 1815854,
@@ -3447,7 +3555,11 @@
         "kind": "crew",
         "profile_url": null
       }
-    ]
+    ],
+    "title": "Mayan - Chapter 1",
+    "original_title": "മായൻ  - Chapter 1",
+    "release_date": "2026-12-03",
+    "original_language": "ml"
   },
   "kabhi khushi kabhie gham|": {
     "tmdb_id": 10757,
@@ -3514,7 +3626,11 @@
         "kind": "crew",
         "profile_url": "https://image.tmdb.org/t/p/w185/l2WP0xLkRSvTOouQnW0V6dRYKiW.jpg"
       }
-    ]
+    ],
+    "title": "Kabhi Khushi Kabhie Gham",
+    "original_title": "कभी ख़ुशी कभी ग़म",
+    "release_date": "2001-12-14",
+    "original_language": "hi"
   },
   "hail mary|": {
     "tmdb_id": 1704200,
@@ -3581,7 +3697,11 @@
         "kind": "crew",
         "profile_url": "https://image.tmdb.org/t/p/w185/45kmyvW3Nc8LVsVLxZ8arSeVfD5.jpg"
       }
-    ]
+    ],
+    "title": "Hail Mary",
+    "original_title": "ഹെയ്ൽ മേരി",
+    "release_date": "2026-11-26",
+    "original_language": "ml"
   },
   "many many happy returns|": {
     "tmdb_id": 1244711,
@@ -3648,7 +3768,11 @@
         "kind": "crew",
         "profile_url": null
       }
-    ]
+    ],
+    "title": "Many Many Happy Returns",
+    "original_title": "മെനി മെനി ഹാപ്പി റിട്ടേൺസ്",
+    "release_date": "2026-12-04",
+    "original_language": "ml"
   },
   "eetha|": {
     "tmdb_id": 1489396,
@@ -3715,7 +3839,11 @@
         "kind": "crew",
         "profile_url": "https://image.tmdb.org/t/p/w185/mYKpPjxkGvyCXMhId8HXZKAyePb.jpg"
       }
-    ]
+    ],
+    "title": "Eetha",
+    "original_title": "ईथा",
+    "release_date": "2026-12-04",
+    "original_language": "hi"
   },
   "aot aakasamlo oka tara|": {
     "tmdb_id": 1322273,
@@ -3782,7 +3910,11 @@
         "kind": "crew",
         "profile_url": null
       }
-    ]
+    ],
+    "title": "Aakasamlo Oka Tara",
+    "original_title": "ఆకాశం లో ఒక తార",
+    "release_date": "2026-11-20",
+    "original_language": "te"
   },
   "cosmic samson|": {
     "tmdb_id": 1179380,
@@ -3849,7 +3981,11 @@
         "kind": "crew",
         "profile_url": "https://image.tmdb.org/t/p/w185/xhjireGEEQrt86zXxGUTy4CqIq0.jpg"
       }
-    ]
+    ],
+    "title": "Cosmic Samson",
+    "original_title": "കോസ്മിക് സാംസൺ",
+    "release_date": "2026-11-27",
+    "original_language": "ml"
   },
   "makkal kaavalan|": {
     "tmdb_id": 1503283,
@@ -3916,7 +4052,11 @@
         "kind": "crew",
         "profile_url": "https://image.tmdb.org/t/p/w185/4wnvpMpX9ZkSQaLj9PysKPIUQNr.jpg"
       }
-    ]
+    ],
+    "title": "Makkal Kaavalan",
+    "original_title": "மக்கள் காவலன்",
+    "release_date": "2026-12-04",
+    "original_language": "ta"
   },
   "bouma|": {
     "tmdb_id": 1733518,
@@ -4184,7 +4324,11 @@
         "kind": "crew",
         "profile_url": "https://image.tmdb.org/t/p/w185/xnGKntkTDURY5mJ0sOVRI3VIDsY.jpg"
       }
-    ]
+    ],
+    "title": "O.M: Operation Mole",
+    "original_title": "ஓ.ம்: ஆபரேஷன் மோல்",
+    "release_date": "2026-11-19",
+    "original_language": "ta"
   },
   "sankarabharanam|": {
     "tmdb_id": null,
@@ -4257,7 +4401,11 @@
         "kind": "crew",
         "profile_url": null
       }
-    ]
+    ],
+    "title": "Annamalai",
+    "original_title": "அண்ணாமலை",
+    "release_date": "1992-06-27",
+    "original_language": "ta"
   },
   "maatrubhumi may war rest in peace|": {
     "tmdb_id": 1475768,
@@ -4592,7 +4740,11 @@
         "kind": "crew",
         "profile_url": null
       }
-    ]
+    ],
+    "title": "Love Bite",
+    "original_title": "Love Bite",
+    "release_date": "2026-12-18",
+    "original_language": "ta"
   },
   "aot|2026": {
     "tmdb_id": null,
@@ -4665,7 +4817,11 @@
         "kind": "crew",
         "profile_url": "https://image.tmdb.org/t/p/w185/poOsO2uzAM9pEU9qXJ9y7vZZ9dI.jpg"
       }
-    ]
+    ],
+    "title": "Gentleman",
+    "original_title": "ஜென்டில்மேன்",
+    "release_date": "1993-07-30",
+    "original_language": "ta"
   },
   "sankarabharanam|2026": {
     "tmdb_id": 30088,
@@ -4732,7 +4888,11 @@
         "kind": "crew",
         "profile_url": null
       }
-    ]
+    ],
+    "title": "Sankarabharanam",
+    "original_title": "శంకరాభరణం",
+    "release_date": "1980-02-02",
+    "original_language": "te"
   },
   "annamalai|2026": {
     "tmdb_id": 48757,
@@ -4799,7 +4959,11 @@
         "kind": "crew",
         "profile_url": null
       }
-    ]
+    ],
+    "title": "Annamalai",
+    "original_title": "அண்ணாமலை",
+    "release_date": "1992-06-27",
+    "original_language": "ta"
   },
   "kabhi khushi kabhie gham|2026": {
     "tmdb_id": 10757,
@@ -4866,7 +5030,11 @@
         "kind": "crew",
         "profile_url": "https://image.tmdb.org/t/p/w185/l2WP0xLkRSvTOouQnW0V6dRYKiW.jpg"
       }
-    ]
+    ],
+    "title": "Kabhi Khushi Kabhie Gham",
+    "original_title": "कभी ख़ुशी कभी ग़म",
+    "release_date": "2001-12-14",
+    "original_language": "hi"
   },
   "dune part one|2026": {
     "tmdb_id": 1170608,
@@ -4933,7 +5101,11 @@
         "kind": "crew",
         "profile_url": "https://image.tmdb.org/t/p/w185/fSIQqm9PqqyPexLDRU5WCwS76L6.jpg"
       }
-    ]
+    ],
+    "title": "Dune: Part Three",
+    "original_title": "Dune: Part Three",
+    "release_date": "2026-12-15",
+    "original_language": "en"
   },
   "prempaatta|": {
     "tmdb_id": 1555984,
@@ -5000,7 +5172,11 @@
         "kind": "crew",
         "profile_url": null
       }
-    ]
+    ],
+    "title": "Prempaatta",
+    "original_title": "പ്രേംപാറ്റ",
+    "release_date": "2026-11-27",
+    "original_language": "ml"
   },
   "reason chapter one|": {
     "tmdb_id": null,
@@ -5073,7 +5249,11 @@
         "kind": "crew",
         "profile_url": null
       }
-    ]
+    ],
+    "title": "Thevar",
+    "original_title": "തേവർ",
+    "release_date": "2026-12-11",
+    "original_language": "ml"
   },
   "geng gila gila|": {
     "tmdb_id": 1849729,
@@ -5110,7 +5290,11 @@
         "kind": "crew",
         "profile_url": null
       }
-    ]
+    ],
+    "title": "Geng Gila Gila",
+    "original_title": "ഗെങ് ഗില ഗില",
+    "release_date": "2026-12-11",
+    "original_language": "ml"
   },
   "arivu|": {
     "tmdb_id": 1648189,
@@ -5177,7 +5361,11 @@
         "kind": "crew",
         "profile_url": null
       }
-    ]
+    ],
+    "title": "Arivu",
+    "original_title": "அறிவு",
+    "release_date": "2026-12-11",
+    "original_language": "ta"
   },
   "love war|2027": {
     "tmdb_id": 1235057,
@@ -5232,7 +5420,11 @@
         "kind": "crew",
         "profile_url": "https://image.tmdb.org/t/p/w185/aQ1TFMLCvemgbfH5BkIwfg20mf4.jpg"
       }
-    ]
+    ],
+    "title": "Love & War",
+    "original_title": "Love & War",
+    "release_date": "2027-01-21",
+    "original_language": "hi"
   },
   "the pride of bharat chhatrapati shivaji maharaj|2027": {
     "tmdb_id": 1263040,
@@ -5281,7 +5473,10 @@
         "kind": "crew",
         "profile_url": null
       }
-    ]
+    ],
+    "title": "The Pride of Bharat: Chhatrapati Shivaji Maharaj",
+    "original_title": "The Pride of Bharat: Chhatrapati Shivaji Maharaj",
+    "original_language": "kn"
   },
   "love bite|": {
     "tmdb_id": null,
@@ -5380,8 +5575,8 @@
       }
     ],
     "title": "Gentleman",
-    "original_title": "Gentleman",
-    "release_date": "1993-07-13",
+    "original_title": "ஜென்டில்மேன்",
+    "release_date": "1993-07-30",
     "original_language": "ta"
   }
 }

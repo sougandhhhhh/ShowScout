@@ -16,6 +16,8 @@ from urllib.parse import urlparse
 import httpx
 from dotenv import load_dotenv
 
+from engine.time_utils import today_ist_str
+
 load_dotenv()
 
 TMDB_HOST = "api.themoviedb.org"
@@ -585,6 +587,15 @@ def enrich_movies_with_tmdb(
                     m["synopsis"] = entry["synopsis"]
                 if not m.get("poster_url") and entry.get("poster_url"):
                     m["poster_url"] = entry["poster_url"]
+                # Old films playing again (e.g. 1980 classic) must be marked re_release
+                entry_rel = (entry.get("release_date") or "").strip()
+                if (
+                    len(entry_rel) >= 4
+                    and entry_rel[:4].isdigit()
+                    and m.get("status") != "coming_soon"
+                    and int(entry_rel[:4]) < int(today_ist_str()[:4]) - 1
+                ):
+                    m["status"] = "re_release"
                 matched += 1
             else:
                 m["tmdb_id"] = None

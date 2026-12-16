@@ -14,8 +14,9 @@ from pathlib import Path
 from typing import Any, Optional
 
 from clean_showscout_data import LOCALITY_TOKENS, TECH_STRIP_PATTERNS
+from engine.time_utils import today_ist_str
 from imdb_enricher import enrich_movies_with_imdb
-from seats_parsers import haversine_meters
+from seats_parsers import _normalize_movie_status, haversine_meters
 from tmdb_enricher import _norm_title
 
 # Verified Kerala coordinates for cities that previously had NULL lat/lng
@@ -692,12 +693,13 @@ def safe_dedupe_movies(
         head = re.split(r"\s*[-:]\s*", title or "", maxsplit=1)[0]
         return _norm_title(head)
 
+    ref_today = today_ist_str()
     for m in movies:
         tid = m.get("tmdb_id")
         target: Optional[dict[str, Any]] = by_tmdb.get(int(tid)) if tid is not None else None
+        m_title = m.get("title") or ""
 
         if target is None:
-            m_title = m.get("title") or ""
             m_norm = _norm_title(m_title)
             m_pref = _prefix_token(m_title)
             m_langs = {l.lower() for l in (m.get("languages") or [])}
@@ -724,12 +726,28 @@ def safe_dedupe_movies(
             cm = dict(m)
             cm["languages"] = list(m.get("languages") or [])
             cm["genres"] = list(m.get("genres") or [])
+            if cm.get("status") != "coming_soon":
+                norm_status = _normalize_movie_status(
+                    cm.get("release_date"), ref_today, title=cm.get("title")
+                )
+                if norm_status == "re_release" or cm.get("status") == "re_release":
+                    cm["status"] = "re_release"
             merged.append(cm)
             if tid is not None:
                 by_tmdb[int(tid)] = cm
             relink[m["movie_id"]] = cm["movie_id"]
         else:
             relink[m["movie_id"]] = target["movie_id"]
+            if target.get("status") != "coming_soon":
+                if (
+                    m.get("status") == "re_release"
+                    or _normalize_movie_status(None, ref_today, title=m_title) == "re_release"
+                    or _normalize_movie_status(None, ref_today, title=(target.get("title") or "")) == "re_release"
+                    or _normalize_movie_status(
+                        target.get("release_date"), ref_today, title=(target.get("title") or "")
+                    ) == "re_release"
+                ):
+                    target["status"] = "re_release"
             for lg in m.get("languages") or []:
                 if lg not in target["languages"]:
                     target["languages"].append(lg)

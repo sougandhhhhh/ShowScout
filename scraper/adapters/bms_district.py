@@ -976,7 +976,9 @@ async def _collect_bms_scope_async(
         m_entry.pop("_slug", None)
         if not m_entry["languages"]:
             m_entry["languages"] = ["Malayalam"]
-        m_entry["status"] = _normalize_movie_status(m_entry.get("release_date"), target_date)
+        m_entry["status"] = _normalize_movie_status(
+            m_entry.get("release_date"), target_date, title=m_entry.get("title")
+        )
         seen_movie_ids.add(m_entry["movie_id"])
         movies_list.append(m_entry)
 

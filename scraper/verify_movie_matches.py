@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from engine.time_utils import today_ist_str
 from tmdb_enricher import (
     _LANG_NAME_TO_CODE,
     _load_title_aliases,
@@ -93,6 +94,7 @@ def verify_movies(data: dict[str, Any], *, api_key: Optional[str] = None) -> lis
         print("ERROR: TMDB_API_KEY missing; cannot verify movie matches.")
         return [{"title": "*", "reason": "missing_tmdb_api_key"}]
     aliases = _load_title_aliases(ROOT / "title_aliases.json")
+    cur_year = int(today_ist_str()[:4])
 
     imdb_cache: dict[str, Any] = {}
     cache_path = ROOT / "output" / "imdb_cache.json"
@@ -140,6 +142,14 @@ def verify_movies(data: dict[str, Any], *, api_key: Optional[str] = None) -> lis
             if expected_year is not None and c_year is not None and abs(expected_year - c_year) > 1:
                 # Same-title older film can be a re-release (e.g. K3G, Sankarabharanam).
                 warnings.append(f"year_mismatch(movie={expected_year}, tmdb={c_year})")
+
+            # Old films playing now must be in the Re-release section.
+            status = (m.get("status") or "").strip()
+            if status == "now_showing":
+                if c_year is not None and c_year < cur_year - 1 and sim >= 0.9 and not aliased and orig_lang in (movie_langs or {orig_lang}):
+                    reasons.append(f"status_mismatch(should be re_release, tmdb_year={c_year})")
+                elif title_year is not None and title_year < cur_year - 1:
+                    reasons.append(f"status_mismatch(should be re_release, title_year={title_year})")
 
             ext_imdb = (det.get("external_ids") or {}).get("imdb_id")
             cached = imdb_cache.get(f"tmdb:{int(tid)}") or {}

@@ -514,6 +514,38 @@ def final_dedupe_theatres(
     return deduped_theatres, showtimes, merged_pairs_report
 
 
+def normalize_movie_statuses(movies: list[dict[str, Any]]) -> int:
+    """Ensure old films playing again are marked re_release (uses title year and TMDB cache)."""
+    from engine.time_utils import today_ist_str
+    from seats_parsers import _normalize_movie_status
+
+    cache_path = Path(__file__).resolve().parent / "output" / "tmdb_cache.json"
+    tmdb_rel: dict[int, str] = {}
+    if cache_path.exists():
+        try:
+            cache = json.loads(cache_path.read_text(encoding="utf-8"))
+            for entry in cache.values():
+                if isinstance(entry, dict) and entry.get("tmdb_id") is not None and entry.get("release_date"):
+                    tmdb_rel.setdefault(int(entry["tmdb_id"]), entry["release_date"])
+        except Exception:
+            pass
+    today = today_ist_str()
+    changed = 0
+    for m in movies:
+        status = m.get("status")
+        if status != "now_showing":
+            continue
+        tid = m.get("tmdb_id")
+        rel = tmdb_rel.get(int(tid)) if tid is not None else None
+        norm = _normalize_movie_status(
+            None, today, title=m.get("title"), tmdb_release_date=rel
+        )
+        if norm == "re_release":
+            m["status"] = "re_release"
+            changed += 1
+    return changed
+
+
 def main() -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -543,6 +575,10 @@ def main() -> int:
     verified_logos, attempted_dl, failed_dl = normalize_and_verify_logos(
         theatres, Path("logos"), download=not args.no_download
     )
+
+    # 3B. Normalize movie statuses (old films -> re_release)
+    status_changed = normalize_movie_statuses(data.get("movies") or [])
+    print(f"Movie status normalized: {status_changed} changed")
 
     # 4. Recompute screen_count
     screens_by_theatre: dict[str, set[str]] = defaultdict(set)

@@ -311,3 +311,58 @@ def test_cache_entry_requires_metadata_and_language_match() -> None:
         "cast_crew": [],
     }
     assert _entry_is_valid_for_movie(good, movie) is True
+
+
+def test_old_films_get_re_release_status() -> None:
+    from seats_parsers import _normalize_movie_status
+
+    assert _normalize_movie_status("2026-12-17", "2026-12-17", title="Sankarabharanam (1980)") == "re_release"
+    assert _normalize_movie_status("2026-12-17", "2026-12-17", title="Annamalai (1992)") == "re_release"
+    assert (
+        _normalize_movie_status(
+            "2026-12-17", "2026-12-17", title="Sankarabharanam", tmdb_release_date="1980-02-02"
+        )
+        == "re_release"
+    )
+    assert _normalize_movie_status("2026-12-17", "2026-12-17", title="New Film") == "now_showing"
+    assert _normalize_movie_status("2026-12-24", "2026-12-17", title="Coming Film") == "coming_soon"
+
+
+def test_enrich_marks_old_tmdb_film_as_re_release(tmp_path: Path, monkeypatch) -> None:
+    tmdb_enricher = __import__("tmdb_enricher")
+    monkeypatch.setattr(tmdb_enricher, "_tmdb_get", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("no net")))
+    aliases_file = tmp_path / "aliases.json"
+    aliases_file.write_text("{}", encoding="utf-8")
+    cache_file = tmp_path / "cache.json"
+    cache_file.write_text(
+        json.dumps(
+            {
+                "old classic|2026": {
+                    "tmdb_id": 30088,
+                    "title": "Old Classic",
+                    "original_title": "Old Classic",
+                    "release_date": "1980-02-02",
+                    "original_language": "ml",
+                    "synopsis": None,
+                    "poster_url": None,
+                    "cast_crew": [],
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+    movies = [
+        {
+            "title": "Old Classic",
+            "release_date": "2026-12-17",
+            "languages": ["Malayalam"],
+            "status": "now_showing",
+            "tmdb_id": None,
+            "cast_crew": [],
+        }
+    ]
+    tmdb_enricher.enrich_movies_with_tmdb(
+        movies, api_key="dummy-key", cache_path=cache_file, aliases_path=aliases_file
+    )
+    assert movies[0]["tmdb_id"] == 30088
+    assert movies[0]["status"] == "re_release"

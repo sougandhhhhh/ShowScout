@@ -21,6 +21,7 @@ from engine.time_utils import today_ist_str, to_ist_iso
 from models import SourceHealthReport, utc_now_iso
 from seats_parsers import _normalize_cbfc
 from imdb_enricher import enrich_movies_with_imdb
+from seats_parsers import _normalize_movie_status
 from tmdb_enricher import enrich_movies_with_tmdb
 
 from .base import AdapterResult
@@ -468,7 +469,7 @@ async def _collect_kerala_district_async(
                         "cbfc_rating": cbfc,
                         "runtime_minutes": runtime_min,
                         "release_date": target_date,
-                        "status": "now_showing",
+                        "status": _normalize_movie_status(target_date, target_date, title=title),
                         "review_rating": None,
                         "likes_text": None,
                         "synopsis": None,

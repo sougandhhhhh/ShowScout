@@ -875,14 +875,35 @@ def _normalize_likes_and_rating(rating_text: Optional[str]) -> tuple[Optional[st
     return None, None
 
 
-def _normalize_movie_status(release_date: Optional[str], today_str: str) -> MovieStatus:
+_BRACKET_YEAR_RE = re.compile(r"[\(\[]\s*(19\d{2}|20\d{2})\s*[\)\]]")
+
+
+def _bracket_year(title: Optional[str]) -> Optional[int]:
+    m = _BRACKET_YEAR_RE.search(title or "")
+    return int(m.group(1)) if m else None
+
+
+def _normalize_movie_status(
+    release_date: Optional[str],
+    today_str: str,
+    *,
+    title: Optional[str] = None,
+    tmdb_release_date: Optional[str] = None,
+) -> MovieStatus:
     if release_date and re.fullmatch(r"\d{4}-\d{2}-\d{2}", release_date):
         if release_date > today_str:
             return "coming_soon"
-        rel_year = int(release_date[:4])
-        cur_year = int(today_str[:4])
-        if rel_year < cur_year - 1:
-            return "re_release"
+    cur_year = int(today_str[:4])
+    original_years: list[int] = []
+    ty = _bracket_year(title)
+    if ty is not None:
+        original_years.append(ty)
+    for d in (tmdb_release_date, release_date):
+        if d and re.fullmatch(r"\d{4}-\d{2}-\d{2}", d):
+            original_years.append(int(d[:4]))
+    # Old-film re-releases (e.g. Sankarabharanam 1980, Annamalai 1992)
+    if original_years and min(original_years) < cur_year - 1:
+        return "re_release"
     return "now_showing"
 
 
