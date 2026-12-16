@@ -533,10 +533,14 @@ def normalize_movie_statuses(movies: list[dict[str, Any]]) -> int:
     changed = 0
     for m in movies:
         status = m.get("status")
-        if status != "now_showing":
-            continue
         tid = m.get("tmdb_id")
         rel = tmdb_rel.get(int(tid)) if tid is not None else None
+        if rel and (not m.get("release_date") or status != "coming_soon"):
+            if m.get("release_date") != rel:
+                m["release_date"] = rel
+                changed += 1
+        if status != "now_showing":
+            continue
         norm = _normalize_movie_status(
             None, today, title=m.get("title"), tmdb_release_date=rel
         )

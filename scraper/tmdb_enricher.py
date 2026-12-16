@@ -127,6 +127,34 @@ def _significant_words(title: str) -> list[str]:
     return [w for w in norm.split() if w and w not in _FILLER_WORDS]
 
 
+def _extract_india_release_date(det: dict[str, Any]) -> Optional[str]:
+    """Return India theatrical release date (YYYY-MM-DD) from TMDB release_dates, if any."""
+    rd = det.get("release_dates") or {}
+    for entry in rd.get("results") or []:
+        if entry.get("iso_3166_1") != "IN":
+            continue
+        dates: list[tuple[int, str]] = []
+        for rel in entry.get("release_dates") or []:
+            d = (rel.get("release_date") or "")[:10]
+            if len(d) == 10 and d[4] == "-" and d[:4].isdigit():
+                try:
+                    typ = int(rel.get("type") or 99)
+                except (TypeError, ValueError):
+                    typ = 99
+                dates.append((typ, d))
+        if dates:
+            # Prefer theatrical (type 3); otherwise earliest listed release
+            for typ, d in dates:
+                if typ == 3:
+                    return d
+            return sorted(d for _, d in dates)[0]
+    return None
+
+
+def _effective_release_date(det: dict[str, Any]) -> Optional[str]:
+    return _extract_india_release_date(det) or (det.get("release_date") or "").strip()[:10] or None
+
+
 def _parse_iso_date(date_str: str | None) -> Optional[date]:
     s = (date_str or "").strip()
     if len(s) < 10:
@@ -358,14 +386,14 @@ def _fetch_movie_entry_by_id(client: httpx.Client, api_key: str, tmdb_id: int) -
         resp = _tmdb_get(
             client,
             TMDB_DETAILS_URL.format(tmdb_id=tmdb_id),
-            params={"api_key": api_key, "append_to_response": "credits"},
+            params={"api_key": api_key, "append_to_response": "credits,release_dates"},
         )
         if resp.status_code == 429:
             time.sleep(2.0)
             resp = _tmdb_get(
                 client,
                 TMDB_DETAILS_URL.format(tmdb_id=tmdb_id),
-                params={"api_key": api_key, "append_to_response": "credits"},
+                params={"api_key": api_key, "append_to_response": "credits,release_dates"},
             )
         resp.raise_for_status()
         det = resp.json()
@@ -373,7 +401,7 @@ def _fetch_movie_entry_by_id(client: httpx.Client, api_key: str, tmdb_id: int) -
             "tmdb_id": int(det.get("id") or tmdb_id),
             "title": (det.get("title") or "").strip() or None,
             "original_title": (det.get("original_title") or "").strip() or None,
-            "release_date": (det.get("release_date") or "").strip() or None,
+            "release_date": _effective_release_date(det),
             "original_language": (det.get("original_language") or "").strip().lower() or None,
             "synopsis": (det.get("overview") or "").strip() or None,
             "poster_url": (
@@ -557,20 +585,26 @@ def enrich_movies_with_tmdb(
 
                         if best is not None:
                             tid = best.get("id")
-                            entry = {
-                                "tmdb_id": tid,
-                                "title": (best.get("title") or "").strip() or None,
-                                "original_title": (best.get("original_title") or "").strip() or None,
-                                "release_date": (best.get("release_date") or "").strip() or None,
-                                "original_language": (best.get("original_language") or "").strip().lower() or None,
-                                "synopsis": (best.get("overview") or "").strip() or None,
-                                "poster_url": (
-                                    f"{TMDB_POSTER_BASE}{best['poster_path']}"
-                                    if best.get("poster_path")
-                                    else None
-                                ),
-                                "cast_crew": _fetch_credits(client, key, int(tid)) if tid else [],
-                            }
+                            detailed = _fetch_movie_entry_by_id(client, key, int(tid)) if tid else {}
+                            if detailed.get("tmdb_id") is not None:
+                                entry = detailed
+                                if not entry.get("release_date"):
+                                    entry["release_date"] = (best.get("release_date") or "").strip() or None
+                            else:
+                                entry = {
+                                    "tmdb_id": tid,
+                                    "title": (best.get("title") or "").strip() or None,
+                                    "original_title": (best.get("original_title") or "").strip() or None,
+                                    "release_date": (best.get("release_date") or "").strip() or None,
+                                    "original_language": (best.get("original_language") or "").strip().lower() or None,
+                                    "synopsis": (best.get("overview") or "").strip() or None,
+                                    "poster_url": (
+                                        f"{TMDB_POSTER_BASE}{best['poster_path']}"
+                                        if best.get("poster_path")
+                                        else None
+                                    ),
+                                    "cast_crew": _fetch_credits(client, key, int(tid)) if tid else [],
+                                }
                         else:
                             entry = {"tmdb_id": None, "synopsis": None, "poster_url": None, "cast_crew": []}
                     except Exception:
@@ -587,8 +621,13 @@ def enrich_movies_with_tmdb(
                     m["synopsis"] = entry["synopsis"]
                 if not m.get("poster_url") and entry.get("poster_url"):
                     m["poster_url"] = entry["poster_url"]
-                # Old films playing again (e.g. 1980 classic) must be marked re_release
+                # Use the real (India) release date from TMDB instead of scrape/target dates.
+                # Coming-soon movies keep their curated release date unless it is missing.
                 entry_rel = (entry.get("release_date") or "").strip()
+                if entry_rel and len(entry_rel) >= 10:
+                    if not m.get("release_date") or m.get("status") != "coming_soon":
+                        m["release_date"] = entry_rel
+                # Old films playing again (e.g. 1980 classic) must be marked re_release
                 if (
                     len(entry_rel) >= 4
                     and entry_rel[:4].isdigit()
@@ -724,6 +763,11 @@ def fetch_coming_soon_movies_from_tmdb(
                 if det_resp.status_code != 200:
                     continue
                 det = det_resp.json()
+                det_rel = _extract_india_release_date(det)
+                if det_rel:
+                    rel_date = det_rel
+                    if rel_date <= today_str:
+                        continue
                 slug_base = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-") or "movie"
                 orig_lang_code = (det.get("original_language") or "").strip().lower()
                 langs = [TMDB_LANG_NAMES.get(orig_lang_code, "English")]

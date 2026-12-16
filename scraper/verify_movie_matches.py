@@ -29,6 +29,7 @@ if str(ROOT) not in sys.path:
 from engine.time_utils import today_ist_str
 from tmdb_enricher import (
     _LANG_NAME_TO_CODE,
+    _effective_release_date,
     _load_title_aliases,
     _norm_title,
     _strip_subtitle,
@@ -76,7 +77,7 @@ def _fetch_details(client: httpx.Client, api_key: str, tmdb_id: int) -> Optional
             resp = _tmdb_get(
                 client,
                 f"https://api.themoviedb.org/3/movie/{int(tmdb_id)}",
-                params={"api_key": api_key, "append_to_response": "external_ids,spoken_languages"},
+                params={"api_key": api_key, "append_to_response": "external_ids,spoken_languages,release_dates"},
             )
             if resp.status_code == 200:
                 return resp.json()
@@ -143,8 +144,16 @@ def verify_movies(data: dict[str, Any], *, api_key: Optional[str] = None) -> lis
                 # Same-title older film can be a re-release (e.g. K3G, Sankarabharanam).
                 warnings.append(f"year_mismatch(movie={expected_year}, tmdb={c_year})")
 
-            # Old films playing now must be in the Re-release section.
             status = (m.get("status") or "").strip()
+            # Release date must match TMDB's real (India) release date, not the scrape date.
+            tmdb_eff = _effective_release_date(det)
+            m_rel = (m.get("release_date") or "").strip()
+            if tmdb_eff and sim >= 0.6 and (not movie_langs or orig_lang in movie_langs or orig_lang in spoken_codes):
+                if status != "coming_soon" or not m_rel:
+                    if m_rel != tmdb_eff:
+                        reasons.append(f"release_date_mismatch(movie={m_rel or None}, tmdb={tmdb_eff})")
+
+            # Old films playing now must be in the Re-release section.
             if status == "now_showing":
                 if c_year is not None and c_year < cur_year - 1 and sim >= 0.9 and not aliased and orig_lang in (movie_langs or {orig_lang}):
                     reasons.append(f"status_mismatch(should be re_release, tmdb_year={c_year})")

@@ -240,11 +240,20 @@ def test_invalid_cached_entry_triggers_refresh_and_language_filter(tmp_path: Pat
                     ]
                 }
             )
-        if "/movie/656908/credits" in url:
+        if "/movie/656908" in url:
             return _Resp(
                 {
-                    "cast": [{"name": "Ranbir Kapoor", "character": "Rama", "order": 0, "profile_path": "/r.jpg"}],
-                    "crew": [{"name": "Nitesh Tiwari", "job": "Director", "profile_path": "/n.jpg"}],
+                    "id": 656908,
+                    "title": "Ramayana",
+                    "original_title": "Ramayana",
+                    "release_date": "2026-11-05",
+                    "original_language": "hi",
+                    "overview": "right",
+                    "poster_path": "/right.jpg",
+                    "credits": {
+                        "cast": [{"name": "Ranbir Kapoor", "character": "Rama", "order": 0, "profile_path": "/r.jpg"}],
+                        "crew": [{"name": "Nitesh Tiwari", "job": "Director", "profile_path": "/n.jpg"}],
+                    },
                 }
             )
         return _Resp({})
@@ -289,6 +298,7 @@ def test_invalid_cached_entry_triggers_refresh_and_language_filter(tmp_path: Pat
     assert (matched, unmatched) == (1, 0)
     assert movies[0]["tmdb_id"] == 656908
     assert movies[0]["cast_crew"][0]["name"] == "Ranbir Kapoor"
+    assert movies[0]["release_date"] == "2026-11-05"
 
 
 def test_cache_entry_requires_metadata_and_language_match() -> None:
@@ -366,3 +376,4 @@ def test_enrich_marks_old_tmdb_film_as_re_release(tmp_path: Path, monkeypatch) -
     )
     assert movies[0]["tmdb_id"] == 30088
     assert movies[0]["status"] == "re_release"
+    assert movies[0]["release_date"] == "1980-02-02"

@@ -24,7 +24,7 @@ load_dotenv(ROOT / ".env")
 
 from engine.time_utils import today_ist_str  # noqa: E402
 from seats_parsers import _normalize_movie_status  # noqa: E402
-from tmdb_enricher import _tmdb_get  # noqa: E402
+from tmdb_enricher import _effective_release_date, _tmdb_get  # noqa: E402
 
 
 def _fetch_meta(client: httpx.Client, api_key: str, tmdb_id: int) -> dict | None:
@@ -33,14 +33,14 @@ def _fetch_meta(client: httpx.Client, api_key: str, tmdb_id: int) -> dict | None
             r = _tmdb_get(
                 client,
                 f"https://api.themoviedb.org/3/movie/{tmdb_id}",
-                params={"api_key": api_key},
+                params={"api_key": api_key, "append_to_response": "release_dates"},
             )
             if r.status_code == 200:
                 d = r.json()
                 return {
                     "title": (d.get("title") or "").strip() or None,
                     "original_title": (d.get("original_title") or "").strip() or None,
-                    "release_date": (d.get("release_date") or "").strip() or None,
+                    "release_date": _effective_release_date(d),
                     "original_language": (d.get("original_language") or "").strip().lower() or None,
                 }
         except Exception:
@@ -101,11 +101,19 @@ def main() -> None:
         changed: list[str] = []
         for m in movies:
             status = m.get("status")
+            tmdb_rel = tmdb_rel_date(m)
             # Movies with active showtimes must never be coming_soon
             if status == "coming_soon" and m.get("movie_id") in active_ids:
                 m["status"] = "now_showing"
                 changed.append(f"{m.get('title')}: coming_soon -> now_showing")
                 status = "now_showing"
+            # Fix wrong scrape/target release dates with TMDB's real (India) release date
+            if tmdb_rel:
+                if not m.get("release_date") or status != "coming_soon":
+                    if m.get("release_date") != tmdb_rel:
+                        old_rel = m.get("release_date")
+                        m["release_date"] = tmdb_rel
+                        changed.append(f"{m.get('title')}: release_date {old_rel} -> {tmdb_rel}")
             if status == "coming_soon":
                 continue
             old_film = (
@@ -113,7 +121,7 @@ def main() -> None:
                     None,
                     today,
                     title=m.get("title"),
-                    tmdb_release_date=tmdb_rel_date(m),
+                    tmdb_release_date=tmdb_rel,
                 )
                 == "re_release"
             )
@@ -129,6 +137,7 @@ def main() -> None:
         ROOT / "output" / "kerala_bms_district_2026-12-17.json",
     ]
     re_release_titles: list[str] = []
+    db_movie_updates: dict[str, tuple[str | None, str | None]] = {}
     for path in targets:
         if not path.exists():
             continue
@@ -140,6 +149,8 @@ def main() -> None:
             print(f"{path.name}: " + "; ".join(changed))
         if path == DATA_FILE:
             re_release_titles = [m["movie_id"] for m in d.get("movies") or [] if m.get("status") == "re_release"]
+            for m in d.get("movies") or []:
+                db_movie_updates[m["movie_id"]] = (m.get("status"), m.get("release_date"))
 
     if DB_FILE.exists():
         con = sqlite3.connect(DB_FILE)
@@ -151,6 +162,11 @@ def main() -> None:
         )
         for movie_id in re_release_titles:
             cur.execute("UPDATE movies SET status = 're_release' WHERE external_id = ?", (movie_id,))
+        for movie_id, (st, rel) in db_movie_updates.items():
+            cur.execute(
+                "UPDATE movies SET status = ?, release_date = ? WHERE external_id = ?",
+                (st, rel, movie_id),
+            )
         con.commit()
         rows = cur.execute("SELECT title, status FROM movies WHERE status = 're_release'").fetchall()
         con.close()
