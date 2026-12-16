@@ -261,11 +261,50 @@ const districtPayload = KERALA_DISTRICTS.map((d) => ({
 </div>
 
 <style>
+  :global(.district-card .landmark-fill) {
+    fill: transparent;
+    transition: fill 180ms ease;
+  }
+
+  :global(.district-card[aria-pressed='true'] .landmark-fill) {
+    fill: #22d3ee;
+  }
+
+  :global(.dark .district-card[aria-pressed='true'] .landmark-fill) {
+    fill: rgba(104, 211, 223, 0.78);
+  }
+
+  :global(.district-card:hover .landmark-fill) {
+    fill: rgba(34, 211, 238, 0.22);
+  }
+
+  :global(.district-card[aria-pressed='true']:hover .landmark-fill) {
+    fill: #22d3ee;
+  }
+
+  :global(.dark .district-card[aria-pressed='true']:hover .landmark-fill) {
+    fill: rgba(104, 211, 223, 0.88);
+  }
+
+  :global(.district-card .landmark-cutout) {
+    fill: #fff;
+  }
+
+  :global(.dark .district-card .landmark-cutout) {
+    fill: #16161f;
+  }
+
   :global(.district-symbol > svg),
   :global(.district-symbol > span > svg) {
     width: 48px;
     height: 48px;
     filter: none;
+    transition: filter 180ms ease;
+  }
+
+  :global(.district-card:hover .district-symbol > svg) {
+    filter: drop-shadow(0 0 4px rgba(34, 211, 238, 0.8))
+      drop-shadow(0 0 10px rgba(34, 211, 238, 0.4));
   }
 
   :global(.city-overlay-svg > svg) {
