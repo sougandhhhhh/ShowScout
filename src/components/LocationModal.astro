@@ -35,6 +35,48 @@ const districtPayload = KERALA_DISTRICTS.map((d) => ({
   lat: d.lat,
   lng: d.lng,
 }));
+
+interface DistrictIconBounds {
+  width: number;
+  height: number;
+  centerX: number;
+  centerY: number;
+}
+
+// Artwork bounds within each district icon's shared 80x64 viewBox.
+const DISTRICT_ICON_BOUNDS: Record<string, DistrictIconBounds> = {
+  kasaragod: { width: 68, height: 42.9, centerX: 40, centerY: 36.45 },
+  kannur: { width: 56, height: 48, centerX: 40, centerY: 31 },
+  wayanad: { width: 68, height: 46, centerX: 40, centerY: 32 },
+  kozhikode: { width: 64, height: 50.125, centerX: 40, centerY: 30.5625 },
+  malappuram: { width: 64, height: 45, centerX: 40, centerY: 33.5 },
+  palakkad: { width: 68, height: 46.5, centerX: 40, centerY: 31.25 },
+  thrissur: { width: 64, height: 49, centerX: 40, centerY: 29.5 },
+  ernakulam: { width: 64, height: 40.9, centerX: 40, centerY: 38.45 },
+  idukki: { width: 64, height: 43.75, centerX: 40, centerY: 36.875 },
+  kottayam: { width: 64, height: 49, centerX: 40, centerY: 30.5 },
+  alappuzha: { width: 61, height: 41.1778, centerX: 40.5, centerY: 36.8111 },
+  pathanamthitta: { width: 57.5, height: 45.9, centerX: 38.75, centerY: 35.45 },
+  kollam: { width: 64, height: 49.5, centerX: 40, centerY: 30.25 },
+  thiruvananthapuram: { width: 64, height: 47.5, centerX: 40, centerY: 31.25 },
+};
+
+const DISTRICT_ICON_BASE_SCALE = 1.3 * 1.15;
+const DISTRICT_ICON_TARGET_EXTENT = Math.max(
+  ...Object.values(DISTRICT_ICON_BOUNDS).map(({ width, height }) => Math.max(width, height)),
+);
+
+function getDistrictIconStyle(slug: string): string | undefined {
+  const bounds = DISTRICT_ICON_BOUNDS[slug];
+  if (!bounds) return undefined;
+
+  const scale = (DISTRICT_ICON_BASE_SCALE * DISTRICT_ICON_TARGET_EXTENT) / Math.max(bounds.width, bounds.height);
+  const viewBoxToPixels = 48 / 80;
+  const offsetX = (40 - bounds.centerX) * viewBoxToPixels * scale;
+  const offsetY = (32 - bounds.centerY) * viewBoxToPixels * scale;
+
+  return `--district-icon-scale:${scale};--district-icon-offset-x:${offsetX}px;--district-icon-offset-y:${offsetY}px`;
+}
 ---
 
 <div
@@ -204,7 +246,8 @@ const districtPayload = KERALA_DISTRICTS.map((d) => ({
                       )}
 
                       <span
-                        class={`district-symbol relative flex h-12 w-12 items-center justify-center transition-transform duration-150 group-hover:scale-105 sm:h-14 sm:w-14 ${
+                        style={getDistrictIconStyle(d.slug)}
+                        class={`district-symbol relative flex h-16 w-16 items-center justify-center transition-transform duration-150 group-hover:scale-105 ${
                           isSelected ? 'text-ink' : 'text-ink-muted group-hover:text-ink'
                         }`}
                         aria-hidden="true"
@@ -212,7 +255,7 @@ const districtPayload = KERALA_DISTRICTS.map((d) => ({
                         <Fragment set:html={DISTRICT_ICONS[d.slug] ?? ''} />
                       </span>
 
-                      <span class="w-full truncate font-title text-[11.5px] font-semibold leading-snug text-ink sm:text-[12.5px]">
+                      <span class="w-full truncate font-title text-[13.8px] font-semibold leading-snug text-ink sm:text-[15px]">
                         {d.name}
                       </span>
                     </button>
@@ -299,7 +342,12 @@ const districtPayload = KERALA_DISTRICTS.map((d) => ({
     width: 48px;
     height: 48px;
     filter: none;
-    transform: scale(1.3);
+    transform: translate(
+        var(--district-icon-offset-x, 0px),
+        var(--district-icon-offset-y, 0px)
+      )
+      scale(var(--district-icon-scale, 1.495));
+    transform-origin: center;
     transition: filter 180ms ease;
   }
 
