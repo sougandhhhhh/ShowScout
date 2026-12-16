@@ -47,7 +47,7 @@ const cityName = activeCity?.name ?? 'Kochi';
           2. Optional Geolocation (&ldquo;Use my location&rdquo;)
         </h2>
         <p data-i18n="privacy.p3" class="text-sm leading-relaxed text-ink-muted">
-          Location access is completely optional. When you click &ldquo;Use my location&rdquo; in the location picker and grant browser permission, your browser calculates the nearest Kerala district <span class="font-medium text-ink">entirely on your device</span>. Your GPS coordinates are not sent to ShowScout&apos;s servers or stored in any database by that feature.
+          Location access is completely optional. When you click &ldquo;Use my location&rdquo; in the location picker and grant browser permission, your browser calculates the nearest Kerala district <span class="font-medium text-ink">entirely on your device</span> without sending your GPS coordinates to ShowScout&apos;s backend. If a coordinate-based nearby API endpoint is queried directly, those coordinates are processed ephemerally in memory to return nearby theatres and are never stored in ShowScout&apos;s database.
         </p>
       </section>
 
@@ -87,7 +87,7 @@ const cityName = activeCity?.name ?? 'Kochi';
           6. Children&apos;s Privacy, Your Rights &amp; Contact
         </h2>
         <p data-i18n="privacy.p6" class="text-sm leading-relaxed text-ink-muted">
-          Because ShowScout does not require registration or store user profiles, we do not knowingly collect personal information from minors. If you have questions about what limited technical data may be processed, wish to request correction or deletion of information you shared by email, or want to raise a privacy concern (including under India&apos;s Digital Personal Data Protection Act framework as it takes effect), please write to{' '}
+          Because ShowScout does not require registration or build personal profiles, we do not knowingly collect registration or profile data from minors (though standard HTTP request metadata may still be processed transiently by our hosting infrastructure). If you have questions about what limited technical data may be processed, wish to request correction or deletion of information you shared by email (subject to applicable retention obligations and technical limitations), or want to raise a privacy concern (including under India&apos;s Digital Personal Data Protection Act framework as it takes effect), please write to{' '}
           <a href="mailto:showscoutindia@protonmail.com" class="font-medium text-accent underline underline-offset-2 hover:text-accent-hover">
             showscoutindia@protonmail.com
           </a>.
