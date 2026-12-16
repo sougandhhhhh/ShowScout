@@ -23,7 +23,7 @@ const cityName = activeCity?.name ?? 'Kochi';
 >
   <div class="mx-auto max-w-3xl">
     <BackButton href={`/?city=${encodeURIComponent(citySlug)}`} />
-    <article class="space-y-6 rounded-card border border-line bg-canvas-elevated p-6 sm:p-10">
+    <article class="space-y-6 rounded-card border border-line bg-canvas-elevated p-6 sm:p-10 [&_p]:text-justify">
       <header class="space-y-2">
         <h1 data-i18n="terms.title" class="font-display text-3xl font-bold text-ink sm:text-4xl">
           Terms of Use
