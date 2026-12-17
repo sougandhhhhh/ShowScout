@@ -591,6 +591,63 @@ export async function getShowsStartingSoon(
   });
 }
 
+export async function getShowsInRange(
+  db: ShowScoutDb,
+  citySlug: string,
+  startIso: string,
+  endIso: string,
+  limit = 300,
+): Promise<ShowWithDetails[]> {
+  const scope = citySlug ? await resolveCityScope(db, citySlug) : null;
+  if (citySlug && (!scope || scope.theatreIds.length === 0)) return [];
+
+  const conditions = [gte(shows.startsAt, startIso), lte(shows.startsAt, endIso)];
+  if (scope) conditions.push(inArray(theatres.id, scope.theatreIds));
+
+  const rows = await db
+    .select({
+      id: shows.id,
+      movieId: movies.id,
+      movieSlug: movies.slug,
+      movieTitle: movies.title,
+      movieTitleMl: movies.titleMl,
+      posterUrl: movies.posterUrl,
+      runtimeMin: movies.runtimeMin,
+      certificate: movies.certificate,
+      movieRating: movies.rating,
+      movieGenres: movies.genres,
+      theatreId: theatres.id,
+      theatreSlug: theatres.slug,
+      theatreName: theatres.name,
+      theatreNameMl: theatres.nameMl,
+      theatreAddress: theatres.address,
+      theatreAddressMl: theatres.addressMl,
+      citySlug: cities.slug,
+      cityName: cities.name,
+      screenName: screens.name,
+      startsAt: shows.startsAt,
+      language: shows.language,
+      format: shows.format,
+      priceMax: shows.priceMax,
+    })
+    .from(shows)
+    .innerJoin(movies, eq(shows.movieId, movies.id))
+    .innerJoin(screens, eq(shows.screenId, screens.id))
+    .innerJoin(theatres, eq(screens.theatreId, theatres.id))
+    .innerJoin(cities, eq(theatres.cityId, cities.id))
+    .where(and(...conditions))
+    .orderBy(asc(shows.startsAt))
+    .limit(limit);
+
+  const pricesByShow = await fetchPricesByShowIds(db, rows.map((r) => r.id));
+  return rows.map(({ priceMax, ...row }) => {
+    const prices = pricesByShow.get(row.id) ?? [];
+    const { minPriceInr, maxPriceInr } = getShowPriceRange(prices, priceMax);
+    return { ...row, minPriceInr, maxPriceInr, prices };
+  });
+}
+
+
 export async function getTrendingMovies(
   db: ShowScoutDb,
   citySlug: string,

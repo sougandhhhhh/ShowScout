@@ -1,5 +1,5 @@
 import { canUseReasoning, checkUser, reserveTokens } from '@lib/limits';
-import { getShowtimeContext } from '@lib/showtime-context';
+import { getContext } from '@lib/tickuttan-context';
 import { buildSystemPrompt } from '@lib/tickuttan-prompt';
 import type { APIRoute } from 'astro';
 
@@ -19,7 +19,7 @@ function isComplex(text: string, turns: number): boolean {
     text.length > 280 ||
     (text.match(/\?/g)?.length ?? 0) > 1 ||
     turns > 8 ||
-    /\b(compare|vs|versus|best|plan|itinerary|budget|group|family|schedule|recommend|why|explain|between|back[- ]to[- ]back)\b/i.test(
+    /\b(compare|vs|versus|best|plan|itinerary|budget|group|family|schedule|recommend|why|explain|between|back[- ]to[- ]back|upcoming|coming soon|next week|weekend)\b/i.test(
       text,
     )
   );
@@ -151,7 +151,8 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     reasonAllowed = await canUseReasoning(id);
   }
 
-  const showtimeData = await getShowtimeContext(lastUser, city);
+  const ctx = await getContext({ message: lastUser, city, history: messages });
+  const showtimeData = ctx.context;
 
   const today = new Date().toLocaleDateString('en-IN', {
     weekday: 'long',
@@ -221,7 +222,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
         }
       },
       flush() {
-        console.log(`[tickuttan] model=${chosenModel} ms=${Date.now() - started}`);
+        console.log(`[tickuttan] intent=${ctx.intent.upcoming ? 'upcoming' : ''}${ctx.intent.showtimes ? 'showtimes' : ''} range=${ctx.dateRange.startKey}..${ctx.dateRange.endKey} lines=${ctx.lines} model=${chosenModel} ms=${Date.now() - started}`);
       },
     }),
   );
