@@ -5,6 +5,7 @@ import DeveloperModal from '@components/DeveloperModal.astro';
 import Icon from '@components/Icon.astro';
 import LocationModal from '@components/LocationModal.astro';
 import ReportBugModal from '@components/ReportBugModal.astro';
+import TickuttanChat from '@components/TickuttanChat.astro';
 import Logo from '@components/Logo.astro';
 import NoiseBackground from '@components/NoiseBackground.astro';
 import RouteLoadingOverlay from '@components/RouteLoadingOverlay.astro';
@@ -592,6 +593,7 @@ const isRouteActive = (match: string) => {
     <SupportModal upiId={upiId} />
     <DeveloperModal />
     <ReportBugModal />
+    <TickuttanChat citySlug={citySlug} />
 
     <script is:inline>
       (() => {
