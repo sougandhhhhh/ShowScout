@@ -1,5 +1,6 @@
 /* Minimal Tickuttan CSS - only essential styles */
 .tickuttan-root {
+  --tk-mascot: 180px;
   position: fixed;
   bottom: calc(16px + env(safe-area-inset-bottom));
   right: calc(16px + env(safe-area-inset-right));
@@ -7,26 +8,73 @@
 }
 @media (max-width: 639px) {
   .tickuttan-root {
+    --tk-mascot: 143px;
     bottom: calc(12px + env(safe-area-inset-bottom));
     right: calc(12px + env(safe-area-inset-right));
   }
 }
 
+.tickuttan-minimize {
+  position: absolute;
+  top: -6px;
+  right: -4px;
+  z-index: 62;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 9999px;
+  border: 1px solid var(--color-line);
+  background: var(--color-canvas-elevated);
+  color: var(--color-ink-muted);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  opacity: 0;
+  transform: scale(0.85);
+  pointer-events: none;
+  transition: opacity 160ms ease, transform 160ms ease, color 150ms ease, border-color 150ms ease;
+}
+.tickuttan-root:hover .tickuttan-minimize,
+.tickuttan-root:focus-within .tickuttan-minimize {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+}
+@media (hover: none) {
+  .tickuttan-minimize {
+    opacity: 0.9;
+    transform: scale(1);
+    pointer-events: auto;
+  }
+}
+.tickuttan-minimize:hover {
+  color: var(--color-ink);
+  border-color: var(--color-accent);
+  transform: scale(1.08);
+}
+.tickuttan-minimize:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
 .tickuttan-launcher {
   position: relative;
-  width: 180px;
-  height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tk-mascot);
+  height: var(--tk-mascot);
   background: transparent;
   border: none;
   padding: 0;
   cursor: pointer;
   outline: none;
-}
-@media (max-width: 639px) {
-  .tickuttan-launcher {
-    width: 143px;
-    height: 143px;
-  }
+  transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 220ms ease,
+    background-color 220ms ease,
+    box-shadow 220ms ease;
 }
 .tickuttan-launcher:focus-visible {
   outline: 2px solid var(--color-accent);
@@ -41,6 +89,71 @@
   height: 100%;
   transform-origin: center bottom;
   will-change: transform;
+}
+.tickuttan-antenna {
+  position: absolute;
+  left: 53.3%;
+  top: 9%;
+  width: 12px;
+  height: 12px;
+  transform: translate(-50%, -50%);
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(34, 211, 238, 0.55) 0%, rgba(34, 211, 238, 0) 70%);
+  box-shadow: 0 0 10px rgba(34, 211, 238, 0.5);
+  pointer-events: none;
+  z-index: 2;
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+.tickuttan-root:hover .tickuttan-antenna,
+.tickuttan-panel.open ~ .tickuttan-antenna {
+  transform: translate(-50%, -50%) scale(1.25);
+  box-shadow: 0 0 14px rgba(34, 211, 238, 0.85);
+}
+
+/* Minimized small oval icon state */
+.tickuttan-oval-badge {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 55%, var(--color-line));
+  background: var(--color-canvas-elevated);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3), 0 0 12px rgba(34, 211, 238, 0.22);
+}
+.tickuttan-oval-img {
+  width: 28px;
+  height: 28px;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: 9999px;
+}
+.tickuttan-oval-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: var(--color-accent);
+  box-shadow: 0 0 8px var(--color-accent);
+}
+.tickuttan-root.is-minimized .tickuttan-minimize,
+.tickuttan-root.is-minimized .tickuttan-figure,
+.tickuttan-root.is-minimized .tickuttan-greeting,
+.tickuttan-root.is-minimized .tickuttan-tooltip {
+  display: none !important;
+}
+.tickuttan-root.is-minimized .tickuttan-launcher {
+  width: 66px;
+  height: 38px;
+  border-radius: 9999px;
+}
+.tickuttan-root.is-minimized .tickuttan-launcher:hover {
+  transform: translateY(-2px);
+}
+.tickuttan-root.is-minimized .tickuttan-oval-badge {
+  display: flex;
 }
 .tickuttan-poses {
   position: absolute;
@@ -94,21 +207,42 @@
 
 .tickuttan-tooltip {
   position: absolute;
-  bottom: 100%;
-  right: 0;
-  margin-bottom: 8px;
+  bottom: calc(100% + 2px);
+  right: 4px;
   background: var(--color-canvas-elevated);
-  border: 1px solid var(--color-line);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 45%, var(--color-line));
   color: var(--color-ink);
-  padding: 6px 10px;
-  border-radius: 10px;
+  padding: 6px 11px;
+  border-radius: 12px;
   font-size: 12px;
   white-space: nowrap;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
   opacity: 0;
   transform: translateY(4px);
   transition: opacity 200ms, transform 200ms;
   pointer-events: none;
+}
+.tickuttan-tooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  right: calc(var(--tk-mascot) * 0.467 - 9px);
+  width: 9px;
+  height: 9px;
+  background: var(--color-canvas-elevated);
+  border-right: 1px solid color-mix(in srgb, var(--color-accent) 45%, var(--color-line));
+  border-bottom: 1px solid color-mix(in srgb, var(--color-accent) 45%, var(--color-line));
+  transform: translateY(-5px) rotate(45deg);
+}
+.tickuttan-tooltip::before {
+  content: '';
+  position: absolute;
+  top: calc(100% + 4px);
+  right: calc(var(--tk-mascot) * 0.467 - 5px);
+  width: 2px;
+  height: 14px;
+  background: linear-gradient(to bottom, var(--color-accent), rgba(34, 211, 238, 0.35));
+  border-radius: 9999px;
 }
 .tickuttan-tooltip.show {
   opacity: 1;
@@ -116,16 +250,21 @@
 }
 
 .tickuttan-panel {
-  --tk-mascot: 180px;
-  --tk-gap: 0px;
+  --tk-gap: 4px;
   bottom: calc(var(--tk-mascot) + var(--tk-gap) + env(safe-area-inset-bottom));
-  right: calc(var(--tk-mascot) + var(--tk-gap) + env(safe-area-inset-right));
-  width: min(360px, calc(100vw - var(--tk-mascot) - var(--tk-gap) * 2 - 1rem));
+  right: calc(16px + env(safe-area-inset-right));
+  width: min(360px, calc(100vw - 24px));
+  height: min(490px, calc(100dvh - var(--tk-mascot) - 32px - env(safe-area-inset-bottom)));
   max-width: 360px;
-  transform-origin: bottom right;
+  transform-origin: calc(100% - var(--tk-mascot) * 0.467) bottom;
   transform: scale(0.92);
   opacity: 0;
   transition: transform 180ms ease, opacity 180ms ease;
+}
+@media (max-width: 639px) {
+  .tickuttan-panel {
+    right: calc(12px + env(safe-area-inset-right));
+  }
 }
 .tickuttan-panel.open {
   transform: scale(1);
@@ -138,45 +277,73 @@
 .tickuttan-panel::after {
   content: '';
   position: absolute;
-  bottom: -8px;
-  right: -8px;
-  width: 18px;
-  height: 18px;
+  bottom: -7px;
+  right: calc(var(--tk-mascot) * 0.467 - 8px);
+  width: 14px;
+  height: 14px;
   background: var(--color-canvas-elevated);
   border-right: 1px solid var(--color-line);
   border-bottom: 1px solid var(--color-line);
   transform: rotate(45deg);
-  border-bottom-right-radius: 4px;
+  border-bottom-right-radius: 3px;
   pointer-events: none;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  opacity: 0.95;
+  z-index: 2;
+}
+.tickuttan-panel::before {
+  content: '';
+  position: absolute;
+  bottom: -22px;
+  right: calc(var(--tk-mascot) * 0.467 - 2px);
+  width: 2px;
+  height: 17px;
+  background: linear-gradient(to bottom, var(--color-accent), rgba(34, 211, 238, 0.25));
+  box-shadow: 0 0 8px rgba(34, 211, 238, 0.65);
+  border-radius: 9999px;
+  pointer-events: none;
+  z-index: 1;
 }
 .tickuttan-greeting {
   position: absolute;
-  bottom: 100%;
-  right: 0;
-  margin-bottom: 8px;
+  bottom: calc(100% + 2px);
+  right: 4px;
   background: var(--color-canvas-elevated);
-  border: 1px solid var(--color-line);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 45%, var(--color-line));
   color: var(--color-ink);
-  padding: 6px 10px;
-  border-radius: 10px;
+  padding: 6px 11px;
+  border-radius: 12px;
   font-size: 12px;
+  font-weight: 500;
   white-space: nowrap;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
   pointer-events: none;
   z-index: 61;
   transition: opacity 200ms, transform 200ms;
 }
+.tickuttan-greeting::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  right: calc(var(--tk-mascot) * 0.467 - 9px);
+  width: 9px;
+  height: 9px;
+  background: var(--color-canvas-elevated);
+  border-right: 1px solid color-mix(in srgb, var(--color-accent) 45%, var(--color-line));
+  border-bottom: 1px solid color-mix(in srgb, var(--color-accent) 45%, var(--color-line));
+  transform: translateY(-5px) rotate(45deg);
+}
+.tickuttan-greeting::before {
+  content: '';
+  position: absolute;
+  top: calc(100% + 4px);
+  right: calc(var(--tk-mascot) * 0.467 - 5px);
+  width: 2px;
+  height: 14px;
+  background: linear-gradient(to bottom, var(--color-accent), rgba(34, 211, 238, 0.35));
+  box-shadow: 0 0 6px rgba(34, 211, 238, 0.5);
+  border-radius: 9999px;
+}
 .tickuttan-greeting.hidden {
   display: none;
-}
-@media (max-width: 639px) {
-  .tickuttan-panel {
-    --tk-mascot: 143px;
-    --tk-gap: 0px;
-  }
 }
 
 .tickuttan-figure--sm {

@@ -41,6 +41,19 @@ try {
 <div id="tickuttan-chat" data-city={citySlug} data-cities={JSON.stringify(cityList)} data-top-cities={JSON.stringify(topCities)} class="tickuttan-root">
   <button
     type="button"
+    id="tickuttan-minimize"
+    class="tickuttan-minimize"
+    aria-label="Minimize Tickuttan mascot"
+    title="Minimize"
+  >
+    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M18 6 6 18" />
+      <path d="m6 6 12 12" />
+    </svg>
+  </button>
+
+  <button
+    type="button"
     id="tickuttan-toggle"
     aria-label="Open Tickuttan AI chat"
     aria-haspopup="dialog"
@@ -62,15 +75,10 @@ try {
         ))}
       </span>
       <span class="tickuttan-shadow"></span>
-      <button
-        type="button"
-        id="tickuttan-minimize"
-        class="tickuttan-minimize"
-        aria-label="Minimize chat"
-        aria-hidden="true"
-      >
-        <span aria-hidden="true">✕</span>
-      </button>
+    </span>
+    <span class="tickuttan-oval-badge" aria-hidden="true">
+      <img src="/tickuttan/greeting.webp" alt="" width="40" height="40" class="tickuttan-oval-img" />
+      <span class="tickuttan-oval-dot"></span>
     </span>
     <span class="tickuttan-fallback-emoji" aria-hidden="true">🛸</span>
     <span class="tickuttan-tooltip" role="status" aria-live="polite">Hi! Need a show? 🎬</span>
@@ -83,9 +91,8 @@ try {
     aria-modal="true"
     aria-labelledby="tickuttan-title"
     class="tickuttan-panel hidden fixed max-w-[360px] rounded-2xl border border-line bg-canvas-elevated/95 shadow-2xl backdrop-blur"
-    style="height: min(560px, 70vh);"
   >
-    <div class="flex h-full flex-col">
+    <div class="flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-[inherit]">
       <header class="flex items-center gap-2 border-b border-line px-4 py-3">
         <span class="tickuttan-figure tickuttan-figure--sm" data-mood="greeting" aria-hidden="true">
           <span class="tickuttan-poses">
@@ -120,7 +127,7 @@ try {
         </button>
       </header>
 
-      <div id="tickuttan-messages" class="flex-1 overflow-y-auto px-4 py-3 space-y-3 text-sm"></div>
+      <div id="tickuttan-messages" class="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden px-4 py-3 space-y-3 text-sm"></div>
 
       <div id="tickuttan-empty" class="tickuttan-empty">
         <div class="tickuttan-empty-inner">
@@ -408,7 +415,7 @@ try {
     function appendBubble(role: 'user' | 'assistant', text: string, scroll = true) {
       if (!messagesEl) return null;
       const wrap = document.createElement('div');
-      wrap.className = role === 'user' ? 'flex justify-end' : 'flex items-start gap-2';
+      wrap.className = role === 'user' ? 'flex min-w-0 justify-end' : 'flex min-w-0 items-start gap-2';
 
       if (role === 'assistant') {
         const avatar = document.createElement('img');
@@ -422,8 +429,8 @@ try {
       const bubble = document.createElement('div');
       bubble.className =
         role === 'user'
-          ? 'max-w-80pct whitespace-pre-wrap rounded-2xl rounded-br-sm bg-accent px-3 py-2 text-accent-ink'
-          : 'max-w-85pct whitespace-pre-wrap rounded-2xl rounded-bl-sm bg-canvas px-3 py-2 text-ink border border-line';
+          ? 'min-w-0 max-w-[80%] whitespace-pre-wrap break-words [overflow-wrap:anywhere] rounded-2xl rounded-br-sm bg-accent px-3 py-2 text-accent-ink'
+          : 'min-w-0 max-w-[85%] whitespace-pre-wrap break-words [overflow-wrap:anywhere] rounded-2xl rounded-bl-sm bg-canvas px-3 py-2 text-ink border border-line';
       bubble.textContent = text;
       wrap.appendChild(bubble);
       messagesEl.appendChild(wrap);
@@ -434,7 +441,8 @@ try {
     function openPanel() {
       if (!panel) return;
       minimized = false;
-      toggleBtn?.classList.remove('is-minimized');
+      root?.classList.remove('is-minimized');
+      toggleBtn?.setAttribute('aria-label', 'Open Tickuttan AI chat');
       panelOpen = true;
       panel.classList.remove('hidden');
       panel.classList.add('flex', 'flex-col', 'open');
@@ -455,7 +463,7 @@ try {
       if (!panel) return;
       panelOpen = false;
       panel.classList.remove('open');
-      greeting?.classList.remove('hidden');
+      if (!minimized) greeting?.classList.remove('hidden');
       window.setTimeout(() => {
         panel.classList.add('hidden');
         panel.classList.remove('flex', 'flex-col');
@@ -465,15 +473,19 @@ try {
       resetIdle();
     }
 
-    function toggleMinimize() {
-      minimized = !minimized;
+    function setMinimized(next: boolean) {
+      minimized = next;
       if (minimized) {
-        toggleBtn?.classList.add('is-minimized');
+        root?.classList.add('is-minimized');
+        toggleBtn?.setAttribute('aria-label', 'Restore Tickuttan AI mascot');
+        tooltip?.classList.remove('show');
         if (panel && !panel.classList.contains('hidden')) {
           closePanel();
         }
       } else {
-        toggleBtn?.classList.remove('is-minimized');
+        root?.classList.remove('is-minimized');
+        toggleBtn?.setAttribute('aria-label', 'Open Tickuttan AI chat');
+        if (!panelOpen) greeting?.classList.remove('hidden');
       }
     }
 
@@ -600,9 +612,11 @@ try {
       }, 3000);
     })();
 
-    toggleBtn?.addEventListener('click', (e) => {
-      // ignore clicks on the minimize button itself
-      if ((e.target as HTMLElement).closest('#tickuttan-minimize')) return;
+    toggleBtn?.addEventListener('click', () => {
+      if (minimized) {
+        setMinimized(false);
+        return;
+      }
       tooltip?.classList.remove('show');
       if (panel && !panel.classList.contains('hidden')) {
         closePanel();
@@ -618,7 +632,7 @@ try {
     closeBtn?.addEventListener('click', closePanel);
     minimizeBtn?.addEventListener('click', (e) => {
       e.stopPropagation();
-      toggleMinimize();
+      setMinimized(true);
     });
 
     document.addEventListener('keydown', (e) => {
