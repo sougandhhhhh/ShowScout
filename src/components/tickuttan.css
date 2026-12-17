@@ -426,6 +426,94 @@
   }
 }
 
+/* antenna connector: line from mascot top to greeting/panel */
+.tickuttan-antenna {
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  width: 2px;
+  height: 14px;
+  background: var(--color-accent);
+  transform: translateX(-50%);
+  border-radius: 1px;
+  pointer-events: none;
+  z-index: 58;
+}
+
+/* cross minimize button on mascot hover */
+.tickuttan-minimize {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 20px;
+  height: 20px;
+  background: var(--color-canvas-elevated);
+  border: 1px solid var(--color-line);
+  border-radius: 50%;
+  color: var(--color-ink-muted);
+  font-size: 10px;
+  line-height: 1;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 60;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+.tickuttan-minimize:hover {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  border-color: var(--color-accent);
+}
+.tickuttan-launcher:hover .tickuttan-minimize,
+.tickuttan-launcher:focus-visible .tickuttan-minimize {
+  display: flex;
+}
+
+/* minimized oval state */
+.tickuttan-launcher.is-minimized {
+  width: 88px;
+  height: 40px;
+  border-radius: 20px;
+  background: var(--color-canvas-elevated);
+  border: 1px solid var(--color-line);
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.tickuttan-launcher.is-minimized .tickuttan-figure {
+  width: 32px;
+  height: 32px;
+}
+.tickuttan-launcher.is-minimized .tickuttan-minimize {
+  display: none;
+}
+.tickuttan-launcher.is-minimized .tickuttan-figure .tickuttan-pose {
+  width: 32px;
+  height: 32px;
+}
+.tickuttan-launcher.is-minimized .tickuttan-shadow {
+  width: 30%;
+}
+.tickuttan-launcher.is-minimized .tickuttan-tooltip,
+.tickuttan-launcher.is-minimized .tickuttan-greeting,
+.tickuttan-launcher.is-minimized .tickuttan-fallback-emoji {
+  display: none !important;
+}
+.tickuttan-launcher.is-minimized:hover .tickuttan-figure {
+  transform: none;
+  animation: none;
+}
+
+/* AI reply bubble containment within panel */
+.tickuttan-panel .max-w-\[85%\],
+.tickuttan-panel .max-w-\[80%\] {
+  max-width: 88% !important;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
 /* reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .tickuttan-figure,

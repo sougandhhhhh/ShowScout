@@ -47,6 +47,7 @@ try {
     class="tickuttan-launcher"
   >
     <span class="tickuttan-figure" data-mood="greeting" aria-hidden="true">
+      <span class="tickuttan-antenna" aria-hidden="true"></span>
       <span class="tickuttan-poses">
         {moods.map((m) => (
           <img
@@ -61,6 +62,15 @@ try {
         ))}
       </span>
       <span class="tickuttan-shadow"></span>
+      <button
+        type="button"
+        id="tickuttan-minimize"
+        class="tickuttan-minimize"
+        aria-label="Minimize chat"
+        aria-hidden="true"
+      >
+        <span aria-hidden="true">✕</span>
+      </button>
     </span>
     <span class="tickuttan-fallback-emoji" aria-hidden="true">🛸</span>
     <span class="tickuttan-tooltip" role="status" aria-live="polite">Hi! Need a show? 🎬</span>
@@ -199,6 +209,7 @@ try {
     const greeting = document.getElementById('tickuttan-greeting') as HTMLElement | null;
     const dots = document.getElementById('tk-dots') as HTMLElement | null;
     const zparticles = document.getElementById('tk-z') as HTMLElement | null;
+    const minimizeBtn = document.getElementById('tickuttan-minimize') as HTMLButtonElement | null;
 
     const cityData: { slug: string; name: string }[] = (() => { try { return JSON.parse(root.dataset.cities || '[]'); } catch { return []; } })();
     const topCitiesData: { slug: string; name: string }[] = (() => { try { return JSON.parse(root.dataset.topCities || '[]'); } catch { return []; } })();
@@ -279,6 +290,7 @@ try {
     let attentionTimer: number | null = null;
     let abortController: AbortController | null = null;
     let panelOpen = false;
+    let minimized = false;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const figures = () => Array.from(root.querySelectorAll<HTMLElement>('.tickuttan-figure'));
@@ -421,6 +433,8 @@ try {
 
     function openPanel() {
       if (!panel) return;
+      minimized = false;
+      toggleBtn?.classList.remove('is-minimized');
       panelOpen = true;
       panel.classList.remove('hidden');
       panel.classList.add('flex', 'flex-col', 'open');
@@ -449,6 +463,18 @@ try {
       if (abortController) { abortController.abort(); abortController = null; }
       if (idleTimer) window.clearTimeout(idleTimer);
       resetIdle();
+    }
+
+    function toggleMinimize() {
+      minimized = !minimized;
+      if (minimized) {
+        toggleBtn?.classList.add('is-minimized');
+        if (panel && !panel.classList.contains('hidden')) {
+          closePanel();
+        }
+      } else {
+        toggleBtn?.classList.remove('is-minimized');
+      }
     }
 
     async function send(text: string) {
@@ -574,7 +600,9 @@ try {
       }, 3000);
     })();
 
-    toggleBtn?.addEventListener('click', () => {
+    toggleBtn?.addEventListener('click', (e) => {
+      // ignore clicks on the minimize button itself
+      if ((e.target as HTMLElement).closest('#tickuttan-minimize')) return;
       tooltip?.classList.remove('show');
       if (panel && !panel.classList.contains('hidden')) {
         closePanel();
@@ -588,6 +616,10 @@ try {
       openPanel();
     });
     closeBtn?.addEventListener('click', closePanel);
+    minimizeBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleMinimize();
+    });
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && panel && !panel.classList.contains('hidden')) {
