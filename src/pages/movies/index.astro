@@ -48,7 +48,11 @@ const filtered =
       ? mergedAllMovies.filter((m) => isAdvanceBookingMovie(m, todayKey)).slice().sort(sortMovies)
       : statusParam === 'now_showing'
         ? allMovies
-            .filter((m) => m.status === 'now_showing' && !isAdvanceBookingMovie(m, todayKey))
+            .filter(
+              (m) =>
+                (m.status === 'now_showing' || m.status === 're_release') &&
+                !isAdvanceBookingMovie(m, todayKey),
+            )
             .slice()
             .sort(sortMovies)
         : (statusParam === 'all' ? mergedAllMovies : allMovies.filter((m) => m.status === statusParam))
