@@ -1,37 +1,40 @@
 ---
+import './tickuttan.css';
+
 interface Props {
   citySlug?: string;
 }
 
 const citySlug = Astro.props.citySlug ?? 'kochi';
-const moodCaptions: Record<string, string> = {
-  greeting: "ShowScout's AI Assistant",
-  thinking: 'Tickuttan is thinking...',
-  searching: 'Tickuttan is searching...',
-  success: 'Found it!',
-  sad: 'Oops, something went wrong',
-  sleepy: 'Tickuttan is sleepy, nudge him!',
-};
+const moods = ['greeting', 'thinking', 'searching', 'success', 'sad', 'sleepy'] as const;
 ---
 
-<div id="tickuttan-chat" data-city={citySlug} class="fixed bottom-20 right-4 z-[70] md:bottom-6 md:right-6">
+<div id="tickuttan-chat" data-city={citySlug} class="tickuttan-root">
   <button
     type="button"
     id="tickuttan-toggle"
     aria-label="Open Tickuttan AI chat"
     aria-haspopup="dialog"
-    class="group relative flex h-14 w-14 items-center justify-center rounded-full border border-line bg-canvas-elevated shadow-lg transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+    class="tickuttan-launcher"
   >
-    <img
-      src="/tickuttan/greeting.png"
-      alt="Tickuttan"
-      width="48"
-      height="48"
-      class="h-11 w-11 rounded-full object-cover tickuttan-img"
-      data-mood="greeting"
-      onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-    />
-    <span class="hidden h-11 w-11 items-center justify-center text-2xl" aria-hidden="true">🛸</span>
+    <span class="tickuttan-figure" data-mood="greeting" aria-hidden="true">
+      <span class="tickuttan-poses">
+        {moods.map((m) => (
+          <img
+            src={`/tickuttan/${m}.webp`}
+            alt=""
+            width="256"
+            height="256"
+            class={`tickuttan-pose pose-${m}`}
+            loading="lazy"
+            onerror="this.style.display='none';"
+          />
+        ))}
+      </span>
+      <span class="tickuttan-shadow"></span>
+    </span>
+    <span class="tickuttan-fallback-emoji" aria-hidden="true">🛸</span>
+    <span class="tickuttan-tooltip" role="status" aria-live="polite">Hi! Need a show? 🎬</span>
   </button>
 
   <div
@@ -39,24 +42,31 @@ const moodCaptions: Record<string, string> = {
     role="dialog"
     aria-modal="true"
     aria-labelledby="tickuttan-title"
-    class="hidden fixed bottom-20 right-4 w-[calc(100vw-2rem)] max-w-[360px] overflow-hidden rounded-2xl border border-line bg-canvas-elevated/95 shadow-2xl backdrop-blur md:bottom-6 md:right-6"
+    class="tickuttan-panel hidden fixed bottom-20 right-4 w-[calc(100vw-2rem)] max-w-[360px] overflow-hidden rounded-2xl border border-line bg-canvas-elevated/95 shadow-2xl backdrop-blur md:bottom-6 md:right-6"
     style="height: min(560px, 70vh);"
   >
     <div class="flex h-full flex-col">
       <header class="flex items-center gap-2 border-b border-line px-4 py-3">
-        <img
-          id="tickuttan-mood-img"
-          src="/tickuttan/greeting.png"
-          alt=""
-          width="36"
-          height="36"
-          class="h-9 w-9 rounded-full object-cover"
-          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-        />
-        <span id="tickuttan-mood-fallback" class="hidden h-9 w-9 items-center justify-center text-xl" aria-hidden="true">🛸</span>
+        <span class="tickuttan-figure tickuttan-figure--sm" data-mood="greeting" aria-hidden="true">
+          <span class="tickuttan-poses">
+            {moods.map((m) => (
+              <img
+                src={`/tickuttan/${m}.webp`}
+                alt=""
+                width="256"
+                height="256"
+                class={`tickuttan-pose pose-${m}`}
+                loading="lazy"
+                onerror="this.style.display='none';"
+              />
+            ))}
+          </span>
+          <span class="tickuttan-shadow"></span>
+        </span>
         <div class="min-w-0 flex-1">
           <h2 id="tickuttan-title" class="font-display text-base font-bold text-ink">Tickuttan AI</h2>
-          <p id="tickuttan-caption" class="text-xs text-ink-muted">ShowScout's AI Assistant</p>
+          <p class="tickuttan-tagline text-xs text-ink-muted">ShowScout's AI Chatbot Assistant</p>
+          <p id="tickuttan-caption" class="text-xs text-ink-muted">Hi! I'm Tickuttan</p>
         </div>
         <button
           type="button"
@@ -107,21 +117,35 @@ const moodCaptions: Record<string, string> = {
       </form>
     </div>
   </div>
+
+  <span class="tk-dots" id="tk-dots" aria-hidden="true" style="display:none;position:absolute;top:-8px;right:24px;gap:3px;">
+    <span style="width:6px;height:6px;border-radius:50%;background:var(--color-accent);animation:tk-dot 1.2s infinite;"></span>
+    <span style="width:6px;height:6px;border-radius:50%;background:var(--color-accent);animation:tk-dot 1.2s .2s infinite;"></span>
+    <span style="width:6px;height:6px;border-radius:50%;background:var(--color-accent);animation:tk-dot 1.2s .4s infinite;"></span>
+  </span>
+  <span class="tk-z" id="tk-z" aria-hidden="true" style="display:none;">
+    <span style="left:0;animation-delay:0s;">Z</span>
+    <span style="left:8px;animation-delay:.8s;font-size:10px;">z</span>
+  </span>
 </div>
+
+<style is:global>
+  @keyframes tk-dot { 0%,80%,100% { transform: translateY(0); opacity:.4; } 40% { transform: translateY(-4px); opacity:1; } }
+  .tickuttan-tagline { }
+  @media (max-width: 399px) { .tickuttan-tagline { display: none; } }
+</style>
 
 <script>
   const MOODS = ['greeting', 'thinking', 'searching', 'success', 'sad', 'sleepy'] as const;
   type Mood = typeof MOODS[number];
   const CAPTIONS: Record<Mood, string> = {
-    greeting: "ShowScout's AI Assistant",
+    greeting: 'Hi! I\'m Tickuttan',
     thinking: 'Tickuttan is thinking...',
     searching: 'Tickuttan is searching...',
     success: 'Found it!',
     sad: 'Oops, something went wrong',
     sleepy: 'Tickuttan is sleepy, nudge him!',
   };
-
-  let tickuttanReady = false;
 
   function initTickuttanChat() {
     const root = document.getElementById('tickuttan-chat') as HTMLElement | null;
@@ -137,9 +161,10 @@ const moodCaptions: Record<string, string> = {
     const input = document.getElementById('tickuttan-input') as HTMLTextAreaElement | null;
     const sendBtn = document.getElementById('tickuttan-send') as HTMLButtonElement | null;
     const statusEl = document.getElementById('tickuttan-status') as HTMLElement | null;
-    const moodImg = document.getElementById('tickuttan-mood-img') as HTMLImageElement | null;
-    const moodFallback = document.getElementById('tickuttan-mood-fallback') as HTMLElement | null;
     const captionEl = document.getElementById('tickuttan-caption') as HTMLElement | null;
+    const tooltip = root.querySelector('.tickuttan-tooltip') as HTMLElement | null;
+    const dots = document.getElementById('tk-dots') as HTMLElement | null;
+    const zparticles = document.getElementById('tk-z') as HTMLElement | null;
 
     const city = root.dataset.city || 'kochi';
     const storageKey = 'tickuttan-messages';
@@ -150,27 +175,63 @@ const moodCaptions: Record<string, string> = {
     } catch {}
     let streaming = false;
     let mood: Mood = 'greeting';
+    let baseMood: Mood = 'greeting';
     let idleTimer: number | null = null;
+    let attentionTimer: number | null = null;
+    let abortController: AbortController | null = null;
+    let panelOpen = false;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    function setMood(m: Mood) {
+    const figures = () => Array.from(root.querySelectorAll<HTMLElement>('.tickuttan-figure'));
+
+    function setMood(m: Mood, holdMs?: number) {
       mood = m;
-      const src = `/tickuttan/${m}.png`;
-      if (moodImg) {
-        moodImg.src = src;
-        moodImg.style.display = '';
-        moodImg.onerror = () => {
-          moodImg.style.display = 'none';
-          if (moodFallback) moodFallback.style.display = 'flex';
-        };
-      }
+      baseMood = m;
+      figures().forEach((f) => { f.dataset.mood = m; });
       if (captionEl) captionEl.textContent = CAPTIONS[m];
+      // dots
+      if (dots) dots.style.display = m === 'thinking' ? 'flex' : 'none';
+      if (zparticles) zparticles.style.display = m === 'sleepy' ? 'block' : 'none';
+      // confetti on success handled separately
+    }
+
+    function showConfetti() {
+      if (reducedMotion) return;
+      const fig = figures()[0];
+      if (!fig) return;
+      const wrap = document.createElement('span');
+      wrap.className = 'tk-confetti';
+      const colors = ['var(--color-accent)', 'var(--color-secondary)', '#f79f09', '#f13e97'];
+      for (let i = 0; i < 10; i++) {
+        const p = document.createElement('span');
+        const angle = (i / 10) * Math.PI * 2;
+        const dist = 30 + Math.random() * 20;
+        p.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+        p.style.setProperty('--dy', Math.sin(angle) * dist - 20 + 'px');
+        p.style.background = colors[i % colors.length];
+        p.style.animationDelay = (Math.random() * 0.1) + 's';
+        wrap.appendChild(p);
+      }
+      fig.appendChild(wrap);
+      window.setTimeout(() => wrap.remove(), 1100);
     }
 
     function resetIdle() {
       if (idleTimer) window.clearTimeout(idleTimer);
+      if (streaming) return;
       idleTimer = window.setTimeout(() => {
-        if (!streaming) setMood('sleepy');
+        if (!streaming && !panelOpen) setMood('sleepy');
       }, 60000);
+    }
+
+    function wake() {
+      if (mood === 'sleepy') {
+        // startled hop
+        figures().forEach((f) => f.classList.add('is-jumping'));
+        window.setTimeout(() => figures().forEach((f) => f.classList.remove('is-jumping')), 900);
+        setMood('greeting');
+      }
+      resetIdle();
     }
 
     function renderMessages() {
@@ -194,7 +255,7 @@ const moodCaptions: Record<string, string> = {
 
       if (role === 'assistant') {
         const avatar = document.createElement('img');
-        avatar.src = `/tickuttan/${mood === 'sleepy' ? 'sleepy' : 'greeting'}.png`;
+        avatar.src = `/tickuttan/${mood === 'sleepy' ? 'sleepy' : 'greeting'}.webp`;
         avatar.alt = '';
         avatar.className = 'mt-0.5 h-6 w-6 shrink-0 rounded-full object-cover';
         avatar.onerror = () => { avatar.style.display = 'none'; };
@@ -214,20 +275,36 @@ const moodCaptions: Record<string, string> = {
     }
 
     function openPanel() {
-      panel?.classList.remove('hidden');
-      panel?.classList.add('flex');
+      if (!panel) return;
+      panelOpen = true;
+      panel.classList.remove('hidden');
+      panel.classList.add('flex', 'open');
       toggleBtn?.classList.add('hidden');
       setMood('greeting');
-      resetIdle();
+      if (idleTimer) window.clearTimeout(idleTimer);
       renderMessages();
       window.setTimeout(() => input?.focus(), 50);
+      // hop
+      if (!reducedMotion) {
+        figures().forEach((f) => f.classList.add('is-jumping'));
+        window.setTimeout(() => figures().forEach((f) => f.classList.remove('is-jumping')), 900);
+      }
+      // hide tooltip
+      tooltip?.classList.remove('show');
     }
 
     function closePanel() {
-      panel?.classList.add('hidden');
-      panel?.classList.remove('flex');
+      if (!panel) return;
+      panelOpen = false;
+      panel.classList.remove('open');
+      window.setTimeout(() => {
+        panel.classList.add('hidden');
+        panel.classList.remove('flex');
+      }, 180);
       toggleBtn?.classList.remove('hidden');
+      if (abortController) { abortController.abort(); abortController = null; }
       if (idleTimer) window.clearTimeout(idleTimer);
+      resetIdle();
     }
 
     async function send(text: string) {
@@ -235,8 +312,10 @@ const moodCaptions: Record<string, string> = {
       if (streaming || !text) return;
       streaming = true;
       if (sendBtn) sendBtn.disabled = true;
+      if (input) input.disabled = true;
       if (statusEl) statusEl.textContent = '';
       if (emptyEl) emptyEl.style.display = 'none';
+      if (idleTimer) window.clearTimeout(idleTimer);
 
       appendBubble('user', text);
       history.push({ role: 'user', content: text });
@@ -247,17 +326,20 @@ const moodCaptions: Record<string, string> = {
       if (!bubble) {
         streaming = false;
         if (sendBtn) sendBtn.disabled = false;
+        if (input) input.disabled = false;
+        resetIdle();
         return;
       }
 
       let full = '';
-      const controller = new AbortController();
+      abortController = new AbortController();
+      const signal = abortController.signal;
       try {
         const res = await fetch('/api/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ messages: history.slice(-6), city }),
-          signal: controller.signal,
+          signal,
         });
 
         if (!res.ok) {
@@ -291,32 +373,77 @@ const moodCaptions: Record<string, string> = {
         }
         if (full.trim()) {
           setMood('success');
+          showConfetti();
           history.push({ role: 'assistant', content: full });
+          window.setTimeout(() => { if (mood === 'success') setMood('greeting'); }, 4000);
         } else {
           bubble.textContent = 'I\'m not sure. Try asking again?';
           setMood('sad');
           history.push({ role: 'assistant', content: bubble.textContent });
+          window.setTimeout(() => { if (mood === 'sad') setMood('greeting'); }, 5000);
         }
         try { sessionStorage.setItem(storageKey, JSON.stringify(history.slice(-20))); } catch {}
       } catch (err) {
+        if ((err as Error)?.name === 'AbortError') return;
         console.error(err);
         bubble.textContent = 'Tickuttan is having a hiccup. Try again in a moment. 🍵';
         setMood('sad');
         history.push({ role: 'assistant', content: bubble.textContent });
         try { sessionStorage.setItem(storageKey, JSON.stringify(history.slice(-20))); } catch {}
+        window.setTimeout(() => { if (mood === 'sad') setMood('greeting'); }, 5000);
       } finally {
         streaming = false;
         if (sendBtn) sendBtn.disabled = false;
+        if (input) input.disabled = false;
         resetIdle();
         if (input) input.focus();
       }
     }
 
-    toggleBtn?.addEventListener('click', openPanel);
+    // attention jump timer
+    function scheduleAttention() {
+      if (panelOpen || reducedMotion) return;
+      const delay = 25000 + (Math.random() * 10000 - 5000);
+      attentionTimer = window.setTimeout(() => {
+        if (panelOpen) return;
+        figures().forEach((f) => f.classList.add('is-jumping'));
+        window.setTimeout(() => figures().forEach((f) => f.classList.remove('is-jumping')), 900);
+        scheduleAttention();
+      }, delay);
+    }
+
+    // wake on interaction
+    function onInteract() { wake(); }
+    ['click', 'keydown', 'input', 'mousemove'].forEach((ev) => {
+      root.addEventListener(ev, onInteract, { passive: true });
+    });
+
+    // tooltip
+    (function tooltipInit() {
+      const key = 'tk-tooltip-shown';
+      if (sessionStorage.getItem(key)) return;
+      window.setTimeout(() => {
+        if (panelOpen) return;
+        tooltip?.classList.add('show');
+        sessionStorage.setItem(key, '1');
+        window.setTimeout(() => tooltip?.classList.remove('show'), 6000);
+      }, 3000);
+    })();
+
+    toggleBtn?.addEventListener('click', () => {
+      tooltip?.classList.remove('show');
+      // hop then open
+      if (!reducedMotion) {
+        figures().forEach((f) => f.classList.add('is-jumping'));
+        window.setTimeout(() => figures().forEach((f) => f.classList.remove('is-jumping')), 300);
+      }
+      openPanel();
+    });
     closeBtn?.addEventListener('click', closePanel);
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && panel && !panel.classList.contains('hidden')) {
+        tooltip?.classList.remove('show');
         closePanel();
       }
     });
@@ -343,28 +470,40 @@ const moodCaptions: Record<string, string> = {
       });
     });
 
-    // wake on interaction
-    ['click', 'keydown', 'input'].forEach((ev) => {
-      panel?.addEventListener(ev, () => {
-        resetIdle();
-        if (mood === 'sleepy') setMood('greeting');
-      });
+    // hover wake
+    toggleBtn?.addEventListener('mouseenter', () => { tooltip?.classList.remove('show'); wake(); });
+    toggleBtn?.addEventListener('focus', () => wake());
+
+    // visibility pause
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        root.classList.add('is-paused');
+      } else {
+        root.classList.remove('is-paused');
+      }
     });
 
-    // launcher image fallback
-    document.querySelectorAll<HTMLImageElement>('.tickuttan-img').forEach((img) => {
-      img.onerror = () => { img.style.display = 'none'; };
+    // fallback emoji if images fail
+    const imgs = root.querySelectorAll<HTMLImageElement>('.tickuttan-pose');
+    let failed = 0;
+    imgs.forEach((img) => {
+      img.onerror = () => {
+        failed++;
+        if (failed >= 2) root.classList.add('no-img');
+      };
     });
 
+    setMood('greeting');
     resetIdle();
+    scheduleAttention();
+
+    // cleanup on page swap (astro)
+    document.addEventListener('astro:before-swap', () => {
+      if (attentionTimer) window.clearTimeout(attentionTimer);
+      if (idleTimer) window.clearTimeout(idleTimer);
+    }, { once: true });
   }
 
   initTickuttanChat();
   document.addEventListener('astro:page-load', initTickuttanChat);
 </script>
-
-<style>
-  #tickuttan-messages {
-    scrollbar-width: thin;
-  }
-</style>
