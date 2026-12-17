@@ -1,12 +1,44 @@
 ---
 import './tickuttan.css';
+import { getDb } from '@db/index';
+import { getAllCities } from '@db/queries';
 
 interface Props {
   citySlug?: string;
 }
 
-const citySlug = Astro.props.citySlug ?? 'kochi';
+const citySlug = Astro.props.citySlug ?? '';
 const moods = ['greeting', 'thinking', 'searching', 'success', 'sad', 'sleepy'] as const;
+
+let cityList: { slug: string; name: string }[] = [];
+let topCities: { slug: string; name: string }[] = [];
+try {
+  const db = getDb();
+  const all = await getAllCities(db);
+  cityList = all.map((c) => ({ slug: c.slug, name: c.name }));
+  // top cities by number of shows
+  const { shows, screens, theatres } = await import('@db/schema');
+  const { eq, sql } = await import('drizzle-orm');
+  const counts = await db
+    .select({ cityId: theatres.cityId, n: sql<number>`count(*)` })
+    .from(shows)
+    .innerJoin(screens, eq(shows.screenId, screens.id))
+    .innerJoin(theatres, eq(screens.theatreId, theatres.id))
+    .groupBy(theatres.cityId);
+  const countByCityId = new Map(counts.map((r) => [r.cityId, Number(r.n)]));
+  const cityById = new Map(all.map((c) => [c.id, c]));
+  // need id; getAllCities returns id. Re-fetch ids.
+  const allWithId = await db.select({ id: (await import('@db/schema')).cities.id, slug: (await import('@db/schema')).cities.slug, name: (await import('@db/schema')).cities.name }).from((await import('@db/schema')).cities);
+  topCities = allWithId
+    .map((c) => ({ slug: c.slug, name: c.name, shows: countByCityId.get(c.id) ?? 0 }))
+    .sort((a, b) => b.shows - a.shows)
+    .slice(0, 4)
+    .map(({ slug, name }) => ({ slug, name }));
+  if (topCities.length === 0) topCities = cityList.slice(0, 4);
+} catch (e) {
+  cityList = [];
+  topCities = [];
+}
 ---
 
 <div id="tickuttan-chat" data-city={citySlug} class="tickuttan-root">
@@ -65,7 +97,6 @@ const moods = ['greeting', 'thinking', 'searching', 'success', 'sad', 'sleepy'] 
         </span>
         <div class="min-w-0 flex-1">
           <h2 id="tickuttan-title" class="font-display text-base font-bold text-ink">Tickuttan AI</h2>
-          <p class="tickuttan-tagline text-xs text-ink-muted">ShowScout's AI Chatbot Assistant</p>
           <p id="tickuttan-caption" class="text-xs text-ink-muted">ShowScout's AI Assistant</p>
         </div>
         <button
@@ -131,8 +162,6 @@ const moods = ['greeting', 'thinking', 'searching', 'success', 'sad', 'sleepy'] 
 
 <style is:global>
   @keyframes tk-dot { 0%,80%,100% { transform: translateY(0); opacity:.4; } 40% { transform: translateY(-4px); opacity:1; } }
-  .tickuttan-tagline { }
-  @media (max-width: 399px) { .tickuttan-tagline { display: none; } }
 </style>
 
 <script>
