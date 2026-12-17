@@ -121,7 +121,7 @@ try {
             </span>
             <span class="tickuttan-shadow"></span>
           </span>
-          <p class="tickuttan-empty-title">What would you like to watch?</p>
+          <p class="tickuttan-empty-title">What would you like to ask me?</p>
           <div id="tickuttan-chips" class="tickuttan-chips"></div>
         </div>
       </div>
@@ -421,7 +421,7 @@ try {
       if (!panel) return;
       panelOpen = true;
       panel.classList.remove('hidden');
-      panel.classList.add('flex', 'open');
+      panel.classList.add('flex', 'flex-col', 'open');
       setMood('greeting');
       if (idleTimer) window.clearTimeout(idleTimer);
       renderMessages();
@@ -440,7 +440,7 @@ try {
       panel.classList.remove('open');
       window.setTimeout(() => {
         panel.classList.add('hidden');
-        panel.classList.remove('flex');
+        panel.classList.remove('flex', 'flex-col');
       }, 180);
       if (abortController) { abortController.abort(); abortController = null; }
       if (idleTimer) window.clearTimeout(idleTimer);
