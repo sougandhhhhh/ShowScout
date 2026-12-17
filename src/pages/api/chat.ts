@@ -106,6 +106,28 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     return new Response('Please send a message.', { status: 400 });
   }
 
+  const rawCity = String((body as { city?: unknown })?.city ?? '')
+    .trim()
+    .toLowerCase();
+  // validate city against known cities
+  let city = '';
+  let cityName = '';
+  if (rawCity) {
+    try {
+      const { getDb } = await import('@db/index');
+      const { getAllCities } = await import('@db/queries');
+      const db = getDb();
+      const known = await getAllCities(db);
+      const match = known.find((c) => c.slug === rawCity);
+      if (match) {
+        city = rawCity;
+        cityName = match.name;
+      }
+    } catch {
+      city = '';
+    }
+  }
+
   const lastUser = [...messages].reverse().find((m) => m.role === 'user')?.content ?? '';
   const turns = messages.length;
   const complex = isComplex(lastUser, turns);
@@ -129,7 +151,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     reasonAllowed = await canUseReasoning(id);
   }
 
-  const showtimeData = await getShowtimeContext(lastUser);
+  const showtimeData = await getShowtimeContext(lastUser, city);
 
   const today = new Date().toLocaleDateString('en-IN', {
     weekday: 'long',
@@ -139,7 +161,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     timeZone: 'Asia/Kolkata',
   });
 
-  const system = buildSystemPrompt({ today, showtimeData });
+  const system = buildSystemPrompt({ today, showtimeData, selectedCity: cityName || city });
   const fullMessages = [{ role: 'system', content: system }, ...messages];
 
   const reasonPrimary = complex && reasonAllowed;

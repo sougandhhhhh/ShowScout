@@ -2,21 +2,25 @@ import { getDb } from '@db/index';
 import { getAllCities, getShowsStartingSoon } from '@db/queries';
 import { formatShowTimeIST } from '@lib/format';
 
-export async function getShowtimeContext(userMessage: string): Promise<string> {
+export async function getShowtimeContext(userMessage: string, citySlug?: string): Promise<string> {
   try {
     const db = getDb();
     const allCities = await getAllCities(db);
     const lower = userMessage.toLowerCase();
 
-    let citySlug = 'kochi';
-    for (const c of allCities) {
-      if (lower.includes(c.name.toLowerCase()) || lower.includes(c.slug)) {
-        citySlug = c.slug;
-        break;
+    let resolvedCity = citySlug && allCities.some((c) => c.slug === citySlug) ? citySlug : '';
+    if (!resolvedCity) {
+      for (const c of allCities) {
+        if (lower.includes(c.name.toLowerCase()) || lower.includes(c.slug)) {
+          resolvedCity = c.slug;
+          break;
+        }
       }
     }
+    if (!resolvedCity) return '';
+    const citySlugFinal = resolvedCity;
 
-    const shows = await getShowsStartingSoon(db, citySlug, 30, 48);
+    const shows = await getShowsStartingSoon(db, citySlugFinal, 30, 48);
     if (shows.length === 0) return '';
 
     const langs = ['malayalam', 'tamil', 'hindi', 'telugu', 'english', 'kannada'];
