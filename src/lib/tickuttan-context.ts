@@ -3,15 +3,13 @@ import { getAllCities } from '@db/queries';
 import { getShowsInRange } from '@db/queries';
 import { getGeneratedAt } from '@db/queries';
 import { getTodayKeyIST } from '@lib/format';
+import { parseDateRange, addDays } from '@lib/tickuttan-date';
+import { detectIntent } from '@lib/tickuttan-intent';
+import type { Intent } from '@lib/tickuttan-intent';
 import { movies, theatres, shows } from '@db/schema';
 import { eq, asc, sql } from 'drizzle-orm';
 
 const IST_TZ = 'Asia/Kolkata';
-
-export interface Intent {
-  upcoming: boolean;
-  showtimes: boolean;
-}
 
 export interface DateRange {
   startKey: string;
@@ -25,214 +23,9 @@ export interface ContextResult {
   lines: number;
 }
 
-const WEEKDAYS: Record<string, number> = {
-  sunday: 0,
-  monday: 1,
-  tuesday: 2,
-  wednesday: 3,
-  thursday: 4,
-  friday: 5,
-  saturday: 6,
-};
 
-const MALAYALAM_DATE: Record<string, string> = {
-  innu: 'today',
-  naale: 'tomorrow',
-  'naalathe divasam': 'dayafter',
-};
 
-function istDateKey(ms: number): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: IST_TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
-}
 
-function addDays(key: string, n: number): string {
-  const d = new Date(`${key}T12:00:00+05:30`);
-  d.setDate(d.getDate() + n);
-  return istDateKey(d.getTime());
-}
-
-function weekdayOf(key: string): number {
-  const d = new Date(`${key}T12:00:00+05:30`);
-  return d.getDay();
-}
-
-export function parseDateRange(message: string, nowMs: number = Date.now()): DateRange {
-  const lower = (message || '').toLowerCase();
-  const todayKey = getTodayKeyIST(nowMs);
-  let startKey = todayKey;
-  let endKey = todayKey;
-
-  // Malayalam/Manglish equivalents
-  if (/\binnu\b/.test(lower)) {
-    startKey = todayKey;
-    endKey = todayKey;
-  } else if (/\bnaale\b/.test(lower)) {
-    startKey = addDays(todayKey, 1);
-    endKey = addDays(todayKey, 1);
-  }
-
-  // next 7 days / next week
-  if (/next\s*7\s*days|next\s*week|ee\s*aazhcha|this\s*week/i.test(lower)) {
-    startKey = todayKey;
-    endKey = addDays(todayKey, 7);
-  }
-
-  // this weekend
-  if (/this\s*weekend|\bweekend\b/i.test(lower)) {
-    const todayWd = weekdayOf(todayKey);
-    // saturday = 6, sunday = 0
-    let satOffset = (6 - todayWd + 7) % 7;
-    if (satOffset === 0 && todayWd !== 6) satOffset = 7; // if today is sat, this weekend = today
-    // Actually if today is Saturday, include today
-    if (todayWd === 6) satOffset = 0;
-    const sunOffset = satOffset + 1;
-    startKey = addDays(todayKey, satOffset);
-    endKey = addDays(todayKey, sunOffset);
-    if (startKey < todayKey) startKey = todayKey;
-  }
-
-  // day after tomorrow
-  if (/day\s*after\s*tomorrow/i.test(lower)) {
-    startKey = addDays(todayKey, 2);
-    endKey = addDays(todayKey, 2);
-  }
-
-  // tomorrow
-  if (/\btomorrow\b|\btonight\b/i.test(lower) && !/day\s*after/i.test(lower)) {
-    // only if not already set by naale
-    if (!/\bnaale\b/.test(lower)) {
-      startKey = addDays(todayKey, 1);
-      endKey = addDays(todayKey, 1);
-    }
-  }
-
-  // today / tonight
-  if (/\btoday\b|\btonight\b|\binnu\b/i.test(lower) && !/tomorrow/i.test(lower) && !/weekend/i.test(lower) && !/next\s*week/i.test(lower)) {
-    if (!/\bnaale\b/.test(lower)) {
-      // keep today only if no other range keyword
-    }
-  }
-
-  // weekday names
-  for (const [name, wd] of Object.entries(WEEKDAYS)) {
-    const reNext = new RegExp(`next\\s+${name}`, 'i');
-    const reThis = new RegExp(`this\\s+${name}|\\b${name}\\b`, 'i');
-    if (reNext.test(lower)) {
-      // find the weekday in the following week
-      const baseOffset = 7;
-      const todayWd = weekdayOf(todayKey);
-      let off = (wd - todayWd + 7) % 7;
-      if (off === 0) off = 7;
-      off += 7;
-      if (off > 7) off = off % 7 === 0 ? 7 : off; // clamp-ish
-      // clamp to <=7
-      if (off > 7) off = 7;
-      startKey = addDays(todayKey, off);
-      endKey = startKey;
-      break;
-    } else if (reThis.test(lower)) {
-      const todayWd = weekdayOf(todayKey);
-      let off = (wd - todayWd + 7) % 7;
-      // if the day is today, keep 0
-      startKey = addDays(todayKey, off);
-      endKey = startKey;
-      break;
-    }
-  }
-
-  // explicit dates: "20 Dec", "20/12", "20-12", "Dec 20"
-  const monthNames: Record<string, number> = {
-    jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6,
-    jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12,
-    january: 1, february: 2, march: 3, april: 4, june: 6,
-    july: 7, august: 8, september: 9, october: 10, november: 11, december: 12,
-  };
-  // pattern: 20 Dec or 20 December
-  let m = lower.match(/\b(\d{1,2})\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|january|february|march|april|june|july|august|september|october|november|december)\b/);
-  if (m) {
-    const day = parseInt(m[1], 10);
-    const mon = monthNames[m[2]];
-    const year = new Date(nowMs).getFullYear();
-    const key = `${year}-${String(mon).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-    // validate
-    if (!isNaN(new Date(`${key}T00:00:00+05:30`).getTime())) {
-      startKey = key;
-      endKey = key;
-    }
-  }
-  // pattern: Dec 20
-  m = lower.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|january|february|march|april|june|july|august|september|october|november|december)\s+(\d{1,2})\b/);
-  if (m) {
-    const mon = monthNames[m[1]];
-    const day = parseInt(m[2], 10);
-    const year = new Date(nowMs).getFullYear();
-    const key = `${year}-${String(mon).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-    if (!isNaN(new Date(`${key}T00:00:00+05:30`).getTime())) {
-      startKey = key;
-      endKey = key;
-    }
-  }
-  // pattern: 20/12 or 20-12
-  m = lower.match(/\b(\d{1,2})[\/\-](\d{1,2})(?:[\/\-](\d{2,4}))?\b/);
-  if (m) {
-    const day = parseInt(m[1], 10);
-    const mon = parseInt(m[2], 10);
-    let year = new Date(nowMs).getFullYear();
-    if (m[3]) {
-      year = parseInt(m[3].length === 2 ? '20' + m[3] : m[3], 10);
-    }
-    if (mon >= 1 && mon <= 12 && day >= 1 && day <= 31) {
-      const key = `${year}-${String(mon).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-      if (!isNaN(new Date(`${key}T00:00:00+05:30`).getTime())) {
-        startKey = key;
-        endKey = key;
-      }
-    }
-  }
-
-  // default: if no date keyword at all, today
-  // (already today)
-
-  // Cap range at 7 days ahead
-  const maxKey = addDays(todayKey, 7);
-  if (startKey > maxKey) {
-    startKey = maxKey;
-    endKey = maxKey;
-  }
-  if (endKey > maxKey) endKey = maxKey;
-  if (startKey > endKey) endKey = startKey;
-
-  // Also ensure not before today? Allow but clamp start to today for safety
-  if (startKey < todayKey) {
-    startKey = todayKey;
-    if (endKey < todayKey) endKey = todayKey;
-  }
-
-  return { startKey, endKey };
-}
-
-export function detectIntent(message: string, known: { movies?: string[]; theatres?: string[] } = {}): Intent {
-  const lower = (message || '').toLowerCase();
-  const upcomingKw = /\b(upcoming|coming soon|new releases?|release(?:s|d|ing)?|next movies?|what'?s new|any new)\b/i.test(lower);
-  const showKw = /\b(show|showtime|timing|tickets?|price|cheapest|tonight|tomorrow|theatre|theater|cinema)\b/i.test(lower);
-  // known movie/theatre name in message
-  let knownEntity = false;
-  for (const m of known.movies || []) {
-    if (m && lower.includes(m.toLowerCase())) { knownEntity = true; break; }
-  }
-  if (!knownEntity) {
-    for (const t of known.theatres || []) {
-      if (t && lower.includes(t.toLowerCase())) { knownEntity = true; break; }
-    }
-  }
-  const showtimes = showKw || knownEntity;
-  const upcoming = upcomingKw;
-  // if neither, default showtimes true when city known? handled by caller; here mark both false
-  if (!upcoming && !showtimes) {
-    // unclear: caller will decide; mark showtimes true as small slice handled later
-  }
-  return { upcoming, showtimes };
-}
 
 function fuzzyMovieMatch(title: string, lowerMsg: string): boolean {
   const t = title.toLowerCase();
