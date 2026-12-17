@@ -16,7 +16,7 @@ function env(name: string, fallback?: string): string {
   return (typeof v === 'string' && v.trim() ? v.trim() : fallback) ?? '';
 }
 
-const FAST = env('GROQ_FAST_MODEL', 'llama-3.1-8b-instant');
+const FAST = env('GROQ_FAST_MODEL', 'qwen/qwen3-32b');
 const REASON = env('GROQ_REASON_MODEL', 'openai/gpt-oss-120b');
 const API_KEY = env('GROQ_API_KEY', '');
 
@@ -42,6 +42,8 @@ function bodyFor(model: string, messages: unknown[]) {
   if (model === REASON) {
     base.reasoning_effort = 'medium';
     base.include_reasoning = false;
+  } else {
+    base.reasoning_format = 'hidden';
   }
   return base;
 }
