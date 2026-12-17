@@ -870,7 +870,7 @@
         "Parking Facility"
       ],
       "logo_url": null,
-      "local_logo_path": null,
+      "local_logo_path": "logos/AVPS.png",
       "source_ids": {
         "bms": "AVPS"
       }
