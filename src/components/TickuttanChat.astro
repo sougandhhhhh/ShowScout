@@ -4,6 +4,14 @@ interface Props {
 }
 
 const citySlug = Astro.props.citySlug ?? 'kochi';
+const moodCaptions: Record<string, string> = {
+  greeting: 'Hi! I\'m Tickuttan',
+  thinking: 'Tickuttan is thinking...',
+  searching: 'Tickuttan is searching...',
+  success: 'Found it!',
+  sad: 'Oops, something went wrong',
+  sleepy: 'Tickuttan is sleepy, nudge him!',
+};
 ---
 
 <div id="tickuttan-chat" data-city={citySlug} class="fixed bottom-20 right-4 z-[70] md:bottom-6 md:right-6">
@@ -12,42 +20,43 @@ const citySlug = Astro.props.citySlug ?? 'kochi';
     id="tickuttan-toggle"
     aria-label="Open Tickuttan AI chat"
     aria-haspopup="dialog"
-    aria-expanded="false"
     class="group relative flex h-14 w-14 items-center justify-center rounded-full border border-line bg-canvas-elevated shadow-lg transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
   >
     <img
-      src="/tickuttan.png"
+      src="/tickuttan/greeting.png"
       alt="Tickuttan"
       width="48"
       height="48"
-      class="h-11 w-11 rounded-full object-cover"
-      loading="lazy"
+      class="h-11 w-11 rounded-full object-cover tickuttan-img"
+      data-mood="greeting"
+      onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
     />
-    <span class="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-accent-ink">
-      AI
-    </span>
+    <span class="hidden h-11 w-11 items-center justify-center text-2xl" aria-hidden="true">🛸</span>
   </button>
-
-  <div
-    id="tickuttan-backdrop"
-    class="hidden fixed inset-0 z-[69] bg-black/40 backdrop-blur-sm transition-opacity duration-200"
-    aria-hidden="true"
-  ></div>
 
   <div
     id="tickuttan-panel"
     role="dialog"
     aria-modal="true"
     aria-labelledby="tickuttan-title"
-    class="hidden fixed bottom-20 right-4 w-[calc(100vw-2rem)] max-w-[380px] overflow-hidden rounded-2xl border border-line bg-canvas-elevated shadow-2xl md:bottom-6 md:right-6"
-    style="height: min(520px, 70vh);"
+    class="hidden fixed bottom-20 right-4 w-[calc(100vw-2rem)] max-w-[360px] overflow-hidden rounded-2xl border border-line bg-canvas-elevated/95 shadow-2xl backdrop-blur md:bottom-6 md:right-6"
+    style="height: min(560px, 70vh);"
   >
     <div class="flex h-full flex-col">
       <header class="flex items-center gap-2 border-b border-line px-4 py-3">
-        <img src="/tickuttan.png" alt="" width="32" height="32" class="h-8 w-8 rounded-full object-cover" />
+        <img
+          id="tickuttan-mood-img"
+          src="/tickuttan/greeting.png"
+          alt=""
+          width="36"
+          height="36"
+          class="h-9 w-9 rounded-full object-cover"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+        />
+        <span id="tickuttan-mood-fallback" class="hidden h-9 w-9 items-center justify-center text-xl" aria-hidden="true">🛸</span>
         <div class="min-w-0 flex-1">
-          <h2 id="tickuttan-title" class="font-display text-base font-bold text-ink">Tickuttan</h2>
-          <p class="text-xs text-ink-muted">ShowScout movie buddy</p>
+          <h2 id="tickuttan-title" class="font-display text-base font-bold text-ink">Tickuttan AI</h2>
+          <p id="tickuttan-caption" class="text-xs text-ink-muted">ShowScout's AI Assistant</p>
         </div>
         <button
           type="button"
@@ -64,11 +73,21 @@ const citySlug = Astro.props.citySlug ?? 'kochi';
 
       <div id="tickuttan-messages" class="flex-1 overflow-y-auto px-4 py-3 space-y-3 text-sm"></div>
 
+      <div id="tickuttan-empty" class="px-4 py-3 text-center text-xs text-ink-muted">
+        Ask me things like "Any Malayalam movies in Kochi tonight?"
+        <div class="mt-2 flex flex-wrap justify-center gap-2">
+          <button type="button" class="tickuttan-chip rounded-full border border-line bg-canvas px-3 py-1 text-xs text-ink hover:border-accent" data-text="Movies in Kochi tonight">Movies in Kochi tonight</button>
+          <button type="button" class="tickuttan-chip rounded-full border border-line bg-canvas px-3 py-1 text-xs text-ink hover:border-accent" data-text="Cheapest show near me">Cheapest show near me</button>
+          <button type="button" class="tickuttan-chip rounded-full border border-line bg-canvas px-3 py-1 text-xs text-ink hover:border-accent" data-text="Best family movie this weekend">Best family movie this weekend</button>
+        </div>
+      </div>
+
       <form id="tickuttan-form" class="border-t border-line px-3 py-3">
         <div class="flex items-end gap-2">
           <textarea
             id="tickuttan-input"
             rows="1"
+            maxlength="500"
             placeholder="Ask about shows, prices, movies..."
             class="min-h-[40px] max-h-[100px] flex-1 resize-none rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink placeholder:text-ink-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           ></textarea>
@@ -91,6 +110,17 @@ const citySlug = Astro.props.citySlug ?? 'kochi';
 </div>
 
 <script>
+  const MOODS = ['greeting', 'thinking', 'searching', 'success', 'sad', 'sleepy'] as const;
+  type Mood = typeof MOODS[number];
+  const CAPTIONS: Record<Mood, string> = {
+    greeting: "Hi! I'm Tickuttan",
+    thinking: 'Tickuttan is thinking...',
+    searching: 'Tickuttan is searching...',
+    success: 'Found it!',
+    sad: 'Oops, something went wrong',
+    sleepy: 'Tickuttan is sleepy, nudge him!',
+  };
+
   let tickuttanReady = false;
 
   function initTickuttanChat() {
@@ -100,80 +130,120 @@ const citySlug = Astro.props.citySlug ?? 'kochi';
 
     const toggleBtn = document.getElementById('tickuttan-toggle') as HTMLButtonElement | null;
     const panel = document.getElementById('tickuttan-panel') as HTMLElement | null;
-    const backdrop = document.getElementById('tickuttan-backdrop') as HTMLElement | null;
     const closeBtn = document.getElementById('tickuttan-close') as HTMLButtonElement | null;
     const messagesEl = document.getElementById('tickuttan-messages') as HTMLElement | null;
+    const emptyEl = document.getElementById('tickuttan-empty') as HTMLElement | null;
     const form = document.getElementById('tickuttan-form') as HTMLFormElement | null;
     const input = document.getElementById('tickuttan-input') as HTMLTextAreaElement | null;
     const sendBtn = document.getElementById('tickuttan-send') as HTMLButtonElement | null;
     const statusEl = document.getElementById('tickuttan-status') as HTMLElement | null;
+    const moodImg = document.getElementById('tickuttan-mood-img') as HTMLImageElement | null;
+    const moodFallback = document.getElementById('tickuttan-mood-fallback') as HTMLElement | null;
+    const captionEl = document.getElementById('tickuttan-caption') as HTMLElement | null;
 
     const city = root.dataset.city || 'kochi';
-    const history: { role: string; content: string }[] = [];
+    const storageKey = 'tickuttan-messages';
+    let history: { role: string; content: string }[] = [];
+    try {
+      const saved = sessionStorage.getItem(storageKey);
+      if (saved) history = JSON.parse(saved);
+    } catch {}
     let streaming = false;
+    let mood: Mood = 'greeting';
+    let idleTimer: number | null = null;
 
-    function openPanel() {
-      panel?.classList.remove('hidden');
-      panel?.classList.add('flex');
-      backdrop?.classList.remove('hidden');
-      toggleBtn?.classList.add('hidden');
-      toggleBtn?.setAttribute('aria-expanded', 'true');
-      window.setTimeout(() => input?.focus(), 50);
+    function setMood(m: Mood) {
+      mood = m;
+      const src = `/tickuttan/${m}.png`;
+      if (moodImg) {
+        moodImg.src = src;
+        moodImg.style.display = '';
+        moodImg.onerror = () => {
+          moodImg.style.display = 'none';
+          if (moodFallback) moodFallback.style.display = 'flex';
+        };
+      }
+      if (captionEl) captionEl.textContent = CAPTIONS[m];
     }
 
-    function closePanel() {
-      panel?.classList.add('hidden');
-      panel?.classList.remove('flex');
-      backdrop?.classList.add('hidden');
-      toggleBtn?.classList.remove('hidden');
-      toggleBtn?.setAttribute('aria-expanded', 'false');
+    function resetIdle() {
+      if (idleTimer) window.clearTimeout(idleTimer);
+      idleTimer = window.setTimeout(() => {
+        if (!streaming) setMood('sleepy');
+      }, 60000);
     }
 
-    function appendMessage(role: 'user' | 'assistant', text: string) {
+    function renderMessages() {
+      if (!messagesEl) return;
+      messagesEl.innerHTML = '';
+      for (const m of history) {
+        appendBubble(m.role as 'user' | 'assistant', m.content, false);
+      }
+      if (history.length === 0 && emptyEl) {
+        emptyEl.style.display = '';
+      } else if (emptyEl) {
+        emptyEl.style.display = 'none';
+      }
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function appendBubble(role: 'user' | 'assistant', text: string, scroll = true) {
       if (!messagesEl) return null;
       const wrap = document.createElement('div');
       wrap.className = role === 'user' ? 'flex justify-end' : 'flex items-start gap-2';
 
       if (role === 'assistant') {
         const avatar = document.createElement('img');
-        avatar.src = '/tickuttan.png';
+        avatar.src = `/tickuttan/${mood === 'sleepy' ? 'sleepy' : 'greeting'}.png`;
         avatar.alt = '';
         avatar.className = 'mt-0.5 h-6 w-6 shrink-0 rounded-full object-cover';
+        avatar.onerror = () => { avatar.style.display = 'none'; };
         wrap.appendChild(avatar);
       }
 
       const bubble = document.createElement('div');
       bubble.className =
         role === 'user'
-          ? 'max-w-[80%] rounded-2xl rounded-br-sm bg-accent px-3 py-2 text-accent-ink'
-          : 'max-w-[85%] rounded-2xl rounded-bl-sm bg-canvas px-3 py-2 text-ink border border-line';
+          ? 'max-w-[80%] whitespace-pre-wrap rounded-2xl rounded-br-sm bg-accent px-3 py-2 text-accent-ink'
+          : 'max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-bl-sm bg-canvas px-3 py-2 text-ink border border-line';
       bubble.textContent = text;
       wrap.appendChild(bubble);
       messagesEl.appendChild(wrap);
-      messagesEl.scrollTop = messagesEl.scrollHeight;
+      if (scroll) messagesEl.scrollTop = messagesEl.scrollHeight;
       return bubble;
     }
 
-    toggleBtn?.addEventListener('click', openPanel);
-    closeBtn?.addEventListener('click', closePanel);
-    backdrop?.addEventListener('click', closePanel);
+    function openPanel() {
+      panel?.classList.remove('hidden');
+      panel?.classList.add('flex');
+      toggleBtn?.classList.add('hidden');
+      setMood('greeting');
+      resetIdle();
+      renderMessages();
+      window.setTimeout(() => input?.focus(), 50);
+    }
 
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && panel && !panel.classList.contains('hidden')) {
-        closePanel();
-      }
-    });
+    function closePanel() {
+      panel?.classList.add('hidden');
+      panel?.classList.remove('flex');
+      toggleBtn?.classList.remove('hidden');
+      if (idleTimer) window.clearTimeout(idleTimer);
+    }
 
     async function send(text: string) {
-      if (streaming || !text.trim()) return;
+      text = text.trim();
+      if (streaming || !text) return;
       streaming = true;
       if (sendBtn) sendBtn.disabled = true;
       if (statusEl) statusEl.textContent = '';
+      if (emptyEl) emptyEl.style.display = 'none';
 
-      appendMessage('user', text);
+      appendBubble('user', text);
       history.push({ role: 'user', content: text });
+      try { sessionStorage.setItem(storageKey, JSON.stringify(history.slice(-20))); } catch {}
 
-      const bubble = appendMessage('assistant', '');
+      setMood('thinking');
+      const bubble = appendBubble('assistant', '');
       if (!bubble) {
         streaming = false;
         if (sendBtn) sendBtn.disabled = false;
@@ -181,17 +251,35 @@ const citySlug = Astro.props.citySlug ?? 'kochi';
       }
 
       let full = '';
+      const controller = new AbortController();
       try {
         const res = await fetch('/api/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ messages: history, city }),
+          body: JSON.stringify({ messages: history.slice(-6), city }),
+          signal: controller.signal,
         });
-        if (!res.ok || !res.body) {
-          bubble.textContent = 'Tickuttan is busy, try again in a moment.';
-          if (statusEl) statusEl.textContent = 'Error';
+
+        if (!res.ok) {
+          const serverMsg = await res.text();
+          const limit = res.headers.get('X-Tk-Limit');
+          if (limit === 'minute') {
+            bubble.textContent = serverMsg || 'Easy, easy! Give Tickuttan a few seconds to catch his breath. 🍵';
+            setMood('thinking');
+          } else if (limit === 'day' || limit === 'busy') {
+            bubble.textContent = serverMsg;
+            setMood('sleepy');
+          } else {
+            bubble.textContent = serverMsg || 'Tickuttan is having a hiccup. Try again in a moment. 🍵';
+            setMood('sad');
+          }
+          history.push({ role: 'assistant', content: bubble.textContent });
+          try { sessionStorage.setItem(storageKey, JSON.stringify(history.slice(-20))); } catch {}
           return;
         }
+
+        if (!res.body) throw new Error('no body');
+        setMood('searching');
         const reader = res.body.getReader();
         const decoder = new TextDecoder();
         while (true) {
@@ -201,16 +289,37 @@ const citySlug = Astro.props.citySlug ?? 'kochi';
           bubble.textContent = full;
           if (messagesEl) messagesEl.scrollTop = messagesEl.scrollHeight;
         }
-        history.push({ role: 'assistant', content: full });
+        if (full.trim()) {
+          setMood('success');
+          history.push({ role: 'assistant', content: full });
+        } else {
+          bubble.textContent = 'I\'m not sure. Try asking again?';
+          setMood('sad');
+          history.push({ role: 'assistant', content: bubble.textContent });
+        }
+        try { sessionStorage.setItem(storageKey, JSON.stringify(history.slice(-20))); } catch {}
       } catch (err) {
         console.error(err);
-        bubble.textContent = 'Tickuttan is busy, try again in a moment.';
+        bubble.textContent = 'Tickuttan is having a hiccup. Try again in a moment. 🍵';
+        setMood('sad');
+        history.push({ role: 'assistant', content: bubble.textContent });
+        try { sessionStorage.setItem(storageKey, JSON.stringify(history.slice(-20))); } catch {}
       } finally {
         streaming = false;
         if (sendBtn) sendBtn.disabled = false;
+        resetIdle();
         if (input) input.focus();
       }
     }
+
+    toggleBtn?.addEventListener('click', openPanel);
+    closeBtn?.addEventListener('click', closePanel);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && panel && !panel.classList.contains('hidden')) {
+        closePanel();
+      }
+    });
 
     form?.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -225,6 +334,29 @@ const citySlug = Astro.props.citySlug ?? 'kochi';
         form?.requestSubmit();
       }
     });
+
+    document.querySelectorAll<HTMLElement>('.tickuttan-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const t = chip.dataset.text || '';
+        if (input) input.value = t;
+        form?.requestSubmit();
+      });
+    });
+
+    // wake on interaction
+    ['click', 'keydown', 'input'].forEach((ev) => {
+      panel?.addEventListener(ev, () => {
+        resetIdle();
+        if (mood === 'sleepy') setMood('greeting');
+      });
+    });
+
+    // launcher image fallback
+    document.querySelectorAll<HTMLImageElement>('.tickuttan-img').forEach((img) => {
+      img.onerror = () => { img.style.display = 'none'; };
+    });
+
+    resetIdle();
   }
 
   initTickuttanChat();
