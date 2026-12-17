@@ -132,7 +132,7 @@ const sizeClass =
   size === 'sm'
     ? 'h-9 w-9 rounded-[6px] text-[11px]'
     : size === 'lg'
-      ? 'h-14 w-14 rounded-[10px] text-base'
+      ? 'h-20 w-20 rounded-[12px] text-lg'
       : 'h-11 w-11 rounded-[8px] text-xs';
 ---
 
@@ -148,8 +148,7 @@ const sizeClass =
       alt=""
       loading="lazy"
       decoding="async"
-      class="h-full w-full object-cover"
-      style="transform: scale(1.12)"
+      class="h-full w-full object-contain"
     />
   ) : (
     <span>{brand.label}</span>
