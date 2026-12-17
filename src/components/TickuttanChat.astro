@@ -64,6 +64,7 @@ try {
     </span>
     <span class="tickuttan-fallback-emoji" aria-hidden="true">🛸</span>
     <span class="tickuttan-tooltip" role="status" aria-live="polite">Hi! Need a show? 🎬</span>
+    <span id="tickuttan-greeting" class="tickuttan-greeting" role="status" aria-live="polite">Hi. I am Tickuttan AI</span>
   </button>
 
   <div
@@ -71,7 +72,7 @@ try {
     role="dialog"
     aria-modal="true"
     aria-labelledby="tickuttan-title"
-    class="tickuttan-panel hidden fixed max-w-[360px] overflow-hidden rounded-2xl border border-line bg-canvas-elevated/95 shadow-2xl backdrop-blur"
+    class="tickuttan-panel hidden fixed max-w-[360px] rounded-2xl border border-line bg-canvas-elevated/95 shadow-2xl backdrop-blur"
     style="height: min(560px, 70vh);"
   >
     <div class="flex h-full flex-col">
@@ -195,6 +196,7 @@ try {
     const statusEl = document.getElementById('tickuttan-status') as HTMLElement | null;
     const captionEl = document.getElementById('tickuttan-caption') as HTMLElement | null;
     const tooltip = root.querySelector('.tickuttan-tooltip') as HTMLElement | null;
+    const greeting = document.getElementById('tickuttan-greeting') as HTMLElement | null;
     const dots = document.getElementById('tk-dots') as HTMLElement | null;
     const zparticles = document.getElementById('tk-z') as HTMLElement | null;
 
@@ -422,6 +424,7 @@ try {
       panelOpen = true;
       panel.classList.remove('hidden');
       panel.classList.add('flex', 'flex-col', 'open');
+      greeting?.classList.add('hidden');
       setMood('greeting');
       if (idleTimer) window.clearTimeout(idleTimer);
       renderMessages();
@@ -438,6 +441,7 @@ try {
       if (!panel) return;
       panelOpen = false;
       panel.classList.remove('open');
+      greeting?.classList.remove('hidden');
       window.setTimeout(() => {
         panel.classList.add('hidden');
         panel.classList.remove('flex', 'flex-col');
