@@ -420,7 +420,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px 16px;
+  padding: 24px 0;
   opacity: 0;
   transition: opacity 150ms ease;
 }
@@ -431,28 +431,31 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   width: 100%;
-  max-width: 320px;
+  padding: 0 20px;
+  box-sizing: border-box;
+  min-width: 0;
 }
 .tickuttan-empty-title {
   font-size: 16px;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--color-ink);
-  margin: 0;
+  text-align: center;
+  margin: 0 0 8px 0;
 }
 .tickuttan-chips {
   display: flex;
   flex-direction: column;
   gap: 8px;
   width: 100%;
+  max-width: 320px;
 }
 .tickuttan-chip-row {
-  display: flex;
-  align-items: center;
-  height: 44px;
+  display: block;
+  width: 100%;
   min-height: 44px;
-  padding: 0 14px;
+  padding: 10px 14px;
   border: 1px solid var(--color-line);
   border-radius: 12px;
   background: var(--color-canvas-muted);
@@ -463,14 +466,18 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  box-sizing: border-box;
   transition:
     border-color 120ms,
-    background 120ms;
+    background 120ms,
+    transform 120ms;
 }
 .tickuttan-chip-row:hover {
+  background: color-mix(in srgb, var(--color-canvas-muted) 80%, #ffffff 20%);
   border-color: var(--color-accent);
 }
 .tickuttan-chip-row:focus-visible {
+  background: color-mix(in srgb, var(--color-canvas-muted) 80%, #ffffff 20%);
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
