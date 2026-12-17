@@ -14,8 +14,8 @@
 
 .tickuttan-launcher {
   position: relative;
-  width: 96px;
-  height: 96px;
+  width: 144px;
+  height: 144px;
   background: transparent;
   border: none;
   padding: 0;
@@ -24,8 +24,8 @@
 }
 @media (max-width: 639px) {
   .tickuttan-launcher {
-    width: 76px;
-    height: 76px;
+    width: 114px;
+    height: 114px;
   }
 }
 .tickuttan-launcher:focus-visible {
@@ -358,6 +358,12 @@
 
 /* panel */
 .tickuttan-panel {
+  --tk-mascot: 144px;
+  --tk-gap: 24px;
+  bottom: calc(var(--tk-mascot) + var(--tk-gap) + env(safe-area-inset-bottom));
+  right: calc(var(--tk-mascot) + var(--tk-gap) + env(safe-area-inset-right));
+  width: min(360px, calc(100vw - var(--tk-mascot) - var(--tk-gap) * 2 - 1rem));
+  max-width: 360px;
   transform-origin: bottom right;
   transform: scale(0.92);
   opacity: 0;
@@ -368,6 +374,12 @@
 .tickuttan-panel.open {
   transform: scale(1);
   opacity: 1;
+}
+@media (max-width: 639px) {
+  .tickuttan-panel {
+    --tk-mascot: 114px;
+    --tk-gap: 16px;
+  }
 }
 
 /* reduced motion */

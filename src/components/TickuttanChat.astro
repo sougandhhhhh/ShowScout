@@ -71,7 +71,7 @@ try {
     role="dialog"
     aria-modal="true"
     aria-labelledby="tickuttan-title"
-    class="tickuttan-panel hidden fixed bottom-20 right-4 w-[calc(100vw-2rem)] max-w-[360px] overflow-hidden rounded-2xl border border-line bg-canvas-elevated/95 shadow-2xl backdrop-blur md:bottom-6 md:right-6"
+    class="tickuttan-panel hidden fixed max-w-[360px] overflow-hidden rounded-2xl border border-line bg-canvas-elevated/95 shadow-2xl backdrop-blur"
     style="height: min(560px, 70vh);"
   >
     <div class="flex h-full flex-col">
@@ -422,7 +422,6 @@ try {
       panelOpen = true;
       panel.classList.remove('hidden');
       panel.classList.add('flex', 'open');
-      toggleBtn?.classList.add('hidden');
       setMood('greeting');
       if (idleTimer) window.clearTimeout(idleTimer);
       renderMessages();
@@ -443,7 +442,6 @@ try {
         panel.classList.add('hidden');
         panel.classList.remove('flex');
       }, 180);
-      toggleBtn?.classList.remove('hidden');
       if (abortController) { abortController.abort(); abortController = null; }
       if (idleTimer) window.clearTimeout(idleTimer);
       resetIdle();
@@ -574,6 +572,10 @@ try {
 
     toggleBtn?.addEventListener('click', () => {
       tooltip?.classList.remove('show');
+      if (panel && !panel.classList.contains('hidden')) {
+        closePanel();
+        return;
+      }
       // hop then open
       if (!reducedMotion) {
         figures().forEach((f) => f.classList.add('is-jumping'));
