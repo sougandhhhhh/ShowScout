@@ -507,8 +507,8 @@
 }
 
 /* AI reply bubble containment within panel */
-.tickuttan-panel .max-w-\[85%\],
-.tickuttan-panel .max-w-\[80%\] {
+.tickuttan-panel .max-w-85pct,
+.tickuttan-panel .max-w-80pct {
   max-width: 88% !important;
   overflow-wrap: break-word;
   word-break: break-word;
