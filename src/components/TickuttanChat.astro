@@ -2,6 +2,8 @@
 import './tickuttan.css';
 import { getDb } from '@db/index';
 import { getAllCities } from '@db/queries';
+import { cities, shows, screens, theatres } from '@db/schema';
+import { eq, sql } from 'drizzle-orm';
 
 interface Props {
   citySlug?: string;
@@ -16,9 +18,6 @@ try {
   const db = getDb();
   const all = await getAllCities(db);
   cityList = all.map((c) => ({ slug: c.slug, name: c.name }));
-  // top cities by number of shows
-  const { shows, screens, theatres } = await import('@db/schema');
-  const { eq, sql } = await import('drizzle-orm');
   const counts = await db
     .select({ cityId: theatres.cityId, n: sql<number>`count(*)` })
     .from(shows)
@@ -26,9 +25,7 @@ try {
     .innerJoin(theatres, eq(screens.theatreId, theatres.id))
     .groupBy(theatres.cityId);
   const countByCityId = new Map(counts.map((r) => [r.cityId, Number(r.n)]));
-  const cityById = new Map(all.map((c) => [c.id, c]));
-  // need id; getAllCities returns id. Re-fetch ids.
-  const allWithId = await db.select({ id: (await import('@db/schema')).cities.id, slug: (await import('@db/schema')).cities.slug, name: (await import('@db/schema')).cities.name }).from((await import('@db/schema')).cities);
+  const allWithId = await db.select({ id: cities.id, slug: cities.slug, name: cities.name }).from(cities);
   topCities = allWithId
     .map((c) => ({ slug: c.slug, name: c.name, shows: countByCityId.get(c.id) ?? 0 }))
     .sort((a, b) => b.shows - a.shows)
@@ -41,7 +38,7 @@ try {
 }
 ---
 
-<div id="tickuttan-chat" data-city={citySlug} class="tickuttan-root">
+<div id="tickuttan-chat" data-city={citySlug} data-cities={JSON.stringify(cityList)} data-top-cities={JSON.stringify(topCities)} class="tickuttan-root">
   <button
     type="button"
     id="tickuttan-toggle"
@@ -114,12 +111,18 @@ try {
 
       <div id="tickuttan-messages" class="flex-1 overflow-y-auto px-4 py-3 space-y-3 text-sm"></div>
 
-      <div id="tickuttan-empty" class="px-4 py-3 text-center text-xs text-ink-muted">
-        Ask me things like "Any Malayalam movies in Kochi tonight?"
-        <div class="mt-2 flex flex-wrap justify-center gap-2">
-          <button type="button" class="tickuttan-chip rounded-full border border-line bg-canvas px-3 py-1 text-xs text-ink hover:border-accent" data-text="Movies in Kochi tonight">Movies in Kochi tonight</button>
-          <button type="button" class="tickuttan-chip rounded-full border border-line bg-canvas px-3 py-1 text-xs text-ink hover:border-accent" data-text="Cheapest show near me">Cheapest show near me</button>
-          <button type="button" class="tickuttan-chip rounded-full border border-line bg-canvas px-3 py-1 text-xs text-ink hover:border-accent" data-text="Best family movie this weekend">Best family movie this weekend</button>
+      <div id="tickuttan-empty" class="tickuttan-empty">
+        <div class="tickuttan-empty-inner">
+          <span class="tickuttan-figure tickuttan-figure--md" data-mood="greeting" aria-hidden="true">
+            <span class="tickuttan-poses">
+              {moods.map((m) => (
+                <img src={`/tickuttan/${m}.webp`} alt="" width="256" height="256" class={`tickuttan-pose pose-${m}`} loading="lazy" onerror="this.style.display='none';" />
+              ))}
+            </span>
+            <span class="tickuttan-shadow"></span>
+          </span>
+          <p class="tickuttan-empty-title">What would you like to watch?</p>
+          <div id="tickuttan-chips" class="tickuttan-chips"></div>
         </div>
       </div>
 
@@ -195,7 +198,30 @@ try {
     const dots = document.getElementById('tk-dots') as HTMLElement | null;
     const zparticles = document.getElementById('tk-z') as HTMLElement | null;
 
-    const city = root.dataset.city || 'kochi';
+    const cityData: { slug: string; name: string }[] = (() => { try { return JSON.parse(root.dataset.cities || '[]'); } catch { return []; } })();
+    const topCitiesData: { slug: string; name: string }[] = (() => { try { return JSON.parse(root.dataset.topCities || '[]'); } catch { return []; } })();
+    const cityNameBySlug = new Map(cityData.map((c) => [c.slug, c.name]));
+
+    function resolveCitySlug(): string {
+      try {
+        const u = new URL(window.location.href);
+        const q = u.searchParams.get('city');
+        if (q) {
+          const s = q.trim().toLowerCase();
+          if (cityNameBySlug.has(s)) {
+            try { localStorage.setItem('tk_city', s); } catch {}
+            return s;
+          }
+        }
+      } catch {}
+      try {
+        const t = localStorage.getItem('tk_city');
+        if (t && cityNameBySlug.has(t)) return t;
+      } catch {}
+      return '';
+    }
+
+    let city = resolveCitySlug();
     const storageKey = 'tickuttan-messages';
     let history: { role: string; content: string }[] = [];
     try {
@@ -263,6 +289,49 @@ try {
       resetIdle();
     }
 
+    function renderEmptyState() {
+      if (!emptyEl) return;
+      const chipsEl = document.getElementById('tickuttan-chips') as HTMLElement | null;
+      if (!chipsEl) return;
+      chipsEl.innerHTML = '';
+      const cityName = city ? (cityNameBySlug.get(city) || city) : '';
+      if (city && cityNameBySlug.has(city)) {
+        const list = [
+          `What's playing in ${cityName} today?`,
+          `Cheapest show in ${cityName} today`,
+          `Malayalam movies in ${cityName}`,
+          'Best family movie this weekend',
+        ];
+        list.forEach((text) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'tickuttan-chip-row';
+          btn.textContent = text;
+          btn.setAttribute('role', 'button');
+          btn.addEventListener('click', () => { void send(text); });
+          chipsEl.appendChild(btn);
+        });
+      } else {
+        const heading = document.createElement('p');
+        heading.className = 'tickuttan-chip-heading';
+        heading.textContent = 'Pick your city';
+        chipsEl.appendChild(heading);
+        topCitiesData.slice(0, 4).forEach((c) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'tickuttan-chip-row';
+          btn.textContent = c.name;
+          btn.setAttribute('role', 'button');
+          btn.addEventListener('click', () => {
+            city = c.slug;
+            try { localStorage.setItem('tk_city', c.slug); } catch {}
+            void send(`What's playing in ${c.name} today?`);
+          });
+          chipsEl.appendChild(btn);
+        });
+      }
+    }
+
     function renderMessages() {
       if (!messagesEl) return;
       messagesEl.innerHTML = '';
@@ -271,7 +340,10 @@ try {
       }
       if (history.length === 0 && emptyEl) {
         emptyEl.style.display = '';
+        renderEmptyState();
+        requestAnimationFrame(() => emptyEl.classList.add('show'));
       } else if (emptyEl) {
+        emptyEl.classList.remove('show');
         emptyEl.style.display = 'none';
       }
       messagesEl.scrollTop = messagesEl.scrollHeight;
@@ -312,7 +384,6 @@ try {
       setMood('greeting');
       if (idleTimer) window.clearTimeout(idleTimer);
       renderMessages();
-      window.setTimeout(() => input?.focus(), 50);
       // hop
       if (!reducedMotion) {
         figures().forEach((f) => f.classList.add('is-jumping'));
