@@ -243,10 +243,12 @@ export function dedupeTheatreBadges(
  * Returns true when an unreleased movie already has open showtimes (advance booking).
  */
 export function isAdvanceBookingMovie(
-  movie: { status: string; releaseDate?: string | null; showCount: number },
+  movie: { status: string; releaseDate?: string | null; showCount: number; todayShowCount?: number },
   todayKey = getTodayKeyIST(),
 ): boolean {
   if (movie.showCount <= 0 || movie.status === 're_release') return false;
+  // A movie with shows today is already showing, so it is not advance booking.
+  if ((movie.todayShowCount ?? 0) > 0) return false;
   if (movie.status === 'coming_soon') return true;
   return Boolean(movie.releaseDate && movie.releaseDate > todayKey);
 }
