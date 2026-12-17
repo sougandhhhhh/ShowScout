@@ -10,7 +10,6 @@ const reportEmail = 'showscoutindia@protonmail.com';
   role="dialog"
   aria-modal="true"
   aria-labelledby="report-bug-title"
-  aria-describedby="report-bug-desc"
 >
   <div
     id="report-bug-card"
@@ -37,9 +36,6 @@ const reportEmail = 'showscoutindia@protonmail.com';
           >
             Report a bug
           </h2>
-          <p id="report-bug-desc" class="text-xs leading-relaxed text-ink-muted sm:text-sm">
-            Tell us what went wrong. Your report opens your email app with the details filled in.
-          </p>
         </div>
       </div>
 
@@ -55,6 +51,16 @@ const reportEmail = 'showscoutindia@protonmail.com';
             <option value="Wrong movie or theatre details">Wrong movie or theatre details</option>
             <option value="Suggestion">Suggestion</option>
           </select>
+        </label>
+
+        <label class="block">
+          <span class="mb-1 block text-xs font-semibold text-ink">Which page</span>
+          <input
+            name="whichPage"
+            type="text"
+            placeholder="Page where the bug happened"
+            class="min-h-[44px] w-full rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink placeholder:text-ink-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          />
         </label>
 
         <label class="block">
@@ -76,16 +82,6 @@ const reportEmail = 'showscoutindia@protonmail.com';
             required
             rows="4"
             placeholder="Describe the bug or wrong information"
-            class="w-full rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink placeholder:text-ink-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-          ></textarea>
-        </label>
-
-        <label class="block">
-          <span class="mb-1 block text-xs font-semibold text-ink">Steps to reproduce</span>
-          <textarea
-            name="steps"
-            rows="3"
-            placeholder="Optional"
             class="w-full rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink placeholder:text-ink-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           ></textarea>
         </label>
@@ -190,21 +186,19 @@ const reportEmail = 'showscoutindia@protonmail.com';
     function buildReport(): string {
       const data = new FormData(form ?? undefined);
       const type = String(data.get('type') ?? 'Bug');
+      const whichPage = String(data.get('whichPage') ?? '').trim();
       const title = String(data.get('title') ?? '').trim();
       const description = String(data.get('description') ?? '').trim();
-      const steps = String(data.get('steps') ?? '').trim();
       const page = String(data.get('page') ?? '').trim();
       const email = String(data.get('email') ?? '').trim();
 
       return [
         `Type: ${type}`,
+        `Which page: ${whichPage || 'Not provided'}`,
         `Title: ${title}`,
         '',
         'Description:',
         description,
-        '',
-        'Steps to reproduce:',
-        steps || 'Not provided',
         '',
         `Page: ${page}`,
         `Browser: ${navigator.userAgent}`,
