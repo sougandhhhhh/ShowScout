@@ -230,7 +230,8 @@ async function resolveCityScope(db: ShowScoutDb, slug: string): Promise<Resolved
         directCity.longitude != null &&
         t.lat != null &&
         t.lng != null
-          ? Math.round(haversineKm(directCity.latitude, directCity.longitude, t.lat, t.lng) * 10) / 10
+          ? Math.round(haversineKm(directCity.latitude, directCity.longitude, t.lat, t.lng) * 10) /
+            10
           : 0;
 
       if (t.cityId === directCity.id) {
@@ -574,8 +575,8 @@ export async function getShowsStartingSoon(
 
   rows.sort(
     (a, b) =>
-      (scope.theatrePriority.get(a.theatreId) ?? 9) - (scope.theatrePriority.get(b.theatreId) ?? 9) ||
-      a.startsAt.localeCompare(b.startsAt),
+      (scope.theatrePriority.get(a.theatreId) ?? 9) -
+        (scope.theatrePriority.get(b.theatreId) ?? 9) || a.startsAt.localeCompare(b.startsAt),
   );
   rows = rows.slice(0, limit);
 
@@ -639,14 +640,16 @@ export async function getShowsInRange(
     .orderBy(asc(shows.startsAt))
     .limit(limit);
 
-  const pricesByShow = await fetchPricesByShowIds(db, rows.map((r) => r.id));
+  const pricesByShow = await fetchPricesByShowIds(
+    db,
+    rows.map((r) => r.id),
+  );
   return rows.map(({ priceMax, ...row }) => {
     const prices = pricesByShow.get(row.id) ?? [];
     const { minPriceInr, maxPriceInr } = getShowPriceRange(prices, priceMax);
     return { ...row, minPriceInr, maxPriceInr, prices };
   });
 }
-
 
 export async function getTrendingMovies(
   db: ShowScoutDb,
@@ -678,7 +681,9 @@ export async function getTrendingMovies(
     .innerJoin(movies, eq(shows.movieId, movies.id))
     .innerJoin(screens, eq(shows.screenId, screens.id))
     .innerJoin(theatres, eq(screens.theatreId, theatres.id))
-    .where(and(inArray(theatres.id, scope.theatreIds), gte(shows.startsAt, new Date().toISOString())))
+    .where(
+      and(inArray(theatres.id, scope.theatreIds), gte(shows.startsAt, new Date().toISOString())),
+    )
     .orderBy(asc(shows.startsAt));
 
   if (rows.length === 0) return [];
@@ -970,8 +975,10 @@ export async function getMovieWithShows(
     })
     .sort(
       (a, b) =>
-        (scope.theatrePriority.get(a.theatreId) ?? 9) - (scope.theatrePriority.get(b.theatreId) ?? 9) ||
-        (scope.theatreDistanceKm.get(a.theatreId) ?? 0) - (scope.theatreDistanceKm.get(b.theatreId) ?? 0) ||
+        (scope.theatrePriority.get(a.theatreId) ?? 9) -
+          (scope.theatrePriority.get(b.theatreId) ?? 9) ||
+        (scope.theatreDistanceKm.get(a.theatreId) ?? 0) -
+          (scope.theatreDistanceKm.get(b.theatreId) ?? 0) ||
         a.startsAt.localeCompare(b.startsAt),
     );
 

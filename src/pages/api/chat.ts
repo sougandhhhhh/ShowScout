@@ -222,7 +222,9 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
         }
       },
       flush() {
-        console.log(`[tickuttan] intent=${ctx.intent.upcoming ? 'upcoming' : ''}${ctx.intent.showtimes ? 'showtimes' : ''} range=${ctx.dateRange.startKey}..${ctx.dateRange.endKey} lines=${ctx.lines} model=${chosenModel} ms=${Date.now() - started}`);
+        console.log(
+          `[tickuttan] intent=${ctx.intent.upcoming ? 'upcoming' : ''}${ctx.intent.showtimes ? 'showtimes' : ''} range=${ctx.dateRange.startKey}..${ctx.dateRange.endKey} lines=${ctx.lines} model=${chosenModel} ms=${Date.now() - started}`,
+        );
       },
     }),
   );
