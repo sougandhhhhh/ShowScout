@@ -486,7 +486,16 @@ const isRouteActive = (match: string) => {
           <a data-i18n="footer.about" href="/about" class="inline-flex min-h-[28px] items-center hover:text-ink sm:min-h-[44px]">About</a>
           <a data-i18n="footer.terms" href="/terms" class="inline-flex min-h-[28px] items-center hover:text-ink sm:min-h-[44px]">Terms</a>
           <a data-i18n="footer.privacy" href="/privacy" class="inline-flex min-h-[28px] items-center hover:text-ink sm:min-h-[44px]">Privacy</a>
+          <span class="h-4 w-px bg-line sm:hidden" aria-hidden="true"></span>
           <span class="hidden h-4 w-px bg-line sm:block" aria-hidden="true"></span>
+          <button
+            type="button"
+            data-open-report-bug
+            aria-haspopup="dialog"
+            class="inline-flex min-h-[28px] items-center hover:text-ink sm:min-h-[44px]"
+          >
+            Report a bug
+          </button>
           {supportEnabled && (
             <button
               type="button"
@@ -497,14 +506,6 @@ const isRouteActive = (match: string) => {
               Support
             </button>
           )}
-          <button
-            type="button"
-            data-open-report-bug
-            aria-haspopup="dialog"
-            class="inline-flex min-h-[28px] items-center hover:text-ink sm:min-h-[44px]"
-          >
-            Report a bug
-          </button>
           <button
             type="button"
             data-open-developer
