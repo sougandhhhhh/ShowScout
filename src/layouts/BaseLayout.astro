@@ -4,6 +4,7 @@ import { ClientRouter } from 'astro:transitions';
 import DeveloperModal from '@components/DeveloperModal.astro';
 import Icon from '@components/Icon.astro';
 import LocationModal from '@components/LocationModal.astro';
+import ReportBugModal from '@components/ReportBugModal.astro';
 import Logo from '@components/Logo.astro';
 import NoiseBackground from '@components/NoiseBackground.astro';
 import RouteLoadingOverlay from '@components/RouteLoadingOverlay.astro';
@@ -498,6 +499,14 @@ const isRouteActive = (match: string) => {
           )}
           <button
             type="button"
+            data-open-report-bug
+            aria-haspopup="dialog"
+            class="inline-flex min-h-[28px] items-center hover:text-ink sm:min-h-[44px]"
+          >
+            Report a bug
+          </button>
+          <button
+            type="button"
             data-open-developer
             aria-haspopup="dialog"
             class="inline-flex min-h-[28px] items-center hover:text-ink sm:min-h-[44px]"
@@ -581,6 +590,7 @@ const isRouteActive = (match: string) => {
     <RouteLoadingOverlay />
     <SupportModal upiId={upiId} />
     <DeveloperModal />
+    <ReportBugModal />
 
     <script is:inline>
       (() => {

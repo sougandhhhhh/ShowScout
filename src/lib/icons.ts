@@ -4,6 +4,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   Briefcase,
+  Bug,
   Calendar,
   Check,
   CheckCircle2,
@@ -37,6 +38,7 @@ import {
 
 export const ICONS = {
   arrowLeft: ArrowLeft,
+  bug: Bug,
   arrowLeftRight: ArrowLeftRight,
   arrowRight: ArrowRight,
   arrowUpRight: ArrowUpRight,

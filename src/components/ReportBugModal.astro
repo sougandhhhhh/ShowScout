@@ -1,0 +1,327 @@
+---
+import Icon from './Icon.astro';
+
+const reportEmail = 'showscoutindia@protonmail.com';
+---
+
+<div
+  id="report-bug-modal"
+  class="fixed inset-0 z-[80] hidden items-center justify-center overflow-hidden bg-black/70 p-3 backdrop-blur-md sm:p-4"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="report-bug-title"
+  aria-describedby="report-bug-desc"
+>
+  <div
+    id="report-bug-card"
+    class="report-bug-card w-full max-w-[520px] rounded-2xl bg-gradient-to-br from-accent/40 via-line to-secondary/40 p-px shadow-2xl"
+  >
+    <div class="relative overflow-hidden rounded-[15px] bg-canvas-elevated p-4 sm:p-5">
+      <button
+        type="button"
+        id="report-bug-close"
+        aria-label="Close report bug dialog"
+        class="absolute right-2.5 top-2.5 inline-flex h-11 w-11 items-center justify-center rounded-full text-ink-muted transition-all duration-150 hover:scale-110 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      >
+        <Icon name="x" class="h-4 w-4" />
+      </button>
+
+      <div class="flex items-center gap-2 pr-10">
+        <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-canvas-muted text-accent">
+          <Icon name="bug" class="h-4 w-4" />
+        </span>
+        <div>
+          <h2
+            id="report-bug-title"
+            class="font-display text-xl font-bold tracking-tight text-ink sm:text-2xl"
+          >
+            Report a bug
+          </h2>
+          <p id="report-bug-desc" class="text-xs leading-relaxed text-ink-muted sm:text-sm">
+            Tell us what went wrong. Your report opens your email app with the details filled in.
+          </p>
+        </div>
+      </div>
+
+      <form id="report-bug-form" class="mt-4 space-y-3">
+        <label class="block">
+          <span class="mb-1 block text-xs font-semibold text-ink">Type</span>
+          <select
+            name="type"
+            class="min-h-[44px] w-full rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            <option value="Bug">Bug</option>
+            <option value="Wrong showtime or price">Wrong showtime or price</option>
+            <option value="Wrong movie or theatre details">Wrong movie or theatre details</option>
+            <option value="Suggestion">Suggestion</option>
+          </select>
+        </label>
+
+        <label class="block">
+          <span class="mb-1 block text-xs font-semibold text-ink">Title</span>
+          <input
+            name="title"
+            type="text"
+            required
+            maxlength="120"
+            placeholder="Short summary of the problem"
+            class="min-h-[44px] w-full rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink placeholder:text-ink-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          />
+        </label>
+
+        <label class="block">
+          <span class="mb-1 block text-xs font-semibold text-ink">What happened?</span>
+          <textarea
+            name="description"
+            required
+            rows="4"
+            placeholder="Describe the bug or wrong information"
+            class="w-full rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink placeholder:text-ink-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          ></textarea>
+        </label>
+
+        <label class="block">
+          <span class="mb-1 block text-xs font-semibold text-ink">Steps to reproduce</span>
+          <textarea
+            name="steps"
+            rows="3"
+            placeholder="Optional"
+            class="w-full rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink placeholder:text-ink-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          ></textarea>
+        </label>
+
+        <label class="block">
+          <span class="mb-1 block text-xs font-semibold text-ink">Page URL</span>
+          <input
+            name="page"
+            type="text"
+            readonly
+            class="min-h-[44px] w-full rounded-lg border border-line bg-canvas-muted px-3 py-2 text-sm text-ink-muted"
+          />
+        </label>
+
+        <label class="block">
+          <span class="mb-1 block text-xs font-semibold text-ink">Your email (optional)</span>
+          <input
+            name="email"
+            type="email"
+            placeholder="So we can reply"
+            class="min-h-[44px] w-full rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink placeholder:text-ink-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          />
+        </label>
+
+        <div class="flex flex-col gap-2 pt-1 sm:flex-row">
+          <button
+            type="submit"
+            class="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-hover"
+          >
+            Send report
+          </button>
+          <button
+            type="button"
+            id="report-bug-copy"
+            class="inline-flex min-h-[44px] items-center justify-center rounded-full border border-line bg-canvas px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-canvas-muted"
+          >
+            Copy report
+          </button>
+        </div>
+
+        <p id="report-bug-status" class="text-xs font-medium text-ink-muted" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  let reportBugKeydownController: AbortController | null = null;
+
+  function initReportBugModal() {
+    const modal = document.getElementById('report-bug-modal') as HTMLElement | null;
+    if (!modal || modal.dataset.reportBugReady === 'true') return;
+    modal.dataset.reportBugReady = 'true';
+    reportBugKeydownController?.abort();
+    reportBugKeydownController = new AbortController();
+
+    const card = document.getElementById('report-bug-card');
+    const closeBtn = document.getElementById('report-bug-close') as HTMLButtonElement | null;
+    const form = document.getElementById('report-bug-form') as HTMLFormElement | null;
+    const copyBtn = document.getElementById('report-bug-copy') as HTMLButtonElement | null;
+    const statusEl = document.getElementById('report-bug-status');
+    const pageInput = form?.elements.namedItem('page') as HTMLInputElement | null;
+
+    let lastTrigger: HTMLElement | null = null;
+    let previousOverflow = '';
+
+    function focusables(): HTMLElement[] {
+      if (!card) return [];
+      return Array.from(
+        card.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([type="hidden"]), select, textarea, [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((el) => el.offsetParent !== null);
+    }
+
+    function openModal(trigger: HTMLElement | null) {
+      lastTrigger = trigger;
+      previousOverflow = document.body.style.overflow;
+      if (pageInput) pageInput.value = window.location.href;
+      modal?.classList.remove('hidden');
+      modal?.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      if (card) {
+        card.classList.remove('report-bug-card-in');
+        void card.offsetWidth;
+        card.classList.add('report-bug-card-in');
+      }
+      window.setTimeout(() => {
+        const firstField = form?.querySelector<HTMLInputElement>('input[name="title"]');
+        firstField?.focus();
+      }, 30);
+    }
+
+    function closeModal() {
+      modal?.classList.add('hidden');
+      modal?.classList.remove('flex');
+      document.body.style.overflow = previousOverflow;
+      lastTrigger?.focus();
+      lastTrigger = null;
+    }
+
+    function buildReport(): string {
+      const data = new FormData(form ?? undefined);
+      const type = String(data.get('type') ?? 'Bug');
+      const title = String(data.get('title') ?? '').trim();
+      const description = String(data.get('description') ?? '').trim();
+      const steps = String(data.get('steps') ?? '').trim();
+      const page = String(data.get('page') ?? '').trim();
+      const email = String(data.get('email') ?? '').trim();
+
+      return [
+        `Type: ${type}`,
+        `Title: ${title}`,
+        '',
+        'Description:',
+        description,
+        '',
+        'Steps to reproduce:',
+        steps || 'Not provided',
+        '',
+        `Page: ${page}`,
+        `Browser: ${navigator.userAgent}`,
+        email ? `Contact email: ${email}` : '',
+      ]
+        .filter((line) => line !== undefined)
+        .join('\n');
+    }
+
+    async function copyText(text: string): Promise<boolean> {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        try {
+          const area = document.createElement('textarea');
+          area.value = text;
+          area.setAttribute('readonly', '');
+          area.style.position = 'fixed';
+          area.style.opacity = '0';
+          document.body.appendChild(area);
+          area.select();
+          const ok = document.execCommand('copy');
+          area.remove();
+          return ok;
+        } catch {
+          return false;
+        }
+      }
+    }
+
+    document.querySelectorAll<HTMLElement>('[data-open-report-bug]').forEach((btn) => {
+      btn.addEventListener('click', () => openModal(btn));
+    });
+
+    closeBtn?.addEventListener('click', closeModal);
+
+    modal.addEventListener('click', (event) => {
+      if (event.target === modal) closeModal();
+    });
+
+    document.addEventListener(
+      'keydown',
+      (event) => {
+        if (!modal.isConnected || modal.classList.contains('hidden')) return;
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          closeModal();
+          return;
+        }
+        if (event.key !== 'Tab') return;
+        const items = focusables();
+        if (items.length === 0) return;
+        const first = items[0];
+        const last = items[items.length - 1];
+        const active = document.activeElement;
+        if (event.shiftKey && (active === first || !modal.contains(active))) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && (active === last || !modal.contains(active))) {
+          event.preventDefault();
+          first.focus();
+        }
+      },
+      { signal: reportBugKeydownController.signal },
+    );
+
+    form?.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const titleInput = form.elements.namedItem('title') as HTMLInputElement | null;
+      const title = titleInput?.value.trim() ?? '';
+      if (!title) return;
+
+      const body = buildReport();
+      const subject = `ShowScout bug report: ${title}`;
+      const mailto = `mailto:${reportEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+      if (statusEl) statusEl.textContent = 'Opening your email app...';
+      window.location.href = mailto;
+    });
+
+    copyBtn?.addEventListener('click', async () => {
+      const titleInput = form?.elements.namedItem('title') as HTMLInputElement | null;
+      if (!titleInput?.value.trim()) {
+        if (statusEl) statusEl.textContent = 'Add a title before copying.';
+        return;
+      }
+      const ok = await copyText(buildReport());
+      if (statusEl) {
+        statusEl.textContent = ok ? 'Report copied to your clipboard.' : 'Could not copy the report.';
+      }
+    });
+  }
+
+  initReportBugModal();
+  document.addEventListener('astro:page-load', initReportBugModal);
+</script>
+
+<style>
+  .report-bug-card-in {
+    animation: report-bug-pop 0.22s ease-out;
+  }
+
+  @keyframes report-bug-pop {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .report-bug-card-in {
+      animation: none;
+    }
+  }
+</style>
