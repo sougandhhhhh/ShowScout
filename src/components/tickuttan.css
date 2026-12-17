@@ -1,4 +1,4 @@
-/* Tickuttan mascot + panel */
+/* Minimal Tickuttan CSS - only essential styles */
 .tickuttan-root {
   position: fixed;
   bottom: calc(16px + env(safe-area-inset-bottom));
@@ -64,8 +64,6 @@
 .tickuttan-figure[data-mood="sleepy"] .pose-sleepy {
   opacity: 1;
 }
-
-/* hover/focus shows greeting pose */
 .tickuttan-launcher:hover .tickuttan-figure .pose-greeting,
 .tickuttan-launcher:focus-visible .tickuttan-figure .pose-greeting {
   opacity: 1;
@@ -85,9 +83,7 @@
   border-radius: 50%;
   background: rgba(0, 0, 0, 0.35);
   filter: blur(3px);
-  transition:
-    transform 200ms ease,
-    opacity 200ms ease;
+  transition: transform 200ms ease, opacity 200ms ease;
   pointer-events: none;
 }
 @media (max-width: 639px) {
@@ -96,241 +92,6 @@
   }
 }
 
-/* idle float */
-.tickuttan-figure[data-mood="greeting"] {
-  animation: tk-float 3s ease-in-out infinite;
-}
-@keyframes tk-float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-4px);
-  }
-}
-
-/* attention jump */
-.tickuttan-figure.is-jumping {
-  animation: tk-jump 900ms ease;
-}
-@keyframes tk-jump {
-  0% {
-    transform: scaleX(1.08) scaleY(0.9) translateY(0);
-  }
-  15% {
-    transform: scaleX(0.95) scaleY(1.06) translateY(-24px);
-  }
-  45% {
-    transform: scaleX(1.02) scaleY(0.98) translateY(0);
-  }
-  60% {
-    transform: scaleX(0.98) scaleY(1.02) translateY(-6px);
-  }
-  75% {
-    transform: scaleX(1.01) scaleY(0.99) translateY(0);
-  }
-  100% {
-    transform: translateY(0);
-  }
-}
-.tickuttan-figure.is-jumping .tickuttan-shadow {
-  animation: tk-shadow-jump 900ms ease;
-}
-@keyframes tk-shadow-jump {
-  0% {
-    transform: translateX(-50%) scale(1);
-    opacity: 0.9;
-  }
-  15% {
-    transform: translateX(-50%) scale(0.5);
-    opacity: 0.3;
-  }
-  45% {
-    transform: translateX(-50%) scale(1);
-    opacity: 0.9;
-  }
-  100% {
-    transform: translateX(-50%) scale(1);
-    opacity: 0.9;
-  }
-}
-
-/* hover */
-.tickuttan-launcher:hover .tickuttan-figure,
-.tickuttan-launcher:focus-visible .tickuttan-figure {
-  transform: rotate(-6deg) scale(1.08);
-  transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
-  animation: tk-wave 600ms ease;
-}
-.tickuttan-launcher:active .tickuttan-figure {
-  transform: scale(0.92);
-}
-@keyframes tk-wave {
-  0% {
-    transform: rotate(-6deg) scale(1.08);
-  }
-  50% {
-    transform: rotate(4deg) scale(1.08);
-  }
-  100% {
-    transform: rotate(-6deg) scale(1.08);
-  }
-}
-
-/* thinking */
-.tickuttan-figure[data-mood="thinking"] {
-  animation: tk-sway 1.2s ease-in-out infinite;
-}
-@keyframes tk-sway {
-  0%,
-  100% {
-    transform: rotate(-4deg);
-  }
-  50% {
-    transform: rotate(4deg);
-  }
-}
-.tk-bubble-dots {
-  display: none;
-}
-.tickuttan-figure[data-mood="thinking"] ~ .tk-dots,
-.tk-dots.show {
-  display: flex;
-}
-
-/* searching */
-.tickuttan-figure[data-mood="searching"] {
-  animation: tk-scan 0.8s ease-in-out infinite;
-}
-@keyframes tk-scan {
-  0%,
-  100% {
-    transform: translateX(-4px) rotate(-3deg);
-  }
-  50% {
-    transform: translateX(4px) rotate(3deg);
-  }
-}
-
-/* success */
-.tickuttan-figure[data-mood="success"] {
-  animation: tk-doublehop 700ms ease;
-}
-@keyframes tk-doublehop {
-  0% {
-    transform: translateY(0);
-  }
-  25% {
-    transform: translateY(-18px);
-  }
-  50% {
-    transform: translateY(0);
-  }
-  75% {
-    transform: translateY(-10px);
-  }
-  100% {
-    transform: translateY(0);
-  }
-}
-
-/* sad */
-.tickuttan-figure[data-mood="sad"] {
-  animation:
-    tk-shake 400ms ease,
-    tk-droop 400ms ease 400ms forwards;
-}
-@keyframes tk-shake {
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-  25% {
-    transform: translateX(-3px);
-  }
-  50% {
-    transform: translateX(3px);
-  }
-  75% {
-    transform: translateX(-3px);
-  }
-}
-@keyframes tk-droop {
-  to {
-    transform: scale(0.97) translateY(2px);
-  }
-}
-
-/* sleepy */
-.tickuttan-figure[data-mood="sleepy"] {
-  animation: tk-breathe 4s ease-in-out infinite;
-}
-@keyframes tk-breathe {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.02);
-  }
-}
-
-/* confetti */
-.tk-confetti {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  pointer-events: none;
-}
-.tk-confetti span {
-  position: absolute;
-  width: 6px;
-  height: 6px;
-  border-radius: 2px;
-  opacity: 1;
-  animation: tk-confetti-fly 1s ease-out forwards;
-}
-@keyframes tk-confetti-fly {
-  0% {
-    transform: translate(0, 0) scale(1);
-    opacity: 1;
-  }
-  100% {
-    transform: translate(var(--dx), var(--dy)) scale(0.4);
-    opacity: 0;
-  }
-}
-
-/* Z particles */
-.tk-z {
-  position: absolute;
-  top: 0;
-  right: 8px;
-  pointer-events: none;
-}
-.tk-z span {
-  position: absolute;
-  font-size: 12px;
-  color: var(--color-ink-muted);
-  opacity: 0;
-  animation: tk-z 3s ease-in-out infinite;
-}
-@keyframes tk-z {
-  0% {
-    transform: translateY(0);
-    opacity: 0;
-  }
-  20% {
-    opacity: 0.8;
-  }
-  100% {
-    transform: translateY(-24px);
-    opacity: 0;
-  }
-}
-
-/* tooltip */
 .tickuttan-tooltip {
   position: absolute;
   bottom: 100%;
@@ -346,9 +107,7 @@
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   opacity: 0;
   transform: translateY(4px);
-  transition:
-    opacity 200ms,
-    transform 200ms;
+  transition: opacity 200ms, transform 200ms;
   pointer-events: none;
 }
 .tickuttan-tooltip.show {
@@ -356,7 +115,6 @@
   transform: translateY(0);
 }
 
-/* panel */
 .tickuttan-panel {
   --tk-mascot: 180px;
   --tk-gap: 0px;
@@ -367,16 +125,11 @@
   transform-origin: bottom right;
   transform: scale(0.92);
   opacity: 0;
-  transition:
-    transform 180ms ease,
-    opacity 180ms ease;
+  transition: transform 180ms ease, opacity 180ms ease;
 }
 .tickuttan-panel.open {
   transform: scale(1);
   opacity: 1;
-}
-.tickuttan-panel {
-  overflow: visible;
 }
 .tickuttan-panel > div {
   overflow: hidden;
@@ -426,115 +179,6 @@
   }
 }
 
-/* antenna connector: line from mascot top to greeting/panel */
-.tickuttan-antenna {
-  position: absolute;
-  top: -6px;
-  left: 50%;
-  width: 2px;
-  height: 14px;
-  background: var(--color-accent);
-  transform: translateX(-50%);
-  border-radius: 1px;
-  pointer-events: none;
-  z-index: 58;
-}
-
-/* cross minimize button on mascot hover */
-.tickuttan-minimize {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 20px;
-  height: 20px;
-  background: var(--color-canvas-elevated);
-  border: 1px solid var(--color-line);
-  border-radius: 50%;
-  color: var(--color-ink-muted);
-  font-size: 10px;
-  line-height: 1;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  z-index: 60;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-}
-.tickuttan-minimize:hover {
-  background: var(--color-accent);
-  color: var(--color-accent-ink);
-  border-color: var(--color-accent);
-}
-.tickuttan-launcher:hover .tickuttan-minimize,
-.tickuttan-launcher:focus-visible .tickuttan-minimize {
-  display: flex;
-}
-
-/* minimized oval state */
-.tickuttan-launcher.is-minimized {
-  width: 88px;
-  height: 40px;
-  border-radius: 20px;
-  background: var(--color-canvas-elevated);
-  border: 1px solid var(--color-line);
-  padding: 0 10px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.tickuttan-launcher.is-minimized .tickuttan-figure {
-  width: 32px;
-  height: 32px;
-}
-.tickuttan-launcher.is-minimized .tickuttan-minimize {
-  display: none;
-}
-.tickuttan-launcher.is-minimized .tickuttan-figure .tickuttan-pose {
-  width: 32px;
-  height: 32px;
-}
-.tickuttan-launcher.is-minimized .tickuttan-shadow {
-  width: 30%;
-}
-.tickuttan-launcher.is-minimized .tickuttan-tooltip,
-.tickuttan-launcher.is-minimized .tickuttan-greeting,
-.tickuttan-launcher.is-minimized .tickuttan-fallback-emoji {
-  display: none !important;
-}
-.tickuttan-launcher.is-minimized:hover .tickuttan-figure {
-  transform: none;
-  animation: none;
-}
-
-/* AI reply bubble containment within panel */
-.tickuttan-panel .max-w-85pct,
-.tickuttan-panel .max-w-80pct {
-  max-width: 88% !important;
-  overflow-wrap: break-word;
-  word-break: break-word;
-}
-
-/* reduced motion */
-@media (prefers-reduced-motion: reduce) {
-  .tickuttan-figure,
-  .tickuttan-figure * {
-    animation: none;
-  }
-  .tickuttan-pose {
-    transition: none;
-  }
-  .tk-confetti,
-  .tk-z {
-    display: none;
-  }
-}
-
-/* pause when hidden */
-.tickuttan-root.is-paused .tickuttan-figure {
-  animation-play-state: paused;
-}
-
-/* header mascot size */
 .tickuttan-figure--sm {
   width: 48px;
   height: 48px;
@@ -546,7 +190,6 @@
   }
 }
 
-/* fallback emoji */
 .tickuttan-fallback-emoji {
   display: none;
   font-size: 28px;
@@ -558,7 +201,6 @@
   display: none;
 }
 
-/* empty state */
 .tickuttan-empty {
   flex: 1;
   display: flex;
@@ -611,10 +253,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   box-sizing: border-box;
-  transition:
-    border-color 120ms,
-    background 120ms,
-    transform 120ms;
+  transition: border-color 120ms, background 120ms, transform 120ms;
 }
 .tickuttan-chip-row:hover {
   background: var(--color-canvas-muted);
@@ -633,14 +272,4 @@
   font-weight: 600;
   color: var(--color-ink-muted);
   margin: 4px 0 2px;
-}
-.tickuttan-figure--md {
-  width: 64px;
-  height: 64px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tickuttan-empty {
-    transition: none;
-  }
 }
