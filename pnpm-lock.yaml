@@ -10,7 +10,7 @@ importers:
     dependencies:
       '@astrojs/vercel':
         specifier: ^12.0.1
-        version: 12.0.1(astro@7.5.0(@types/node@26.6.12)(@upstash/redis@1.41.1)(@vercel/functions@3.13.0(ws@8.23.2))(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.2)
+        version: 12.0.1(astro@7.5.0(@types/node@26.6.12)(@vercel/functions@3.13.0(ws@8.23.2))(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.2)
       '@fontsource/manrope':
         specifier: 5.3.2
         version: 5.3.2
@@ -29,18 +29,12 @@ importers:
       '@tailwindcss/vite':
         specifier: 4.3.5
         version: 4.3.5(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
-      '@upstash/ratelimit':
-        specifier: ^2.2.4
-        version: 2.2.4(@upstash/redis@1.41.1)
-      '@upstash/redis':
-        specifier: ^1.41.1
-        version: 1.41.1
       astro:
         specifier: 7.5.0
-        version: 7.5.0(@types/node@26.6.12)(@upstash/redis@1.41.1)(@vercel/functions@3.13.0(ws@8.23.2))(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
+        version: 7.5.0(@types/node@26.6.12)(@vercel/functions@3.13.0(ws@8.23.2))(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
       drizzle-orm:
         specifier: 0.45.4
-        version: 0.45.4(@libsql/client@0.18.0)(@upstash/redis@1.41.1)
+        version: 0.45.4(@libsql/client@0.18.0)
       leaflet:
         specifier: 1.9.4
         version: 1.9.4
@@ -1349,18 +1343,6 @@ packages:
   '@ungap/structured-clone@1.4.0':
     resolution: {integrity: sha512-1mEZtMKPM09vDmQt5y7YvmN2+DFTP7Tg0EWXdic8/C6VRnpb33e4ghisCIE3WZjsE2N8mf+QV1Zqh7ZFYLWInQ==}
 
-  '@upstash/core-analytics@0.0.10':
-    resolution: {integrity: sha512-7qJHGxpQgQr9/vmeS1PktEwvNAF7TI4iJDi8Pu2CFZ9YUGHZH4fOP5TfYlZ4aVxfopnELiE4BS4FBjyK7V1/xQ==}
-    engines: {node: '>=16.0.0'}
-
-  '@upstash/ratelimit@2.2.4':
-    resolution: {integrity: sha512-k58DPxT6GOTCYhMizgRRtsHX4UmEzlVXC+hfcGG2QUcyqgvYiAu0/B+hl8AfxP61oMme5HYl7B3pRRdfYe8E4w==}
-    peerDependencies:
-      '@upstash/redis': ^1.41.1
-
-  '@upstash/redis@1.41.1':
-    resolution: {integrity: sha512-HT5ixMRbylOM058GETYbh1DKV0Q5qL5bRf7YpOzpp3VR2YZNoYqsWznPvFWNFQEBTPcGANWoCDvA1+M2f6ub4w==}
-
   '@vercel/analytics@2.0.1':
     resolution: {integrity: sha512-MTQG6V9qQrt1tsDeF+2Uoo5aPjqbVPys1xvnIftXSJYG2SrwXRHnqEvVoYID7BTruDz4lCd2Z7rM1BdkUehk2g==}
     peerDependencies:
@@ -2632,14 +2614,14 @@ snapshots:
       is-docker: 4.0.0
       package-manager-detector: 1.10.0
 
-  '@astrojs/vercel@12.0.1(astro@7.5.0(@types/node@26.6.12)(@upstash/redis@1.41.1)(@vercel/functions@3.13.0(ws@8.23.2))(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.2)':
+  '@astrojs/vercel@12.0.1(astro@7.5.0(@types/node@26.6.12)(@vercel/functions@3.13.0(ws@8.23.2))(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.2)':
     dependencies:
       '@astrojs/internal-helpers': 0.14.0
       '@vercel/analytics': 2.0.1
       '@vercel/functions': 3.13.0(ws@8.23.2)
       '@vercel/nft': 1.11.22
       '@vercel/routing-utils': 6.6.1
-      astro: 7.5.0(@types/node@26.6.12)(@upstash/redis@1.41.1)(@vercel/functions@3.13.0(ws@8.23.2))(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
+      astro: 7.5.0(@types/node@26.6.12)(@vercel/functions@3.13.0(ws@8.23.2))(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
       rolldown: 1.4.0
       tinyglobby: 0.2.17
     transitivePeerDependencies:
@@ -3491,19 +3473,6 @@ snapshots:
 
   '@ungap/structured-clone@1.4.0': {}
 
-  '@upstash/core-analytics@0.0.10':
-    dependencies:
-      '@upstash/redis': 1.41.1
-
-  '@upstash/ratelimit@2.2.4(@upstash/redis@1.41.1)':
-    dependencies:
-      '@upstash/core-analytics': 0.0.10
-      '@upstash/redis': 1.41.1
-
-  '@upstash/redis@1.41.1':
-    dependencies:
-      uncrypto: 0.1.3
-
   '@vercel/analytics@2.0.1': {}
 
   '@vercel/cli-config@0.5.0':
@@ -3581,7 +3550,7 @@ snapshots:
 
   aria-query@5.3.2: {}
 
-  astro@7.5.0(@types/node@26.6.12)(@upstash/redis@1.41.1)(@vercel/functions@3.13.0(ws@8.23.2))(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1):
+  astro@7.5.0(@types/node@26.6.12)(@vercel/functions@3.13.0(ws@8.23.2))(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1):
     dependencies:
       '@astrojs/compiler-rs': 0.6.0
       '@astrojs/internal-helpers': 0.14.0
@@ -3629,7 +3598,7 @@ snapshots:
       tinyps: 0.5.2
       ultrahtml: 1.7.0
       unifont: 1.0.3
-      unstorage: 1.17.6(@upstash/redis@1.41.1)(@vercel/functions@3.13.0(ws@8.23.2))
+      unstorage: 1.17.6(@vercel/functions@3.13.0(ws@8.23.2))
       verkit: 0.5.0
       vite: 8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
       vitefu: 1.1.4(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
@@ -3800,10 +3769,9 @@ snapshots:
       esbuild: 0.25.12
       tsx: 4.23.15
 
-  drizzle-orm@0.45.4(@libsql/client@0.18.0)(@upstash/redis@1.41.1):
+  drizzle-orm@0.45.4(@libsql/client@0.18.0):
     optionalDependencies:
       '@libsql/client': 0.18.0
-      '@upstash/redis': 1.41.1
 
   dset@3.1.4: {}
 
@@ -4523,7 +4491,7 @@ snapshots:
       unist-util-is: 6.0.1
       unist-util-visit-parents: 6.1.0
 
-  unstorage@1.17.6(@upstash/redis@1.41.1)(@vercel/functions@3.13.0(ws@8.23.2)):
+  unstorage@1.17.6(@vercel/functions@3.13.0(ws@8.23.2)):
     dependencies:
       anymatch: 3.1.3
       chokidar: 5.0.0
@@ -4534,7 +4502,6 @@ snapshots:
       ofetch: 1.5.1
       ufo: 1.6.4
     optionalDependencies:
-      '@upstash/redis': 1.41.1
       '@vercel/functions': 3.13.0(ws@8.23.2)
 
   uri-js@4.4.1:

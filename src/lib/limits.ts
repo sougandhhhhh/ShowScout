@@ -1,6 +1,3 @@
-import { Ratelimit } from '@upstash/ratelimit';
-import { Redis } from '@upstash/redis';
-
 export const LIMITS = {
   userPerMinute: 5,
   userPerDay: 25,
@@ -9,76 +6,70 @@ export const LIMITS = {
   minuteBudget: 7400,
 };
 
-function env(name: string): string {
-  const v = (import.meta.env as Record<string, unknown>)?.[name] ?? process.env[name];
-  return typeof v === 'string' ? v.trim() : '';
+const MIN = 60_000;
+const DAY = 86_400_000;
+
+interface Bucket {
+  count: number;
+  reset: number;
 }
 
-const redisUrl = env('UPSTASH_REDIS_REST_URL');
-const redisToken = env('UPSTASH_REDIS_REST_TOKEN');
+const buckets = new Map<string, Bucket>();
 
-export const redis: Redis | null =
-  redisUrl && redisToken ? new Redis({ url: redisUrl, token: redisToken }) : null;
-
-const minuteLimiter = redis
-  ? new Ratelimit({
-      redis,
-      limiter: Ratelimit.slidingWindow(LIMITS.userPerMinute, '1 m'),
-      prefix: 'tk:user:min',
-    })
-  : null;
-const dayLimiter = redis
-  ? new Ratelimit({
-      redis,
-      limiter: Ratelimit.fixedWindow(LIMITS.userPerDay, '1 d'),
-      prefix: 'tk:user:day',
-    })
-  : null;
-const reasonLimiter = redis
-  ? new Ratelimit({
-      redis,
-      limiter: Ratelimit.fixedWindow(LIMITS.userReasonPerDay, '1 d'),
-      prefix: 'tk:user:reason',
-    })
-  : null;
-
-export type LimitResult = 'ok' | 'minute' | 'day';
-
-export async function checkUserLimits(
-  ip: string,
-  isComplex: boolean,
-): Promise<{ result: LimitResult; reasonAllowed: boolean }> {
-  if (!redis) return { result: 'ok', reasonAllowed: true };
-  if (minuteLimiter) {
-    const r = await minuteLimiter.limit(ip);
-    if (!r.success) return { result: 'minute', reasonAllowed: false };
-  }
-  if (dayLimiter) {
-    const r = await dayLimiter.limit(ip);
-    if (!r.success) return { result: 'day', reasonAllowed: false };
-  }
-  let reasonAllowed = true;
-  if (isComplex && reasonLimiter) {
-    const r = await reasonLimiter.limit(ip);
-    if (!r.success) reasonAllowed = false;
-  }
-  return { result: 'ok', reasonAllowed };
-}
-
-export async function reserveTokens(tag: 'fast' | 'reason', estimate: number): Promise<boolean> {
-  if (!redis) return true;
+function prune() {
+  if (buckets.size <= 5000) return;
   const now = Date.now();
-  const dateKey = new Date(now).toISOString().slice(0, 10);
-  const dayKey = `tk:budget:${tag}:day:${dateKey}`;
-  const minKey = `tk:budget:${tag}:min:${Math.floor(now / 60000)}`;
-  const dayVal = await redis.incrby(dayKey, estimate);
-  const minVal = await redis.incrby(minKey, estimate);
-  if (dayVal === estimate) await redis.expire(dayKey, 90000);
-  if (minVal === estimate) await redis.expire(minKey, 120);
-  if (dayVal > LIMITS.dayBudget || minVal > LIMITS.minuteBudget) {
-    await redis.decrby(dayKey, estimate);
-    await redis.decrby(minKey, estimate);
-    return false;
+  for (const [key, b] of buckets) {
+    if (b.reset <= now) buckets.delete(key);
   }
+}
+
+function bucket(key: string, windowMs: number): Bucket {
+  const now = Date.now();
+  let b = buckets.get(key);
+  if (!b || b.reset <= now) {
+    b = { count: 0, reset: now + windowMs };
+    buckets.set(key, b);
+    prune();
+  }
+  return b;
+}
+
+export function hit(key: string, limit: number, windowMs: number): boolean {
+  const b = bucket(key, windowMs);
+  if (b.count >= limit) return false;
+  b.count += 1;
+  return true;
+}
+
+export type UserCheck = 'ok' | 'minute' | 'day';
+
+export async function checkUser(
+  id: string,
+): Promise<{ result: UserCheck; reasonAllowed: boolean }> {
+  // reasonAllowed determined separately via canUseReasoning; default true
+  if (!hit(`user:min:${id}`, LIMITS.userPerMinute, MIN)) {
+    return { result: 'minute', reasonAllowed: false };
+  }
+  if (!hit(`user:day:${id}`, LIMITS.userPerDay, DAY)) {
+    return { result: 'day', reasonAllowed: false };
+  }
+  return { result: 'ok', reasonAllowed: true };
+}
+
+export async function canUseReasoning(id: string): Promise<boolean> {
+  return hit(`user:reason:${id}`, LIMITS.userReasonPerDay, DAY);
+}
+
+// Global per-model budget buckets
+export async function reserveTokens(tag: 'fast' | 'reason', est: number): Promise<boolean> {
+  const dayKey = `budget:${tag}:day`;
+  const minKey = `budget:${tag}:min`;
+  const dayB = bucket(dayKey, DAY);
+  const minB = bucket(minKey, MIN);
+  if (dayB.count + est > LIMITS.dayBudget) return false;
+  if (minB.count + est > LIMITS.minuteBudget) return false;
+  dayB.count += est;
+  minB.count += est;
   return true;
 }

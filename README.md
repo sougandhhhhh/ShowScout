@@ -76,21 +76,19 @@ City resolution order: explicit route slug → `?city=` query parameter → `sho
 
 ## Tickuttan chatbot
 
-Tickuttan is the floating AI chat widget. It uses Groq (OpenAI-compatible) and Upstash Redis for rate limiting.
+Tickuttan is the floating AI chat widget. It uses Groq (OpenAI-compatible) with in-memory rate limiting.
 
 Environment variables (server-only, never commit real values):
 
 - `GROQ_API_KEY`: Groq API key from console.groq.com.
 - `GROQ_FAST_MODEL`: fast model ID, e.g. `qwen/qwen3.8-27b` (copy exactly from the Groq models page).
 - `GROQ_REASON_MODEL`: reasoning model ID, default `openai/gpt-oss-120b`.
-- `UPSTASH_REDIS_REST_URL`: Upstash Redis REST URL.
-- `UPSTASH_REDIS_REST_TOKEN`: Upstash Redis REST token.
 
 To get Groq model IDs, open console.groq.com/docs/models and copy the MODEL ID column exactly (lowercase, with vendor prefix).
 
-To create the Upstash Redis database: go to console.upstash.com, create a Redis database, then copy the REST URL and REST TOKEN into the env vars.
-
 Tune limits in `src/lib/limits.ts` (`LIMITS` constant): `userPerMinute`, `userPerDay`, `userReasonPerDay`, `dayBudget`, `minuteBudget`.
+
+Rate limits are in-memory per server instance (soft limits on serverless); the global token budget and Groq's own 429s are the real protection.
 
 If the six mascot images are missing from `public/tickuttan/` (`greeting`, `thinking`, `searching`, `success`, `sad`, `sleepy` as PNG/WebP), the widget falls back to a 🛸 emoji so the build still works.
 

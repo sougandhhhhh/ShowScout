@@ -1,4 +1,4 @@
-import { checkUserLimits, reserveTokens } from '@lib/limits';
+import { canUseReasoning, checkUser, reserveTokens } from '@lib/limits';
 import { getShowtimeContext } from '@lib/showtime-context';
 import { buildSystemPrompt } from '@lib/tickuttan-prompt';
 import type { APIRoute } from 'astro';
@@ -57,7 +57,6 @@ function bodyFor(model: string, messages: unknown[]) {
     base.reasoning_effort = 'low';
     base.include_reasoning = false;
   } else {
-    // Qwen: hide <think> text. If a model rejects this param, remove it and note here.
     base.reasoning_format = 'hidden';
   }
   return base;
@@ -78,13 +77,19 @@ function tokenEstimate(messages: unknown[], maxTokens: number): number {
   return Math.ceil(JSON.stringify(messages).length / 4) + maxTokens;
 }
 
-function ipFrom(request: Request): string {
+function userId(request: Request, clientAddress?: string): string {
+  if (clientAddress?.trim()) return clientAddress.trim();
   const fwd = request.headers.get('x-forwarded-for');
-  if (fwd) return fwd.split(',')[0].trim() || 'anon';
+  if (fwd) {
+    const first = fwd.split(',')[0].trim();
+    if (first) return first;
+  }
   return 'anon';
 }
 
-export const POST: APIRoute = async ({ request }) => {
+export const prerender = false;
+
+export const POST: APIRoute = async ({ request, clientAddress }) => {
   if (!API_KEY) {
     return new Response('Tickuttan is not configured.', { status: 503 });
   }
@@ -105,8 +110,8 @@ export const POST: APIRoute = async ({ request }) => {
   const turns = messages.length;
   const complex = isComplex(lastUser, turns);
 
-  const ip = ipFrom(request);
-  const { result: userResult, reasonAllowed } = await checkUserLimits(ip, complex);
+  const id = userId(request, clientAddress);
+  const { result: userResult } = await checkUser(id);
   if (userResult !== 'ok') {
     const msg =
       userResult === 'minute'
@@ -117,6 +122,11 @@ export const POST: APIRoute = async ({ request }) => {
       status: 429,
       headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Tk-Limit': headerVal },
     });
+  }
+
+  let reasonAllowed = true;
+  if (complex) {
+    reasonAllowed = await canUseReasoning(id);
   }
 
   const showtimeData = await getShowtimeContext(lastUser);
@@ -132,48 +142,32 @@ export const POST: APIRoute = async ({ request }) => {
   const system = buildSystemPrompt({ today, showtimeData });
   const fullMessages = [{ role: 'system', content: system }, ...messages];
 
-  // Model order
   const reasonPrimary = complex && reasonAllowed;
   const primary = reasonPrimary ? REASON : FAST;
-  const secondary = primary === FAST ? REASON : FAST;
-
-  const primaryMax = primary === REASON ? 700 : 450;
-
-  // Reserve tokens for primary
-  const primaryEstimate = tokenEstimate(fullMessages, primaryMax);
-  let usePrimary = true;
-  if (!(await reserveTokens(primary === REASON ? 'reason' : 'fast', primaryEstimate))) {
-    usePrimary = false;
-  }
-
-  const order = usePrimary ? [primary, secondary] : [secondary];
+  const order = reasonPrimary ? [REASON, FAST] : [FAST, REASON];
 
   let upstream: Response | null = null;
   let chosenModel = order[0];
   for (const model of order) {
     const tag = model === REASON ? 'reason' : 'fast';
     const maxT = model === REASON ? 700 : 450;
-    // Spillover to reasoning model is exempt from reasoning cap
-    if (model === REASON && !reasonAllowed && model !== primary) {
-      // exempt, allow
+    // reasoning cap applies only to complex primary; spillover exempt
+    if (model === REASON && model === primary && complex && !reasonAllowed) {
+      continue;
     }
     const est = tokenEstimate(fullMessages, maxT);
-    if (model !== order[0]) {
-      if (!(await reserveTokens(tag, est))) {
-        continue;
-      }
+    if (!(await reserveTokens(tag, est))) {
+      continue;
     }
     upstream = await callGroq(model, fullMessages);
     if (upstream.ok && upstream.body) {
       chosenModel = model;
       break;
     }
-    // non-OK: try next; if 429/5xx spillover already handled by loop
     upstream = null;
   }
 
   if (!upstream?.ok || !upstream.body) {
-    // busy
     return new Response(
       'Tickuttan is sleepy right now (lots of movie fans today!). Try again in a few minutes. 😴',
       {
