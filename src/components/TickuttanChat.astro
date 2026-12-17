@@ -5,7 +5,7 @@ interface Props {
 
 const citySlug = Astro.props.citySlug ?? 'kochi';
 const moodCaptions: Record<string, string> = {
-  greeting: 'Hi! I\'m Tickuttan',
+  greeting: "ShowScout's AI Assistant",
   thinking: 'Tickuttan is thinking...',
   searching: 'Tickuttan is searching...',
   success: 'Found it!',
@@ -113,7 +113,7 @@ const moodCaptions: Record<string, string> = {
   const MOODS = ['greeting', 'thinking', 'searching', 'success', 'sad', 'sleepy'] as const;
   type Mood = typeof MOODS[number];
   const CAPTIONS: Record<Mood, string> = {
-    greeting: "Hi! I'm Tickuttan",
+    greeting: "ShowScout's AI Assistant",
     thinking: 'Tickuttan is thinking...',
     searching: 'Tickuttan is searching...',
     success: 'Found it!',
