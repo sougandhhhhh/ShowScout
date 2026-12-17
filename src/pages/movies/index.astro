@@ -35,8 +35,8 @@ const mergedAllMovies = [
 const cityName = activeCity?.name ?? 'Kochi';
 const defaultSort = statusParam === 'coming_soon' ? 'rating-desc' : 'shows-desc';
 const sortMovies = (a: (typeof mergedAllMovies)[number], b: (typeof mergedAllMovies)[number]) =>
-  b.showCount - a.showCount ||
   b.todayShowCount - a.todayShowCount ||
+  b.showCount - a.showCount ||
   parseRatingScore(b.rating) - parseRatingScore(a.rating) ||
   (a.releaseDate ?? '9999-12-31').localeCompare(b.releaseDate ?? '9999-12-31') ||
   a.title.localeCompare(b.title);
@@ -290,8 +290,8 @@ const nearestDistrict =
             return (a.getAttribute('data-title') || '').localeCompare(b.getAttribute('data-title') || '');
           }
           return (
-            Number(b.getAttribute('data-shows')) - Number(a.getAttribute('data-shows')) ||
             Number(b.getAttribute('data-today-shows')) - Number(a.getAttribute('data-today-shows')) ||
+            Number(b.getAttribute('data-shows')) - Number(a.getAttribute('data-shows')) ||
             Number(b.getAttribute('data-rating')) - Number(a.getAttribute('data-rating')) ||
             (a.getAttribute('data-title') || '').localeCompare(b.getAttribute('data-title') || '')
           );
