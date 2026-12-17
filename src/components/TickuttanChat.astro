@@ -66,7 +66,7 @@ const moods = ['greeting', 'thinking', 'searching', 'success', 'sad', 'sleepy'] 
         <div class="min-w-0 flex-1">
           <h2 id="tickuttan-title" class="font-display text-base font-bold text-ink">Tickuttan AI</h2>
           <p class="tickuttan-tagline text-xs text-ink-muted">ShowScout's AI Chatbot Assistant</p>
-          <p id="tickuttan-caption" class="text-xs text-ink-muted">Hi! I'm Tickuttan</p>
+          <p id="tickuttan-caption" class="text-xs text-ink-muted">ShowScout's AI Assistant</p>
         </div>
         <button
           type="button"
@@ -139,7 +139,7 @@ const moods = ['greeting', 'thinking', 'searching', 'success', 'sad', 'sleepy'] 
   const MOODS = ['greeting', 'thinking', 'searching', 'success', 'sad', 'sleepy'] as const;
   type Mood = typeof MOODS[number];
   const CAPTIONS: Record<Mood, string> = {
-    greeting: 'Hi! I\'m Tickuttan',
+    greeting: "ShowScout's AI Assistant",
     thinking: 'Tickuttan is thinking...',
     searching: 'Tickuttan is searching...',
     success: 'Found it!',
