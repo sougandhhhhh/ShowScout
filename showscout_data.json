@@ -700,7 +700,7 @@
         "Parking Facility"
       ],
       "logo_url": null,
-      "local_logo_path": "logos/ACPK.png",
+      "local_logo_path": "logos/aashirvad-cinemas.svg",
       "source_ids": {
         "bms": "ACPK"
       }
@@ -729,7 +729,7 @@
         "RGB Laser"
       ],
       "logo_url": null,
-      "local_logo_path": "logos/ACPV.png",
+      "local_logo_path": "logos/aashirvad-cinemas.svg",
       "source_ids": {
         "bms": "ACPV"
       }
@@ -759,7 +759,7 @@
         "Parking Facility"
       ],
       "logo_url": null,
-      "local_logo_path": "logos/ASCT.png",
+      "local_logo_path": "logos/aashirvad-cinemas.svg",
       "source_ids": {
         "bms": "ASCT"
       }
@@ -783,7 +783,7 @@
         "Parking Facility"
       ],
       "logo_url": null,
-      "local_logo_path": "logos/AVCK.png",
+      "local_logo_path": "logos/aashirvad-cinemas.svg",
       "source_ids": {
         "bms": "AVCK"
       }
@@ -811,7 +811,7 @@
         "Parking Facility"
       ],
       "logo_url": null,
-      "local_logo_path": "logos/ASCX.png",
+      "local_logo_path": "logos/aashirvad-cinemas.svg",
       "source_ids": {
         "bms": "ASCX"
       }
@@ -841,7 +841,7 @@
         "RGB Laser"
       ],
       "logo_url": null,
-      "local_logo_path": "logos/AHKT.png",
+      "local_logo_path": "logos/aashirvad-cinemas.svg",
       "source_ids": {
         "bms": "AHKT"
       }
@@ -870,7 +870,7 @@
         "Parking Facility"
       ],
       "logo_url": null,
-      "local_logo_path": "logos/AVPS.png",
+      "local_logo_path": "logos/aashirvad-cinemas.svg",
       "source_ids": {
         "bms": "AVPS"
       }
@@ -899,7 +899,7 @@
         "Parking Facility"
       ],
       "logo_url": null,
-      "local_logo_path": "logos/AXMC.png",
+      "local_logo_path": "logos/aashirvad-cinemas.svg",
       "source_ids": {
         "bms": "AXMC"
       }
@@ -4732,7 +4732,7 @@
         "Parking Facility"
       ],
       "logo_url": null,
-      "local_logo_path": "logos/MLCA.png",
+      "local_logo_path": "logos/aashirvad-cinemas.svg",
       "source_ids": {
         "bms": "MLCA"
       }
@@ -4759,7 +4759,7 @@
         "Parking Facility"
       ],
       "logo_url": null,
-      "local_logo_path": "logos/MLCK.png",
+      "local_logo_path": "logos/aashirvad-cinemas.svg",
       "source_ids": {
         "bms": "MLCK"
       }
