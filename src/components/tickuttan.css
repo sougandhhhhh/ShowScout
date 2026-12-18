@@ -155,6 +155,78 @@
 .tickuttan-root.is-minimized .tickuttan-oval-badge {
   display: flex;
 }
+.tickuttan-root.is-minimized .tk-z,
+.tickuttan-root.is-minimized .tk-dots {
+  display: none !important;
+}
+
+/* Floating Zzz sleep animation */
+.tk-z {
+  position: absolute;
+  top: 6%;
+  right: 22%;
+  width: 34px;
+  height: 44px;
+  pointer-events: none;
+  z-index: 62;
+}
+.tk-z > span {
+  position: absolute;
+  bottom: 0;
+  font-family: var(--font-display, ui-sans-serif, system-ui, sans-serif);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-accent);
+  text-shadow: 0 2px 8px rgba(34, 211, 238, 0.45);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: tk-sleep-z 2.1s ease-in-out infinite;
+}
+.tickuttan-figure[data-mood="sleepy"] {
+  animation: tk-sleep-bob 3.2s ease-in-out infinite;
+}
+.tickuttan-root.is-paused .tk-z > span,
+.tickuttan-root.is-paused .tickuttan-figure[data-mood="sleepy"] {
+  animation-play-state: paused;
+}
+
+@keyframes tk-sleep-z {
+  0% {
+    opacity: 0;
+    transform: translate(0, 6px) scale(0.7) rotate(-8deg);
+  }
+  25% {
+    opacity: 1;
+    transform: translate(4px, -4px) scale(1) rotate(2deg);
+  }
+  75% {
+    opacity: 0.85;
+    transform: translate(11px, -20px) scale(1.08) rotate(8deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(16px, -30px) scale(1.15) rotate(12deg);
+  }
+}
+
+@keyframes tk-sleep-bob {
+  0%, 100% {
+    transform: translateY(0) scaleY(1);
+  }
+  50% {
+    transform: translateY(2px) scaleY(0.982);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tk-z > span,
+  .tickuttan-figure[data-mood="sleepy"] {
+    animation: none !important;
+  }
+  .tk-z > span {
+    opacity: 0.85;
+  }
+}
 .tickuttan-poses {
   position: absolute;
   inset: 0;
