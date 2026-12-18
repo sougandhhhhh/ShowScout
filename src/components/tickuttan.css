@@ -435,7 +435,7 @@
   bottom: calc(16px + var(--tk-mascot) * 0.91 + 14px + env(safe-area-inset-bottom));
   right: calc(16px + var(--tk-mascot) * 0.467 + 18px + env(safe-area-inset-right));
   width: min(360px, calc(100vw - 16px - var(--tk-mascot) * 0.467 - 32px));
-  height: min(440px, calc(100dvh - 16px - var(--tk-mascot) * 0.91 - 36px - env(safe-area-inset-bottom)));
+  height: min(560px, calc(100dvh - 16px - var(--tk-mascot) * 0.91 - 36px - env(safe-area-inset-bottom)));
   max-width: 360px;
   border-bottom-right-radius: 6px;
   transform-origin: calc(100% + 18px) calc(100% + 16px);
@@ -448,7 +448,7 @@
     bottom: calc(12px + var(--tk-mascot) * 0.91 + 12px + env(safe-area-inset-bottom));
     right: calc(12px + var(--tk-mascot) * 0.467 + 12px + env(safe-area-inset-right));
     width: min(320px, calc(100vw - 12px - var(--tk-mascot) * 0.467 - 24px));
-    height: min(400px, calc(100dvh - 12px - var(--tk-mascot) * 0.91 - 32px - env(safe-area-inset-bottom)));
+    height: min(500px, calc(100dvh - 12px - var(--tk-mascot) * 0.91 - 32px - env(safe-area-inset-bottom)));
   }
 }
 .tickuttan-panel.open {
