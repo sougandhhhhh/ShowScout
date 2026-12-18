@@ -54,6 +54,12 @@ export default {
           DEFAULT: 'var(--color-secondary)',
           soft: 'var(--color-secondary-soft)',
         },
+        brand: {
+          DEFAULT: 'var(--color-accent)',
+          hover: 'var(--color-accent-hover)',
+          soft: 'var(--color-accent-soft)',
+          ink: 'var(--color-accent-ink)',
+        },
         status: {
           available: 'var(--color-status-available)',
           filling: 'var(--color-status-filling)',
