@@ -10,6 +10,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "tsx scripts/seed.ts",
@@ -35,6 +37,9 @@
     "@biomejs/biome": "2.6.10",
     "@types/leaflet": "1.9.23",
     "drizzle-kit": "0.31.11",
+    "prettier": "^3.10.3",
+    "prettier-plugin-astro": "^1.1.2",
+    "prettier-plugin-tailwindcss": "^0.8.1",
     "tsx": "4.23.15",
     "typescript": "5.9.3"
   }
