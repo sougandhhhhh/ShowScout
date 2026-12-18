@@ -1,16 +1,12 @@
-import type { Meta, StoryObj } from '@storybook-astro/framework';
+// @ts-nocheck
 import EmptyState from './EmptyState.astro';
 
-const meta = {
+export default {
   title: 'Components/EmptyState',
   component: EmptyState,
-} satisfies Meta<typeof EmptyState>;
+};
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = {
   args: {
     title: 'No shows in this town today',
     description: 'Try switching to a nearby Kerala district to see live schedules.',

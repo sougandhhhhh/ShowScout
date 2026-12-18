@@ -1,0 +1,36 @@
+---
+interface Props {
+  class?: string;
+  delay?: number;
+}
+
+const { class: className = '', delay = 0 } = Astro.props;
+---
+
+<div
+  class={`opacity-0 translate-y-3 ${className}`.trim()}
+  data-fade-in
+  data-delay={delay}
+>
+  <slot />
+</div>
+
+<script>
+  import { animate, inView } from 'motion';
+
+  const elements = document.querySelectorAll('[data-fade-in]');
+  elements.forEach((el) => {
+    const delay = Number((el as HTMLElement).dataset.delay || 0);
+    inView(
+      el,
+      () => {
+        animate(
+          el,
+          { opacity: 1, y: 0 },
+          { duration: 0.4, delay, easing: 'ease-out' },
+        );
+      },
+      { margin: '0px 0px -10% 0px' },
+    );
+  });
+</script>
