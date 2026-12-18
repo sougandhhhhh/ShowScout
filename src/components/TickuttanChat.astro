@@ -145,26 +145,6 @@ try {
 
       <div id="tickuttan-empty" class="tickuttan-empty">
         <div class="tickuttan-empty-inner">
-          <span class="tickuttan-figure tickuttan-figure--md" data-mood="greeting" aria-hidden="true">
-            <span class="tickuttan-poses">
-              {moods.map((m) => (
-                <img
-                  src={`/tickuttan/${m}.webp`}
-                  srcset={`/tickuttan/${m}.webp 1024w, /tickuttan/${m}-4k.webp 4096w`}
-                  sizes="256px"
-                  alt=""
-                  width="1024"
-                  height="1024"
-                  class={`tickuttan-pose pose-${m}`}
-                  loading="lazy"
-                  decoding="async"
-                  onerror="this.style.display='none';"
-                />
-              ))}
-            </span>
-            <span class="tickuttan-typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>
-            <span class="tickuttan-shadow"></span>
-          </span>
           <p class="tickuttan-empty-title">What would you like to ask me?</p>
           <div id="tickuttan-chips" class="tickuttan-chips"></div>
         </div>
