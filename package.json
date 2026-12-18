@@ -26,6 +26,7 @@
     "astro": "7.5.0",
     "drizzle-orm": "0.45.4",
     "leaflet": "1.9.4",
+    "lucide": "^1.93.0",
     "lucide-static": "1.90.0",
     "tailwindcss": "4.3.5"
   },
