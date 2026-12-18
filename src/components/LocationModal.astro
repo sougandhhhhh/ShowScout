@@ -89,24 +89,24 @@ function getDistrictIconStyle(slug: string): string | undefined {
   aria-labelledby="location-intro-title"
   aria-describedby="location-intro-desc"
 >
-  <div class="w-full max-w-[420px] rounded-2xl bg-gradient-to-br from-accent/45 via-line to-secondary/40 p-px shadow-2xl">
-    <div class="rounded-[15px] bg-canvas-elevated p-6 text-center sm:p-7">
-      <div class="mx-auto inline-flex items-center justify-center gap-2.5">
-        <Logo size="lg" class="!h-9 !w-9" />
+  <div class="w-full max-w-[600px] rounded-3xl bg-gradient-to-br from-accent/50 via-line to-secondary/45 p-px shadow-2xl">
+    <div class="rounded-[23px] bg-canvas-elevated px-8 py-10 text-center sm:px-12 sm:py-12">
+      <div class="mx-auto inline-flex items-center justify-center gap-3">
+        <Logo size="lg" class="!h-12 !w-12" />
         <span
-          class="bg-clip-text font-display text-2xl font-bold tracking-tight text-transparent"
+          class="bg-clip-text font-display text-3xl font-bold tracking-tight text-transparent sm:text-4xl"
           style="background-image: linear-gradient(90deg, #387EF3 0%, #0EB77D 36%, #F79F09 70%, #F13E97 100%);"
         >ShowScout</span>
       </div>
 
-      <h2 id="location-intro-title" class="mt-4 font-display text-xl font-bold leading-snug text-ink sm:text-2xl">
+      <h2 id="location-intro-title" class="mt-6 font-display text-2xl font-bold leading-snug text-ink sm:text-3xl lg:text-4xl">
         Every showtime across Kerala, in one place.
       </h2>
-      <p id="location-intro-desc" class="mt-2 text-xs leading-relaxed text-ink-muted sm:text-sm">
+      <p id="location-intro-desc" class="mx-auto mt-3 max-w-md text-sm leading-relaxed text-ink-muted sm:text-base">
         Compare live cinema timings, screen formats, and base ticket prices across all 14 districts before you book.
       </p>
 
-      <div class="mt-6 flex flex-col gap-2.5 sm:flex-row">
+      <div class="mt-8 flex flex-col gap-3 sm:flex-row">
         <button
           type="button"
           id="intro-select-city"
@@ -985,7 +985,11 @@ function getDistrictIconStyle(slug: string): string | undefined {
 
         introBrowseBtn?.addEventListener('click', () => {
           markLocationChosenToday();
+          try {
+            document.cookie = 'showscout_city=kochi; path=/; max-age=2592000; samesite=lax';
+          } catch {}
           closeIntro();
+          window.location.assign('/?city=kochi');
         }, { signal });
 
         introModal.addEventListener('click', (event) => {
