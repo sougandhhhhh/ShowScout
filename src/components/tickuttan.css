@@ -105,7 +105,7 @@
   transition: transform 180ms ease, box-shadow 180ms ease;
 }
 .tickuttan-root:hover .tickuttan-antenna,
-.tickuttan-panel.open ~ .tickuttan-antenna {
+.tickuttan-root.is-chat-open .tickuttan-antenna {
   transform: translate(-50%, -50%) scale(1.25);
   box-shadow: 0 0 14px rgba(34, 211, 238, 0.85);
 }
@@ -118,18 +118,30 @@
   gap: 6px;
   width: 100%;
   height: 100%;
-  padding: 4px 10px;
+  padding: 4px 8px;
+  box-sizing: border-box;
   border-radius: 9999px;
   border: 1px solid color-mix(in srgb, var(--color-accent) 55%, var(--color-line));
-  background: var(--color-canvas-elevated);
+  background: linear-gradient(135deg, var(--color-canvas-elevated), var(--color-canvas-muted));
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3), 0 0 12px rgba(34, 211, 238, 0.22);
 }
-.tickuttan-oval-img {
-  width: 28px;
-  height: 28px;
-  object-fit: cover;
-  object-position: center top;
+.tickuttan-oval-photo {
+  width: 30px;
+  height: 30px;
   border-radius: 9999px;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 45%, var(--color-line));
+  background: #0b1220;
+}
+.tickuttan-oval-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+  transform: scale(1.45);
+  transform-origin: 50% 24%;
 }
 .tickuttan-oval-dot {
   width: 7px;
@@ -140,13 +152,12 @@
 }
 .tickuttan-root.is-minimized .tickuttan-minimize,
 .tickuttan-root.is-minimized .tickuttan-figure,
-.tickuttan-root.is-minimized .tickuttan-greeting,
-.tickuttan-root.is-minimized .tickuttan-tooltip {
+.tickuttan-root.is-minimized .tickuttan-greeting {
   display: none !important;
 }
 .tickuttan-root.is-minimized .tickuttan-launcher {
-  width: 66px;
-  height: 38px;
+  width: 72px;
+  height: 42px;
   border-radius: 9999px;
 }
 .tickuttan-root.is-minimized .tickuttan-launcher:hover {
@@ -155,9 +166,62 @@
 .tickuttan-root.is-minimized .tickuttan-oval-badge {
   display: flex;
 }
-.tickuttan-root.is-minimized .tk-z,
-.tickuttan-root.is-minimized .tk-dots {
+.tickuttan-root.is-minimized .tk-z {
   display: none !important;
+}
+
+/* Animated typing dots inside the speech-bubble icon of the thinking pose */
+.tickuttan-typing-dots {
+  position: absolute;
+  left: 76.76%;
+  top: 25%;
+  width: 12.7%;
+  height: 3.5%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13%;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 3;
+  transition: opacity 120ms ease;
+}
+.tickuttan-figure[data-mood="thinking"] .tickuttan-typing-dots {
+  opacity: 1;
+}
+.tickuttan-typing-dots > span {
+  width: 18.5%;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  background: #117779;
+  animation: tk-typing-dot 1.1s ease-in-out infinite;
+}
+.tickuttan-typing-dots > span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.tickuttan-typing-dots > span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes tk-typing-dot {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.55;
+  }
+  30% {
+    transform: translateY(-26%);
+    opacity: 1;
+  }
+}
+.tickuttan-root.is-paused .tickuttan-typing-dots > span {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tickuttan-typing-dots > span {
+    animation: none;
+    opacity: 1;
+  }
 }
 
 /* Floating Zzz sleep animation */
@@ -304,40 +368,36 @@
 }
 .tickuttan-leaf-vein {
   fill: none;
-  stroke: color-mix(in srgb, var(--color-accent) 45%, var(--color-line));
-  stroke-width: 1.6;
+  stroke: var(--color-line);
+  stroke-width: 1.3;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* Speech tail from the greeting bubble to the antenna dot */
 .tickuttan-leaf--sm {
-  width: 28px;
-  height: 21px;
-  right: -17px;
-  bottom: -16px;
-  transform-origin: 4px 4px;
+  width: 30px;
+  height: 24px;
+  right: -16px;
+  bottom: -14px;
+  transform-origin: 14px 10px;
   animation: tk-leaf-sway 4.8s ease-in-out infinite;
 }
+/* Speech tail from the chat panel corner to the antenna dot */
 .tickuttan-leaf--panel {
-  width: 42px;
-  height: 32px;
-  right: -26px;
-  bottom: -24px;
+  width: 34px;
+  height: 26px;
+  right: -20px;
+  bottom: -18px;
   z-index: 2;
-  transform-origin: 4px 4px;
-}
-.tickuttan-leaf--panel .tickuttan-leaf-blade {
-  fill: var(--color-canvas-elevated);
-}
-.tickuttan-leaf--panel .tickuttan-leaf-vein {
-  stroke: color-mix(in srgb, var(--color-accent) 55%, var(--color-line));
+  transform-origin: 14px 8px;
 }
 @keyframes tk-leaf-sway {
   0%,
   100% {
-    transform: rotate(0deg) scale(1);
+    transform: rotate(0deg);
   }
   50% {
-    transform: rotate(-4deg) scale(1.04);
+    transform: rotate(-2deg);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -371,33 +431,11 @@
   stroke-width: 2;
 }
 
-.tickuttan-tooltip {
-  position: absolute;
-  bottom: calc(var(--tk-mascot) * 0.91 + 10px);
-  right: calc(var(--tk-mascot) * 0.467 + 14px);
-  background: var(--color-canvas-elevated);
-  border: 1px solid color-mix(in srgb, var(--color-accent) 45%, var(--color-line));
-  color: var(--color-ink);
-  padding: 6px 12px;
-  border-radius: 14px 14px 4px 14px;
-  font-size: 12px;
-  white-space: nowrap;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
-  opacity: 0;
-  transform: translate(4px, 4px) scale(0.95);
-  transition: opacity 200ms, transform 200ms;
-  pointer-events: none;
-}
-.tickuttan-tooltip.show {
-  opacity: 1;
-  transform: translate(0, 0) scale(1);
-}
-
 .tickuttan-panel {
   bottom: calc(16px + var(--tk-mascot) * 0.91 + 14px + env(safe-area-inset-bottom));
   right: calc(16px + var(--tk-mascot) * 0.467 + 18px + env(safe-area-inset-right));
   width: min(360px, calc(100vw - 16px - var(--tk-mascot) * 0.467 - 32px));
-  height: min(480px, calc(100dvh - 16px - var(--tk-mascot) * 0.91 - 36px - env(safe-area-inset-bottom)));
+  height: min(440px, calc(100dvh - 16px - var(--tk-mascot) * 0.91 - 36px - env(safe-area-inset-bottom)));
   max-width: 360px;
   border-bottom-right-radius: 6px;
   transform-origin: calc(100% + 18px) calc(100% + 16px);
@@ -410,7 +448,7 @@
     bottom: calc(12px + var(--tk-mascot) * 0.91 + 12px + env(safe-area-inset-bottom));
     right: calc(12px + var(--tk-mascot) * 0.467 + 12px + env(safe-area-inset-right));
     width: min(320px, calc(100vw - 12px - var(--tk-mascot) * 0.467 - 24px));
-    height: min(440px, calc(100dvh - 12px - var(--tk-mascot) * 0.91 - 32px - env(safe-area-inset-bottom)));
+    height: min(400px, calc(100dvh - 12px - var(--tk-mascot) * 0.91 - 32px - env(safe-area-inset-bottom)));
   }
 }
 .tickuttan-panel.open {
@@ -444,13 +482,21 @@
 }
 
 .tickuttan-figure--sm {
-  width: 48px;
-  height: 48px;
+  width: 36px;
+  height: 36px;
+}
+.tickuttan-figure--md {
+  width: 84px;
+  height: 84px;
 }
 @media (max-width: 639px) {
   .tickuttan-figure--sm {
-    width: 40px;
-    height: 40px;
+    width: 30px;
+    height: 30px;
+  }
+  .tickuttan-figure--md {
+    width: 72px;
+    height: 72px;
   }
 }
 
@@ -467,10 +513,12 @@
 
 .tickuttan-empty {
   flex: 1;
+  min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px 0;
+  overflow-y: auto;
+  padding: 10px 0;
   opacity: 0;
   transition: opacity 150ms ease;
 }
@@ -481,36 +529,36 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
   width: 100%;
-  padding: 0 20px;
+  padding: 0 16px;
   box-sizing: border-box;
   min-width: 0;
 }
 .tickuttan-empty-title {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--color-ink);
   text-align: center;
-  margin: 0 0 8px 0;
+  margin: 0 0 2px 0;
 }
 .tickuttan-chips {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 5px;
   width: 100%;
   max-width: 320px;
 }
 .tickuttan-chip-row {
   display: block;
   width: 100%;
-  min-height: 44px;
-  padding: 10px 14px;
+  min-height: 38px;
+  padding: 7px 12px;
   border: 1px solid var(--color-line);
   border-radius: 12px;
   background: var(--color-canvas-muted);
   color: var(--color-ink);
-  font-size: 14px;
+  font-size: 13.5px;
   text-align: left;
   cursor: pointer;
   overflow: hidden;
@@ -535,5 +583,5 @@
   font-size: 13px;
   font-weight: 600;
   color: var(--color-ink-muted);
-  margin: 4px 0 2px;
+  margin: 2px 0 0;
 }

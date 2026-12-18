@@ -78,19 +78,18 @@ try {
           />
         ))}
       </span>
+      <span class="tickuttan-typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>
       <span class="tickuttan-shadow"></span>
     </span>
     <span class="tickuttan-oval-badge" aria-hidden="true">
-      <img src="/tickuttan/greeting.webp" alt="" width="40" height="40" class="tickuttan-oval-img" />
+      <span class="tickuttan-oval-photo">
+        <img src="/tickuttan/greeting.webp" alt="" width="40" height="40" class="tickuttan-oval-img" />
+      </span>
       <span class="tickuttan-oval-dot"></span>
     </span>
     <span class="tickuttan-fallback-emoji" aria-hidden="true">🛸</span>
-    <span class="tickuttan-tooltip" role="status" aria-live="polite">
-      <span>Hi! Need a show? 🎬</span>
-      <TickuttanLeaf variant="sm" />
-    </span>
     <span id="tickuttan-greeting" class="tickuttan-greeting" role="status" aria-live="polite">
-      <span>Hi. I am Tickuttan AI</span>
+      <span>Hi! I am Tickuttan AI 👋</span>
       <TickuttanLeaf variant="sm" />
     </span>
   </button>
@@ -104,7 +103,7 @@ try {
   >
     <TickuttanLeaf variant="panel" />
     <div class="flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-[inherit]">
-      <header class="flex items-center gap-2 border-b border-line px-4 py-3">
+      <header class="flex items-center gap-2 border-b border-line px-4 py-2">
         <span class="tickuttan-figure tickuttan-figure--sm" data-mood="greeting" aria-hidden="true">
           <span class="tickuttan-poses">
             {moods.map((m) => (
@@ -122,17 +121,18 @@ try {
               />
             ))}
           </span>
+          <span class="tickuttan-typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>
           <span class="tickuttan-shadow"></span>
         </span>
         <div class="min-w-0 flex-1">
-          <h2 id="tickuttan-title" class="font-display text-base font-bold text-ink">Tickuttan AI</h2>
+          <h2 id="tickuttan-title" class="font-display text-[15px] font-bold text-ink">Tickuttan AI</h2>
           <p id="tickuttan-caption" class="text-xs text-ink-muted">ShowScout's AI Assistant</p>
         </div>
         <button
           type="button"
           id="tickuttan-close"
           aria-label="Close chat"
-          class="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink-muted transition-colors hover:text-ink"
+          class="inline-flex h-8 w-8 items-center justify-center rounded-full text-ink-muted transition-colors hover:text-ink"
         >
           <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M18 6 6 18" />
@@ -162,6 +162,7 @@ try {
                 />
               ))}
             </span>
+            <span class="tickuttan-typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>
             <span class="tickuttan-shadow"></span>
           </span>
           <p class="tickuttan-empty-title">What would you like to ask me?</p>
@@ -169,20 +170,20 @@ try {
         </div>
       </div>
 
-      <form id="tickuttan-form" class="border-t border-line px-3 py-3">
+      <form id="tickuttan-form" class="border-t border-line px-3 py-2">
         <div class="flex items-end gap-2">
           <textarea
             id="tickuttan-input"
             rows="1"
             maxlength="500"
             placeholder="Ask about shows, prices, movies..."
-            class="min-h-[40px] max-h-[100px] flex-1 resize-none rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink placeholder:text-ink-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            class="min-h-[36px] max-h-[100px] flex-1 resize-none rounded-lg border border-line bg-canvas px-3 py-1.5 text-sm text-ink placeholder:text-ink-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           ></textarea>
           <button
             type="submit"
             id="tickuttan-send"
             aria-label="Send message"
-            class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent text-accent-ink transition-colors hover:bg-accent-hover disabled:opacity-50"
+            class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-accent-ink transition-colors hover:bg-accent-hover disabled:opacity-50"
           >
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="m22 2-7 20-4-9-9-4Z" />
@@ -195,11 +196,6 @@ try {
     </div>
   </div>
 
-  <span class="tk-dots" id="tk-dots" aria-hidden="true" style="display:none;position:absolute;top:-8px;right:24px;gap:3px;">
-    <span style="width:6px;height:6px;border-radius:50%;background:var(--color-accent);animation:tk-dot 1.2s infinite;"></span>
-    <span style="width:6px;height:6px;border-radius:50%;background:var(--color-accent);animation:tk-dot 1.2s .2s infinite;"></span>
-    <span style="width:6px;height:6px;border-radius:50%;background:var(--color-accent);animation:tk-dot 1.2s .4s infinite;"></span>
-  </span>
   <span class="tk-z" id="tk-z" aria-hidden="true" style="display:none;">
     <span style="left:0;font-size:17px;animation-delay:0s;">Z</span>
     <span style="left:8px;font-size:13px;animation-delay:.55s;">z</span>
@@ -207,10 +203,6 @@ try {
     <span style="left:21px;font-size:10px;animation-delay:1.65s;">z</span>
   </span>
 </div>
-
-<style is:global>
-  @keyframes tk-dot { 0%,80%,100% { transform: translateY(0); opacity:.4; } 40% { transform: translateY(-4px); opacity:1; } }
-</style>
 
 <script>
   import { animate } from 'motion';
@@ -243,9 +235,7 @@ try {
     const sendBtn = document.getElementById('tickuttan-send') as HTMLButtonElement | null;
     const statusEl = document.getElementById('tickuttan-status') as HTMLElement | null;
     const captionEl = document.getElementById('tickuttan-caption') as HTMLElement | null;
-    const tooltip = root.querySelector('.tickuttan-tooltip') as HTMLElement | null;
     const greeting = document.getElementById('tickuttan-greeting') as HTMLElement | null;
-    const dots = document.getElementById('tk-dots') as HTMLElement | null;
     const zparticles = document.getElementById('tk-z') as HTMLElement | null;
     const minimizeBtn = document.getElementById('tickuttan-minimize') as HTMLButtonElement | null;
 
@@ -333,13 +323,11 @@ try {
 
     const figures = () => Array.from(root.querySelectorAll<HTMLElement>('.tickuttan-figure'));
 
-    function setMood(m: Mood, holdMs?: number) {
+    function setMood(m: Mood, caption?: string) {
       mood = m;
       baseMood = m;
       figures().forEach((f) => { f.dataset.mood = m; });
-      if (captionEl) captionEl.textContent = CAPTIONS[m];
-      // dots
-      if (dots) dots.style.display = m === 'thinking' ? 'flex' : 'none';
+      if (captionEl) captionEl.textContent = caption ?? CAPTIONS[m];
       if (zparticles) zparticles.style.display = m === 'sleepy' ? 'block' : 'none';
       // confetti on success handled separately
     }
@@ -434,10 +422,12 @@ try {
         appendBubble(m.role as 'user' | 'assistant', m.content, false);
       }
       if (history.length === 0 && emptyEl) {
+        if (messagesEl) messagesEl.style.display = 'none';
         emptyEl.style.display = '';
         renderEmptyState();
         requestAnimationFrame(() => emptyEl.classList.add('show'));
       } else if (emptyEl) {
+        if (messagesEl) messagesEl.style.display = '';
         emptyEl.classList.remove('show');
         emptyEl.style.display = 'none';
       }
@@ -498,6 +488,7 @@ try {
       panelOpen = true;
       panel.classList.remove('hidden');
       panel.classList.add('flex', 'flex-col', 'open');
+      root?.classList.add('is-chat-open');
       greeting?.classList.add('hidden');
       setMood('greeting');
       renderMessages();
@@ -515,14 +506,13 @@ try {
           );
         }
       }
-      // hide tooltip
-      tooltip?.classList.remove('show');
     }
 
     function closePanel() {
       if (!panel) return;
       panelOpen = false;
       panel.classList.remove('open');
+      root?.classList.remove('is-chat-open');
       if (!minimized) greeting?.classList.remove('hidden');
       window.setTimeout(() => {
         panel.classList.add('hidden');
@@ -538,7 +528,6 @@ try {
       if (minimized) {
         root?.classList.add('is-minimized');
         toggleBtn?.setAttribute('aria-label', 'Restore Tickuttan AI mascot');
-        tooltip?.classList.remove('show');
         if (panel && !panel.classList.contains('hidden')) {
           closePanel();
         }
@@ -557,6 +546,7 @@ try {
       if (input) input.disabled = true;
       if (statusEl) statusEl.textContent = '';
       if (emptyEl) emptyEl.style.display = 'none';
+      if (messagesEl) messagesEl.style.display = '';
       if (idleTimer) window.clearTimeout(idleTimer);
 
       appendBubble('user', text);
@@ -659,24 +649,11 @@ try {
       root.addEventListener(ev, onInteract, { passive: true });
     });
 
-    // tooltip
-    (function tooltipInit() {
-      const key = 'tk-tooltip-shown';
-      if (sessionStorage.getItem(key)) return;
-      window.setTimeout(() => {
-        if (panelOpen) return;
-        tooltip?.classList.add('show');
-        sessionStorage.setItem(key, '1');
-        window.setTimeout(() => tooltip?.classList.remove('show'), 6000);
-      }, 3000);
-    })();
-
     toggleBtn?.addEventListener('click', () => {
       if (minimized) {
         setMinimized(false);
         return;
       }
-      tooltip?.classList.remove('show');
       if (panel && !panel.classList.contains('hidden')) {
         closePanel();
         return;
@@ -696,7 +673,6 @@ try {
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && panel && !panel.classList.contains('hidden')) {
-        tooltip?.classList.remove('show');
         closePanel();
       }
     });
@@ -715,11 +691,11 @@ try {
       }
     });
 
-    // typing in the input shows the thinking pose
+    // typing in the input shows the thinking pose and says the user is typing
     input?.addEventListener('input', () => {
       wake();
       if (streaming) return;
-      if (input.value.trim()) setMood('thinking');
+      if (input.value.trim()) setMood('thinking', 'You are typing...');
       else if (mood === 'thinking') setMood('greeting');
     });
 
@@ -732,7 +708,7 @@ try {
     });
 
     // hover wake
-    toggleBtn?.addEventListener('mouseenter', () => { tooltip?.classList.remove('show'); wake(); });
+    toggleBtn?.addEventListener('mouseenter', () => wake());
     toggleBtn?.addEventListener('focus', () => wake());
 
     // visibility pause
