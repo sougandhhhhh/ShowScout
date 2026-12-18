@@ -133,14 +133,22 @@ const isRouteActive = (match: string) => {
           } catch {}
         }
 
+        function getTodayKeyIST() {
+          try {
+            return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+          } catch {
+            return new Date().toISOString().slice(0, 10);
+          }
+        }
         window.__showScoutGetTheme = getSavedTheme;
         window.__showScoutApplyTheme = applyThemeToDoc;
+        window.__showScoutTodayIST = getTodayKeyIST;
         try {
-          const hasCityCookie = /(?:^|;\s*)showscout_city=/.test(document.cookie);
-          const hasCityChosen = localStorage.getItem('showscout_location_chosen') === '1';
+          const todayIst = getTodayKeyIST();
+          const chosenDate = localStorage.getItem('showscout_location_chosen_date');
           const hasCityQuery = new URLSearchParams(window.location.search).has('city');
           const isCityRoute = window.location.pathname.startsWith('/city/');
-          if (!hasCityCookie && !hasCityChosen && !hasCityQuery && !isCityRoute) {
+          if (chosenDate !== todayIst && !hasCityQuery && !isCityRoute) {
             window.__showScoutFirstTimeLocation = true;
           }
         } catch {}

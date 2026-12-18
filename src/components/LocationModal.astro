@@ -527,12 +527,20 @@ function getDistrictIconStyle(slug: string): string | undefined {
       window.setTimeout(() => subcityList.querySelector('button')?.focus(), 1);
     }
 
-    function navigateToDistrict(slug, customHref) {
-      if (!slug) return;
+    function markLocationChosenToday() {
       window.__showScoutFirstTimeLocation = false;
       try {
-        localStorage.setItem('showscout_location_chosen', '1');
+        const todayIst =
+          typeof window.__showScoutTodayIST === 'function'
+            ? window.__showScoutTodayIST()
+            : new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+        localStorage.setItem('showscout_location_chosen_date', todayIst);
       } catch {}
+    }
+
+    function navigateToDistrict(slug, customHref) {
+      if (!slug) return;
+      markLocationChosenToday();
       const { pathname, search } = window.location;
       let href;
 
@@ -768,10 +776,7 @@ function getDistrictIconStyle(slug: string): string | undefined {
     }
 
     function closeModal() {
-      window.__showScoutFirstTimeLocation = false;
-      try {
-        localStorage.setItem('showscout_location_chosen', '1');
-      } catch {}
+      markLocationChosenToday();
       modal.classList.add('hidden');
       modal.classList.remove('flex');
       document.body.style.overflow = '';
