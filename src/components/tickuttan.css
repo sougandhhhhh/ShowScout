@@ -185,9 +185,25 @@
 .tickuttan-figure[data-mood="sleepy"] {
   animation: tk-sleep-bob 3.2s ease-in-out infinite;
 }
+.tickuttan-figure[data-mood="greeting"] {
+  animation: tk-wave 2.4s ease-in-out infinite;
+}
 .tickuttan-root.is-paused .tk-z > span,
-.tickuttan-root.is-paused .tickuttan-figure[data-mood="sleepy"] {
+.tickuttan-root.is-paused .tickuttan-figure[data-mood="sleepy"],
+.tickuttan-root.is-paused .tickuttan-figure[data-mood="greeting"] {
   animation-play-state: paused;
+}
+
+@keyframes tk-wave {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-1.8deg);
+  }
+  60% {
+    transform: rotate(1.4deg);
+  }
 }
 
 @keyframes tk-sleep-z {
@@ -220,7 +236,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .tk-z > span,
-  .tickuttan-figure[data-mood="sleepy"] {
+  .tickuttan-figure[data-mood="sleepy"],
+  .tickuttan-figure[data-mood="greeting"] {
     animation: none !important;
   }
   .tk-z > span {

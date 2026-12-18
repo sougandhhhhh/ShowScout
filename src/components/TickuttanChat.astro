@@ -365,12 +365,13 @@ try {
       window.setTimeout(() => wrap.remove(), 1100);
     }
 
+    const IDLE_SLEEP_MS = 20000;
     function resetIdle() {
       if (idleTimer) window.clearTimeout(idleTimer);
       if (streaming) return;
       idleTimer = window.setTimeout(() => {
-        if (!streaming && !panelOpen) setMood('sleepy');
-      }, 60000);
+        if (!streaming) setMood('sleepy');
+      }, IDLE_SLEEP_MS);
     }
 
     function wake() {
@@ -499,8 +500,8 @@ try {
       panel.classList.add('flex', 'flex-col', 'open');
       greeting?.classList.add('hidden');
       setMood('greeting');
-      if (idleTimer) window.clearTimeout(idleTimer);
       renderMessages();
+      resetIdle();
       // hop
       if (!reducedMotion) {
         figures().forEach((f) => f.classList.add('is-jumping'));
@@ -562,7 +563,7 @@ try {
       history.push({ role: 'user', content: text });
       saveHistory();
 
-      setMood('thinking');
+      setMood('searching');
       const bubble = appendBubble('assistant', '');
       if (!bubble) {
         streaming = false;
@@ -602,7 +603,6 @@ try {
         }
 
         if (!res.body) throw new Error('no body');
-        setMood('searching');
         const reader = res.body.getReader();
         const decoder = new TextDecoder();
         while (true) {
@@ -713,6 +713,14 @@ try {
         e.preventDefault();
         form?.requestSubmit();
       }
+    });
+
+    // typing in the input shows the thinking pose
+    input?.addEventListener('input', () => {
+      wake();
+      if (streaming) return;
+      if (input.value.trim()) setMood('thinking');
+      else if (mood === 'thinking') setMood('greeting');
     });
 
     document.querySelectorAll<HTMLElement>('.tickuttan-chip').forEach((chip) => {
