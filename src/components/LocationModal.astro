@@ -7,6 +7,7 @@ import {
   toCanonicalDistrictSlug,
 } from '@lib/districts';
 import Icon from './Icon.astro';
+import Logo from './Logo.astro';
 
 interface Props {
   citySlug: string;
@@ -78,6 +79,53 @@ function getDistrictIconStyle(slug: string): string | undefined {
   return `--district-icon-scale:${scale};--district-icon-offset-x:${offsetX}px;--district-icon-offset-y:${offsetY}px`;
 }
 ---
+
+<!-- First-visit ShowScout Intro Box -->
+<div
+  id="location-intro-modal"
+  class="fixed inset-0 z-[52] hidden h-[100dvh] items-center justify-center overflow-hidden bg-black/75 p-4 backdrop-blur-md"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="location-intro-title"
+  aria-describedby="location-intro-desc"
+>
+  <div class="w-full max-w-[420px] rounded-2xl bg-gradient-to-br from-accent/45 via-line to-secondary/40 p-px shadow-2xl">
+    <div class="rounded-[15px] bg-canvas-elevated p-6 text-center sm:p-7">
+      <div class="mx-auto inline-flex items-center justify-center gap-2.5">
+        <Logo size="lg" class="!h-9 !w-9" />
+        <span
+          class="bg-clip-text font-display text-2xl font-bold tracking-tight text-transparent"
+          style="background-image: linear-gradient(90deg, #387EF3 0%, #0EB77D 36%, #F79F09 70%, #F13E97 100%);"
+        >ShowScout</span>
+      </div>
+
+      <h2 id="location-intro-title" class="mt-4 font-display text-xl font-bold leading-snug text-ink sm:text-2xl">
+        Every showtime across Kerala, in one place.
+      </h2>
+      <p id="location-intro-desc" class="mt-2 text-xs leading-relaxed text-ink-muted sm:text-sm">
+        Compare live cinema timings, screen formats, and base ticket prices across all 14 districts before you book.
+      </p>
+
+      <div class="mt-6 flex flex-col gap-2.5 sm:flex-row">
+        <button
+          type="button"
+          id="intro-select-city"
+          class="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-full bg-accent px-5 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-hover"
+        >
+          <Icon name="mapPin" class="h-4 w-4 shrink-0" />
+          <span>Select Your City</span>
+        </button>
+        <button
+          type="button"
+          id="intro-browse-freely"
+          class="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-full border border-line-strong bg-canvas px-5 text-sm font-semibold text-ink transition-colors hover:border-accent hover:bg-canvas-muted"
+        >
+          <span>Browse Freely</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <div
   id="location-modal"
@@ -237,6 +285,7 @@ function getDistrictIconStyle(slug: string): string | undefined {
                     >
                       {isSelected && (
                         <span
+                          data-selected-check
                           class="absolute right-2 top-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-secondary text-light-on-secondary dark:text-dark-on-secondary"
                           aria-hidden="true"
                         >
@@ -432,6 +481,9 @@ function getDistrictIconStyle(slug: string): string | undefined {
     const modal = document.getElementById('location-modal');
     if (!modal || modal.dataset.locationReady === 'true') return;
     modal.dataset.locationReady = 'true';
+    const introModal = document.getElementById('location-intro-modal');
+    const introSelectBtn = document.getElementById('intro-select-city');
+    const introBrowseBtn = document.getElementById('intro-browse-freely');
 
     if (window.__showScoutLocationAbort) {
       window.__showScoutLocationAbort.abort();
@@ -456,7 +508,7 @@ function getDistrictIconStyle(slug: string): string | undefined {
     const subcityList = document.getElementById('subcity-popup-list');
     const subcityClose = document.getElementById('subcity-popup-close');
 
-    const activeDistrict = modal.dataset.activeDistrict || '';
+    let activeDistrict = modal.dataset.activeDistrict || '';
     const districts = JSON.parse(modal.dataset.districts || '[]');
     const towns = JSON.parse(modal.dataset.towns || '[]');
     let lastFocused = null;
@@ -897,7 +949,54 @@ function getDistrictIconStyle(slug: string): string | undefined {
 
     if (window.__showScoutFirstTimeLocation) {
       window.__showScoutFirstTimeLocation = false;
-      openModal();
+      // Clear any pre-selected district highlight until the user picks a city
+      modal.querySelectorAll('.district-card').forEach((card) => {
+        card.setAttribute('aria-pressed', 'false');
+        const label = card.getAttribute('aria-label');
+        if (label && label.endsWith(' (selected)')) {
+          card.setAttribute('aria-label', label.replace(/ \(selected\)$/, ''));
+        }
+        card.classList.remove('border-secondary', 'bg-secondary-soft');
+        card.classList.add('border-line', 'bg-canvas', 'hover:-translate-y-0.5', 'hover:border-secondary/70', 'hover:bg-canvas-muted');
+        const sym = card.querySelector('.district-symbol');
+        if (sym) {
+          sym.classList.remove('text-ink');
+          sym.classList.add('text-ink-muted', 'group-hover:text-ink');
+        }
+        card.querySelector('[data-selected-check]')?.classList.add('hidden');
+      });
+      activeDistrict = '';
+
+      if (introModal) {
+        introModal.classList.remove('hidden');
+        introModal.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+
+        const closeIntro = () => {
+          introModal.classList.add('hidden');
+          introModal.classList.remove('flex');
+          document.body.style.overflow = '';
+        };
+
+        introSelectBtn?.addEventListener('click', () => {
+          closeIntro();
+          openModal();
+        }, { signal });
+
+        introBrowseBtn?.addEventListener('click', () => {
+          markLocationChosenToday();
+          closeIntro();
+        }, { signal });
+
+        introModal.addEventListener('click', (event) => {
+          if (event.target === introModal) {
+            markLocationChosenToday();
+            closeIntro();
+          }
+        }, { signal });
+      } else {
+        openModal();
+      }
     }
   })();
 </script>
