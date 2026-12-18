@@ -529,6 +529,10 @@ function getDistrictIconStyle(slug: string): string | undefined {
 
     function navigateToDistrict(slug, customHref) {
       if (!slug) return;
+      window.__showScoutFirstTimeLocation = false;
+      try {
+        localStorage.setItem('showscout_location_chosen', '1');
+      } catch {}
       const { pathname, search } = window.location;
       let href;
 
@@ -764,6 +768,10 @@ function getDistrictIconStyle(slug: string): string | undefined {
     }
 
     function closeModal() {
+      window.__showScoutFirstTimeLocation = false;
+      try {
+        localStorage.setItem('showscout_location_chosen', '1');
+      } catch {}
       modal.classList.add('hidden');
       modal.classList.remove('flex');
       document.body.style.overflow = '';
@@ -881,5 +889,10 @@ function getDistrictIconStyle(slug: string): string | undefined {
         }
       }
     }, { signal });
+
+    if (window.__showScoutFirstTimeLocation) {
+      window.__showScoutFirstTimeLocation = false;
+      openModal();
+    }
   })();
 </script>

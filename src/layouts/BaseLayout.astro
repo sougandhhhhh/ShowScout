@@ -135,6 +135,15 @@ const isRouteActive = (match: string) => {
 
         window.__showScoutGetTheme = getSavedTheme;
         window.__showScoutApplyTheme = applyThemeToDoc;
+        try {
+          const hasCityCookie = /(?:^|;\s*)showscout_city=/.test(document.cookie);
+          const hasCityChosen = localStorage.getItem('showscout_location_chosen') === '1';
+          const hasCityQuery = new URLSearchParams(window.location.search).has('city');
+          const isCityRoute = window.location.pathname.startsWith('/city/');
+          if (!hasCityCookie && !hasCityChosen && !hasCityQuery && !isCityRoute) {
+            window.__showScoutFirstTimeLocation = true;
+          }
+        } catch {}
         applySavedTheme();
         if (!window.__showScoutHeadThemeInit) {
           window.__showScoutHeadThemeInit = true;
