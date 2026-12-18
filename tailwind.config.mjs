@@ -91,7 +91,7 @@ export default {
         headline: ['"Space Grotesk"', '"Noto Sans Malayalam"', 'system-ui', 'sans-serif'],
         title: ['Manrope', '"Noto Sans Malayalam"', 'system-ui', 'sans-serif'],
         body: ['Manrope', '"Noto Sans Malayalam"', 'system-ui', 'sans-serif'],
-        sans: ['Manrope', '"Noto Sans Malayalam"', 'system-ui', 'sans-serif'],
+        sans: ['Inter', '"Noto Sans Malayalam"', 'system-ui', 'sans-serif'],
         label: ['Manrope', '"Noto Sans Malayalam"', 'system-ui', 'sans-serif'],
         ml: ['"Noto Sans Malayalam"', 'Manrope', 'sans-serif'],
         mono: ['Manrope', '"Noto Sans Malayalam"', 'system-ui', 'sans-serif'],
