@@ -81,8 +81,20 @@ try {
       <span class="tickuttan-oval-dot"></span>
     </span>
     <span class="tickuttan-fallback-emoji" aria-hidden="true">🛸</span>
-    <span class="tickuttan-tooltip" role="status" aria-live="polite">Hi! Need a show? 🎬</span>
-    <span id="tickuttan-greeting" class="tickuttan-greeting" role="status" aria-live="polite">Hi. I am Tickuttan AI</span>
+    <span class="tickuttan-tooltip" role="status" aria-live="polite">
+      <span>Hi! Need a show? 🎬</span>
+      <svg class="tickuttan-leaf tickuttan-leaf--sm" viewBox="0 0 26 20" aria-hidden="true">
+        <path class="tickuttan-leaf-fill" d="M2 0 C6 10, 14 15, 25 18 C14 18, 5 15, 0 7 Z" />
+        <path class="tickuttan-leaf-stroke" d="M2 0 C6 10, 14 15, 25 18 C14 18, 5 15, 0 7" fill="none" />
+      </svg>
+    </span>
+    <span id="tickuttan-greeting" class="tickuttan-greeting" role="status" aria-live="polite">
+      <span>Hi. I am Tickuttan AI</span>
+      <svg class="tickuttan-leaf tickuttan-leaf--sm" viewBox="0 0 26 20" aria-hidden="true">
+        <path class="tickuttan-leaf-fill" d="M2 0 C6 10, 14 15, 25 18 C14 18, 5 15, 0 7 Z" />
+        <path class="tickuttan-leaf-stroke" d="M2 0 C6 10, 14 15, 25 18 C14 18, 5 15, 0 7" fill="none" />
+      </svg>
+    </span>
   </button>
 
   <div
@@ -92,6 +104,10 @@ try {
     aria-labelledby="tickuttan-title"
     class="tickuttan-panel hidden fixed max-w-[360px] rounded-2xl border border-line bg-canvas-elevated/95 shadow-2xl backdrop-blur"
   >
+    <svg class="tickuttan-leaf tickuttan-leaf--panel" viewBox="0 0 32 26" aria-hidden="true">
+      <path class="tickuttan-leaf-fill" d="M3 0 C8 13, 18 20, 31 24 C17 24, 6 20, 0 9 Z" />
+      <path class="tickuttan-leaf-stroke" d="M3 0 C8 13, 18 20, 31 24 C17 24, 6 20, 0 9" fill="none" />
+    </svg>
     <div class="flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-[inherit]">
       <header class="flex items-center gap-2 border-b border-line px-4 py-3">
         <span class="tickuttan-figure tickuttan-figure--sm" data-mood="greeting" aria-hidden="true">
