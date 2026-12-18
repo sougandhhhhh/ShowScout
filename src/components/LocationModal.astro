@@ -963,7 +963,7 @@ function getDistrictIconStyle(slug: string): string | undefined {
           sym.classList.remove('text-ink');
           sym.classList.add('text-ink-muted', 'group-hover:text-ink');
         }
-        card.querySelector('[data-selected-check]')?.classList.add('hidden');
+        card.querySelector('[data-selected-check]')?.remove();
       });
       activeDistrict = '';
 
