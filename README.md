@@ -99,3 +99,25 @@ If the six mascot images are missing from `public/tickuttan/` (`greeting`, `thin
 - Show timing status badges pair icons with text labels (never color-only).
 - Includes shimmer loading skeletons and an empty state (`"No shows in this town today"`).
 - Design tokens (colors, radii, spacing, typography, and projector-beam hero) are imported from `stitch_showscout_kerala_cinema_guide/` into `tailwind.config.mjs` and `src/styles/global.css`.
+
+## UI Tooling
+
+Professional frontend UI workflow added on the `ui-tooling-setup` branch.
+
+| Tool | Status | npm script | How to run |
+| --- | --- | --- | --- |
+| Tailwind CSS | Installed (v4) | (build uses it) | `pnpm dev` / `pnpm build` |
+| shadcn/ui | Skipped (React/Next only; this project is Astro) | - | - |
+| Lucide icons | Installed (`lucide`) | - | Import from `lucide` in client scripts |
+| Fontsource (Inter) | Installed | - | Imported in `src/styles/global.css`; default sans in Tailwind |
+| Prettier + Tailwind sort | Installed | `format`, `format:check` | `pnpm format` / `pnpm format:check` |
+| ESLint + jsx-a11y | Installed | `lint:eslint` | `pnpm lint:eslint` |
+| VS Code workspace | Configured | - | Open folder; install recommended extensions |
+| Storybook | Initialized | `storybook`, `build-storybook` | `pnpm storybook` (port 6006) |
+| Lighthouse CI | Installed | `lighthouse` | `pnpm lighthouse` |
+| Motion (framer-motion successor) | Installed (`motion`) | - | Use `src/components/FadeIn.astro` |
+
+Notes:
+- `pnpm lint` still runs Biome; `pnpm lint:eslint` runs ESLint with accessibility rules.
+- Storybook includes `@storybook/addon-a11y`.
+- `framer-motion` itself is React-only; `motion` (vanilla API) is used for Astro instead.
