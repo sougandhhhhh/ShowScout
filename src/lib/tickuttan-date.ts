@@ -1,6 +1,6 @@
 const IST_TZ = 'Asia/Kolkata';
 
-function istDateKey(ms: number): string {
+export function istDateKey(ms: number): string {
   return new Intl.DateTimeFormat('en-CA', {
     timeZone: IST_TZ,
     year: 'numeric',

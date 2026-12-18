@@ -1,13 +1,13 @@
+import { and, asc, eq, gte, inArray, lte } from 'drizzle-orm';
 import {
   DISTRICT_SLUG_ALIASES,
   getNearestDistricts,
   toCanonicalDistrictSlug,
   toDistrictSlug,
-} from '@lib/districts';
-import { getTodayEndISTIso, parseRatingScore } from '@lib/format';
-import { haversineKm } from '@lib/geo';
-import { and, asc, eq, gte, inArray, lte } from 'drizzle-orm';
-import type { ShowScoutDb } from './index';
+} from '../lib/districts.ts';
+import { getTodayEndISTIso, parseRatingScore } from '../lib/format.ts';
+import { haversineKm } from '../lib/geo.ts';
+import type { ShowScoutDb } from './index.ts';
 import {
   bookingSources,
   cities,
@@ -17,7 +17,7 @@ import {
   shows,
   siteMeta,
   theatres,
-} from './schema';
+} from './schema.ts';
 
 function formatAmenities(raw: unknown): string[] {
   if (!Array.isArray(raw)) return [];
