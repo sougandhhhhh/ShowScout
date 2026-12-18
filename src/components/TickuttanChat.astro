@@ -1,5 +1,6 @@
 ---
 import './tickuttan.css';
+import TickuttanLeaf from './TickuttanLeaf.astro';
 import { getDb } from '@db/index';
 import { getAllCities } from '@db/queries';
 import { cities, shows, screens, theatres } from '@db/schema';
@@ -65,11 +66,14 @@ try {
         {moods.map((m) => (
           <img
             src={`/tickuttan/${m}.webp`}
+            srcset={`/tickuttan/${m}.webp 1024w, /tickuttan/${m}-4k.webp 4096w`}
+            sizes="(max-width: 639px) 143px, 180px"
             alt=""
             width="1024"
             height="1024"
             class={`tickuttan-pose pose-${m}`}
-            loading="lazy"
+            loading={m === 'greeting' ? 'eager' : 'lazy'}
+            decoding="async"
             onerror="this.style.display='none';"
           />
         ))}
@@ -83,17 +87,11 @@ try {
     <span class="tickuttan-fallback-emoji" aria-hidden="true">🛸</span>
     <span class="tickuttan-tooltip" role="status" aria-live="polite">
       <span>Hi! Need a show? 🎬</span>
-      <svg class="tickuttan-leaf tickuttan-leaf--sm" viewBox="0 0 26 20" aria-hidden="true">
-        <path class="tickuttan-leaf-fill" d="M2 0 C6 10, 14 15, 25 18 C14 18, 5 15, 0 7 Z" />
-        <path class="tickuttan-leaf-stroke" d="M2 0 C6 10, 14 15, 25 18 C14 18, 5 15, 0 7" fill="none" />
-      </svg>
+      <TickuttanLeaf variant="sm" />
     </span>
     <span id="tickuttan-greeting" class="tickuttan-greeting" role="status" aria-live="polite">
       <span>Hi. I am Tickuttan AI</span>
-      <svg class="tickuttan-leaf tickuttan-leaf--sm" viewBox="0 0 26 20" aria-hidden="true">
-        <path class="tickuttan-leaf-fill" d="M2 0 C6 10, 14 15, 25 18 C14 18, 5 15, 0 7 Z" />
-        <path class="tickuttan-leaf-stroke" d="M2 0 C6 10, 14 15, 25 18 C14 18, 5 15, 0 7" fill="none" />
-      </svg>
+      <TickuttanLeaf variant="sm" />
     </span>
   </button>
 
@@ -104,10 +102,7 @@ try {
     aria-labelledby="tickuttan-title"
     class="tickuttan-panel hidden fixed max-w-[360px] rounded-2xl border border-line bg-canvas-elevated/95 shadow-2xl backdrop-blur"
   >
-    <svg class="tickuttan-leaf tickuttan-leaf--panel" viewBox="0 0 32 26" aria-hidden="true">
-      <path class="tickuttan-leaf-fill" d="M3 0 C8 13, 18 20, 31 24 C17 24, 6 20, 0 9 Z" />
-      <path class="tickuttan-leaf-stroke" d="M3 0 C8 13, 18 20, 31 24 C17 24, 6 20, 0 9" fill="none" />
-    </svg>
+    <TickuttanLeaf variant="panel" />
     <div class="flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-[inherit]">
       <header class="flex items-center gap-2 border-b border-line px-4 py-3">
         <span class="tickuttan-figure tickuttan-figure--sm" data-mood="greeting" aria-hidden="true">
@@ -115,11 +110,14 @@ try {
             {moods.map((m) => (
               <img
                 src={`/tickuttan/${m}.webp`}
+                srcset={`/tickuttan/${m}.webp 1024w, /tickuttan/${m}-4k.webp 4096w`}
+                sizes="48px"
                 alt=""
-                width="256"
-                height="256"
+                width="1024"
+                height="1024"
                 class={`tickuttan-pose pose-${m}`}
                 loading="lazy"
+                decoding="async"
                 onerror="this.style.display='none';"
               />
             ))}
@@ -150,7 +148,18 @@ try {
           <span class="tickuttan-figure tickuttan-figure--md" data-mood="greeting" aria-hidden="true">
             <span class="tickuttan-poses">
               {moods.map((m) => (
-                <img src={`/tickuttan/${m}.webp`} alt="" width="256" height="256" class={`tickuttan-pose pose-${m}`} loading="lazy" onerror="this.style.display='none';" />
+                <img
+                  src={`/tickuttan/${m}.webp`}
+                  srcset={`/tickuttan/${m}.webp 1024w, /tickuttan/${m}-4k.webp 4096w`}
+                  sizes="256px"
+                  alt=""
+                  width="1024"
+                  height="1024"
+                  class={`tickuttan-pose pose-${m}`}
+                  loading="lazy"
+                  decoding="async"
+                  onerror="this.style.display='none';"
+                />
               ))}
             </span>
             <span class="tickuttan-shadow"></span>
@@ -204,7 +213,11 @@ try {
 </style>
 
 <script>
+  import { animate } from 'motion';
+
   const MOODS = ['greeting', 'thinking', 'searching', 'success', 'sad', 'sleepy'] as const;
+  const BUBBLE_LEAF =
+    '<span class="tickuttan-bubble-leaf" aria-hidden="true"><svg viewBox="0 0 40 30" focusable="false"><path class="tickuttan-leaf-blade" d="M2 1 C9 11 19 18 38 27 C22 28 8 22 0 9 Z"></path><path class="tickuttan-leaf-vein" d="M4 4 C11 12 20 18 34 25"></path></svg></span>';
   type Mood = typeof MOODS[number];
   const CAPTIONS: Record<Mood, string> = {
     greeting: "ShowScout's AI Assistant",
@@ -448,12 +461,32 @@ try {
       bubble.className =
         role === 'user'
           ? 'min-w-0 max-w-[80%] whitespace-pre-wrap break-words [overflow-wrap:anywhere] rounded-2xl rounded-br-sm bg-accent px-3 py-2 text-accent-ink'
-          : 'min-w-0 max-w-[85%] whitespace-pre-wrap break-words [overflow-wrap:anywhere] rounded-2xl rounded-bl-sm bg-canvas px-3 py-2 text-ink border border-line';
-      bubble.textContent = text;
+          : 'relative min-w-0 max-w-[85%] whitespace-pre-wrap break-words [overflow-wrap:anywhere] rounded-2xl rounded-bl-sm bg-canvas px-3 py-2 text-ink border border-line';
+      const textEl = document.createElement('span');
+      textEl.className = 'tickuttan-bubble-text';
+      textEl.textContent = text;
+      bubble.appendChild(textEl);
+      if (role === 'assistant') bubble.insertAdjacentHTML('beforeend', BUBBLE_LEAF);
       wrap.appendChild(bubble);
       messagesEl.appendChild(wrap);
       if (scroll) messagesEl.scrollTop = messagesEl.scrollHeight;
+      if (scroll && role === 'assistant' && !reducedMotion) {
+        animate(wrap, { opacity: [0, 1], y: [6, 0] }, { duration: 0.22, easing: 'ease-out' });
+        const leaf = bubble.querySelector('.tickuttan-bubble-leaf');
+        if (leaf) {
+          animate(
+            leaf,
+            { scale: [0.4, 1], rotate: [-18, 0] },
+            { duration: 0.3, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+          );
+        }
+      }
       return bubble;
+    }
+
+    function setBubbleText(bubble: HTMLElement, text: string) {
+      const target = bubble.querySelector<HTMLElement>('.tickuttan-bubble-text') ?? bubble;
+      target.textContent = text;
     }
 
     function openPanel() {
@@ -472,6 +505,14 @@ try {
       if (!reducedMotion) {
         figures().forEach((f) => f.classList.add('is-jumping'));
         window.setTimeout(() => figures().forEach((f) => f.classList.remove('is-jumping')), 900);
+        const panelLeaf = panel.querySelector('.tickuttan-leaf--panel');
+        if (panelLeaf) {
+          animate(
+            panelLeaf,
+            { rotate: [0, -10, 4, 0], scale: [0.9, 1.04, 1] },
+            { duration: 0.7, easing: 'ease-in-out' },
+          );
+        }
       }
       // hide tooltip
       tooltip?.classList.remove('show');
@@ -546,13 +587,13 @@ try {
           const serverMsg = await res.text();
           const limit = res.headers.get('X-Tk-Limit');
           if (limit === 'minute') {
-            bubble.textContent = serverMsg || 'Easy, easy! Give Tickuttan a few seconds to catch his breath. 🍵';
+            setBubbleText(bubble, serverMsg || 'Easy, easy! Give Tickuttan a few seconds to catch his breath. 🍵');
             setMood('thinking');
           } else if (limit === 'day' || limit === 'busy') {
-            bubble.textContent = serverMsg;
+            setBubbleText(bubble, serverMsg);
             setMood('sleepy');
           } else {
-            bubble.textContent = serverMsg || 'Tickuttan is having a hiccup. Try again in a moment. 🍵';
+            setBubbleText(bubble, serverMsg || 'Tickuttan is having a hiccup. Try again in a moment. 🍵');
             setMood('sad');
           }
           history.push({ role: 'assistant', content: bubble.textContent });
@@ -568,7 +609,7 @@ try {
           const { done, value } = await reader.read();
           if (done) break;
           full += decoder.decode(value, { stream: true });
-          bubble.textContent = full;
+          setBubbleText(bubble, full);
           if (messagesEl) messagesEl.scrollTop = messagesEl.scrollHeight;
         }
         if (full.trim()) {
@@ -577,7 +618,7 @@ try {
           history.push({ role: 'assistant', content: full });
           window.setTimeout(() => { if (mood === 'success') setMood('greeting'); }, 4000);
         } else {
-          bubble.textContent = 'I\'m not sure. Try asking again?';
+          setBubbleText(bubble, 'I\'m not sure. Try asking again?');
           setMood('sad');
           history.push({ role: 'assistant', content: bubble.textContent });
           window.setTimeout(() => { if (mood === 'sad') setMood('greeting'); }, 5000);
@@ -586,7 +627,7 @@ try {
       } catch (err) {
         if ((err as Error)?.name === 'AbortError') return;
         console.error(err);
-        bubble.textContent = 'Tickuttan is having a hiccup. Try again in a moment. 🍵';
+        setBubbleText(bubble, 'Tickuttan is having a hiccup. Try again in a moment. 🍵');
         setMood('sad');
         history.push({ role: 'assistant', content: bubble.textContent });
         saveHistory();

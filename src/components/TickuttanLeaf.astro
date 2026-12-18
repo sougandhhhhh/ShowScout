@@ -1,0 +1,18 @@
+---
+interface Props {
+  variant?: 'sm' | 'panel';
+  class?: string;
+}
+
+const { variant = 'sm', class: className = '' } = Astro.props;
+---
+
+<svg
+  class={`tickuttan-leaf tickuttan-leaf--${variant} ${className}`.trim()}
+  viewBox="0 0 40 30"
+  aria-hidden="true"
+  focusable="false"
+>
+  <path class="tickuttan-leaf-blade" d="M2 1 C9 11 19 18 38 27 C22 28 8 22 0 9 Z"></path>
+  <path class="tickuttan-leaf-vein" d="M4 4 C11 12 20 18 34 25"></path>
+</svg>

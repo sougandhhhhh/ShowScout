@@ -282,30 +282,76 @@
   pointer-events: none;
   overflow: visible;
 }
-.tickuttan-leaf-fill {
+.tickuttan-leaf-blade {
   fill: var(--color-canvas-elevated);
 }
-.tickuttan-leaf-stroke {
+.tickuttan-leaf-vein {
+  fill: none;
   stroke: color-mix(in srgb, var(--color-accent) 45%, var(--color-line));
-  stroke-width: 1.25;
+  stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .tickuttan-leaf--sm {
-  width: 22px;
-  height: 17px;
-  right: -14px;
-  bottom: -13px;
+  width: 28px;
+  height: 21px;
+  right: -17px;
+  bottom: -16px;
+  transform-origin: 4px 4px;
+  animation: tk-leaf-sway 4.8s ease-in-out infinite;
 }
 .tickuttan-leaf--panel {
-  width: 28px;
-  height: 22px;
-  right: -18px;
-  bottom: -17px;
+  width: 42px;
+  height: 32px;
+  right: -26px;
+  bottom: -24px;
   z-index: 2;
+  transform-origin: 4px 4px;
 }
-.tickuttan-leaf--panel .tickuttan-leaf-stroke {
+.tickuttan-leaf--panel .tickuttan-leaf-blade {
+  fill: var(--color-canvas-elevated);
+}
+.tickuttan-leaf--panel .tickuttan-leaf-vein {
+  stroke: color-mix(in srgb, var(--color-accent) 55%, var(--color-line));
+}
+@keyframes tk-leaf-sway {
+  0%,
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(-4deg) scale(1.04);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tickuttan-leaf--sm {
+    animation: none;
+  }
+}
+
+/* Leaf tail on each assistant chat bubble, pointing back at the mascot */
+.tickuttan-bubble-leaf {
+  position: absolute;
+  left: -10px;
+  bottom: 2px;
+  width: 17px;
+  height: 13px;
+  pointer-events: none;
+  transform: scaleX(-1);
+  transform-origin: right bottom;
+}
+.tickuttan-bubble-leaf svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.tickuttan-bubble-leaf .tickuttan-leaf-blade {
+  fill: var(--color-canvas);
+}
+.tickuttan-bubble-leaf .tickuttan-leaf-vein {
   stroke: var(--color-line);
+  stroke-width: 2;
 }
 
 .tickuttan-tooltip {
