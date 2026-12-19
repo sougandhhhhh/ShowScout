@@ -783,12 +783,12 @@ try {
         window.clearTimeout(antennaHoverTimer);
         antennaHoverTimer = null;
       }
+      if (antennaSadResetTimer) {
+        window.clearTimeout(antennaSadResetTimer);
+        antennaSadResetTimer = null;
+      }
       if (mood === 'sad' && !streaming) {
-        if (antennaSadResetTimer) window.clearTimeout(antennaSadResetTimer);
-        const restoreTo = preSadMood === 'sad' ? 'greeting' : preSadMood;
-        antennaSadResetTimer = window.setTimeout(() => {
-          if (mood === 'sad' && !streaming) setMascotState(restoreTo, undefined, true);
-        }, 2000);
+        setMascotState('greeting', undefined, true);
       }
     };
     antennaHit?.addEventListener('mouseenter', startAntennaHold);

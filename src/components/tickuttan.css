@@ -359,12 +359,12 @@ html.dark .tickuttan-avatar-dark {
 .tickuttan-figure[data-mood="sleepy"] .pose-sleepy {
   opacity: 1;
 }
-.tickuttan-launcher:hover .tickuttan-figure .pose-greeting,
-.tickuttan-launcher:focus-visible .tickuttan-figure .pose-greeting {
+.tickuttan-launcher:hover .tickuttan-figure[data-mood="sleepy"] .pose-greeting,
+.tickuttan-launcher:focus-visible .tickuttan-figure[data-mood="sleepy"] .pose-greeting {
   opacity: 1;
 }
-.tickuttan-launcher:hover .tickuttan-figure .tickuttan-pose:not(.pose-greeting),
-.tickuttan-launcher:focus-visible .tickuttan-figure .tickuttan-pose:not(.pose-greeting) {
+.tickuttan-launcher:hover .tickuttan-figure[data-mood="sleepy"] .tickuttan-pose:not(.pose-greeting),
+.tickuttan-launcher:focus-visible .tickuttan-figure[data-mood="sleepy"] .tickuttan-pose:not(.pose-greeting) {
   opacity: 0;
 }
 
