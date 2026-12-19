@@ -255,7 +255,7 @@ try {
     let city = resolveCitySlug();
     const storageKey = 'tickuttan-messages';
     const CHAT_TTL_MS = 60 * 60 * 1000; // 1 hour
-    const HISTORY_SEND_LIMIT = 6;
+    const HISTORY_SEND_LIMIT = 10;
     const MAX_SEND_CHARS = 800;
     let history: { role: string; content: string }[] = [];
     let startedAt = 0;
@@ -289,9 +289,17 @@ try {
     }
 
     function saveHistory() {
+      if (history.length > HISTORY_SEND_LIMIT) {
+        history = history.slice(-HISTORY_SEND_LIMIT);
+        if (messagesEl) {
+          while (messagesEl.children.length > HISTORY_SEND_LIMIT) {
+            messagesEl.removeChild(messagesEl.firstChild!);
+          }
+        }
+      }
       if (!startedAt) startedAt = Date.now();
       try {
-        localStorage.setItem(storageKey, JSON.stringify({ messages: history.slice(-20), startedAt }));
+        localStorage.setItem(storageKey, JSON.stringify({ messages: history.slice(-HISTORY_SEND_LIMIT), startedAt }));
       } catch {}
       scheduleExpiry(startedAt);
     }

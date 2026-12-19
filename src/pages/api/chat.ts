@@ -10,7 +10,7 @@ import type { APIRoute } from 'astro';
 
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
 
-const HISTORY_LIMIT = 6;
+const HISTORY_LIMIT = 10;
 const MAX_MSG_CHARS = 800;
 const MAX_INPUT_CHARS = 500;
 const MAX_TOKENS_NORMAL = 250;
