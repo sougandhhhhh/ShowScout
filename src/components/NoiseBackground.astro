@@ -178,10 +178,21 @@
         ctx.fillRect(0, 0, w, h);
       }
 
-      if (!reduced) {
+      if (!reduced && document.visibilityState !== 'hidden') {
         rafId = requestAnimationFrame(drawFrame);
       }
     }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      } else if (!reducedMotionQuery.matches && !rafId) {
+        rafId = requestAnimationFrame(drawFrame);
+      }
+    });
 
     const observer = new MutationObserver(() => {
       const nextDark = document.documentElement.classList.contains('dark');

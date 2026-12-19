@@ -1120,6 +1120,28 @@ try {
       }
     });
 
+    // Keep Tickuttan chat input visible above mobile virtual keyboards via visualViewport
+    const vv = window.visualViewport;
+    const syncVisualViewport = () => {
+      if (!panel || !vv || window.innerWidth >= 640) {
+        if (panel) {
+          panel.style.maxHeight = '';
+          panel.style.bottom = '';
+        }
+        return;
+      }
+      const keyboardInset = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+      if (keyboardInset > 80) {
+        panel.style.maxHeight = `${Math.max(240, vv.height - 24)}px`;
+        panel.style.bottom = `${keyboardInset + 12}px`;
+      } else {
+        panel.style.maxHeight = '';
+        panel.style.bottom = '';
+      }
+    };
+    vv?.addEventListener('resize', syncVisualViewport);
+    vv?.addEventListener('scroll', syncVisualViewport);
+
     // fallback emoji if images fail
     const imgs = root.querySelectorAll<HTMLImageElement>('.tickuttan-pose');
     let failed = 0;
@@ -1170,6 +1192,8 @@ try {
       if (expiryTimer) window.clearTimeout(expiryTimer);
       if (antennaHoverTimer) window.clearTimeout(antennaHoverTimer);
       if (antennaSadResetTimer) window.clearTimeout(antennaSadResetTimer);
+      vv?.removeEventListener('resize', syncVisualViewport);
+      vv?.removeEventListener('scroll', syncVisualViewport);
     }, { once: true });
   }
 

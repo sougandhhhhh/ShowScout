@@ -482,7 +482,7 @@ html.dark .tickuttan-avatar-dark {
   color: var(--color-ink);
   padding: 6px 12px;
   border-radius: 14px 14px 4px 14px;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 500;
   white-space: nowrap;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
@@ -515,7 +515,7 @@ html.dark .tickuttan-avatar-dark {
 
 .tickuttan-fallback-emoji {
   display: none;
-  font-size: 28px;
+  font-size: 1.75rem;
 }
 .tickuttan-root.no-img .tickuttan-fallback-emoji {
   display: flex;
@@ -549,7 +549,7 @@ html.dark .tickuttan-avatar-dark {
   min-width: 0;
 }
 .tickuttan-empty-title {
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 600;
   color: var(--color-ink);
   text-align: center;
@@ -572,7 +572,7 @@ html.dark .tickuttan-avatar-dark {
   border-radius: 12px;
   background: var(--color-canvas-muted);
   color: var(--color-ink);
-  font-size: 13.5px;
+  font-size: 0.84375rem;
   text-align: left;
   cursor: pointer;
   overflow: hidden;
@@ -594,7 +594,7 @@ html.dark .tickuttan-avatar-dark {
   transform: scale(0.98);
 }
 .tickuttan-chip-heading {
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: var(--color-ink-muted);
   margin: 2px 0 0;
