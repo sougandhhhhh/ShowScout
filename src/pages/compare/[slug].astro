@@ -1045,26 +1045,52 @@ const nearestDistrict =
 
       let slotValues = ['', '', ''];
 
-      const populateSlots = () => {
+      const getRemainingRowsForDate = () => {
+        const nowMs = Date.now();
+        return rows.filter((r) => {
+          const matchesDate = selectedDate === 'all' || r.getAttribute('data-date') === selectedDate;
+          if (!matchesDate) return false;
+          const startMs = Number(r.getAttribute('data-start-ms') || '0');
+          return startMs >= nowMs;
+        });
+      };
+
+      const populateSlots = (availableTheatres) => {
         slotSelects.forEach((sel, idx) => {
           const current = slotValues[idx] || '';
           sel.innerHTML = '';
           const placeholder = document.createElement('option');
           placeholder.value = '';
-          placeholder.textContent = `Choose theatre ${idx + 1}...`;
+          placeholder.textContent =
+            availableTheatres.length === 0
+              ? 'No theatres with remaining shows'
+              : `Choose theatre ${idx + 1}...`;
           sel.appendChild(placeholder);
-          for (const name of allTheatreNames) {
+          for (const name of availableTheatres) {
             if (name !== current && slotValues.includes(name)) continue;
             const opt = document.createElement('option');
             opt.value = name;
             opt.textContent = name;
             sel.appendChild(opt);
           }
+          sel.disabled = availableTheatres.length === 0;
           sel.value = current;
         });
       };
 
       const renderComparePanel = () => {
+        const remainingRows = getRemainingRowsForDate();
+        const availableTheatres = Array.from(
+          new Set(
+            remainingRows
+              .map((r) => (r.getAttribute('data-theatre-label') || '').trim())
+              .filter(Boolean),
+          ),
+        ).sort((a, b) => a.localeCompare(b));
+
+        // Drop any selected theatre that has no remaining shows on the active date
+        slotValues = slotValues.map((v) => (v && availableTheatres.includes(v) ? v : ''));
+
         const selectedTheatres = slotValues.filter(Boolean);
         if (trayTitle) {
           trayTitle.textContent = `Compare Tray (${selectedTheatres.length} of ${MAX_COMPARE_THEATRES} theatres selected)`;
@@ -1073,7 +1099,7 @@ const nearestDistrict =
           clearCompareBtn.classList.toggle('hidden', selectedTheatres.length === 0);
           clearCompareBtn.classList.toggle('inline-flex', selectedTheatres.length > 0);
         }
-        populateSlots();
+        populateSlots(availableTheatres);
 
         if (!panelHead || !panelBody) return;
 
@@ -1084,13 +1110,10 @@ const nearestDistrict =
           return;
         }
 
-        // Gather matching shows per theatre on the active date/filter
-        const dateKey = selectedDate;
+        // Gather remaining shows per theatre on the active date
         const summaries = selectedTheatres.map((theatreName) => {
-          const matching = rows.filter(
-            (r) =>
-              (r.getAttribute('data-theatre-label') || '').trim() === theatreName &&
-              (dateKey === 'all' || r.getAttribute('data-date') === dateKey),
+          const matching = remainingRows.filter(
+            (r) => (r.getAttribute('data-theatre-label') || '').trim() === theatreName,
           );
           const times = matching.map((r) => r.getAttribute('data-time-label') || '').filter(Boolean);
           const formats = Array.from(new Set(matching.map((r) => r.getAttribute('data-format') || '').filter(Boolean)));
