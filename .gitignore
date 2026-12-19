@@ -26,3 +26,9 @@ storybook-static
 
 # Rust build output
 target/
+
+# Raw design source folders & local scraper cache
+dark theme bg/
+light theme bg/
+scraper/__pycache__/
+scraper/output/imdb_cache.json
