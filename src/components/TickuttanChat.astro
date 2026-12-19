@@ -62,7 +62,7 @@ try {
   >
     <span class="tickuttan-figure" data-mood="greeting" aria-hidden="true">
       <span class="tickuttan-antenna" aria-hidden="true"></span>
-      <span class="tickuttan-antenna-hit" aria-hidden="true"></span>
+      <span class="tickuttan-antenna-hit" role="button" tabindex="-1" aria-label="Tickuttan's antenna — hover or hold for 3 seconds"></span>
       <span class="tickuttan-poses">
         {moods.map((m) => (
           <img
@@ -140,7 +140,7 @@ try {
         </button>
       </header>
 
-      <div id="tickuttan-messages" class="custom-scrollbar min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden px-4 py-3 space-y-3 text-sm"></div>
+      <div id="tickuttan-messages" class="custom-scrollbar min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden px-4 py-3 space-y-3 text-sm" aria-live="polite"></div>
 
       <div id="tickuttan-empty" class="tickuttan-empty">
         <div class="tickuttan-empty-inner">
@@ -291,10 +291,12 @@ try {
     let streaming = false;
     let mood: Mood = 'greeting';
     let baseMood: Mood = 'greeting';
+    let preSadMood: Mood = 'greeting';
     let idleTimer: number | null = null;
     let attentionTimer: number | null = null;
     let antennaHoverTimer: number | null = null;
     let antennaSadResetTimer: number | null = null;
+    let lastUserMessage = '';
     let abortController: AbortController | null = null;
     let panelOpen = false;
     let minimized = false;
@@ -302,14 +304,28 @@ try {
 
     const figures = () => Array.from(root.querySelectorAll<HTMLElement>('.tickuttan-figure'));
 
-    function setMood(m: Mood, caption?: string) {
+    // Single source of truth for Tickuttan's 6 visual states.
+    // `sad` takes priority over thinking, searching, and success unless `force` is true (e.g. user starts a new message).
+    function setMascotState(m: Mood, caption?: string, force = false) {
+      if (!force && mood === 'sad' && (m === 'thinking' || m === 'searching' || m === 'success')) {
+        return;
+      }
+      if (m === 'sad' && mood !== 'sad') {
+        preSadMood = mood;
+      }
       mood = m;
       baseMood = m;
       figures().forEach((f) => { f.dataset.mood = m; });
       if (captionEl) captionEl.textContent = caption ?? CAPTIONS[m];
       if (zparticles) zparticles.style.display = m === 'sleepy' ? 'block' : 'none';
-      // confetti on success handled separately
     }
+
+    function setMood(m: Mood, caption?: string, force = false) {
+      setMascotState(m, caption, force);
+    }
+
+    // Expose globally so any component or script can drive Tickuttan's state
+    (window as unknown as { setMascotState?: (m: Mood, caption?: string, force?: boolean) => void }).setMascotState = setMascotState;
 
     function showConfetti() {
       if (reducedMotion) return;
@@ -532,8 +548,10 @@ try {
       appendBubble('user', text);
       history.push({ role: 'user', content: text });
       saveHistory();
+      lastUserMessage = text;
 
-      setMood('searching');
+      // Leaving sad state explicitly when the user sends a new message
+      setMascotState('thinking', 'Tickuttan is thinking...', true);
       const bubble = appendBubble('assistant', '');
       if (!bubble) {
         streaming = false;
@@ -543,10 +561,59 @@ try {
         return;
       }
 
+      const appendRetryButton = (targetBubble: HTMLElement) => {
+        if (targetBubble.querySelector('.tk-retry-btn')) return;
+        const row = document.createElement('div');
+        row.className = 'mt-2 flex flex-wrap gap-1.5';
+        const retryBtn = document.createElement('button');
+        retryBtn.type = 'button';
+        retryBtn.className = 'tk-retry-btn rounded-full border border-accent/60 bg-accent/10 px-2.5 py-1 text-xs font-medium text-accent transition-colors hover:bg-accent/20';
+        retryBtn.textContent = 'Try again';
+        retryBtn.addEventListener('click', () => {
+          if (!lastUserMessage || streaming) return;
+          setMascotState('thinking', 'Tickuttan is thinking...', true);
+          void send(lastUserMessage);
+        });
+        row.appendChild(retryBtn);
+        targetBubble.appendChild(row);
+      };
+
+      const appendUnavailableChips = (targetBubble: HTMLElement) => {
+        if (targetBubble.querySelector('.tk-action-chips')) return;
+        const row = document.createElement('div');
+        row.className = 'tk-action-chips mt-2 flex flex-wrap gap-1.5';
+
+        const cityBtn = document.createElement('button');
+        cityBtn.type = 'button';
+        cityBtn.className = 'rounded-full border border-line bg-canvas-elevated px-2.5 py-1 text-xs font-medium text-ink transition-colors hover:border-accent hover:text-accent';
+        cityBtn.textContent = 'Change city';
+        cityBtn.addEventListener('click', () => {
+          const trigger = document.querySelector<HTMLElement>('#location-trigger, [data-open-location]');
+          if (trigger) trigger.click();
+          else window.dispatchEvent(new CustomEvent('showscout:open-location'));
+        });
+
+        const dateBtn = document.createElement('button');
+        dateBtn.type = 'button';
+        dateBtn.className = 'rounded-full border border-line bg-canvas-elevated px-2.5 py-1 text-xs font-medium text-ink transition-colors hover:border-accent hover:text-accent';
+        dateBtn.textContent = 'Try another date';
+        dateBtn.addEventListener('click', () => {
+          if (streaming) return;
+          setMascotState('thinking', 'Tickuttan is thinking...', true);
+          void send('What movies are playing tomorrow?');
+        });
+
+        row.appendChild(cityBtn);
+        row.appendChild(dateBtn);
+        targetBubble.appendChild(row);
+      };
+
       let full = '';
       abortController = new AbortController();
       const signal = abortController.signal;
+      const timeoutId = window.setTimeout(() => abortController?.abort(), 25000);
       try {
+        setMascotState('searching');
         const res = await fetch('/api/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -556,18 +623,11 @@ try {
 
         if (!res.ok) {
           const serverMsg = await res.text();
-          const limit = res.headers.get('X-Tk-Limit');
-          if (limit === 'minute') {
-            setBubbleText(bubble, serverMsg || 'Easy, easy! Give Tickuttan a few seconds to catch his breath. 🍵');
-            setMood('sad');
-          } else if (limit === 'day' || limit === 'busy') {
-            setBubbleText(bubble, serverMsg);
-            setMood('sad');
-          } else {
-            setBubbleText(bubble, serverMsg || 'Tickuttan is having a hiccup. Try again in a moment. 🍵');
-            setMood('sad');
-          }
-          history.push({ role: 'assistant', content: bubble.textContent });
+          const fallbackMsg = "Aiyyo, Tickuttan couldn't get an answer right now. Please try again in a moment.";
+          setBubbleText(bubble, serverMsg.trim() || fallbackMsg);
+          appendRetryButton(bubble);
+          setMascotState('sad');
+          history.push({ role: 'assistant', content: serverMsg.trim() || fallbackMsg });
           saveHistory();
           return;
         }
@@ -585,30 +645,33 @@ try {
         if (full.trim()) {
           const unavailable = isUnavailableReply(full);
           if (unavailable) {
-            setMood('sad');
-            window.setTimeout(() => { if (mood === 'sad') setMood('greeting'); }, 5000);
+            appendUnavailableChips(bubble);
+            setMascotState('sad');
           } else {
-            setMood('success');
+            setMascotState('success');
             showConfetti();
-            window.setTimeout(() => { if (mood === 'success') setMood('greeting'); }, 4000);
+            window.setTimeout(() => { if (mood === 'success') setMascotState('greeting'); }, 4000);
           }
           history.push({ role: 'assistant', content: full });
         } else {
-          setBubbleText(bubble, 'I\'m not sure. Try asking again?');
-          setMood('sad');
-          history.push({ role: 'assistant', content: bubble.textContent });
-          window.setTimeout(() => { if (mood === 'sad') setMood('greeting'); }, 5000);
+          const emptyMsg = "Sorry, I couldn't find any shows for that. Try another date or city?";
+          setBubbleText(bubble, emptyMsg);
+          appendUnavailableChips(bubble);
+          setMascotState('sad');
+          history.push({ role: 'assistant', content: emptyMsg });
         }
         saveHistory();
       } catch (err) {
-        if ((err as Error)?.name === 'AbortError') return;
-        console.error(err);
-        setBubbleText(bubble, 'Tickuttan is having a hiccup. Try again in a moment. 🍵');
-        setMood('sad');
-        history.push({ role: 'assistant', content: bubble.textContent });
+        const isAbort = (err as Error)?.name === 'AbortError';
+        const errMsg = "Aiyyo, Tickuttan couldn't get an answer right now. Please try again in a moment.";
+        if (!isAbort) console.error(err);
+        setBubbleText(bubble, errMsg);
+        appendRetryButton(bubble);
+        setMascotState('sad');
+        history.push({ role: 'assistant', content: errMsg });
         saveHistory();
-        window.setTimeout(() => { if (mood === 'sad') setMood('greeting'); }, 5000);
       } finally {
+        window.clearTimeout(timeoutId);
         streaming = false;
         if (sendBtn) sendBtn.disabled = false;
         if (input) input.disabled = false;
@@ -677,12 +740,12 @@ try {
       }
     });
 
-    // typing in the input shows the thinking pose and says the user is typing
+    // typing in the input leaves sad state and shows the thinking pose
     input?.addEventListener('input', () => {
       wake();
       if (streaming) return;
-      if (input.value.trim()) setMood('thinking', 'You are typing...');
-      else if (mood === 'thinking') setMood('greeting');
+      if (input.value.trim()) setMascotState('thinking', 'You are typing...', true);
+      else if (mood === 'thinking') setMascotState('greeting');
     });
 
     document.querySelectorAll<HTMLElement>('.tickuttan-chip').forEach((chip) => {
@@ -702,31 +765,43 @@ try {
     toggleBtn?.addEventListener('mouseenter', () => wake());
     toggleBtn?.addEventListener('focus', () => wake());
 
-    // holding cursor on Tickuttan's antenna for 5s makes him sad
+    // holding cursor (or touch long-press) on Tickuttan's antenna for 3s makes him sad
     const antennaHit = root.querySelector<HTMLElement>('.tickuttan-antenna-hit');
-    antennaHit?.addEventListener('mouseenter', () => {
+    const startAntennaHold = () => {
       wake();
       if (antennaHoverTimer) window.clearTimeout(antennaHoverTimer);
       if (antennaSadResetTimer) window.clearTimeout(antennaSadResetTimer);
       antennaHoverTimer = window.setTimeout(() => {
         antennaHoverTimer = null;
         if (!streaming && !minimized) {
-          setMood('sad', 'Hey, my antenna is sensitive!');
+          setMascotState('sad', 'Hey, my antenna is sensitive!');
         }
-      }, 5000);
-    });
-    antennaHit?.addEventListener('mouseleave', () => {
+      }, 3000);
+    };
+    const endAntennaHold = () => {
       if (antennaHoverTimer) {
         window.clearTimeout(antennaHoverTimer);
         antennaHoverTimer = null;
       }
       if (mood === 'sad' && !streaming) {
         if (antennaSadResetTimer) window.clearTimeout(antennaSadResetTimer);
+        const restoreTo = preSadMood === 'sad' ? 'greeting' : preSadMood;
         antennaSadResetTimer = window.setTimeout(() => {
-          if (mood === 'sad' && !streaming) setMood('greeting');
-        }, 2500);
+          if (mood === 'sad' && !streaming) setMascotState(restoreTo, undefined, true);
+        }, 2000);
       }
-    });
+    };
+    antennaHit?.addEventListener('mouseenter', startAntennaHold);
+    antennaHit?.addEventListener('mouseleave', endAntennaHold);
+    antennaHit?.addEventListener('touchstart', startAntennaHold, { passive: true });
+    antennaHit?.addEventListener('touchend', endAntennaHold, { passive: true });
+    antennaHit?.addEventListener('touchcancel', endAntennaHold, { passive: true });
+    antennaHit?.addEventListener('touchmove', () => {
+      if (antennaHoverTimer) {
+        window.clearTimeout(antennaHoverTimer);
+        antennaHoverTimer = null;
+      }
+    }, { passive: true });
 
     // visibility pause
     document.addEventListener('visibilitychange', () => {

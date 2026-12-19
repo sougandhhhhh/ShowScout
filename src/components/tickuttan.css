@@ -108,13 +108,38 @@
   position: absolute;
   left: 53.3%;
   top: 9%;
-  width: 38px;
-  height: 38px;
+  width: 42px;
+  height: 42px;
   transform: translate(-50%, -50%);
   border-radius: 9999px;
   background: transparent;
   pointer-events: auto;
   z-index: 4;
+}
+@keyframes tk-antenna-wobble {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(1.25) rotate(0deg);
+  }
+  25% {
+    transform: translate(calc(-50% - 2px), -50%) scale(1.3) rotate(-8deg);
+  }
+  75% {
+    transform: translate(calc(-50% + 2px), -50%) scale(1.3) rotate(8deg);
+  }
+}
+.tickuttan-figure:has(.tickuttan-antenna-hit:hover) .tickuttan-antenna {
+  animation: tk-antenna-wobble 0.5s ease-in-out infinite;
+  box-shadow: 0 0 16px rgba(34, 211, 238, 0.9);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tickuttan-figure:has(.tickuttan-antenna-hit:hover) .tickuttan-antenna {
+    animation: none;
+  }
+  .tickuttan-pose,
+  .tickuttan-antenna {
+    transition: none !important;
+  }
 }
 .tickuttan-root:hover .tickuttan-antenna,
 .tickuttan-root.is-chat-open .tickuttan-antenna {
