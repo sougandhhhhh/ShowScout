@@ -62,6 +62,7 @@ try {
   >
     <span class="tickuttan-figure" data-mood="greeting" aria-hidden="true">
       <span class="tickuttan-antenna" aria-hidden="true"></span>
+      <span class="tickuttan-antenna-hit" aria-hidden="true"></span>
       <span class="tickuttan-poses">
         {moods.map((m) => (
           <img
@@ -296,6 +297,8 @@ try {
     let baseMood: Mood = 'greeting';
     let idleTimer: number | null = null;
     let attentionTimer: number | null = null;
+    let antennaHoverTimer: number | null = null;
+    let antennaSadResetTimer: number | null = null;
     let abortController: AbortController | null = null;
     let panelOpen = false;
     let minimized = false;
@@ -559,10 +562,10 @@ try {
           const limit = res.headers.get('X-Tk-Limit');
           if (limit === 'minute') {
             setBubbleText(bubble, serverMsg || 'Easy, easy! Give Tickuttan a few seconds to catch his breath. 🍵');
-            setMood('thinking');
+            setMood('sad');
           } else if (limit === 'day' || limit === 'busy') {
             setBubbleText(bubble, serverMsg);
-            setMood('sleepy');
+            setMood('sad');
           } else {
             setBubbleText(bubble, serverMsg || 'Tickuttan is having a hiccup. Try again in a moment. 🍵');
             setMood('sad');
@@ -583,10 +586,16 @@ try {
           if (messagesEl) messagesEl.scrollTop = messagesEl.scrollHeight;
         }
         if (full.trim()) {
-          setMood('success');
-          showConfetti();
+          const unavailable = isUnavailableReply(full);
+          if (unavailable) {
+            setMood('sad');
+            window.setTimeout(() => { if (mood === 'sad') setMood('greeting'); }, 5000);
+          } else {
+            setMood('success');
+            showConfetti();
+            window.setTimeout(() => { if (mood === 'success') setMood('greeting'); }, 4000);
+          }
           history.push({ role: 'assistant', content: full });
-          window.setTimeout(() => { if (mood === 'success') setMood('greeting'); }, 4000);
         } else {
           setBubbleText(bubble, 'I\'m not sure. Try asking again?');
           setMood('sad');
@@ -687,9 +696,40 @@ try {
       });
     });
 
+    function isUnavailableReply(text: string): boolean {
+      const t = text.toLowerCase();
+      return /\b(no shows?|not available|unavailable|no data|no listings?|not playing|not found|couldn['’]?t find|could not find|can['’]?t find|cannot find|don['’]?t have|do not have|cannot reply|can['’]?t reply|unable to|no information|no results?|nothing scheduled|sold out)\b/.test(t);
+    }
+
     // hover wake
     toggleBtn?.addEventListener('mouseenter', () => wake());
     toggleBtn?.addEventListener('focus', () => wake());
+
+    // holding cursor on Tickuttan's antenna for 5s makes him sad
+    const antennaHit = root.querySelector<HTMLElement>('.tickuttan-antenna-hit');
+    antennaHit?.addEventListener('mouseenter', () => {
+      wake();
+      if (antennaHoverTimer) window.clearTimeout(antennaHoverTimer);
+      if (antennaSadResetTimer) window.clearTimeout(antennaSadResetTimer);
+      antennaHoverTimer = window.setTimeout(() => {
+        antennaHoverTimer = null;
+        if (!streaming && !minimized) {
+          setMood('sad', 'Hey, my antenna is sensitive!');
+        }
+      }, 5000);
+    });
+    antennaHit?.addEventListener('mouseleave', () => {
+      if (antennaHoverTimer) {
+        window.clearTimeout(antennaHoverTimer);
+        antennaHoverTimer = null;
+      }
+      if (mood === 'sad' && !streaming) {
+        if (antennaSadResetTimer) window.clearTimeout(antennaSadResetTimer);
+        antennaSadResetTimer = window.setTimeout(() => {
+          if (mood === 'sad' && !streaming) setMood('greeting');
+        }, 2500);
+      }
+    });
 
     // visibility pause
     document.addEventListener('visibilitychange', () => {
@@ -719,6 +759,8 @@ try {
       if (attentionTimer) window.clearTimeout(attentionTimer);
       if (idleTimer) window.clearTimeout(idleTimer);
       if (expiryTimer) window.clearTimeout(expiryTimer);
+      if (antennaHoverTimer) window.clearTimeout(antennaHoverTimer);
+      if (antennaSadResetTimer) window.clearTimeout(antennaSadResetTimer);
     }, { once: true });
   }
 

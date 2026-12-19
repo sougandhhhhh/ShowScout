@@ -104,6 +104,18 @@
   z-index: 2;
   transition: transform 180ms ease, box-shadow 180ms ease;
 }
+.tickuttan-antenna-hit {
+  position: absolute;
+  left: 53.3%;
+  top: 9%;
+  width: 38px;
+  height: 38px;
+  transform: translate(-50%, -50%);
+  border-radius: 9999px;
+  background: transparent;
+  pointer-events: auto;
+  z-index: 4;
+}
 .tickuttan-root:hover .tickuttan-antenna,
 .tickuttan-root.is-chat-open .tickuttan-antenna {
   transform: translate(-50%, -50%) scale(1.25);
