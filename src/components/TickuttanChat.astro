@@ -1121,12 +1121,41 @@ try {
       };
     });
 
-    setMood('greeting');
-    resetIdle();
-    scheduleAttention();
+    // Restore UI state across Astro soft navigations (resets naturally on full page refresh)
+    type TkUiState = { mood: Mood; caption?: string; panelOpen: boolean; minimized: boolean };
+    const winWithState = window as unknown as { __tkUiState?: TkUiState };
+    const savedUi = winWithState.__tkUiState;
+    if (savedUi) {
+      if (savedUi.minimized) {
+        setMinimized(true);
+      } else if (savedUi.panelOpen && panel) {
+        panelOpen = true;
+        panel.classList.remove('hidden');
+        panel.classList.add('flex', 'flex-col', 'open');
+        root.classList.add('is-chat-open');
+        greeting?.classList.add('hidden');
+        ensureSearchDocs();
+        renderMessages();
+      }
+      setMascotState(savedUi.mood || 'greeting', savedUi.caption, true);
+      if (savedUi.mood !== 'sleepy') {
+        resetIdle();
+        scheduleAttention();
+      }
+    } else {
+      setMascotState('greeting');
+      resetIdle();
+      scheduleAttention();
+    }
 
-    // cleanup on page swap (astro)
+    // cleanup and persist UI state on Astro page swap (soft navigation only; full reload resets)
     document.addEventListener('astro:before-swap', () => {
+      winWithState.__tkUiState = {
+        mood,
+        caption: captionEl?.textContent || undefined,
+        panelOpen,
+        minimized,
+      };
       if (attentionTimer) window.clearTimeout(attentionTimer);
       if (idleTimer) window.clearTimeout(idleTimer);
       if (expiryTimer) window.clearTimeout(expiryTimer);
