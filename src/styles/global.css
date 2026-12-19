@@ -1119,10 +1119,11 @@ button:not(footer button):not(:disabled):active,
   background-color: var(--color-canvas-elevated);
   border: 1px solid color-mix(in srgb, var(--color-line-strong) 70%, transparent);
   box-shadow: 0 2px 10px -4px rgba(0, 0, 0, 0.22);
+  backface-visibility: hidden;
   transition:
-    transform 320ms var(--ease-out),
-    width 320ms var(--ease-out),
-    opacity 180ms ease;
+    transform 280ms cubic-bezier(0.2, 0.85, 0.25, 1),
+    width 280ms cubic-bezier(0.2, 0.85, 0.25, 1),
+    opacity 160ms ease;
   will-change: transform, width;
 }
 
@@ -1136,10 +1137,12 @@ button:not(footer button):not(:disabled):active,
 
 .nav-tab-hover-pill {
   background-color: color-mix(in srgb, var(--color-ink) 6%, transparent);
+  backface-visibility: hidden;
   transition:
-    transform 240ms var(--ease-out),
-    width 240ms var(--ease-out),
-    opacity 160ms ease;
+    transform 200ms cubic-bezier(0.2, 0.85, 0.25, 1),
+    width 200ms cubic-bezier(0.2, 0.85, 0.25, 1),
+    opacity 140ms ease;
+  will-change: transform, width;
 }
 
 :root.dark .nav-tab-hover-pill {

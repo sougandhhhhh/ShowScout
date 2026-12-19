@@ -986,6 +986,7 @@ const isRouteActive = (match: string) => {
 
         let lastDesktopRect = null;
         let lastMobileRect = null;
+        let syncedInSwap = false;
 
         function measureRect(container, target) {
           if (!container || !target) return null;
@@ -995,13 +996,21 @@ const isRouteActive = (match: string) => {
           return { x: tRect.left - cRect.left, w: tRect.width };
         }
 
+        function measureLivePill(container, pill) {
+          if (!container || !pill || pill.style.opacity === '0') return null;
+          const cRect = container.getBoundingClientRect();
+          const pRect = pill.getBoundingClientRect();
+          if (pRect.width === 0) return null;
+          return { x: pRect.left - cRect.left, w: pRect.width };
+        }
+
         function setPillInstant(pill, rect) {
           if (!pill || !rect) return;
           pill.style.transition = 'none';
           pill.style.width = `${rect.w}px`;
           pill.style.transform = `translate3d(${rect.x}px, 0, 0)`;
           pill.style.opacity = '1';
-          void pill.offsetWidth;
+          pill.getBoundingClientRect();
           pill.style.transition = '';
         }
 
@@ -1031,10 +1040,15 @@ const isRouteActive = (match: string) => {
 
           container.classList.add('is-pill-ready');
 
-          if (animateFromPrev && lastDesktopRect && !reducedMotion()) {
+          const deltaX = lastDesktopRect ? Math.abs(lastDesktopRect.x - targetRect.x) : 0;
+          const deltaW = lastDesktopRect ? Math.abs(lastDesktopRect.w - targetRect.w) : 0;
+
+          if (animateFromPrev && lastDesktopRect && (deltaX > 0.5 || deltaW > 0.5) && !reducedMotion()) {
             setPillInstant(pill, lastDesktopRect);
             requestAnimationFrame(() => {
-              setPillAnimated(pill, targetRect);
+              requestAnimationFrame(() => {
+                setPillAnimated(pill, targetRect);
+              });
             });
           } else {
             setPillInstant(pill, targetRect);
@@ -1065,10 +1079,15 @@ const isRouteActive = (match: string) => {
           const pad = Math.min(rawRect.w * 0.24, 18);
           const targetRect = { x: rawRect.x + pad, w: Math.max(rawRect.w - pad * 2, 16) };
 
-          if (animateFromPrev && lastMobileRect && !reducedMotion()) {
+          const deltaX = lastMobileRect ? Math.abs(lastMobileRect.x - targetRect.x) : 0;
+          const deltaW = lastMobileRect ? Math.abs(lastMobileRect.w - targetRect.w) : 0;
+
+          if (animateFromPrev && lastMobileRect && (deltaX > 0.5 || deltaW > 0.5) && !reducedMotion()) {
             setPillInstant(indicator, lastMobileRect);
             requestAnimationFrame(() => {
-              setPillAnimated(indicator, targetRect);
+              requestAnimationFrame(() => {
+                setPillAnimated(indicator, targetRect);
+              });
             });
           } else {
             setPillInstant(indicator, targetRect);
@@ -1120,7 +1139,6 @@ const isRouteActive = (match: string) => {
                 el.classList.toggle('is-optimistic', el === tab);
               });
               setPillAnimated(pill, rect);
-              lastDesktopRect = rect;
             }
             return;
           }
@@ -1134,19 +1152,37 @@ const isRouteActive = (match: string) => {
               const pad = Math.min(rawRect.w * 0.24, 18);
               const rect = { x: rawRect.x + pad, w: Math.max(rawRect.w - pad * 2, 16) };
               setPillAnimated(indicator, rect);
-              lastMobileRect = rect;
             }
           }
         });
 
+        // Capture live in-flight pill position right before Astro swaps the DOM
+        document.addEventListener('astro:before-swap', () => {
+          const dContainer = document.querySelector('[data-nav-tabs]');
+          const dPill = dContainer?.querySelector('[data-nav-active-pill]');
+          const liveDesktop = measureLivePill(dContainer, dPill);
+          if (liveDesktop) lastDesktopRect = liveDesktop;
+
+          const mContainer = document.querySelector('[data-mobile-nav-tabs]');
+          const mInd = mContainer?.querySelector('[data-mobile-nav-indicator]');
+          const liveMobile = measureLivePill(mContainer, mInd);
+          if (liveMobile) lastMobileRect = liveMobile;
+          syncedInSwap = false;
+        });
+
         document.addEventListener('astro:after-swap', () => {
+          syncedInSwap = true;
           syncDesktopTabs(true);
           syncMobileTabs(true);
         });
 
         document.addEventListener('astro:page-load', () => {
-          syncDesktopTabs(true);
-          syncMobileTabs(true);
+          if (syncedInSwap) {
+            syncedInSwap = false;
+            return;
+          }
+          syncDesktopTabs(false);
+          syncMobileTabs(false);
         });
 
         window.addEventListener(
