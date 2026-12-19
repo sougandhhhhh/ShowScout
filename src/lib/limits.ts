@@ -1,75 +1,62 @@
-export const LIMITS = {
-  userPerMinute: 5,
-  userPerDay: 25,
-  userReasonPerDay: 8,
-  dayBudget: 188000,
-  minuteBudget: 7400,
-};
+/**
+ * Tickuttan anti-misuse & hidden safety-cap constants.
+ * Set SAFETY_CAP_PER_MIN to 0 to disable the hidden per-IP safety cap.
+ */
+export const SAFETY_CAP_PER_MIN = 30;
+export const STRIKE_THRESHOLD = 3;
 
-const MIN = 60_000;
-const DAY = 86_400_000;
+const MIN_MS = 60_000;
+const MAX_ENTRIES = 5_000;
 
-interface Bucket {
+interface WindowBucket {
   count: number;
   reset: number;
 }
 
-const buckets = new Map<string, Bucket>();
+const safetyBuckets = new Map<string, WindowBucket>();
+const strikeCounts = new Map<string, number>();
 
-function prune() {
-  if (buckets.size <= 5000) return;
-  const now = Date.now();
-  for (const [key, b] of buckets) {
-    if (b.reset <= now) buckets.delete(key);
+function pruneSafetyBuckets(now: number) {
+  if (safetyBuckets.size <= MAX_ENTRIES) return;
+  for (const [key, b] of safetyBuckets) {
+    if (b.reset <= now) safetyBuckets.delete(key);
   }
 }
 
-function bucket(key: string, windowMs: number): Bucket {
+/**
+ * Layer E: Hidden per-IP safety cap (invisible to normal users).
+ * Returns false only when the IP exceeds SAFETY_CAP_PER_MIN messages in 60 seconds.
+ */
+export function checkSafetyCap(id: string): boolean {
+  if (SAFETY_CAP_PER_MIN <= 0) return true;
   const now = Date.now();
-  let b = buckets.get(key);
+  let b = safetyBuckets.get(id);
   if (!b || b.reset <= now) {
-    b = { count: 0, reset: now + windowMs };
-    buckets.set(key, b);
-    prune();
+    b = { count: 0, reset: now + MIN_MS };
+    safetyBuckets.set(id, b);
+    pruneSafetyBuckets(now);
   }
-  return b;
-}
-
-export function hit(key: string, limit: number, windowMs: number): boolean {
-  const b = bucket(key, windowMs);
-  if (b.count >= limit) return false;
+  if (b.count >= SAFETY_CAP_PER_MIN) return false;
   b.count += 1;
   return true;
 }
 
-export type UserCheck = 'ok' | 'minute' | 'day';
-
-export async function checkUser(
-  id: string,
-): Promise<{ result: UserCheck; reasonAllowed: boolean }> {
-  // reasonAllowed determined separately via canUseReasoning; default true
-  if (!hit(`user:min:${id}`, LIMITS.userPerMinute, MIN)) {
-    return { result: 'minute', reasonAllowed: false };
+/**
+ * Layer D: Consecutive off-topic/probing strike counter (in-memory per IP, no persistence).
+ */
+export function recordStrike(id: string): number {
+  if (strikeCounts.size > MAX_ENTRIES) {
+    strikeCounts.clear();
   }
-  if (!hit(`user:day:${id}`, LIMITS.userPerDay, DAY)) {
-    return { result: 'day', reasonAllowed: false };
-  }
-  return { result: 'ok', reasonAllowed: true };
+  const next = (strikeCounts.get(id) ?? 0) + 1;
+  strikeCounts.set(id, next);
+  return next;
 }
 
-export async function canUseReasoning(id: string): Promise<boolean> {
-  return hit(`user:reason:${id}`, LIMITS.userReasonPerDay, DAY);
+export function isStrikeBlocked(id: string): boolean {
+  return (strikeCounts.get(id) ?? 0) >= STRIKE_THRESHOLD;
 }
 
-// Global per-model budget buckets
-export async function reserveTokens(tag: 'fast' | 'reason', est: number): Promise<boolean> {
-  const dayKey = `budget:${tag}:day`;
-  const minKey = `budget:${tag}:min`;
-  const dayB = bucket(dayKey, DAY);
-  const minB = bucket(minKey, MIN);
-  if (dayB.count + est > LIMITS.dayBudget) return false;
-  if (minB.count + est > LIMITS.minuteBudget) return false;
-  dayB.count += est;
-  minB.count += est;
-  return true;
+export function resetStrikes(id: string): void {
+  strikeCounts.delete(id);
 }

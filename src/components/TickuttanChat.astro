@@ -129,6 +129,19 @@ try {
         </div>
         <button
           type="button"
+          id="tickuttan-clear"
+          aria-label="Clear chat"
+          title="Clear chat"
+          class="inline-flex h-8 w-8 items-center justify-center rounded-full text-ink-muted transition-colors hover:text-ink"
+        >
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 6h18" />
+            <path d="M8 6V4h8v2" />
+            <path d="M19 6l-1 14H6L5 6" />
+          </svg>
+        </button>
+        <button
+          type="button"
           id="tickuttan-close"
           aria-label="Close chat"
           class="inline-flex h-8 w-8 items-center justify-center rounded-full text-ink-muted transition-colors hover:text-ink"
@@ -242,48 +255,59 @@ try {
     let city = resolveCitySlug();
     const storageKey = 'tickuttan-messages';
     const CHAT_TTL_MS = 60 * 60 * 1000; // 1 hour
+    const HISTORY_SEND_LIMIT = 6;
+    const MAX_SEND_CHARS = 800;
     let history: { role: string; content: string }[] = [];
+    let startedAt = 0;
     let expiryTimer: number | null = null;
+    const clearBtn = document.getElementById('tickuttan-clear') as HTMLButtonElement | null;
 
-    function clearChatHistory() {
+    function clearChatHistory(expired = false) {
       history = [];
+      startedAt = 0;
+      try { localStorage.removeItem(storageKey); } catch {}
       try { sessionStorage.removeItem(storageKey); } catch {}
       if (expiryTimer) { window.clearTimeout(expiryTimer); expiryTimer = null; }
       renderMessages();
+      if (expired) {
+        if (statusEl) statusEl.textContent = 'Chat cleared after 1 hour. Start a new conversation anytime.';
+        setMascotState('greeting', undefined, true);
+      } else {
+        if (statusEl) statusEl.textContent = '';
+        setMascotState('greeting', undefined, true);
+      }
     }
 
     function scheduleExpiry(ts: number) {
       if (expiryTimer) window.clearTimeout(expiryTimer);
       const remaining = CHAT_TTL_MS - (Date.now() - ts);
       if (remaining <= 0) {
-        clearChatHistory();
+        clearChatHistory(true);
         return;
       }
-      expiryTimer = window.setTimeout(() => { clearChatHistory(); }, remaining);
+      expiryTimer = window.setTimeout(() => { clearChatHistory(true); }, remaining);
     }
 
     function saveHistory() {
+      if (!startedAt) startedAt = Date.now();
       try {
-        sessionStorage.setItem(storageKey, JSON.stringify({ messages: history.slice(-20), ts: Date.now() }));
+        localStorage.setItem(storageKey, JSON.stringify({ messages: history.slice(-20), startedAt }));
       } catch {}
-      scheduleExpiry(Date.now());
+      scheduleExpiry(startedAt);
     }
 
     try {
-      const saved = sessionStorage.getItem(storageKey);
+      const saved = localStorage.getItem(storageKey);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) {
-          // legacy format: migrate with a fresh timestamp
-          history = parsed;
-          saveHistory();
-        } else if (parsed && Array.isArray(parsed.messages)) {
-          const ts = typeof parsed.ts === 'number' ? parsed.ts : 0;
-          if (ts > 0 && Date.now() - ts <= CHAT_TTL_MS) {
+        if (parsed && Array.isArray(parsed.messages)) {
+          const ts = typeof parsed.startedAt === 'number' ? parsed.startedAt : (typeof parsed.ts === 'number' ? parsed.ts : 0);
+          if (ts > 0 && Date.now() - ts < CHAT_TTL_MS) {
             history = parsed.messages;
+            startedAt = ts;
             scheduleExpiry(ts);
           } else {
-            try { sessionStorage.removeItem(storageKey); } catch {}
+            clearChatHistory(true);
           }
         }
       }
@@ -855,7 +879,12 @@ try {
         const res = await fetch('/api/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ messages: history.slice(-6), city }),
+          body: JSON.stringify({
+            messages: history
+              .slice(-HISTORY_SEND_LIMIT)
+              .map((m) => ({ role: m.role, content: String(m.content || '').slice(0, MAX_SEND_CHARS) })),
+            city,
+          }),
           signal,
         });
 
@@ -953,6 +982,13 @@ try {
       openPanel();
     });
     closeBtn?.addEventListener('click', closePanel);
+    clearBtn?.addEventListener('click', () => {
+      if (abortController) abortController.abort();
+      streaming = false;
+      if (sendBtn) sendBtn.disabled = false;
+      if (input) input.disabled = false;
+      clearChatHistory(false);
+    });
     minimizeBtn?.addEventListener('click', (e) => {
       e.stopPropagation();
       setMinimized(true);

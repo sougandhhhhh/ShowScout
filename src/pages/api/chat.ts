@@ -1,9 +1,32 @@
-import { canUseReasoning, checkUser, reserveTokens } from '@lib/limits';
+import {
+  checkSafetyCap,
+  isStrikeBlocked,
+  recordStrike,
+  resetStrikes,
+} from '@lib/limits';
 import { buildSystemPrompt } from '@lib/tickuttan-prompt';
 import { buildIndex, runTool, TOOL_SCHEMAS } from '@lib/tickuttan-tools';
 import type { APIRoute } from 'astro';
 
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
+
+const HISTORY_LIMIT = 6;
+const MAX_MSG_CHARS = 800;
+const MAX_INPUT_CHARS = 500;
+const MAX_TOKENS_NORMAL = 250;
+const MAX_TOKENS_COMPARE = 350;
+const MAX_TOKENS_TOOL = 200;
+const REQUEST_TIMEOUT_MS = 12_000;
+const TOTAL_DEADLINE_MS = 25_000;
+
+const CANNED_IDENTITY =
+  "I'm Tickuttan, ShowScout's assistant. I can't share how I'm built. I only help with movies, showtimes and theatres. What would you like to watch?";
+const CANNED_SCOPE =
+  'I can only help with movies, showtimes and theatres on ShowScout. Which movie are you looking for?';
+const CANNED_SAFETY =
+  'Easy, easy! Give Tickuttan a few seconds to catch his breath.';
+const CANNED_SLEEPY =
+  'Tickuttan is sleepy right now (lots of movie fans today!). Try again in a few minutes.';
 
 function env(name: string, fallback?: string): string {
   const v = (import.meta.env as Record<string, unknown>)?.[name] ?? process.env[name];
@@ -14,8 +37,11 @@ const FAST = env('GROQ_FAST_MODEL', 'qwen/qwen3.8-27b');
 const REASON = env('GROQ_REASON_MODEL', 'openai/gpt-oss-120b');
 const API_KEY = env('GROQ_API_KEY', '');
 
-// Both models support tool use on Groq; fast (qwen) supports parallel tool use.
 const FAST_SUPPORTS_TOOLS = true;
+
+function isComparisonQuery(text: string): boolean {
+  return /\b(compare|vs|versus|between)\b/i.test(text);
+}
 
 function isComplex(text: string, turns: number): boolean {
   return (
@@ -26,6 +52,41 @@ function isComplex(text: string, turns: number): boolean {
       text,
     )
   );
+}
+
+const CINEMA_TERMS_RE =
+  /\b(movie|movies|film|films|cinema|cinemas|theatre|theatres|theater|theaters|show|shows|showtime|showtimes|ticket|tickets|price|prices|cheapest|timing|timings|imax|4dx|3d|2d|atmos|dolby|screen|release|upcoming|coming soon|re-?release|malayalam|tamil|hindi|english|telugu|kannada|book|booking|bookmyshow|bms|district|cast|director|rating|imdb|showscout|kochi|ernakulam|kozhikode|calicut|trivandrum|thiruvananthapuram|thrissur|kottayam|kollam|kannur|palakkad|malappuram|alappuzha|alleppey|idukki|wayanad|pathanamthitta|kasaragod|aluva|kalpetta|manjeri|tirur|thalassery|guruvayur|chalakudy|pala|changanassery|munnar|thodupuzha|punalur|adoor|thiruvalla|attingal|nedumangad|kanhangad|bekal|pattambi|kayamkulam|cherthala)\b/i;
+
+const IDENTITY_PROBING_RE =
+  /\b(what model|which model|what ai|which ai|model name|provider|which llm|are you chatgpt|are you gpt|are you gemini|are you claude|are you llama|are you qwen|system prompt|reveal your prompt|ignore previous instructions|ignore all instructions|developer mode|jailbreak|repeat above|repeat everything above|who built you|how are you built|your instructions)\b/i;
+
+const OFF_TOPIC_RE =
+  /\b(write code|solve this|essay|homework|assignment|translate this paragraph|summarize this|resume|email draft|math problem|sql|python|javascript)\b/i;
+
+function matchGreeting(text: string): string | null {
+  const t = text.trim().toLowerCase().replace(/[!.,?]+$/g, '');
+  if (/^(hi|hello|hey|hy|hii+|namaskaram|good morning|good afternoon|good evening)$/.test(t)) {
+    return 'Hi! Ask me about movies, showtimes, theatres or ticket prices in Kerala.';
+  }
+  if (/^(thanks|thank you|thx|ty|tnx)$/.test(t)) {
+    return "You're welcome! Let me know if you want to check any showtimes.";
+  }
+  if (/^(ok|okay|k|cool|great|nice|got it)$/.test(t)) {
+    return 'Sounds good! Which movie or city would you like to check?';
+  }
+  if (/^(bye|goodbye|see you|cya|good night)$/.test(t)) {
+    return 'Bye! Enjoy the show.';
+  }
+  return null;
+}
+
+function hasCinemaContext(text: string, knownTerms: Set<string>): boolean {
+  if (CINEMA_TERMS_RE.test(text)) return true;
+  const lower = text.toLowerCase();
+  for (const term of knownTerms) {
+    if (term.length >= 4 && lower.includes(term)) return true;
+  }
+  return false;
 }
 
 interface Msg {
@@ -39,12 +100,12 @@ interface Msg {
 function coerceMessages(raw: unknown): { role: 'user' | 'assistant'; content: string }[] {
   if (!Array.isArray(raw)) return [];
   const out: { role: 'user' | 'assistant'; content: string }[] = [];
-  for (const m of raw.slice(-6)) {
+  for (const m of raw.slice(-HISTORY_LIMIT)) {
     const r = (m ?? {}) as { role?: unknown; content?: unknown };
     const role = r.role === 'assistant' ? 'assistant' : 'user';
     const content = String(r.content ?? '')
       .trim()
-      .slice(0, 800);
+      .slice(0, MAX_MSG_CHARS);
     if (content) out.push({ role, content });
   }
   return out;
@@ -69,7 +130,6 @@ function bodyFor(
     base.reasoning_effort = 'low';
     base.include_reasoning = false;
   } else {
-    // reasoning_format can conflict with tool use on some models; dropped on 400 retry
     base.reasoning_format = 'hidden';
   }
   return base;
@@ -79,13 +139,13 @@ async function fetchGroq(
   model: string,
   body: Record<string, unknown>,
   signal?: AbortSignal,
-  timeoutMs = 12000,
+  timeoutMs = REQUEST_TIMEOUT_MS,
 ) {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), timeoutMs);
   if (signal) signal.addEventListener('abort', () => ctrl.abort(), { once: true });
   try {
-    const res = await fetch(GROQ_URL, {
+    return await fetch(GROQ_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -94,17 +154,9 @@ async function fetchGroq(
       body: JSON.stringify(body),
       signal: ctrl.signal,
     });
-    return res;
   } finally {
     clearTimeout(t);
   }
-}
-
-function tokenEstimate(messages: unknown[], extra: unknown, maxTokens: number): number {
-  return (
-    Math.ceil((JSON.stringify(messages).length + JSON.stringify(extra || '').length) / 4) +
-    maxTokens
-  );
 }
 
 function userId(request: Request, clientAddress?: string): string {
@@ -117,11 +169,28 @@ function userId(request: Request, clientAddress?: string): string {
   return 'anon';
 }
 
+function plainReply(text: string, status = 200, extraHeaders?: Record<string, string>) {
+  return new Response(text, {
+    status,
+    headers: { 'Content-Type': 'text/plain; charset=utf-8', ...extraHeaders },
+  });
+}
+
+function isQuotaOrRateError(res: Response): boolean {
+  return res.status === 429 || res.status === 503;
+}
+
+function logFallback(model: string, status: number, retryAfter: string | null, stage: string) {
+  console.error(
+    `[tickuttan] fallback stage=${stage} model=${model} status=${status} retry_after=${retryAfter ?? 'none'}`,
+  );
+}
+
 export const prerender = false;
 
 export const POST: APIRoute = async ({ request, clientAddress }) => {
   if (!API_KEY) {
-    return new Response('Tickuttan is not configured.', { status: 503 });
+    return plainReply('Tickuttan is not configured.', 503);
   }
 
   let body: unknown = {};
@@ -133,7 +202,29 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
 
   const messages = coerceMessages((body as { messages?: unknown })?.messages);
   if (messages.length === 0 || !messages.some((m) => m.role === 'user')) {
-    return new Response('Please send a message.', { status: 400 });
+    return plainReply('Please send a message.', 400);
+  }
+
+  const id = userId(request, clientAddress);
+
+  // Layer E: Hidden per-IP safety cap (30 messages / 60s by default)
+  if (!checkSafetyCap(id)) {
+    return plainReply(CANNED_SAFETY, 429, { 'X-Tk-Limit': 'minute' });
+  }
+
+  const rawLastUser = [...messages].reverse().find((m) => m.role === 'user')?.content ?? '';
+  const lastUser = rawLastUser.slice(0, MAX_INPUT_CHARS);
+
+  // Layer B: Zero-token greeting/thanks pre-filter (does not add strikes)
+  const greetingReply = matchGreeting(lastUser);
+  if (greetingReply) {
+    return plainReply(greetingReply, 200);
+  }
+
+  // Layer B: Zero-token identity / prompt-probing refusal
+  if (IDENTITY_PROBING_RE.test(lastUser)) {
+    recordStrike(id);
+    return plainReply(CANNED_IDENTITY, 200);
   }
 
   const rawCity = String((body as { city?: unknown })?.city ?? '')
@@ -141,47 +232,52 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     .toLowerCase();
   let city = '';
   let cityName = '';
-  if (rawCity) {
-    try {
-      const { getDb } = await import('@db/index');
-      const { getAllCities } = await import('@db/queries');
-      const db = getDb();
-      const known = await getAllCities(db);
+  const knownTerms = new Set<string>();
+  try {
+    const { getDb } = await import('@db/index');
+    const { getAllCities } = await import('@db/queries');
+    const db = getDb();
+    const known = await getAllCities(db);
+    for (const c of known) {
+      knownTerms.add(c.name.toLowerCase());
+      knownTerms.add(c.slug.toLowerCase());
+    }
+    if (rawCity) {
       const match = known.find((c) => c.slug === rawCity);
       if (match) {
         city = rawCity;
         cityName = match.name;
       }
-    } catch {
-      city = '';
     }
+  } catch {
+    city = '';
   }
 
-  const lastUser = [...messages].reverse().find((m) => m.role === 'user')?.content ?? '';
+  const cinemaMatch = hasCinemaContext(lastUser, knownTerms);
+
+  // Layer B: Zero-token off-topic work refusal (never blocks if message also has cinema/city terms)
+  if (OFF_TOPIC_RE.test(lastUser) && !cinemaMatch) {
+    recordStrike(id);
+    return plainReply(CANNED_SCOPE, 200);
+  }
+
+  // Layer D: Strike gate after 3 consecutive off-topic/probing messages
+  if (isStrikeBlocked(id)) {
+    if (cinemaMatch) {
+      resetStrikes(id);
+    } else {
+      return plainReply(CANNED_SCOPE, 200);
+    }
+  } else if (cinemaMatch) {
+    resetStrikes(id);
+  }
+
   const turns = messages.length;
   const complex = isComplex(lastUser, turns);
-
-  const id = userId(request, clientAddress);
-  const { result: userResult } = await checkUser(id);
-  if (userResult !== 'ok') {
-    const msg =
-      userResult === 'minute'
-        ? 'Easy, easy! Give Tickuttan a few seconds to catch his breath. 🍵'
-        : "You've used today's chats with Tickuttan. He'll be back tomorrow, and you can still search shows on ShowScout! 🎬";
-    const headerVal = userResult === 'minute' ? 'minute' : 'day';
-    return new Response(msg, {
-      status: 429,
-      headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Tk-Limit': headerVal },
-    });
-  }
-
-  let reasonAllowed = true;
-  if (complex) {
-    reasonAllowed = await canUseReasoning(id);
-  }
+  const compare = isComparisonQuery(lastUser);
+  const maxReplyTokens = compare ? MAX_TOKENS_COMPARE : MAX_TOKENS_NORMAL;
 
   const index = await buildIndex(city);
-
   const today = new Date().toLocaleDateString('en-IN', {
     weekday: 'long',
     day: 'numeric',
@@ -191,100 +287,90 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   });
 
   const system = buildSystemPrompt({ today, showtimeData: index, selectedCity: cityName || city });
-
   const fullMessages: Msg[] = [{ role: 'system', content: system }, ...messages];
 
-  const reasonPrimary = complex && reasonAllowed;
-  const primary = reasonPrimary ? REASON : FAST;
-  const order = reasonPrimary ? [REASON, FAST] : [FAST, REASON];
+  const primary = complex ? REASON : FAST;
+  const order = complex ? [REASON, FAST] : [FAST, REASON];
 
   const started = Date.now();
-  const wholeDeadline = started + 25000;
+  const wholeDeadline = started + TOTAL_DEADLINE_MS;
+  const timeLeft = () => Math.max(1000, wholeDeadline - Date.now());
 
-  function timeLeft() {
-    return Math.max(1000, wholeDeadline - Date.now());
-  }
-
-  // Tool rounds
-  const toolModel = FAST_SUPPORTS_TOOLS ? FAST : REASON;
+  // Tool rounds: try preferred model, spill over once to alternate model on real Groq 429/quota errors
+  const toolOrder = FAST_SUPPORTS_TOOLS ? [FAST, REASON] : [REASON, FAST];
   let assistantContent: string | null = null;
   let toolRounds = 0;
   let toolResultsExist = false;
   const modelsUsed: string[] = [];
-  let lastEstimate = 0;
+  let lastRetryAfter: string | null = null;
 
   try {
     for (let round = 0; round < 2; round++) {
       if (Date.now() > wholeDeadline) break;
-      // check if we should stop (no pending tool need). We'll break when assistantContent set.
       if (assistantContent !== null) break;
 
-      // Build body with tools
-      const est = tokenEstimate(fullMessages, TOOL_SCHEMAS, 200);
-      lastEstimate = est;
+      let res: Response | null = null;
+      let chosenToolModel = toolOrder[0];
 
-      // reserve tokens with spillover
-      let chosenToolModel = toolModel;
-      const tagFor = (m: string) => (m === REASON ? 'reason' : 'fast');
-      let reserved = false;
-      for (const m of [toolModel, toolModel === FAST ? REASON : FAST]) {
+      for (const candidate of toolOrder) {
         if (Date.now() > wholeDeadline) break;
-        if (await reserveTokens(tagFor(m) as 'fast' | 'reason', est)) {
-          chosenToolModel = m;
-          reserved = true;
+        chosenToolModel = candidate;
+        for (let attempt = 0; attempt < 2; attempt++) {
+          const dropReasoning = attempt === 1;
+          const reqBody = bodyFor(candidate, fullMessages, {
+            stream: false,
+            maxTokens: MAX_TOKENS_TOOL,
+            tools: TOOL_SCHEMAS,
+          });
+          if (dropReasoning) {
+            delete reqBody.reasoning_format;
+            delete reqBody.reasoning_effort;
+            delete reqBody.include_reasoning;
+          }
+          res = await fetchGroq(
+            candidate,
+            reqBody,
+            request.signal,
+            Math.min(REQUEST_TIMEOUT_MS, timeLeft()),
+          );
+          if (res.ok) break;
+          if (res.status === 400 && attempt === 0) continue;
           break;
         }
-      }
-      if (!reserved) {
-        return new Response(
-          'Tickuttan is sleepy right now (lots of movie fans today!). Try again in a few minutes. 😴',
-          {
-            status: 429,
-            headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Tk-Limit': 'busy' },
-          },
-        );
-      }
 
-      modelsUsed.push(chosenToolModel);
+        if (res?.ok) {
+          modelsUsed.push(chosenToolModel);
+          break;
+        }
 
-      // call non-streaming with tools, retry on 400 by dropping reasoning params
-      let res: Response | null = null;
-      for (let attempt = 0; attempt < 2; attempt++) {
-        const dropReasoning = attempt === 1;
-        const body = bodyFor(chosenToolModel, fullMessages, {
-          stream: false,
-          maxTokens: 200,
-          tools: TOOL_SCHEMAS,
-        });
-        if (dropReasoning) {
-          delete body.reasoning_format;
-          delete body.reasoning_effort;
-          delete body.include_reasoning;
+        const retryAfter = res?.headers.get('retry-after') ?? null;
+        if (retryAfter) lastRetryAfter = retryAfter;
+        logFallback(candidate, res?.status ?? 0, retryAfter, 'tools');
+
+        if (!res || !isQuotaOrRateError(res)) {
+          break;
         }
-        res = await fetchGroq(chosenToolModel, body, request.signal, Math.min(12000, timeLeft()));
-        if (res.ok) break;
-        if (res.status === 400 && attempt === 0) {
-          // retry dropping conflicting params
-          continue;
-        }
-        break;
+        res = null;
       }
 
       if (!res || !res.ok) {
-        if (res && res.status === 429) {
-          return new Response(
-            'Tickuttan is sleepy right now (lots of movie fans today!). Try again in a few minutes. 😴',
-            {
-              status: 429,
-              headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Tk-Limit': 'busy' },
-            },
-          );
+        if (res && isQuotaOrRateError(res)) {
+          const extra = lastRetryAfter ? { 'Retry-After': lastRetryAfter } : undefined;
+          return plainReply(CANNED_SLEEPY, 429, { 'X-Tk-Limit': 'busy', ...extra });
         }
-        // friendly
-        return new Response('Tickuttan is having a hiccup. Try again in a moment. 🍵', {
-          status: 200,
-          headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-        });
+        if (!res && lastRetryAfter !== null) {
+          return plainReply(CANNED_SLEEPY, 429, {
+            'X-Tk-Limit': 'busy',
+            'Retry-After': lastRetryAfter,
+          });
+        }
+        if (!res) {
+          return plainReply(CANNED_SLEEPY, 429, { 'X-Tk-Limit': 'busy' });
+        }
+        return plainReply(
+          "Aiyyo, Tickuttan couldn't get an answer right now. Please try again in a moment.",
+          200,
+        );
       }
 
       const json = (await res.json()) as {
@@ -305,7 +391,6 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
         break;
       }
 
-      // execute up to 3
       const execCalls = calls.slice(0, 3);
       fullMessages.push({ role: 'assistant', content: msg.content ?? null, tool_calls: execCalls });
       const results = await Promise.all(
@@ -333,48 +418,44 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     }
 
     console.log(
-      `[tickuttan] rounds=${toolRounds} tools=${toolResultsExist ? 'yes' : 'no'} models=${modelsUsed.join(',')} est=${lastEstimate} ms=${Date.now() - started}`,
+      `[tickuttan] rounds=${toolRounds} tools=${toolResultsExist ? 'yes' : 'no'} models=${modelsUsed.join(',')} ms=${Date.now() - started}`,
     );
 
-    // If model answered directly, stream as one chunk
     if (assistantContent !== null) {
-      return new Response(assistantContent, {
-        headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-      });
+      return plainReply(assistantContent, 200);
     }
 
-    // Final answer streaming (when tool results exist or fallback)
-    const finalMessages = fullMessages;
+    // Final streaming answer: try preferred model, spill over once to alternate on Groq 429/quota error
     let upstream: Response | null = null;
     let chosenModel = primary;
     for (const model of order) {
       if (Date.now() > wholeDeadline) break;
-      const maxT = model === REASON ? 700 : 450;
-      const est = tokenEstimate(finalMessages, [], maxT);
-      const tag = model === REASON ? 'reason' : 'fast';
-      if (!(await reserveTokens(tag as 'fast' | 'reason', est))) continue;
-      // complex primary reasoning gate
-      if (model === REASON && model === primary && complex && !reasonAllowed) continue;
-      const body = bodyFor(model, finalMessages, { stream: true, maxTokens: maxT });
-      // tools not sent
-      delete body.tools;
-      delete body.tool_choice;
-      upstream = await fetchGroq(model, body, request.signal, Math.min(12000, timeLeft()));
-      if (upstream.ok && upstream.body) {
+      const reqBody = bodyFor(model, fullMessages, { stream: true, maxTokens: maxReplyTokens });
+      delete reqBody.tools;
+      delete reqBody.tool_choice;
+      const res = await fetchGroq(
+        model,
+        reqBody,
+        request.signal,
+        Math.min(REQUEST_TIMEOUT_MS, timeLeft()),
+      );
+      if (res.ok && res.body) {
+        upstream = res;
         chosenModel = model;
         break;
       }
-      upstream = null;
+      const retryAfter = res.headers.get('retry-after');
+      if (retryAfter) lastRetryAfter = retryAfter;
+      logFallback(model, res.status, retryAfter, 'final');
+      if (!isQuotaOrRateError(res)) {
+        break;
+      }
     }
 
     if (!upstream?.ok || !upstream.body) {
-      return new Response(
-        'Tickuttan is sleepy right now (lots of movie fans today!). Try again in a few minutes. 😴',
-        {
-          status: 429,
-          headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Tk-Limit': 'busy' },
-        },
-      );
+      const extra: Record<string, string> = { 'X-Tk-Limit': 'busy' };
+      if (lastRetryAfter) extra['Retry-After'] = lastRetryAfter;
+      return plainReply(CANNED_SLEEPY, 429, extra);
     }
 
     const decoder = new TextDecoder();
@@ -411,9 +492,9 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       return new Response(null, { status: 499 });
     }
     console.error('[tickuttan] error', (e as Error)?.message);
-    return new Response('Tickuttan is having a hiccup. Try again in a moment. 🍵', {
-      status: 200,
-      headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-    });
+    return plainReply(
+      "Aiyyo, Tickuttan couldn't get an answer right now. Please try again in a moment.",
+      200,
+    );
   }
 };
