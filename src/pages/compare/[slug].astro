@@ -1145,6 +1145,71 @@ const nearestDistrict =
           };
         });
 
+        // Rank theatres (1st / 2nd / 3rd) when comparing 2 or more
+        const rankByName = new Map();
+        if (summaries.length >= 2) {
+          const metrics = [
+            { get: (s) => s.count, higherIsBetter: true },
+            { get: (s) => s.lowestNum, higherIsBetter: false },
+            { get: (s) => s.formatsCount, higherIsBetter: true },
+            { get: (s) => s.langsCount, higherIsBetter: true },
+          ];
+          const points = summaries.map((s) => ({ name: s.name, score: 0, lowestNum: s.lowestNum ?? 999999, count: s.count }));
+          for (const m of metrics) {
+            const vals = summaries.map(m.get).filter((v) => typeof v === 'number' && Number.isFinite(v));
+            if (vals.length < 2) continue;
+            const minV = Math.min(...vals);
+            const maxV = Math.max(...vals);
+            if (minV === maxV) continue;
+            const bestV = m.higherIsBetter ? maxV : minV;
+            const worstV = m.higherIsBetter ? minV : maxV;
+            summaries.forEach((s, i) => {
+              const v = m.get(s);
+              if (typeof v !== 'number' || !Number.isFinite(v)) return;
+              if (v === bestV) points[i].score += 2;
+              else if (v !== worstV) points[i].score += 1;
+            });
+          }
+          points.sort((a, b) => {
+            if (b.score !== a.score) return b.score - a.score;
+            if (a.lowestNum !== b.lowestNum) return a.lowestNum - b.lowestNum;
+            return b.count - a.count;
+          });
+          points.forEach((p, idx) => {
+            if (idx > 0 && p.score === points[idx - 1].score && p.lowestNum === points[idx - 1].lowestNum && p.count === points[idx - 1].count) {
+              rankByName.set(p.name, rankByName.get(points[idx - 1].name));
+            } else {
+              rankByName.set(p.name, idx + 1);
+            }
+          });
+        }
+
+        const isDarkTheme = document.documentElement.classList.contains('dark');
+        const badgeStyleForRank = (rank) => {
+          if (rank === 1) {
+            return {
+              text: '1st · Winner',
+              bg: isDarkTheme ? 'rgba(16, 185, 129, 0.22)' : 'rgba(16, 185, 129, 0.18)',
+              fg: isDarkTheme ? '#6ee7b7' : '#047857',
+              border: isDarkTheme ? 'rgba(16, 185, 129, 0.45)' : 'rgba(16, 185, 129, 0.4)',
+            };
+          }
+          if (rank === 2) {
+            return {
+              text: '2nd',
+              bg: isDarkTheme ? 'rgba(245, 158, 11, 0.2)' : 'rgba(245, 158, 11, 0.18)',
+              fg: isDarkTheme ? '#fcd34d' : '#b45309',
+              border: isDarkTheme ? 'rgba(245, 158, 11, 0.45)' : 'rgba(245, 158, 11, 0.4)',
+            };
+          }
+          return {
+            text: '3rd',
+            bg: isDarkTheme ? 'rgba(244, 63, 94, 0.18)' : 'rgba(244, 63, 94, 0.16)',
+            fg: isDarkTheme ? '#fda4af' : '#be123c',
+            border: isDarkTheme ? 'rgba(244, 63, 94, 0.4)' : 'rgba(244, 63, 94, 0.35)',
+          };
+        };
+
         panelHead.innerHTML = '';
         const htr = document.createElement('tr');
         htr.className = 'border-b border-line bg-canvas-muted/60';
@@ -1155,13 +1220,27 @@ const nearestDistrict =
         for (const s of summaries) {
           const th = document.createElement('th');
           th.className = 'px-4 py-3';
+          const titleRow = document.createElement('div');
+          titleRow.className = 'flex flex-wrap items-center gap-1.5';
           const d1 = document.createElement('div');
           d1.className = 'font-headline text-sm font-bold text-ink';
           d1.textContent = s.name;
+          titleRow.appendChild(d1);
+          const rank = rankByName.get(s.name);
+          if (rank) {
+            const st = badgeStyleForRank(rank);
+            const badge = document.createElement('span');
+            badge.className = 'inline-flex items-center rounded-full border px-2 py-0.5 font-body text-[10px] font-bold uppercase tracking-wide whitespace-nowrap';
+            badge.style.backgroundColor = st.bg;
+            badge.style.color = st.fg;
+            badge.style.borderColor = st.border;
+            badge.textContent = st.text;
+            titleRow.appendChild(badge);
+          }
           const d2 = document.createElement('div');
-          d2.className = 'text-xs font-normal text-ink-muted';
+          d2.className = 'mt-0.5 text-xs font-normal text-ink-muted';
           d2.textContent = `${s.count} ${s.count === 1 ? 'show' : 'shows'}`;
-          th.appendChild(d1);
+          th.appendChild(titleRow);
           th.appendChild(d2);
           htr.appendChild(th);
         }
