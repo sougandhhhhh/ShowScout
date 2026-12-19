@@ -625,7 +625,7 @@ export async function list_theatres(args: Record<string, unknown> = {}) {
       amenities: t.amenities,
       formats: t.formats,
       screens: t.screensCount,
-      page: `https://showscoutindia.vercel.app/theatres/${t.slug}`,
+      page: `https://showscoutindia.vercel.app/theatres/${t.slug}${t.citySlug ? `?city=${encodeURIComponent(t.citySlug)}` : ''}`,
     }),
   );
 
@@ -649,7 +649,7 @@ export async function get_theatre(args: Record<string, unknown> = {}) {
     amenities: theatre.amenities,
     formats: theatre.formats,
     screens: theatre.screensCount,
-    page: `https://showscoutindia.vercel.app/theatres/${theatre.slug}`,
+    page: `https://showscoutindia.vercel.app/theatres/${theatre.slug}${theatre.citySlug ? `?city=${encodeURIComponent(theatre.citySlug)}` : ''}`,
     today_movies: moviesToday,
     today_shows: todayShows.length,
   });

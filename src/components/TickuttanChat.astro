@@ -301,6 +301,52 @@ try {
     let panelOpen = false;
     let minimized = false;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    type SearchDoc = { id: string; kind: string; title: string; url: string };
+    let searchDocs: SearchDoc[] = [];
+    let searchDocsCity = '';
+    let searchDocsPromise: Promise<void> | null = null;
+
+    function ensureSearchDocs() {
+      const targetCity = city || 'kochi';
+      if (searchDocsCity === targetCity && searchDocs.length > 0) return;
+      if (searchDocsPromise && searchDocsCity === targetCity) return;
+      searchDocsCity = targetCity;
+      searchDocsPromise = fetch(`/api/search.json?city=${encodeURIComponent(targetCity)}`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (data && Array.isArray(data.documents)) {
+            searchDocs = data.documents;
+          }
+        })
+        .catch(() => {})
+        .finally(() => {
+          searchDocsPromise = null;
+        });
+    }
+
+    function normalizeForMatch(s: string): string {
+      return s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    }
+
+    function resolveEntityUrl(label: string, contextText: string, preferredKind?: 'movie' | 'theatre'): SearchDoc | null {
+      if (!searchDocs.length) return null;
+      const haystackLabel = normalizeForMatch(label);
+      const haystackCtx = normalizeForMatch(contextText);
+      const candidates = searchDocs
+        .filter((d) => (preferredKind ? d.kind === preferredKind : d.kind === 'movie' || d.kind === 'theatre'))
+        .filter((d) => d.title && d.url && d.title.length >= 3)
+        .sort((a, b) => b.title.length - a.title.length);
+
+      for (const doc of candidates) {
+        const needle = normalizeForMatch(doc.title);
+        if (needle.length >= 3 && haystackLabel.includes(needle)) return doc;
+      }
+      for (const doc of candidates) {
+        const needle = normalizeForMatch(doc.title);
+        if (needle.length >= 4 && haystackCtx.includes(needle)) return doc;
+      }
+      return null;
+    }
 
     const figures = () => Array.from(root.querySelectorAll<HTMLElement>('.tickuttan-figure'));
 
@@ -508,20 +554,37 @@ try {
         } catch {}
       }
 
-      // If the AI linked to the bare homepage while talking about Movies/Theatres/Compare, redirect to that section
+      // If the AI linked to a generic listing/homepage while naming a specific movie or theatre,
+      // upgrade the link straight to that exact detail page from the live search index.
       let label = rawLabel?.trim() || '';
-      if (isInternal && (trimmed === '/' || trimmed === '')) {
-        const ctx = `${label} ${contextText}`.toLowerCase();
-        const citySuffix = city ? `?city=${encodeURIComponent(city)}` : '';
-        if (/\b(movies?|films?|upcoming|releases?)\b/.test(ctx)) {
-          trimmed = `/movies${citySuffix}`;
-          if (!label || /showscoutindia\.vercel\.app/i.test(label)) label = 'Movies page';
-        } else if (/\btheat(?:re|er)s?\b/.test(ctx)) {
-          trimmed = `/theatres${citySuffix}`;
-          if (!label || /showscoutindia\.vercel\.app/i.test(label)) label = 'Theatres page';
-        } else if (/\bcompare|prices?|cheapest\b/.test(ctx)) {
-          trimmed = `/compare${citySuffix}`;
-          if (!label || /showscoutindia\.vercel\.app/i.test(label)) label = 'Compare prices';
+      const pathOnlyCheck = trimmed.split('?')[0].replace(/\/+$/, '') || '/';
+      const isGenericRoute =
+        isInternal &&
+        (pathOnlyCheck === '/' ||
+          pathOnlyCheck === '/movies' ||
+          pathOnlyCheck === '/theatres' ||
+          pathOnlyCheck === '/compare');
+      if (isGenericRoute) {
+        const preferredKind: 'movie' | 'theatre' | undefined =
+          pathOnlyCheck === '/movies' ? 'movie' : pathOnlyCheck === '/theatres' ? 'theatre' : undefined;
+        const matched = resolveEntityUrl(label, contextText, preferredKind);
+        if (matched) {
+          trimmed = matched.url;
+          isInternal = true;
+          isHttp = false;
+        } else if (pathOnlyCheck === '/') {
+          const ctx = `${label} ${contextText}`.toLowerCase();
+          const citySuffix = city ? `?city=${encodeURIComponent(city)}` : '';
+          if (/\b(movies?|films?|upcoming|releases?)\b/.test(ctx)) {
+            trimmed = `/movies${citySuffix}`;
+            if (!label || /showscoutindia\.vercel\.app/i.test(label)) label = 'Movies page';
+          } else if (/\btheat(?:re|er)s?\b/.test(ctx)) {
+            trimmed = `/theatres${citySuffix}`;
+            if (!label || /showscoutindia\.vercel\.app/i.test(label)) label = 'Theatres page';
+          } else if (/\bcompare|prices?|cheapest\b/.test(ctx)) {
+            trimmed = `/compare${citySuffix}`;
+            if (!label || /showscoutindia\.vercel\.app/i.test(label)) label = 'Compare prices';
+          }
         }
       }
 
@@ -605,9 +668,9 @@ try {
           }
         }
 
-        if (start > lastIndex) {
-          target.appendChild(document.createTextNode(text.slice(lastIndex, start)));
-        }
+      if (start > lastIndex) {
+        appendInlineWithBold(target, text.slice(lastIndex, start));
+      }
 
         const btn = createLinkButton(href, label, text);
         if (btn) {
@@ -619,7 +682,26 @@ try {
         lastIndex = match.index + full.length;
       }
       if (lastIndex < text.length) {
-        target.appendChild(document.createTextNode(text.slice(lastIndex)));
+        appendInlineWithBold(target, text.slice(lastIndex));
+      }
+    }
+
+    function appendInlineWithBold(parent: HTMLElement, segment: string) {
+      const boldRe = /\*\*([^*]+)\*\*/g;
+      let idx = 0;
+      let m: RegExpExecArray | null;
+      while ((m = boldRe.exec(segment)) !== null) {
+        if (m.index > idx) {
+          parent.appendChild(document.createTextNode(segment.slice(idx, m.index)));
+        }
+        const strong = document.createElement('strong');
+        strong.className = 'font-semibold text-ink';
+        strong.textContent = m[1];
+        parent.appendChild(strong);
+        idx = m.index + m[0].length;
+      }
+      if (idx < segment.length) {
+        parent.appendChild(document.createTextNode(segment.slice(idx)));
       }
     }
 
@@ -639,6 +721,7 @@ try {
       root?.classList.add('is-chat-open');
       greeting?.classList.add('hidden');
       setMood('greeting');
+      ensureSearchDocs();
       renderMessages();
       resetIdle();
       // hop
@@ -703,6 +786,7 @@ try {
       lastUserMessage = text;
 
       // Leaving sad state explicitly when the user sends a new message
+      ensureSearchDocs();
       setMascotState('thinking', 'Tickuttan is thinking...', true);
       const bubble = appendBubble('assistant', '');
       if (!bubble) {
