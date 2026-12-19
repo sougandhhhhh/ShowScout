@@ -158,28 +158,53 @@ const highlightCards = [
     show: cheapestShow,
     mode: 'cheapest' as const,
     i18nKey: 'compare.cheapest',
-    badgeLabel: 'Cheapest show',
-    badgeClass: 'bg-secondary-soft text-secondary',
+    badgeLabel: 'Cheapest',
+    eyebrow: 'Best value',
     metricText: formatInr(cheapestShow.minPriceInr),
-    metaText: `${formatShowTimeIST(cheapestShow.startsAt)} · ${cheapestShow.format} · ${cheapestShow.language}`,
+    metricSub: 'lowest fare',
+    accentBorder: 'hover:border-emerald-500/60',
+    topBar: 'from-emerald-400 via-teal-400 to-cyan-400',
+    glowBg: 'radial-gradient(240px circle at 100% 0%, rgba(16, 185, 129, 0.16), transparent 70%)',
+    pillClass: 'border-emerald-500/35 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300',
+    iconColor: 'text-emerald-600 dark:text-emerald-300',
+    metricColor: 'text-emerald-700 dark:text-emerald-300',
+    chips: [formatShowTimeIST(cheapestShow.startsAt), cheapestShow.format, cheapestShow.language].filter(Boolean),
   },
   earliestShow && {
     show: earliestShow,
     mode: 'earliest' as const,
     i18nKey: 'compare.earliest',
-    badgeLabel: 'Earliest show',
-    badgeClass: 'bg-canvas-muted text-ink-muted',
+    badgeLabel: 'Earliest',
+    eyebrow: 'First show',
     metricText: formatShowTimeIST(earliestShow.startsAt),
-    metaText: `${earliestShow.minPriceInr ? `${formatInr(earliestShow.minPriceInr)} · ` : ''}${earliestShow.format} · ${earliestShow.language}`,
+    metricSub: formatShowDateIST(earliestShow.startsAt),
+    accentBorder: 'hover:border-cyan-500/60',
+    topBar: 'from-cyan-400 via-sky-400 to-blue-500',
+    glowBg: 'radial-gradient(240px circle at 100% 0%, rgba(34, 211, 238, 0.16), transparent 70%)',
+    pillClass: 'border-cyan-500/35 bg-cyan-500/12 text-cyan-700 dark:text-cyan-300',
+    iconColor: 'text-cyan-600 dark:text-cyan-300',
+    metricColor: 'text-cyan-700 dark:text-cyan-300',
+    chips: [
+      earliestShow.minPriceInr ? `From ${formatInr(earliestShow.minPriceInr)}` : '',
+      earliestShow.format,
+      earliestShow.language,
+    ].filter(Boolean),
   },
   premiumShow && {
     show: premiumShow,
     mode: 'premium' as const,
     i18nKey: 'compare.premium',
-    badgeLabel: 'Premium experience',
-    badgeClass: 'bg-accent/15 text-accent',
+    badgeLabel: 'Premium Experience',
+    eyebrow: 'Best screen',
     metricText: premiumShow.maxPriceInr ? formatInr(premiumShow.maxPriceInr) : premiumShow.format,
-    metaText: `${formatShowTimeIST(premiumShow.startsAt)} · ${premiumShow.format} · ${premiumShow.language}`,
+    metricSub: premiumShow.format,
+    accentBorder: 'hover:border-fuchsia-500/60',
+    topBar: 'from-violet-400 via-fuchsia-400 to-rose-400',
+    glowBg: 'radial-gradient(240px circle at 100% 0%, rgba(217, 70, 239, 0.16), transparent 70%)',
+    pillClass: 'border-fuchsia-500/35 bg-fuchsia-500/12 text-fuchsia-700 dark:text-fuchsia-300',
+    iconColor: 'text-fuchsia-600 dark:text-fuchsia-300',
+    metricColor: 'text-fuchsia-700 dark:text-fuchsia-300',
+    chips: [formatShowTimeIST(premiumShow.startsAt), premiumShow.language, premiumShow.screenName].filter(Boolean),
   },
 ].filter((c): c is NonNullable<typeof c> => Boolean(c));
 
@@ -292,59 +317,99 @@ const nearestDistrict =
                   hasDualSources &&
                   new Set(bookQuotes.map((q) => q.priceInr)).size > 1;
                 return (
-                  <article class="flex flex-col justify-between gap-3 rounded-xl border border-line bg-canvas-elevated p-4">
-                    <div class="flex items-center justify-between gap-2">
+                  <article
+                    class={`group relative flex flex-col justify-between gap-4 overflow-hidden rounded-2xl border border-line bg-canvas-elevated p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg ${card.accentBorder}`}
+                    style={`background-image: ${card.glowBg};`}
+                  >
+                    <div class={`pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r ${card.topBar}`} aria-hidden="true" />
+
+                    <div class="flex items-start justify-between gap-3 pt-0.5">
                       <span
                         data-i18n={card.i18nKey}
-                        class={`rounded-full px-2.5 py-0.5 font-body text-[11px] font-semibold uppercase tracking-wider ${card.badgeClass}`}
+                        class={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-body text-[10px] font-bold uppercase tracking-wider ${card.pillClass}`}
                       >
-                        {card.badgeLabel}
+                        {card.mode === 'cheapest' && (
+                          <svg class={`h-3 w-3 shrink-0 ${card.iconColor}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 2 2 7l10 5 10-5-10-5Z" />
+                            <path d="m2 17 10 5 10-5" />
+                            <path d="m2 12 10 5 10-5" />
+                          </svg>
+                        )}
+                        {card.mode === 'earliest' && (
+                          <svg class={`h-3 w-3 shrink-0 ${card.iconColor}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9" />
+                            <path d="M12 7v5l3 2" />
+                          </svg>
+                        )}
+                        {card.mode === 'premium' && (
+                          <svg class={`h-3 w-3 shrink-0 ${card.iconColor}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m12 3 2.1 5.2L19.5 10l-4.2 3.6 1.3 5.4L12 16l-4.6 3 1.3-5.4L4.5 10l5.4-1.8L12 3Z" />
+                          </svg>
+                        )}
+                        <span>{card.badgeLabel}</span>
                       </span>
-                      <span class="font-body text-lg font-bold text-ink tabular-nums">
-                        {card.metricText}
+                      <span class="font-body text-[10px] font-medium uppercase tracking-widest text-ink-subtle">
+                        {card.eyebrow}
                       </span>
                     </div>
-                    <div>
-                      <h2
+
+                    <div class="flex flex-col gap-1">
+                      <div class="flex items-baseline gap-2">
+                        <span class={`font-headline text-3xl font-bold leading-none tracking-tight tabular-nums ${card.metricColor}`}>
+                          {card.metricText}
+                        </span>
+                        <span class="font-body text-xs font-medium text-ink-muted truncate">
+                          {card.metricSub}
+                        </span>
+                      </div>
+                      <a
+                        href={`/theatres/${encodeURIComponent(card.show.theatreSlug)}?city=${encodeURIComponent(citySlug)}`}
                         data-ml-text={card.show.theatreNameMl}
-                        class="font-headline text-base font-bold text-ink line-clamp-1"
+                        class="mt-2 font-headline text-[15px] font-bold leading-snug text-ink transition-colors hover:text-accent line-clamp-1"
                       >
                         {card.show.theatreName}
-                      </h2>
-                      <p class="mt-0.5 font-body text-xs text-ink-muted tabular-nums">
-                        {card.metaText}
-                      </p>
-                    </div>
-                    {bookQuotes.length === 0 ? (
-                      <a
-                        href="#compare-table"
-                        class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-line bg-canvas-muted px-4 py-2 text-xs font-semibold text-ink hover:border-accent sm:min-h-[36px]"
-                      >
-                        <span>View in table</span>
                       </a>
-                    ) : hasDualSources ? (
-                      <div class="grid grid-cols-2 gap-2">
-                        {bookQuotes.slice(0, 2).map((q) => (
-                          <BookButton
-                            href={q.bookingUrl}
-                            sourceSlug={q.sourceSlug}
-                            sourceName={q.sourceName}
-                            priceLabel={pricesDiffer ? formatInr(q.priceInr) : undefined}
-                            size="sm"
-                            fullWidth
-                            showArrow={false}
-                            className="min-h-[42px] px-2 text-[11px] sm:min-h-[38px] sm:px-2.5 sm:text-xs"
-                          />
+                      <div class="mt-1.5 flex flex-wrap gap-1.5">
+                        {card.chips.slice(0, 3).map((chip) => (
+                          <span class="inline-flex items-center rounded-md border border-line/80 bg-canvas-muted/80 px-2 py-0.5 font-body text-[11px] font-medium text-ink-muted tabular-nums">
+                            {chip}
+                          </span>
                         ))}
                       </div>
-                    ) : (
-                      <BookButton
-                        href={bookQuotes[0].bookingUrl}
-                        sourceSlug={bookQuotes[0].sourceSlug}
-                        sourceName={bookQuotes[0].sourceName}
-                        fullWidth
-                      />
-                    )}
+                    </div>
+
+                    <div class="mt-auto pt-1">
+                      {bookQuotes.length === 0 ? (
+                        <a
+                          href="#compare-table"
+                          class="inline-flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-full border border-line bg-canvas-muted px-4 py-2 text-xs font-semibold text-ink transition-colors hover:border-accent sm:min-h-[38px]"
+                        >
+                          <span>View in table</span>
+                        </a>
+                      ) : hasDualSources ? (
+                        <div class="grid grid-cols-2 gap-2">
+                          {bookQuotes.slice(0, 2).map((q) => (
+                            <BookButton
+                              href={q.bookingUrl}
+                              sourceSlug={q.sourceSlug}
+                              sourceName={q.sourceName}
+                              priceLabel={pricesDiffer ? formatInr(q.priceInr) : undefined}
+                              size="sm"
+                              fullWidth
+                              showArrow={false}
+                              className="min-h-[42px] px-2 text-[11px] sm:min-h-[38px] sm:px-2.5 sm:text-xs"
+                            />
+                          ))}
+                        </div>
+                      ) : (
+                        <BookButton
+                          href={bookQuotes[0].bookingUrl}
+                          sourceSlug={bookQuotes[0].sourceSlug}
+                          sourceName={bookQuotes[0].sourceName}
+                          fullWidth
+                        />
+                      )}
+                    </div>
                   </article>
                 );
               })}
