@@ -133,7 +133,7 @@ const nearestDistrict =
         <section
           id="compare-movies-grid"
           aria-label="Movies available to compare"
-          class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
+          class="grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
         >
           {comparableMovies.map((movie) => {
             const langs = Array.isArray(movie.languages) ? movie.languages : [];
@@ -142,7 +142,7 @@ const nearestDistrict =
               <article
                 data-langs={langs.join(',')}
                 data-search={`${movie.title} ${movie.titleMl ?? ''} ${langs.join(' ')}`.toLowerCase()}
-                class="compare-movie-card group flex flex-col overflow-hidden rounded-xl border border-line bg-canvas-elevated transition-colors hover:border-accent"
+                class="compare-movie-card group flex min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-canvas-elevated transition-colors hover:border-accent"
               >
                 <a
                   href={detailHref}
@@ -154,22 +154,22 @@ const nearestDistrict =
                     loading="lazy"
                     class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                   />
-                  <div class="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between bg-gradient-to-b from-black/75 via-black/30 to-transparent px-3 pb-6 pt-2.5">
+                  <div class="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between gap-1 bg-gradient-to-b from-black/75 via-black/30 to-transparent px-2 pb-5 pt-2 sm:px-3 sm:pb-6 sm:pt-2.5">
                     <CbfcMark certificate={movie.certificate} onDark />
                     {movie.showCount > 0 && (
-                      <span class="rounded-[6px] bg-black/55 px-2 py-0.5 font-body text-[11px] font-semibold text-white backdrop-blur-[6px] tabular-nums">
+                      <span class="rounded-[6px] bg-black/55 px-1.5 py-0.5 font-body text-[10px] font-semibold text-white backdrop-blur-[6px] tabular-nums sm:px-2 sm:text-[11px]">
                         {movie.showCount} {movie.showCount === 1 ? 'show' : 'shows'}
                       </span>
                     )}
                   </div>
                 </a>
 
-                <div class="flex flex-1 flex-col justify-between gap-3 p-4">
-                  <div class="flex flex-col gap-1">
-                    <div class="flex min-w-0 items-start justify-between gap-2">
+                <div class="flex min-w-0 flex-1 flex-col justify-between gap-2.5 p-2.5 sm:gap-3 sm:p-4">
+                  <div class="flex min-w-0 flex-col gap-1">
+                    <div class="flex min-w-0 flex-col items-start gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-2">
                       <h2
                         data-ml-text={movie.titleMl}
-                        class="min-w-0 flex-1 font-headline text-lg font-bold leading-snug text-ink line-clamp-2"
+                        class="min-w-0 w-full flex-1 font-headline text-sm font-bold leading-snug text-ink line-clamp-2 sm:text-lg"
                       >
                         {movie.title}
                       </h2>
@@ -177,29 +177,29 @@ const nearestDistrict =
                         <Rating rating={movie.rating} />
                       </div>
                     </div>
-                    <p class="text-xs text-ink-muted">
+                    <p class="text-[11px] text-ink-muted line-clamp-1 sm:text-xs">
                       {langs.slice(0, 3).join(', ')}
                       {movie.runtimeMin ? ` · ${formatRuntime(movie.runtimeMin)}` : ''}
                     </p>
                   </div>
 
-                  <div class="flex flex-wrap items-center justify-between gap-2.5 border-t border-line pt-3">
-                    <div class="flex min-w-0 flex-col items-start gap-0.5 leading-none">
+                  <div class="flex flex-col gap-2 border-t border-line pt-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-2.5 sm:pt-3">
+                    <div class="flex min-w-0 flex-row items-baseline justify-between gap-1 leading-none sm:flex-col sm:items-start sm:gap-0.5">
                       {movie.minPriceInr != null ? (
                         <>
-                          <span class="font-body text-[11px] text-ink-muted">Starting from</span>
-                          <span class="font-body text-[19px] font-semibold leading-none tabular-nums text-ink">
+                          <span class="font-body text-[10px] text-ink-muted sm:text-[11px]">From</span>
+                          <span class="font-body text-base font-semibold leading-none tabular-nums text-ink sm:text-[19px]">
                             {formatInr(movie.minPriceInr)}
                           </span>
                         </>
                       ) : (
-                        <span class="font-body text-xs text-ink-muted">Check times</span>
+                        <span class="font-body text-[11px] text-ink-muted sm:text-xs">Check times</span>
                       )}
                     </div>
                     <a
                       href={detailHref}
                       data-i18n="compare.cta"
-                      class="inline-flex min-h-[40px] shrink-0 items-center justify-center whitespace-nowrap rounded-full border border-[#bef264]/60 bg-gradient-to-r from-[#65a30d] via-[#84cc16] to-[#a3e635] px-4 py-2 text-xs font-semibold text-[#1a2e05] shadow-sm transition-all hover:from-[#4d7c0f] hover:via-[#65a30d] hover:to-[#84cc16] hover:text-white sm:min-h-[34px] sm:px-3.5 sm:py-1.5"
+                      class="inline-flex min-h-[36px] w-full shrink-0 items-center justify-center whitespace-nowrap rounded-full border border-[#bef264]/60 bg-gradient-to-r from-[#65a30d] via-[#84cc16] to-[#a3e635] px-2.5 py-1.5 text-[11px] font-semibold text-[#1a2e05] shadow-sm transition-all hover:from-[#4d7c0f] hover:via-[#65a30d] hover:to-[#84cc16] hover:text-white sm:min-h-[34px] sm:w-auto sm:px-3.5 sm:text-xs"
                     >
                       Compare shows
                     </a>
