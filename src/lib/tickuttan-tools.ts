@@ -373,10 +373,45 @@ export async function search_movies(args: Record<string, unknown> = {}) {
   if (args.language != null && !language) return { error: 'invalid language' };
   const limit = clamp(args.limit, 1, 8, 8);
 
+  const todayKey = istDateKey(Date.now());
+  const nowMs = Date.now();
+  const isReleased = (m: { releaseDate: string | null }) =>
+    !m.releaseDate || m.releaseDate.slice(0, 10) <= todayKey;
+
+  const citySlug = city?.slug;
+  const districtSlugs = city
+    ? new Set(ds.cities.filter((c) => c.district === city.district).map((c) => c.slug))
+    : null;
+  const showsByMovie = new Map<number, number>();
+  const showsLangByMovie = new Map<number, Set<string>>();
+  for (const s of ds.shows) {
+    if (districtSlugs && !districtSlugs.has(s.citySlug)) continue;
+    const sMs = new Date(s.startsAt).getTime();
+    if (Number.isFinite(sMs) && sMs < nowMs) continue;
+    showsByMovie.set(s.movieId, (showsByMovie.get(s.movieId) || 0) + 1);
+    if (s.language) {
+      let set = showsLangByMovie.get(s.movieId);
+      if (!set) {
+        set = new Set();
+        showsLangByMovie.set(s.movieId, set);
+      }
+      set.add(String(s.language).toLowerCase());
+    }
+  }
+
   let candidates = ds.movies.slice();
-  if (status === 'now_showing')
-    candidates = candidates.filter((m) => m.status === 'now_showing' || m.status === 're_release');
-  if (status === 'upcoming') candidates = candidates.filter((m) => m.status === 'coming_soon');
+  if (status === 'now_showing') {
+    candidates = candidates.filter(
+      (m) => (m.status === 'now_showing' || m.status === 're_release') && isReleased(m),
+    );
+  }
+  if (status === 'upcoming') {
+    candidates = candidates.filter((m) => m.status === 'coming_soon' || !isReleased(m));
+  }
+  if (city && status === 'now_showing') {
+    // Only include movies that actually have remaining shows in the requested district
+    candidates = candidates.filter((m) => (showsByMovie.get(m.id) || 0) > 0);
+  }
   if (query) {
     const q = query.toLowerCase();
     candidates = candidates.filter(
@@ -388,22 +423,16 @@ export async function search_movies(args: Record<string, unknown> = {}) {
   if (genre) {
     const g = genre.toLowerCase();
     candidates = candidates.filter((m) =>
-      (m.genres || []).some((x) => x.toLowerCase().includes(g)),
+      (m.genres || []).some((x) => x.toLowerCase() === g || x.toLowerCase().includes(g)),
     );
   }
   if (language) {
     const l = language.toLowerCase();
-    candidates = candidates.filter((m) => (m.languages || []).some((x) => x.toLowerCase() === l));
-  }
-
-  const citySlug = city?.slug;
-  const districtSlugs = city
-    ? new Set(ds.cities.filter((c) => c.district === city.district).map((c) => c.slug))
-    : null;
-  const showsByMovie = new Map<number, number>();
-  for (const s of ds.shows) {
-    if (districtSlugs && !districtSlugs.has(s.citySlug)) continue;
-    showsByMovie.set(s.movieId, (showsByMovie.get(s.movieId) || 0) + 1);
+    candidates = candidates.filter((m) => {
+      const showLangs = showsLangByMovie.get(m.id);
+      if (city && showLangs && showLangs.size > 0) return showLangs.has(l);
+      return (m.languages || []).some((x) => x.toLowerCase() === l);
+    });
   }
 
   candidates.sort(
@@ -421,7 +450,9 @@ export async function search_movies(args: Record<string, unknown> = {}) {
     cert: m.certificate,
     rating: m.rating,
     release: m.releaseDate,
+    status: !isReleased(m) ? 'advance_booking' : m.status,
     shows: showsByMovie.get(m.id) || 0,
+    page: `https://showscoutindia.vercel.app/movies/${m.slug}${citySlug ? `?city=${encodeURIComponent(citySlug)}` : ''}`,
   }));
 
   return capOutput({ movies: page, more: Math.max(0, candidates.length - page.length) });
@@ -938,14 +969,33 @@ export async function buildIndex(citySlug: string): Promise<string> {
     ? new Set(ds.cities.filter((c) => c.district === city.district).map((c) => c.slug))
     : null;
 
-  let nowShowing = ds.movies.filter((m) => m.status === 'now_showing' || m.status === 're_release');
+  const todayKey = istDateKey(Date.now());
+  const nowMs = Date.now();
+  const isReleased = (m: { releaseDate: string | null }) =>
+    !m.releaseDate || m.releaseDate.slice(0, 10) <= todayKey;
+
+  let nowShowing = ds.movies.filter(
+    (m) => (m.status === 'now_showing' || m.status === 're_release') && isReleased(m),
+  );
   if (city && districtSlugs) {
     const movieIds = new Set(
-      ds.shows.filter((s: any) => districtSlugs.has(s.citySlug)).map((s: any) => s.movieId),
+      ds.shows
+        .filter((s: any) => {
+          if (!districtSlugs.has(s.citySlug)) return false;
+          const ms = new Date(s.startsAt).getTime();
+          return !Number.isFinite(ms) || ms >= nowMs;
+        })
+        .map((s: any) => s.movieId),
     );
     nowShowing = nowShowing.filter((m) => movieIds.has(m.id));
   }
-  const titles = nowShowing.map((m) => m.title).slice(0, 25);
+  // Include language tags in the index so the model never guesses a movie's language
+  const titles = nowShowing
+    .map((m) => {
+      const langs = (m.languages || []).join('/');
+      return langs ? `${m.title} [${langs}]` : m.title;
+    })
+    .slice(0, 25);
   let more = nowShowing.length - titles.length;
 
   const g = await list_genres(city ? { city: city.slug } : {});
