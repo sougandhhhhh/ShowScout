@@ -366,7 +366,7 @@ try {
       const greetingTextEl = greeting?.querySelector<HTMLElement>('span:first-child');
       if (greetingTextEl) {
         if (m === 'sad') {
-          greetingTextEl.textContent = caption ?? 'Hey, my antenna is sensitive!';
+          greetingTextEl.textContent = caption ?? "I'm sorry, I couldn't find that!";
         } else if (m === 'sleepy') {
           greetingTextEl.textContent = caption ?? CAPTIONS.sleepy;
         } else {
