@@ -38,7 +38,7 @@ const cityName = activeCity?.name ?? 'Kochi';
           1. On-Device Functional Preferences
         </h2>
         <p data-i18n="privacy.p2" class="text-sm leading-relaxed text-ink-muted">
-          ShowScout stores only strictly functional preferences in your browser: your selected Kerala city or district (<span class="font-medium text-ink">showscout_city</span> cookie) and your light/dark theme choice (<span class="font-medium text-ink">showscout-theme</span> in localStorage). These are used solely to preserve your chosen location and appearance across pages and can be cleared anytime in your browser settings.
+          ShowScout stores only strictly functional preferences in your browser: your selected Kerala city or district (<span class="font-medium text-ink">showscout_city</span> cookie), your light/dark theme choice (<span class="font-medium text-ink">showscout-theme</span> in localStorage), and the date of your last location choice (<span class="font-medium text-ink">showscout_location_chosen_date</span> in localStorage). If you use Tickuttan AI, your current chat session (up to 10 messages) is kept only in your browser&apos;s localStorage and automatically clears after 1 hour or when you clear the chat. All local data can be removed anytime in your browser settings.
         </p>
       </section>
 
@@ -53,7 +53,20 @@ const cityName = activeCity?.name ?? 'Kochi';
 
       <section class="space-y-2 border-t border-line pt-5">
         <h2 data-i18n="privacy.h2c" class="font-display text-lg font-semibold text-ink">
-          3. Voluntary Support &amp; UPI Donations
+          3. Tickuttan AI &amp; Bug Reports
+        </h2>
+        <p class="text-sm leading-relaxed text-ink-muted">
+          Messages you send to <span class="font-medium text-ink">Tickuttan AI</span> are forwarded ephemerally to{' '}
+          <a href="https://groq.com/privacy-policy/" target="_blank" rel="noopener noreferrer" class="font-medium text-accent underline underline-offset-2 hover:text-accent-hover">Groq</a>{' '}
+          solely to generate cinema replies. Please avoid sharing passwords, OTPs, card, or UPI details in chat. When you submit the <span class="font-medium text-ink">Report a bug</span> form, only the fields you submit (report type, affected page, subject, description, current page URL, optional email address) and the submission time are sent via the{' '}
+          <a href="https://telegram.org/privacy" target="_blank" rel="noopener noreferrer" class="font-medium text-accent underline underline-offset-2 hover:text-accent-hover">Telegram</a>{' '}
+          Bot API to ShowScout&apos;s private maintenance group. Browser User-Agent / device details are not collected in bug reports. Client IP addresses are processed transiently in memory only for anti-spam rate limiting and are not persisted in ShowScout&apos;s database.
+        </p>
+      </section>
+
+      <section class="space-y-2 border-t border-line pt-5">
+        <h2 class="font-display text-lg font-semibold text-ink">
+          4. Voluntary Support &amp; UPI Donations
         </h2>
         <p class="text-sm leading-relaxed text-ink-muted">
           The &ldquo;Support ShowScout&rdquo; option displays a static UPI QR code and UPI payment link. ShowScout does not process payments on-site, does not collect card, bank, or UPI account details, and does not receive or store personal donor information from your UPI app.
@@ -62,7 +75,7 @@ const cityName = activeCity?.name ?? 'Kochi';
 
       <section class="space-y-2 border-t border-line pt-5">
         <h2 data-i18n="privacy.h2d" class="font-display text-lg font-semibold text-ink">
-          4. Hosting Logs &amp; Third-Party Assets
+          5. Hosting Logs &amp; Third-Party Assets
         </h2>
         <p data-i18n="privacy.p4" class="text-sm leading-relaxed text-ink-muted">
           ShowScout is hosted on Vercel, whose edge infrastructure transiently processes standard HTTP request metadata (such as IP address, request path, and user-agent) to serve pages, mitigate abuse, and maintain uptime under{' '}
@@ -72,7 +85,7 @@ const cityName = activeCity?.name ?? 'Kochi';
 
       <section class="space-y-2 border-t border-line pt-5">
         <h2 data-i18n="privacy.h2e" class="font-display text-lg font-semibold text-ink">
-          5. Outbound Third-Party Links
+          6. Outbound Third-Party Links
         </h2>
         <p data-i18n="privacy.p5" class="text-sm leading-relaxed text-ink-muted">
           Booking buttons, map links, trailer links, and external developer links take you off ShowScout to independent third-party platforms, including{' '}
@@ -84,7 +97,7 @@ const cityName = activeCity?.name ?? 'Kochi';
 
       <section class="space-y-2 border-t border-line pt-5">
         <h2 class="font-display text-lg font-semibold text-ink">
-          6. Children&apos;s Privacy, Your Rights &amp; Contact
+          7. Children&apos;s Privacy, Your Rights &amp; Contact
         </h2>
         <p data-i18n="privacy.p6" class="text-sm leading-relaxed text-ink-muted">
           Because ShowScout does not require registration or build personal profiles, we do not knowingly collect profile data from minors, though hosting infrastructure may still process standard request metadata transiently. To ask about limited technical processing, request correction or deletion of emailed correspondence where applicable, or raise a privacy concern under India&apos;s Digital Personal Data Protection Act framework, contact{' '}
@@ -101,7 +114,7 @@ const cityName = activeCity?.name ?? 'Kochi';
       </section>
 
       <p class="border-t border-line pt-4 font-mono text-xs text-ink-subtle">
-        Last updated: December 16, 2026
+        Last updated: December 19, 2026
       </p>
     </article>
   </div>
