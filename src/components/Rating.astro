@@ -66,7 +66,7 @@ if (raw) {
   }
 }
 ---
-{displayScore && (
+{displayScore ? (
   <span class={`inline-flex items-center gap-1.5 font-body text-xs tabular-nums text-ink-muted ${className}`}>
     {source === 'imdb' ? (
       <span
@@ -91,5 +91,9 @@ if (raw) {
       {source === 'imdb' || source === 'bms' ? `${displayScore}/10` : displayScore}
       {voteCount && <span class="text-ink-subtle">({voteCount})</span>}
     </span>
+  </span>
+) : (
+  <span class={`inline-flex items-center font-body text-[11px] text-ink-subtle ${className}`}>
+    Not rated yet
   </span>
 )}

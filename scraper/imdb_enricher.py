@@ -248,18 +248,25 @@ def enrich_movies_with_imdb(
                         except Exception:
                             imdb_id = None
 
-                    # 2. Fallback: title search via pyimdb
+                    # 2. Fallback: title search via pyimdb (tries full title, prefix before -/:, and suffix after -/:)
                     if not imdb_id:
                         clean_q = re.sub(r"\([^)]*\)|\[[^\]]*\]", "", title).strip() or title
-                        hits = pyimdb.search_titles(clean_q)
-                        hit = _pick_best_imdb_hit(title, target_year, hits)
-                        if not hit:
-                            base_q = _strip_subtitle(clean_q)
-                            if base_q and _norm_title(base_q) != _norm_title(clean_q):
-                                hits2 = pyimdb.search_titles(base_q)
-                                hit = _pick_best_imdb_hit(title, target_year, hits2)
-                        if hit and getattr(hit, "imdb_id", None):
-                            imdb_id = hit.imdb_id
+                        match_year = None if m.get("status") == "re_release" else target_year
+                        candidates_q = [clean_q]
+                        base_q = _strip_subtitle(clean_q)
+                        if base_q and _norm_title(base_q) != _norm_title(clean_q):
+                            candidates_q.append(base_q)
+                        for sep in (" - ", " – ", ": "):
+                            if sep in clean_q:
+                                after = clean_q.split(sep, 1)[1].strip()
+                                if len(after) >= 3 and _norm_title(after) not in {_norm_title(c) for c in candidates_q}:
+                                    candidates_q.append(after)
+                        for cand in candidates_q:
+                            hits = pyimdb.search_titles(cand)
+                            hit = _pick_best_imdb_hit(cand, match_year, hits)
+                            if hit and getattr(hit, "imdb_id", None):
+                                imdb_id = hit.imdb_id
+                                break
 
                     if imdb_id:
                         detail = pyimdb.get_title_detail(imdb_id)

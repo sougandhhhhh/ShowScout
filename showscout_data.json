@@ -9761,7 +9761,7 @@
       "runtime_minutes": 159,
       "release_date": "2026-12-19",
       "status": "now_showing",
-      "review_rating": null,
+      "review_rating": "imdb:8.6/10(2k+)",
       "likes_text": null,
       "synopsis": null,
       "poster_url": "https://assets-in.bmscdn.com/iedb/movies/images/mobile/thumbnail/xlarge/aot--aakasamlo-oka-tara-et00526278-1795410482.jpg",
@@ -9773,7 +9773,9 @@
           "kind": "crew",
           "profile_url": "https://assets-in.bmscdn.com/iedb/artist/images/website/poster/large/pavan-sadineni-40575-24-03-2017-17-56-40.jpg"
         }
-      ]
+      ],
+      "rating": "imdb:8.6/10(2k+)",
+      "rating_source": "imdb"
     },
     {
       "movie_id": "athimanoharam-et00524933",
@@ -11509,7 +11511,7 @@
       "runtime_minutes": 143,
       "release_date": "2026-12-19",
       "status": "re_release",
-      "review_rating": null,
+      "review_rating": "imdb:8.8/10(2k+)",
       "likes_text": null,
       "synopsis": null,
       "poster_url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC/et00488627-dnwcaazsfz-portrait.jpg",
@@ -11551,7 +11553,9 @@
           "kind": "crew",
           "profile_url": null
         }
-      ]
+      ],
+      "rating": "imdb:8.8/10(2k+)",
+      "rating_source": "imdb"
     },
     {
       "movie_id": "thagappan-et00523871",
