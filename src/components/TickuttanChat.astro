@@ -367,6 +367,8 @@ try {
       if (greetingTextEl) {
         if (m === 'sad') {
           greetingTextEl.textContent = caption ?? 'Hey, my antenna is sensitive!';
+        } else if (m === 'sleepy') {
+          greetingTextEl.textContent = caption ?? CAPTIONS.sleepy;
         } else {
           greetingTextEl.textContent = 'Hi! I am Tickuttan AI 👋';
         }
