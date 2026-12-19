@@ -1144,19 +1144,42 @@ const nearestDistrict =
         }
         panelHead.appendChild(htr);
 
-        const rankShadeClass = (vals, val, higherIsBetter) => {
+        const rankShade = (vals, val, higherIsBetter) => {
           const valid = vals.filter((v) => typeof v === 'number' && Number.isFinite(v));
           if (valid.length < 2 || val === null || typeof val !== 'number' || !Number.isFinite(val)) {
-            return '';
+            return null;
           }
+          const isDark = document.documentElement.classList.contains('dark');
           const minV = Math.min(...valid);
           const maxV = Math.max(...valid);
-          if (minV === maxV) return '';
+          if (minV === maxV) {
+            return {
+              cls: 'bg-amber-500/15 text-amber-700 dark:text-amber-300',
+              bg: isDark ? 'rgba(245, 158, 11, 0.16)' : 'rgba(245, 158, 11, 0.18)',
+              fg: isDark ? '#fcd34d' : '#b45309',
+            };
+          }
           const bestV = higherIsBetter ? maxV : minV;
           const worstV = higherIsBetter ? minV : maxV;
-          if (val === bestV) return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold';
-          if (val === worstV) return 'bg-rose-500/15 text-rose-700 dark:text-rose-300';
-          return 'bg-amber-500/15 text-amber-700 dark:text-amber-300';
+          if (val === bestV) {
+            return {
+              cls: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold',
+              bg: isDark ? 'rgba(16, 185, 129, 0.18)' : 'rgba(16, 185, 129, 0.2)',
+              fg: isDark ? '#6ee7b7' : '#047857',
+            };
+          }
+          if (val === worstV) {
+            return {
+              cls: 'bg-rose-500/15 text-rose-700 dark:text-rose-300',
+              bg: isDark ? 'rgba(244, 63, 94, 0.16)' : 'rgba(244, 63, 94, 0.18)',
+              fg: isDark ? '#fda4af' : '#be123c',
+            };
+          }
+          return {
+            cls: 'bg-amber-500/15 text-amber-700 dark:text-amber-300',
+            bg: isDark ? 'rgba(245, 158, 11, 0.16)' : 'rgba(245, 158, 11, 0.18)',
+            fg: isDark ? '#fcd34d' : '#b45309',
+          };
         };
 
         const criteria = [
@@ -1178,8 +1201,12 @@ const nearestDistrict =
           const rowScores = c.score ? summaries.map(c.score) : [];
           for (const s of summaries) {
             const td = document.createElement('td');
-            const shade = c.score ? rankShadeClass(rowScores, c.score(s), c.higherIsBetter) : '';
-            td.className = `px-4 py-3 font-body text-xs transition-colors ${shade || 'text-ink'}`;
+            const shade = c.score ? rankShade(rowScores, c.score(s), c.higherIsBetter) : null;
+            td.className = `px-4 py-3 font-body text-xs transition-colors ${shade ? shade.cls : 'text-ink'}`;
+            if (shade) {
+              td.style.backgroundColor = shade.bg;
+              td.style.color = shade.fg;
+            }
             td.textContent = c.value(s);
             tr.appendChild(td);
           }
