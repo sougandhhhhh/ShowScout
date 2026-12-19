@@ -11,6 +11,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "typecheck": "tsc --noEmit",
+    "check": "astro check",
+    "test:ui": "node tests/responsive-qa.mjs",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "lint:eslint": "eslint .",

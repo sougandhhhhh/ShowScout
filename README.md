@@ -121,3 +121,22 @@ Notes:
 - `pnpm lint` still runs Biome; `pnpm lint:eslint` runs ESLint with accessibility rules.
 - Storybook includes `@storybook/addon-a11y`.
 - `framer-motion` itself is React-only; `motion` (vanilla API) is used for Astro instead.
+
+
+## Responsive & QA Guide
+
+### Design Tokens (`src/styles/global.css`)
+- **Fluid type scale:** `--step-0` (`clamp(0.9375rem, ..., 1rem)`) through `--step-5` (`clamp(2.25rem, ..., 3.5rem)`).
+- **Spacing scale:** `--space-1` (`0.25rem`) through `--space-8` (`4rem`).
+- **Fluid side gutter:** `--page-gutter: clamp(1rem, 4vw, 3rem)`.
+- **Z-index scale:** `--z-bg: 0`, `--z-base: 1`, `--z-nav: 50`, `--z-mascot: 60`, `--z-modal: 70`, `--z-toast: 80`.
+- **Fonts:** `Space Grotesk` / `Manrope` / `Inter` + `Noto Sans Malayalam` + `Noto Sans Tamil`.
+- **Safari/iOS & overflow guards:** `viewport-fit=cover`, `overflow-x: clip`, `min-height: 100dvh` flex-column body, `16px` form inputs under `640px`, `-webkit-tap-highlight-color: transparent`, `textarea:focus-visible`, and `visualViewport` keyboard offset handling in `TickuttanChat.astro`.
+- **Background performance:** `NoiseBackground.astro` caps DPR at `2`, respects `prefers-reduced-motion`, and pauses `requestAnimationFrame` when the tab is hidden.
+
+### Automated Verification
+- TypeScript check: `pnpm typecheck`
+- Astro check: `pnpm check`
+- Lint & format: `pnpm lint` / `pnpm format:check`
+- Responsive overflow matrix (`320px`–`3840px`, dark + light): `pnpm test:ui` (requires `playwright`: `pnpm add -D playwright && npx playwright install chromium`)
+- Lighthouse CI: `pnpm lighthouse`
