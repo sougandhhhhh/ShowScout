@@ -27,7 +27,7 @@ if (isAdvanceBookingMovie(movie)) {
 
 <a
   href={href}
-  class="group flex h-full flex-col overflow-hidden rounded-lg border border-line bg-canvas-elevated transition-colors hover:border-line-strong"
+  class="group flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-canvas-elevated shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/60 hover:shadow-md"
 >
   <div class="relative aspect-[2/3] w-full overflow-hidden bg-canvas-muted">
     {movie.posterUrl ? (
@@ -36,55 +36,58 @@ if (isAdvanceBookingMovie(movie)) {
         alt={`${movie.title} poster`}
         loading="lazy"
         decoding="async"
-        class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+        class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
       />
     ) : (
       <div class="flex h-full w-full flex-col items-center justify-center gap-2 p-4 text-center text-ink-subtle">
         <Icon name="film" class="h-8 w-8" />
-        <span data-ml-text={movie.titleMl ?? ''} class="text-xs font-medium">{movie.title}</span>
+        <span data-ml-text={movie.titleMl ?? ''} class="line-clamp-2 text-xs font-medium">{movie.title}</span>
       </div>
     )}
 
-    {movie.certificate && (
-      <CbfcMark code={movie.certificate} class="absolute left-2 top-2" />
-    )}
-
-    <span class="absolute right-2 top-2 inline-flex h-[22px] shrink-0 items-center rounded-[6px] bg-black/55 px-2 font-body text-[11px] font-semibold leading-none text-white backdrop-blur-[6px]">
-      {statusLabel}
-    </span>
+    <div class="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-1 bg-gradient-to-b from-black/75 via-black/30 to-transparent px-2 pb-5 pt-2">
+      <div class="shrink-0">
+        {movie.certificate && <CbfcMark code={movie.certificate} onDark />}
+      </div>
+      <span class="inline-flex h-[20px] min-w-0 max-w-full items-center truncate rounded-[6px] bg-black/60 px-1.5 font-body text-[10px] font-semibold leading-none text-white backdrop-blur-[6px] sm:h-[22px] sm:px-2 sm:text-[11px]">
+        {statusLabel}
+      </span>
+    </div>
   </div>
 
-  <div class="flex flex-1 flex-col gap-1.5 p-3.5">
+  <div class="flex min-w-0 flex-1 flex-col gap-1.5 p-2.5 sm:p-3.5">
     <h3
       data-ml-text={movie.titleMl ?? ''}
-      class="font-headline text-title-md leading-snug text-ink transition-colors group-hover:text-accent"
+      class="line-clamp-2 font-headline text-sm font-bold leading-snug text-ink transition-colors group-hover:text-accent sm:text-title-md"
     >
       {movie.title}
     </h3>
-    <p class="text-xs text-ink-muted">
+    <p class="line-clamp-1 text-[11px] text-ink-muted sm:text-xs">
       {movie.languages.slice(0, 2).join(', ')}
       {movie.runtimeMin ? ` · ${formatRuntime(movie.runtimeMin)}` : ''}
     </p>
 
-    <div class="mt-auto flex flex-wrap items-end justify-between gap-x-2 gap-y-1.5 border-t border-line pt-2.5">
-      <div class="flex min-w-0 flex-col gap-0.5">
-        <Rating value={movie.rating} />
-        <span class="font-body text-[12px] tabular-nums text-ink-muted">
-          {movie.todayShowCount > 0
-            ? `${movie.todayShowCount} ${movie.todayShowCount === 1 ? 'show' : 'shows'} left today`
-            : movie.releaseDate
-              ? `Releases ${formatShortReleaseDate(movie.releaseDate)}`
-              : 'Bookings opening soon'}
-        </span>
-      </div>
-      {movie.minPriceInr != null && (
-        <div class="flex shrink-0 flex-col items-end gap-0.5 leading-none">
-          <span class="font-body text-[11px] text-ink-muted">Starting from</span>
-          <span class="font-body text-base font-semibold leading-none tabular-nums text-ink min-[380px]:text-lg sm:text-[22px]">
-            {formatInr(movie.minPriceInr)}
-          </span>
+    <div class="mt-auto flex flex-col gap-1.5 border-t border-line pt-2 sm:pt-2.5">
+      <div class="flex min-w-0 items-center justify-between gap-1.5">
+        <div class="min-w-0 shrink-0">
+          <Rating value={movie.rating} />
         </div>
-      )}
+        {movie.minPriceInr != null && (
+          <div class="flex shrink-0 items-baseline gap-1 leading-none">
+            <span class="font-body text-[10px] text-ink-muted sm:text-[11px]">From</span>
+            <span class="font-body text-sm font-bold leading-none tabular-nums text-ink sm:text-base">
+              {formatInr(movie.minPriceInr)}
+            </span>
+          </div>
+        )}
+      </div>
+      <span class="truncate font-body text-[11px] tabular-nums text-ink-muted">
+        {movie.todayShowCount > 0
+          ? `${movie.todayShowCount} ${movie.todayShowCount === 1 ? 'show' : 'shows'} left today`
+          : movie.releaseDate
+            ? `Releases ${formatShortReleaseDate(movie.releaseDate)}`
+            : 'Bookings opening soon'}
+      </span>
     </div>
   </div>
 </a>
