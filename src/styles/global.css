@@ -990,23 +990,33 @@ html.dark select {
   appearance: none;
 }
 
-/* Opener intro box sleek frosted neutral surface (no colorful rim or hover lift) */
+/* Opener intro box theme-tinted glass panel */
 .intro-glass-panel {
-  background: rgba(250, 249, 246, 0.84);
-  border: 1px solid rgba(17, 17, 24, 0.1);
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.54) 0%,
+    rgba(244, 246, 255, 0.34) 100%
+  );
+  border: 1.5px solid color-mix(in srgb, var(--color-accent) 38%, rgba(255, 255, 255, 0.72));
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    0 24px 64px -20px rgba(17, 17, 24, 0.18);
-  -webkit-backdrop-filter: blur(36px) saturate(110%);
-  backdrop-filter: blur(36px) saturate(110%);
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 24px 60px -18px rgba(8, 126, 139, 0.2),
+    0 8px 24px -8px rgba(17, 17, 24, 0.12);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  backdrop-filter: blur(22px) saturate(140%);
 }
 
 :root.dark .intro-glass-panel {
-  background: rgba(14, 17, 23, 0.84);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: linear-gradient(
+    145deg,
+    rgba(20, 24, 36, 0.48) 0%,
+    rgba(12, 15, 22, 0.32) 100%
+  );
+  border: 1.5px solid color-mix(in srgb, var(--color-accent) 42%, rgba(255, 255, 255, 0.18));
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    0 28px 72px -18px rgba(0, 0, 0, 0.72);
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 28px 72px -18px rgba(0, 0, 0, 0.72),
+    0 0 32px -14px color-mix(in srgb, var(--color-accent) 32%, transparent);
 }
 
 @supports not (backdrop-filter: blur(1px)) {
