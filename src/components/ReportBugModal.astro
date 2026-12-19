@@ -114,14 +114,53 @@ const reportEmail = 'showscoutindia@protonmail.com';
           <button
             type="submit"
             id="report-bug-submit"
-            class="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
+            class="report-submit-btn relative inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 overflow-hidden rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-ink transition-all hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-90"
           >
-            Send report
+            <span class="report-btn-idle inline-flex items-center gap-2">
+              <svg class="report-btn-plane h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m22 2-7 20-4-9-9-4Z" />
+                <path d="M22 2 11 13" />
+              </svg>
+              <span>Send report</span>
+            </span>
+            <span class="report-btn-sending hidden items-center gap-2">
+              <span class="report-btn-spinner h-4 w-4 rounded-full border-2 border-current border-t-transparent" aria-hidden="true"></span>
+              <span>Sending…</span>
+            </span>
+            <span class="report-btn-sent hidden items-center gap-2">
+              <svg class="report-btn-check h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
+              <span>Sent</span>
+            </span>
           </button>
         </div>
 
         <p id="report-bug-status" class="text-xs font-medium text-ink-muted" role="status" aria-live="polite"></p>
       </form>
+
+      <!-- 3-second Thank You box shown after "Sent" -->
+      <div
+        id="report-bug-thanks"
+        class="hidden flex-col items-center justify-center py-8 text-center"
+        role="status"
+        aria-live="polite"
+      >
+        <div class="report-thanks-badge flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-500 ring-1 ring-emerald-500/35">
+          <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 6 9 17l-5-5" />
+          </svg>
+        </div>
+        <h3 class="mt-4 font-display text-xl font-bold tracking-tight text-ink sm:text-2xl">
+          Thank you for the report!
+        </h3>
+        <p class="mt-1.5 max-w-xs text-sm text-ink-muted">
+          We&apos;ve received your message and will look into it shortly.
+        </p>
+        <div class="mt-6 h-1 w-40 overflow-hidden rounded-full bg-line">
+          <div id="report-bug-thanks-bar" class="h-full w-full origin-left bg-emerald-500"></div>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -139,11 +178,55 @@ const reportEmail = 'showscoutindia@protonmail.com';
     const card = document.getElementById('report-bug-card');
     const closeBtn = document.getElementById('report-bug-close') as HTMLButtonElement | null;
     const form = document.getElementById('report-bug-form') as HTMLFormElement | null;
+    const thanksBox = document.getElementById('report-bug-thanks');
+    const thanksBar = document.getElementById('report-bug-thanks-bar');
+    const submitBtn = document.getElementById('report-bug-submit') as HTMLButtonElement | null;
     const statusEl = document.getElementById('report-bug-status');
     const pageInput = form?.elements.namedItem('page') as HTMLInputElement | null;
 
     let lastTrigger: HTMLElement | null = null;
     let previousOverflow = '';
+    let sentTimer = 0;
+    let closeTimer = 0;
+
+    function setSubmitState(state: 'idle' | 'sending' | 'sent') {
+      if (!submitBtn) return;
+      submitBtn.dataset.state = state;
+      submitBtn.disabled = state !== 'idle';
+      const idle = submitBtn.querySelector('.report-btn-idle');
+      const sending = submitBtn.querySelector('.report-btn-sending');
+      const sent = submitBtn.querySelector('.report-btn-sent');
+      idle?.classList.toggle('hidden', state !== 'idle');
+      idle?.classList.toggle('inline-flex', state === 'idle');
+      sending?.classList.toggle('hidden', state !== 'sending');
+      sending?.classList.toggle('inline-flex', state === 'sending');
+      sent?.classList.toggle('hidden', state !== 'sent');
+      sent?.classList.toggle('inline-flex', state === 'sent');
+    }
+
+    function clearTimers() {
+      if (sentTimer) {
+        clearTimeout(sentTimer);
+        sentTimer = 0;
+      }
+      if (closeTimer) {
+        clearTimeout(closeTimer);
+        closeTimer = 0;
+      }
+    }
+
+    function resetToForm() {
+      clearTimers();
+      form?.classList.remove('hidden');
+      thanksBox?.classList.add('hidden');
+      thanksBox?.classList.remove('flex', 'report-thanks-in');
+      thanksBar?.classList.remove('report-thanks-bar-run');
+      setSubmitState('idle');
+      if (statusEl) {
+        statusEl.textContent = '';
+        statusEl.className = 'text-xs font-medium text-ink-muted';
+      }
+    }
 
     function focusables(): HTMLElement[] {
       if (!card) return [];
@@ -157,6 +240,7 @@ const reportEmail = 'showscoutindia@protonmail.com';
     function openModal(trigger: HTMLElement | null) {
       lastTrigger = trigger;
       previousOverflow = document.body.style.overflow;
+      resetToForm();
       if (pageInput) pageInput.value = window.location.href;
       modal?.classList.remove('hidden');
       modal?.classList.add('flex');
@@ -169,6 +253,7 @@ const reportEmail = 'showscoutindia@protonmail.com';
     }
 
     function closeModal() {
+      clearTimers();
       modal?.classList.add('hidden');
       modal?.classList.remove('flex');
       document.body.style.overflow = previousOverflow;
@@ -261,7 +346,6 @@ const reportEmail = 'showscoutindia@protonmail.com';
 
     form?.addEventListener('submit', async (event) => {
       event.preventDefault();
-      const submitBtn = document.getElementById('report-bug-submit') as HTMLButtonElement | null;
       if (submitBtn?.disabled) return;
 
       const data = new FormData(form);
@@ -286,12 +370,9 @@ const reportEmail = 'showscoutindia@protonmail.com';
         return;
       }
 
-      if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.textContent = 'Sending…';
-      }
+      setSubmitState('sending');
       if (statusEl) {
-        statusEl.textContent = 'Sending report…';
+        statusEl.textContent = '';
         statusEl.className = 'text-xs font-medium text-ink-muted';
       }
 
@@ -311,6 +392,7 @@ const reportEmail = 'showscoutindia@protonmail.com';
         });
         const payload = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
         if (!res.ok || !payload.ok) {
+          setSubmitState('idle');
           if (statusEl) {
             statusEl.textContent =
               typeof payload.error === 'string'
@@ -321,27 +403,30 @@ const reportEmail = 'showscoutindia@protonmail.com';
           return;
         }
 
-        if (statusEl) {
-          statusEl.textContent = 'Thanks! Your bug report has been sent.';
-          statusEl.className = 'text-xs font-medium text-accent';
-        }
+        // Send -> Sent transition
+        setSubmitState('sent');
         form.reset();
-        window.setTimeout(() => {
-          closeModal();
-          if (statusEl) {
-            statusEl.textContent = '';
-            statusEl.className = 'text-xs font-medium text-ink-muted';
+
+        // Show 3-second Thank You box after the Sent confirmation beat
+        sentTimer = window.setTimeout(() => {
+          form.classList.add('hidden');
+          thanksBox?.classList.remove('hidden');
+          thanksBox?.classList.add('flex', 'report-thanks-in');
+          if (thanksBar) {
+            thanksBar.classList.remove('report-thanks-bar-run');
+            void thanksBar.offsetWidth;
+            thanksBar.classList.add('report-thanks-bar-run');
           }
-        }, 1400);
+          closeTimer = window.setTimeout(() => {
+            closeModal();
+            resetToForm();
+          }, 3000);
+        }, 700);
       } catch {
+        setSubmitState('idle');
         if (statusEl) {
           statusEl.textContent = 'Network error. Please try again.';
           statusEl.className = 'text-xs font-medium text-secondary';
-        }
-      } finally {
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.textContent = 'Send report';
         }
       }
     });
@@ -363,8 +448,59 @@ const reportEmail = 'showscoutindia@protonmail.com';
     pointer-events: none;
   }
 
+  .report-submit-btn[data-state='sent'] {
+    background-color: #10b981;
+    color: #ffffff;
+  }
+
+  .report-btn-spinner {
+    animation: report-spin 0.7s linear infinite;
+  }
+
+  .report-btn-check {
+    animation: report-check-pop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .report-thanks-in {
+    animation: report-bug-pop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .report-thanks-badge {
+    animation: report-check-pop 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .report-thanks-bar-run {
+    animation: report-countdown 3s linear forwards;
+  }
+
   .report-bug-card-in {
     animation: report-bug-pop 0.22s ease-out;
+  }
+
+  @keyframes report-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes report-check-pop {
+    from {
+      opacity: 0;
+      transform: scale(0.5);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes report-countdown {
+    from {
+      transform: scaleX(1);
+    }
+    to {
+      transform: scaleX(0);
+    }
   }
 
   @keyframes report-bug-pop {
@@ -379,7 +515,12 @@ const reportEmail = 'showscoutindia@protonmail.com';
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .report-bug-card-in {
+    .report-bug-card-in,
+    .report-btn-spinner,
+    .report-btn-check,
+    .report-thanks-in,
+    .report-thanks-badge,
+    .report-thanks-bar-run {
       animation: none;
     }
   }
