@@ -45,7 +45,6 @@ const upiHref = enabled
               <Logo size="sm" class="h-6 w-6 sm:h-7 sm:w-7" />
               <span>Enjoying <span class="whitespace-nowrap">ShowScout?</span></span>
             </span>
-            <span id="support-title-thanks" class="hidden">Thank you!</span>
           </h2>
           <p id="support-desc" class="mt-1.5 text-center text-xs leading-relaxed text-ink-muted sm:text-sm">
             Chetta/Chechi, one small favour!<br />
@@ -194,8 +193,6 @@ const upiHref = enabled
 
     const card = document.getElementById('support-card');
     const closeBtn = document.getElementById('support-close') as HTMLButtonElement | null;
-    const titleDefaultEl = document.getElementById('support-title-default');
-    const titleThanksEl = document.getElementById('support-title-thanks');
     const copyBtn = document.getElementById('support-copy') as HTMLButtonElement | null;
     const copyLabel = document.getElementById('support-copy-label');
     const copyIcon = document.getElementById('support-copy-icon');
@@ -235,8 +232,6 @@ const upiHref = enabled
       modal?.classList.remove('hidden');
       modal?.classList.add('flex');
       document.body.style.overflow = 'hidden';
-      titleDefaultEl?.classList.remove('hidden');
-      titleThanksEl?.classList.add('hidden');
       setCopiedState(false);
       if (copyStatus) copyStatus.textContent = '';
       if (card) {
@@ -251,17 +246,10 @@ const upiHref = enabled
       modal?.classList.add('hidden');
       modal?.classList.remove('flex');
       document.body.style.overflow = previousOverflow;
-      titleDefaultEl?.classList.remove('hidden');
-      titleThanksEl?.classList.add('hidden');
       setCopiedState(false);
       const trigger = lastTrigger;
       lastTrigger = null;
       trigger?.focus();
-    }
-
-    function thankYou() {
-      titleDefaultEl?.classList.add('hidden');
-      titleThanksEl?.classList.remove('hidden');
     }
 
     async function copyText(text: string): Promise<boolean> {
@@ -323,7 +311,6 @@ const upiHref = enabled
       if (!text) return;
       const ok = await copyText(text);
       if (!ok) return;
-      thankYou();
       setCopiedState(true);
       if (copyStatus) copyStatus.textContent = 'UPI ID copied to your clipboard.';
       window.clearTimeout(copyTimer);
@@ -332,8 +319,6 @@ const upiHref = enabled
         if (copyStatus) copyStatus.textContent = '';
       }, 2000);
     });
-
-    payBtn?.addEventListener('click', thankYou);
 
     function markQrMissing() {
       if (qrImg) qrImg.classList.add('hidden');
