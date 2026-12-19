@@ -362,16 +362,31 @@ const isRouteActive = (match: string) => {
           >ShowScout</span>
         </a>
 
-        <div class="flex items-center gap-0.5 lg:gap-1">
+        <div
+          id="desktop-nav-tabs"
+          data-nav-tabs
+          class="nav-tabs relative flex items-center gap-0.5 lg:gap-1"
+        >
+          <span
+            data-nav-hover-pill
+            aria-hidden="true"
+            class="nav-tab-hover-pill pointer-events-none absolute left-0 top-0 h-full rounded-full opacity-0"
+          ></span>
+          <span
+            data-nav-active-pill
+            aria-hidden="true"
+            class="nav-tab-active-pill pointer-events-none absolute left-0 top-0 h-full rounded-full opacity-0"
+          ></span>
           {navItems.map((item) => {
             const active = isRouteActive(item.match);
             return (
               <a
                 href={item.href}
                 data-i18n={item.i18n}
+                data-nav-tab
                 aria-current={active ? 'page' : undefined}
-                class={`whitespace-nowrap rounded-full px-2.5 py-1.5 font-label text-label-lg transition-colors lg:px-3.5 ${
-                  active ? 'bg-canvas-elevated text-ink' : 'text-ink-muted hover:text-ink'
+                class={`nav-tab-link relative z-10 whitespace-nowrap rounded-full px-2.5 py-1.5 font-label text-label-lg transition-colors lg:px-3.5 ${
+                  active ? 'is-active text-ink' : 'text-ink-muted hover:text-ink'
                 }`}
               >
                 {item.label}
@@ -410,7 +425,7 @@ const isRouteActive = (match: string) => {
           type="button"
           data-theme-toggle
           aria-label="Switch to light theme"
-          class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-canvas-elevated text-ink transition-colors hover:border-accent"
+          class="theme-toggle-btn relative inline-flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-line bg-canvas-elevated text-ink transition-colors hover:border-accent"
         >
           <span class="theme-icon-wrap" aria-hidden="true">
             <span class="theme-icon-sun">
@@ -419,6 +434,22 @@ const isRouteActive = (match: string) => {
             <span class="theme-icon-moon">
               <Icon name="moon" class="h-4 w-4" />
             </span>
+          </span>
+          <span class="theme-heart-overlay" aria-hidden="true">
+            <svg viewBox="0 0 24 24" class="theme-heart-svg h-4 w-4">
+              <path
+                class="theme-heart-outline"
+                d="M12 20.4c-.3 0-.6-.1-.8-.3C7 16.5 3.5 13.4 3.5 9.2 3.5 6.4 5.7 4.2 8.4 4.2c1.5 0 2.9.7 3.6 1.8.7-1.1 2.1-1.8 3.6-1.8 2.7 0 4.9 2.2 4.9 5 0 4.2-3.5 7.3-7.7 10.9-.2.2-.5.3-.8.3z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              />
+              <path
+                class="theme-heart-fill"
+                d="M12 20.4c-.3 0-.6-.1-.8-.3C7 16.5 3.5 13.4 3.5 9.2 3.5 6.4 5.7 4.2 8.4 4.2c1.5 0 2.9.7 3.6 1.8.7-1.1 2.1-1.8 3.6-1.8 2.7 0 4.9 2.2 4.9 5 0 4.2-3.5 7.3-7.7 10.9-.2.2-.5.3-.8.3z"
+                fill="currentColor"
+              />
+            </svg>
           </span>
         </button>
       </nav>
@@ -458,7 +489,7 @@ const isRouteActive = (match: string) => {
           type="button"
           data-theme-toggle
           aria-label="Switch to light theme"
-          class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line bg-canvas-muted text-ink"
+          class="theme-toggle-btn relative inline-flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-line bg-canvas-muted text-ink"
         >
           <span class="theme-icon-wrap" aria-hidden="true">
             <span class="theme-icon-sun">
@@ -467,6 +498,22 @@ const isRouteActive = (match: string) => {
             <span class="theme-icon-moon">
               <Icon name="moon" class="h-4 w-4" />
             </span>
+          </span>
+          <span class="theme-heart-overlay" aria-hidden="true">
+            <svg viewBox="0 0 24 24" class="theme-heart-svg h-4 w-4">
+              <path
+                class="theme-heart-outline"
+                d="M12 20.4c-.3 0-.6-.1-.8-.3C7 16.5 3.5 13.4 3.5 9.2 3.5 6.4 5.7 4.2 8.4 4.2c1.5 0 2.9.7 3.6 1.8.7-1.1 2.1-1.8 3.6-1.8 2.7 0 4.9 2.2 4.9 5 0 4.2-3.5 7.3-7.7 10.9-.2.2-.5.3-.8.3z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              />
+              <path
+                class="theme-heart-fill"
+                d="M12 20.4c-.3 0-.6-.1-.8-.3C7 16.5 3.5 13.4 3.5 9.2 3.5 6.4 5.7 4.2 8.4 4.2c1.5 0 2.9.7 3.6 1.8.7-1.1 2.1-1.8 3.6-1.8 2.7 0 4.9 2.2 4.9 5 0 4.2-3.5 7.3-7.7 10.9-.2.2-.5.3-.8.3z"
+                fill="currentColor"
+              />
+            </svg>
           </span>
         </button>
       </div>
@@ -540,8 +587,14 @@ const isRouteActive = (match: string) => {
     <!-- Mobile Bottom Navigation Dock (< 768px) -->
     <nav
       aria-label="Mobile navigation"
-      class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-line bg-canvas/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
+      data-mobile-nav-tabs
+      class="mobile-nav-tabs fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-line bg-canvas/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
     >
+      <span
+        data-mobile-nav-indicator
+        aria-hidden="true"
+        class="mobile-nav-indicator pointer-events-none absolute left-0 top-0 h-[2px] rounded-full bg-accent opacity-0"
+      ></span>
       <a
         href={`/?city=${encodeURIComponent(citySlug)}`}
         aria-current={isRouteActive('home') ? 'page' : undefined}
@@ -735,6 +788,13 @@ const isRouteActive = (match: string) => {
           const btn = e.target instanceof Element ? e.target.closest('[data-theme-toggle]') : null;
           if (!btn || wiping) return;
 
+          if (!reducedMotion()) {
+            btn.classList.remove('is-heart-filling');
+            void btn.offsetWidth;
+            btn.classList.add('is-heart-filling');
+            window.setTimeout(() => btn.classList.remove('is-heart-filling'), 680);
+          }
+
           if (
             typeof document.startViewTransition !== 'function' ||
             document.hidden ||
@@ -912,6 +972,199 @@ const isRouteActive = (match: string) => {
             activeCity = '';
           };
         });
+      })();
+    </script>
+    <script is:inline>
+      (() => {
+        if (window.__showScoutNavTabsInit) return;
+        window.__showScoutNavTabsInit = true;
+
+        const reducedMotion = () =>
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const finePointer = () =>
+          window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+        let lastDesktopRect = null;
+        let lastMobileRect = null;
+
+        function measureRect(container, target) {
+          if (!container || !target) return null;
+          const cRect = container.getBoundingClientRect();
+          const tRect = target.getBoundingClientRect();
+          if (tRect.width === 0) return null;
+          return { x: tRect.left - cRect.left, w: tRect.width };
+        }
+
+        function setPillInstant(pill, rect) {
+          if (!pill || !rect) return;
+          pill.style.transition = 'none';
+          pill.style.width = `${rect.w}px`;
+          pill.style.transform = `translate3d(${rect.x}px, 0, 0)`;
+          pill.style.opacity = '1';
+          void pill.offsetWidth;
+          pill.style.transition = '';
+        }
+
+        function setPillAnimated(pill, rect) {
+          if (!pill || !rect) return;
+          pill.style.width = `${rect.w}px`;
+          pill.style.transform = `translate3d(${rect.x}px, 0, 0)`;
+          pill.style.opacity = '1';
+        }
+
+        function syncDesktopTabs(animateFromPrev) {
+          const container = document.querySelector('[data-nav-tabs]');
+          if (!container) return;
+          const pill = container.querySelector('[data-nav-active-pill]');
+          const hoverPill = container.querySelector('[data-nav-hover-pill]');
+          const active = container.querySelector('[data-nav-tab][aria-current="page"]');
+          if (!pill) return;
+
+          if (!active) {
+            pill.style.opacity = '0';
+            lastDesktopRect = null;
+            return;
+          }
+
+          const targetRect = measureRect(container, active);
+          if (!targetRect) return;
+
+          container.classList.add('is-pill-ready');
+
+          if (animateFromPrev && lastDesktopRect && !reducedMotion()) {
+            setPillInstant(pill, lastDesktopRect);
+            requestAnimationFrame(() => {
+              setPillAnimated(pill, targetRect);
+            });
+          } else {
+            setPillInstant(pill, targetRect);
+          }
+
+          lastDesktopRect = targetRect;
+
+          if (hoverPill) {
+            hoverPill.style.opacity = '0';
+          }
+        }
+
+        function syncMobileTabs(animateFromPrev) {
+          const container = document.querySelector('[data-mobile-nav-tabs]');
+          if (!container) return;
+          const indicator = container.querySelector('[data-mobile-nav-indicator]');
+          const active = container.querySelector('a[aria-current="page"]');
+          if (!indicator) return;
+
+          if (!active) {
+            indicator.style.opacity = '0';
+            lastMobileRect = null;
+            return;
+          }
+
+          const rawRect = measureRect(container, active);
+          if (!rawRect) return;
+          const pad = Math.min(rawRect.w * 0.24, 18);
+          const targetRect = { x: rawRect.x + pad, w: Math.max(rawRect.w - pad * 2, 16) };
+
+          if (animateFromPrev && lastMobileRect && !reducedMotion()) {
+            setPillInstant(indicator, lastMobileRect);
+            requestAnimationFrame(() => {
+              setPillAnimated(indicator, targetRect);
+            });
+          } else {
+            setPillInstant(indicator, targetRect);
+          }
+
+          lastMobileRect = targetRect;
+        }
+
+        // Hover preview pill on desktop
+        document.addEventListener('pointerover', (e) => {
+          if (!finePointer()) return;
+          const tab = e.target instanceof Element ? e.target.closest('[data-nav-tab]') : null;
+          if (!tab) return;
+          const container = tab.closest('[data-nav-tabs]');
+          const hoverPill = container?.querySelector('[data-nav-hover-pill]');
+          if (!container || !hoverPill) return;
+          if (tab.getAttribute('aria-current') === 'page') {
+            hoverPill.style.opacity = '0';
+            return;
+          }
+          const rect = measureRect(container, tab);
+          if (!rect) return;
+          if (hoverPill.style.opacity !== '1') {
+            setPillInstant(hoverPill, rect);
+          } else {
+            setPillAnimated(hoverPill, rect);
+          }
+        });
+
+        document.addEventListener('pointerout', (e) => {
+          const from = e.target instanceof Element ? e.target.closest('[data-nav-tabs]') : null;
+          if (!from) return;
+          const related = e.relatedTarget instanceof Element ? e.relatedTarget : null;
+          if (related && from.contains(related)) return;
+          const hoverPill = from.querySelector('[data-nav-hover-pill]');
+          if (hoverPill) hoverPill.style.opacity = '0';
+        });
+
+        // Optimistic slide immediately when clicking a tab
+        document.addEventListener('click', (e) => {
+          if (reducedMotion()) return;
+          const tab = e.target instanceof Element ? e.target.closest('[data-nav-tab]') : null;
+          if (tab) {
+            const container = tab.closest('[data-nav-tabs]');
+            const pill = container?.querySelector('[data-nav-active-pill]');
+            const rect = measureRect(container, tab);
+            if (container && pill && rect) {
+              container.querySelectorAll('[data-nav-tab]').forEach((el) => {
+                el.classList.toggle('is-optimistic', el === tab);
+              });
+              setPillAnimated(pill, rect);
+              lastDesktopRect = rect;
+            }
+            return;
+          }
+          const mTab =
+            e.target instanceof Element ? e.target.closest('[data-mobile-nav-tabs] a') : null;
+          if (mTab) {
+            const container = mTab.closest('[data-mobile-nav-tabs]');
+            const indicator = container?.querySelector('[data-mobile-nav-indicator]');
+            const rawRect = measureRect(container, mTab);
+            if (container && indicator && rawRect) {
+              const pad = Math.min(rawRect.w * 0.24, 18);
+              const rect = { x: rawRect.x + pad, w: Math.max(rawRect.w - pad * 2, 16) };
+              setPillAnimated(indicator, rect);
+              lastMobileRect = rect;
+            }
+          }
+        });
+
+        document.addEventListener('astro:after-swap', () => {
+          syncDesktopTabs(true);
+          syncMobileTabs(true);
+        });
+
+        document.addEventListener('astro:page-load', () => {
+          syncDesktopTabs(true);
+          syncMobileTabs(true);
+        });
+
+        window.addEventListener(
+          'resize',
+          () => {
+            syncDesktopTabs(false);
+            syncMobileTabs(false);
+          },
+          { passive: true },
+        );
+
+        document.fonts?.ready?.then(() => {
+          syncDesktopTabs(false);
+          syncMobileTabs(false);
+        });
+
+        syncDesktopTabs(false);
+        syncMobileTabs(false);
       })();
     </script>
   </body>

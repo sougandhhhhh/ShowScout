@@ -13,7 +13,8 @@
   aria-hidden="true"
   class="route-overlay fixed inset-0 z-[65] flex items-center justify-center bg-canvas/80 px-4 opacity-0 pointer-events-none"
 >
-  <div class="route-overlay-card flex flex-col items-center justify-center rounded-2xl border border-line bg-canvas-elevated/95 px-8 py-6 text-center shadow-2xl">
+  <div class="route-overlay-card relative flex flex-col items-center justify-center overflow-hidden rounded-2xl border border-line bg-canvas-elevated/95 px-8 py-6 text-center shadow-2xl">
+    <div class="route-shimmer-sweep pointer-events-none absolute inset-0" aria-hidden="true"></div>
     <svg
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 790 790"
@@ -31,9 +32,10 @@
       <path d="M 395 32 L 276.8 150.2 L 253.5 224 L 323 293.5 L 395 126.8 L 467 293.5 L 536.5 224 L 513.2 150.2 Z" fill="#2DD395" transform="rotate(270 395 395)" />
     </svg>
 
-    <p class="mt-3 font-headline text-sm font-semibold tracking-tight text-ink">
+    <p class="route-shimmer-text mt-3 font-headline text-sm font-semibold tracking-tight">
       Loading ShowScout…
     </p>
+    <div class="route-shimmer-bar skeleton-shimmer mt-3 h-1.5 w-32 rounded-full" aria-hidden="true"></div>
     <span class="sr-only">Loading page, please wait.</span>
   </div>
 </div>
@@ -59,6 +61,31 @@
     will-change: transform, opacity;
   }
 
+  .route-shimmer-sweep {
+    background: linear-gradient(
+      110deg,
+      transparent 20%,
+      color-mix(in srgb, var(--color-ink) 7%, transparent) 48%,
+      transparent 76%
+    );
+    background-size: 220% 100%;
+    animation: shimmer 1.45s ease-in-out infinite;
+  }
+
+  .route-shimmer-text {
+    background: linear-gradient(
+      90deg,
+      var(--color-ink-muted) 15%,
+      var(--color-ink) 50%,
+      var(--color-ink-muted) 85%
+    );
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shimmer 1.45s ease-in-out infinite;
+  }
+
   @keyframes scout-logo-spin-pulse {
     0% {
       transform: rotate(0deg) scale(0.95);
@@ -75,8 +102,15 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .route-overlay.is-visible .route-showscout-logo {
+    .route-overlay.is-visible .route-showscout-logo,
+    .route-shimmer-sweep,
+    .route-shimmer-text,
+    .route-shimmer-bar {
       animation: none !important;
+    }
+
+    .route-shimmer-text {
+      color: var(--color-ink);
     }
   }
 </style>
