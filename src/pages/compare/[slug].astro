@@ -1130,65 +1130,172 @@ const nearestDistrict =
           const priceSample = matching
             .map((r) => r.getAttribute('data-prices-label'))
             .find((p) => p && p !== '—') || '—';
+          const appQuotes = [];
+          for (const r of matching) {
+            const raw = r.getAttribute('data-prices-label') || '';
+            if (!raw || raw === '—') continue;
+            for (const part of raw.split('/')) {
+              const m = part.trim().match(/^(.+?)\s*₹\s*([\d,]+)/);
+              if (m) appQuotes.push({ app: m[1].trim(), price: Number(m[2].replace(/,/g, '')) });
+            }
+          }
           return {
             name: theatreName,
             count: matching.length,
+            showtimesList: times,
             times: times.length ? times.join(', ') : 'No shows on selected date',
             formats: formats.length ? formats.join(', ') : '—',
             formatsCount: formats.length,
+            langsList: langs,
             langs: langs.length ? langs.join(', ') : '—',
             langsCount: langs.length,
             lowest,
             lowestNum,
+            appQuotes,
             priceSample,
             address,
           };
         });
 
-        // Rank theatres (1st / 2nd / 3rd) when comparing 2 or more
-        const rankByName = new Map();
-        if (summaries.length >= 2) {
-          const metrics = [
-            { get: (s) => s.count, higherIsBetter: true },
-            { get: (s) => s.lowestNum, higherIsBetter: false },
-            { get: (s) => s.formatsCount, higherIsBetter: true },
-            { get: (s) => s.langsCount, higherIsBetter: true },
-          ];
-          const points = summaries.map((s) => ({ name: s.name, score: 0, lowestNum: s.lowestNum ?? 999999, count: s.count }));
-          for (const m of metrics) {
-            const vals = summaries.map(m.get).filter((v) => typeof v === 'number' && Number.isFinite(v));
-            if (vals.length < 2) continue;
-            const minV = Math.min(...vals);
-            const maxV = Math.max(...vals);
-            if (minV === maxV) continue;
-            const bestV = m.higherIsBetter ? maxV : minV;
-            const worstV = m.higherIsBetter ? minV : maxV;
-            summaries.forEach((s, i) => {
-              const v = m.get(s);
-              if (typeof v !== 'number' || !Number.isFinite(v)) return;
-              if (v === bestV) points[i].score += 2;
-              else if (v !== worstV) points[i].score += 1;
-            });
-          }
-          points.sort((a, b) => {
-            if (b.score !== a.score) return b.score - a.score;
-            if (a.lowestNum !== b.lowestNum) return a.lowestNum - b.lowestNum;
-            return b.count - a.count;
+        // Weighted 0-10 ranking engine (mirrors src/lib/compare-rank.ts)
+        const RANK_WEIGHTS = {
+          showtimes: 0.25,
+          lowestPrice: 0.25,
+          formats: 0.2,
+          distance: 0.15,
+          appPrices: 0.1,
+          languages: 0.05,
+        };
+        const clamp10 = (n) => Math.max(0, Math.min(10, n));
+        const r1 = (n) => Math.round(n * 10) / 10;
+        const parseHr24 = (label) => {
+          const m = String(label || '').trim().match(/(\d{1,2}):(\d{2})\s*(am|pm)/i);
+          if (!m) return null;
+          let h = Number.parseInt(m[1], 10);
+          const min = Number.parseInt(m[2], 10);
+          const ap = m[3].toLowerCase();
+          if (ap === 'pm' && h !== 12) h += 12;
+          if (ap === 'am' && h === 12) h = 0;
+          return h + min / 60;
+        };
+        const convScore = (label) => {
+          const h = parseHr24(label);
+          if (h === null) return 5;
+          if (h >= 18 && h < 21) return 10;
+          if (h >= 21 && h <= 22) return 7;
+          if (h > 22) return 5;
+          if (h < 12) return 4;
+          return 6;
+        };
+        const formatBreakdown = (name, fmt) => {
+          const c = `${name} ${fmt}`.toLowerCase();
+          const audio = /dolby\s*atmos|\batmos\b/.test(c) ? 10 : /\b7\.1\b/.test(c) ? 8 : /\b5\.1\b/.test(c) ? 6 : 4;
+          const picture = /laser\s*4k|4k\s*laser|rgb\s*laser/.test(c) ? 10 : /\b4k\b/.test(c) ? 8 : 6;
+          const is3D = /\b3d\b/.test(c) ? 10 : 0;
+          return { total: clamp10(audio * 0.4 + picture * 0.4 + is3D * 0.2), audio };
+        };
+        const assignRanks = (scores) => {
+          const idx = scores
+            .map((score, i) => ({ score, i }))
+            .filter((x) => typeof x.score === 'number' && Number.isFinite(x.score))
+            .sort((a, b) => b.score - a.score);
+          const out = Array(scores.length).fill(null);
+          idx.forEach((cur, pos) => {
+            out[cur.i] = pos > 0 && Math.abs(cur.score - idx[pos - 1].score) < 1e-9 ? out[idx[pos - 1].i] : pos + 1;
           });
-          points.forEach((p, idx) => {
-            if (idx > 0 && p.score === points[idx - 1].score && p.lowestNum === points[idx - 1].lowestNum && p.count === points[idx - 1].count) {
-              rankByName.set(p.name, rankByName.get(points[idx - 1].name));
-            } else {
-              rankByName.set(p.name, idx + 1);
+          return out;
+        };
+
+        const maxShows = Math.max(0, ...summaries.map((s) => s.count));
+        const scShowtimes = summaries.map((s) => {
+          if (!s.showtimesList.length || !maxShows) return 0;
+          return clamp10(r1((10 * (s.count / maxShows)) * 0.6 + Math.max(...s.showtimesList.map(convScore)) * 0.4));
+        });
+        const validLowest = summaries.map((s) => s.lowestNum).filter((n) => typeof n === 'number' && n > 0);
+        const cheapest = validLowest.length ? Math.min(...validLowest) : null;
+        const scLowest = summaries.map((s) => (cheapest && s.lowestNum ? clamp10(r1(10 * (cheapest / s.lowestNum))) : null));
+        const bestAppPerT = summaries.map((s) => {
+          const vs = s.appQuotes.map((q) => q.price).filter((p) => p > 0);
+          return vs.length ? Math.min(...vs) : null;
+        });
+        const validApp = bestAppPerT.filter((p) => p !== null);
+        const bestAppAll = validApp.length ? Math.min(...validApp) : null;
+        const scApp = summaries.map((s, i) => {
+          const mine = bestAppPerT[i];
+          if (bestAppAll === null || mine === null) return null;
+          let sc = 10 * (bestAppAll / mine);
+          if (s.lowestNum !== null && mine > s.lowestNum) sc -= 1;
+          const uniqueApps = new Set(s.appQuotes.map((q) => q.app.toLowerCase()));
+          sc += Math.min(1, Math.max(0, uniqueApps.size - 1) * 0.5);
+          return clamp10(r1(sc));
+        });
+        const fmtDetails = summaries.map((s) => formatBreakdown(s.name, s.formats));
+        const scFormats = fmtDetails.map((d) => r1(d.total));
+        const selectedLangVal = (langSelect?.value || 'all').toLowerCase();
+        const hasLangF = selectedLangVal && selectedLangVal !== 'all';
+        const maxLangs = Math.max(0, ...summaries.map((s) => s.langsCount));
+        const scLangs = summaries.map((s) => {
+          if (hasLangF) return s.langsList.some((l) => l.toLowerCase() === selectedLangVal) ? 10 : 0;
+          return maxLangs ? clamp10(r1(10 * (s.langsCount / maxLangs))) : null;
+        });
+        const scDist = summaries.map(() => null); // No live user geolocation in compare tray
+
+        const catScores = { showtimes: scShowtimes, lowestPrice: scLowest, appPrices: scApp, formats: scFormats, languages: scLangs, distance: scDist };
+        const catRanks = {
+          showtimes: assignRanks(scShowtimes),
+          lowestPrice: assignRanks(scLowest),
+          appPrices: assignRanks(scApp),
+          formats: assignRanks(scFormats),
+          languages: assignRanks(scLangs),
+          distance: assignRanks(scDist),
+        };
+
+        const rankedSummaries = summaries.map((s, i) => {
+          let wSum = 0;
+          let wTot = 0;
+          for (const k of Object.keys(RANK_WEIGHTS)) {
+            const val = catScores[k][i];
+            if (typeof val === 'number' && Number.isFinite(val)) {
+              wSum += val * RANK_WEIGHTS[k];
+              wTot += RANK_WEIGHTS[k];
             }
+          }
+          return {
+            ...s,
+            idx: i,
+            overallScore: wTot > 0 ? r1(wSum / wTot) : 0,
+            audioScore: fmtDetails[i].audio,
+            overallRank: 1,
+          };
+        });
+
+        const rankByName = new Map();
+        const scoreByName = new Map();
+        if (rankedSummaries.length >= 2) {
+          const ordered = [...rankedSummaries].sort((a, b) => {
+            if (Math.abs(b.overallScore - a.overallScore) > 1e-9) return b.overallScore - a.overallScore;
+            if (b.count !== a.count) return b.count - a.count;
+            const ap = a.lowestNum ?? 999999;
+            const bp = b.lowestNum ?? 999999;
+            if (ap !== bp) return ap - bp;
+            return b.audioScore - a.audioScore;
+          });
+          ordered.forEach((p, pos) => {
+            const prev = ordered[pos - 1];
+            const tied = prev && Math.abs(p.overallScore - prev.overallScore) < 1e-9 && p.count === prev.count && p.lowestNum === prev.lowestNum && p.audioScore === prev.audioScore;
+            const r = tied ? rankByName.get(prev.name) : pos + 1;
+            rankByName.set(p.name, r);
           });
         }
+        rankedSummaries.forEach((s) => scoreByName.set(s.name, s.overallScore));
 
+        const ordinal = (r) => (r === 1 ? '1st' : r === 2 ? '2nd' : r === 3 ? '3rd' : `${r}th`);
         const isDarkTheme = document.documentElement.classList.contains('dark');
         const badgeStyleForRank = (rank) => {
           if (rank === 1) {
             return {
               text: '1st · Winner',
+              short: '1st',
               bg: isDarkTheme ? 'rgba(16, 185, 129, 0.22)' : 'rgba(16, 185, 129, 0.18)',
               fg: isDarkTheme ? '#6ee7b7' : '#047857',
               border: isDarkTheme ? 'rgba(16, 185, 129, 0.45)' : 'rgba(16, 185, 129, 0.4)',
@@ -1197,13 +1304,15 @@ const nearestDistrict =
           if (rank === 2) {
             return {
               text: '2nd',
+              short: '2nd',
               bg: isDarkTheme ? 'rgba(245, 158, 11, 0.2)' : 'rgba(245, 158, 11, 0.18)',
               fg: isDarkTheme ? '#fcd34d' : '#b45309',
               border: isDarkTheme ? 'rgba(245, 158, 11, 0.45)' : 'rgba(245, 158, 11, 0.4)',
             };
           }
           return {
-            text: '3rd',
+            text: ordinal(rank),
+            short: ordinal(rank),
             bg: isDarkTheme ? 'rgba(244, 63, 94, 0.18)' : 'rgba(244, 63, 94, 0.16)',
             fg: isDarkTheme ? '#fda4af' : '#be123c',
             border: isDarkTheme ? 'rgba(244, 63, 94, 0.4)' : 'rgba(244, 63, 94, 0.35)',
@@ -1217,7 +1326,7 @@ const nearestDistrict =
         cTh.className = 'w-40 px-4 py-3 text-xs font-semibold text-ink-muted';
         cTh.textContent = 'Criteria';
         htr.appendChild(cTh);
-        for (const s of summaries) {
+        for (const s of rankedSummaries) {
           const th = document.createElement('th');
           th.className = 'px-4 py-3';
           const titleRow = document.createElement('div');
@@ -1239,58 +1348,49 @@ const nearestDistrict =
           }
           const d2 = document.createElement('div');
           d2.className = 'mt-0.5 text-xs font-normal text-ink-muted';
-          d2.textContent = `${s.count} ${s.count === 1 ? 'show' : 'shows'}`;
+          d2.textContent = `${s.count} ${s.count === 1 ? 'show' : 'shows'} · Score ${scoreByName.get(s.name)}/10`;
           th.appendChild(titleRow);
           th.appendChild(d2);
           htr.appendChild(th);
         }
         panelHead.appendChild(htr);
 
-        const rankShade = (vals, val, higherIsBetter) => {
-          const valid = vals.filter((v) => typeof v === 'number' && Number.isFinite(v));
-          if (valid.length < 2 || val === null || typeof val !== 'number' || !Number.isFinite(val)) {
-            return null;
-          }
-          const isDark = document.documentElement.classList.contains('dark');
+        const rankShade = (scores, val) => {
+          const valid = scores.filter((v) => typeof v === 'number' && Number.isFinite(v));
+          if (valid.length < 2 || val === null || typeof val !== 'number' || !Number.isFinite(val)) return null;
           const minV = Math.min(...valid);
           const maxV = Math.max(...valid);
           if (minV === maxV) {
             return {
-              cls: 'bg-amber-500/15 text-amber-700 dark:text-amber-300',
-              bg: isDark ? 'rgba(245, 158, 11, 0.16)' : 'rgba(245, 158, 11, 0.18)',
-              fg: isDark ? '#fcd34d' : '#b45309',
+              bg: isDarkTheme ? 'rgba(245, 158, 11, 0.16)' : 'rgba(245, 158, 11, 0.18)',
+              fg: isDarkTheme ? '#fcd34d' : '#b45309',
             };
           }
-          const bestV = higherIsBetter ? maxV : minV;
-          const worstV = higherIsBetter ? minV : maxV;
-          if (val === bestV) {
+          if (val === maxV) {
             return {
-              cls: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold',
-              bg: isDark ? 'rgba(16, 185, 129, 0.18)' : 'rgba(16, 185, 129, 0.2)',
-              fg: isDark ? '#6ee7b7' : '#047857',
+              bg: isDarkTheme ? 'rgba(16, 185, 129, 0.18)' : 'rgba(16, 185, 129, 0.2)',
+              fg: isDarkTheme ? '#6ee7b7' : '#047857',
             };
           }
-          if (val === worstV) {
+          if (val === minV) {
             return {
-              cls: 'bg-rose-500/15 text-rose-700 dark:text-rose-300',
-              bg: isDark ? 'rgba(244, 63, 94, 0.16)' : 'rgba(244, 63, 94, 0.18)',
-              fg: isDark ? '#fda4af' : '#be123c',
+              bg: isDarkTheme ? 'rgba(244, 63, 94, 0.16)' : 'rgba(244, 63, 94, 0.18)',
+              fg: isDarkTheme ? '#fda4af' : '#be123c',
             };
           }
           return {
-            cls: 'bg-amber-500/15 text-amber-700 dark:text-amber-300',
-            bg: isDark ? 'rgba(245, 158, 11, 0.16)' : 'rgba(245, 158, 11, 0.18)',
-            fg: isDark ? '#fcd34d' : '#b45309',
+            bg: isDarkTheme ? 'rgba(245, 158, 11, 0.16)' : 'rgba(245, 158, 11, 0.18)',
+            fg: isDarkTheme ? '#fcd34d' : '#b45309',
           };
         };
 
         const criteria = [
-          { label: 'Showtimes', value: (s) => s.times, score: (s) => s.count, higherIsBetter: true },
-          { label: 'Lowest Price', value: (s) => s.lowest, score: (s) => s.lowestNum, higherIsBetter: false },
-          { label: 'App Prices', value: (s) => s.priceSample, score: (s) => s.lowestNum, higherIsBetter: false },
-          { label: 'Formats', value: (s) => s.formats, score: (s) => s.formatsCount, higherIsBetter: true },
-          { label: 'Languages', value: (s) => s.langs, score: (s) => s.langsCount, higherIsBetter: true },
-          { label: 'Address', value: (s) => s.address, score: null, higherIsBetter: true },
+          { key: 'showtimes', label: 'Showtimes', value: (s) => s.times },
+          { key: 'lowestPrice', label: 'Lowest Price', value: (s) => s.lowest },
+          { key: 'appPrices', label: 'App Prices', value: (s) => s.priceSample },
+          { key: 'formats', label: 'Formats', value: (s) => s.formats },
+          { key: 'languages', label: 'Languages', value: (s) => s.langs },
+          { key: 'distance', label: 'Address / Distance', value: (s) => `${s.address} (N/A)` },
         ];
 
         panelBody.innerHTML = '';
@@ -1300,20 +1400,71 @@ const nearestDistrict =
           lbl.className = 'px-4 py-3 text-xs font-semibold text-ink-muted';
           lbl.textContent = c.label;
           tr.appendChild(lbl);
-          const rowScores = c.score ? summaries.map(c.score) : [];
-          for (const s of summaries) {
+          const scores = catScores[c.key];
+          const ranks = catRanks[c.key];
+          for (let i = 0; i < rankedSummaries.length; i++) {
+            const s = rankedSummaries[i];
             const td = document.createElement('td');
-            const shade = c.score ? rankShade(rowScores, c.score(s), c.higherIsBetter) : null;
-            td.className = `px-4 py-3 font-body text-xs transition-colors ${shade ? shade.cls : 'text-ink'}`;
+            const shade = rankShade(scores, scores[i]);
+            td.className = 'px-4 py-3 font-body text-xs transition-colors text-ink';
             if (shade) {
               td.style.backgroundColor = shade.bg;
               td.style.color = shade.fg;
             }
-            td.textContent = c.value(s);
+            const wrap = document.createElement('div');
+            wrap.className = 'flex flex-wrap items-center gap-1.5';
+            const valSpan = document.createElement('span');
+            valSpan.textContent = c.value(s);
+            wrap.appendChild(valSpan);
+            if (ranks[i] !== null && rankedSummaries.length >= 2) {
+              const st = badgeStyleForRank(ranks[i]);
+              const tag = document.createElement('span');
+              tag.className = 'inline-flex items-center rounded border px-1.5 py-0.5 text-[9px] font-bold uppercase leading-none';
+              tag.style.backgroundColor = st.bg;
+              tag.style.color = st.fg;
+              tag.style.borderColor = st.border;
+              tag.textContent = st.short;
+              wrap.appendChild(tag);
+            }
+            td.appendChild(wrap);
             tr.appendChild(td);
           }
           panelBody.appendChild(tr);
         }
+
+        // "Why this rank" collapsible breakdown row
+        const whyTr = document.createElement('tr');
+        const whyLbl = document.createElement('td');
+        whyLbl.className = 'px-4 py-3 text-xs font-semibold text-ink-muted';
+        whyLbl.textContent = 'Why this rank';
+        whyTr.appendChild(whyLbl);
+        for (let i = 0; i < rankedSummaries.length; i++) {
+          const td = document.createElement('td');
+          td.className = 'px-4 py-3 font-body text-xs text-ink-muted';
+          const det = document.createElement('details');
+          const sum = document.createElement('summary');
+          sum.className = 'cursor-pointer font-medium text-accent hover:underline';
+          sum.textContent = `Score ${rankedSummaries[i].overallScore}/10 breakdown`;
+          const list = document.createElement('ul');
+          list.className = 'mt-1.5 space-y-0.5 text-[11px]';
+          for (const item of [
+            ['Showtimes', catScores.showtimes[i]],
+            ['Lowest Price', catScores.lowestPrice[i]],
+            ['App Prices', catScores.appPrices[i]],
+            ['Formats', catScores.formats[i]],
+            ['Languages', catScores.languages[i]],
+            ['Distance', catScores.distance[i]],
+          ]) {
+            const li = document.createElement('li');
+            li.textContent = `${item[0]}: ${item[1] === null ? 'N/A' : `${item[1]}/10`}`;
+            list.appendChild(li);
+          }
+          det.appendChild(sum);
+          det.appendChild(list);
+          td.appendChild(det);
+          whyTr.appendChild(td);
+        }
+        panelBody.appendChild(whyTr);
       };
 
       slotSelects.forEach((sel, idx) => {
