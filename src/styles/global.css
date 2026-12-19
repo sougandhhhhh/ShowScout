@@ -984,8 +984,14 @@ html.dark select {
 main article.bg-canvas-elevated,
 main section.bg-canvas-elevated,
 main a.bg-canvas-elevated,
+main li.bg-canvas-elevated,
+main ul.border.bg-canvas-elevated,
+main div.rounded-lg.border.bg-canvas-elevated,
 main div.rounded-xl.border.bg-canvas-elevated,
-main div.rounded-2xl.border.bg-canvas-elevated {
+main div.rounded-2xl.border.bg-canvas-elevated,
+main .rounded-xl.bg-canvas-elevated,
+main .rounded-2xl.bg-canvas-elevated,
+main .rounded-lg.bg-canvas-elevated {
   position: relative;
   background: linear-gradient(
     145deg,
@@ -1011,8 +1017,14 @@ main div.rounded-2xl.border.bg-canvas-elevated {
 :root.dark main article.bg-canvas-elevated,
 :root.dark main section.bg-canvas-elevated,
 :root.dark main a.bg-canvas-elevated,
+:root.dark main li.bg-canvas-elevated,
+:root.dark main ul.border.bg-canvas-elevated,
+:root.dark main div.rounded-lg.border.bg-canvas-elevated,
 :root.dark main div.rounded-xl.border.bg-canvas-elevated,
-:root.dark main div.rounded-2xl.border.bg-canvas-elevated {
+:root.dark main div.rounded-2xl.border.bg-canvas-elevated,
+:root.dark main .rounded-xl.bg-canvas-elevated,
+:root.dark main .rounded-2xl.bg-canvas-elevated,
+:root.dark main .rounded-lg.bg-canvas-elevated {
   background: linear-gradient(
     145deg,
     rgba(32, 36, 52, 0.44) 0%,
@@ -1054,8 +1066,14 @@ main div.rounded-2xl.border.bg-canvas-elevated {
   main article.bg-canvas-elevated,
   main section.bg-canvas-elevated,
   main a.bg-canvas-elevated,
+  main li.bg-canvas-elevated,
+  main ul.border.bg-canvas-elevated,
+  main div.rounded-lg.border.bg-canvas-elevated,
   main div.rounded-xl.border.bg-canvas-elevated,
-  main div.rounded-2xl.border.bg-canvas-elevated {
+  main div.rounded-2xl.border.bg-canvas-elevated,
+  main .rounded-xl.bg-canvas-elevated,
+  main .rounded-2xl.bg-canvas-elevated,
+  main .rounded-lg.bg-canvas-elevated {
     background: var(--color-canvas-elevated);
   }
 }
