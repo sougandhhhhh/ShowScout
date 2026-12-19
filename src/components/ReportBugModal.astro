@@ -265,34 +265,22 @@ const reportEmail = 'showscoutindia@protonmail.com';
       if (submitBtn?.disabled) return;
 
       const data = new FormData(form);
-      const type = String(data.get('type') ?? 'Bug Report').trim();
+      const type = String(data.get('type') ?? '').trim();
       const whichPage = String(data.get('whichPage') ?? '').trim();
       const title = String(data.get('title') ?? '').trim();
       const description = String(data.get('description') ?? '').trim();
       const email = String(data.get('email') ?? '').trim();
       const website = String(data.get('website') ?? '').trim();
 
-      if (!title || !description) {
+      if (!type || !whichPage || !title || description.length < 10) {
         if (statusEl) {
-          statusEl.textContent = 'Please fill in the subject and description.';
-          statusEl.className = 'text-xs font-medium text-secondary';
-        }
-        return;
-      }
-
-      const message = [
-        `Type: ${type}`,
-        `Affected Page: ${whichPage || 'Not provided'}`,
-        `Subject: ${title}`,
-        '',
-        description,
-      ]
-        .join('\n')
-        .slice(0, 1500);
-
-      if (message.length < 10) {
-        if (statusEl) {
-          statusEl.textContent = 'Please add a bit more detail (at least 10 characters).';
+          statusEl.textContent = !type
+            ? 'Please select a report type.'
+            : !whichPage
+              ? 'Please enter the affected page.'
+              : !title
+                ? 'Please enter a subject.'
+                : 'Please describe the issue in at least 10 characters.';
           statusEl.className = 'text-xs font-medium text-secondary';
         }
         return;
@@ -312,8 +300,11 @@ const reportEmail = 'showscoutindia@protonmail.com';
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            message,
-            contact: email.slice(0, 100),
+            type,
+            whichPage: whichPage.slice(0, 160),
+            title: title.slice(0, 120),
+            description: description.slice(0, 1500),
+            email: email.slice(0, 100),
             website,
             page: window.location.href.slice(0, 300),
           }),

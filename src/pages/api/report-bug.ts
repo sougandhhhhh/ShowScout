@@ -63,6 +63,20 @@ function json(payload: Record<string, unknown>, status = 200, extraHeaders?: Rec
   });
 }
 
+const ALLOWED_TYPES = new Set([
+  'Bug Report',
+  'Wrong showtime or price',
+  'Wrong movie or theatre details',
+  'Suggestion',
+]);
+
+function reportHeading(type: string): string {
+  if (type === 'Suggestion') return '💡 <b>New Suggestion</b>';
+  if (type === 'Wrong showtime or price') return '🎟️ <b>Wrong Showtime / Price</b>';
+  if (type === 'Wrong movie or theatre details') return '🎬 <b>Wrong Movie / Theatre Details</b>';
+  return '🐞 <b>New Bug Report</b>';
+}
+
 export const POST: APIRoute = async ({ request, clientAddress }) => {
   let body: Record<string, unknown>;
   try {
@@ -81,15 +95,43 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     return json({ ok: true }, 200);
   }
 
-  const message = typeof body.message === 'string' ? body.message.trim() : '';
-  const contact = typeof body.contact === 'string' ? body.contact.trim() : '';
+  const rawType = typeof body.type === 'string' ? body.type.trim() : '';
+  const type = ALLOWED_TYPES.has(rawType) ? rawType : '';
+  const whichPage = typeof body.whichPage === 'string' ? body.whichPage.trim() : '';
+  const title = typeof body.title === 'string' ? body.title.trim() : '';
+  const description =
+    typeof body.description === 'string'
+      ? body.description.trim()
+      : typeof body.message === 'string'
+        ? body.message.trim()
+        : '';
+  const email =
+    typeof body.email === 'string'
+      ? body.email.trim()
+      : typeof body.contact === 'string'
+        ? body.contact.trim()
+        : '';
   const page = typeof body.page === 'string' ? body.page.trim() : '';
 
-  if (message.length < 10 || message.length > 1500) {
-    return json({ ok: false, error: 'Please describe the bug in 10 to 1500 characters.' }, 400);
+  const isStructuredForm = Boolean(rawType || whichPage || title);
+
+  if (isStructuredForm) {
+    if (!type) {
+      return json({ ok: false, error: 'Please select a report type.' }, 400);
+    }
+    if (!whichPage || whichPage.length > 160) {
+      return json({ ok: false, error: 'Please enter the affected page (up to 160 characters).' }, 400);
+    }
+    if (!title || title.length > 120) {
+      return json({ ok: false, error: 'Please enter a subject (up to 120 characters).' }, 400);
+    }
   }
-  if (contact.length > 100) {
-    return json({ ok: false, error: 'Contact must be 100 characters or fewer.' }, 400);
+
+  if (description.length < 10 || description.length > 1500) {
+    return json({ ok: false, error: 'Please describe the issue in 10 to 1500 characters.' }, 400);
+  }
+  if (email.length > 100) {
+    return json({ ok: false, error: 'Email / contact must be 100 characters or fewer.' }, 400);
   }
   if (page.length > 300) {
     return json({ ok: false, error: 'Page URL is too long.' }, 400);
@@ -99,7 +141,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   const limit = checkRateLimit(ip);
   if (!limit.allowed) {
     return json(
-      { ok: false, error: 'Too many bug reports right now. Please try again in a few minutes.' },
+      { ok: false, error: 'Too many reports right now. Please try again in a few minutes.' },
       429,
       limit.retryAfterSec ? { 'Retry-After': String(limit.retryAfterSec) } : undefined,
     );
@@ -115,16 +157,32 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   const userAgent = (request.headers.get('user-agent') ?? 'Unknown').slice(0, 200);
   const timestamp = new Date().toISOString();
 
-  const text = [
-    '🐞 <b>New bug report</b>',
-    '',
-    escapeHtml(message),
-    '',
-    `<b>Page:</b> ${page ? escapeHtml(page) : 'not given'}`,
-    `<b>Contact:</b> ${contact ? escapeHtml(contact) : 'not given'}`,
-    `<b>Device:</b> ${escapeHtml(userAgent)}`,
-    `<b>Time:</b> ${escapeHtml(timestamp)}`,
-  ].join('\n');
+  const lines = isStructuredForm
+    ? [
+        reportHeading(type),
+        '',
+        `<b>Type:</b> ${escapeHtml(type)}`,
+        `<b>Subject:</b> ${escapeHtml(title)}`,
+        `<b>Affected Page:</b> ${escapeHtml(whichPage)}`,
+        '',
+        '<b>Description:</b>',
+        escapeHtml(description),
+        '',
+        `<b>URL:</b> ${page ? escapeHtml(page) : 'not given'}`,
+        `<b>Email:</b> ${email ? escapeHtml(email) : 'not given'}`,
+        `<b>Device:</b> ${escapeHtml(userAgent)}`,
+        `<b>Time:</b> ${escapeHtml(timestamp)}`,
+      ]
+    : [
+        '🐞 <b>New Bug Report</b>',
+        '',
+        escapeHtml(description),
+        '',
+        `<b>URL:</b> ${page ? escapeHtml(page) : 'not given'}`,
+        `<b>Contact:</b> ${email ? escapeHtml(email) : 'not given'}`,
+        `<b>Device:</b> ${escapeHtml(userAgent)}`,
+        `<b>Time:</b> ${escapeHtml(timestamp)}`,
+      ];
 
   try {
     const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
@@ -132,7 +190,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         chat_id: chatId,
-        text,
+        text: lines.join('\n'),
         parse_mode: 'HTML',
         disable_web_page_preview: true,
       }),
