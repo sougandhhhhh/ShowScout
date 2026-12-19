@@ -52,6 +52,75 @@ function escapeHtml(value: string): string {
   return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 }
 
+function escapeAttr(value: string): string {
+  return escapeHtml(value).replaceAll('"', '&quot;');
+}
+
+function formatIstTimestamp(date: Date): string {
+  const datePart = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Kolkata',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  }).format(date);
+  const timePart = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Kolkata',
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+  })
+    .format(date)
+    .toUpperCase();
+  return `${datePart} · ${timePart} IST`;
+}
+
+function getHeadingParts(type: string): { emoji: string; title: string } {
+  const t = type.trim().toLowerCase();
+  if (t.includes('bug')) return { emoji: '🐞', title: 'New Bug Report' };
+  if (t.includes('suggestion')) return { emoji: '💡', title: 'New Suggestion' };
+  if (t.includes('feedback')) return { emoji: '💬', title: 'New Feedback' };
+  return { emoji: '📩', title: 'New Report' };
+}
+
+function buildMessage(input: {
+  type: string;
+  title: string;
+  description: string;
+  whichPage: string;
+  page: string;
+  email: string;
+  date?: Date;
+}): string {
+  const { emoji, title } = getHeadingParts(input.type);
+  const blocks: string[] = [`${emoji} <b>${title}</b>\n━━━━━━━━━━━━━━━`];
+
+  if (input.title) {
+    blocks.push(`<b>${escapeHtml(input.title)}</b>`);
+  }
+
+  blocks.push(`<blockquote>${escapeHtml(input.description)}</blockquote>`);
+
+  const metaLines: string[] = [];
+  if (input.whichPage) {
+    metaLines.push(`📍 <b>Page</b> · ${escapeHtml(input.whichPage)}`);
+  }
+  if (input.page) {
+    const label = input.page.replace(/^https?:\/\//i, '');
+    metaLines.push(
+      `🔗 <b>Link</b> · <a href="${escapeAttr(input.page)}">${escapeHtml(label)}</a>`,
+    );
+  }
+  if (input.email) {
+    metaLines.push(`✉️ <b>From</b> · ${escapeHtml(input.email)}`);
+  }
+  if (metaLines.length > 0) {
+    blocks.push(metaLines.join('\n'));
+  }
+
+  blocks.push(`🕐 ${formatIstTimestamp(input.date ?? new Date())}`);
+  return blocks.join('\n\n');
+}
+
 function json(payload: Record<string, unknown>, status = 200, extraHeaders?: Record<string, string>) {
   return new Response(JSON.stringify(payload), {
     status,
@@ -69,13 +138,6 @@ const ALLOWED_TYPES = new Set([
   'Wrong movie or theatre details',
   'Suggestion',
 ]);
-
-function reportHeading(type: string): string {
-  if (type === 'Suggestion') return '💡 <b>New Suggestion</b>';
-  if (type === 'Wrong showtime or price') return '🎟️ <b>Wrong Showtime / Price</b>';
-  if (type === 'Wrong movie or theatre details') return '🎬 <b>Wrong Movie / Theatre Details</b>';
-  return '🐞 <b>New Bug Report</b>';
-}
 
 export const POST: APIRoute = async ({ request, clientAddress }) => {
   let body: Record<string, unknown>;
@@ -154,32 +216,14 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     return json({ ok: false, error: 'Bug reporting is temporarily unavailable.' }, 502);
   }
 
-  const timestamp = new Date().toISOString();
-
-  const lines = isStructuredForm
-    ? [
-        reportHeading(type),
-        '',
-        `<b>Type:</b> ${escapeHtml(type)}`,
-        `<b>Subject:</b> ${escapeHtml(title)}`,
-        `<b>Affected Page:</b> ${escapeHtml(whichPage)}`,
-        '',
-        '<b>Description:</b>',
-        escapeHtml(description),
-        '',
-        `<b>URL:</b> ${page ? escapeHtml(page) : 'not given'}`,
-        `<b>Email:</b> ${email ? escapeHtml(email) : 'not given'}`,
-        `<b>Time:</b> ${escapeHtml(timestamp)}`,
-      ]
-    : [
-        '🐞 <b>New Bug Report</b>',
-        '',
-        escapeHtml(description),
-        '',
-        `<b>URL:</b> ${page ? escapeHtml(page) : 'not given'}`,
-        `<b>Contact:</b> ${email ? escapeHtml(email) : 'not given'}`,
-        `<b>Time:</b> ${escapeHtml(timestamp)}`,
-      ];
+  const text = buildMessage({
+    type,
+    title,
+    description,
+    whichPage,
+    page,
+    email,
+  });
 
   try {
     const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
@@ -187,9 +231,9 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         chat_id: chatId,
-        text: lines.join('\n'),
+        text,
         parse_mode: 'HTML',
-        disable_web_page_preview: true,
+        link_preview_options: { is_disabled: true },
       }),
     });
 
