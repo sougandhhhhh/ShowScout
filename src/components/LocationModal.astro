@@ -83,14 +83,19 @@ function getDistrictIconStyle(slug: string): string | undefined {
 <!-- First-visit ShowScout Intro Box -->
 <div
   id="location-intro-modal"
-  class="fixed inset-0 z-[52] hidden h-[100dvh] items-center justify-center overflow-hidden bg-black/75 p-4 backdrop-blur-md"
+  class="ss-dynamic-bg fixed inset-0 z-[52] hidden h-[100dvh] items-center justify-center overflow-hidden p-4"
   role="dialog"
   aria-modal="true"
   aria-labelledby="location-intro-title"
   aria-describedby="location-intro-desc"
 >
-  <div class="w-full max-w-[600px] rounded-3xl bg-gradient-to-br from-accent/50 via-line to-secondary/45 p-px shadow-2xl">
-    <div class="rounded-[23px] bg-canvas-elevated px-8 py-10 text-center sm:px-12 sm:py-12">
+  <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+    <div class="ss-dynamic-bg__layer ss-dynamic-bg__layer--light" data-theme-bg="light"></div>
+    <div class="ss-dynamic-bg__layer ss-dynamic-bg__layer--dark" data-theme-bg="dark"></div>
+    <div class="ss-dynamic-bg__scrim"></div>
+  </div>
+  <div class="relative z-10 w-full max-w-[600px] rounded-3xl bg-gradient-to-br from-accent/50 via-line to-secondary/45 p-px shadow-2xl">
+    <div class="glass-card rounded-[23px] px-8 py-10 text-center sm:px-12 sm:py-12">
       <div class="mx-auto inline-flex items-center justify-center gap-3">
         <Logo size="lg" class="!h-12 !w-12" />
         <span
@@ -120,7 +125,8 @@ function getDistrictIconStyle(slug: string): string | undefined {
           id="intro-browse-freely"
           class="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-full border border-line-strong bg-canvas px-5 text-sm font-semibold text-ink transition-colors hover:border-accent hover:bg-canvas-muted"
         >
-          <span>Browse Freely</span>
+          <Icon name="binoculars" class="h-4 w-4 shrink-0" />
+          <span>Scout Around</span>
         </button>
       </div>
     </div>

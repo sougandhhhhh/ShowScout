@@ -119,8 +119,10 @@
     window.__showScoutBgInit = true;
 
     function syncVisibility() {
-      const container = document.getElementById('noise-bg-container');
-      container?.classList.toggle('is-paused', document.visibilityState === 'hidden');
+      const hidden = document.visibilityState === 'hidden';
+      document.querySelectorAll('.ss-dynamic-bg').forEach((el) => {
+        el.classList.toggle('is-paused', hidden);
+      });
     }
 
     document.addEventListener('visibilitychange', syncVisibility);
