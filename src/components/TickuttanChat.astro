@@ -87,10 +87,8 @@ try {
       </span>
     </span>
     <span class="tickuttan-oval-badge" aria-hidden="true">
-      <span class="tickuttan-oval-photo">
-        <img src="/tickuttan/greeting.webp" alt="" width="40" height="40" class="tickuttan-oval-img" />
-      </span>
-      <span class="tickuttan-oval-dot"></span>
+      <img src="/tickuttan/avatar-light.webp" alt="" width="52" height="52" class="tickuttan-circle-img tickuttan-avatar-light" />
+      <img src="/tickuttan/avatar-dark.webp" alt="" width="52" height="52" class="tickuttan-circle-img tickuttan-avatar-dark" />
     </span>
     <span class="tickuttan-fallback-emoji" aria-hidden="true">🛸</span>
   </button>
@@ -189,8 +187,6 @@ try {
   import { animate } from 'motion';
 
   const MOODS = ['greeting', 'thinking', 'searching', 'success', 'sad', 'sleepy'] as const;
-  const BUBBLE_LEAF =
-    '<span class="tickuttan-bubble-leaf" aria-hidden="true"><svg viewBox="0 0 40 30" focusable="false"><path class="tickuttan-leaf-blade" d="M2 1 C9 11 19 18 38 27 C22 28 8 22 0 9 Z"></path><path class="tickuttan-leaf-vein" d="M4 4 C11 12 20 18 34 25"></path></svg></span>';
   type Mood = typeof MOODS[number];
   const CAPTIONS: Record<Mood, string> = {
     greeting: "ShowScout's AI Assistant",
@@ -423,12 +419,22 @@ try {
       wrap.className = role === 'user' ? 'flex min-w-0 justify-end' : 'flex min-w-0 items-start gap-2';
 
       if (role === 'assistant') {
-        const avatar = document.createElement('img');
-        avatar.src = `/tickuttan/${mood === 'sleepy' ? 'sleepy' : 'greeting'}.webp`;
-        avatar.alt = '';
-        avatar.className = 'mt-0.5 h-6 w-6 shrink-0 rounded-full object-cover';
-        avatar.onerror = () => { avatar.style.display = 'none'; };
-        wrap.appendChild(avatar);
+        const avatarWrap = document.createElement('span');
+        avatarWrap.className = 'mt-0.5 h-7 w-7 shrink-0 overflow-hidden rounded-full';
+        avatarWrap.setAttribute('aria-hidden', 'true');
+        const avatarLight = document.createElement('img');
+        avatarLight.src = '/tickuttan/avatar-light.webp';
+        avatarLight.alt = '';
+        avatarLight.className = 'tickuttan-circle-img tickuttan-avatar-light';
+        avatarLight.onerror = () => { avatarWrap.style.display = 'none'; };
+        const avatarDark = document.createElement('img');
+        avatarDark.src = '/tickuttan/avatar-dark.webp';
+        avatarDark.alt = '';
+        avatarDark.className = 'tickuttan-circle-img tickuttan-avatar-dark';
+        avatarDark.onerror = () => { avatarWrap.style.display = 'none'; };
+        avatarWrap.appendChild(avatarLight);
+        avatarWrap.appendChild(avatarDark);
+        wrap.appendChild(avatarWrap);
       }
 
       const bubble = document.createElement('div');
@@ -440,20 +446,11 @@ try {
       textEl.className = 'tickuttan-bubble-text';
       textEl.textContent = text;
       bubble.appendChild(textEl);
-      if (role === 'assistant') bubble.insertAdjacentHTML('beforeend', BUBBLE_LEAF);
       wrap.appendChild(bubble);
       messagesEl.appendChild(wrap);
       if (scroll) messagesEl.scrollTop = messagesEl.scrollHeight;
       if (scroll && role === 'assistant' && !reducedMotion) {
         animate(wrap, { opacity: [0, 1], y: [6, 0] }, { duration: 0.22, easing: 'ease-out' });
-        const leaf = bubble.querySelector('.tickuttan-bubble-leaf');
-        if (leaf) {
-          animate(
-            leaf,
-            { scale: [0.4, 1], rotate: [-18, 0] },
-            { duration: 0.3, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
-          );
-        }
       }
       return bubble;
     }

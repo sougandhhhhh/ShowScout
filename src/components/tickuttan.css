@@ -122,45 +122,36 @@
   box-shadow: 0 0 14px rgba(34, 211, 238, 0.85);
 }
 
-/* Minimized small oval icon state */
+/* Minimized circular Stitch mascot badge (dark & light theme) */
 .tickuttan-oval-badge {
   display: none;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  width: 100%;
-  height: 100%;
-  padding: 4px 8px;
-  box-sizing: border-box;
-  border-radius: 9999px;
-  border: 1px solid color-mix(in srgb, var(--color-accent) 55%, var(--color-line));
-  background: linear-gradient(135deg, var(--color-canvas-elevated), var(--color-canvas-muted));
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3), 0 0 12px rgba(34, 211, 238, 0.22);
-}
-.tickuttan-oval-photo {
-  width: 30px;
-  height: 30px;
+  width: 52px;
+  height: 52px;
   border-radius: 9999px;
   overflow: hidden;
-  flex-shrink: 0;
-  border: 1px solid color-mix(in srgb, var(--color-accent) 45%, var(--color-line));
-  background: #0b1220;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+  transition: transform 180ms ease, box-shadow 180ms ease;
 }
-.tickuttan-oval-img {
+.tickuttan-circle-img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 20%;
-  transform: scale(1.45);
-  transform-origin: 50% 24%;
-}
-.tickuttan-oval-dot {
-  width: 7px;
-  height: 7px;
   border-radius: 9999px;
-  background: var(--color-accent);
-  box-shadow: 0 0 8px var(--color-accent);
+}
+.tickuttan-avatar-light {
+  display: block;
+}
+.tickuttan-avatar-dark {
+  display: none;
+}
+html.dark .tickuttan-avatar-light {
+  display: none;
+}
+html.dark .tickuttan-avatar-dark {
+  display: block;
 }
 .tickuttan-root.is-minimized .tickuttan-minimize,
 .tickuttan-root.is-minimized .tickuttan-figure,
@@ -168,12 +159,13 @@
   display: none !important;
 }
 .tickuttan-root.is-minimized .tickuttan-launcher {
-  width: 72px;
-  height: 42px;
+  width: 52px;
+  height: 52px;
   border-radius: 9999px;
+  transition: transform 180ms ease;
 }
 .tickuttan-root.is-minimized .tickuttan-launcher:hover {
-  transform: translateY(-2px);
+  transform: translateY(-2px) scale(1.05);
 }
 .tickuttan-root.is-minimized .tickuttan-oval-badge {
   display: flex;
@@ -420,31 +412,6 @@
   .tickuttan-leaf--sm {
     animation: none;
   }
-}
-
-/* Leaf tail on each assistant chat bubble, pointing back at the mascot */
-.tickuttan-bubble-leaf {
-  position: absolute;
-  left: -10px;
-  bottom: 2px;
-  width: 17px;
-  height: 13px;
-  pointer-events: none;
-  transform: scaleX(-1);
-  transform-origin: right bottom;
-}
-.tickuttan-bubble-leaf svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.tickuttan-bubble-leaf .tickuttan-leaf-blade {
-  fill: var(--color-canvas);
-}
-.tickuttan-bubble-leaf .tickuttan-leaf-vein {
-  stroke: var(--color-line);
-  stroke-width: 2;
 }
 
 .tickuttan-panel {
