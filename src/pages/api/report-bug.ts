@@ -154,7 +154,6 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     return json({ ok: false, error: 'Bug reporting is temporarily unavailable.' }, 502);
   }
 
-  const userAgent = (request.headers.get('user-agent') ?? 'Unknown').slice(0, 200);
   const timestamp = new Date().toISOString();
 
   const lines = isStructuredForm
@@ -170,7 +169,6 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
         '',
         `<b>URL:</b> ${page ? escapeHtml(page) : 'not given'}`,
         `<b>Email:</b> ${email ? escapeHtml(email) : 'not given'}`,
-        `<b>Device:</b> ${escapeHtml(userAgent)}`,
         `<b>Time:</b> ${escapeHtml(timestamp)}`,
       ]
     : [
@@ -180,7 +178,6 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
         '',
         `<b>URL:</b> ${page ? escapeHtml(page) : 'not given'}`,
         `<b>Contact:</b> ${email ? escapeHtml(email) : 'not given'}`,
-        `<b>Device:</b> ${escapeHtml(userAgent)}`,
         `<b>Time:</b> ${escapeHtml(timestamp)}`,
       ];
 
