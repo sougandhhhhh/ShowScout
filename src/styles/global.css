@@ -978,3 +978,71 @@ html.dark select {
   -webkit-appearance: none;
   appearance: none;
 }
+
+/* Frosted glass card surface (dark & light theme-aware with Safari + no-blur fallback) */
+.glass-card {
+  position: relative;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(247, 247, 252, 0.56) 100%
+  );
+  border: 1px solid rgba(17, 17, 24, 0.09);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 10px 30px -12px rgba(17, 17, 24, 0.12),
+    0 2px 8px -2px rgba(17, 17, 24, 0.06);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  transition:
+    transform var(--dur-med) var(--ease-out),
+    border-color var(--dur-fast) ease,
+    box-shadow var(--dur-med) var(--ease-out),
+    background-color var(--dur-fast) ease;
+}
+
+:root.dark .glass-card {
+  background: linear-gradient(
+    145deg,
+    rgba(28, 30, 42, 0.62) 0%,
+    rgba(16, 17, 25, 0.5) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 14px 36px -14px rgba(0, 0, 0, 0.6),
+    0 2px 10px -2px rgba(0, 0, 0, 0.35);
+}
+
+@media (hover: hover) {
+  .glass-card:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--color-accent) 48%, rgba(17, 17, 24, 0.12));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      0 18px 36px -14px rgba(8, 126, 139, 0.18),
+      0 4px 12px -2px rgba(17, 17, 24, 0.08);
+  }
+
+  :root.dark .glass-card:hover {
+    border-color: color-mix(in srgb, var(--color-accent) 52%, rgba(255, 255, 255, 0.14));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      0 18px 42px -12px rgba(0, 0, 0, 0.72),
+      0 0 24px -10px color-mix(in srgb, var(--color-accent) 32%, transparent);
+  }
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .glass-card {
+    background: var(--color-canvas-elevated);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-card,
+  .glass-card:hover {
+    transform: none;
+    transition: border-color var(--dur-fast) ease;
+  }
+}
