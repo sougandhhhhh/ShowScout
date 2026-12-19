@@ -882,6 +882,15 @@ try {
       abortController = new AbortController();
       const signal = abortController.signal;
       const timeoutId = window.setTimeout(() => abortController?.abort(), 25000);
+      const showSadTemporarily = (caption?: string) => {
+        setMascotState('sad', caption);
+        if (antennaSadResetTimer) window.clearTimeout(antennaSadResetTimer);
+        antennaSadResetTimer = window.setTimeout(() => {
+          antennaSadResetTimer = null;
+          if (mood === 'sad' && !streaming) setMascotState('greeting', undefined, true);
+        }, 5000);
+      };
+
       try {
         setMascotState('searching');
         const res = await fetch('/api/chat', {
@@ -901,7 +910,7 @@ try {
           const fallbackMsg = "Aiyyo, Tickuttan couldn't get an answer right now. Please try again in a moment.";
           setBubbleText(bubble, serverMsg.trim() || fallbackMsg);
           appendRetryButton(bubble);
-          setMascotState('sad');
+          showSadTemporarily();
           history.push({ role: 'assistant', content: serverMsg.trim() || fallbackMsg });
           saveHistory();
           return;
@@ -920,10 +929,10 @@ try {
         if (full.trim()) {
           const replyKind = classifyReplyMood(full);
           if (replyKind === 'refusal') {
-            setMascotState('sad', "I can't help with that!");
+            showSadTemporarily("I can't help with that!");
           } else if (replyKind === 'unavailable') {
             appendUnavailableChips(bubble);
-            setMascotState('sad', "I'm sorry, I couldn't find that!");
+            showSadTemporarily("I'm sorry, I couldn't find that!");
           } else {
             setMascotState('success');
             showConfetti();
@@ -934,7 +943,7 @@ try {
           const emptyMsg = "Sorry, I couldn't find any shows for that. Try another date or city?";
           setBubbleText(bubble, emptyMsg);
           appendUnavailableChips(bubble);
-          setMascotState('sad');
+          showSadTemporarily();
           history.push({ role: 'assistant', content: emptyMsg });
         }
         saveHistory();
@@ -944,7 +953,7 @@ try {
         if (!isAbort) console.error(err);
         setBubbleText(bubble, errMsg);
         appendRetryButton(bubble);
-        setMascotState('sad');
+        showSadTemporarily();
         history.push({ role: 'assistant', content: errMsg });
         saveHistory();
       } finally {
