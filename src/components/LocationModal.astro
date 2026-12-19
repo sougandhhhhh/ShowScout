@@ -295,7 +295,7 @@ function getDistrictIconStyle(slug: string): string | undefined {
 
                       <span
                         style={getDistrictIconStyle(d.slug)}
-                        class={`district-symbol relative flex h-16 w-16 items-center justify-center transition-transform duration-150 group-hover:scale-105 ${
+                        class={`district-symbol relative mx-auto flex h-14 w-14 shrink-0 items-center justify-center transition-transform duration-150 group-hover:scale-105 sm:h-16 sm:w-16 ${
                           isSelected ? 'text-ink' : 'text-ink-muted group-hover:text-ink'
                         }`}
                         aria-hidden="true"
@@ -387,16 +387,28 @@ function getDistrictIconStyle(slug: string): string | undefined {
 
   :global(.district-symbol > svg),
   :global(.district-symbol > span > svg) {
+    display: block;
     width: 48px;
     height: 48px;
+    margin: 0 auto;
     filter: none;
     transform: translate(
         var(--district-icon-offset-x, 0px),
         var(--district-icon-offset-y, 0px)
       )
       scale(var(--district-icon-scale, 1.495));
-    transform-origin: center;
+    transform-origin: center center;
     transition: filter 180ms ease;
+  }
+
+  @media (max-width: 639px) {
+    :global(.district-symbol > svg),
+    :global(.district-symbol > span > svg) {
+      width: 44px;
+      height: 44px;
+      transform: scale(1.15);
+      transform-origin: center center;
+    }
   }
 
   :global(.district-card:hover .district-symbol > svg) {
