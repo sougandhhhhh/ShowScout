@@ -533,7 +533,7 @@ try {
       history.push({ role: 'user', content: text });
       saveHistory();
 
-      setMood('thinking');
+      setMood('searching');
       const bubble = appendBubble('assistant', '');
       if (!bubble) {
         streaming = false;
@@ -575,12 +575,10 @@ try {
         if (!res.body) throw new Error('no body');
         const reader = res.body.getReader();
         const decoder = new TextDecoder();
-        let firstChunk = true;
         while (true) {
           const { done, value } = await reader.read();
           if (done) break;
           full += decoder.decode(value, { stream: true });
-          if (firstChunk) { firstChunk = false; setMood('searching'); }
           setBubbleText(bubble, full);
           if (messagesEl) messagesEl.scrollTop = messagesEl.scrollHeight;
         }
