@@ -4,7 +4,7 @@ import { ClientRouter } from 'astro:transitions';
 import DeveloperModal from '@components/DeveloperModal.astro';
 import Icon from '@components/Icon.astro';
 import LocationModal from '@components/LocationModal.astro';
-import ReportBugModal from '@components/ReportBugModal.astro';
+import ReportBug from '@components/ReportBug.astro';
 import TickuttanChat from '@components/TickuttanChat.astro';
 import Logo from '@components/Logo.astro';
 import NoiseBackground from '@components/NoiseBackground.astro';
@@ -555,14 +555,7 @@ const isRouteActive = (match: string) => {
           <a data-i18n="footer.privacy" href="/privacy" class="inline-flex min-h-[28px] items-center hover:text-ink sm:min-h-[44px]">Privacy</a>
           <span class="h-4 w-px bg-line sm:hidden" aria-hidden="true"></span>
           <span class="hidden h-4 w-px bg-line sm:block" aria-hidden="true"></span>
-          <button
-            type="button"
-            data-open-report-bug
-            aria-haspopup="dialog"
-            class="inline-flex min-h-[28px] items-center hover:text-ink sm:min-h-[44px]"
-          >
-            Report a bug
-          </button>
+          <ReportBug />
           {supportEnabled && (
             <button
               type="button"
@@ -668,7 +661,6 @@ const isRouteActive = (match: string) => {
     <RouteLoadingOverlay />
     <SupportModal upiId={upiId} />
     <DeveloperModal />
-    <ReportBugModal />
     <TickuttanChat citySlug={citySlug} />
 
     <script is:inline>
