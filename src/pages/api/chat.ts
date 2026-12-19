@@ -159,7 +159,16 @@ async function fetchGroq(
   }
 }
 
+const MAX_BODY_BYTES = 16 * 1024;
+
 function userId(request: Request, clientAddress?: string): string {
+  const vercelFwd = request.headers.get('x-vercel-forwarded-for');
+  if (vercelFwd) {
+    const first = vercelFwd.split(',')[0].trim();
+    if (first) return first;
+  }
+  const realIp = request.headers.get('x-real-ip')?.trim();
+  if (realIp) return realIp;
   if (clientAddress?.trim()) return clientAddress.trim();
   const fwd = request.headers.get('x-forwarded-for');
   if (fwd) {
@@ -193,11 +202,24 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     return plainReply('Tickuttan is not configured.', 503);
   }
 
+  const contentType = (request.headers.get('content-type') ?? '').toLowerCase();
+  if (!contentType.includes('application/json')) {
+    return plainReply('Content-Type must be application/json.', 415);
+  }
+  const contentLength = Number.parseInt(request.headers.get('content-length') ?? '', 10);
+  if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
+    return plainReply('Request payload is too large.', 413);
+  }
+
   let body: unknown = {};
   try {
-    body = await request.json();
+    const rawText = await request.text();
+    if (rawText.length > MAX_BODY_BYTES) {
+      return plainReply('Request payload is too large.', 413);
+    }
+    body = JSON.parse(rawText);
   } catch {
-    body = {};
+    return plainReply('Invalid JSON payload.', 400);
   }
 
   const messages = coerceMessages((body as { messages?: unknown })?.messages);
