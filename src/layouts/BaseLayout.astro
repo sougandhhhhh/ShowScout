@@ -384,6 +384,7 @@ const isRouteActive = (match: string) => {
                 href={item.href}
                 data-i18n={item.i18n}
                 data-nav-tab
+                data-astro-prefetch="hover"
                 aria-current={active ? 'page' : undefined}
                 class={`nav-tab-link relative z-10 whitespace-nowrap rounded-full px-2.5 py-1.5 font-label text-label-lg transition-colors lg:px-3.5 ${
                   active ? 'is-active text-ink' : 'text-ink-muted hover:text-ink'
@@ -597,6 +598,7 @@ const isRouteActive = (match: string) => {
       ></span>
       <a
         href={`/?city=${encodeURIComponent(citySlug)}`}
+        data-astro-prefetch="hover"
         aria-current={isRouteActive('home') ? 'page' : undefined}
         class={`flex min-h-[56px] flex-col items-center justify-center gap-1 text-[11px] font-semibold ${
           isRouteActive('home') ? 'text-accent' : 'text-ink-muted'
@@ -607,6 +609,7 @@ const isRouteActive = (match: string) => {
       </a>
       <a
         href={`/movies?city=${encodeURIComponent(citySlug)}`}
+        data-astro-prefetch="hover"
         aria-current={isRouteActive('/movies') ? 'page' : undefined}
         class={`flex min-h-[56px] flex-col items-center justify-center gap-1 text-[11px] font-semibold ${
           isRouteActive('/movies') ? 'text-accent' : 'text-ink-muted'
@@ -617,6 +620,7 @@ const isRouteActive = (match: string) => {
       </a>
       <a
         href={`/theatres?city=${encodeURIComponent(citySlug)}`}
+        data-astro-prefetch="hover"
         aria-current={isRouteActive('/theatres') ? 'page' : undefined}
         class={`flex min-h-[56px] flex-col items-center justify-center gap-1 text-[11px] font-semibold ${
           isRouteActive('/theatres') ? 'text-accent' : 'text-ink-muted'
@@ -627,6 +631,7 @@ const isRouteActive = (match: string) => {
       </a>
       <a
         href={`/compare?city=${encodeURIComponent(citySlug)}`}
+        data-astro-prefetch="hover"
         aria-current={isRouteActive('/compare') ? 'page' : undefined}
         class={`flex min-h-[56px] flex-col items-center justify-center gap-1 text-[11px] font-semibold ${
           isRouteActive('/compare') ? 'text-accent' : 'text-ink-muted'
@@ -714,8 +719,10 @@ const isRouteActive = (match: string) => {
         document.addEventListener('astro:page-load', syncThemeFromStorage);
 
         let slowOverlayTimer = 0;
-        const SLOW_OVERLAY_THRESHOLD_MS = 350;
+        let isNavigating = false;
+        const SLOW_OVERLAY_THRESHOLD_MS = 900;
         const hideSlowOverlay = () => {
+          isNavigating = false;
           if (slowOverlayTimer) {
             clearTimeout(slowOverlayTimer);
             slowOverlayTimer = 0;
@@ -733,8 +740,10 @@ const isRouteActive = (match: string) => {
         };
         document.addEventListener('astro:before-preparation', (event) => {
           hideSlowOverlay();
+          isNavigating = true;
           event.signal?.addEventListener('abort', hideSlowOverlay, { once: true });
           slowOverlayTimer = window.setTimeout(() => {
+            if (!isNavigating || event.signal?.aborted) return;
             const cityOverlay = document.getElementById('city-change-overlay');
             if (cityOverlay && !cityOverlay.classList.contains('hidden')) return;
             const overlay = document.getElementById('route-loading-overlay');
