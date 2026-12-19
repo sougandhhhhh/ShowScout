@@ -1001,91 +1001,39 @@ button:not(footer button):not(:disabled):active,
   transform: scale(0.93);
 }
 
-/* Theme toggle filling-heart animation */
-.theme-toggle-btn .theme-icon-wrap {
-  transition:
-    opacity 160ms ease,
-    transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.theme-heart-overlay {
-  position: absolute;
-  inset: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: #f13e97;
-  opacity: 0;
-  transform: scale(0.65);
-  pointer-events: none;
-}
-
-.theme-heart-fill {
+/* Theme toggle Sun & Moon liquid fill animation */
+.theme-sun-fill,
+.theme-moon-fill {
   clip-path: inset(100% 0 0 0);
+  transition: clip-path 380ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.theme-toggle-btn.is-heart-filling .theme-icon-wrap {
-  opacity: 0;
-  transform: scale(0.6);
-  transition:
-    opacity 140ms ease,
-    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+.theme-moon-fill {
+  fill: var(--color-accent);
 }
 
-.theme-toggle-btn.is-heart-filling .theme-heart-overlay {
-  animation: theme-heart-pop 660ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.theme-sun-fill {
+  fill: #f59e0b;
 }
 
-.theme-toggle-btn.is-heart-filling .theme-heart-fill {
-  animation: theme-heart-liquid-fill 440ms cubic-bezier(0.22, 1, 0.36, 1) 40ms forwards;
+.theme-toggle-btn.is-heart-filling .theme-sun-fill,
+.theme-toggle-btn.is-heart-filling .theme-moon-fill {
+  animation: theme-symbol-fill 560ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .theme-toggle-btn:hover .theme-icon-wrap {
-    opacity: 0;
-    transform: scale(0.75);
-  }
-
-  .theme-toggle-btn:hover .theme-heart-overlay {
-    opacity: 1;
-    transform: scale(1);
-    transition:
-      opacity 180ms ease,
-      transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .theme-toggle-btn:hover .theme-heart-fill {
+  .theme-toggle-btn:hover .theme-sun-fill,
+  .theme-toggle-btn:hover .theme-moon-fill {
     clip-path: inset(0% 0 0 0);
-    transition: clip-path 380ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
-@keyframes theme-heart-pop {
-  0% {
-    opacity: 0;
-    transform: scale(0.6);
-  }
-  20% {
-    opacity: 1;
-    transform: scale(1.12);
-  }
-  55% {
-    opacity: 1;
-    transform: scale(1.02);
-  }
-  78% {
-    opacity: 1;
-    transform: scale(1.18);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(0.75);
-  }
-}
-
-@keyframes theme-heart-liquid-fill {
+@keyframes theme-symbol-fill {
   0% {
     clip-path: inset(100% 0 0 0);
+  }
+  55% {
+    clip-path: inset(0% 0 0 0);
   }
   100% {
     clip-path: inset(0% 0 0 0);
@@ -1101,10 +1049,10 @@ button:not(footer button):not(:disabled):active,
     transition: none;
   }
 
-  .theme-toggle-btn.is-heart-filling .theme-heart-overlay,
-  .theme-toggle-btn.is-heart-filling .theme-heart-fill,
-  .theme-toggle-btn:hover .theme-heart-overlay,
-  .theme-toggle-btn:hover .theme-heart-fill {
+  .theme-sun-fill,
+  .theme-moon-fill,
+  .theme-toggle-btn.is-heart-filling .theme-sun-fill,
+  .theme-toggle-btn.is-heart-filling .theme-moon-fill {
     animation: none;
     transition: none;
   }
