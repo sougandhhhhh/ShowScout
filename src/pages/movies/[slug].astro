@@ -167,8 +167,8 @@ const trailerUrl = movie
               <Icon name="clock" class="h-4 w-4 text-ink-subtle" />
               {formatRuntime(movie.runtimeMin)}
             </span>
-            <span class="inline-flex items-center gap-1.5">
-              <Icon name="calendar" class="h-4 w-4 text-ink-subtle" />
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-line bg-canvas-muted/80 px-2.5 py-0.5 text-xs font-medium text-ink">
+              <Icon name="calendar" class="h-3.5 w-3.5 text-ink-subtle" />
               {formatReleaseDate(movie.releaseDate)}
             </span>
             <span>{languages.join(', ')}</span>
@@ -493,8 +493,11 @@ const trailerUrl = movie
                                   <p class="font-display text-lg font-bold text-ink">
                                     {formatShowTimeIST(show.startsAt)}
                                   </p>
-                                  <p class="break-words text-[11px] leading-snug text-ink-subtle">
-                                    {formatShowDateIST(show.startsAt)} · {show.screenName}
+                                  <p class="mt-1 flex flex-wrap items-center gap-1.5 break-words text-[11px] leading-snug text-ink-subtle">
+                                    <span class="inline-flex items-center rounded-full border border-line bg-canvas-muted/80 px-2 py-0.5 text-[10px] font-semibold text-ink-muted">
+                                      {formatShowDateIST(show.startsAt)}
+                                    </span>
+                                    <span>{show.screenName}</span>
                                   </p>
                                 </div>
                                 <ShowBadge startsAt={show.startsAt} />

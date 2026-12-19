@@ -354,9 +354,15 @@ const nearestDistrict =
                         <span class={`font-headline text-3xl font-bold leading-none tracking-tight tabular-nums ${card.metricColor}`}>
                           {card.metricText}
                         </span>
-                        <span class="font-body text-xs font-medium text-ink-muted truncate">
-                          {card.metricSub}
-                        </span>
+                        {card.mode === 'earliest' ? (
+                          <span class="inline-flex items-center rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2 py-0.5 font-body text-[11px] font-semibold text-cyan-700 dark:text-cyan-300">
+                            {card.metricSub}
+                          </span>
+                        ) : (
+                          <span class="font-body text-xs font-medium text-ink-muted truncate">
+                            {card.metricSub}
+                          </span>
+                        )}
                       </div>
                       <a
                         href={`/theatres/${encodeURIComponent(card.show.theatreSlug)}?city=${encodeURIComponent(citySlug)}`}
@@ -587,7 +593,7 @@ const nearestDistrict =
                         >
                           <td class="px-4 py-3.5 align-top whitespace-nowrap">
                             <div class="font-body text-base font-bold text-ink tabular-nums">{timeStr}</div>
-                            <div class="font-body text-[11px] text-ink-muted">{dateStr}</div>
+                            <span class="mt-1 inline-flex w-fit items-center rounded-full border border-line bg-canvas-muted/80 px-2 py-0.5 font-body text-[10px] font-semibold text-ink-muted">{dateStr}</span>
                           </td>
                           <td class="px-3 py-3.5 align-top">
                             <div class="flex flex-col gap-0.5">
@@ -738,7 +744,7 @@ const nearestDistrict =
                         <div class="min-w-0">
                           <div class="flex items-baseline gap-2">
                             <span class="font-body text-xl font-bold text-ink tabular-nums">{timeStr}</span>
-                            <span class="font-body text-xs text-ink-muted">{dateStr}</span>
+                            <span class="inline-flex items-center rounded-full border border-line bg-canvas-muted/80 px-2 py-0.5 font-body text-[10px] font-semibold text-ink-muted">{dateStr}</span>
                           </div>
                           <a
                             href={`/theatres/${encodeURIComponent(show.theatreSlug)}?city=${encodeURIComponent(citySlug)}`}

@@ -267,8 +267,8 @@ const uniqueDates = Array.from(
                             <span class="text-ink-subtle" aria-hidden="true">·</span>
                           )}
                           {group.releaseDate && (
-                            <span class="inline-flex items-center gap-1">
-                              <Icon name="calendar" class="h-3.5 w-3.5 text-ink-subtle" />
+                            <span class="inline-flex items-center gap-1 rounded-full border border-line bg-canvas-muted/80 px-2 py-0.5 text-[11px] font-medium text-ink">
+                              <Icon name="calendar" class="h-3 w-3 text-ink-subtle" />
                               {formatReleaseDate(group.releaseDate)}
                             </span>
                           )}
@@ -295,8 +295,11 @@ const uniqueDates = Array.from(
                           <p class="font-display text-lg font-bold text-ink">
                             {formatShowTimeIST(show.startsAt)}
                           </p>
-                          <p class="text-[11px] text-ink-subtle">
-                            {formatShowDateIST(show.startsAt)} · {show.screenName}
+                          <p class="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-ink-subtle">
+                            <span class="inline-flex items-center rounded-full border border-line bg-canvas-muted/80 px-2 py-0.5 text-[10px] font-semibold text-ink-muted">
+                              {formatShowDateIST(show.startsAt)}
+                            </span>
+                            <span>{show.screenName}</span>
                           </p>
                         </div>
                         <ShowBadge startsAt={show.startsAt} />
