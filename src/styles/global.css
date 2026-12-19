@@ -449,6 +449,11 @@ html.lang-transitioning body {
   }
 }
 
+:root.dark .projector-beam {
+  display: none;
+  animation: none;
+}
+
 .projector-beam {
   background:
     radial-gradient(ellipse 65% 55% at 50% -5%, rgba(104, 211, 223, 0.18), transparent 70%),
