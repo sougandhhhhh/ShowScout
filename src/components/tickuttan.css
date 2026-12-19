@@ -6,6 +6,11 @@
   right: calc(16px + env(safe-area-inset-right));
   z-index: 60;
 }
+/* Hide Tickuttan mascot while the first-visit intro box or city selector modal is open */
+body:has(#location-intro-modal:not(.hidden)) .tickuttan-root,
+body:has(#location-modal:not(.hidden)) .tickuttan-root {
+  display: none !important;
+}
 @media (max-width: 639px) {
   .tickuttan-root {
     --tk-mascot: 143px;

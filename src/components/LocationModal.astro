@@ -992,10 +992,17 @@ function getDistrictIconStyle(slug: string): string | undefined {
           window.location.assign('/?city=kochi');
         }, { signal });
 
+        // Force choosing one of the two buttons (do not dismiss on backdrop click or Escape)
         introModal.addEventListener('click', (event) => {
           if (event.target === introModal) {
-            markLocationChosenToday();
-            closeIntro();
+            event.preventDefault();
+            event.stopPropagation();
+          }
+        }, { signal });
+        document.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape' && !introModal.classList.contains('hidden')) {
+            event.preventDefault();
+            event.stopPropagation();
           }
         }, { signal });
       } else {
