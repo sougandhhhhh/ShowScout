@@ -918,10 +918,12 @@ try {
           if (messagesEl) messagesEl.scrollTop = messagesEl.scrollHeight;
         }
         if (full.trim()) {
-          const unavailable = isUnavailableReply(full);
-          if (unavailable) {
+          const replyKind = classifyReplyMood(full);
+          if (replyKind === 'refusal') {
+            setMascotState('sad', "I can't help with that!");
+          } else if (replyKind === 'unavailable') {
             appendUnavailableChips(bubble);
-            setMascotState('sad');
+            setMascotState('sad', "I'm sorry, I couldn't find that!");
           } else {
             setMascotState('success');
             showConfetti();
@@ -1038,10 +1040,24 @@ try {
       });
     });
 
-    function isUnavailableReply(text: string): boolean {
+    function classifyReplyMood(text: string): 'refusal' | 'unavailable' | 'positive' {
       const t = text.trim().toLowerCase();
-      if (/^(no|nope|nah|sorry|unfortunately|aiyyo)\b/.test(t)) return true;
-      return /\b(not available|unavailable|not currently|not playing|not running|not showing|not listed|not scheduled|not found|not in theat(?:re|er)s?|couldn['’]?t find|could not find|can['’]?t find|cannot find|didn['’]?t find|did not find|don['’]?t have|do not have|don['’]?t see|do not see|isn['’]?t (?:playing|running|showing|available|listed|scheduled|in theat(?:re|er)s?)|aren['’]?t (?:any|playing|running|showing|available|listed|scheduled)|no (?:[\w'-]+\s+){0,2}(?:shows?|movies?|films?|theat(?:re|er)s?|results?|listings?|data|matches?|sessions?|screenings?|info|information)|nothing (?:playing|running|showing|scheduled|found|available)|none (?:playing|running|showing|available|found)|cannot reply|can['’]?t reply|unable to|sold out)\b/.test(t);
+      if (
+        /\b(can['’]?t share|cannot share|won['’]?t share|don['’]?t share|please don['’]?t share|never share|can['’]?t reveal|cannot reveal|can['’]?t disclose|cannot disclose|can['’]?t provide|cannot provide|can['’]?t help with|cannot help with|can only help with|only help with|only assist with|not able to|i['’]?m not allowed|not allowed|not something i can|outside my scope|having a hiccup|couldn['’]?t get an answer|couldn['’]?t fetch|could not fetch|no piracy|piracy|can['’]?t assist|cannot assist)\b/.test(
+          t,
+        )
+      ) {
+        return 'refusal';
+      }
+      if (/^(no|nope|nah|sorry|unfortunately|aiyyo)\b/.test(t)) return 'unavailable';
+      if (
+        /\b(not available|unavailable|not currently|not playing|not running|not showing|not listed|not scheduled|not found|not on showscout|isn['’]?t on showscout|not in theat(?:re|er)s?|couldn['’]?t find|could not find|can['’]?t find|cannot find|didn['’]?t find|did not find|don['’]?t have|do not have|don['’]?t see|do not see|isn['’]?t (?:playing|running|showing|available|listed|scheduled|in theat(?:re|er)s?)|aren['’]?t (?:any|playing|running|showing|available|listed|scheduled)|no (?:[\w'-]+\s+){0,2}(?:shows?|movies?|films?|theat(?:re|er)s?|results?|listings?|data|matches?|sessions?|screenings?|info|information)|nothing (?:playing|running|showing|scheduled|found|available)|none (?:playing|running|showing|available|found)|cannot reply|can['’]?t reply|unable to|sold out)\b/.test(
+          t,
+        )
+      ) {
+        return 'unavailable';
+      }
+      return 'positive';
     }
 
     // hover wake
