@@ -483,11 +483,52 @@ try {
       return bubble;
     }
 
-    function createLinkButton(rawHref: string, rawLabel?: string): HTMLAnchorElement | null {
-      const trimmed = rawHref.trim().replace(/[),.;!?]+$/, '');
-      const isInternal = /^\/(?!\/)/.test(trimmed);
-      const isHttp = /^https?:\/\//i.test(trimmed);
+    function createLinkButton(
+      rawHref: string,
+      rawLabel?: string,
+      contextText = '',
+    ): HTMLAnchorElement | null {
+      let trimmed = rawHref.trim().replace(/[),.;!?*`]+$/, '');
+      if (/^showscoutindia\.vercel\.app/i.test(trimmed)) {
+        trimmed = `https://${trimmed}`;
+      }
+      let isInternal = /^\/(?!\/)/.test(trimmed);
+      let isHttp = /^https?:\/\//i.test(trimmed);
       if (!isInternal && !isHttp) return null;
+
+      // Convert ShowScout absolute URLs to relative paths so navigation stays on-site
+      if (isHttp) {
+        try {
+          const u = new URL(trimmed);
+          if (/^showscoutindia\.vercel\.app$/i.test(u.hostname) || u.hostname === window.location.hostname) {
+            trimmed = `${u.pathname}${u.search}${u.hash}` || '/';
+            isInternal = true;
+            isHttp = false;
+          }
+        } catch {}
+      }
+
+      // If the AI linked to the bare homepage while talking about Movies/Theatres/Compare, redirect to that section
+      let label = rawLabel?.trim() || '';
+      if (isInternal && (trimmed === '/' || trimmed === '')) {
+        const ctx = `${label} ${contextText}`.toLowerCase();
+        const citySuffix = city ? `?city=${encodeURIComponent(city)}` : '';
+        if (/\b(movies?|films?|upcoming|releases?)\b/.test(ctx)) {
+          trimmed = `/movies${citySuffix}`;
+          if (!label || /showscoutindia\.vercel\.app/i.test(label)) label = 'Movies page';
+        } else if (/\btheat(?:re|er)s?\b/.test(ctx)) {
+          trimmed = `/theatres${citySuffix}`;
+          if (!label || /showscoutindia\.vercel\.app/i.test(label)) label = 'Theatres page';
+        } else if (/\bcompare|prices?|cheapest\b/.test(ctx)) {
+          trimmed = `/compare${citySuffix}`;
+          if (!label || /showscoutindia\.vercel\.app/i.test(label)) label = 'Compare prices';
+        }
+      }
+
+      // Ensure internal section links carry the active city when missing
+      if (isInternal && city && /^\/(movies|theatres|compare)(\/|$)/.test(trimmed) && !/[?&]city=/.test(trimmed)) {
+        trimmed += `${trimmed.includes('?') ? '&' : '?'}city=${encodeURIComponent(city)}`;
+      }
 
       const a = document.createElement('a');
       a.href = trimmed;
@@ -498,17 +539,19 @@ try {
       a.className =
         'mx-0.5 my-0.5 inline-flex items-center gap-1 rounded-full border border-accent/50 bg-accent/15 px-2.5 py-0.5 text-xs font-semibold text-accent no-underline transition-colors hover:bg-accent hover:text-accent-ink';
 
-      let label = rawLabel?.trim() || '';
       if (!label) {
         if (isInternal) {
           const pathOnly = trimmed.split('?')[0];
           const parts = pathOnly.split('/').filter(Boolean);
-          const slug = parts[1] ? decodeURIComponent(parts[1]).replace(/-/g, ' ') : '';
           const section = parts[0] || '';
-          if (section === 'movies' && slug) label = `View ${slug}`;
-          else if (section === 'theatres' && slug) label = `Open ${slug}`;
-          else if (section === 'compare' && slug) label = `Compare ${slug}`;
-          else label = trimmed;
+          const slug = parts[1] ? decodeURIComponent(parts[1]).replace(/-/g, ' ') : '';
+          if (section === 'movies') label = slug ? `View ${slug}` : 'Movies page';
+          else if (section === 'theatres') label = slug ? `Open ${slug}` : 'Theatres page';
+          else if (section === 'compare') label = slug ? `Compare ${slug}` : 'Compare prices';
+          else if (section === 'about') label = 'About ShowScout';
+          else if (section === 'terms') label = 'Terms';
+          else if (section === 'privacy') label = 'Privacy';
+          else label = 'Open ShowScout';
         } else {
           try {
             label = new URL(trimmed).hostname.replace(/^www\./, '');
@@ -523,9 +566,9 @@ try {
 
     function renderRichText(target: HTMLElement, text: string) {
       target.textContent = '';
-      // Matches markdown links [label](url), absolute http(s) URLs, or ShowScout internal routes
+      // Matches markdown links [label](url), absolute http(s) URLs, bare showscoutindia.vercel.app links, or internal routes
       const tokenRe =
-        /\[([^\]]+)\]\((https?:\/\/[^\s)]+|\/[a-zA-Z0-9][^\s)]*)\)|(https?:\/\/[^\s<>()]+)|((?:^|[\s(])\/(?:movies|theatres|compare|city|about|terms|privacy)(?:\/[a-zA-Z0-9._-]+)?(?:\?[^\s<>()]*)?)/g;
+        /\[([^\]]+)\]\((https?:\/\/[^\s)]+|showscoutindia\.vercel\.app[^\s)]*|\/[a-zA-Z0-9][^\s)]*)\)|(https?:\/\/[^\s<>()]+|showscoutindia\.vercel\.app(?:\/[^\s<>()]*)?)|((?:^|[\s(])\/(?:movies|theatres|compare|city|about|terms|privacy)(?:\/[a-zA-Z0-9._-]+)?(?:\?[^\s<>()]*)?)/gi;
       let lastIndex = 0;
       let match: RegExpExecArray | null;
       while ((match = tokenRe.exec(text)) !== null) {
@@ -540,7 +583,7 @@ try {
           label = mdLabel;
         } else if (absUrl) {
           href = absUrl;
-          const mTrail = href.match(/([),.;!?]+)$/);
+          const mTrail = href.match(/([),.;!?*`]+)$/);
           if (mTrail) {
             trailing = mTrail[1];
             href = href.slice(0, -trailing.length);
@@ -555,7 +598,7 @@ try {
           } else {
             href = internalRaw;
           }
-          const mTrail = href.match(/([),.;!?]+)$/);
+          const mTrail = href.match(/([),.;!?*`]+)$/);
           if (mTrail) {
             trailing = mTrail[1];
             href = href.slice(0, -trailing.length);
@@ -566,7 +609,7 @@ try {
           target.appendChild(document.createTextNode(text.slice(lastIndex, start)));
         }
 
-        const btn = createLinkButton(href, label);
+        const btn = createLinkButton(href, label, text);
         if (btn) {
           target.appendChild(btn);
           if (trailing) target.appendChild(document.createTextNode(trailing));
