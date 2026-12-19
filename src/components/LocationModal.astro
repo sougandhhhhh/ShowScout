@@ -94,8 +94,7 @@ function getDistrictIconStyle(slug: string): string | undefined {
     <div class="ss-dynamic-bg__layer ss-dynamic-bg__layer--dark" data-theme-bg="dark"></div>
     <div class="ss-dynamic-bg__scrim"></div>
   </div>
-  <div class="relative z-10 w-full max-w-[600px] rounded-3xl bg-gradient-to-br from-accent/50 via-line to-secondary/45 p-px shadow-2xl">
-    <div class="intro-glass-panel rounded-[23px] px-8 py-10 text-center sm:px-12 sm:py-12">
+  <div class="intro-glass-panel relative z-10 w-full max-w-[560px] rounded-3xl px-8 py-10 text-center sm:px-12 sm:py-12">
       <div class="mx-auto inline-flex items-center justify-center gap-3">
         <Logo size="lg" class="!h-12 !w-12" />
         <span
@@ -130,7 +129,6 @@ function getDistrictIconStyle(slug: string): string | undefined {
         </button>
       </div>
     </div>
-  </div>
 </div>
 
 <div
@@ -988,11 +986,13 @@ function getDistrictIconStyle(slug: string): string | undefined {
       if (introModal) {
         introModal.classList.remove('hidden');
         introModal.classList.add('flex');
+        document.documentElement.classList.add('intro-open');
         document.body.style.overflow = 'hidden';
 
         const closeIntro = () => {
           introModal.classList.add('hidden');
           introModal.classList.remove('flex');
+          document.documentElement.classList.remove('intro-open');
           document.body.style.overflow = '';
         };
 
