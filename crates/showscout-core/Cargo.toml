@@ -1,0 +1,12 @@
+[package]
+name = "showscout-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Core domain logic, geo, districts, formatting, models, and validation for ShowScout"
+
+[dependencies]
+chrono.workspace = true
+chrono-tz.workspace = true
+serde.workspace = true
+serde_json.workspace = true

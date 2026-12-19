@@ -1,3 +1,9 @@
+// >>> rust-anything: districts-rs is on. `rust-anything disable ../../rust/districts-rs` removes this block.
+// @ts-ignore
+const __rustAnything_districts_rs = ((p) => p && p.env.RUST_ANYTHING_MODE !== 'old' && p.env.RUST_ANYTHING_UNIT_DISTRICTS !== 'original' && (() => { try { const m = p.getBuiltinModule('node:module'); const at = p.getBuiltinModule('node:path').join(import.meta.dirname, "../../rust/districts-rs/index.cjs"); return m.createRequire(at)(at) } catch (e) { if (p.env.RUST_ANYTHING_MODE === 'new') throw e } })())(globalThis.process)
+// @ts-ignore
+if (__rustAnything_districts_rs) { toDistrictSlug = __rustAnything_districts_rs.toDistrictSlug; toCanonicalDistrictSlug = __rustAnything_districts_rs.toCanonicalDistrictSlug; getNearestDistricts = __rustAnything_districts_rs.getNearestDistricts }
+// <<< rust-anything: districts-rs
 export type KeralaRegion = 'North Kerala' | 'Central Kerala' | 'South Kerala';
 
 export interface DistrictMeta {

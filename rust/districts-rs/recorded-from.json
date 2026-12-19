@@ -1,0 +1,65 @@
+{
+  "unit": "src/lib/districts.ts",
+  "files": 1,
+  "fingerprint": "48349101e3743c69",
+  "file_sha256": {
+    "src/lib/districts.ts": "d4e1fb419808b127deee0b81f362f47690bbfecb17598e57c9e987b17fb0323e"
+  },
+  "closure": 2,
+  "loosened": {
+    "float_tolerance": 1e-11,
+    "ignore_key_order": false,
+    "messages": false,
+    "no_messages": false
+  },
+  "time_zone": {
+    "TZ": null
+  },
+  "locale": {
+    "LC_ALL": null,
+    "LC_CTYPE": null,
+    "LC_MESSAGES": null,
+    "LANG": null
+  },
+  "cases": 669,
+  "cases_hash": "a89805ac5ab28ec5",
+  "coverage": {
+    "lines": 206,
+    "reached": 206,
+    "files": [
+      {
+        "file": "src/lib/districts.ts",
+        "lines": 206,
+        "reached": 206,
+        "missed": ""
+      }
+    ]
+  },
+  "generated": 669,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "ran": [
+    "src/lib/districts.ts"
+  ],
+  "runtime": {
+    "program": "node",
+    "version": "v24.13.1",
+    "v8": "13.6.233.17-node.40",
+    "icu": "78.2",
+    "unicode": "17.0",
+    "tz": "2025c",
+    "cldr": "48.0",
+    "intl_locale": "en-IN"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      "C:\\Users\\kpsou\\OneDrive\\Desktop\\ShowScout v1\\rust\\districts-rs",
+      "--float-tolerance",
+      "1e-11"
+    ],
+    "cwd": "../.."
+  }
+}

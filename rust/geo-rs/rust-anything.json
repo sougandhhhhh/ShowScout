@@ -1,0 +1,51 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "src/lib/geo.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "geo-rs",
+  "exports": [
+    {
+      "name": "haversineKm",
+      "file": "src/lib/geo.ts",
+      "line": 2,
+      "params": [
+        {
+          "name": "lat1",
+          "ts_type": "number",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "lng1",
+          "ts_type": "number",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "lat2",
+          "ts_type": "number",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "lng2",
+          "ts_type": "number",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "number",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "allocator": "rusty_alloc",
+  "float_tolerance": 1e-11,
+  "end_state": "bindings"
+}

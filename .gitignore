@@ -23,3 +23,6 @@ Thumbs.db
 
 *storybook.log
 storybook-static
+
+# Rust build output
+target/

@@ -1,0 +1,65 @@
+{
+  "unit": "src/lib/format.ts",
+  "files": 1,
+  "fingerprint": "c174b52b312196c8",
+  "file_sha256": {
+    "src/lib/format.ts": "d5a4b951318c7fcc8101dd01e634f4300e6390edd454e890075793df3d0327ed"
+  },
+  "closure": 2,
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false,
+    "no_messages": false
+  },
+  "time_zone": {
+    "TZ": "UTC",
+    "pinned": true
+  },
+  "locale": {
+    "LC_ALL": null,
+    "LC_CTYPE": null,
+    "LC_MESSAGES": null,
+    "LANG": null
+  },
+  "cases": 2680,
+  "cases_hash": "3ae43801090ab2b8",
+  "coverage": {
+    "lines": 224,
+    "reached": 215,
+    "files": [
+      {
+        "file": "src/lib/format.ts",
+        "lines": 224,
+        "reached": 215,
+        "missed": "102, 109, 164-165, 167-169, 171-172"
+      }
+    ]
+  },
+  "generated": 2680,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "ran": [
+    "src/lib/format.ts"
+  ],
+  "runtime": {
+    "program": "node",
+    "version": "v24.13.1",
+    "v8": "13.6.233.17-node.40",
+    "icu": "78.2",
+    "unicode": "17.0",
+    "tz": "2025c",
+    "cldr": "48.0",
+    "intl_locale": "en-IN"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      "C:\\Users\\kpsou\\OneDrive\\Desktop\\ShowScout v1\\rust\\format-rs",
+      "--pin-clock"
+    ],
+    "cwd": "../.."
+  }
+}

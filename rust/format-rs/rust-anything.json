@@ -1,0 +1,350 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "src/lib/format.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "format-rs",
+  "exports": [
+    {
+      "name": "getShowDateKeyIST",
+      "file": "src/lib/format.ts",
+      "line": 48,
+      "params": [
+        {
+          "name": "isoUtc",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "getTodayKeyIST",
+      "file": "src/lib/format.ts",
+      "line": 54,
+      "params": [
+        {
+          "name": "nowMs",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "getTomorrowKeyIST",
+      "file": "src/lib/format.ts",
+      "line": 58,
+      "params": [
+        {
+          "name": "nowMs",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "getTodayEndISTIso",
+      "file": "src/lib/format.ts",
+      "line": 62,
+      "params": [
+        {
+          "name": "nowMs",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "getDateBoxLabelIST",
+      "file": "src/lib/format.ts",
+      "line": 74,
+      "params": [
+        {
+          "name": "dateKey",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "nowMs",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "DateBoxLabel",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "formatShowTimeIST",
+      "file": "src/lib/format.ts",
+      "line": 86,
+      "params": [
+        {
+          "name": "isoUtc",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "formatShowDateIST",
+      "file": "src/lib/format.ts",
+      "line": 92,
+      "params": [
+        {
+          "name": "isoUtc",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "formatReleaseDate",
+      "file": "src/lib/format.ts",
+      "line": 98,
+      "params": [
+        {
+          "name": "dateStr",
+          "ts_type": "string | null | undefined",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "formatShortReleaseDate",
+      "file": "src/lib/format.ts",
+      "line": 105,
+      "params": [
+        {
+          "name": "dateStr",
+          "ts_type": "string | null | undefined",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "cleanTheatreName",
+      "file": "src/lib/format.ts",
+      "line": 116,
+      "params": [
+        {
+          "name": "name",
+          "ts_type": "string | null | undefined",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "formatRuntime",
+      "file": "src/lib/format.ts",
+      "line": 138,
+      "params": [
+        {
+          "name": "minutes",
+          "ts_type": "number | null | undefined",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "formatInr",
+      "file": "src/lib/format.ts",
+      "line": 147,
+      "params": [
+        {
+          "name": "amount",
+          "ts_type": "number | null | undefined",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "getMinutesUntil",
+      "file": "src/lib/format.ts",
+      "line": 152,
+      "params": [
+        {
+          "name": "isoUtc",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "nowMs",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "number",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "getShowTimingStatus",
+      "file": "src/lib/format.ts",
+      "line": 158,
+      "params": [
+        {
+          "name": "isoUtc",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "nowMs",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "{ label: string; kind: 'starting' | 'today' | 'later' | 'ended'; ariaLabel: string }",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "parseRatingScore",
+      "file": "src/lib/format.ts",
+      "line": 177,
+      "params": [
+        {
+          "name": "raw",
+          "ts_type": "string | null | undefined",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "number",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "dedupeTheatreBadges",
+      "file": "src/lib/format.ts",
+      "line": 206,
+      "params": [
+        {
+          "name": "formats",
+          "ts_type": "string[]",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "amenities",
+          "ts_type": "string[]",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "{ formats: string[]; amenities: string[] }",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "isAdvanceBookingMovie",
+      "file": "src/lib/format.ts",
+      "line": 245,
+      "params": [
+        {
+          "name": "movie",
+          "ts_type": "{ status: string; releaseDate?: string | null; showCount: number; todayShowCount?: number }",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "todayKey",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "allocator": "rusty_alloc",
+  "end_state": "bindings"
+}

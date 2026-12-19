@@ -1,0 +1,65 @@
+{
+  "unit": "src/lib/geo.ts",
+  "files": 1,
+  "fingerprint": "1967c39d9c94b208",
+  "file_sha256": {
+    "src/lib/geo.ts": "95a38d95f47009f01455326550ee78b6a82b87e74bd52f85add3fc44a53ce8fb"
+  },
+  "closure": 2,
+  "loosened": {
+    "float_tolerance": 1e-11,
+    "ignore_key_order": false,
+    "messages": false,
+    "no_messages": false
+  },
+  "time_zone": {
+    "TZ": null
+  },
+  "locale": {
+    "LC_ALL": null,
+    "LC_CTYPE": null,
+    "LC_MESSAGES": null,
+    "LANG": null
+  },
+  "cases": 235,
+  "cases_hash": "46b9be12e6bea389",
+  "coverage": {
+    "lines": 11,
+    "reached": 11,
+    "files": [
+      {
+        "file": "src/lib/geo.ts",
+        "lines": 11,
+        "reached": 11,
+        "missed": ""
+      }
+    ]
+  },
+  "generated": 235,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "ran": [
+    "src/lib/geo.ts"
+  ],
+  "runtime": {
+    "program": "node",
+    "version": "v24.13.1",
+    "v8": "13.6.233.17-node.40",
+    "icu": "78.2",
+    "unicode": "17.0",
+    "tz": "2025c",
+    "cldr": "48.0",
+    "intl_locale": "en-IN"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      "C:\\Users\\kpsou\\OneDrive\\Desktop\\ShowScout v1\\rust\\geo-rs",
+      "--float-tolerance",
+      "1e-11"
+    ],
+    "cwd": "../.."
+  }
+}
