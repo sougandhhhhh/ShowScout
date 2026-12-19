@@ -797,6 +797,31 @@ const nearestDistrict =
                 })}
               </div>
 
+              <!-- Show More / Dropdown Toggle (shows first 5 by default) -->
+              <div id="compare-toggle-more-wrap" class="hidden justify-center pt-1">
+                <button
+                  id="compare-toggle-more"
+                  type="button"
+                  aria-expanded="false"
+                  class="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-line bg-canvas-elevated px-5 py-2 font-body text-xs font-semibold text-ink transition-colors hover:border-accent hover:text-accent"
+                >
+                  <span id="compare-toggle-more-label">Show more shows</span>
+                  <svg
+                    id="compare-toggle-more-icon"
+                    class="h-4 w-4 transition-transform duration-200"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </button>
+              </div>
+
               <!-- Empty Filter State -->
               <div
                 id="compare-empty-state"
@@ -899,6 +924,13 @@ const nearestDistrict =
         }),
       );
 
+      const INITIAL_VISIBLE_SHOWS = 5;
+      let showAllShows = false;
+      const toggleMoreWrap = document.getElementById('compare-toggle-more-wrap');
+      const toggleMoreBtn = document.getElementById('compare-toggle-more');
+      const toggleMoreLabel = document.getElementById('compare-toggle-more-label');
+      const toggleMoreIcon = document.getElementById('compare-toggle-more-icon');
+
       const applyFiltersAndSort = () => {
         const dateKey = selectedDate;
         const lang = langSelect?.value || 'all';
@@ -935,15 +967,33 @@ const nearestDistrict =
         let visibleCount = 0;
         for (const r of rows) {
           const ok = matches(r);
-          r.classList.toggle('hidden', !ok);
           if (ok) visibleCount += 1;
+          const withinCap = showAllShows || visibleCount <= INITIAL_VISIBLE_SHOWS;
+          r.classList.toggle('hidden', !ok || !withinCap);
         }
+
+        let cardMatchCount = 0;
         for (const c of cards) {
-          c.classList.toggle('hidden', !matches(c));
+          const ok = matches(c);
+          if (ok) cardMatchCount += 1;
+          const withinCap = showAllShows || cardMatchCount <= INITIAL_VISIBLE_SHOWS;
+          c.classList.toggle('hidden', !ok || !withinCap);
         }
 
         if (countLabel) {
           countLabel.textContent = `${visibleCount} ${visibleCount === 1 ? 'show' : 'shows'} listed`;
+        }
+
+        const remaining = Math.max(0, visibleCount - INITIAL_VISIBLE_SHOWS);
+        if (toggleMoreWrap && toggleMoreBtn && toggleMoreLabel) {
+          const hasOverflow = remaining > 0;
+          toggleMoreWrap.classList.toggle('hidden', !hasOverflow);
+          toggleMoreWrap.classList.toggle('flex', hasOverflow);
+          toggleMoreBtn.setAttribute('aria-expanded', String(showAllShows));
+          toggleMoreLabel.textContent = showAllShows
+            ? 'Show fewer shows'
+            : `Show ${remaining} more ${remaining === 1 ? 'show' : 'shows'}`;
+          toggleMoreIcon?.classList.toggle('rotate-180', showAllShows);
         }
 
         const isEmpty = visibleCount === 0;
@@ -955,8 +1005,14 @@ const nearestDistrict =
         mobileWrapper.classList.toggle('hidden', isEmpty);
       };
 
+      toggleMoreBtn?.addEventListener('click', () => {
+        showAllShows = !showAllShows;
+        applyFiltersAndSort();
+      });
+
       const resetFilters = () => {
         selectedDate = defaultDate;
+        showAllShows = false;
         syncDateBoxes();
         if (langSelect) langSelect.value = 'all';
         if (fmtSelect) fmtSelect.value = 'all';
@@ -967,7 +1023,10 @@ const nearestDistrict =
       };
 
       [langSelect, fmtSelect, timeSelect, srcSelect, sortSelect].forEach((el) => {
-        el?.addEventListener('change', applyFiltersAndSort);
+        el?.addEventListener('change', () => {
+          showAllShows = false;
+          applyFiltersAndSort();
+        });
       });
       resetBtn?.addEventListener('click', resetFilters);
       emptyResetBtn?.addEventListener('click', resetFilters);
