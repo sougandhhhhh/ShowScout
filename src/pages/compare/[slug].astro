@@ -1098,7 +1098,8 @@ const nearestDistrict =
           const pricesNums = matching
             .map((r) => Number(r.getAttribute('data-min-price') || '999999'))
             .filter((n) => Number.isFinite(n) && n < 999999);
-          const lowest = pricesNums.length ? `₹${Math.min(...pricesNums)}` : '—';
+          const lowestNum = pricesNums.length ? Math.min(...pricesNums) : null;
+          const lowest = lowestNum !== null ? `₹${lowestNum}` : '—';
           const address =
             matching[0]?.getAttribute('data-address-label') ||
             rows.find((r) => (r.getAttribute('data-theatre-label') || '').trim() === theatreName)?.getAttribute('data-address-label') ||
@@ -1111,8 +1112,11 @@ const nearestDistrict =
             count: matching.length,
             times: times.length ? times.join(', ') : 'No shows on selected date',
             formats: formats.length ? formats.join(', ') : '—',
+            formatsCount: formats.length,
             langs: langs.length ? langs.join(', ') : '—',
+            langsCount: langs.length,
             lowest,
+            lowestNum,
             priceSample,
             address,
           };
@@ -1140,13 +1144,28 @@ const nearestDistrict =
         }
         panelHead.appendChild(htr);
 
+        const rankShadeClass = (vals, val, higherIsBetter) => {
+          const valid = vals.filter((v) => typeof v === 'number' && Number.isFinite(v));
+          if (valid.length < 2 || val === null || typeof val !== 'number' || !Number.isFinite(val)) {
+            return '';
+          }
+          const minV = Math.min(...valid);
+          const maxV = Math.max(...valid);
+          if (minV === maxV) return '';
+          const bestV = higherIsBetter ? maxV : minV;
+          const worstV = higherIsBetter ? minV : maxV;
+          if (val === bestV) return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold';
+          if (val === worstV) return 'bg-rose-500/15 text-rose-700 dark:text-rose-300';
+          return 'bg-amber-500/15 text-amber-700 dark:text-amber-300';
+        };
+
         const criteria = [
-          { label: 'Showtimes', value: (s) => s.times },
-          { label: 'Lowest Price', value: (s) => s.lowest },
-          { label: 'App Prices', value: (s) => s.priceSample },
-          { label: 'Formats', value: (s) => s.formats },
-          { label: 'Languages', value: (s) => s.langs },
-          { label: 'Address', value: (s) => s.address },
+          { label: 'Showtimes', value: (s) => s.times, score: (s) => s.count, higherIsBetter: true },
+          { label: 'Lowest Price', value: (s) => s.lowest, score: (s) => s.lowestNum, higherIsBetter: false },
+          { label: 'App Prices', value: (s) => s.priceSample, score: (s) => s.lowestNum, higherIsBetter: false },
+          { label: 'Formats', value: (s) => s.formats, score: (s) => s.formatsCount, higherIsBetter: true },
+          { label: 'Languages', value: (s) => s.langs, score: (s) => s.langsCount, higherIsBetter: true },
+          { label: 'Address', value: (s) => s.address, score: null, higherIsBetter: true },
         ];
 
         panelBody.innerHTML = '';
@@ -1156,9 +1175,11 @@ const nearestDistrict =
           lbl.className = 'px-4 py-3 text-xs font-semibold text-ink-muted';
           lbl.textContent = c.label;
           tr.appendChild(lbl);
+          const rowScores = c.score ? summaries.map(c.score) : [];
           for (const s of summaries) {
             const td = document.createElement('td');
-            td.className = 'px-4 py-3 font-body text-xs text-ink';
+            const shade = c.score ? rankShadeClass(rowScores, c.score(s), c.higherIsBetter) : '';
+            td.className = `px-4 py-3 font-body text-xs transition-colors ${shade || 'text-ink'}`;
             td.textContent = c.value(s);
             tr.appendChild(td);
           }
