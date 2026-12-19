@@ -828,24 +828,37 @@ const nearestDistrict =
                   <span id="compare-tray-title" class="font-headline text-sm font-bold text-ink">
                     Compare Tray (0 of 3 theatres selected)
                   </span>
-                  <div class="flex flex-wrap items-center gap-2">
-                    <label for="compare-theatre-picker" class="sr-only">Add a theatre to compare</label>
-                    <select
-                      id="compare-theatre-picker"
-                      class="min-h-[38px] rounded-full border border-line bg-canvas px-3.5 py-1.5 font-body text-xs text-ink focus:border-accent focus:outline-none"
-                    >
-                      <option value="">+ Choose a theatre to compare...</option>
-                    </select>
-                    <button
-                      id="compare-clear-btn"
-                      type="button"
-                      class="hidden min-h-[38px] items-center rounded-full border border-line bg-canvas px-3.5 py-1.5 font-body text-xs font-medium text-ink-muted transition-colors hover:border-accent hover:text-ink"
-                    >
-                      Clear
-                    </button>
-                  </div>
+                  <button
+                    id="compare-clear-btn"
+                    type="button"
+                    class="hidden min-h-[34px] items-center rounded-full border border-line bg-canvas px-3.5 py-1 font-body text-xs font-medium text-ink-muted transition-colors hover:border-accent hover:text-ink"
+                  >
+                    Clear
+                  </button>
                 </div>
-                <div id="compare-tray-chips" class="flex flex-wrap items-center gap-2" />
+                <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                  <select
+                    data-compare-slot="0"
+                    aria-label="Choose theatre 1 to compare"
+                    class="compare-theatre-slot min-h-[40px] w-full rounded-xl border border-line bg-canvas px-3 py-2 font-body text-xs text-ink focus:border-accent focus:outline-none"
+                  >
+                    <option value="">Choose theatre 1...</option>
+                  </select>
+                  <select
+                    data-compare-slot="1"
+                    aria-label="Choose theatre 2 to compare"
+                    class="compare-theatre-slot min-h-[40px] w-full rounded-xl border border-line bg-canvas px-3 py-2 font-body text-xs text-ink focus:border-accent focus:outline-none"
+                  >
+                    <option value="">Choose theatre 2...</option>
+                  </select>
+                  <select
+                    data-compare-slot="2"
+                    aria-label="Choose theatre 3 to compare"
+                    class="compare-theatre-slot min-h-[40px] w-full rounded-xl border border-line bg-canvas px-3 py-2 font-body text-xs text-ink focus:border-accent focus:outline-none"
+                  >
+                    <option value="">Choose theatre 3...</option>
+                  </select>
+                </div>
               </div>
 
               <div
@@ -1018,11 +1031,10 @@ const nearestDistrict =
       emptyResetBtn?.addEventListener('click', resetFilters);
       applyFiltersAndSort();
 
-      // Side-by-side theatre compare tray (empty by default; pick up to 3 theatres)
+      // Side-by-side theatre compare tray (3 dedicated dropdown slots; empty by default)
       const MAX_COMPARE_THEATRES = 3;
       const trayTitle = document.getElementById('compare-tray-title');
-      const trayChips = document.getElementById('compare-tray-chips');
-      const theatrePicker = document.getElementById('compare-theatre-picker');
+      const slotSelects = Array.from(document.querySelectorAll('.compare-theatre-slot'));
       const clearCompareBtn = document.getElementById('compare-clear-btn');
       const panelHead = document.getElementById('compare-panel-head');
       const panelBody = document.getElementById('compare-panel-body');
@@ -1031,31 +1043,29 @@ const nearestDistrict =
         new Set(rows.map((r) => (r.getAttribute('data-theatre-label') || '').trim()).filter(Boolean)),
       ).sort((a, b) => a.localeCompare(b));
 
-      let selectedTheatres = [];
+      let slotValues = ['', '', ''];
 
-      const populatePicker = () => {
-        if (!theatrePicker) return;
-        const current = theatrePicker.value;
-        theatrePicker.innerHTML = '';
-        const placeholder = document.createElement('option');
-        placeholder.value = '';
-        placeholder.textContent =
-          selectedTheatres.length >= MAX_COMPARE_THEATRES
-            ? 'Max 3 theatres selected'
-            : '+ Choose a theatre to compare...';
-        theatrePicker.appendChild(placeholder);
-        for (const name of allTheatreNames) {
-          if (selectedTheatres.includes(name)) continue;
-          const opt = document.createElement('option');
-          opt.value = name;
-          opt.textContent = name;
-          theatrePicker.appendChild(opt);
-        }
-        theatrePicker.disabled = selectedTheatres.length >= MAX_COMPARE_THEATRES;
-        if (current && !selectedTheatres.includes(current)) theatrePicker.value = '';
+      const populateSlots = () => {
+        slotSelects.forEach((sel, idx) => {
+          const current = slotValues[idx] || '';
+          sel.innerHTML = '';
+          const placeholder = document.createElement('option');
+          placeholder.value = '';
+          placeholder.textContent = `Choose theatre ${idx + 1}...`;
+          sel.appendChild(placeholder);
+          for (const name of allTheatreNames) {
+            if (name !== current && slotValues.includes(name)) continue;
+            const opt = document.createElement('option');
+            opt.value = name;
+            opt.textContent = name;
+            sel.appendChild(opt);
+          }
+          sel.value = current;
+        });
       };
 
       const renderComparePanel = () => {
+        const selectedTheatres = slotValues.filter(Boolean);
         if (trayTitle) {
           trayTitle.textContent = `Compare Tray (${selectedTheatres.length} of ${MAX_COMPARE_THEATRES} theatres selected)`;
         }
@@ -1063,30 +1073,7 @@ const nearestDistrict =
           clearCompareBtn.classList.toggle('hidden', selectedTheatres.length === 0);
           clearCompareBtn.classList.toggle('inline-flex', selectedTheatres.length > 0);
         }
-        populatePicker();
-
-        if (trayChips) {
-          trayChips.innerHTML = '';
-          for (const name of selectedTheatres) {
-            const chip = document.createElement('span');
-            chip.className =
-              'inline-flex items-center gap-1.5 rounded-full border border-accent/40 bg-accent/10 px-3 py-1 font-body text-xs font-medium text-ink';
-            const labelSpan = document.createElement('span');
-            labelSpan.textContent = name;
-            const rm = document.createElement('button');
-            rm.type = 'button';
-            rm.setAttribute('aria-label', `Remove ${name} from comparison`);
-            rm.className = 'ml-0.5 text-ink-muted hover:text-ink';
-            rm.textContent = '×';
-            rm.addEventListener('click', () => {
-              selectedTheatres = selectedTheatres.filter((t) => t !== name);
-              renderComparePanel();
-            });
-            chip.appendChild(labelSpan);
-            chip.appendChild(rm);
-            trayChips.appendChild(chip);
-          }
-        }
+        populateSlots();
 
         if (!panelHead || !panelBody) return;
 
@@ -1179,19 +1166,15 @@ const nearestDistrict =
         }
       };
 
-      theatrePicker?.addEventListener('change', () => {
-        const chosen = theatrePicker.value;
-        if (!chosen || selectedTheatres.includes(chosen) || selectedTheatres.length >= MAX_COMPARE_THEATRES) {
-          theatrePicker.value = '';
-          return;
-        }
-        selectedTheatres = [...selectedTheatres, chosen];
-        theatrePicker.value = '';
-        renderComparePanel();
+      slotSelects.forEach((sel, idx) => {
+        sel.addEventListener('change', () => {
+          slotValues[idx] = sel.value || '';
+          renderComparePanel();
+        });
       });
 
       clearCompareBtn?.addEventListener('click', () => {
-        selectedTheatres = [];
+        slotValues = ['', '', ''];
         renderComparePanel();
       });
 
