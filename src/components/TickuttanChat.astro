@@ -317,6 +317,14 @@ try {
       baseMood = m;
       figures().forEach((f) => { f.dataset.mood = m; });
       if (captionEl) captionEl.textContent = caption ?? CAPTIONS[m];
+      const greetingTextEl = greeting?.querySelector<HTMLElement>('span:first-child');
+      if (greetingTextEl) {
+        if (m === 'sad') {
+          greetingTextEl.textContent = caption ?? 'Hey, my antenna is sensitive!';
+        } else {
+          greetingTextEl.textContent = 'Hi! I am Tickuttan AI 👋';
+        }
+      }
       if (zparticles) zparticles.style.display = m === 'sleepy' ? 'block' : 'none';
     }
 
@@ -460,7 +468,11 @@ try {
           : 'relative min-w-0 max-w-[85%] whitespace-pre-wrap break-words [overflow-wrap:anywhere] rounded-2xl rounded-bl-sm bg-canvas px-3 py-2 text-ink border border-line';
       const textEl = document.createElement('span');
       textEl.className = 'tickuttan-bubble-text';
-      textEl.textContent = text;
+      if (role === 'assistant') {
+        renderRichText(textEl, text);
+      } else {
+        textEl.textContent = text;
+      }
       bubble.appendChild(textEl);
       wrap.appendChild(bubble);
       messagesEl.appendChild(wrap);
@@ -471,9 +483,106 @@ try {
       return bubble;
     }
 
+    function createLinkButton(rawHref: string, rawLabel?: string): HTMLAnchorElement | null {
+      const trimmed = rawHref.trim().replace(/[),.;!?]+$/, '');
+      const isInternal = /^\/(?!\/)/.test(trimmed);
+      const isHttp = /^https?:\/\//i.test(trimmed);
+      if (!isInternal && !isHttp) return null;
+
+      const a = document.createElement('a');
+      a.href = trimmed;
+      if (isHttp) {
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+      }
+      a.className =
+        'mx-0.5 my-0.5 inline-flex items-center gap-1 rounded-full border border-accent/50 bg-accent/15 px-2.5 py-0.5 text-xs font-semibold text-accent no-underline transition-colors hover:bg-accent hover:text-accent-ink';
+
+      let label = rawLabel?.trim() || '';
+      if (!label) {
+        if (isInternal) {
+          const pathOnly = trimmed.split('?')[0];
+          const parts = pathOnly.split('/').filter(Boolean);
+          const slug = parts[1] ? decodeURIComponent(parts[1]).replace(/-/g, ' ') : '';
+          const section = parts[0] || '';
+          if (section === 'movies' && slug) label = `View ${slug}`;
+          else if (section === 'theatres' && slug) label = `Open ${slug}`;
+          else if (section === 'compare' && slug) label = `Compare ${slug}`;
+          else label = trimmed;
+        } else {
+          try {
+            label = new URL(trimmed).hostname.replace(/^www\./, '');
+          } catch {
+            label = 'Open link';
+          }
+        }
+      }
+      a.textContent = `${label} ↗`;
+      return a;
+    }
+
+    function renderRichText(target: HTMLElement, text: string) {
+      target.textContent = '';
+      // Matches markdown links [label](url), absolute http(s) URLs, or ShowScout internal routes
+      const tokenRe =
+        /\[([^\]]+)\]\((https?:\/\/[^\s)]+|\/[a-zA-Z0-9][^\s)]*)\)|(https?:\/\/[^\s<>()]+)|((?:^|[\s(])\/(?:movies|theatres|compare|city|about|terms|privacy)(?:\/[a-zA-Z0-9._-]+)?(?:\?[^\s<>()]*)?)/g;
+      let lastIndex = 0;
+      let match: RegExpExecArray | null;
+      while ((match = tokenRe.exec(text)) !== null) {
+        const [full, mdLabel, mdUrl, absUrl, internalRaw] = match;
+        let start = match.index;
+        let href = '';
+        let label = '';
+        let trailing = '';
+
+        if (mdUrl) {
+          href = mdUrl;
+          label = mdLabel;
+        } else if (absUrl) {
+          href = absUrl;
+          const mTrail = href.match(/([),.;!?]+)$/);
+          if (mTrail) {
+            trailing = mTrail[1];
+            href = href.slice(0, -trailing.length);
+          }
+        } else if (internalRaw) {
+          const leadMatch = internalRaw.match(/^[\s(]/);
+          if (leadMatch) {
+            target.appendChild(document.createTextNode(text.slice(lastIndex, start + 1)));
+            start += 1;
+            lastIndex = start;
+            href = internalRaw.slice(1);
+          } else {
+            href = internalRaw;
+          }
+          const mTrail = href.match(/([),.;!?]+)$/);
+          if (mTrail) {
+            trailing = mTrail[1];
+            href = href.slice(0, -trailing.length);
+          }
+        }
+
+        if (start > lastIndex) {
+          target.appendChild(document.createTextNode(text.slice(lastIndex, start)));
+        }
+
+        const btn = createLinkButton(href, label);
+        if (btn) {
+          target.appendChild(btn);
+          if (trailing) target.appendChild(document.createTextNode(trailing));
+        } else {
+          target.appendChild(document.createTextNode(full));
+        }
+        lastIndex = match.index + full.length;
+      }
+      if (lastIndex < text.length) {
+        target.appendChild(document.createTextNode(text.slice(lastIndex)));
+      }
+    }
+
     function setBubbleText(bubble: HTMLElement, text: string) {
       const target = bubble.querySelector<HTMLElement>('.tickuttan-bubble-text') ?? bubble;
-      target.textContent = text;
+      renderRichText(target, text);
     }
 
     function openPanel() {
