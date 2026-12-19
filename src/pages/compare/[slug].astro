@@ -473,10 +473,7 @@ const nearestDistrict =
                 <table class="w-full border-collapse text-left">
                   <thead>
                     <tr class="border-b border-line bg-canvas-muted/60">
-                      <th class="w-10 px-4 py-3">
-                        <span class="sr-only">Select</span>
-                      </th>
-                      <th data-i18n="compare.time" class="px-3 py-3 text-xs font-semibold text-ink-muted">
+                      <th data-i18n="compare.time" class="px-4 py-3 text-xs font-semibold text-ink-muted">
                         Time
                       </th>
                       <th data-i18n="compare.theatre" class="px-3 py-3 text-xs font-semibold text-ink-muted">
@@ -527,18 +524,7 @@ const nearestDistrict =
                           data-lowest-label={show.minPriceInr ? formatInr(show.minPriceInr) : '—'}
                           data-address-label={show.theatreAddress}
                         >
-                          <td class="px-2 py-2 align-middle">
-                            <label class="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center">
-                              <input
-                                type="checkbox"
-                                checked={idx < 3}
-                                data-show-id={String(show.id)}
-                                aria-label={`Select ${timeStr} ${show.theatreName} for comparison`}
-                                class="compare-check h-4 w-4 rounded border-line bg-canvas text-accent focus:ring-accent"
-                              />
-                            </label>
-                          </td>
-                          <td class="px-3 py-3.5 align-top whitespace-nowrap">
+                          <td class="px-4 py-3.5 align-top whitespace-nowrap">
                             <div class="font-body text-base font-bold text-ink tabular-nums">{timeStr}</div>
                             <div class="font-body text-[11px] text-ink-muted">{dateStr}</div>
                           </td>
@@ -704,15 +690,6 @@ const nearestDistrict =
                             {show.screenName} · {show.theatreAddress}
                           </p>
                         </div>
-                        <label class="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center">
-                          <input
-                            type="checkbox"
-                            checked={idx < 3}
-                            data-show-id={String(show.id)}
-                            aria-label={`Select ${timeStr} ${show.theatreName} for comparison`}
-                            class="compare-check-mobile h-5 w-5 rounded border-line bg-canvas text-accent focus:ring-accent"
-                          />
-                        </label>
                       </div>
 
                       <div class="flex flex-wrap items-center gap-2">
@@ -846,20 +823,29 @@ const nearestDistrict =
 
             <!-- 5. Side-by-Side Compare Tray & Panel -->
             <section id="side-by-side-section" aria-label="Side-by-side comparison" class="flex flex-col gap-4">
-              <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-canvas-elevated p-4">
-                <div class="flex flex-wrap items-center gap-3">
+              <div class="flex flex-col gap-3 rounded-xl border border-line bg-canvas-elevated p-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
                   <span id="compare-tray-title" class="font-headline text-sm font-bold text-ink">
-                    Compare Tray (0 of 3 selected)
+                    Compare Tray (0 of 3 theatres selected)
                   </span>
-                  <div id="compare-tray-chips" class="flex flex-wrap items-center gap-2" />
+                  <div class="flex flex-wrap items-center gap-2">
+                    <label for="compare-theatre-picker" class="sr-only">Add a theatre to compare</label>
+                    <select
+                      id="compare-theatre-picker"
+                      class="min-h-[38px] rounded-full border border-line bg-canvas px-3.5 py-1.5 font-body text-xs text-ink focus:border-accent focus:outline-none"
+                    >
+                      <option value="">+ Choose a theatre to compare...</option>
+                    </select>
+                    <button
+                      id="compare-clear-btn"
+                      type="button"
+                      class="hidden min-h-[38px] items-center rounded-full border border-line bg-canvas px-3.5 py-1.5 font-body text-xs font-medium text-ink-muted transition-colors hover:border-accent hover:text-ink"
+                    >
+                      Clear
+                    </button>
+                  </div>
                 </div>
-                <a
-                  href="#compare-panel"
-                  data-i18n="compare.panelHeading"
-                  class="inline-flex min-h-[44px] items-center rounded-full bg-accent px-5 py-2 text-xs font-semibold text-accent-ink transition-colors hover:bg-accent-hover sm:min-h-[36px]"
-                >
-                  Compare theatres
-                </a>
+                <div id="compare-tray-chips" class="flex flex-wrap items-center gap-2" />
               </div>
 
               <div
@@ -1032,129 +1018,186 @@ const nearestDistrict =
       emptyResetBtn?.addEventListener('click', resetFilters);
       applyFiltersAndSort();
 
-      // Side-by-side compare tray synchronization (up to 3 shows)
-      const desktopChecks = Array.from(document.querySelectorAll('.compare-check'));
-      const mobileChecks = Array.from(document.querySelectorAll('.compare-check-mobile'));
+      // Side-by-side theatre compare tray (empty by default; pick up to 3 theatres)
+      const MAX_COMPARE_THEATRES = 3;
       const trayTitle = document.getElementById('compare-tray-title');
       const trayChips = document.getElementById('compare-tray-chips');
+      const theatrePicker = document.getElementById('compare-theatre-picker');
+      const clearCompareBtn = document.getElementById('compare-clear-btn');
       const panelHead = document.getElementById('compare-panel-head');
       const panelBody = document.getElementById('compare-panel-body');
-      const sideSection = document.getElementById('side-by-side-section');
 
-      const getSelectedIds = () =>
-        desktopChecks.filter((c) => c.checked).map((c) => c.getAttribute('data-show-id'));
+      const allTheatreNames = Array.from(
+        new Set(rows.map((r) => (r.getAttribute('data-theatre-label') || '').trim()).filter(Boolean)),
+      ).sort((a, b) => a.localeCompare(b));
+
+      let selectedTheatres = [];
+
+      const populatePicker = () => {
+        if (!theatrePicker) return;
+        const current = theatrePicker.value;
+        theatrePicker.innerHTML = '';
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent =
+          selectedTheatres.length >= MAX_COMPARE_THEATRES
+            ? 'Max 3 theatres selected'
+            : '+ Choose a theatre to compare...';
+        theatrePicker.appendChild(placeholder);
+        for (const name of allTheatreNames) {
+          if (selectedTheatres.includes(name)) continue;
+          const opt = document.createElement('option');
+          opt.value = name;
+          opt.textContent = name;
+          theatrePicker.appendChild(opt);
+        }
+        theatrePicker.disabled = selectedTheatres.length >= MAX_COMPARE_THEATRES;
+        if (current && !selectedTheatres.includes(current)) theatrePicker.value = '';
+      };
 
       const renderComparePanel = () => {
-        const selectedIds = getSelectedIds();
         if (trayTitle) {
-          trayTitle.textContent = `Compare Tray (${selectedIds.length} of 3 selected)`;
+          trayTitle.textContent = `Compare Tray (${selectedTheatres.length} of ${MAX_COMPARE_THEATRES} theatres selected)`;
         }
+        if (clearCompareBtn) {
+          clearCompareBtn.classList.toggle('hidden', selectedTheatres.length === 0);
+          clearCompareBtn.classList.toggle('inline-flex', selectedTheatres.length > 0);
+        }
+        populatePicker();
 
         if (trayChips) {
           trayChips.innerHTML = '';
-          for (const id of selectedIds) {
-            const row = rows.find((r) => r.getAttribute('data-show-id') === id);
-            if (!row) continue;
+          for (const name of selectedTheatres) {
             const chip = document.createElement('span');
             chip.className =
-              'inline-flex items-center gap-1.5 rounded-full border border-line bg-canvas-muted px-3 py-1 font-body text-xs text-ink';
-            chip.textContent = `${row.getAttribute('data-time-label')} · ${row.getAttribute('data-theatre-label')}`;
+              'inline-flex items-center gap-1.5 rounded-full border border-accent/40 bg-accent/10 px-3 py-1 font-body text-xs font-medium text-ink';
+            const labelSpan = document.createElement('span');
+            labelSpan.textContent = name;
+            const rm = document.createElement('button');
+            rm.type = 'button';
+            rm.setAttribute('aria-label', `Remove ${name} from comparison`);
+            rm.className = 'ml-0.5 text-ink-muted hover:text-ink';
+            rm.textContent = '×';
+            rm.addEventListener('click', () => {
+              selectedTheatres = selectedTheatres.filter((t) => t !== name);
+              renderComparePanel();
+            });
+            chip.appendChild(labelSpan);
+            chip.appendChild(rm);
             trayChips.appendChild(chip);
           }
         }
 
-        if (!panelHead || !panelBody || !sideSection) return;
+        if (!panelHead || !panelBody) return;
 
-        if (selectedIds.length === 0) {
+        if (selectedTheatres.length === 0) {
           panelHead.innerHTML = '';
           panelBody.innerHTML =
-            '<tr><td class="p-6 text-center text-sm text-ink-muted">Select up to 3 showtimes above to compare them side by side.</td></tr>';
+            '<tr><td class="p-6 text-center text-sm text-ink-muted">Choose up to 3 theatres above to compare them side by side.</td></tr>';
           return;
         }
 
-        const selectedRows = selectedIds
-          .map((id) => rows.find((r) => r.getAttribute('data-show-id') === id))
-          .filter(Boolean);
+        // Gather matching shows per theatre on the active date/filter
+        const dateKey = selectedDate;
+        const summaries = selectedTheatres.map((theatreName) => {
+          const matching = rows.filter(
+            (r) =>
+              (r.getAttribute('data-theatre-label') || '').trim() === theatreName &&
+              (dateKey === 'all' || r.getAttribute('data-date') === dateKey),
+          );
+          const times = matching.map((r) => r.getAttribute('data-time-label') || '').filter(Boolean);
+          const formats = Array.from(new Set(matching.map((r) => r.getAttribute('data-format') || '').filter(Boolean)));
+          const langs = Array.from(new Set(matching.map((r) => r.getAttribute('data-lang') || '').filter(Boolean)));
+          const pricesNums = matching
+            .map((r) => Number(r.getAttribute('data-min-price') || '999999'))
+            .filter((n) => Number.isFinite(n) && n < 999999);
+          const lowest = pricesNums.length ? `₹${Math.min(...pricesNums)}` : '—';
+          const address =
+            matching[0]?.getAttribute('data-address-label') ||
+            rows.find((r) => (r.getAttribute('data-theatre-label') || '').trim() === theatreName)?.getAttribute('data-address-label') ||
+            '—';
+          const priceSample = matching
+            .map((r) => r.getAttribute('data-prices-label'))
+            .find((p) => p && p !== '—') || '—';
+          return {
+            name: theatreName,
+            count: matching.length,
+            times: times.length ? times.join(', ') : 'No shows on selected date',
+            formats: formats.length ? formats.join(', ') : '—',
+            langs: langs.length ? langs.join(', ') : '—',
+            lowest,
+            priceSample,
+            address,
+          };
+        });
 
-        panelHead.innerHTML = `
-          <tr class="border-b border-line bg-canvas-muted/60">
-            <th class="w-40 px-4 py-3 text-xs font-semibold text-ink-muted">Criteria</th>
-            ${selectedRows
-              .map(
-                (r) => `
-              <th class="px-4 py-3">
-                <div class="font-headline text-sm font-bold text-ink">${r.getAttribute('data-theatre-label')}</div>
-                <div class="text-xs font-normal text-ink-muted">${r.getAttribute('data-time-label')}</div>
-              </th>`,
-              )
-              .join('')}
-          </tr>
-        `;
+        panelHead.innerHTML = '';
+        const htr = document.createElement('tr');
+        htr.className = 'border-b border-line bg-canvas-muted/60';
+        const cTh = document.createElement('th');
+        cTh.className = 'w-40 px-4 py-3 text-xs font-semibold text-ink-muted';
+        cTh.textContent = 'Criteria';
+        htr.appendChild(cTh);
+        for (const s of summaries) {
+          const th = document.createElement('th');
+          th.className = 'px-4 py-3';
+          const d1 = document.createElement('div');
+          d1.className = 'font-headline text-sm font-bold text-ink';
+          d1.textContent = s.name;
+          const d2 = document.createElement('div');
+          d2.className = 'text-xs font-normal text-ink-muted';
+          d2.textContent = `${s.count} ${s.count === 1 ? 'show' : 'shows'}`;
+          th.appendChild(d1);
+          th.appendChild(d2);
+          htr.appendChild(th);
+        }
+        panelHead.appendChild(htr);
 
-        const criteriaRows = [
-          { label: 'Format & Screen', attr: 'data-format-label' },
-          { label: 'Language', attr: 'data-lang' },
-          { label: 'App Prices', attr: 'data-prices-label' },
-          { label: 'Lowest Price', attr: 'data-lowest-label' },
-          { label: 'Address', attr: 'data-address-label' },
+        const criteria = [
+          { label: 'Showtimes', value: (s) => s.times },
+          { label: 'Lowest Price', value: (s) => s.lowest },
+          { label: 'App Prices', value: (s) => s.priceSample },
+          { label: 'Formats', value: (s) => s.formats },
+          { label: 'Languages', value: (s) => s.langs },
+          { label: 'Address', value: (s) => s.address },
         ];
 
-        panelBody.innerHTML = criteriaRows
-          .map(
-            (c) => `
-            <tr>
-              <td class="px-4 py-3 text-xs font-semibold text-ink-muted">${c.label}</td>
-              ${selectedRows
-                .map(
-                  (r) =>
-                    `<td class="px-4 py-3 font-body text-xs text-ink">${r.getAttribute(c.attr) || '—'}</td>`,
-                )
-                .join('')}
-            </tr>`,
-          )
-          .join('');
-      };
-
-      const syncCheckbox = (showId, checked) => {
-        const currentSelected = getSelectedIds();
-        if (checked && !currentSelected.includes(showId) && currentSelected.length >= 3) {
-          // Uncheck the oldest selected item to cap at 3
-          const oldestId = currentSelected[0];
-          desktopChecks
-            .filter((c) => c.getAttribute('data-show-id') === oldestId)
-            .forEach((c) => {
-              c.checked = false;
-            });
-          mobileChecks
-            .filter((c) => c.getAttribute('data-show-id') === oldestId)
-            .forEach((c) => {
-              c.checked = false;
-            });
+        panelBody.innerHTML = '';
+        for (const c of criteria) {
+          const tr = document.createElement('tr');
+          const lbl = document.createElement('td');
+          lbl.className = 'px-4 py-3 text-xs font-semibold text-ink-muted';
+          lbl.textContent = c.label;
+          tr.appendChild(lbl);
+          for (const s of summaries) {
+            const td = document.createElement('td');
+            td.className = 'px-4 py-3 font-body text-xs text-ink';
+            td.textContent = c.value(s);
+            tr.appendChild(td);
+          }
+          panelBody.appendChild(tr);
         }
-        desktopChecks
-          .filter((c) => c.getAttribute('data-show-id') === showId)
-          .forEach((c) => {
-            c.checked = checked;
-          });
-        mobileChecks
-          .filter((c) => c.getAttribute('data-show-id') === showId)
-          .forEach((c) => {
-            c.checked = checked;
-          });
-        renderComparePanel();
       };
 
-      desktopChecks.forEach((chk) => {
-        chk.addEventListener('change', (e) => {
-          const t = e.target;
-          syncCheckbox(t.getAttribute('data-show-id'), t.checked);
-        });
+      theatrePicker?.addEventListener('change', () => {
+        const chosen = theatrePicker.value;
+        if (!chosen || selectedTheatres.includes(chosen) || selectedTheatres.length >= MAX_COMPARE_THEATRES) {
+          theatrePicker.value = '';
+          return;
+        }
+        selectedTheatres = [...selectedTheatres, chosen];
+        theatrePicker.value = '';
+        renderComparePanel();
       });
-      mobileChecks.forEach((chk) => {
-        chk.addEventListener('change', (e) => {
-          const t = e.target;
-          syncCheckbox(t.getAttribute('data-show-id'), t.checked);
-        });
+
+      clearCompareBtn?.addEventListener('click', () => {
+        selectedTheatres = [];
+        renderComparePanel();
+      });
+
+      // Keep compare panel synced when date changes
+      dateBoxes.forEach((b) => {
+        b.addEventListener('click', () => renderComparePanel());
       });
 
       renderComparePanel();
