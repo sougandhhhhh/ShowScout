@@ -9,10 +9,8 @@
   aria-hidden="true"
   class="ss-dynamic-bg pointer-events-none fixed inset-0 z-0 overflow-hidden"
 >
-  <div id="noise-bg-parallax" class="ss-dynamic-bg__parallax">
-    <div class="ss-dynamic-bg__layer ss-dynamic-bg__layer--light" data-theme-bg="light"></div>
-    <div class="ss-dynamic-bg__layer ss-dynamic-bg__layer--dark" data-theme-bg="dark"></div>
-  </div>
+  <div class="ss-dynamic-bg__layer ss-dynamic-bg__layer--light" data-theme-bg="light"></div>
+  <div class="ss-dynamic-bg__layer ss-dynamic-bg__layer--dark" data-theme-bg="dark"></div>
   <div class="ss-dynamic-bg__scrim"></div>
 </div>
 
@@ -26,22 +24,15 @@
     background-color: #0e1117;
   }
 
-  .ss-dynamic-bg__parallax {
-    position: absolute;
-    inset: -8%;
-    transform: translate3d(var(--ss-bg-x, 0px), var(--ss-bg-y, 0px), 0);
-    will-change: transform;
-  }
-
   .ss-dynamic-bg__layer {
     position: absolute;
-    inset: 0;
+    inset: -12%;
     background-repeat: repeat;
     background-position: center center;
     background-size: 960px 540px;
     will-change: transform, opacity;
     transition: opacity 360ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
-    animation: ss-bg-drift 42s ease-in-out infinite alternate;
+    animation: ss-bg-live-drift 28s ease-in-out infinite;
   }
 
   @media (min-width: 768px) {
@@ -90,18 +81,21 @@
       radial-gradient(ellipse 85% 75% at 50% 20%, rgba(14, 17, 23, 0.16) 0%, rgba(14, 17, 23, 0.54) 100%);
   }
 
-  @keyframes ss-bg-drift {
+  @keyframes ss-bg-live-drift {
     0% {
-      transform: translate3d(-1.4%, -1.2%, 0) scale(1.01);
+      transform: translate3d(-4%, -3%, 0) scale(1.04) rotate(-0.4deg);
     }
-    33% {
-      transform: translate3d(1.1%, -0.5%, 0) scale(1.025);
+    25% {
+      transform: translate3d(3%, -4%, 0) scale(1.07) rotate(0.4deg);
     }
-    66% {
-      transform: translate3d(0.8%, 1.3%, 0) scale(1.015);
+    50% {
+      transform: translate3d(4.5%, 3%, 0) scale(1.03) rotate(-0.3deg);
+    }
+    75% {
+      transform: translate3d(-2.5%, 4%, 0) scale(1.06) rotate(0.35deg);
     }
     100% {
-      transform: translate3d(-1.1%, 0.9%, 0) scale(1.03);
+      transform: translate3d(-4%, -3%, 0) scale(1.04) rotate(-0.4deg);
     }
   }
 
@@ -110,14 +104,10 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .ss-dynamic-bg__parallax {
-      transform: none;
-      will-change: auto;
-    }
-
     .ss-dynamic-bg__layer {
       animation: none;
       transform: none;
+      inset: 0;
       will-change: opacity;
     }
   }
@@ -128,104 +118,13 @@
     if (window.__showScoutBgInit) return;
     window.__showScoutBgInit = true;
 
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const finePointer = window.matchMedia('(pointer: fine)');
-
-    let targetX = 0;
-    let targetY = 0;
-    let currentX = 0;
-    let currentY = 0;
-    let pointerX = 0;
-    let pointerY = 0;
-    let rafId = 0;
-
-    const MAX_POINTER_SHIFT = 16;
-    const MAX_SCROLL_SHIFT = 22;
-
-    function getEl() {
-      return document.getElementById('noise-bg-parallax');
+    function syncVisibility() {
+      const container = document.getElementById('noise-bg-container');
+      container?.classList.toggle('is-paused', document.visibilityState === 'hidden');
     }
 
-    function getContainer() {
-      return document.getElementById('noise-bg-container');
-    }
-
-    function updateTargets() {
-      const scrollRatio = Math.min(window.scrollY / Math.max(window.innerHeight * 2, 1), 1);
-      const scrollShift = (scrollRatio - 0.25) * MAX_SCROLL_SHIFT;
-      targetX = pointerX * MAX_POINTER_SHIFT;
-      targetY = pointerY * MAX_POINTER_SHIFT - scrollShift;
-      schedule();
-    }
-
-    function tick() {
-      rafId = 0;
-      if (reducedMotion.matches || document.visibilityState === 'hidden') return;
-
-      currentX += (targetX - currentX) * 0.08;
-      currentY += (targetY - currentY) * 0.08;
-
-      const el = getEl();
-      if (el) {
-        el.style.setProperty('--ss-bg-x', `${currentX.toFixed(2)}px`);
-        el.style.setProperty('--ss-bg-y', `${currentY.toFixed(2)}px`);
-      }
-
-      if (Math.abs(targetX - currentX) > 0.1 || Math.abs(targetY - currentY) > 0.1) {
-        schedule();
-      }
-    }
-
-    function schedule() {
-      if (!rafId && !reducedMotion.matches && document.visibilityState !== 'hidden') {
-        rafId = window.requestAnimationFrame(tick);
-      }
-    }
-
-    window.addEventListener(
-      'pointermove',
-      (e) => {
-        if (!finePointer.matches || reducedMotion.matches) return;
-        pointerX = (e.clientX / Math.max(window.innerWidth, 1) - 0.5) * -2;
-        pointerY = (e.clientY / Math.max(window.innerHeight, 1) - 0.5) * -2;
-        updateTargets();
-      },
-      { passive: true },
-    );
-
-    window.addEventListener('scroll', updateTargets, { passive: true });
-
-    document.addEventListener('visibilitychange', () => {
-      const container = getContainer();
-      if (document.visibilityState === 'hidden') {
-        container?.classList.add('is-paused');
-        if (rafId) {
-          cancelAnimationFrame(rafId);
-          rafId = 0;
-        }
-      } else {
-        container?.classList.remove('is-paused');
-        schedule();
-      }
-    });
-
-    document.addEventListener('astro:page-load', () => {
-      const el = getEl();
-      if (el && !reducedMotion.matches) {
-        el.style.setProperty('--ss-bg-x', `${currentX.toFixed(2)}px`);
-        el.style.setProperty('--ss-bg-y', `${currentY.toFixed(2)}px`);
-      }
-      updateTargets();
-    });
-
-    reducedMotion.addEventListener?.('change', () => {
-      if (reducedMotion.matches) {
-        const el = getEl();
-        el?.style.removeProperty('--ss-bg-x');
-        el?.style.removeProperty('--ss-bg-y');
-      } else {
-        updateTargets();
-      }
-    });
+    document.addEventListener('visibilitychange', syncVisibility);
+    document.addEventListener('astro:page-load', syncVisibility);
+    syncVisibility();
   })();
 </script>
