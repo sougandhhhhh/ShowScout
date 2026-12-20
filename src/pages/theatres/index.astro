@@ -230,22 +230,22 @@ const mapTheatres: MapTheatreItem[] = allVisibleTheatres.map((t) => ({
               </div>
 
               <div class="mt-4 flex flex-wrap gap-1.5 border-t border-line pt-3 text-xs">
-                <span class="rounded-pill border border-line bg-canvas px-2.5 py-0.5 font-medium tabular-nums text-ink-muted">
+                <span class="format-glass-pill tabular-nums">
                   {t.screensCount} screen{t.screensCount === 1 ? '' : 's'}
                 </span>
-                <span class="rounded-pill border border-line bg-canvas px-2.5 py-0.5 font-medium tabular-nums text-ink-muted">
+                <span class="format-glass-pill tabular-nums">
                   {t.movieCount} movie{t.movieCount === 1 ? '' : 's'}
                 </span>
-                <span class="rounded-pill border border-line bg-canvas px-2.5 py-0.5 font-medium tabular-nums text-ink-muted">
+                <span class="format-glass-pill tabular-nums">
                   {t.showCount} show{t.showCount === 1 ? '' : 's'}
                 </span>
                 {badges.formats.map((fmt) => (
-                  <span class="rounded-pill border border-accent/30 bg-accent-soft px-2.5 py-0.5 font-semibold text-accent">
+                  <span class="format-glass-pill">
                     {fmt}
                   </span>
                 ))}
                 {badges.amenities.slice(0, 3).map((amenity) => (
-                  <span class="rounded-pill border border-line bg-canvas-muted px-2.5 py-0.5 font-medium text-ink-muted">
+                  <span class="format-glass-pill">
                     {amenity}
                   </span>
                 ))}
@@ -296,19 +296,19 @@ const mapTheatres: MapTheatreItem[] = allVisibleTheatres.map((t) => ({
                   </div>
 
                   <div class="mt-4 flex flex-wrap gap-1.5 border-t border-line pt-3 text-xs">
-                    <span class="rounded-pill border border-line bg-canvas px-2.5 py-0.5 font-medium tabular-nums text-ink-muted">
+                    <span class="format-glass-pill tabular-nums">
                       {t.screensCount} screen{t.screensCount === 1 ? '' : 's'}
                     </span>
-                    <span class="rounded-pill border border-line bg-canvas px-2.5 py-0.5 font-medium tabular-nums text-ink-muted">
+                    <span class="format-glass-pill tabular-nums">
                       {t.showCount} show{t.showCount === 1 ? '' : 's'}
                     </span>
                     {badges.formats.map((fmt) => (
-                      <span class="rounded-pill border border-accent/30 bg-accent-soft px-2.5 py-0.5 font-semibold text-accent">
+                      <span class="format-glass-pill">
                         {fmt}
                       </span>
                     ))}
                     {badges.amenities.slice(0, 3).map((amenity) => (
-                      <span class="rounded-pill border border-line bg-canvas-muted px-2.5 py-0.5 font-medium text-ink-muted">
+                      <span class="format-glass-pill">
                         {amenity}
                       </span>
                     ))}
