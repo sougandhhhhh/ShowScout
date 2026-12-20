@@ -167,9 +167,10 @@ const uniqueDates = Array.from(
         {grouped.length > 0 && (
           <div class="mb-4 flex flex-wrap items-center gap-2.5" role="region" aria-label="Filter and sort movies">
             {uniqueDates.length > 0 && (
-              <div class="flex flex-wrap gap-2" role="group" aria-label="Filter by date">
+              <div class="no-scrollbar flex max-w-full gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter by date">
                 {uniqueDates.map((d, index) => {
                   const box = getDateBoxLabelIST(d);
+                  const [dayNum = box.dayMonth, monthLabel = ''] = box.dayMonth.split(/\s+/);
                   const active = index === 0;
                   return (
                     <button
@@ -177,17 +178,11 @@ const uniqueDates = Array.from(
                       data-date-box
                       data-date={d}
                       aria-pressed={active ? 'true' : 'false'}
-                      class={`inline-flex min-h-[40px] min-w-[124px] flex-1 items-center justify-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition sm:min-h-[36px] sm:flex-none sm:min-w-[140px] sm:px-4 ${
-                        active
-                          ? 'border-accent bg-accent text-accent-ink'
-                          : 'border-line bg-canvas-elevated text-black dark:text-white hover:border-line-strong'
-                      }`}
+                      class="date-capsule"
                     >
-                      <span class="text-[10px] uppercase tracking-wider">
-                        {box.relative ?? box.weekday}
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      <span>{box.dayMonth}</span>
+                      <span class="date-capsule__day">{box.relative ?? box.weekday}</span>
+                      <span class="date-capsule__num">{dayNum}</span>
+                      <span class="date-capsule__month">{monthLabel}</span>
                     </button>
                   );
                 })}
@@ -267,7 +262,7 @@ const uniqueDates = Array.from(
                             <span class="text-ink-subtle" aria-hidden="true">·</span>
                           )}
                           {group.releaseDate && (
-                            <span class="inline-flex items-center gap-1 rounded-full border border-line bg-canvas-muted/80 px-2 py-0.5 text-[11px] font-medium text-ink">
+                            <span class="date-glass-pill inline-flex items-center gap-1 rounded-full border border-line bg-canvas-muted/65 px-2 py-0.5 text-[11px] font-medium text-ink">
                               <Icon name="calendar" class="h-3 w-3 text-ink-subtle" />
                               {formatReleaseDate(group.releaseDate)}
                             </span>
@@ -296,7 +291,7 @@ const uniqueDates = Array.from(
                             {formatShowTimeIST(show.startsAt)}
                           </p>
                           <p class="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-ink-subtle">
-                            <span class="inline-flex items-center rounded-full border border-line bg-canvas-muted/80 px-2 py-0.5 text-[10px] font-semibold text-ink-muted">
+                            <span class="date-glass-pill inline-flex items-center rounded-full border border-line bg-canvas-muted/65 px-2 py-0.5 text-[10px] font-semibold text-ink-muted">
                               {formatShowDateIST(show.startsAt)}
                             </span>
                             <span>{show.screenName}</span>
@@ -378,13 +373,6 @@ const uniqueDates = Array.from(
             for (const box of dateBoxes) {
               const active = box.getAttribute('data-date') === selectedDate;
               box.setAttribute('aria-pressed', active ? 'true' : 'false');
-              box.classList.toggle('border-accent', active);
-              box.classList.toggle('bg-accent', active);
-              box.classList.toggle('text-accent-ink', active);
-              box.classList.toggle('border-line', !active);
-              box.classList.toggle('bg-canvas-elevated', !active);
-              box.classList.toggle('text-black', !active);
-              box.classList.toggle('dark:text-white', !active);
             }
           };
 

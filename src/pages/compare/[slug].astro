@@ -355,7 +355,7 @@ const nearestDistrict =
                           {card.metricText}
                         </span>
                         {card.mode === 'earliest' ? (
-                          <span class="inline-flex items-center rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2 py-0.5 font-body text-[11px] font-semibold text-cyan-700 dark:text-cyan-300">
+                          <span class="date-glass-pill inline-flex items-center rounded-full border border-cyan-500/35 bg-cyan-500/12 px-2.5 py-0.5 font-body text-[11px] font-semibold text-cyan-700 dark:text-cyan-300">
                             {card.metricSub}
                           </span>
                         ) : (
@@ -423,9 +423,10 @@ const nearestDistrict =
               class="sticky-tall-only flex flex-wrap items-center gap-2.5 rounded-xl border border-line bg-canvas-elevated/95 p-3 shadow-sm backdrop-blur-md md:sticky md:top-20 md:z-20"
             >
               {uniqueDates.length > 0 && (
-                <div class="flex w-full flex-wrap gap-2" role="group" aria-label="Filter by date">
+                <div class="no-scrollbar flex w-full gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter by date">
                   {uniqueDates.map((d, index) => {
                     const box = getDateBoxLabelIST(d);
+                    const [dayNum = box.dayMonth, monthLabel = ''] = box.dayMonth.split(/\s+/);
                     const active = index === 0;
                     return (
                       <button
@@ -433,17 +434,11 @@ const nearestDistrict =
                         data-date-box
                         data-date={d}
                         aria-pressed={active ? 'true' : 'false'}
-                        class={`inline-flex min-h-[40px] min-w-[124px] flex-1 items-center justify-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition sm:min-h-[36px] sm:flex-none sm:min-w-[140px] sm:px-4 ${
-                          active
-                            ? 'border-accent bg-accent text-accent-ink'
-                            : 'border-line bg-canvas text-black dark:text-white hover:border-line-strong'
-                        }`}
+                        class="date-capsule"
                       >
-                        <span class="text-[10px] uppercase tracking-wider">
-                          {box.relative ?? box.weekday}
-                        </span>
-                        <span aria-hidden="true">·</span>
-                        <span>{box.dayMonth}</span>
+                        <span class="date-capsule__day">{box.relative ?? box.weekday}</span>
+                        <span class="date-capsule__num">{dayNum}</span>
+                        <span class="date-capsule__month">{monthLabel}</span>
                       </button>
                     );
                   })}
@@ -593,7 +588,7 @@ const nearestDistrict =
                         >
                           <td class="px-4 py-3.5 align-top whitespace-nowrap">
                             <div class="font-body text-base font-bold text-ink tabular-nums">{timeStr}</div>
-                            <span class="mt-1 inline-flex w-fit items-center rounded-full border border-line bg-canvas-muted/80 px-2 py-0.5 font-body text-[10px] font-semibold text-ink-muted">{dateStr}</span>
+                            <span class="date-glass-pill mt-1 inline-flex w-fit items-center rounded-full border border-line bg-canvas-muted/65 px-2 py-0.5 font-body text-[10px] font-semibold text-ink-muted">{dateStr}</span>
                           </td>
                           <td class="px-3 py-3.5 align-top">
                             <div class="flex flex-col gap-0.5">
@@ -744,7 +739,7 @@ const nearestDistrict =
                         <div class="min-w-0">
                           <div class="flex items-baseline gap-2">
                             <span class="font-body text-xl font-bold text-ink tabular-nums">{timeStr}</span>
-                            <span class="inline-flex items-center rounded-full border border-line bg-canvas-muted/80 px-2 py-0.5 font-body text-[10px] font-semibold text-ink-muted">{dateStr}</span>
+                            <span class="date-glass-pill inline-flex items-center rounded-full border border-line bg-canvas-muted/65 px-2 py-0.5 font-body text-[10px] font-semibold text-ink-muted">{dateStr}</span>
                           </div>
                           <a
                             href={`/theatres/${encodeURIComponent(show.theatreSlug)}?city=${encodeURIComponent(citySlug)}`}
@@ -972,13 +967,6 @@ const nearestDistrict =
         for (const box of dateBoxes) {
           const active = box.getAttribute('data-date') === selectedDate;
           box.setAttribute('aria-pressed', active ? 'true' : 'false');
-          box.classList.toggle('border-accent', active);
-          box.classList.toggle('bg-accent', active);
-          box.classList.toggle('text-accent-ink', active);
-          box.classList.toggle('border-line', !active);
-          box.classList.toggle('bg-canvas', !active);
-          box.classList.toggle('text-black', !active);
-          box.classList.toggle('dark:text-white', !active);
         }
       };
 
