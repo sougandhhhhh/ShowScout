@@ -667,7 +667,7 @@ const nearestDistrict =
                             )}
                           </td>
                           <td class="px-3 py-3.5 align-top text-right">
-                            <div class="flex items-center justify-end gap-2">
+                            <div class="flex flex-col items-end gap-1.5">
                               {[...show.prices]
                                 .sort((a, b) => a.priceInr - b.priceInr)
                                 .map((q, qIdx) =>
@@ -675,7 +675,7 @@ const nearestDistrict =
                                     <button
                                       type="button"
                                       disabled
-                                      class="inline-flex cursor-not-allowed items-center gap-1 whitespace-nowrap rounded-full border border-line bg-canvas-muted px-3.5 py-1.5 text-xs font-semibold text-ink-subtle opacity-60"
+                                      class="inline-flex min-w-[132px] cursor-not-allowed items-center justify-center gap-1 whitespace-nowrap rounded-full border border-line bg-canvas-muted px-3.5 py-1.5 text-xs font-semibold text-ink-subtle opacity-60"
                                     >
                                       <span>Sold out ({q.sourceName})</span>
                                     </button>
