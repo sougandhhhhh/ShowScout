@@ -54,8 +54,8 @@
   --color-canvas-elevated: #ffffff;
   --color-canvas-muted: #efeff5;
   --color-ink: #111118;
-  --color-ink-muted: #555568;
-  --color-ink-subtle: #68687d;
+  --color-ink-muted: #3d3d4f;
+  --color-ink-subtle: #4e4e63;
   --color-line: #d8d8e4;
   --color-line-strong: #c2c2d4;
   --color-accent: #087e8b;
@@ -79,8 +79,8 @@
   --color-canvas-elevated: #16161f;
   --color-canvas-muted: #20202c;
   --color-ink: #f4f4f6;
-  --color-ink-muted: #8b8b9a;
-  --color-ink-subtle: #78788a;
+  --color-ink-muted: #b4b4c4;
+  --color-ink-subtle: #9a9aab;
   --color-line: #2a2a38;
   --color-line-strong: #3b3b4f;
   --color-accent: #68d3df;
@@ -1222,32 +1222,34 @@ button:not(footer button):not(:disabled):active,
   backdrop-filter: blur(12px) saturate(140%);
 }
 
-/* Frosted glass styling for all filtering and sorting controls */
+/* Frosted glass styling for inactive filtering and sorting controls (never overrides active bg-accent buttons) */
 .glass-control,
 main select,
 #reset-filters-btn,
 #movie-filter-reset,
 #movie-filter-empty-reset,
-main [data-view-toggle],
+main [data-view-toggle]:not(.bg-accent):not([aria-pressed='true']):not([aria-selected='true']),
 main [data-movie-filter-reset],
-main [role='group'][aria-label*='view' i] button,
-main [role='group'][aria-label*='View' i] button,
-main [role='tablist'] button {
+main [role='group'][aria-label*='view' i] button:not(.bg-accent):not([aria-pressed='true']):not([aria-selected='true']),
+main [role='group'][aria-label*='View' i] button:not(.bg-accent):not([aria-pressed='true']):not([aria-selected='true']),
+main [role='tablist'] button:not(.bg-accent):not([aria-pressed='true']):not([aria-selected='true']) {
+  color: var(--color-ink);
   background: linear-gradient(
     145deg,
-    rgba(255, 255, 255, 0.6) 0%,
-    rgba(244, 246, 255, 0.38) 100%
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(244, 246, 255, 0.54) 100%
   );
-  border-color: rgba(255, 255, 255, 0.72);
+  border-color: rgba(17, 17, 24, 0.14);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
     0 4px 14px -8px rgba(17, 17, 24, 0.16);
   -webkit-backdrop-filter: blur(16px) saturate(145%);
   backdrop-filter: blur(16px) saturate(145%);
   transition:
     border-color var(--dur-fast) ease,
     background var(--dur-fast) ease,
-    box-shadow var(--dur-fast) ease;
+    box-shadow var(--dur-fast) ease,
+    color var(--dur-fast) ease;
 }
 
 .glass-control:hover,
@@ -1263,20 +1265,31 @@ main select:hover,
 :root.dark #reset-filters-btn,
 :root.dark #movie-filter-reset,
 :root.dark #movie-filter-empty-reset,
-:root.dark main [data-view-toggle],
+:root.dark main [data-view-toggle]:not(.bg-accent):not([aria-pressed='true']):not([aria-selected='true']),
 :root.dark main [data-movie-filter-reset],
-:root.dark main [role='group'][aria-label*='view' i] button,
-:root.dark main [role='group'][aria-label*='View' i] button,
-:root.dark main [role='tablist'] button {
+:root.dark main [role='group'][aria-label*='view' i] button:not(.bg-accent):not([aria-pressed='true']):not([aria-selected='true']),
+:root.dark main [role='group'][aria-label*='View' i] button:not(.bg-accent):not([aria-pressed='true']):not([aria-selected='true']),
+:root.dark main [role='tablist'] button:not(.bg-accent):not([aria-pressed='true']):not([aria-selected='true']) {
+  color: var(--color-ink);
   background: linear-gradient(
     145deg,
-    rgba(30, 34, 48, 0.54) 0%,
-    rgba(14, 16, 24, 0.38) 100%
+    rgba(30, 34, 48, 0.68) 0%,
+    rgba(14, 16, 24, 0.54) 100%
   );
   border-color: rgba(255, 255, 255, 0.16);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.16),
     0 6px 18px -10px rgba(0, 0, 0, 0.6);
+}
+
+/* Ensure active filter/view/tab buttons keep crisp contrast on accent fill */
+main [role='group'][aria-label*='view' i] button[aria-pressed='true'],
+main [role='group'][aria-label*='View' i] button[aria-pressed='true'],
+main [role='tablist'] button[aria-selected='true'],
+main [role='tablist'] button[aria-pressed='true'] {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  border-color: var(--color-accent);
 }
 
 :root.dark .glass-control:hover,
@@ -1525,8 +1538,8 @@ main .rounded-lg.bg-canvas-elevated {
   position: relative;
   background: linear-gradient(
     145deg,
-    rgba(255, 255, 255, 0.56) 0%,
-    rgba(244, 246, 255, 0.36) 100%
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(244, 246, 255, 0.54) 100%
   );
   border-color: rgba(255, 255, 255, 0.72);
   box-shadow:
@@ -1557,8 +1570,8 @@ main .rounded-lg.bg-canvas-elevated {
 :root.dark main .rounded-lg.bg-canvas-elevated {
   background: linear-gradient(
     145deg,
-    rgba(32, 36, 52, 0.44) 0%,
-    rgba(14, 16, 26, 0.3) 100%
+    rgba(26, 30, 44, 0.66) 0%,
+    rgba(14, 16, 26, 0.52) 100%
   );
   border-color: rgba(255, 255, 255, 0.16);
   box-shadow:
