@@ -1248,7 +1248,7 @@ button:not(footer button):not(:disabled):active,
   opacity: 0.72;
 }
 
-/* Aesthetic frosted glass badge for cinema format labels (replaces red tint) */
+/* Aesthetic black smoked glass badge for cinema format labels */
 .format-glass-pill {
   display: inline-flex;
   align-items: center;
@@ -1257,27 +1257,27 @@ button:not(footer button):not(:disabled):active,
   font-size: 0.75rem;
   font-weight: 600;
   line-height: 1.2;
-  color: #3730a3;
-  border: 1px solid rgba(99, 102, 241, 0.34);
+  color: #141418;
+  border: 1px solid rgba(17, 17, 24, 0.2);
   background: linear-gradient(
     135deg,
-    rgba(238, 242, 255, 0.78) 0%,
-    rgba(224, 231, 255, 0.56) 100%
+    rgba(24, 24, 28, 0.1) 0%,
+    rgba(17, 17, 24, 0.05) 100%
   );
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
-  -webkit-backdrop-filter: blur(12px) saturate(145%);
-  backdrop-filter: blur(12px) saturate(145%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  -webkit-backdrop-filter: blur(12px) saturate(120%);
+  backdrop-filter: blur(12px) saturate(120%);
 }
 
 :root.dark .format-glass-pill {
-  color: #c7d2fe;
-  border-color: rgba(129, 140, 248, 0.42);
+  color: #f4f4f6;
+  border-color: rgba(255, 255, 255, 0.18);
   background: linear-gradient(
     135deg,
-    rgba(79, 70, 229, 0.24) 0%,
-    rgba(56, 189, 248, 0.14) 100%
+    rgba(14, 14, 16, 0.82) 0%,
+    rgba(0, 0, 0, 0.68) 100%
   );
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 /* Inline glass date badge */
