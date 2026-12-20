@@ -1149,8 +1149,8 @@ button:not(footer button):not(:disabled):active,
 }
 
 .date-capsule:hover {
-  transform: translateY(-1px);
-  border-color: rgba(17, 17, 24, 0.28);
+  transform: none;
+  border-color: rgba(17, 17, 24, 0.34);
 }
 
 :root.dark .date-capsule {
@@ -1165,7 +1165,8 @@ button:not(footer button):not(:disabled):active,
 }
 
 :root.dark .date-capsule:hover {
-  border-color: rgba(255, 255, 255, 0.28);
+  transform: none;
+  border-color: rgba(255, 255, 255, 0.34);
 }
 
 .date-capsule[aria-pressed='true'] {
@@ -1198,7 +1199,38 @@ button:not(footer button):not(:disabled):active,
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1.05;
+  color: transparent;
+  background-image: linear-gradient(
+    to top,
+    var(--color-accent) 0%,
+    var(--color-accent) 50%,
+    var(--color-ink) 50%,
+    var(--color-ink) 100%
+  );
+  background-size: 100% 210%;
+  background-position: 0% 0%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  transition: background-position 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root.dark .date-capsule__num {
+  background-image: linear-gradient(
+    to top,
+    var(--color-accent) 0%,
+    var(--color-accent) 50%,
+    #f4f4f6 50%,
+    #f4f4f6 100%
+  );
+}
+
+.date-capsule:not([aria-pressed='true']):hover .date-capsule__num {
+  background-position: 0% 100%;
+}
+
+.date-capsule[aria-pressed='true'] .date-capsule__num {
   color: inherit;
+  background: none;
 }
 
 .date-capsule__month {
