@@ -1117,101 +1117,103 @@ button:not(footer button):not(:disabled):active,
   }
 }
 
-/* Vertical frosted glass date capsules (all pages) */
+/* Vertical frosted glass date buttons (rounded rectangle, weekday / day / Month) */
 .date-capsule {
   display: inline-flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  min-width: 66px;
-  min-height: 78px;
-  padding: 0.55rem 0.75rem;
-  border-radius: 9999px;
-  gap: 0.14rem;
-  line-height: 1.05;
+  min-width: 68px;
+  min-height: 76px;
+  padding: 0.5rem 0.65rem;
+  border-radius: 14px;
+  gap: 0.12rem;
+  line-height: 1.08;
   text-align: center;
-  border: 1px solid rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(17, 17, 24, 0.12);
   background: linear-gradient(
     160deg,
-    rgba(255, 255, 255, 0.62) 0%,
-    rgba(244, 246, 255, 0.38) 100%
+    rgba(255, 255, 255, 0.68) 0%,
+    rgba(244, 246, 255, 0.46) 100%
   );
-  color: var(--color-ink);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.92),
-    0 6px 18px -10px rgba(17, 17, 24, 0.18);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
-  backdrop-filter: blur(18px) saturate(150%);
+  color: #111118;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  backdrop-filter: blur(18px) saturate(145%);
   transition:
     transform var(--dur-fast) var(--ease-out),
     border-color var(--dur-fast) ease,
     background var(--dur-fast) ease,
-    box-shadow var(--dur-fast) ease,
     color var(--dur-fast) ease;
 }
 
 .date-capsule:hover {
   transform: translateY(-1px);
-  border-color: color-mix(in srgb, var(--color-accent) 55%, rgba(255, 255, 255, 0.7));
+  border-color: rgba(17, 17, 24, 0.28);
 }
 
 :root.dark .date-capsule {
-  border-color: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.13);
   background: linear-gradient(
     160deg,
-    rgba(30, 34, 48, 0.56) 0%,
-    rgba(14, 16, 24, 0.38) 100%
+    rgba(32, 34, 42, 0.68) 0%,
+    rgba(20, 22, 28, 0.54) 100%
   );
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    0 8px 22px -10px rgba(0, 0, 0, 0.62);
+  color: #f4f4f6;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
 :root.dark .date-capsule:hover {
-  border-color: color-mix(in srgb, var(--color-accent) 60%, rgba(255, 255, 255, 0.2));
+  border-color: rgba(255, 255, 255, 0.28);
 }
 
 .date-capsule[aria-pressed='true'] {
-  color: var(--color-accent-ink);
-  border-color: color-mix(in srgb, var(--color-accent) 82%, #ffffff);
-  background: linear-gradient(
-    165deg,
-    color-mix(in srgb, var(--color-accent) 92%, #ffffff) 0%,
-    var(--color-accent) 100%
-  );
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.45),
-    0 10px 24px -10px color-mix(in srgb, var(--color-accent) 55%, transparent);
+  color: #ffffff;
+  border-color: #141418;
+  background: #141418;
+  box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.35);
+}
+
+:root.dark .date-capsule[aria-pressed='true'] {
+  color: #0e0e11;
+  border-color: #f2f2f4;
+  background: #f2f2f4;
+  box-shadow: 0 6px 20px -8px rgba(255, 255, 255, 0.22);
 }
 
 .date-capsule__day {
-  font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-family: "Space Grotesk", Manrope, system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  opacity: 0.74;
-}
-
-.date-capsule[aria-pressed='true'] .date-capsule__day,
-.date-capsule[aria-pressed='true'] .date-capsule__month {
-  opacity: 0.9;
+  color: inherit;
+  opacity: 0.68;
 }
 
 .date-capsule__num {
   font-family: "Space Grotesk", Manrope, system-ui, sans-serif;
-  font-size: 1.15rem;
+  font-size: 1.4rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1.05;
+  color: inherit;
 }
 
 .date-capsule__month {
-  font-size: 9.5px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  opacity: 0.74;
+  font-family: Manrope, system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: inherit;
+  opacity: 0.72;
+}
+
+.date-capsule[aria-pressed='true'] .date-capsule__day,
+.date-capsule[aria-pressed='true'] .date-capsule__month {
+  opacity: 0.72;
 }
 
 /* Inline glass date badge */
