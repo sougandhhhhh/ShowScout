@@ -1009,7 +1009,7 @@ button:not(footer button):not(:disabled):active,
 }
 
 .theme-moon-fill {
-  fill: var(--color-accent);
+  fill: #111118;
 }
 
 .theme-sun-fill {
