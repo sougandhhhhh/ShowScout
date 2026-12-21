@@ -139,6 +139,10 @@ def _parse_verdict(raw_content: str) -> dict[str, Any]:
     text = raw_content.strip()
     if text.startswith("```"):
         text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text, flags=re.I | re.S).strip()
+    if not text.startswith("{"):
+        match = re.search(r"\{.*\}", text, flags=re.S)
+        if match:
+            text = match.group(0)
     parsed = json.loads(text)
     if not isinstance(parsed, dict):
         raise ValueError("Response is not a JSON object")
@@ -167,11 +171,10 @@ def call_ai_reviewer(diff_summary: dict[str, Any]) -> dict[str, Any]:
         }
 
     endpoint = base_url if base_url.endswith("/chat/completions") else f"{base_url}/chat/completions"
-    payload = {
+    base_payload: dict[str, Any] = {
         "model": model,
         "temperature": 0.1,
-        "max_tokens": 350,
-        "response_format": {"type": "json_object"},
+        "max_tokens": 1200,
         "messages": [
             {"role": "system", "content": SYSTEM_PROMPT},
             {"role": "user", "content": json.dumps(diff_summary, ensure_ascii=False)},
@@ -179,9 +182,13 @@ def call_ai_reviewer(diff_summary: dict[str, Any]) -> dict[str, Any]:
     }
 
     last_err = ""
+    use_json_format = True
     for attempt in range(2):
+        payload = dict(base_payload)
+        if use_json_format:
+            payload["response_format"] = {"type": "json_object"}
         try:
-            with httpx.Client(timeout=25.0) as client:
+            with httpx.Client(timeout=30.0) as client:
                 res = client.post(
                     endpoint,
                     headers={
@@ -196,8 +203,23 @@ def call_ai_reviewer(diff_summary: dict[str, Any]) -> dict[str, Any]:
                     time.sleep(2.5)
                     continue
                 break
+            if res.status_code == 400 and use_json_format and attempt == 0:
+                err_code = ""
+                try:
+                    err_code = str((res.json().get("error") or {}).get("code") or "")[:60]
+                except Exception:
+                    pass
+                last_err = f"HTTP 400 ({err_code})" if err_code else "HTTP 400"
+                # Reasoning models on Groq can fail strict json_object validation; retry once without it.
+                use_json_format = False
+                continue
             if res.status_code != 200:
-                last_err = f"HTTP {res.status_code}"
+                err_code = ""
+                try:
+                    err_code = str((res.json().get("error") or {}).get("code") or "")[:60]
+                except Exception:
+                    pass
+                last_err = f"HTTP {res.status_code} ({err_code})" if err_code else f"HTTP {res.status_code}"
                 break
             data = res.json()
             content = data["choices"][0]["message"]["content"]
