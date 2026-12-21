@@ -63,11 +63,13 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="ShowScout publish sanity check")
     parser.add_argument("candidate", nargs="?", default="showscout_data.json", help="Candidate JSON path")
     parser.add_argument("--last-good", default="showscout_data.last_good.json", help="Baseline last_good JSON path")
+    parser.add_argument("--baseline", default="", help="Turso baseline summary JSON (compares ONLY scraped dates)")
     parser.add_argument("--update-last-good", action="store_true", help="Update last_good if check passes")
     args = parser.parse_args()
 
     cand_path = Path(args.candidate)
     last_path = Path(args.last_good)
+    baseline_path = Path(args.baseline) if args.baseline else None
 
     if not cand_path.exists():
         print(f"ERROR: Candidate file not found: {cand_path}", file=sys.stderr)
@@ -89,6 +91,59 @@ def main() -> int:
     print("\n" + "=" * 72)
     print("SHOWSCOUT SANITY CHECK (PUBLISH GATE)")
     print("=" * 72)
+
+    # Prefer Turso baseline summary (compares ONLY dates present in candidate scrape_manifest)
+    if baseline_path and baseline_path.exists():
+        base = json.loads(baseline_path.read_text(encoding="utf-8"))
+        manifest = cand.get("scrape_manifest") or {}
+        scoped_dates = set(
+            manifest.get("dates")
+            or [s.get("date") for s in c_shows_all if s.get("date")]
+        )
+        scoped_shows = [s for s in c_shows_all if s.get("date") in scoped_dates]
+        base_by_date = base.get("showtimes_by_date") or {}
+        p_shows_scoped = sum(int(base_by_date.get(d, 0)) for d in scoped_dates)
+        p_theatres = int(base.get("theatres_count") or 0)
+        p_movies = int(base.get("movies_count") or 0)
+        c_shows_scoped = len(scoped_shows)
+        failed_pairs = len(manifest.get("failed_pairs") or [])
+        succeeded_pairs = len(manifest.get("succeeded_pairs") or [])
+        total_pairs = succeeded_pairs + failed_pairs
+        fail_rate = (failed_pairs / total_pairs * 100.0) if total_pairs > 0 else 0.0
+
+        print(f"Baseline: Turso summary (scoped dates: {sorted(scoped_dates)})")
+        print("\n| Metric | Turso Baseline | Candidate | % Change |")
+        print("| --- | ---: | ---: | ---: |")
+        print(f"| theatres | {p_theatres} | {c_theatres} | {_pct_change(p_theatres, c_theatres)} |")
+        print(f"| movies | {p_movies} | {c_movies} | {_pct_change(p_movies, c_movies)} |")
+        print(f"| showtimes (scoped dates) | {p_shows_scoped} | {c_shows_scoped} | {_pct_change(p_shows_scoped, c_shows_scoped)} |")
+        print(f"| venue/date fail rate | — | {failed_pairs}/{total_pairs} ({fail_rate:.1f}%) | — |")
+        print(f"| null prices | — | {c_null_prices} ({null_price_pct:.1f}%) | — |")
+
+        failures: list[str] = []
+        if p_shows_scoped > 0 and c_shows_scoped < p_shows_scoped * 0.70:
+            failures.append(f"Scoped showtimes dropped by >30% ({p_shows_scoped} -> {c_shows_scoped})")
+        if c_shows_scoped == 0 and p_shows_scoped > 0:
+            failures.append("Scoped showtimes dropped to 0")
+        if total_pairs > 0 and fail_rate > 25.0:
+            failures.append(f"Venue/date failure rate {fail_rate:.1f}% > 25% ({failed_pairs}/{total_pairs})")
+        if p_theatres > 0 and abs(c_theatres - p_theatres) / p_theatres > 0.25:
+            failures.append(f"Theatres changed by >25% ({p_theatres} -> {c_theatres})")
+        if p_movies > 0 and abs(c_movies - p_movies) / p_movies > 0.30:
+            failures.append(f"Movies changed by >30% ({p_movies} -> {c_movies})")
+        if null_price_pct > 10.0:
+            failures.append(f"Null prices {null_price_pct:.1f}% > 10%")
+        if req_errors:
+            failures.append(f"Missing required fields: {len(req_errors)} ({req_errors[:3]})")
+
+        if failures:
+            print("\nSANITY CHECK FAILED:")
+            for f in failures:
+                print(f"  - {f}")
+            return 1
+
+        print("\nSANITY CHECK PASSED.")
+        return 0
 
     if not last_path.exists():
         print(f"Baseline {last_path} does not exist yet — treating {cand_path} as initial baseline.")

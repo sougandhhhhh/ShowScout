@@ -1146,6 +1146,28 @@ async def run_pipeline(args: argparse.Namespace) -> int:
     # Print Request Audit
     elapsed = time.monotonic() - t0
     avg_reqs = (audit.total_http_requests / audit.pages_requested) if audit.pages_requested else 0.0
+
+    # Record per-(theatre_id, date) scrape manifest so publishing replaces only succeeded pairs
+    succeeded_pairs: list[list[str]] = []
+    failed_pairs: list[list[str]] = []
+    for d in target_dates:
+        confirmed = confirmed_by_date.get(d, set())
+        for t in theatres:
+            tid = t.theatre_id
+            if tid in confirmed or shows_by_theatre_date.get((tid, d), 0) > 0:
+                succeeded_pairs.append([tid, d])
+            else:
+                failed_pairs.append([tid, d])
+    payload_dict["scrape_manifest"] = {
+        "dates": target_dates,
+        "today_ist": today_ist_str,
+        "succeeded_pairs": succeeded_pairs,
+        "failed_pairs": failed_pairs,
+        "elapsed_seconds": round(elapsed, 1),
+        "blocked_403_429": audit.blocked_403_429,
+        "failed_url_count": len(audit.failed_urls),
+    }
+
     date_counts = defaultdict(int)
     for s in all_showtimes:
         date_counts[s.date] += 1
