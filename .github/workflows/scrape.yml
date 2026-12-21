@@ -88,14 +88,15 @@ jobs:
             --fresh \
             --days "${{ steps.meta.outputs.days }}" \
             --coming-soon-limit 10 \
-            --concurrency 6 \
+            --concurrency 10 \
+            --skip-validate \
             --out showscout_data.staged.json
 
       - name: Clean, dedupe, and filter non-movie events
         id: clean
         run: |
           cd scraper
-          python -u clean_showscout_data.py --input showscout_data.staged.json --no-download
+          python -u clean_showscout_data.py --input showscout_data.staged.json --no-download --skip-validate
 
       - name: Export current Turso baseline summary
         id: baseline

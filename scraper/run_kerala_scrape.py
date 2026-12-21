@@ -1178,30 +1178,34 @@ async def run_pipeline(args: argparse.Namespace) -> int:
     print(f"403/429 responses: {audit.blocked_403_429}, failed URLs: {len(audit.failed_urls)}, runtime: {elapsed:.1f}s")
     print(f"TMDB enrichment: {tmdb_matched} matched, {tmdb_unmatched} unmatched")
 
-    # Phase 5: Validate before overwriting showscout_data.json
+    # Phase 5: Validate before overwriting showscout_data.json (unless --skip-validate is set)
     out_path = Path(args.out)
     tmp_path = out_path.with_suffix(".json.tmp")
     tmp_path.parent.mkdir(parents=True, exist_ok=True)
     tmp_path.write_text(json.dumps(payload_dict, indent=2, ensure_ascii=False), encoding="utf-8")
 
-    ok = validate_and_report(payload_dict, auto_merged_pairs=dedup_stats.get("auto_merged_pairs"))
+    if not args.skip_validate:
+        ok = validate_and_report(payload_dict, auto_merged_pairs=dedup_stats.get("auto_merged_pairs"))
 
-    # Guard against wrong TMDB/IMDb matches (e.g. same-title foreign film)
-    from verify_movie_matches import verify_movies
+        # Guard against wrong TMDB/IMDb matches (e.g. same-title foreign film)
+        from verify_movie_matches import verify_movies
 
-    match_issues = verify_movies(payload_dict)
-    match_failures = [i for i in match_issues if i.get("reasons") or i.get("reason")]
-    if match_issues:
-        print("Movie match verification:", json.dumps(match_issues, ensure_ascii=False))
-    if match_failures:
-        print(f"ERROR: {len(match_failures)} movie TMDB/IMDb match issue(s)", file=sys.stderr)
-        ok = False
-    if not ok:
-        print(f"\nERROR: Validation failed. Previous {out_path} was NOT overwritten (staged at {tmp_path}).", file=sys.stderr)
-        return 1
+        match_issues = verify_movies(payload_dict)
+        match_failures = [i for i in match_issues if i.get("reasons") or i.get("reason")]
+        if match_issues:
+            print("Movie match verification:", json.dumps(match_issues, ensure_ascii=False))
+        if match_failures:
+            print(f"ERROR: {len(match_failures)} movie TMDB/IMDb match issue(s)", file=sys.stderr)
+            ok = False
+        if not ok:
+            print(f"\nERROR: Validation failed. Previous {out_path} was NOT overwritten (staged at {tmp_path}).", file=sys.stderr)
+            return 1
 
-    tmp_path.replace(out_path)
-    print(f"\nSaved validated output to {out_path} ({out_path.stat().st_size / 1024:.1f} KB)")
+        tmp_path.replace(out_path)
+        print(f"\nSaved validated output to {out_path} ({out_path.stat().st_size / 1024:.1f} KB)")
+    else:
+        tmp_path.replace(out_path)
+        print(f"\nSaved unvalidated output to {out_path} ({out_path.stat().st_size / 1024:.1f} KB) (--skip-validate)")
     return 0
 
 
@@ -1276,6 +1280,11 @@ def build_arg_parser() -> argparse.ArgumentParser:
         type=str,
         default="showscout_data.json",
         help="Output JSON file path (default: showscout_data.json)",
+    )
+    parser.add_argument(
+        "--skip-validate",
+        action="store_true",
+        help="Write output JSON without failing on the pre-clean validation gate (use when clean + validate run next)",
     )
     return parser
 

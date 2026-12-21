@@ -311,6 +311,13 @@ def merge_showtimes_fuzzy_time(
                 diff = abs((dt - rep_dt).total_seconds())
                 rep_srcs = set((rep.get("booking_urls") or {}).keys()) | set((rep.get("status") or {}).keys())
                 if diff <= tolerance_seconds and item_srcs != rep_srcs:
+                    # Do not merge if prices differ by more than ₹50 (e.g. recliner vs standard or different screen)
+                    item_prices = [int(v) for v in (item.get("prices") or {}).values() if v is not None]
+                    rep_prices = [int(v) for v in (rep.get("prices") or {}).values() if v is not None]
+                    if item_prices and rep_prices:
+                        all_p = item_prices + rep_prices
+                        if max(all_p) - min(all_p) > 50:
+                            continue
                     cl.append(item)
                     if diff > 0:
                         extra_merges += 1
@@ -514,10 +521,15 @@ def final_dedupe_theatres(
     return deduped_theatres, showtimes, merged_pairs_report
 
 
-def normalize_movie_statuses(movies: list[dict[str, Any]]) -> int:
-    """Ensure old films playing again are marked re_release (uses title year and TMDB cache)."""
+def normalize_movie_statuses(
+    movies: list[dict[str, Any]],
+    showtimes: list[dict[str, Any]] | None = None,
+) -> int:
+    """Promote coming_soon movies that already have live showtimes to now_showing, and mark old films re_release."""
     from engine.time_utils import today_ist_str
     from seats_parsers import _normalize_movie_status
+
+    active_mids = {s.get("movie_id") for s in (showtimes or []) if s.get("movie_id")}
 
     cache_path = Path(__file__).resolve().parent / "output" / "tmdb_cache.json"
     tmdb_rel: dict[int, str] = {}
@@ -533,6 +545,11 @@ def normalize_movie_statuses(movies: list[dict[str, Any]]) -> int:
     changed = 0
     for m in movies:
         status = m.get("status")
+        mid = m.get("movie_id")
+        if status == "coming_soon" and mid and mid in active_mids:
+            m["status"] = "now_showing"
+            status = "now_showing"
+            changed += 1
         tid = m.get("tmdb_id")
         rel = tmdb_rel.get(int(tid)) if tid is not None else None
         if rel and (not m.get("release_date") or status != "coming_soon"):
@@ -596,6 +613,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Clean and normalize ShowScout JSON")
     parser.add_argument("--input", default="showscout_data.json", help="Input/output JSON path")
     parser.add_argument("--no-download", action="store_true", help="Offline mode: verify existing logos only")
+    parser.add_argument("--skip-validate", action="store_true", help="Write cleaned JSON without failing early (let downstream validate step gate)")
     args = parser.parse_args()
 
     data_path = Path(args.input)
@@ -629,8 +647,8 @@ def main() -> int:
         merged_showtimes = kept_shows
         data["showtimes"] = merged_showtimes
 
-    # 3C. Normalize movie statuses (old films -> re_release)
-    status_changed = normalize_movie_statuses(data.get("movies") or [])
+    # 3C. Normalize movie statuses (promote coming_soon with live shows -> now_showing, old films -> re_release)
+    status_changed = normalize_movie_statuses(data.get("movies") or [], merged_showtimes)
     print(f"Movie status normalized: {status_changed} changed")
 
     # 4. Recompute screen_count
@@ -670,10 +688,11 @@ def main() -> int:
     tmp_path = data_path.with_suffix(".json.tmp")
     tmp_path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
 
-    ok = validate_and_report(data)
-    if not ok:
-        print(f"ERROR: Validation failed; {data_path} was NOT overwritten.", file=sys.stderr)
-        return 1
+    if not args.skip_validate:
+        ok = validate_and_report(data)
+        if not ok:
+            print(f"ERROR: Validation failed; {data_path} was NOT overwritten.", file=sys.stderr)
+            return 1
 
     tmp_path.replace(data_path)
     print(f"\nUpdated {data_path} ({data_path.stat().st_size / 1024:.1f} KB)")
