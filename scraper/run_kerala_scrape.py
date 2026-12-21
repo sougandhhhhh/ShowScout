@@ -427,9 +427,19 @@ async def _run_rescrape_missing(
 _COMING_SOON_KERALA_LANGS = {"Malayalam", "English", "Hindi", "Tamil"}
 _COMING_SOON_EVENT_RE = re.compile(
     r"\b(?:film\s+festival|festival|live\s+viewing|world\s+tour|concert|stand[-\s]?up|"
-    r"symphony|orchestra|ballet|opera|awards\s+show|comedy\s+tour|live\s+show)\b",
+    r"symphony|orchestra|ballet|opera|awards\s+show|comedy\s+tour|live\s+show|"
+    r"fan\s+meet|screening\s+event|music\s+tour|arena\s+tour)\b",
     re.I,
 )
+_COMING_SOON_NON_MOVIE_GENRES = {
+    "musical concert",
+    "concert",
+    "live event",
+    "comedy show",
+    "stand up",
+    "stand-up",
+    "sports",
+}
 _BMS_UPCOMING_HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -465,6 +475,9 @@ def _norm_cs_title(title: str | None) -> str:
 def _is_valid_kerala_coming_soon_movie(movie: dict[str, Any]) -> bool:
     title = str(movie.get("title") or "").strip()
     if not title or _COMING_SOON_EVENT_RE.search(title):
+        return False
+    genres = {str(g).strip().lower() for g in (movie.get("genres") or []) if g}
+    if genres & _COMING_SOON_NON_MOVIE_GENRES:
         return False
     langs = {str(l).strip().title() for l in (movie.get("languages") or []) if l}
     if not langs or not (langs & _COMING_SOON_KERALA_LANGS):

@@ -550,6 +550,45 @@ def normalize_movie_statuses(movies: list[dict[str, Any]]) -> int:
     return changed
 
 
+_NON_MOVIE_EVENT_RE = re.compile(
+    r"\b(?:film\s+festival|festival|live\s+viewing|world\s+tour|concert|stand[-\s]?up|"
+    r"symphony|orchestra|ballet|opera|awards\s+show|comedy\s+tour|live\s+show|"
+    r"fan\s+meet|screening\s+event|music\s+tour|arena\s+tour)\b",
+    re.I,
+)
+_NON_MOVIE_GENRES = {"musical concert", "concert", "live event", "comedy show", "stand up", "stand-up", "sports"}
+
+
+def is_non_movie_event(movie: dict[str, Any]) -> bool:
+    title = str(movie.get("title") or "").strip()
+    if title and _NON_MOVIE_EVENT_RE.search(title):
+        return True
+    genres = {str(g).strip().lower() for g in (movie.get("genres") or []) if g}
+    if genres & _NON_MOVIE_GENRES:
+        return True
+    return False
+
+
+def filter_non_movie_events(
+    movies: list[dict[str, Any]], showtimes: list[dict[str, Any]]
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[str]]:
+    dropped_ids: set[str] = set()
+    dropped_titles: list[str] = []
+    kept_movies: list[dict[str, Any]] = []
+    for m in movies:
+        if is_non_movie_event(m):
+            mid = m.get("movie_id")
+            if mid:
+                dropped_ids.add(mid)
+            dropped_titles.append(str(m.get("title") or mid))
+        else:
+            kept_movies.append(m)
+    if not dropped_ids:
+        return movies, showtimes, []
+    kept_shows = [s for s in showtimes if s.get("movie_id") not in dropped_ids]
+    return kept_movies, kept_shows, dropped_titles
+
+
 def main() -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -580,7 +619,17 @@ def main() -> int:
         theatres, Path("logos"), download=not args.no_download
     )
 
-    # 3B. Normalize movie statuses (old films -> re_release)
+    # 3B. Remove non-movie events (concerts, live viewings, world tours, festivals)
+    kept_movies, kept_shows, dropped_events = filter_non_movie_events(
+        data.get("movies") or [], merged_showtimes
+    )
+    if dropped_events:
+        print(f"Filtered out {len(dropped_events)} non-movie event(s): {dropped_events}")
+        data["movies"] = kept_movies
+        merged_showtimes = kept_shows
+        data["showtimes"] = merged_showtimes
+
+    # 3C. Normalize movie statuses (old films -> re_release)
     status_changed = normalize_movie_statuses(data.get("movies") or [])
     print(f"Movie status normalized: {status_changed} changed")
 
