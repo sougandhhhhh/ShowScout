@@ -43,7 +43,7 @@ const sortMovies = (a: (typeof mergedAllMovies)[number], b: (typeof mergedAllMov
 
 const filtered =
   statusParam === 'coming_soon'
-    ? comingSoonMovies.filter((m) => !isAdvanceBookingMovie(m, todayKey))
+    ? comingSoonMovies.filter((m) => !isAdvanceBookingMovie(m, todayKey)).slice(0, 10)
     : statusParam === 'advance_booking'
       ? mergedAllMovies.filter((m) => isAdvanceBookingMovie(m, todayKey)).slice().sort(sortMovies)
       : statusParam === 'now_showing'
