@@ -346,12 +346,21 @@ html.dark .tickuttan-avatar-dark {
     opacity: 0.85;
   }
 }
-.tickuttan-poses {
+.tickuttan-body-hit {
   position: absolute;
   inset: 0;
+  background: transparent;
   pointer-events: auto;
   cursor: pointer;
   clip-path: ellipse(29% 40% at 50% 56%);
+  z-index: 2;
+}
+.tickuttan-poses {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  cursor: default;
+  clip-path: none;
 }
 .tickuttan-figure--sm .tickuttan-poses {
   pointer-events: none;
