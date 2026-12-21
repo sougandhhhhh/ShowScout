@@ -1031,50 +1031,75 @@ def merge_movies_and_relink_showtimes(
 
     merged_showtimes: list[ShowScoutShowtime] = []
     for _, bucket in merged_buckets.items():
-        # Prefer BMS entry as base if present
-        bms_items = [x for x in bucket if "bms" in x.booking_urls or "bms" in x.status or "bms" in x.prices]
-        base = bms_items[0] if bms_items else bucket[0]
+        # Split bucket into price-compatible sub-clusters (<= ₹50 gap) so simultaneous
+        # screenings on different tiers/screens (e.g. LUXE ₹600 vs Regular ₹240) never
+        # get merged into a single bad show.
+        sub_clusters: list[list[ShowScoutShowtime]] = []
+        for item in bucket:
+            item_prices = [int(v) for v in item.prices.values() if v is not None]
+            placed = False
+            for cl in sub_clusters:
+                cl_prices = [int(v) for x in cl for v in x.prices.values() if v is not None]
+                if item_prices and cl_prices:
+                    all_p = item_prices + cl_prices
+                    if max(all_p) - min(all_p) > 50:
+                        continue
+                cl.append(item)
+                placed = True
+                break
+            if not placed:
+                sub_clusters.append([item])
 
-        all_screens = {x.screen_name for x in bucket if x.screen_name}
-        same_screen = len(all_screens) == 1
-        chosen_screen = base.screen_name or (next(iter(all_screens)) if all_screens else None)
+        multi_cluster = len(sub_clusters) > 1
+        for cl_idx, cl in enumerate(sub_clusters):
+            # Prefer BMS entry as base if present
+            bms_items = [x for x in cl if "bms" in x.booking_urls or "bms" in x.status or "bms" in x.prices]
+            base = bms_items[0] if bms_items else cl[0]
 
-        prices: dict[str, int] = {}
-        status: dict[str, ShowStatusValue] = {}
-        booking_urls: dict[str, str] = {}
-        tags: list[str] = []
-        for x in bucket:
-            prices.update(x.prices)
-            status.update(x.status)
-            booking_urls.update(x.booking_urls)
-            for tg in x.audio_projection_tags:
-                if tg not in tags:
-                    tags.append(tg)
+            all_screens = {x.screen_name for x in cl if x.screen_name}
+            same_screen = len(all_screens) == 1
+            chosen_screen = base.screen_name or (next(iter(all_screens)) if all_screens else None)
 
-        screen_for_id = chosen_screen if (same_screen and chosen_screen) else ""
-        sid_input = f"{base.theatre_id}|{base.movie_id}|{base.date}|{base.show_time}|{screen_for_id}"
-        show_id = hashlib.sha1(sid_input.encode("utf-8")).hexdigest()
+            prices: dict[str, int] = {}
+            status: dict[str, ShowStatusValue] = {}
+            booking_urls: dict[str, str] = {}
+            tags: list[str] = []
+            for x in cl:
+                prices.update(x.prices)
+                status.update(x.status)
+                booking_urls.update(x.booking_urls)
+                for tg in x.audio_projection_tags:
+                    if tg not in tags:
+                        tags.append(tg)
 
-        merged_showtimes.append(
-            ShowScoutShowtime(
-                show_id=show_id,
-                date=base.date,
-                show_time=base.show_time,
-                start_at=base.start_at,
-                theatre_id=base.theatre_id,
-                movie_id=base.movie_id,
-                language=base.language,
-                screen_format=base.screen_format,
-                audio_projection_tags=tags,
-                screen_name=chosen_screen,
-                prices=prices,
-                price_min=min(prices.values()) if prices else None,
-                price_max=max(prices.values()) if prices else None,
-                status=status,
-                booking_urls=booking_urls,
-                scraped_at=base.scraped_at,
+            screen_for_id = chosen_screen if (same_screen and chosen_screen) else ""
+            if multi_cluster:
+                src_tag = "+".join(sorted(set(prices.keys()) | set(booking_urls.keys())))
+                sid_input = f"{base.theatre_id}|{base.movie_id}|{base.date}|{base.show_time}|{screen_for_id}|{src_tag}|{cl_idx}"
+            else:
+                sid_input = f"{base.theatre_id}|{base.movie_id}|{base.date}|{base.show_time}|{screen_for_id}"
+            show_id = hashlib.sha1(sid_input.encode("utf-8")).hexdigest()
+
+            merged_showtimes.append(
+                ShowScoutShowtime(
+                    show_id=show_id,
+                    date=base.date,
+                    show_time=base.show_time,
+                    start_at=base.start_at,
+                    theatre_id=base.theatre_id,
+                    movie_id=base.movie_id,
+                    language=base.language,
+                    screen_format=base.screen_format,
+                    audio_projection_tags=tags,
+                    screen_name=chosen_screen,
+                    prices=prices,
+                    price_min=min(prices.values()) if prices else None,
+                    price_max=max(prices.values()) if prices else None,
+                    status=status,
+                    booking_urls=booking_urls,
+                    scraped_at=base.scraped_at,
+                )
             )
-        )
 
     movies: list[ShowScoutMovie] = []
     for gkey, g in grouped.items():
