@@ -534,21 +534,31 @@ export async function publishDatasetTransactional(opts: PublishOptions): Promise
       }
     }
 
-    // 4. Safe stale movie pruning (only on full run with 0 failed pairs: drop movies with 0 shows that are NOT in dataset.movies)
+    // 4. Safe stale movie pruning (only on full run with 0 failed pairs)
+    //    Never prune a coming_soon movie solely for lacking shows or being absent from this scrape,
+    //    unless its release_date is clearly in the past (< todayIst). Keep it if release_date is unknown.
     if (failedPairsCount === 0) {
       const keepMovieSlugs = new Set(dataset.movies.map((m) => m.movie_id));
       const allMoviesAfter = await tx
-        .select({ id: schema.movies.id, slug: schema.movies.slug })
+        .select({
+          id: schema.movies.id,
+          slug: schema.movies.slug,
+          status: schema.movies.status,
+          releaseDate: schema.movies.releaseDate,
+        })
         .from(schema.movies);
       const showMovieIds = await tx
         .selectDistinct({ movieId: schema.shows.movieId })
         .from(schema.shows);
       const hasShowsSet = new Set(showMovieIds.map((r) => r.movieId));
       for (const m of allMoviesAfter) {
-        if (!hasShowsSet.has(m.id) && !keepMovieSlugs.has(m.slug)) {
-          await tx.delete(schema.movies).where(eq(schema.movies.id, m.id));
-          result.prunedMovies += 1;
+        if (hasShowsSet.has(m.id) || keepMovieSlugs.has(m.slug)) continue;
+        if (m.status === 'coming_soon') {
+          const hasPastRelease = Boolean(m.releaseDate && m.releaseDate < todayIst);
+          if (!hasPastRelease) continue;
         }
+        await tx.delete(schema.movies).where(eq(schema.movies.id, m.id));
+        result.prunedMovies += 1;
       }
 
       // Safe stale theatre pruning (only drop theatres with 0 shows across ALL dates AND not in current dataset)

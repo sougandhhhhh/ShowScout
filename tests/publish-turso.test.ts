@@ -219,7 +219,55 @@ async function run() {
     assert.equal(comingRes.prunedMovies, 0);
     console.log('PASS 5: Coming-soon movie with 0 shows was preserved during full-run pruning');
 
-    console.log('\nALL 5 LOCAL DB PUBLISH TESTS PASSED.');
+    // TEST 6: Coming-soon movies ABSENT from the scraped dataset survive unless release_date < today IST
+    await client.execute({
+      sql: `INSERT INTO movies (external_id, slug, title, status, release_date, languages, genres) VALUES (?, ?, ?, ?, ?, '[]', '[]')`,
+      args: ['cs-absent-future', 'cs-absent-future', 'Absent Future Film', 'coming_soon', '2027-02-14'],
+    });
+    await client.execute({
+      sql: `INSERT INTO movies (external_id, slug, title, status, release_date, languages, genres) VALUES (?, ?, ?, ?, ?, '[]', '[]')`,
+      args: ['cs-absent-unknown', 'cs-absent-unknown', 'Absent Unknown Date Film', 'coming_soon', null],
+    });
+    await client.execute({
+      sql: `INSERT INTO movies (external_id, slug, title, status, release_date, languages, genres) VALUES (?, ?, ?, ?, ?, '[]', '[]')`,
+      args: ['cs-absent-past', 'cs-absent-past', 'Absent Past Release Film', 'coming_soon', '2026-12-01'],
+    });
+
+    const absentRes = await publishDatasetTransactional({
+      client,
+      dataset: {
+        ...baseFixtures(),
+        movies: [
+          { movie_id: 'movie-1', title: 'Movie 1', languages: ['Malayalam'], status: 'now_showing' as const, release_date: '2026-12-10' },
+        ],
+        showtimes: [
+          { show_id: 'ta-d1-new1', date: d1, start_at: `${d1}T11:00:00+05:30`, theatre_id: 'TA', movie_id: 'movie-1', screen_name: 'S1', prices: { bms: 160 }, price_min: 160, price_max: 160, booking_urls: { bms: 'https://example.com/n1' } },
+        ],
+        scrape_manifest: {
+          dates: [d1],
+          today_ist: today,
+          succeeded_pairs: [
+            ['TA', d1],
+            ['TB', d1],
+            ['TC', d1],
+          ] as [string, string][],
+          failed_pairs: [] as [string, string][],
+        },
+      },
+      todayIst: today,
+    });
+    const remainingSlugs = (
+      await client.execute(`SELECT slug FROM movies WHERE status = 'coming_soon' ORDER BY slug`)
+    ).rows.map((r) => String(r.slug));
+    assert.deepEqual(
+      remainingSlugs,
+      ['cs-absent-future', 'cs-absent-unknown', 'upcoming-1'],
+      'Absent coming_soon movies with future/unknown release dates must survive; past release_date must be pruned',
+    );
+    assert.equal(absentRes.prunedMovies, 1, 'Only the past-release absent coming_soon movie should be pruned');
+    console.log('PASS 6: Absent coming_soon movies (future & unknown date) survived; past-release movie pruned');
+
+    console.log('\nALL 6 LOCAL DB PUBLISH TESTS PASSED.');
   } finally {
     client.close();
     cleanup();
