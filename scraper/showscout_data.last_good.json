@@ -8850,6 +8850,89 @@
       ]
     },
     {
+      "movie_id": "moonwalk-2026-et00482656",
+      "title": "Moonwalk (2026)",
+      "languages": [
+        "Tamil"
+      ],
+      "genres": [
+        "Comedy",
+        "Family",
+        "Musical"
+      ],
+      "cbfc_rating": null,
+      "runtime_minutes": null,
+      "release_date": "2026-12-24",
+      "status": "coming_soon",
+      "review_rating": null,
+      "likes_text": "14.3K+",
+      "synopsis": null,
+      "poster_url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC/et00482656-ynuzhcwqxh-portrait.jpg",
+      "tmdb_id": 1306500,
+      "cast_crew": [
+        {
+          "name": "Prabhu Deva",
+          "role": "Babooty",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/lfVxoyweEPkIu6zFa44ajPuSJA1.jpg"
+        },
+        {
+          "name": "Yogi Babu",
+          "role": "Doctor Muthuvel Pandian/Nolan Kumar/95 Ram/Beedalal/Shreyas Iyer/Dhodanna/Bavaji/Bureau Babu/Pappu/Dubai Mathew/Kamalam",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/4UMOPd8NqGfKp19VQHsnIzlSRUl.jpg"
+        },
+        {
+          "name": "A.R. Rahman",
+          "role": "A.R. Rahman",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/3po8IwdtONY72BuXr7ZhZZ0ugxQ.jpg"
+        },
+        {
+          "name": "Aju Varghese",
+          "role": "Lord Djokovic",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/1kP34TpAdUt174VZWCaxHua2sy1.jpg"
+        },
+        {
+          "name": "Arjun Ashokan",
+          "role": "Luna",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/3uynYipF0acOdIz1cthnfabOs1r.jpg"
+        },
+        {
+          "name": "Sathish Kumar",
+          "role": "Jasmine",
+          "kind": "cast",
+          "profile_url": null
+        },
+        {
+          "name": "Nishma Chengappa",
+          "role": "Nagma",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/tAoGB8HnY9EZCCZy1ZQhhLKRmbw.jpg"
+        },
+        {
+          "name": "Sushmitha Nayak",
+          "role": "Silk",
+          "kind": "cast",
+          "profile_url": null
+        },
+        {
+          "name": "Manoj Nirmala Sreedharan",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/kKAPvJIwlxuOLd6Qi8XJvNaY2wE.jpg"
+        },
+        {
+          "name": "Manoj Nirmala Sreedharan",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/kKAPvJIwlxuOLd6Qi8XJvNaY2wE.jpg"
+        }
+      ]
+    },
+    {
       "movie_id": "syg-sambarala-yeti-gattu-et00427854",
       "title": "SYG - Sambarala Yeti Gattu",
       "languages": [
@@ -8917,6 +9000,272 @@
           "role": "Producer",
           "kind": "crew",
           "profile_url": "https://image.tmdb.org/t/p/w185/5qhwRYwrplpFmTALD1loWMOgkK2.jpg"
+        }
+      ]
+    },
+    {
+      "movie_id": "mysaa-et00515083",
+      "title": "Mysaa",
+      "languages": [
+        "Telugu",
+        "Malayalam"
+      ],
+      "genres": [
+        "Action",
+        "Thriller"
+      ],
+      "cbfc_rating": null,
+      "runtime_minutes": null,
+      "release_date": "2027-01-01",
+      "status": "coming_soon",
+      "review_rating": null,
+      "likes_text": "11.7K+",
+      "synopsis": "A fearless young police officer faces institutional corruption and political unrest in her pursuit of a serial killer with links to her own tragic past.",
+      "poster_url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC/et00515083-xchxxczrae-portrait.jpg",
+      "tmdb_id": 1504630,
+      "cast_crew": [
+        {
+          "name": "Rashmika Mandanna",
+          "role": "Mysaa",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/lj16BGfdqygHF8PZVt2KO8GUXn1.jpg"
+        },
+        {
+          "name": "Easwari Rao",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/fjyvQ45YZcovy2Egj2eux8UiuHU.jpg"
+        },
+        {
+          "name": "Rahul Ravindran",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/ejAiUB2QUhiOaGfDPgAM505R5uY.jpg"
+        },
+        {
+          "name": "Samuthirakani",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/z8mU71yAUfVLgKWHorsTIsyQwnt.jpg"
+        },
+        {
+          "name": "Rao Ramesh",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/jzO0wN21tEcmz0haekvliQU91JM.jpg"
+        },
+        {
+          "name": "Shiva Kandukuri",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/AlMXJvZE1Td0KlF2FQCUrQxdEZl.jpg"
+        },
+        {
+          "name": "Karthik Ranjini",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": null
+        },
+        {
+          "name": "Tarak Ponnappa",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/aDIglGyZgmTbrLbva0vtgy96K3X.jpg"
+        },
+        {
+          "name": "Rawindra Pulle",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": null
+        },
+        {
+          "name": "Anil Sayyapureddy",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": null
+        }
+      ]
+    },
+    {
+      "movie_id": "the-angry-birds-movie-3-et00515273",
+      "title": "The Angry Birds Movie 3",
+      "languages": [
+        "English"
+      ],
+      "genres": [
+        "Action",
+        "Adventure",
+        "Animation",
+        "Comedy"
+      ],
+      "cbfc_rating": null,
+      "runtime_minutes": null,
+      "release_date": "2027-01-01",
+      "status": "coming_soon",
+      "review_rating": null,
+      "likes_text": "11K+",
+      "synopsis": "Red faces his greatest challenge yet—surviving fatherhood… while saving the world.",
+      "poster_url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC/et00515273-pkgdzplvmu-portrait.jpg",
+      "tmdb_id": 1300926,
+      "cast_crew": [
+        {
+          "name": "Jason Sudeikis",
+          "role": "Red (voice)",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/mtyHlptqMhIwnUhTGRQX55evvsz.jpg"
+        },
+        {
+          "name": "Josh Gad",
+          "role": "Chuck (voice)",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/17iKlfWZBDTAucqjkhRKHr9xjIz.jpg"
+        },
+        {
+          "name": "Rachel Bloom",
+          "role": "Silver (voice)",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/hfnU70X7QOdiURFEd1hM7gQIe6J.jpg"
+        },
+        {
+          "name": "Emma Myers",
+          "role": "June (voice)",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/v1Y8RP39135ZOary9M4MbkrCAdn.jpg"
+        },
+        {
+          "name": "Walker Scobell",
+          "role": "Glider (voice)",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/gfIZFH6SpwpOU8zc04e5MkeJcj2.jpg"
+        },
+        {
+          "name": "Danny McBride",
+          "role": "Bomb (voice)",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/sVFPzl2t5QlGudQKWAszIWZCXZv.jpg"
+        },
+        {
+          "name": "Marcello Hernández",
+          "role": "Kurt (voice)",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/1HwInMPGpJ9Ne2eHe1Zirk6IDSN.jpg"
+        },
+        {
+          "name": "Tim Robinson",
+          "role": "Porkchop (voice)",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/tS0CF1hO6sUd6GGdBnz5lkHpeaG.jpg"
+        },
+        {
+          "name": "John Rice",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/mJ1A7pv4NlvfpD8ZqqXGLo8IGAm.jpg"
+        },
+        {
+          "name": "John Cohen",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/2ItA4bGkHMC11Z7JSJAyPwALHXD.jpg"
+        }
+      ]
+    },
+    {
+      "movie_id": "avira-et00526469",
+      "title": "Avira",
+      "languages": [
+        "Tamil"
+      ],
+      "genres": [
+        "Action",
+        "Adventure",
+        "Fantasy"
+      ],
+      "cbfc_rating": null,
+      "runtime_minutes": null,
+      "release_date": "2026-12-25",
+      "status": "coming_soon",
+      "review_rating": null,
+      "likes_text": "6.3K+",
+      "synopsis": "Two divine warriors in Devaloka become rivals for Avira, the guardian of a secret universe protecting the gods' most powerful weapons. Unable to choose between them, Avira seeks Lord Shiva's judgment. He sends both warriors to Earth as ordinary humans, where they must prove their worth through courage, wisdom, and character. Their journey through mortal life forms the heart of this extraordinary divine quest.",
+      "poster_url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC/et00526469-bhpzysngmp-portrait.jpg",
+      "tmdb_id": 1842444,
+      "cast_crew": [
+        {
+          "name": "Prabhakaran D",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/urQtLbA2z39rw2XsyPqj0I11XgO.jpg"
+        },
+        {
+          "name": "Jagatheesh D",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/aMo4XY5jaErKZ0LU2eW2ejRHXad.jpg"
+        }
+      ]
+    },
+    {
+      "movie_id": "irandu-vaanam-et00518849",
+      "title": "Irandu Vaanam",
+      "languages": [
+        "Tamil"
+      ],
+      "genres": [
+        "Drama",
+        "Romantic"
+      ],
+      "cbfc_rating": null,
+      "runtime_minutes": null,
+      "release_date": "2026-12-25",
+      "status": "coming_soon",
+      "review_rating": null,
+      "likes_text": "6.3K+",
+      "synopsis": "In a quiet hill town, compassionate radio jockey Kayal uses her broadcasts to help strangers through their struggles. Her world changes when she crosses paths with Jeeva, a mysterious man concealing his true identity. As their unexpected bond deepens, hidden truths and past complications resurface to test their love.",
+      "poster_url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC/et00518849-ntvjjukecs-portrait.jpg",
+      "tmdb_id": 1318314,
+      "cast_crew": [
+        {
+          "name": "Vishnu Vishal",
+          "role": "Jeeva",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/ce1735USZaHA6w7sacqRDGSy9bL.jpg"
+        },
+        {
+          "name": "Mamitha Baiju",
+          "role": "Kayal",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/qc3WDRcaUCMFhFOPy1SxruBRenG.jpg"
+        },
+        {
+          "name": "Munishkanth",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/n2SjFPNv3EN1ziqfdpyjiEvoqt7.jpg"
+        },
+        {
+          "name": "Haritha Mutharasan",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/m9SAP2GXtvVNg3DxZGcSKqPsS0o.jpg"
+        },
+        {
+          "name": "Gayathri Krishnan",
+          "role": "Cast",
+          "kind": "cast",
+          "profile_url": "https://image.tmdb.org/t/p/w185/vJB2acUbbsN4Pfvfq09c9VloXGZ.jpg"
+        },
+        {
+          "name": "Ram Kumar",
+          "role": "Director",
+          "kind": "crew",
+          "profile_url": "https://image.tmdb.org/t/p/w185/1ZX0bPynOCC3yvAZRptyth6dSiZ.jpg"
+        },
+        {
+          "name": "Arjun Thiyagarajan",
+          "role": "Producer",
+          "kind": "crew",
+          "profile_url": null
         }
       ]
     }
