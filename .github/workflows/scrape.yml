@@ -98,6 +98,23 @@ jobs:
           cd scraper
           python -u clean_showscout_data.py --input showscout_data.staged.json --no-download --skip-validate
 
+      - name: Enrich movies with IMDb / BMS ratings
+        id: imdb
+        run: |
+          cd scraper
+          python -u -c "
+          import json
+          from pathlib import Path
+          from imdb_enricher import enrich_movies_with_imdb
+          p = Path('showscout_data.staged.json')
+          data = json.loads(p.read_text(encoding='utf-8'))
+          movies = data.get('movies') or []
+          stats = enrich_movies_with_imdb(movies)
+          p.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding='utf-8')
+          rated = sum(1 for m in movies if m.get('review_rating'))
+          print(f'IMDb/BMS enrichment done: {rated}/{len(movies)} movies rated ({stats})')
+          "
+
       - name: Export current Turso baseline summary
         id: baseline
         continue-on-error: true

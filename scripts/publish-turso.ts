@@ -361,18 +361,28 @@ export async function publishDatasetTransactional(opts: PublishOptions): Promise
       }
     }
 
-    // Upsert movies
+    // Upsert movies (preserve existing non-null rating when incoming review_rating is empty)
     const movieIdByExtId = new Map<string, number>();
+    const existingRatingById = new Map<number, string | null>();
     const existingMovies = await tx
-      .select({ id: schema.movies.id, externalId: schema.movies.externalId, slug: schema.movies.slug })
+      .select({
+        id: schema.movies.id,
+        externalId: schema.movies.externalId,
+        slug: schema.movies.slug,
+        rating: schema.movies.rating,
+      })
       .from(schema.movies);
     for (const m of existingMovies) {
       if (m.externalId) movieIdByExtId.set(m.externalId, m.id);
       movieIdByExtId.set(m.slug, m.id);
+      existingRatingById.set(m.id, m.rating ?? null);
     }
 
     for (const m of dataset.movies) {
       const status = normalizeMovieStatus(m.status, m.release_date, todayIst);
+      const existingId = movieIdByExtId.get(m.movie_id);
+      const prevRating = existingId ? existingRatingById.get(existingId) ?? null : null;
+      const resolvedRating = m.review_rating?.trim() || prevRating || null;
       const payload = {
         externalId: m.movie_id,
         title: m.title,
@@ -385,11 +395,10 @@ export async function publishDatasetTransactional(opts: PublishOptions): Promise
         releaseDate: m.release_date ?? null,
         languages: m.languages ?? [],
         genres: m.genres ?? [],
-        rating: m.review_rating ?? null,
+        rating: resolvedRating,
         synopsis: m.synopsis ?? null,
         castCrew: m.cast_crew ?? null,
       };
-      const existingId = movieIdByExtId.get(m.movie_id);
       if (existingId) {
         await tx.update(schema.movies).set(payload).where(eq(schema.movies.id, existingId));
       } else {
