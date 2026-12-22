@@ -48,7 +48,7 @@ Evaluate whether it is safe to publish this scrape to production:
 - TIME-OF-DAY RULE: The diff includes `current_ist_time` and `today_ist`. Showtimes on `today_ist` naturally drop throughout the day (especially afternoon, evening, and late night IST) because past shows disappear from ticketing sites — do NOT hold a scrape just because `today_ist` has far fewer shows later in the day. Only treat a collapse on `today_ist` as an anomaly if `current_ist_time` is early morning (before 10:00 AM IST).
 - HOLD if non-movie events (concerts, live viewings, festivals, stand-up, sports) appear in movies.
 - HOLD if many venues failed to scrape or blocked_403_429 is unusually high (>15%).
-- HOLD if there are suspicious status flips (e.g. established now_showing films disappearing).
+- HOLD if there are suspicious status flips (e.g. 3 or more now_showing films disappearing at once). 1-2 older/small films leaving now_showing while total showtimes remain healthy is normal theatrical turnover and should NOT trigger HOLD.
 - GO if counts are healthy, diffs are reasonable, and no critical anomalies exist.
 
 Respond with STRICT JSON ONLY (no markdown fences, no extra prose):
