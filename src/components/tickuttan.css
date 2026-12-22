@@ -22,8 +22,8 @@ body:has(#location-modal:not(.hidden)) .tickuttan-root {
 
 .tickuttan-minimize {
   position: absolute;
-  top: 8px;
-  right: 12px;
+  top: 12px;
+  right: 16px;
   z-index: 62;
   display: inline-flex;
   align-items: center;
@@ -41,11 +41,18 @@ body:has(#location-modal:not(.hidden)) .tickuttan-root {
   transform: scale(0.88);
   pointer-events: auto;
   transition:
-    opacity 180ms ease 360ms,
-    transform 180ms ease 360ms,
-    visibility 0ms linear 540ms,
+    opacity 200ms ease 1200ms,
+    transform 200ms ease 1200ms,
+    visibility 0ms linear 1400ms,
     color 150ms ease,
     border-color 150ms ease;
+}
+.tickuttan-minimize::after {
+  content: '';
+  position: absolute;
+  inset: -16px;
+  border-radius: 9999px;
+  background: transparent;
 }
 .tickuttan-root:hover .tickuttan-minimize,
 .tickuttan-root:focus-within .tickuttan-minimize,
