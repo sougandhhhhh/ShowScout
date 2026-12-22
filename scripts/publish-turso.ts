@@ -120,14 +120,16 @@ function parseStartTs(startsAt: string): number | null {
 }
 
 function getClientFromArgs(dbUrl?: string, authToken?: string): { client: Client; url: string } {
-  const url =
+  const rawUrl =
     dbUrl ??
     process.env.TURSO_DATABASE_URL ??
     process.env.DATABASE_URL ??
     '';
-  if (!url) {
+  if (!rawUrl) {
     throw new Error('Missing TURSO_DATABASE_URL (or --db-url).');
   }
+  // Prefer stateless HTTPS over libsql:// WebSocket for bulk writes from CI runners.
+  const url = rawUrl.startsWith('libsql://') ? `https://${rawUrl.slice('libsql://'.length)}` : rawUrl;
   const token = authToken ?? process.env.TURSO_AUTH_TOKEN ?? process.env.DATABASE_AUTH_TOKEN;
   const client = createClient({
     url,
@@ -419,27 +421,31 @@ export async function publishDatasetTransactional(opts: PublishOptions): Promise
       map.set(sc.name, sc.id);
     }
 
-    // Group succeeded dates per internal theatreId
-    const succeededDatesByTheatreDbId = new Map<number, string[]>();
+    // Group succeeded screen IDs per date so we run ~1 DELETE per date instead of 1 per (theatre, date)
+    const screenIdsByDate = new Map<string, Set<number>>();
     for (const [extTid, dt] of manifest.succeeded_pairs) {
       if (dt < todayIst) continue;
       const dbTid = theatreByExtId.get(extTid);
       if (!dbTid) continue;
-      const arr = succeededDatesByTheatreDbId.get(dbTid) ?? [];
-      if (!arr.includes(dt)) arr.push(dt);
-      succeededDatesByTheatreDbId.set(dbTid, arr);
-    }
-
-    for (const [dbTid, dates] of succeededDatesByTheatreDbId) {
       const scMap = screensByTheatreId.get(dbTid);
       if (!scMap || scMap.size === 0) continue;
-      const scIds = [...scMap.values()];
-      for (const dt of dates) {
+      let scSet = screenIdsByDate.get(dt);
+      if (!scSet) {
+        scSet = new Set();
+        screenIdsByDate.set(dt, scSet);
+      }
+      for (const scId of scMap.values()) scSet.add(scId);
+    }
+
+    for (const [dt, scSet] of screenIdsByDate) {
+      const scIds = [...scSet];
+      for (let i = 0; i < scIds.length; i += 400) {
+        const chunk = scIds.slice(i, i + 400);
         const delRows = await tx
           .delete(schema.shows)
           .where(
             and(
-              inArray(schema.shows.screenId, scIds),
+              inArray(schema.shows.screenId, chunk),
               sql`substr(${schema.shows.startsAt}, 1, 10) = ${dt}`,
             ),
           )
@@ -448,7 +454,16 @@ export async function publishDatasetTransactional(opts: PublishOptions): Promise
       }
     }
 
-    // 3. Insert fresh shows & show_prices for succeeded (theatre_id, date) pairs
+    // 3. Batch-insert missing screens, shows, and show_prices for succeeded (theatre_id, date) pairs
+    const pendingScreens: { theatreId: number; name: string; formats: string[] }[] = [];
+    const queuedScreenKeys = new Set<string>();
+    const preparedShows: Array<{
+      raw: RawShowtime;
+      dbTid: number;
+      dbMid: number;
+      screenName: string;
+    }> = [];
+
     for (const s of showsToInsert) {
       const dbTid = theatreByExtId.get(s.theatre_id);
       const dbMid = movieIdByExtId.get(s.movie_id);
@@ -460,70 +475,140 @@ export async function publishDatasetTransactional(opts: PublishOptions): Promise
         scMap = new Map();
         screensByTheatreId.set(dbTid, scMap);
       }
-      let dbScId = scMap.get(screenName);
-      if (!dbScId) {
-        const ins = await tx
-          .insert(schema.screens)
-          .values({
+      if (!scMap.has(screenName)) {
+        const qKey = `${dbTid}::${screenName}`;
+        if (!queuedScreenKeys.has(qKey)) {
+          queuedScreenKeys.add(qKey);
+          pendingScreens.push({
             theatreId: dbTid,
             name: screenName,
             formats: s.screen_format ? [s.screen_format] : ['2D'],
-          })
-          .returning({ id: schema.screens.id });
-        dbScId = ins[0].id;
-        scMap.set(screenName, dbScId);
+          });
+        }
       }
+      preparedShows.push({ raw: s, dbTid, dbMid, screenName });
+    }
 
+    for (let i = 0; i < pendingScreens.length; i += 100) {
+      const chunk = pendingScreens.slice(i, i + 100);
+      const insertedScreens = await tx
+        .insert(schema.screens)
+        .values(chunk)
+        .returning({
+          id: schema.screens.id,
+          theatreId: schema.screens.theatreId,
+          name: schema.screens.name,
+        });
+      for (const sc of insertedScreens) {
+        let scMap = screensByTheatreId.get(sc.theatreId);
+        if (!scMap) {
+          scMap = new Map();
+          screensByTheatreId.set(sc.theatreId, scMap);
+        }
+        scMap.set(sc.name, sc.id);
+      }
+    }
+
+    // Deduplicate by show_id (keep last) so multi-row ON CONFLICT works cleanly in SQLite
+    const showRowByHash = new Map<
+      string,
+      {
+        showHash: string;
+        movieId: number;
+        screenId: number;
+        startsAt: string;
+        startTs: number | null;
+        language: string;
+        format: string;
+        priceMin: number | null;
+        priceMax: number | null;
+        prices: Record<string, number> | null;
+        status: Record<string, string> | null;
+        bookingUrls: Record<string, string>;
+        updatedAt: string;
+      }
+    >();
+    const rawByHash = new Map<string, RawShowtime>();
+    for (const p of preparedShows) {
+      const dbScId = screensByTheatreId.get(p.dbTid)?.get(p.screenName);
+      if (!dbScId) continue;
+      const s = p.raw;
       const startsAt = s.start_at ?? `${s.date}T00:00:00+05:30`;
+      showRowByHash.set(s.show_id, {
+        showHash: s.show_id,
+        movieId: p.dbMid,
+        screenId: dbScId,
+        startsAt,
+        startTs: parseStartTs(startsAt),
+        language: s.language ?? 'Malayalam',
+        format: s.screen_format ?? '2D',
+        priceMin: s.price_min ?? null,
+        priceMax: s.price_max ?? null,
+        prices: s.prices ?? null,
+        status: s.status ?? null,
+        bookingUrls: Object.fromEntries(
+          Object.entries(s.booking_urls ?? {}).filter(([, v]) => Boolean(v)),
+        ) as Record<string, string>,
+        updatedAt: s.scraped_at ?? nowIso,
+      });
+      rawByHash.set(s.show_id, s);
+    }
+
+    const showValues = [...showRowByHash.values()];
+    const showIdByHash = new Map<string, number>();
+    const SHOWS_CHUNK = 40; // 40 * 13 cols = 520 bind params (< 999)
+    for (let i = 0; i < showValues.length; i += SHOWS_CHUNK) {
+      const chunk = showValues.slice(i, i + SHOWS_CHUNK);
       const inserted = await tx
         .insert(schema.shows)
-        .values({
-          showHash: s.show_id,
-          movieId: dbMid,
-          screenId: dbScId,
-          startsAt,
-          startTs: parseStartTs(startsAt),
-          language: s.language ?? 'Malayalam',
-          format: s.screen_format ?? '2D',
-          priceMin: s.price_min ?? null,
-          priceMax: s.price_max ?? null,
-          prices: s.prices ?? null,
-          status: s.status ?? null,
-          bookingUrls: Object.fromEntries(
-            Object.entries(s.booking_urls ?? {}).filter(([, v]) => Boolean(v)),
-          ) as Record<string, string>,
-          updatedAt: s.scraped_at ?? nowIso,
-        })
+        .values(chunk)
         .onConflictDoUpdate({
           target: schema.shows.showHash,
           set: {
-            movieId: dbMid,
-            screenId: dbScId,
-            startsAt,
-            startTs: parseStartTs(startsAt),
-            language: s.language ?? 'Malayalam',
-            format: s.screen_format ?? '2D',
-            priceMin: s.price_min ?? null,
-            priceMax: s.price_max ?? null,
-            prices: s.prices ?? null,
-            status: s.status ?? null,
-            bookingUrls: Object.fromEntries(
-              Object.entries(s.booking_urls ?? {}).filter(([, v]) => Boolean(v)),
-            ) as Record<string, string>,
-            updatedAt: s.scraped_at ?? nowIso,
+            movieId: sql`excluded.movie_id`,
+            screenId: sql`excluded.screen_id`,
+            startsAt: sql`excluded.starts_at`,
+            startTs: sql`excluded.start_ts`,
+            language: sql`excluded.language`,
+            format: sql`excluded.format`,
+            priceMin: sql`excluded.price_min`,
+            priceMax: sql`excluded.price_max`,
+            prices: sql`excluded.prices`,
+            status: sql`excluded.status`,
+            bookingUrls: sql`excluded.booking_urls`,
+            updatedAt: sql`excluded.updated_at`,
           },
         })
-        .returning({ id: schema.shows.id });
-      const dbShowId = inserted[0].id;
-      result.showsInserted += 1;
+        .returning({ id: schema.shows.id, showHash: schema.shows.showHash });
+      for (const row of inserted) {
+        if (row.showHash) showIdByHash.set(row.showHash, row.id);
+      }
+      result.showsInserted += inserted.length;
+    }
 
-      await tx.delete(schema.showPrices).where(eq(schema.showPrices.showId, dbShowId));
+    const insertedShowIds = [...showIdByHash.values()];
+    for (let i = 0; i < insertedShowIds.length; i += 400) {
+      const chunk = insertedShowIds.slice(i, i + 400);
+      await tx.delete(schema.showPrices).where(inArray(schema.showPrices.showId, chunk));
+    }
+
+    const priceValues: Array<{
+      showId: number;
+      sourceId: number;
+      priceInr: number;
+      status: string;
+      bookingUrl: string;
+      fetchedAt: string;
+    }> = [];
+    for (const [hash, dbShowId] of showIdByHash) {
+      const s = rawByHash.get(hash);
+      if (!s) continue;
       const prices = s.prices ?? {};
       for (const [srcSlug, priceVal] of Object.entries(prices)) {
         const srcId = sourceIdBySlug.get(srcSlug);
         const url = s.booking_urls?.[srcSlug];
         if (!srcId || !url || typeof priceVal !== 'number') continue;
-        await tx.insert(schema.showPrices).values({
+        priceValues.push({
           showId: dbShowId,
           sourceId: srcId,
           priceInr: Math.round(priceVal),
@@ -532,6 +617,12 @@ export async function publishDatasetTransactional(opts: PublishOptions): Promise
           fetchedAt: s.scraped_at ?? nowIso,
         });
       }
+    }
+
+    const PRICES_CHUNK = 120; // 120 * 6 cols = 720 bind params (< 999)
+    for (let i = 0; i < priceValues.length; i += PRICES_CHUNK) {
+      const chunk = priceValues.slice(i, i + PRICES_CHUNK);
+      await tx.insert(schema.showPrices).values(chunk);
     }
 
     // 4. Safe stale movie pruning (only on full run with 0 failed pairs)
