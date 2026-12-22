@@ -67,27 +67,29 @@ if (isAdvanceBookingMovie(movie)) {
       {movie.runtimeMin ? ` · ${formatRuntime(movie.runtimeMin)}` : ''}
     </p>
 
-    <div class="mt-auto flex flex-col gap-1.5 border-t border-line pt-2 sm:pt-2.5">
-      <div class="flex min-w-0 items-center justify-between gap-1.5">
-        <div class="min-w-0 shrink-0">
+    <div class="mt-auto flex items-center justify-between gap-2.5 border-t border-line pt-2.5">
+      <div class="flex min-w-0 flex-1 flex-col gap-1">
+        <div class="min-w-0">
           <Rating value={movie.rating} />
         </div>
-        {movie.minPriceInr != null && (
-          <div class="flex shrink-0 flex-col items-end gap-0.5 text-right leading-none">
-            <span class="font-body text-[10px] text-ink-muted sm:text-[11px]">From</span>
-            <span class="font-body text-sm font-bold leading-none tabular-nums text-ink sm:text-base">
-              {formatInr(movie.minPriceInr)}
-            </span>
-          </div>
-        )}
+        <span class="truncate font-body text-[11px] tabular-nums text-ink-muted">
+          {movie.todayShowCount > 0
+            ? `${movie.todayShowCount} ${movie.todayShowCount === 1 ? 'show' : 'shows'} left today`
+            : movie.releaseDate
+              ? `Releases ${formatShortReleaseDate(movie.releaseDate)}`
+              : 'Bookings opening soon'}
+        </span>
       </div>
-      <span class="truncate font-body text-[11px] tabular-nums text-ink-muted">
-        {movie.todayShowCount > 0
-          ? `${movie.todayShowCount} ${movie.todayShowCount === 1 ? 'show' : 'shows'} left today`
-          : movie.releaseDate
-            ? `Releases ${formatShortReleaseDate(movie.releaseDate)}`
-            : 'Bookings opening soon'}
-      </span>
+      {movie.minPriceInr != null && (
+        <div class="flex shrink-0 flex-col items-end justify-center gap-0.5 text-right leading-none">
+          <span class="font-label text-[9px] font-semibold uppercase tracking-[0.08em] text-ink-muted sm:text-[10px]">
+            From
+          </span>
+          <span class="font-headline text-lg font-extrabold leading-none tracking-tight tabular-nums text-ink sm:text-[22px]">
+            {formatInr(movie.minPriceInr)}
+          </span>
+        </div>
+      )}
     </div>
   </div>
 </a>
