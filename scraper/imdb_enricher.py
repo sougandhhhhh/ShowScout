@@ -204,17 +204,30 @@ def enrich_movies_with_imdb(
             cache_key = f"tmdb:{int(tmdb_id)}" if tmdb_id else f"{_norm_title(title)}|{target_year or ''}"
             entry = cache.get(cache_key)
 
-            # Upgrade legacy title-keyed miss if tmdb_id is now available
-            if entry is None and tmdb_id:
-                legacy = cache.get(f"{_norm_title(title)}|{target_year or ''}")
-                if legacy and legacy.get("imdb_id"):
-                    entry = legacy
+            # Fall back to legacy title-keyed entries (with or without year) if current key missed or lacked a rating
+            if not entry or not entry.get("rating"):
+                for alt_key in (
+                    f"{_norm_title(title)}|{target_year or ''}",
+                    f"{_norm_title(title)}|",
+                ):
+                    if alt_key == cache_key:
+                        continue
+                    alt = cache.get(alt_key)
+                    if alt and alt.get("rating"):
+                        entry = alt
+                        break
+                    if not entry and alt and alt.get("imdb_id"):
+                        entry = alt
 
-            if entry is None:
-                imdb_id: Optional[str] = None
+            # Re-check released movies whose cached entry is missing a rating (newly released films gain votes quickly)
+            known_imdb_id: Optional[str] = entry.get("imdb_id") if isinstance(entry, dict) else None
+            needs_refresh = entry is None or (not entry.get("rating"))
+
+            if needs_refresh:
+                imdb_id: Optional[str] = known_imdb_id
                 try:
                     # 1. Exact imdb_id lookup via TMDB external_ids (avoids title search misses)
-                    if tmdb_id and api_key:
+                    if not imdb_id and tmdb_id and api_key:
                         try:
                             resp = _tmdb_get(
                                 tmdb_client,
