@@ -715,13 +715,23 @@ const isRouteActive = (match: string) => {
         document.addEventListener('astro:page-load', syncThemeFromStorage);
 
         let slowOverlayTimer = 0;
+        let stuckReloadTimer = 0;
         let isNavigating = false;
-        const SLOW_OVERLAY_THRESHOLD_MS = 900;
+        let navToken = 0;
+        const SLOW_OVERLAY_THRESHOLD_MS = 1200;
+        const STUCK_NAV_RELOAD_MS = 5000;
+        const STUCK_GUARD_KEY = 'showscout-auto-reload';
+        const STUCK_GUARD_WINDOW_MS = 15000;
         const hideSlowOverlay = () => {
           isNavigating = false;
+          navToken += 1;
           if (slowOverlayTimer) {
             clearTimeout(slowOverlayTimer);
             slowOverlayTimer = 0;
+          }
+          if (stuckReloadTimer) {
+            clearTimeout(stuckReloadTimer);
+            stuckReloadTimer = 0;
           }
           const overlay = document.getElementById('route-loading-overlay');
           if (!overlay) return;
@@ -736,10 +746,18 @@ const isRouteActive = (match: string) => {
         };
         document.addEventListener('astro:before-preparation', (event) => {
           hideSlowOverlay();
+          const myToken = navToken;
           isNavigating = true;
-          event.signal?.addEventListener('abort', hideSlowOverlay, { once: true });
+          const targetHref = event.to?.href || window.location.href;
+          event.signal?.addEventListener(
+            'abort',
+            () => {
+              if (myToken === navToken) hideSlowOverlay();
+            },
+            { once: true },
+          );
           slowOverlayTimer = window.setTimeout(() => {
-            if (!isNavigating || event.signal?.aborted) return;
+            if (myToken !== navToken || !isNavigating || event.signal?.aborted) return;
             const cityOverlay = document.getElementById('city-change-overlay');
             if (cityOverlay && !cityOverlay.classList.contains('hidden')) return;
             const overlay = document.getElementById('route-loading-overlay');
@@ -748,10 +766,43 @@ const isRouteActive = (match: string) => {
             overlay.classList.add('is-visible');
             overlay.setAttribute('aria-hidden', 'false');
           }, SLOW_OVERLAY_THRESHOLD_MS);
+          // Safety net: if a ViewTransitions load stalls > 5s, perform a hard load once.
+          stuckReloadTimer = window.setTimeout(() => {
+            if (myToken !== navToken || !isNavigating || event.signal?.aborted) return;
+            if (navigator.onLine === false) {
+              hideSlowOverlay();
+              return;
+            }
+            try {
+              const raw = sessionStorage.getItem(STUCK_GUARD_KEY);
+              if (raw) {
+                const prev = JSON.parse(raw);
+                if (
+                  prev &&
+                  prev.url === targetHref &&
+                  Date.now() - Number(prev.ts || 0) < STUCK_GUARD_WINDOW_MS
+                ) {
+                  hideSlowOverlay();
+                  return;
+                }
+              }
+              sessionStorage.setItem(
+                STUCK_GUARD_KEY,
+                JSON.stringify({ url: targetHref, ts: Date.now() }),
+              );
+            } catch {}
+            if (targetHref && targetHref !== window.location.href) {
+              window.location.assign(targetHref);
+            } else {
+              window.location.reload();
+            }
+          }, STUCK_NAV_RELOAD_MS);
         });
+        document.addEventListener('astro:before-swap', hideSlowOverlay);
         document.addEventListener('astro:after-swap', hideSlowOverlay);
         document.addEventListener('astro:page-load', hideSlowOverlay);
         window.addEventListener('pageshow', hideSlowOverlay);
+        window.addEventListener('popstate', hideSlowOverlay);
 
         let wiping = false;
         let wipeAnim = null;
