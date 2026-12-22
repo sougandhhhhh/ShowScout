@@ -45,8 +45,8 @@ importers:
         specifier: ^1.93.0
         version: 1.93.0
       lucide-static:
-        specifier: 1.90.0
-        version: 1.90.0
+        specifier: 1.93.0
+        version: 1.93.0
       motion:
         specifier: ^15.0.3
         version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -3492,8 +3492,8 @@ packages:
     resolution: {integrity: sha512-jumlc0BIUrS3qJGgIkWZsyfAM7NCWiBcCDhnd+3NNM5KbBmLTgHVfWBcg6W+rLUsIpzpERPsvwUP7CckAQSOoA==}
     engines: {node: '>=12'}
 
-  lucide-static@1.90.0:
-    resolution: {integrity: sha512-GTh4j6E/Cz8FQzR20fUh7kQ6IwZ2rGE9hxCYdFhgxUdxSyeOoPqLrcQWNeFqNLUpYXulNhtuWZn3U365bho1ig==}
+  lucide-static@1.93.0:
+    resolution: {integrity: sha512-8DDSwY2UG8jX19WMYLoLbpKphvJiRDcTua4E6S/vk6/HeMh6HupR49I5+UwYzIHvzS54Uoj+m719+O3cwzv09w==}
 
   lucide@1.93.0:
     resolution: {integrity: sha512-oDmaNKZzOVLNzbzG/YlXIU8MsieGkblMnVbrFfOlejSOIlktr9sDNnDfYqPTZY+8TotuUn+7Qq87JSmvN+I0sg==}
@@ -7848,7 +7848,7 @@ snapshots:
 
   lru-cache@7.18.3: {}
 
-  lucide-static@1.90.0: {}
+  lucide-static@1.93.0: {}
 
   lucide@1.93.0: {}
 
