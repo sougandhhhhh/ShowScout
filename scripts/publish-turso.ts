@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createClient, type Client } from '@libsql/client';
-import { and, eq, inArray, lt, sql } from 'drizzle-orm';
+import { and, eq, gte, inArray, lt, lte, sql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/libsql';
 import * as schema from '../src/db/schema';
 
@@ -116,7 +116,19 @@ function dateFromStartsAt(startsAt: string): string {
 
 function parseStartTs(startsAt: string): number | null {
   const ms = Date.parse(startsAt);
-  return Number.isNaN(ms) ? null : Math.floor(ms / 1000);
+  return Number.isNaN(ms) ? null : ms;
+}
+
+function normalizeStartsAtUtc(rawStartsAt: string): string {
+  const ms = Date.parse(rawStartsAt);
+  return Number.isNaN(ms) ? rawStartsAt : new Date(ms).toISOString();
+}
+
+function istDateRangeUtcIso(dateStr: string): { startIso: string; endIso: string } {
+  return {
+    startIso: new Date(`${dateStr}T00:00:00.000+05:30`).toISOString(),
+    endIso: new Date(`${dateStr}T23:59:59.999+05:30`).toISOString(),
+  };
 }
 
 function getClientFromArgs(dbUrl?: string, authToken?: string): { client: Client; url: string } {
@@ -412,9 +424,10 @@ export async function publishDatasetTransactional(opts: PublishOptions): Promise
     }
 
     // 1. Delete past shows dated strictly before today (IST)
+    const todayStartUtcIso = istDateRangeUtcIso(todayIst).startIso;
     const pastDel = await tx
       .delete(schema.shows)
-      .where(lt(schema.shows.startsAt, todayIst))
+      .where(lt(schema.shows.startsAt, todayStartUtcIso))
       .returning({ id: schema.shows.id });
     result.deletedPastShows = pastDel.length;
 
@@ -448,6 +461,7 @@ export async function publishDatasetTransactional(opts: PublishOptions): Promise
 
     for (const [dt, scSet] of screenIdsByDate) {
       const scIds = [...scSet];
+      const { startIso, endIso } = istDateRangeUtcIso(dt);
       for (let i = 0; i < scIds.length; i += 400) {
         const chunk = scIds.slice(i, i + 400);
         const delRows = await tx
@@ -455,7 +469,8 @@ export async function publishDatasetTransactional(opts: PublishOptions): Promise
           .where(
             and(
               inArray(schema.shows.screenId, chunk),
-              sql`substr(${schema.shows.startsAt}, 1, 10) = ${dt}`,
+              gte(schema.shows.startsAt, startIso),
+              lte(schema.shows.startsAt, endIso),
             ),
           )
           .returning({ id: schema.shows.id });
@@ -542,13 +557,14 @@ export async function publishDatasetTransactional(opts: PublishOptions): Promise
       const dbScId = screensByTheatreId.get(p.dbTid)?.get(p.screenName);
       if (!dbScId) continue;
       const s = p.raw;
-      const startsAt = s.start_at ?? `${s.date}T00:00:00+05:30`;
+      const rawStartsAt = s.start_at ?? `${s.date}T00:00:00+05:30`;
+      const startsAt = normalizeStartsAtUtc(rawStartsAt);
       showRowByHash.set(s.show_id, {
         showHash: s.show_id,
         movieId: p.dbMid,
         screenId: dbScId,
         startsAt,
-        startTs: parseStartTs(startsAt),
+        startTs: parseStartTs(rawStartsAt),
         language: s.language ?? 'Malayalam',
         format: s.screen_format ?? '2D',
         priceMin: s.price_min ?? null,
