@@ -48,7 +48,7 @@ Evaluate whether it is safe to publish this scrape to production:
 - TIME-OF-DAY RULE: The diff includes `current_ist_time` and `today_ist`. Showtimes on `today_ist` naturally drop throughout the day (especially afternoon, evening, and late night IST) because past shows disappear from ticketing sites — do NOT hold a scrape just because `today_ist` has far fewer shows later in the day. Only treat a collapse on `today_ist` as an anomaly if `current_ist_time` is early morning (before 10:00 AM IST).
 - HOLD if non-movie events (concerts, live viewings, festivals, stand-up, sports) appear in movies.
 - HOLD if many venues failed to scrape or blocked_403_429 is unusually high (>15%).
-- HOLD if there are suspicious status flips (e.g. 3 or more now_showing films disappearing at once). 1-2 older/small films leaving now_showing while total showtimes remain healthy is normal theatrical turnover and should NOT trigger HOLD.
+- HOLD if there are suspicious status flips (e.g. 5 or more established now_showing films disappearing at once AND total showtimes are falling). Coming-soon movie churn or 1-4 older/small films leaving now_showing while total showtimes and per-date counts are healthy or growing is normal theatrical turnover and should NOT trigger HOLD.
 - GO if counts are healthy, diffs are reasonable, and no critical anomalies exist.
 
 Respond with STRICT JSON ONLY (no markdown fences, no extra prose):
@@ -82,16 +82,34 @@ def build_diff_summary(staged: dict[str, Any], baseline: dict[str, Any]) -> dict
     base_movies = {m["movie_id"]: m for m in (baseline.get("movies") or []) if m.get("movie_id")}
     staged_movies = {m["movie_id"]: m for m in (staged.get("movies") or []) if m.get("movie_id")}
 
-    new_movies = [
+    def _movie_match_keys(mid: str, title: Any) -> set[str]:
+        keys: set[str] = set()
+        et_match = re.search(r"(et\d{6,})", mid, flags=re.I)
+        if et_match:
+            keys.add(f"et:{et_match.group(1).lower()}")
+        t = re.sub(r"\(\s*(?:19|20)\d{2}\s*\)", "", str(title or "")).lower()
+        t = re.sub(r"[^a-z0-9]+", "", t)
+        if t:
+            keys.add(f"title:{t}")
+        return keys
+
+    raw_new = [
         {"id": mid, "title": m.get("title"), "status": m.get("status")}
         for mid, m in staged_movies.items()
         if mid not in base_movies
     ]
-    removed_movies = [
+    raw_removed = [
         {"id": mid, "title": m.get("title"), "status": m.get("status")}
         for mid, m in base_movies.items()
         if mid not in staged_movies
     ]
+    new_keys = set().union(*(_movie_match_keys(x["id"], x["title"]) for x in raw_new)) if raw_new else set()
+    rem_keys = set().union(*(_movie_match_keys(x["id"], x["title"]) for x in raw_removed)) if raw_removed else set()
+    shared_keys = new_keys & rem_keys
+
+    # Exclude renamed/re-keyed duplicates (e.g. "Moonwalk (2026)" -> "Moonwalk" or et... -> tmdb...)
+    new_movies = [x for x in raw_new if not (_movie_match_keys(x["id"], x["title"]) & shared_keys)]
+    removed_movies = [x for x in raw_removed if not (_movie_match_keys(x["id"], x["title"]) & shared_keys)]
     status_changes = [
         {
             "id": mid,
