@@ -105,7 +105,9 @@ def main() -> int:
         p_shows_scoped = sum(int(base_by_date.get(d, 0)) for d in scoped_dates)
         p_theatres = int(base.get("theatres_count") or 0)
         p_movies = int(base.get("movies_count") or 0)
+        p_active_movies = int(base.get("active_movies_count")) if base.get("active_movies_count") is not None else None
         c_shows_scoped = len(scoped_shows)
+        c_active_movies = len({s.get("movie_id") for s in scoped_shows if s.get("movie_id")})
         failed_pairs = len(manifest.get("failed_pairs") or [])
         succeeded_pairs = len(manifest.get("succeeded_pairs") or [])
         total_pairs = succeeded_pairs + failed_pairs
@@ -115,7 +117,9 @@ def main() -> int:
         print("\n| Metric | Turso Baseline | Candidate | % Change |")
         print("| --- | ---: | ---: | ---: |")
         print(f"| theatres | {p_theatres} | {c_theatres} | {_pct_change(p_theatres, c_theatres)} |")
-        print(f"| movies | {p_movies} | {c_movies} | {_pct_change(p_movies, c_movies)} |")
+        print(f"| movies (total w/ coming_soon) | {p_movies} | {c_movies} | {_pct_change(p_movies, c_movies)} |")
+        if p_active_movies is not None:
+            print(f"| active movies (scoped dates) | {p_active_movies} | {c_active_movies} | {_pct_change(p_active_movies, c_active_movies)} |")
         print(f"| showtimes (scoped dates) | {p_shows_scoped} | {c_shows_scoped} | {_pct_change(p_shows_scoped, c_shows_scoped)} |")
         print(f"| venue/date fail rate | — | {failed_pairs}/{total_pairs} ({fail_rate:.1f}%) | — |")
         print(f"| null prices | — | {c_null_prices} ({null_price_pct:.1f}%) | — |")
@@ -129,8 +133,8 @@ def main() -> int:
             failures.append(f"Venue/date failure rate {fail_rate:.1f}% > 25% ({failed_pairs}/{total_pairs})")
         if p_theatres > 0 and abs(c_theatres - p_theatres) / p_theatres > 0.25:
             failures.append(f"Theatres changed by >25% ({p_theatres} -> {c_theatres})")
-        if p_movies > 0 and abs(c_movies - p_movies) / p_movies > 0.30:
-            failures.append(f"Movies changed by >30% ({p_movies} -> {c_movies})")
+        if p_active_movies is not None and p_active_movies > 0 and c_active_movies < p_active_movies * 0.65:
+            failures.append(f"Active movies dropped by >35% ({p_active_movies} -> {c_active_movies})")
         if null_price_pct > 10.0:
             failures.append(f"Null prices {null_price_pct:.1f}% > 10%")
         if req_errors:

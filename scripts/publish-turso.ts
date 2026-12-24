@@ -177,12 +177,14 @@ export async function exportTursoSummary(client: Client, dates?: string[]) {
   ]);
 
   const countsByDate: Record<string, number> = {};
+  const activeMovieIds = new Set<number>();
   const showHashes: string[] = [];
   for (const s of showRows) {
     const dt = dateFromStartsAt(s.startsAt);
     if (!dt) continue;
     if (targetDates && !targetDates.has(dt)) continue;
     countsByDate[dt] = (countsByDate[dt] ?? 0) + 1;
+    activeMovieIds.add(s.movieId);
     if (s.showHash) showHashes.push(s.showHash);
   }
 
@@ -192,6 +194,7 @@ export async function exportTursoSummary(client: Client, dates?: string[]) {
     cities_count: cityRows.length,
     theatres_count: theatreRows.length,
     movies_count: movieRows.length,
+    active_movies_count: activeMovieIds.size,
     movies: movieRows.map((m) => ({
       movie_id: m.slug,
       title: m.title,
