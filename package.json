@@ -52,7 +52,7 @@
     "@storybook/addon-docs": "^11.0.7",
     "@storybook/builder-vite": "^11.0.7",
     "@types/leaflet": "1.9.23",
-    "@typescript-eslint/parser": "^8.76.0",
+    "@typescript-eslint/parser": "^8.77.0",
     "drizzle-kit": "0.31.11",
     "eslint": "^10.17.0",
     "eslint-plugin-astro": "^3.2.3",
