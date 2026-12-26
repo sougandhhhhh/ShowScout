@@ -67,7 +67,7 @@ jobs:
           pip install -r scraper/requirements.txt
 
       - name: Set up pnpm & Node 22
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           version: 10
 
