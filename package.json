@@ -46,7 +46,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
-    "@lhci/cli": "^0.17.0",
+    "@lhci/cli": "^0.18.0",
     "@storybook-astro/framework": "latest",
     "@storybook/addon-a11y": "^11.0.7",
     "@storybook/addon-docs": "^11.0.7",
