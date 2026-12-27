@@ -377,13 +377,24 @@ export async function publishDatasetTransactional(opts: PublishOptions): Promise
     }
 
     // Upsert movies (preserve existing non-null rating when incoming review_rating is empty)
+    // Match by externalId/slug first, then tmdbId, then normalized title to prevent -tmdb... duplicates.
+    const normMovieTitleKey = (t: string): string =>
+      t
+        .toLowerCase()
+        .replace(/\(\s*(?:19|20)\d{2}\s*\)/g, '')
+        .replace(/[^a-z0-9]+/g, '');
     const movieIdByExtId = new Map<string, number>();
+    const movieIdByTmdb = new Map<number, number>();
+    const movieIdByTitle = new Map<string, number>();
     const existingRatingById = new Map<number, string | null>();
+    const existingExtIdById = new Map<number, string | null>();
     const existingMovies = await tx
       .select({
         id: schema.movies.id,
         externalId: schema.movies.externalId,
         slug: schema.movies.slug,
+        title: schema.movies.title,
+        tmdbId: schema.movies.tmdbId,
         rating: schema.movies.rating,
       })
       .from(schema.movies);
@@ -391,15 +402,34 @@ export async function publishDatasetTransactional(opts: PublishOptions): Promise
       if (m.externalId) movieIdByExtId.set(m.externalId, m.id);
       movieIdByExtId.set(m.slug, m.id);
       existingRatingById.set(m.id, m.rating ?? null);
+      existingExtIdById.set(m.id, m.externalId ?? null);
+      // Prefer BMS et... rows when indexing by tmdbId / title
+      const isBms = Boolean(m.slug && /-et\d{6,}$/i.test(m.slug));
+      if (m.tmdbId != null && (!movieIdByTmdb.has(m.tmdbId) || isBms)) {
+        movieIdByTmdb.set(m.tmdbId, m.id);
+      }
+      const tk = normMovieTitleKey(m.title);
+      if (tk && (!movieIdByTitle.has(tk) || isBms)) {
+        movieIdByTitle.set(tk, m.id);
+      }
     }
 
     for (const m of dataset.movies) {
       const status = normalizeMovieStatus(m.status, m.release_date, todayIst);
-      const existingId = movieIdByExtId.get(m.movie_id);
+      const tk = normMovieTitleKey(m.title);
+      const matchedById = movieIdByExtId.get(m.movie_id);
+      const matchedByTmdb = m.tmdb_id != null ? movieIdByTmdb.get(m.tmdb_id) : undefined;
+      const matchedByTitle = tk ? movieIdByTitle.get(tk) : undefined;
+      const existingId = matchedById ?? matchedByTmdb ?? matchedByTitle;
       const prevRating = existingId ? existingRatingById.get(existingId) ?? null : null;
       const resolvedRating = m.review_rating?.trim() || prevRating || null;
+      // Preserve canonical BMS externalId if incoming row is a TMDB fallback
+      const prevExtId = existingId ? existingExtIdById.get(existingId) ?? null : null;
+      const incomingIsTmdbFallback = /-tmdb\d+$/i.test(m.movie_id);
+      const prevIsBms = Boolean(prevExtId && /-et\d{6,}$/i.test(prevExtId));
+      const resolvedExtId = incomingIsTmdbFallback && prevIsBms && prevExtId ? prevExtId : m.movie_id;
       const payload = {
-        externalId: m.movie_id,
+        externalId: resolvedExtId,
         title: m.title,
         titleMl: m.title_ml ?? null,
         tmdbId: m.tmdb_id ?? null,
@@ -416,13 +446,19 @@ export async function publishDatasetTransactional(opts: PublishOptions): Promise
       };
       if (existingId) {
         await tx.update(schema.movies).set(payload).where(eq(schema.movies.id, existingId));
+        movieIdByExtId.set(m.movie_id, existingId);
+        if (m.tmdb_id != null) movieIdByTmdb.set(m.tmdb_id, existingId);
+        if (tk) movieIdByTitle.set(tk, existingId);
       } else {
         const inserted = await tx
           .insert(schema.movies)
           .values({ ...payload, slug: m.movie_id })
           .onConflictDoUpdate({ target: schema.movies.slug, set: payload })
           .returning({ id: schema.movies.id });
-        movieIdByExtId.set(m.movie_id, inserted[0].id);
+        const newId = inserted[0].id;
+        movieIdByExtId.set(m.movie_id, newId);
+        if (m.tmdb_id != null) movieIdByTmdb.set(m.tmdb_id, newId);
+        if (tk) movieIdByTitle.set(tk, newId);
       }
     }
 
