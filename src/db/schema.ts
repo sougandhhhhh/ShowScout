@@ -69,14 +69,18 @@ export const movies = sqliteTable('movies', {
   castCrew: text('cast_crew', { mode: 'json' }).$type<CastCrewMember[]>(),
 });
 
-export const screens = sqliteTable('screens', {
-  id: integer('id').primaryKey({ autoIncrement: true }),
-  theatreId: integer('theatre_id')
-    .notNull()
-    .references(() => theatres.id, { onDelete: 'cascade' }),
-  name: text('name').notNull(),
-  formats: text('formats', { mode: 'json' }).$type<string[]>().notNull().default([]),
-});
+export const screens = sqliteTable(
+  'screens',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    theatreId: integer('theatre_id')
+      .notNull()
+      .references(() => theatres.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    formats: text('formats', { mode: 'json' }).$type<string[]>().notNull().default([]),
+  },
+  (table) => [index('idx_screens_theatre_id').on(table.theatreId)],
+);
 
 export const shows = sqliteTable(
   'shows',
@@ -104,6 +108,7 @@ export const shows = sqliteTable(
     index('idx_shows_starts_at').on(table.startsAt),
     index('idx_shows_start_ts').on(table.startTs),
     index('idx_shows_movie_id').on(table.movieId),
+    index('idx_shows_screen_id').on(table.screenId),
   ],
 );
 

@@ -384,8 +384,16 @@ export async function getNearestDistrictWithShows(
   return { slug: best.slug, name: best.name };
 }
 
+const CATALOG_CACHE_TTL_MS = 10 * 60_000;
+let citiesCache: { data: CitySummary[]; expiresAt: number } | null = null;
+let districtSummariesCache: { data: DistrictSummary[]; expiresAt: number } | null = null;
+
 export async function getAllCities(db: ShowScoutDb): Promise<CitySummary[]> {
-  return db
+  const now = Date.now();
+  if (citiesCache && citiesCache.expiresAt > now) {
+    return citiesCache.data;
+  }
+  const rows = await db
     .select({
       id: cities.id,
       slug: cities.slug,
@@ -395,9 +403,15 @@ export async function getAllCities(db: ShowScoutDb): Promise<CitySummary[]> {
     })
     .from(cities)
     .orderBy(asc(cities.district), asc(cities.name));
+  citiesCache = { data: rows, expiresAt: now + CATALOG_CACHE_TTL_MS };
+  return rows;
 }
 
 export async function getDistrictSummaries(db: ShowScoutDb): Promise<DistrictSummary[]> {
+  const now = Date.now();
+  if (districtSummariesCache && districtSummariesCache.expiresAt > now) {
+    return districtSummariesCache.data;
+  }
   const [cityRows, theatreRows, showRows] = await Promise.all([
     db.select({ id: cities.id, district: cities.district }).from(cities),
     db.select({ id: theatres.id, cityId: theatres.cityId }).from(theatres),
@@ -439,7 +453,9 @@ export async function getDistrictSummaries(db: ShowScoutDb): Promise<DistrictSum
     if (entry) entry.showCount += 1;
   }
 
-  return [...map.values()].sort((a, b) => a.name.localeCompare(b.name));
+  const result = [...map.values()].sort((a, b) => a.name.localeCompare(b.name));
+  districtSummariesCache = { data: result, expiresAt: Date.now() + CATALOG_CACHE_TTL_MS };
+  return result;
 }
 
 export async function getCityBySlug(db: ShowScoutDb, slug: string): Promise<CitySummary | null> {

@@ -3,8 +3,6 @@ import './tickuttan.css';
 import TickuttanLeaf from './TickuttanLeaf.astro';
 import { getDb } from '@db/index';
 import { getAllCities } from '@db/queries';
-import { cities, shows, screens, theatres } from '@db/schema';
-import { eq, sql } from 'drizzle-orm';
 
 interface Props {
   citySlug?: string;
@@ -13,25 +11,17 @@ interface Props {
 const citySlug = Astro.props.citySlug ?? '';
 const moods = ['greeting', 'thinking', 'searching', 'success', 'sad', 'sleepy'] as const;
 
+const TOP_CITY_SLUGS = ['kochi', 'thiruvananthapuram', 'kozhikode', 'thrissur'];
 let cityList: { slug: string; name: string }[] = [];
 let topCities: { slug: string; name: string }[] = [];
 try {
   const db = getDb();
   const all = await getAllCities(db);
   cityList = all.map((c) => ({ slug: c.slug, name: c.name }));
-  const counts = await db
-    .select({ cityId: theatres.cityId, n: sql<number>`count(*)` })
-    .from(shows)
-    .innerJoin(screens, eq(shows.screenId, screens.id))
-    .innerJoin(theatres, eq(screens.theatreId, theatres.id))
-    .groupBy(theatres.cityId);
-  const countByCityId = new Map(counts.map((r) => [r.cityId, Number(r.n)]));
-  const allWithId = await db.select({ id: cities.id, slug: cities.slug, name: cities.name }).from(cities);
-  topCities = allWithId
-    .map((c) => ({ slug: c.slug, name: c.name, shows: countByCityId.get(c.id) ?? 0 }))
-    .sort((a, b) => b.shows - a.shows)
-    .slice(0, 4)
-    .map(({ slug, name }) => ({ slug, name }));
+  const bySlug = new Map(cityList.map((c) => [c.slug, c]));
+  topCities = TOP_CITY_SLUGS.map((s) => bySlug.get(s)).filter(
+    (c): c is { slug: string; name: string } => Boolean(c),
+  );
   if (topCities.length === 0) topCities = cityList.slice(0, 4);
 } catch (e) {
   cityList = [];
