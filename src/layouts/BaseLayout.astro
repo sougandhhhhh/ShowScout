@@ -529,33 +529,33 @@ const isRouteActive = (match: string) => {
     </main>
 
     <footer class="relative z-10 mt-auto border-t border-line bg-canvas-elevated pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0">
-      <div class="mx-auto flex max-w-7xl flex-col items-center gap-2 px-[var(--page-gutter)] py-3.5 text-center sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:py-8 sm:text-left">
+      <div class="mx-auto flex max-w-7xl flex-col items-center gap-1.5 px-[var(--page-gutter)] py-2.5 text-center sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:py-3.5 sm:text-left">
         <div>
           <p class="flex items-center justify-center gap-2 font-headline text-[14.5px] font-bold text-ink sm:justify-start sm:text-base">
             <Logo size="sm" class="!h-[18px] !w-[18px] sm:!h-5 sm:!w-5" />
             <span
-              class="bg-clip-text text-transparent"
+              class="bg-clip-text text-[17.5px] leading-none text-transparent sm:text-[19px]"
               style="background-image: linear-gradient(90deg, #387EF3 0%, #0EB77D 36%, #F79F09 70%, #F13E97 100%);"
             >ShowScout</span>
           </p>
-          <p data-i18n="footer.tagline" class="mt-1 text-xs text-ink-muted">
+          <p data-i18n="footer.tagline" class="mt-0.5 text-xs text-ink-muted">
             Your naadan guide to what&apos;s playing near you.
           </p>
         </div>
         <nav
-          class="flex flex-wrap items-center justify-center gap-x-4 gap-y-0.5 text-xs text-ink-muted sm:justify-end sm:gap-x-5 sm:gap-y-2 sm:text-sm"
+          class="flex flex-wrap items-center justify-center gap-x-4 gap-y-0.5 text-xs text-ink-muted sm:justify-end sm:gap-x-5 sm:gap-y-1 sm:text-sm"
           aria-label="Footer"
         >
-          <a data-i18n="footer.about" href="/about" class="inline-flex min-h-[28px] items-center hover:text-ink sm:min-h-[44px]">About</a>
-          <a data-i18n="footer.terms" href="/terms" class="inline-flex min-h-[28px] items-center hover:text-ink sm:min-h-[44px]">Terms</a>
-          <a data-i18n="footer.privacy" href="/privacy" class="inline-flex min-h-[28px] items-center hover:text-ink sm:min-h-[44px]">Privacy</a>
+          <a data-i18n="footer.about" href="/about" class="inline-flex min-h-[28px] items-center hover:text-ink sm:min-h-[32px]">About</a>
+          <a data-i18n="footer.terms" href="/terms" class="inline-flex min-h-[28px] items-center hover:text-ink sm:min-h-[32px]">Terms</a>
+          <a data-i18n="footer.privacy" href="/privacy" class="inline-flex min-h-[28px] items-center hover:text-ink sm:min-h-[32px]">Privacy</a>
           <span class="h-4 w-px bg-line sm:hidden" aria-hidden="true"></span>
           <span class="hidden h-4 w-px bg-line sm:block" aria-hidden="true"></span>
           <button
             type="button"
             data-open-report-bug
             aria-haspopup="dialog"
-            class="inline-flex min-h-[28px] items-center hover:text-ink sm:min-h-[44px]"
+            class="inline-flex min-h-[28px] items-center hover:text-ink sm:min-h-[32px]"
           >
             Report a bug
           </button>
@@ -564,7 +564,7 @@ const isRouteActive = (match: string) => {
               type="button"
               data-open-support
               aria-haspopup="dialog"
-              class="inline-flex min-h-[28px] items-center hover:text-ink sm:min-h-[44px]"
+              class="inline-flex min-h-[28px] items-center hover:text-ink sm:min-h-[32px]"
             >
               Support
             </button>
@@ -573,7 +573,7 @@ const isRouteActive = (match: string) => {
             type="button"
             data-open-developer
             aria-haspopup="dialog"
-            class="inline-flex min-h-[28px] items-center hover:text-ink sm:min-h-[44px]"
+            class="inline-flex min-h-[28px] items-center hover:text-ink sm:min-h-[32px]"
           >
             Developer
           </button>
