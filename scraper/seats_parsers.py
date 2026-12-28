@@ -1171,6 +1171,38 @@ def merge_movies_and_relink_showtimes(
     return movies, merged_showtimes
 
 
+# Fallback coordinates for Kerala towns discovered with 0 geocoded venues
+CITY_FALLBACK_COORDS: dict[str, tuple[float, float]] = {
+    "changaramkulam": (10.7405, 76.0209),
+    "kanjirappally": (9.5597, 76.7871),
+    "melattur": (11.0630, 76.2718),
+    "nedumkandam": (9.8390, 77.1558),
+    "nooranad": (9.1856, 76.6184),
+    "palluruthy": (9.9144, 76.2775),
+    "pandikkad": (11.0968, 76.2248),
+    "peravoor": (11.8944, 75.7417),
+    "ponkunnam": (9.5675, 76.7570),
+    "ranni": (9.3863, 76.7834),
+}
+
+DISTRICT_FALLBACK_COORDS: dict[str, tuple[float, float]] = {
+    "Thiruvananthapuram": (8.5241, 76.9366),
+    "Kollam": (8.8932, 76.6141),
+    "Pathanamthitta": (9.2648, 76.7870),
+    "Alappuzha": (9.4981, 76.3388),
+    "Kottayam": (9.5916, 76.5222),
+    "Idukki": (9.9189, 77.1025),
+    "Ernakulam": (9.9816, 76.2999),
+    "Thrissur": (10.5276, 76.2144),
+    "Palakkad": (10.7867, 76.6548),
+    "Malappuram": (11.0510, 76.0711),
+    "Kozhikode": (11.2588, 75.7804),
+    "Wayanad": (11.6854, 76.1320),
+    "Kannur": (11.8745, 75.3704),
+    "Kasaragod": (12.4996, 74.9869),
+}
+
+
 def build_canonical_cities(
     discovered_cities: list[tuple[str, str]],
     theatres: list[ShowScoutTheatre],
@@ -1198,13 +1230,21 @@ def build_canonical_cities(
     for cslug in sorted(city_names):
         c_lats = lats.get(cslug, [])
         c_lngs = lngs.get(cslug, [])
+        district = infer_district(cslug, city_names[cslug])
+        if c_lats and c_lngs:
+            lat = round(sum(c_lats) / len(c_lats), 6)
+            lng = round(sum(c_lngs) / len(c_lngs), 6)
+        elif cslug in CITY_FALLBACK_COORDS:
+            lat, lng = CITY_FALLBACK_COORDS[cslug]
+        else:
+            lat, lng = DISTRICT_FALLBACK_COORDS.get(district, (10.8505, 76.2711))
         cities.append(
             ShowScoutCity(
                 city_slug=cslug,
                 city_name=city_names[cslug],
-                district=infer_district(cslug, city_names[cslug]),
-                latitude=round(sum(c_lats) / len(c_lats), 6) if c_lats else None,
-                longitude=round(sum(c_lngs) / len(c_lngs), 6) if c_lngs else None,
+                district=district,
+                latitude=lat,
+                longitude=lng,
             )
         )
     return cities
