@@ -8,24 +8,21 @@ export default {
 
 export const Light = {
   args: {
-    size: 32,
-    includeFilters: true,
+    scale: 1,
     mode: 'light',
   },
 };
 
 export const Dark = {
   args: {
-    size: 32,
-    includeFilters: true,
+    scale: 1,
     mode: 'dark',
   },
 };
 
 export const NavbarCompact = {
   args: {
-    size: 11,
-    includeFilters: true,
+    scale: 0.85,
     mode: 'dark',
   },
 };
