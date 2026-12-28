@@ -12,6 +12,7 @@ import RouteLoadingOverlay from '@components/RouteLoadingOverlay.astro';
 import SearchModal from '@components/SearchModal.astro';
 import SupportButton from '@components/SupportButton.astro';
 import SupportModal from '@components/SupportModal.astro';
+import ThemeSwitch from '@components/ThemeSwitch.astro';
 import type { CitySummary } from '@db/queries';
 import { applyEdgeCache } from '@lib/city';
 import { getAppVersion } from '@lib/version';
@@ -422,35 +423,7 @@ const isRouteActive = (match: string) => {
 
         {supportEnabled && <SupportButton />}
 
-        <button
-          type="button"
-          data-theme-toggle
-          aria-label="Switch to light theme"
-          class="theme-toggle-btn relative inline-flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-line bg-canvas-elevated text-ink transition-colors hover:border-accent"
-        >
-          <span class="theme-icon-wrap" aria-hidden="true">
-            <span class="theme-icon-sun">
-              <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="4" class="theme-sun-fill" fill="#f59e0b" stroke="none" />
-                <circle cx="12" cy="12" r="4" />
-                <path d="M12 2v2" />
-                <path d="M12 20v2" />
-                <path d="m4.93 4.93 1.41 1.41" />
-                <path d="m17.66 17.66 1.41 1.41" />
-                <path d="M2 12h2" />
-                <path d="M20 12h2" />
-                <path d="m6.34 17.66-1.41 1.41" />
-                <path d="m19.07 4.93-1.41 1.41" />
-              </svg>
-            </span>
-            <span class="theme-icon-moon">
-              <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" class="theme-moon-fill" fill="currentColor" stroke="none" />
-                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-              </svg>
-            </span>
-          </span>
-        </button>
+        <ThemeSwitch size={11} includeFilters={true} />
       </nav>
     </header>
 
@@ -484,35 +457,7 @@ const isRouteActive = (match: string) => {
           <Icon name="search" class="h-4 w-4" />
         </button>
         {supportEnabled && <SupportButton />}
-        <button
-          type="button"
-          data-theme-toggle
-          aria-label="Switch to light theme"
-          class="theme-toggle-btn relative inline-flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-line bg-canvas-muted text-ink"
-        >
-          <span class="theme-icon-wrap" aria-hidden="true">
-            <span class="theme-icon-sun">
-              <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="4" class="theme-sun-fill" fill="#f59e0b" stroke="none" />
-                <circle cx="12" cy="12" r="4" />
-                <path d="M12 2v2" />
-                <path d="M12 20v2" />
-                <path d="m4.93 4.93 1.41 1.41" />
-                <path d="m17.66 17.66 1.41 1.41" />
-                <path d="M2 12h2" />
-                <path d="M20 12h2" />
-                <path d="m6.34 17.66-1.41 1.41" />
-                <path d="m19.07 4.93-1.41 1.41" />
-              </svg>
-            </span>
-            <span class="theme-icon-moon">
-              <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" class="theme-moon-fill" fill="currentColor" stroke="none" />
-                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-              </svg>
-            </span>
-          </span>
-        </button>
+        <ThemeSwitch size={11.5} />
       </div>
     </header>
 
@@ -681,6 +626,7 @@ const isRouteActive = (match: string) => {
           const label = isDark ? 'Switch to light theme' : 'Switch to dark theme';
           document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
             btn.setAttribute('aria-label', label);
+            btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
           });
         }
 
